@@ -1,7 +1,7 @@
 # Notas del proyecto
 
-Aquí pulimos la idea **antes** de escribir código. No se programa hasta que yo
-diga que el plan está listo.
+Aquí pulimos cada idea **antes** de escribir código. El plan quedó listo el 22 de
+diciembre de 2026 y ya va la **etapa 1** ([01-vision.md](01-vision.md)).
 
 > La idea: una app para el celular con una tienda de módulos adentro. Cada persona agrega
 > solo los que necesita. Primero la uso yo; después se vende. Todavía no tiene nombre.

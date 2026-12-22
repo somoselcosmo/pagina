@@ -3,15 +3,15 @@
 Van de la más importante a la menos. Cuando se responda una, se tacha aquí y se anota en
 la [bitácora](bitacora.md).
 
-## Para empezar (etapa 0)
+## Para empezar (etapa 0): ya decididas
 
 | N.º | Decisión | Recomendación |
 |---|---|---|
 | ~~1~~ | ~~¿Una sola app con módulos, o apps separadas?~~ ([02](02-modulos.md)) | **Decidido:** una sola app, con una tienda de módulos adentro |
-| 2 | ¿La primera versión queda como está en [01](01-vision.md)? | **Sí:** Finanzas, Alimentación e Inicio, solo para mí, sin cuentas ni cobros |
-| 3 | ¿Qué pasa con Avocado y Mis Finanzas? ([04](04-tecnologia.md)) | **Juntarlas en la app nueva** y dejar las viejas quietas hasta comprobar mis datos |
-| 4 | ¿Dónde viven los datos? ([04](04-tecnologia.md)) | **Primero en el celular.** Copia en la nube, opcional, desde la etapa 3: con Supabase gratis, y de pago con unos 30 clientes |
-| 5 | ¿Dónde se publica? ([04](04-tecnologia.md)) | **Cloudflare.** La cuenta la creo yo |
+| ~~2~~ | ~~¿La primera versión queda como está en [01](01-vision.md)?~~ | **Decidido:** Finanzas, Alimentación, Inicio y la Tienda sin precios. Solo para mí, sin cuentas ni cobros |
+| ~~3~~ | ~~¿Qué pasa con Avocado y Mis Finanzas?~~ ([04](04-tecnologia.md)) | **Decidido:** juntarlas en la app nueva y dejar las viejas quietas hasta comprobar mis datos |
+| ~~4~~ | ~~¿Dónde viven los datos?~~ ([04](04-tecnologia.md)) | **Decidido:** primero en el celular. Copia en la nube, opcional, desde la etapa 3: con Supabase gratis, y de pago con unos 30 clientes |
+| ~~5~~ | ~~¿Dónde se publica?~~ ([04](04-tecnologia.md)) | **Decidido:** Cloudflare. La cuenta la creo yo |
 
 ## Antes de que la use otra persona (etapa 3)
 

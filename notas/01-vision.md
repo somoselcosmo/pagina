@@ -50,7 +50,7 @@ Se hace en tres entregas pequeñas, y pruebo cada una en mi celular:
 
 | Etapa | Qué trae | Se pasa a la siguiente cuando… |
 |---|---|---|
-| **0. Preparar** | Guardar las dos copias y cerrar las decisiones 2 a 5 (la 1 ya está) | digo que el plan está listo |
+| **0. Preparar** ✔ | Cerrar las decisiones 1 a 5 | digo que el plan está listo: 22 de diciembre |
 | **1. Para mí** | La primera versión | la uso 30 días seguidos |
 | **2. Pulir** | Nombre, diseño propio, pantalla «Tu ahorro» y alimentos revisados | hay nombre y cada alimento tiene fuente con permiso |
 | **3. Gente de confianza** | Cuentas, copia en la nube opcional, descargar y borrar todo. De 5 a 10 personas, gratis | la usan un mes y nadie pierde datos |

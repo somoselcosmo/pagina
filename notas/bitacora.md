@@ -21,3 +21,5 @@ hasta que las apruebe.
 | 2026-12-22 | El repositorio `pagina` **se queda público**, y las notas se suben así. |
 | 2026-12-22 | Los módulos se compran y se agregan desde una **tienda dentro de la app**. Queda una sola app, no apps separadas. |
 | 2026-12-22 | El nombre se decide después. |
+| 2026-12-22 | Aprobadas las decisiones 2 a 5: primera versión solo para mí, juntar Avocado y Mis Finanzas sin borrar las viejas, datos en el celular con nube opcional después, y publicar en Cloudflare. |
+| 2026-12-22 | **El plan está listo: empieza el código.** Primera entrega: base, Tienda y Finanzas. |
