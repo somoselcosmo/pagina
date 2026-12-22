@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <!-- interactive-widget=resizes-content: al abrir el teclado la pantalla se encoge,
+         y los botones de abajo quedan visibles encima del teclado. -->
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content"
+    />
+    <meta name="description" content="Una app con módulos: agrega solo los que uses." />
+    <meta name="theme-color" content="#F1F4F8" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="%NOMBRE_CORTO%" />
+    <meta name="format-detection" content="telephone=no" />
+    <link rel="icon" href="/iconos/icono.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/iconos/icono-180.png" />
+    <link rel="preload" href="/letra/archivo-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <!-- Pone el tema claro u oscuro antes de dibujar, para que no parpadee. -->
+    <script src="/tema.js"></script>
+    <title>%NOMBRE%</title>
+  </head>
+  <body>
+    <div id="raiz"></div>
+    <!-- Las hojas y los avisos van aparte para quedar siempre encima. -->
+    <div id="hojas"></div>
+    <div id="avisos"></div>
+    <noscript>Esta app necesita JavaScript. Actívalo en los ajustes del navegador.</noscript>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

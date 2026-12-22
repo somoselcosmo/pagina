@@ -1,0 +1,185 @@
+/* Agregar y quitar módulos, guardar una copia, traer datos y devolverse. */
+import { readFile } from 'node:fs/promises';
+import { ejemplo } from '../ejemplo.mjs';
+import { cierto, correr, guardado, igual, prueba, texto } from './ayuda.mjs';
+
+const HOY = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Bogota' }).format(new Date());
+const datos = ejemplo(HOY);
+const lleno = { datos };
+
+async function escogerArchivo(p, tocar, nombreBoton, contenido, nombre = `mis-finanzas-${HOY}.json`) {
+  const [selector] = await Promise.all([p.waitForEvent('filechooser'), tocar(nombreBoton)]);
+  await selector.setFiles({ name: nombre, mimeType: 'application/json', buffer: Buffer.from(contenido) });
+}
+
+prueba('la primera vez: Inicio invita a la Tienda, se agrega Finanzas y queda en Inicio', {}, async ({ p, tocar, aviso, boton }) => {
+  await p.getByText('Aquí van tus módulos').waitFor();
+  await tocar('Abrir la Tienda');
+  igual(await p.locator('.muestra.puesta').count(), 0);
+  igual(await boton('Agregar').count(), 1); // Alimentación todavía dice «Pronto»
+  await tocar('Agregar');
+  await aviso('Finanzas ya está en Inicio');
+  igual(await p.locator('.modulo-finanzas .muestra.puesta').count(), 1);
+  await p.reload();
+  await p.locator('#t-finanzas').waitFor();
+  igual((await guardado(p, 'ajustes')).modulos, ['finanzas']);
+});
+
+prueba('quitar un módulo no borra sus datos', lleno, async ({ p, tocar, aviso }) => {
+  await tocar('Tienda');
+  await tocar('Ver qué trae Finanzas');
+  await tocar('Quitar de Inicio');
+  await aviso('Sus datos siguen guardados');
+  igual((await guardado(p, 'ajustes')).modulos, []);
+  igual((await guardado(p, 'finanzas')).movimientos.length, datos.movimientos.length);
+  await tocar('Agregar');
+  await tocar('Abrir');
+  cierto((await texto(p.locator('.franja .cifra'))) !== '$ 0', 'los datos no volvieron');
+});
+
+prueba('borrar los datos pregunta, borra de verdad y se puede deshacer en el momento', lleno, async ({ p, tocar, aviso }) => {
+  const eran = await guardado(p, 'finanzas');
+  await tocar('Abrir Finanzas');
+  await tocar('Opciones de Finanzas');
+  await tocar('Borrar los datos de Finanzas');
+  await p.getByText(`Se borra de este celular: ${datos.movimientos.length} movimientos, 4 límites, 2 metas y 2 deudas.`).waitFor();
+  await tocar('Cancelar');
+  igual(await guardado(p, 'finanzas'), eran);
+  await tocar('Borrar los datos de Finanzas');
+  await tocar('Borrar los datos');
+  await aviso('Datos de Finanzas borrados');
+  igual(await guardado(p, 'finanzas'), undefined);
+  await tocar('Deshacer');
+  await aviso('quedó como estaba');
+  igual(await guardado(p, 'finanzas'), eran);
+});
+
+prueba('la copia baja al celular y al traerla en uno nuevo queda todo igual', lleno, async ({ p, contexto, navegador, url, tocar, aviso }) => {
+  const eran = await guardado(p, 'finanzas');
+  await tocar('Ajustes');
+  const [bajada] = await Promise.all([p.waitForEvent('download'), tocar('Guardar una copia')]);
+  igual(bajada.suggestedFilename(), `copia-modulos-${HOY}.json`);
+  await aviso('Copia guardada');
+  cierto((await texto(p.locator('main'))).includes('Última copia: '), 'no quedó anotada la fecha de la copia');
+  const archivo = await readFile(await bajada.path(), 'utf8');
+  const otro = await navegador.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, timezoneId: 'America/Bogota', serviceWorkers: 'block' });
+  const q = await otro.newPage();
+  q.setDefaultTimeout(5000);
+  await q.goto(url);
+  const tocarQ = (n) => q.getByRole('button', { name: n, exact: true }).tap();
+  await tocarQ('Ajustes');
+  await tocarQ('Escoger un archivo');
+  await escogerArchivo(q, tocarQ, 'Escoger el archivo', archivo, 'copia.json');
+  await q.getByText('Esto trae la copia').waitFor();
+  await tocarQ('Traer estos datos');
+  await q.getByText('Tus datos ya están aquí').waitFor();
+  igual(await guardado(q, 'finanzas'), eran);
+  igual((await guardado(q, 'ajustes')).modulos, ['finanzas']);
+  await otro.close();
+  void contexto;
+});
+
+prueba('traer otra vez el mismo archivo no duplica nada', lleno, async ({ p, tocar }) => {
+  await tocar('Ajustes');
+  await tocar('Escoger un archivo');
+  await escogerArchivo(p, tocar, 'Escoger el archivo', JSON.stringify(datos));
+  await p.getByText('Ya tienes todo lo de este archivo').waitFor();
+  igual(await p.getByRole('button', { name: 'Traer estos datos' }).count(), 0);
+  await tocar('Ver mis finanzas');
+  igual((await guardado(p, 'finanzas')).movimientos.length, datos.movimientos.length);
+});
+
+prueba('con datos en los dos lados se escoge, y se puede devolver', lleno, async ({ p, tocar, aviso }) => {
+  const eran = await guardado(p, 'finanzas');
+  const nuevos = { ...datos, movimientos: [...datos.movimientos.slice(0, 5), { id: 'nuevo', tipo: 'gasto', monto: 1000, categoria: 'Ropa', fecha: HOY, nota: '' }] };
+  await tocar('Ajustes');
+  await tocar('Escoger un archivo');
+  await escogerArchivo(p, tocar, 'Escoger el archivo', JSON.stringify(nuevos));
+  await p.getByText('El archivo agrega 1 movimiento.').waitFor();
+  await tocar('Agregar lo que falta');
+  await p.getByText('Tus datos ya están aquí').waitFor();
+  igual((await guardado(p, 'finanzas')).movimientos.length, datos.movimientos.length + 1);
+  await tocar('Devolver lo que traje');
+  await aviso('todo quedó como antes');
+  igual(await guardado(p, 'finanzas'), eran);
+  // Ahora, dejar solo lo del archivo, y devolverse desde Ajustes.
+  await escogerArchivo(p, tocar, 'Escoger el archivo', JSON.stringify(nuevos));
+  await p.getByText('Dejar solo lo del archivo').first().tap();
+  await p.locator('footer').getByRole('button', { name: 'Dejar solo lo del archivo' }).tap();
+  await p.getByText('Tus datos ya están aquí').waitFor();
+  igual((await guardado(p, 'finanzas')).movimientos.length, 6);
+  await tocar('Volver');
+  await tocar('Volver a como estaba antes');
+  await tocar('Volver a como estaba');
+  await aviso('todo quedó como antes');
+  igual(await guardado(p, 'finanzas'), eran);
+});
+
+prueba('un archivo que no sirve se explica y no cambia nada', lleno, async ({ p, tocar }) => {
+  const eran = await guardado(p, 'finanzas');
+  await tocar('Ajustes');
+  await tocar('Escoger un archivo');
+  for (const [contenido, dice] of [['', /vacío/], ['{"movimientos": [', /quedó incompleto/], ['{"app":"avocado"}', /Avocado/], ['%PDF-1.7', /no es una copia/]]) {
+    await escogerArchivo(p, tocar, 'Escoger el archivo', contenido);
+    await p.locator('.error', { hasText: dice }).waitFor();
+  }
+  igual(await guardado(p, 'finanzas'), eran);
+});
+
+prueba('un archivo con partes dañadas dice cuántas se quedan por fuera', {}, async ({ p, tocar }) => {
+  const conDanos = { ...datos, movimientos: [...datos.movimientos, { id: 'x', tipo: 'gasto', monto: 'mil', categoria: 'Mercado', fecha: HOY }, { id: 'y', tipo: 'gasto', monto: 5, categoria: 'Mercado', fecha: 'ayer' }] };
+  await tocar('Ajustes');
+  await tocar('Escoger un archivo');
+  await escogerArchivo(p, tocar, 'Escoger el archivo', JSON.stringify(conDanos));
+  await p.getByText(/no se puede traer: 2 movimientos/).waitFor();
+  await tocar('Traer estos datos');
+  await p.getByText('Tus datos ya están aquí').waitFor();
+  igual((await guardado(p, 'finanzas')).movimientos.length, datos.movimientos.length);
+});
+
+prueba('el atajo «Anotar un gasto» del ícono abre la hoja', { ...lleno, ruta: '/?abrir=anotar' }, async ({ p }) => {
+  await p.locator('.hoja').waitFor();
+  igual(new URL(p.url()).search, '');
+});
+
+prueba('el atajo no abre nada si Finanzas no se ha agregado', { ruta: '/?abrir=anotar' }, async ({ p }) => {
+  await p.getByText('Aquí van tus módulos').waitFor();
+  igual(await p.locator('.hoja').count(), 0);
+});
+
+prueba('la apariencia escogida se queda al volver a abrir', { tema: 'light' }, async ({ p, tocar, escoger }) => {
+  await tocar('Ajustes');
+  await escoger('Oscuro');
+  igual(await p.evaluate(() => document.documentElement.dataset.tema), 'oscuro');
+  await p.reload();
+  await p.locator('.app').waitFor();
+  igual(await p.evaluate(() => [document.documentElement.dataset.tema, document.querySelector('meta[name=theme-color]').content]), ['oscuro', '#0E1629']);
+});
+
+prueba('si los datos son de una versión más nueva, no se abren ni se tocan', { permitirErrores: true }, async ({ p }) => {
+  await p.evaluate(async () => {
+    const base = await new Promise((bien) => { const r = indexedDB.open('modulos', 1); r.onsuccess = () => bien(r.result); });
+    const tx = base.transaction('cajones', 'readwrite');
+    tx.objectStore('cajones').put({ valor: { version: 7, secreto: 1 }, cambio: '2027-01-01' }, 'finanzas');
+    await new Promise((bien) => (tx.oncomplete = bien));
+    base.close();
+  });
+  await p.reload();
+  await p.getByText('Falta actualizar la app').waitFor();
+  igual(await guardado(p, 'finanzas'), { version: 7, secreto: 1 });
+});
+
+prueba('dos pestañas abiertas se ponen de acuerdo', lleno, async ({ p, contexto, url, tocar }) => {
+  const q = await contexto.newPage();
+  q.setDefaultTimeout(5000);
+  await q.goto(url + '/?abrir=anotar');
+  for (const t of ['7', 'Tres ceros']) await q.getByRole('button', { name: t, exact: true }).tap();
+  await q.getByRole('button', { name: 'Ropa', exact: true }).tap();
+  await q.getByRole('button', { name: 'Anotar gasto' }).tap();
+  await q.locator('.hoja').waitFor({ state: 'detached' });
+  await p.bringToFront();
+  await tocar('Abrir Finanzas');
+  igual(await texto(p.locator('.franja .cifra')), await texto(q.locator('.franja .cifra')));
+});
+
+await correr();

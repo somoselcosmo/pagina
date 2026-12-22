@@ -1,0 +1,576 @@
+/* El módulo de Finanzas. */
+
+.cabeza-modulo {
+  min-height: calc(56px + var(--seguro-arriba));
+  padding-block: calc(5px + var(--seguro-arriba)) 5px;
+  background: var(--franja);
+  color: var(--sobre-franja);
+}
+
+.cabeza-modulo h1 {
+  font-size: 1.1875rem;
+}
+
+.cabeza-modulo .boton-icono:active {
+  background: rgb(255 255 255 / 0.16);
+}
+
+.cabeza-modulo :focus-visible {
+  outline-color: var(--mango);
+  outline-offset: -3px;
+}
+
+.franja {
+  padding: 2px var(--lado) 22px;
+  background: var(--franja);
+  color: var(--sobre-franja);
+}
+
+.franja p:first-child {
+  color: var(--sobre-franja-2);
+}
+
+/* ---- Barras: la punta redondeada y la base recta ---- */
+
+.muestra-entro {
+  background: var(--entro);
+}
+
+.muestra-salio {
+  background: var(--salio);
+}
+
+.pc-barra,
+.medidor {
+  display: block;
+  height: 10px;
+  background: var(--panel-suave);
+}
+
+.pc-barra {
+  background: none;
+}
+
+.pc-barra i,
+.medidor span {
+  display: block;
+  min-width: 3px;
+  height: 100%;
+  border-radius: 0 4px 4px 0;
+}
+
+.tono-normal span {
+  background: var(--anil-texto);
+}
+
+.tono-bien span {
+  background: var(--bien);
+}
+
+.tono-cerca span {
+  background: var(--alerta);
+}
+
+.tono-pasado span {
+  background: var(--peligro);
+}
+
+.estado {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.9375rem;
+  font-weight: 650;
+  line-height: 1.25;
+}
+
+.estado-bien {
+  color: var(--bien);
+}
+
+.estado-cerca {
+  color: var(--alerta);
+}
+
+.estado-pasado {
+  color: var(--peligro);
+}
+
+/* ---- Mes ---- */
+
+.selector-mes {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: -10px -10px 0;
+}
+
+.mes-nombre {
+  flex: 1;
+  text-align: center;
+}
+
+.mes-nombre strong {
+  display: block;
+  font-size: 1.125rem;
+  font-stretch: 108%;
+  font-weight: 740;
+}
+
+.mes-nombre .enlace {
+  margin-block: -8px -10px;
+}
+
+.cuentas-mes {
+  display: grid;
+  gap: 14px;
+}
+
+.cuentas-mes div {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 5px 12px;
+}
+
+.cuentas-mes dd {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.cuentas-mes .con-barra::after {
+  content: '';
+  grid-column: 1 / -1;
+  width: var(--parte);
+  height: 10px;
+  border-radius: 0 4px 4px 0;
+  background: var(--color);
+}
+
+.cuentas-mes .balance {
+  padding-top: 12px;
+  border-top: 1px solid var(--linea);
+  font-size: 1.125rem;
+}
+
+.cuentas-mes .balance dt {
+  font-weight: 650;
+}
+
+.alertas {
+  display: grid;
+}
+
+.alertas li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2px 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--linea);
+}
+
+.alertas li:last-child {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+
+.por-categoria {
+  margin-inline: calc(-1 * var(--lado));
+}
+
+.panel > .por-categoria {
+  margin-block: 4px -10px;
+}
+
+.por-categoria button {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 6px 12px;
+  width: 100%;
+  padding: 10px var(--lado);
+}
+
+.por-categoria button:active,
+.fila-mov:active {
+  background: var(--panel-suave);
+}
+
+.por-categoria button:focus-visible,
+.fila-mov:focus-visible {
+  outline-offset: -3px;
+}
+
+.pc-nombre {
+  min-width: 0;
+  font-weight: 620;
+  overflow-wrap: anywhere;
+}
+
+.pc-monto {
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+
+.pc-barra {
+  grid-column: 1 / -1;
+}
+
+/* ---- Movimientos ---- */
+
+.lista-movs {
+  margin-inline: calc(-1 * var(--lado));
+}
+
+.panel > .lista-movs {
+  margin-bottom: -12px;
+}
+
+.fila-mov {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 60px;
+  padding: 8px var(--lado);
+}
+
+/* Un baldosín con el dibujo de la categoría. */
+.ficha-icono {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  background: var(--anil-suave);
+  color: var(--anil-texto);
+}
+
+.fila-texto {
+  min-width: 0;
+}
+
+.fila-titulo {
+  display: block;
+  font-weight: 620;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.fila-nota {
+  display: block;
+  color: var(--texto-2);
+  font-size: 0.875rem;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.fila-monto {
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.fila-monto.entro {
+  color: var(--entro-texto);
+}
+
+.buscador {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-left: 14px;
+}
+
+.buscador .icono {
+  color: var(--texto-2);
+}
+
+.buscador input {
+  flex: 1;
+  min-width: 0;
+  min-height: 48px;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  background: none;
+}
+
+.resumen-lista {
+  color: var(--texto-2);
+}
+
+.dia h3 {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 0 4px;
+  border-top: 1px solid var(--linea);
+}
+
+.dia h3 .suave {
+  font-variant-numeric: tabular-nums;
+}
+
+.dia + .dia {
+  margin-top: 8px;
+}
+
+/* ---- Presupuestos ---- */
+
+.total-limites,
+.invitacion {
+  display: grid;
+  gap: 8px;
+}
+
+.total-limites p {
+  font-size: 1.125rem;
+}
+
+.limites,
+.avances {
+  display: grid;
+}
+
+.limites li,
+.avances li {
+  border-bottom: 1px solid var(--linea);
+}
+
+.limites li:last-child {
+  border-bottom: 0;
+}
+
+.panel > .limites {
+  margin-block: 2px -12px;
+}
+
+.limites button,
+.avance-datos {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: baseline;
+  gap: 6px 12px;
+  width: 100%;
+  padding: 12px 0;
+}
+
+.limites button > .medidor,
+.limites button > .estado,
+.avance-datos > .medidor,
+.avance-datos > .avance-detalle,
+.avance-datos > .estado {
+  grid-column: 1 / -1;
+}
+
+.limite-nombre {
+  min-width: 0;
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}
+
+/* El lápiz dice que se puede tocar para cambiarlo. */
+.limite-nombre .icono {
+  display: inline-block;
+  margin-left: 3px;
+  vertical-align: -2px;
+  color: var(--texto-2);
+}
+
+.limite-cifras {
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+
+.sin-limite li,
+.categorias li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 60px;
+}
+
+.panel > .sin-limite {
+  margin-block: 6px -8px;
+}
+
+.sin-limite .fila-texto,
+.categorias .fila-titulo {
+  flex: 1;
+}
+
+.categorias li {
+  min-height: 52px;
+}
+
+.categorias .boton-icono {
+  margin-right: -12px;
+  color: var(--texto-2);
+}
+
+/* ---- Metas y deudas ---- */
+
+.avances li {
+  display: grid;
+  justify-items: start;
+  padding-bottom: 14px;
+}
+
+.avance-detalle {
+  font-size: 0.9375rem;
+}
+
+.lado {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 12px;
+  padding-bottom: 6px;
+  border-bottom: 2px solid var(--texto);
+}
+
+.panel > .lado + .avances {
+  margin-top: 0;
+}
+
+.vacio {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--texto-2);
+}
+
+/* ---- Los seis meses ---- */
+
+.leyenda {
+  display: flex;
+  gap: 18px;
+  font-size: 0.9375rem;
+}
+
+.leyenda li,
+.lectura dt {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.leyenda i,
+.lectura i {
+  flex: none;
+  width: 12px;
+  height: 12px;
+}
+
+.grafica {
+  margin-inline: -4px;
+}
+
+.grafica svg {
+  display: block;
+  overflow: visible;
+}
+
+.grafica .rejilla {
+  stroke: var(--linea);
+}
+
+.grafica .base {
+  stroke: var(--borde);
+}
+
+.grafica .eje {
+  fill: var(--texto-2);
+  font-size: 13px;
+  font-stretch: 88%;
+  font-weight: 550;
+}
+
+.grafica .eje-hoy {
+  fill: var(--texto);
+  font-weight: 760;
+}
+
+.grafica .entro {
+  fill: var(--entro);
+}
+
+.grafica .salio {
+  fill: var(--salio);
+}
+
+.mes-grafica {
+  cursor: pointer;
+  outline: none;
+}
+
+.mes-grafica .zona {
+  fill: transparent;
+}
+
+.mes-grafica.leido .zona {
+  fill: var(--panel-suave);
+}
+
+.mes-grafica:focus-visible .zona {
+  stroke: var(--anil-texto);
+  stroke-width: 3;
+}
+
+.lectura-mes {
+  font-weight: 700;
+}
+
+/* Tres cifras lado a lado; si una no cabe completa, baja al otro renglón. */
+.lectura dl {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  margin-top: 6px;
+}
+
+.lectura dl > div {
+  flex: 1 1 96px;
+  min-width: max-content;
+}
+
+.lectura dt {
+  color: var(--texto-2);
+  font-size: 0.875rem;
+}
+
+.lectura dd {
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+
+.tabla-corre {
+  overflow-x: auto;
+}
+
+.tabla table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.tabla th,
+.tabla td {
+  padding: 8px 0 8px 12px;
+  border-top: 1px solid var(--linea);
+  text-align: right;
+  white-space: nowrap;
+}
+
+.tabla thead th {
+  border-top: 0;
+  color: var(--texto-2);
+  font-weight: 600;
+}
+
+.tabla th:first-child {
+  padding-left: 0;
+  text-align: left;
+}

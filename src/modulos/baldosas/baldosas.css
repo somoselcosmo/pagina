@@ -1,0 +1,59 @@
+/*
+ * Las baldosas: cada módulo tiene la suya. Un módulo que no se ha agregado se ve solo
+ * dibujado; al agregarlo se pinta, columna por columna.
+ */
+
+.modulo-finanzas {
+  --baldosa: url('./finanzas.svg');
+  --boceto: url('./finanzas-boceto.svg');
+}
+
+.modulo-alimentacion {
+  --baldosa: url('./alimentacion.svg');
+  --boceto: url('./alimentacion-boceto.svg');
+}
+
+/* Una fila de ocho en Inicio y de dieciséis dentro del módulo. Siempre baldosas completas. */
+.baldosas {
+  display: block;
+  aspect-ratio: 8 / 1;
+  background: var(--baldosa) 0 0 / 12.5% 100%;
+}
+
+.cenefa {
+  aspect-ratio: 16 / 1;
+  background: var(--baldosa) 0 0 / 6.25% 100%;
+}
+
+.baldosas-por-poner {
+  --boceto: url('./finanzas-boceto.svg');
+  background: var(--borde);
+  mask: var(--boceto) 0 0 / 12.5% 100%;
+}
+
+.muestra {
+  position: relative;
+  aspect-ratio: 8 / 2;
+}
+
+.muestra::before,
+.muestra::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+
+.muestra::before {
+  background: var(--borde);
+  mask: var(--boceto) 0 0 / 12.5% 50%;
+}
+
+.muestra::after {
+  background: var(--baldosa) 0 0 / 12.5% 50%;
+  clip-path: inset(0 100% 0 0);
+}
+
+.muestra.puesta::after {
+  clip-path: inset(0);
+  transition: clip-path 0.72s steps(8, jump-end);
+}

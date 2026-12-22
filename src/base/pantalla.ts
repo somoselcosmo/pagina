@@ -1,0 +1,44 @@
+/*
+ * Mide la parte visible de la pantalla (sin el teclado) y la deja en variables de CSS:
+ *   --alto-visible    alto disponible
+ *   --arriba-visible  cuánto se corrió la página (el iPhone la mueve al abrir el teclado)
+ * y marca <html class="teclado-abierto"> mientras el teclado está abierto.
+ */
+
+const abreTeclado = (el: Element | null) =>
+  (el instanceof HTMLTextAreaElement && el.inputMode !== 'none') ||
+  (el instanceof HTMLInputElement &&
+    el.inputMode !== 'none' &&
+    !['checkbox', 'radio', 'button', 'submit', 'file', 'range', 'date'].includes(el.type));
+
+export function vigilarPantalla() {
+  const vv = window.visualViewport;
+  const raiz = document.documentElement;
+  // Alto máximo visto para cada ancho: el ancho cambia al girar el celular, no con el teclado.
+  const maximos = new Map<number, number>();
+  let altoAnterior = 0;
+
+  const actualizar = () => {
+    if (vv && vv.scale > 1.05) return; // la persona hizo zoom: no se toca nada
+    const alto = vv ? vv.height : window.innerHeight;
+    const maximo = Math.max(maximos.get(window.innerWidth) ?? 0, alto);
+    maximos.set(window.innerWidth, maximo);
+    raiz.style.setProperty('--alto-visible', `${Math.round(alto)}px`);
+    raiz.style.setProperty('--arriba-visible', `${Math.round(vv ? vv.offsetTop : 0)}px`);
+    const escribiendo = abreTeclado(document.activeElement);
+    raiz.classList.toggle('teclado-abierto', escribiendo && maximo - alto > 120);
+    // Al encogerse la pantalla, el campo donde se escribe puede quedar tapado: se trae a la vista.
+    if (escribiendo && alto < altoAnterior) {
+      const campo = document.activeElement!;
+      requestAnimationFrame(() => campo.scrollIntoView({ block: 'nearest' }));
+    }
+    altoAnterior = alto;
+  };
+
+  vv?.addEventListener('resize', actualizar);
+  vv?.addEventListener('scroll', actualizar);
+  window.addEventListener('resize', actualizar);
+  document.addEventListener('focusin', () => setTimeout(actualizar, 50));
+  document.addEventListener('focusout', () => setTimeout(actualizar, 50));
+  actualizar();
+}

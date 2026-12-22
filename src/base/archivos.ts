@@ -1,0 +1,34 @@
+/** Guardar y compartir archivos desde el celular. */
+
+export function descargar(nombre: string, contenido: string, tipo: string) {
+  const url = URL.createObjectURL(new Blob([contenido], { type: tipo }));
+  const enlace = document.createElement('a');
+  enlace.href = url;
+  enlace.download = nombre;
+  document.body.appendChild(enlace);
+  enlace.click();
+  enlace.remove();
+  window.setTimeout(() => URL.revokeObjectURL(url), 4000);
+}
+
+const comoTexto = (nombre: string, contenido: string) => new File([contenido], nombre, { type: 'text/plain' });
+
+/** ¿El celular deja mandar archivos a otra app (Drive, correo, WhatsApp)? */
+export function puedeCompartir(): boolean {
+  try {
+    return !!navigator.canShare?.({ files: [comoTexto('prueba.txt', 'prueba')] });
+  } catch {
+    return false;
+  }
+}
+
+/** Abre el menú de compartir. Devuelve false si la persona lo cerró sin mandar nada. */
+export async function compartir(nombre: string, contenido: string): Promise<boolean> {
+  try {
+    await navigator.share({ files: [comoTexto(nombre, contenido)] });
+    return true;
+  } catch (e) {
+    if (e instanceof DOMException && e.name === 'AbortError') return false;
+    throw e;
+  }
+}

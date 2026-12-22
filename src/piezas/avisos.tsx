@@ -1,0 +1,99 @@
+import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
+import { DatosMasNuevos } from '../base/cajon';
+
+export interface Aviso {
+  texto: string;
+  /** Si viene, el aviso trae un botón «Deshacer» */
+  deshacer?: () => Promise<unknown>;
+  error?: boolean;
+}
+
+const Contexto = createContext<(a: Aviso) => void>(() => {});
+export const useAviso = () => useContext(Contexto);
+
+/** Mensajes cortos, encima de la barra de abajo. */
+export function ProveedorAvisos({ children }: { children: ReactNode }) {
+  const [aviso, setAviso] = useState<(Aviso & { id: number }) | null>(null);
+  const contador = useRef(0);
+  const avisar = useCallback((a: Aviso) => setAviso({ ...a, id: ++contador.current }), []);
+
+  useEffect(() => {
+    if (!aviso) return;
+    const t = window.setTimeout(() => setAviso(null), aviso.error ? 8000 : aviso.deshacer ? 6000 : 2600);
+    return () => window.clearTimeout(t);
+  }, [aviso]);
+
+  const deshacer = async () => {
+    const accion = aviso?.deshacer;
+    setAviso(null);
+    try {
+      await accion?.();
+      avisar({ texto: 'Listo, quedó como estaba' });
+    } catch (e) {
+      console.error(e);
+      avisar({ texto: motivoDelFallo(e), error: true });
+    }
+  };
+
+  return (
+    <Contexto.Provider value={avisar}>
+      {children}
+      {createPortal(
+        <div className="avisos" role="status">
+          {aviso && (
+            <div className={`aviso${aviso.error ? ' aviso-error' : ''}`} key={aviso.id}>
+              <span>{aviso.texto}</span>
+              {aviso.deshacer && (
+                <button type="button" onClick={deshacer}>
+                  Deshacer
+                </button>
+              )}
+            </div>
+          )}
+        </div>,
+        document.getElementById('avisos')!,
+      )}
+    </Contexto.Provider>
+  );
+}
+
+function motivoDelFallo(e: unknown): string {
+  if (e instanceof DatosMasNuevos) return 'No se guardó: actualiza la app y vuelve a intentarlo.';
+  if (e instanceof DOMException && e.name === 'QuotaExceededError') return 'No se guardó: el celular no tiene espacio. Libera un poco y vuelve a intentarlo.';
+  return 'No se guardó. Vuelve a intentarlo.';
+}
+
+/**
+ * Guarda un cambio y avisa cómo salió. Devuelve true solo si quedó guardado: así, una hoja
+ * se cierra únicamente cuando es verdad. Un segundo toque mientras guarda no hace nada.
+ */
+export function useGuardar() {
+  const avisar = useAviso();
+  const ocupado = useRef(false);
+  return useCallback(
+    async (accion: () => Promise<unknown>, aviso?: Aviso): Promise<boolean> => {
+      if (ocupado.current) return false;
+      ocupado.current = true;
+      try {
+        await accion();
+      } catch (e) {
+        console.error(e);
+        avisar({ texto: motivoDelFallo(e), error: true });
+        return false;
+      } finally {
+        ocupado.current = false;
+      }
+      if (aviso) {
+        avisar(aviso);
+        try {
+          navigator.vibrate?.(12);
+        } catch {
+          /* sin vibración */
+        }
+      }
+      return true;
+    },
+    [avisar],
+  );
+}

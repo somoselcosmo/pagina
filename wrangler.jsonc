@@ -1,0 +1,10 @@
+{
+  // Cómo se publica en Cloudflare: solo archivos, sin código en el servidor.
+  // El nombre tiene que ser igual al del proyecto que se crea en Cloudflare.
+  "name": "pagina",
+  "compatibility_date": "2026-12-22",
+  "assets": {
+    "directory": "./dist/",
+    "not_found_handling": "single-page-application"
+  }
+}

@@ -1,0 +1,640 @@
+/* Piezas que se usan en toda la app: botones, campos, hojas y avisos. */
+
+.boton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 50px;
+  padding: 10px 16px;
+  border-radius: var(--redondo);
+  background: var(--anil);
+  color: var(--sobre-anil);
+  font-weight: 680;
+  line-height: 1.2;
+  text-align: center;
+}
+
+.boton:active {
+  filter: brightness(0.9);
+}
+
+.boton:disabled {
+  opacity: 0.5;
+}
+
+.boton-suave {
+  background: var(--anil-suave);
+  color: var(--anil-texto);
+}
+
+.boton-peligro {
+  background: var(--boton-peligro);
+}
+
+.texto-peligro {
+  color: var(--peligro);
+}
+
+.boton-corto {
+  width: auto;
+  min-height: 44px;
+  padding: 8px 14px;
+  font-size: 0.9375rem;
+}
+
+.boton-solo-icono {
+  flex: none;
+  width: 56px;
+  padding: 0;
+}
+
+.boton-icono {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border-radius: var(--redondo);
+}
+
+.boton-icono:active {
+  background: var(--panel-suave);
+}
+
+.enlace {
+  min-height: 44px;
+  color: var(--anil-texto);
+  font-size: 0.9375rem;
+  font-weight: 650;
+  text-decoration: underline;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 3px;
+}
+
+.fila-botones {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.fila-botones .boton:not(.boton-corto) {
+  flex: 1 1 130px;
+}
+
+.cifra {
+  font-weight: 760;
+  line-height: 1.05;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+/* ---- Escoger una opción: siempre se ve igual en toda la app ---- */
+
+.segmento {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  border-radius: calc(var(--redondo) + 4px);
+  background: var(--panel-suave);
+}
+
+.segmento label {
+  flex: 1 1 0;
+  min-width: 0;
+  cursor: pointer;
+}
+
+.segmento input,
+.temas input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.segmento span {
+  display: grid;
+  place-items: center;
+  min-height: 44px;
+  padding: 4px 6px;
+  border-radius: var(--redondo);
+  color: var(--texto-2);
+  font-weight: 650;
+  line-height: 1.15;
+  text-align: center;
+}
+
+.segmento input:checked + span {
+  background: var(--panel);
+  box-shadow: inset 0 0 0 2px var(--anil-texto);
+  color: var(--anil-texto);
+}
+
+.segmento input:focus-visible + span,
+.temas input:focus-visible + span {
+  outline: 3px solid var(--anil-texto);
+  outline-offset: 2px;
+}
+
+.opciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.opcion {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  max-width: 100%;
+  padding: 6px 11px;
+  border-radius: var(--redondo);
+  background: var(--panel);
+  box-shadow: inset 0 0 0 1px var(--borde);
+  font-size: 0.9375rem;
+  font-stretch: 88%;
+  font-weight: 620;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.opcion .icono {
+  color: var(--texto-2);
+}
+
+.opcion:active {
+  background: var(--panel-suave);
+}
+
+.opcion[aria-pressed='true'],
+.opcion.escogida {
+  background: var(--anil-suave);
+  box-shadow: inset 0 0 0 2px var(--anil-texto);
+  color: var(--anil-texto);
+}
+
+.opcion[aria-pressed='true'] .icono,
+.opcion.escogida .icono,
+.opcion-nueva,
+.opcion-nueva .icono {
+  color: var(--anil-texto);
+}
+
+.opcion-nueva {
+  box-shadow: none;
+  background: var(--anil-suave);
+}
+
+/* El calendario del celular se abre tocando el botón: el campo de verdad va encima, invisible. */
+.opcion-fecha input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.opcion-fecha:focus-within {
+  outline: 3px solid var(--anil-texto);
+  outline-offset: 2px;
+}
+
+.letra-categoria {
+  display: grid;
+  place-items: center;
+  min-width: 18px;
+  font-weight: 760;
+  line-height: 1;
+}
+
+/* ---- Campos ---- */
+
+.campo label {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 0.9375rem;
+  font-weight: 650;
+}
+
+.campo input,
+.nota,
+.buscador {
+  /* Al abrir el teclado se ve el campo completo, con su nombre encima. */
+  scroll-margin-block: 40px 12px;
+  width: 100%;
+  min-height: 50px;
+  border: 1px solid var(--borde);
+  border-radius: var(--redondo);
+  background: var(--panel);
+}
+
+.campo input,
+.nota {
+  padding: 10px 14px;
+  font-weight: 500;
+}
+
+.campo input:focus,
+.nota:focus,
+.buscador:focus-within {
+  border-color: var(--anil-texto);
+  outline: 2px solid var(--anil-texto);
+  outline-offset: -1px;
+}
+
+.campo input[aria-invalid='true'] {
+  border-color: var(--peligro);
+}
+
+.campo .error,
+.campo .ayuda {
+  margin-top: 6px;
+}
+
+.campo-monto {
+  position: relative;
+}
+
+.campo-monto > span {
+  position: absolute;
+  left: 14px;
+  top: 0;
+  bottom: 0;
+  display: grid;
+  place-items: center;
+  color: var(--texto-2);
+  font-weight: 650;
+  pointer-events: none;
+}
+
+.campo-monto input {
+  padding-left: 32px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+
+.campo-fecha {
+  display: flex;
+  gap: 4px;
+}
+
+.campo-fecha input {
+  flex: 1;
+  min-width: 0;
+  appearance: none;
+  -webkit-appearance: none;
+  text-align: left;
+}
+
+.campo-fecha input::-webkit-date-and-time-value {
+  text-align: left;
+}
+
+.monto-grande label {
+  display: flex;
+  align-items: baseline;
+  gap: 0.22em;
+  min-height: 60px;
+  padding: 4px;
+  border-bottom: 2px solid var(--borde);
+  font-weight: 760;
+  line-height: 1.15;
+  cursor: text;
+}
+
+.monto-grande label:focus-within {
+  border-color: var(--anil-texto);
+}
+
+.monto-grande input {
+  flex: 1;
+  min-width: 0;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  background: none;
+  font: inherit;
+  font-stretch: inherit;
+  caret-color: var(--anil-texto);
+}
+
+.monto-grande .error {
+  margin-top: 8px;
+}
+
+.monto-grande:has(.error) label {
+  border-color: var(--peligro);
+}
+
+.teclas {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+
+.teclas button {
+  display: grid;
+  place-items: center;
+  min-height: 48px;
+  border-radius: var(--redondo);
+  background: var(--panel-suave);
+  font-size: 1.375rem;
+  font-weight: 620;
+  line-height: 1;
+}
+
+.teclas button:active {
+  background: var(--anil-suave);
+  box-shadow: inset 0 0 0 2px var(--anil-texto);
+}
+
+.teclado-abierto .teclas {
+  display: none;
+}
+
+/* ---- Hojas que suben desde abajo ---- */
+
+.hoja-fondo {
+  position: fixed;
+  z-index: 20;
+  top: var(--arriba-visible, 0px);
+  left: 0;
+  right: 0;
+  height: var(--alto-visible, 100dvh);
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+}
+
+.hoja-fondo::before {
+  content: '';
+  position: fixed;
+  inset: 0 0 -60vh;
+  z-index: -1;
+  background: var(--velo);
+  animation: aparecer 0.18s ease-out;
+}
+
+.hoja {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 560px;
+  max-height: calc(100% - 8px - var(--seguro-arriba));
+  margin-inline: auto;
+  border-radius: 20px 20px 0 0;
+  background: var(--panel);
+  overflow: hidden;
+  animation: subir 0.22s cubic-bezier(0.2, 0.8, 0.3, 1);
+}
+
+@keyframes aparecer {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes subir {
+  from {
+    transform: translateY(48px);
+    opacity: 0;
+  }
+}
+
+.hoja-cabeza {
+  flex: none;
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 14px 8px 10px var(--lado);
+}
+
+.hoja-cabeza > :first-child {
+  flex: 1;
+  min-width: 0;
+}
+
+.hoja-cabeza h2 {
+  padding-top: 11px;
+  font-size: 1.25rem;
+  overflow-wrap: anywhere;
+}
+
+.hoja-cabeza p {
+  margin-top: 4px;
+}
+
+.hoja-cabeza .segmento + .boton-icono {
+  margin-top: 3px;
+}
+
+.hoja-cuerpo {
+  flex: 0 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 4px var(--lado) 16px;
+}
+
+.hoja-cuerpo > * + * {
+  margin-top: 16px;
+}
+
+.hoja-pie {
+  flex: none;
+  display: grid;
+  gap: 8px;
+  padding: 10px var(--lado) calc(12px + var(--seguro-abajo));
+  border-top: 1px solid var(--linea);
+}
+
+.teclado-abierto .hoja-pie {
+  padding-bottom: 10px;
+}
+
+.pie-fila {
+  display: flex;
+  gap: 8px;
+}
+
+/* ---- Avisos cortos ---- */
+
+.avisos {
+  position: fixed;
+  z-index: 30;
+  top: var(--arriba-visible, 0px);
+  left: 0;
+  right: 0;
+  height: var(--alto-visible, 100dvh);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: calc(12px + var(--seguro-arriba)) 12px calc(var(--alto-barra) + 12px + var(--seguro-abajo));
+  pointer-events: none;
+}
+
+.teclado-abierto .avisos {
+  padding-bottom: 12px;
+}
+
+/* Si abajo hay botones, el aviso sale arriba para no taparlos. */
+.con-hoja .avisos,
+:root:has(.pie-fijo) .avisos {
+  align-items: flex-start;
+}
+
+.aviso {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  max-width: 520px;
+  min-height: 48px;
+  padding: 6px 16px;
+  border-radius: var(--redondo);
+  background: var(--aviso);
+  color: var(--sobre-aviso);
+  font-size: 0.9375rem;
+  font-weight: 550;
+  line-height: 1.3;
+  pointer-events: auto;
+  animation: subir-poco 0.2s ease-out;
+}
+
+.aviso span {
+  overflow-wrap: anywhere;
+}
+
+.aviso button {
+  flex: none;
+  min-height: 44px;
+  padding-inline: 8px;
+  margin-right: -8px;
+  color: var(--sobre-aviso-2);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.aviso button:focus-visible {
+  outline-color: var(--sobre-aviso-2);
+  outline-offset: -2px;
+}
+
+.aviso-error {
+  background: var(--boton-peligro);
+  color: #fff;
+}
+
+@keyframes subir-poco {
+  from {
+    transform: translateY(12px);
+    opacity: 0;
+  }
+}
+
+/* ---- Tablas y detalles que se abren ---- */
+
+.tabla summary {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--anil-texto);
+  font-size: 0.9375rem;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.tabla summary::before {
+  content: '';
+  flex: none;
+  width: 8px;
+  height: 8px;
+  margin: 0 10px 0 3px;
+  border: solid currentColor;
+  border-width: 0 2px 2px 0;
+  transform: rotate(-45deg);
+  transition: transform 0.15s;
+}
+
+.tabla[open] summary::before {
+  transform: rotate(45deg);
+}
+
+.tabla summary::-webkit-details-marker {
+  display: none;
+}
+
+.comparar div,
+.historial li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 16px;
+  padding: 9px 0;
+  border-bottom: 1px solid var(--linea);
+}
+
+.comparar div:last-child,
+.historial li:last-child {
+  border-bottom: 0;
+}
+
+.comparar dt {
+  color: var(--texto-2);
+}
+
+.comparar dd,
+.historial li span:last-child {
+  margin-left: auto;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+/* Celular acostado: poco alto y mucho ancho. */
+@media (max-height: 640px) {
+  .teclas {
+    gap: 5px;
+  }
+
+  .teclas button {
+    min-height: 44px;
+  }
+
+  .hoja-cabeza {
+    padding-block: 10px 6px;
+  }
+}
+
+@media (max-height: 480px) and (min-width: 560px) {
+  .hoja:has(.teclas) {
+    display: grid;
+    grid-template-columns: 1fr minmax(250px, 42%);
+    grid-template-rows: auto minmax(0, 1fr);
+    max-width: 860px;
+  }
+
+  .hoja:has(.teclas) .hoja-cabeza {
+    grid-column: 1;
+    padding-right: 4px;
+  }
+
+  .hoja:has(.teclas) .hoja-pie {
+    grid-column: 2;
+    grid-row: 1 / 3;
+    align-content: end;
+    overflow-y: auto;
+    border-top: 0;
+    border-left: 1px solid var(--linea);
+  }
+}
