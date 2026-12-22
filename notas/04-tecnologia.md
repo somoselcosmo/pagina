@@ -64,11 +64,12 @@ ya saben hacer ✅.
 | | Supabase ⭐ | Cloudflare D1 | Firebase |
 |---|---|---|---|
 | Entrar con cuenta | Ya viene hecho | Hay que armarlo | Ya viene hecho |
-| Precio 🔎 | Gratis para probar; US$25 al mes con clientes | Gratis hasta 5 GB y 100.000 cambios al día | Gratis para empezar; las funciones de servidor piden plan de pago |
-| Lo malo | El plan gratis se pausa tras 1 semana sin uso y no hace copias automáticas 🔎 | Más código propio en la parte más delicada | Cuesta más irse a otro lado después 🧮 |
+| Precio | Gratis para probar; US$25 al mes con clientes ✅ | Gratis hasta 5 GB y 100.000 cambios al día ✅ | Gratis para empezar; las funciones de servidor piden plan de pago 🔎 |
+| Lo malo | El plan gratis se pausa tras 1 semana sin uso y no hace copias automáticas ✅ | Más código propio en la parte más delicada | Cuesta más irse a otro lado después 🧮 |
 
 **Recomendación: Supabase.** La entrada con cuenta y los permisos por persona ya vienen
-probados. Si los US$25 pesan al principio, Cloudflare D1 es el plan B.
+probados. Si los US$25 pesan al principio, Cloudflare D1 es el plan B. El país del servidor
+se escoge una sola vez ✅: Estados Unidos (el porqué está en [05](05-privacidad-y-seguridad.md)).
 
 ### Dos detalles que hay que cuidar
 - Las dos apps guardan en `localStorage` ✅, que llega a unos 5 MB por página 🔎. Quien
@@ -81,14 +82,18 @@ probados. Si los US$25 pesan al principio, Cloudflare D1 es el plan B.
 
 | Sitio | ¿Deja vender? | Plan gratis |
 |---|---|---|
-| **Cloudflare** ⭐ | Sí, según personas de su foro que citan el contrato 📰. Falta leerlo ❓ | Páginas sin límite y 100.000 consultas al servidor por día 🔎 |
+| **Cloudflare** ⭐ | **Sí.** Su contrato no lo prohíbe ✅ | Páginas sin límite y 100.000 consultas al servidor por día ✅ |
 | **Netlify** | Sí 🔎 | 300 créditos al mes. Si se acaban, la página se pausa 🔎 |
 | **Vercel** | No en el plan gratis 🔎 | Solo uso personal |
-| **Firebase Hosting** | No lo confirmé ❓ | 360 MB de descargas al día 🔎: se queda corto con muchas visitas |
-| **GitHub Pages** | **No** 🔎 | Sirve para Avocado, no para vender |
+| **Firebase Hosting** | Falta confirmarlo ❓ | 360 MB de descargas al día 🔎: se queda corto con muchas visitas |
+| **GitHub Pages** | **No** ✅ | Sirve para Avocado, no para vender |
 
 **Recomendación: Cloudflare.** Si algún día no alcanza lo gratis, el plan de pago
-empieza en US$5 al mes 🔎. La cuenta la creo yo; Claude me guía.
+empieza en US$5 al mes ✅. La cuenta la creo yo; Claude me guía.
+
+**La única condición que nos toca:** en el plan gratis está prohibido recibir datos de
+tarjetas en mi página ✅. Por eso se paga en la de Wompi. El contrato cambia el 15 de
+enero de 2027, y la versión nueva dice lo mismo en estos puntos ✅.
 
 **El dominio propio va antes de que entre otra persona (etapa 3).** Si la dirección
 cambia después, cada celular deja de ver su cajón y toca pasar los datos con archivo.
@@ -97,13 +102,14 @@ cambia después, cada celular deja de ver su cajón y toca pasar los datos con a
 
 **Sí, antes de vender, pero no hoy.** Volverlos privados es gratis ✅.
 
-- **La página de Avocado se apaga sola** 🔎: GitHub Pages gratis solo funciona con
+- **La página de Avocado se apaga sola** ✅: GitHub Pages gratis solo funciona con
   repositorios públicos. El Avocado que ya tengo instalado quizás siga abriendo con lo
   que guardó el celular, pero sin actualizaciones y sin poder instalarse otra vez 🧮.
 - **Orden seguro:** guardar las copias → tener la app nueva → comprobar mis datos →
   recién ahí, privados.
-- **Qué protege:** el código de ahora en adelante. Si alguien ya lo copió, lo sigue
-  teniendo. Hoy ninguno tiene licencia ✅, así que nadie tiene permiso de venderlo.
+- **Qué protege:** el código de ahora en adelante. Las copias que otros ya hicieron en
+  GitHub siguen públicas, y se borran las estrellas ✅. Hoy ninguno tiene licencia ✅, así
+  que nadie tiene permiso de venderlo.
 - **No es un candado total:** el código de una página web siempre llega al celular. Lo
   que de verdad cuida las ventas es comprobar la compra en el servidor.
 - `pagina` se queda público (decidido el 22 de diciembre). El código del módulo de pago
@@ -111,7 +117,7 @@ cambia después, cada celular deja de ver su cajón y toca pasar los datos con a
 
 ## Fuentes
 - GitHub: [límites de Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits) · [cambiar a privado](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/managing-repository-settings/setting-repository-visibility) · [precios](https://github.com/pricing)
-- Cloudflare: [precios](https://developers.cloudflare.com/workers/platform/pricing/) · [límites de D1](https://developers.cloudflare.com/d1/platform/limits/) · [foro: vender en el plan gratis](https://community.cloudflare.com/t/free-plan-terms-in-2026-static-brochure-site-for-a-small-business-on-pages/973141)
+- Cloudflare: [precios](https://developers.cloudflare.com/workers/platform/pricing/) · [límites de D1](https://developers.cloudflare.com/d1/platform/limits/) · [contrato de hoy](https://www.cloudflare.com/terms/) y [el de enero de 2027](https://www.cloudflare.com/terms-update/), punto 2.2.1
 - Otros sitios: [Netlify](https://www.netlify.com/pricing/) · [Vercel, condiciones](https://vercel.com/legal/terms) · [Firebase](https://firebase.google.com/pricing)
-- Supabase: [precios](https://supabase.com/pricing) · [copias](https://supabase.com/docs/guides/platform/backups)
+- Supabase: [precios](https://supabase.com/pricing) · [copias](https://supabase.com/docs/guides/platform/backups) · [países](https://supabase.com/docs/guides/platform/regions)
 - Guardar en el celular: [MDN](https://developer.mozilla.org/en-US/docs/Web/API/Storage_API/Storage_quotas_and_eviction_criteria) · [WebKit](https://webkit.org/blog/14205/)

@@ -5,7 +5,8 @@
 ## La idea de fondo
 **Lo que no se pide, no se puede perder.** Mientras los datos se queden en el celular de
 cada persona, yo no los recibo y la carga de ley es mucho menor 🧮 (confirmarlo con el
-abogado). Todo cambia el día que suban a mi servidor (etapa 3).
+abogado). Todo cambia el día que suban a mi servidor (etapa 3). Y mientras solo la use yo,
+esta ley no aplica: deja por fuera lo que uno guarda para uso personal ✅.
 
 ## Qué datos hay
 
@@ -17,27 +18,28 @@ abogado). Todo cambia el día que suban a mi servidor (etapa 3).
 | Compras | Se guardan para la contabilidad |
 | Tarjeta | **Nunca pasa por la app.** Se escribe en la página de Wompi |
 
-No encontré un concepto de la SIC sobre apps de comida y peso ❓. Por eso se tratan como
-sensibles desde el principio.
+La ley dice que los datos «relativos a la salud» son sensibles ✅, pero no se encontró un
+concepto de la SIC sobre apps de comida y peso ❓. Por eso se tratan como sensibles desde
+el principio.
 
-## Qué pide la ley (Ley 1581 de 2012 y Decreto 1377 de 2013) 🔎
+## Qué pide la ley (Ley 1581 de 2012 y Decreto 1377 de 2013)
 
 - **Permiso claro antes de guardar.** Para datos sensibles, además: decir cuáles son, para
-  qué se usan y que la persona **no está obligada** a darlos.
-- **No se puede condicionar la app a dar datos sensibles.** Por eso Alimentación debe
+  qué se usan y que la persona **no está obligada** a darlos ✅.
+- **No se puede condicionar la app a dar datos sensibles** ✅. Por eso Alimentación debe
   servir sin el peso, escribiendo la meta a mano.
-- **Cada persona puede** ver, corregir, descargar y borrar lo suyo, y retirar el permiso,
-  gratis y fácil.
-- **Hace falta** una política de datos publicada y un canal para reclamos.
-- **Menores de edad:** exigen comprobar el permiso de los papás. Para empezar, **solo
-  mayores de 18**.
+- **Cada persona puede** ver gratis lo suyo, corregirlo, pedir que se borre y retirar el
+  permiso ✅. Descargarlo lo agregamos nosotros.
+- **Hace falta** una política de datos publicada y un canal para reclamos ✅.
+- **Menores de edad:** sus datos solo se pueden usar con permiso de los papás ✅, y hay que
+  poder comprobarlo 🔎. Para empezar, **solo mayores de 18**.
 - **Registro de bases de datos (RNBD):** hoy no obliga a personas naturales ni a empresas
-  pequeñas.
+  pequeñas ✅.
 - **Si se filtran datos:** se avisa a la SIC en máximo 15 días hábiles, aunque no esté
-  obligado al registro.
-- **Datos fuera de Colombia:** Estados Unidos está en la lista de países aceptados por la
-  SIC. Brasil no aparecía en las versiones que vi ❓. Recomendación: servidor en Estados
-  Unidos, y confirmarlo con el abogado.
+  obligado al registro ✅.
+- **Datos fuera de Colombia:** solo a países que la SIC acepte, o con permiso expreso de la
+  persona ✅. Estados Unidos está en la lista (versión de 2020) ✅. Recomendación: servidor
+  allá, y que el abogado revise la lista de hoy.
 
 ### Borrador del permiso (lo revisa el abogado)
 
@@ -56,7 +58,7 @@ sensibles desde el principio.
   - **Borrar mis datos:** del celular, de la nube, o la cuenta entera.
   - **Retirar el permiso.**
 - Al borrar, los datos salen de una vez. De las copias de respaldo salen a los 7 días, que
-  es lo que Supabase las guarda en su plan de pago 🔎.
+  es lo que Supabase las guarda en su plan de pago ✅.
 - Sin publicidad ni rastreadores.
 
 ## Seguridad
@@ -68,6 +70,9 @@ sensibles desde el principio.
 - Mis cuentas (GitHub, Cloudflare, Supabase, Wompi, correo y dominio) con **verificación en
   dos pasos**.
 - Copia diaria de la nube, y una prueba al mes de que se puede recuperar.
+- **Ojo con la ley de salud de Estados Unidos (HIPAA):** Cloudflare y Supabase no dejan
+  guardar historias clínicas sin un permiso o contrato aparte ✅. El peso que alguien anota
+  por su cuenta no debería contar como eso 🧮, pero hay que confirmarlo con el abogado.
 
 ## Alimentación con cuidado
 
@@ -98,7 +103,7 @@ sensibles desde el principio.
 - El registro mercantil, que se hace dentro del mes siguiente a empezar a vender 🔎.
 
 ## Fuentes
-- Datos: [Ley 1581](https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=49981) · [Decreto 1377](https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=53646) · [SIC, RNBD](https://www.sic.gov.co/registro-nacional-de-bases-de-datos) · [SIC, incidentes](https://sedeelectronica.sic.gov.co/publicaciones/boletin-juridico/concepto/cumplimiento-de-la-obligacion-del-reporte-de-incidentes-de-seguridad) · [SIC, países aceptados](https://www.sic.gov.co/noticias-boletin-juridico-agosto-2017/circular-no-05-del-10-de-agosto-de-2017-publicada-en-el-diario-oficial-no-50321-del-10-de-agosto-de-2017) · [SIC, menores de edad](https://www.sic.gov.co/sites/default/files/files/Normativa/Resoluciones/20-106617%20VU%20TIK%20TOK.pdf)
-- Salud: [Ley 73 de 1979](https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=66182) · [INVIMA y dispositivos](https://www.pureglobal.com/es/news/colombia-invima-wearable-medical-device-classification.md)
+- Datos: [Ley 1581](https://www.sic.gov.co/sites/default/files/normatividad/Ley_1581_2012.pdf) · [Decreto 1377, en el compendio de la SIC](https://www.sic.gov.co/sites/default/files/files/Nuestra_Entidad/Publicaciones/Compendio%202%20FINAL%20V%2012%20Dic20.pdf) · [SIC, RNBD](https://www.sic.gov.co/registro-nacional-de-bases-de-datos) · [SIC, incidentes](https://sedeelectronica.sic.gov.co/publicaciones/boletin-juridico/concepto/cumplimiento-de-la-obligacion-del-reporte-de-incidentes-de-seguridad) · [SIC, países aceptados](https://www.sic.gov.co/sites/default/files/normatividad/052020/Ti%CC%81tulo%20V%20Proteccion%20Datos%20Circular%2003%20del%2030%20de%20marzo%202020%29.pdf) · [SIC, menores de edad](https://www.sic.gov.co/sites/default/files/files/Normativa/Resoluciones/20-106617%20VU%20TIK%20TOK.pdf)
+- Salud: [Supabase, condiciones](https://supabase.com/terms) · [Cloudflare, contrato](https://www.cloudflare.com/terms/) · [Ley 73 de 1979](https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=66182) · [INVIMA y dispositivos](https://www.pureglobal.com/es/news/colombia-invima-wearable-medical-device-classification.md)
 - Impuestos: [Estatuto Tributario, art. 437](https://estatuto.co/437) · [DIAN, IVA y nube](https://normograma.dian.gov.co/dian/compilacion/docs/oficio_dian_13566_2026.htm) · [DIAN, quién factura](https://micrositios.dian.gov.co/sistema-de-facturacion-electronica/numeracion-de-facturacion-preguntas-frecuentes/) · [registro mercantil](https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=41102)
 - Ley de Rescate Económico: [Infobae](https://www.infobae.com/colombia/2026/12/21/congreso-aprobo-la-ley-de-rescate-economico-que-quedo-aprobado-que-cambio-y-que-medidas-se-eliminaron/) · [Impacto TIC](https://impactotic.co/tecnologia/ley-de-rescate-economico-tecnologia-iva/)

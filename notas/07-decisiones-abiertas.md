@@ -19,7 +19,7 @@ la [bitácora](bitacora.md).
 |---|---|---|
 | 6 | ¿Qué nombre y qué dominio? (abajo) | **Encarrila**, si pasa la revisión en la SIC |
 | 7 | ¿Qué datos de salud se piden? ([05](05-privacidad-y-seguridad.md)) | **Los mínimos:** peso opcional, permiso aparte y solo mayores de 18 |
-| 8 | ¿De dónde salen los alimentos? ([02](02-modulos.md)) | **USDA** y recetas propias. Pedir permiso al ICBF |
+| 8 | ¿De dónde salen los alimentos? ([02](02-modulos.md)) | **USDA** y recetas propias. Los datos del ICBF, solo con su permiso escrito |
 
 ## Antes de vender (etapas 4 y 5)
 
@@ -42,29 +42,26 @@ la [bitácora](bitacora.md).
 
 ## Nombres propuestos
 
-| Nombre | La idea | Qué encontré | Riesgo |
+| Nombre | La idea | Qué se encontró | Riesgo |
 |---|---|---|---|
-| **Encarrila** ⭐ | «Encarrila tu plata, encarrila tu comida». Sirve para cualquier módulo | Ninguna app ni marca con ese nombre | Bajo |
-| **Tominejo** | Palabra colombiana para el colibrí: pequeño y rápido | Un hotel ecológico en Caldas. Ninguna app | Bajo: es otro negocio. Hay que explicar la palabra |
-| **Atumodo** | «A tu modo»: cada quien arma la suya | Ninguna app ni marca con ese nombre | Medio: es una frase común y puede costar registrarla |
-| **Carriel** | El bolso paisa de muchos bolsillos: cada módulo, un bolsillo | «El Carriel», marca colombiana de productos de maíz. Ninguna app | Medio: ellos venden comida y la app tiene un módulo de comida |
-| **Juicioso** | Como le decimos a alguien aplicado | Ninguna app con ese nombre | Medio: es palabra común, difícil de proteger |
+| **Encarrila** ⭐ | «Encarrila tu plata, encarrila tu comida». Sirve para cualquier módulo | Ninguna app ni marca. encarrila.com tiene dueño desde 2018; encarrila.app, libre | Bajo |
+| **Bichofué** | El pájaro que canta su propio nombre: te canta las cuentas claras | Ninguna app ni marca. bichofue.com y bichofue.app, libres. Fue la mascota de los Juegos Mundiales de Cali 2013 | Bajo. En Puerto Rico «bicho» es una grosería |
+| **Tominejo** | Palabra colombiana para el colibrí: pequeño y rápido | Un hotel ecológico en Caldas. Ninguna app. tominejo.com tiene dueño; tominejo.app, libre | Bajo: es otro negocio. Hay que explicar la palabra |
+| **Apuntico** | Un apuntico y listo: anotar rápido lo que gasto y lo que como | Ninguna app. apuntico.com y apuntico.app, libres. Hay una tienda de telas en España y una app de finanzas llamada «Apunta» | Medio: «Apunta» se parece y hace algo similar |
+| **Olleta** | «Las cuentas claras y el chocolate espeso»: plata y comida en la misma olleta | Ninguna app ni marca. olleta.com tiene dueño; olleta.app, libre | Medio: es palabra común y puede costar registrarla |
 
-**Hasta dónde llega esta revisión:** solo busqué en internet. **No revisé** el registro de
-marcas de la SIC, ni las tiendas de apps por dentro, ni si el dominio está libre. Antes de
-encariñarme con uno:
+**Hasta dónde llega esta revisión (22 de diciembre de 2026):**
+- Se buscó cada nombre en la App Store (Colombia, Estados Unidos y España), en Google Play
+  (Colombia), en los registros de dominios .com y .app ✅, y en internet 🔎.
+- **Falta el registro de marcas de la SIC** ❓. Antes de encariñarme con uno, lo busco
+  gratis en SIPI, en las clases 9 (programas) y 42 (servicios de tecnología).
+- Los dominios libres hoy se pueden ocupar mañana.
 
-1. Buscarlo gratis en el registro de la SIC (se llama SIPI), en las clases 9 (programas) y
-   42 (servicios de tecnología) 🔎.
-2. Buscarlo en la App Store y en Google Play.
-3. Mirar si el dominio está libre.
-
-**Descartados porque ya los usan:** Compinche (un programa y una marca de comida), Mirla
-(programa para agencias de viajes), Manojo (un mezcal y otras marcas), Guacal (programa
-colombiano de carga), Baquiano (agencias de viajes) y Gavetero (se confunde con las apps
-Gaveta y Gavetapp).
+**Descartados:** Juicioso (ya hay una app «Juiciosos» en Google Play), Carriel (es una marca
+colombiana de productos de maíz), Atumodo (alguien registró atumodo.com en septiembre),
+Compinche, Mirla, Manojo, Guacal, Baquiano y Gavetero (ya los usan otras empresas o apps).
 
 ## Fuentes
-- Nombres: [Tominejo Ecolodge](https://tominejoecolodge.com/en/ubicacion-2/) · [tominejo en la RAE](https://dle.rae.es/tominejo) · [El Carriel](https://elcarriel.com.co/) · [Compinche](https://compinche.io/faqs) · [Mirla](https://www.crunchbase.com/organization/mirla) · [Manojo](https://www.prnewswire.com/news-releases/chef-enrique-olvera-and-team-launch-manojo-mezcal-302289520.html) · [Gavetapp](https://play.google.com/store/apps/details?id=io.gavet.app&hl=en_US)
+- Nombres: [Tominejo Ecolodge](https://tominejoecolodge.com/en/ubicacion-2/) · [tominejo en la RAE](https://dle.rae.es/tominejo) · [bichofué, mascota de Cali 2013](https://colombia.co/pais-colombia/geografia-y-medio-ambiente/el-bichofue-griton-el-simbolo-de-los-juegos-mundiales-cali-2013) · [Apuntico SL](https://infonif.economia3.com/ficha-empresa/apuntico-sl) · [Apunta](https://play.google.com/store/apps/details?id=app.apunta.apunta) · [Juiciosos](https://play.google.com/store/apps/details?id=com.juiciosos.app) · [El Carriel](https://elcarriel.com.co/) · [Compinche](https://compinche.io/faqs) · [Mirla](https://www.crunchbase.com/organization/mirla) · [Manojo](https://www.prnewswire.com/news-releases/chef-enrique-olvera-and-team-launch-manojo-mezcal-302289520.html) · [Gavetapp](https://play.google.com/store/apps/details?id=io.gavet.app&hl=en_US)
 - Registro de marcas: [SIC, marcas](https://sedeelectronica.sic.gov.co/temas/propiedad-industrial/marcas)
 - Tiendas: [Apple](https://developer.apple.com/app-store/small-business-program/) · [Google](https://support.google.com/googleplay/android-developer/answer/16954621)

@@ -53,12 +53,13 @@ estimaciones propias ✅.
 | Fuente | ¿Sirve para vender? |
 |---|---|
 | **USDA FoodData Central** ⭐ | Sí. Es de dominio público; piden citarla 🔎 |
-| **Tabla del ICBF** (comida colombiana) | No encontré su licencia ❓. Hay que pedir permiso por escrito |
+| **Tabla del ICBF** (comida colombiana) | **No, sin permiso escrito.** Sus condiciones prohíben el uso comercial ✅ |
 | **Open Food Facts** (código de barras) | Sí, pero hay que citarla y compartir la base que salga de mezclarla 🔎. Mejor después, y aparte |
 | **Platos típicos** | Con recetas propias, sumando ingredientes del USDA |
 
 **Recomendación:** rehacer la lista con el USDA, anotar la fuente de cada alimento
-y pedirle a un nutricionista que la revise antes de vender.
+y pedirle a un nutricionista que la revise antes de vender. Lo que venga del ICBF se
+cambia, o se le pide permiso por escrito.
 
 ## Tu ahorro: cuentas honestas
 
@@ -84,9 +85,9 @@ y pedirle a un nutricionista que la revise antes de vender.
 Lo que se aparta para una meta se muestra aparte: es plata guardada, no gasto que bajó.
 
 **En la publicidad**, todo caso inventado lleva la palabra «Ejemplo». Lo que se
-anuncia obliga, y la publicidad engañosa está prohibida (Ley 1480, artículos 29 y 30) 🔎.
+anuncia obliga, y la publicidad engañosa está prohibida (Ley 1480, artículos 29 y 30) ✅.
 
 ## Fuentes
-- Alimentos: [USDA FoodData Central](https://fdc.nal.usda.gov/) · [Open Food Facts, condiciones](https://world.openfoodfacts.org/terms-of-use) · [ICBF, tabla de composición](https://www.icbf.gov.co/nutricion/tabla-de-composicion-de-alimentos-colombianos)
+- Alimentos: [USDA FoodData Central](https://fdc.nal.usda.gov/) · [Open Food Facts, condiciones](https://world.openfoodfacts.org/terms-of-use) · [ICBF, tabla de composición](https://www.icbf.gov.co/nutricion/tabla-de-composicion-de-alimentos-colombianos) y sus [condiciones de uso](https://www.icbf.gov.co/instituto/politicas-portal)
 - Íconos en iPhone: [firt.dev](https://firt.dev/ios-14/)
-- Publicidad: [Ley 1480 de 2011](https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=44306)
+- Publicidad: [Ley 1480 de 2011](https://www.sic.gov.co/sites/default/files/files/Nuestra_Entidad/Publicaciones/DO%2048220%20Ley%201480%2012%2010%2011%20Estatuto%20del%20Consumidor.pdf)
