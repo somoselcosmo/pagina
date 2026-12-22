@@ -58,6 +58,15 @@ export function ProveedorAvisos({ children }: { children: ReactNode }) {
   );
 }
 
+/** Un toque corto en la mano: se guardó. */
+export function vibrar() {
+  try {
+    navigator.vibrate?.(12);
+  } catch {
+    /* sin vibración */
+  }
+}
+
 function motivoDelFallo(e: unknown): string {
   if (e instanceof DatosMasNuevos) return 'No se guardó: actualiza la app y vuelve a intentarlo.';
   if (e instanceof DOMException && e.name === 'QuotaExceededError') return 'No se guardó: el celular no tiene espacio. Libera un poco y vuelve a intentarlo.';
@@ -87,11 +96,7 @@ export function useGuardar({ seguidos = false } = {}) {
       }
       if (aviso) {
         avisar(aviso);
-        try {
-          navigator.vibrate?.(12);
-        } catch {
-          /* sin vibración */
-        }
+        vibrar();
       }
       return true;
     },

@@ -3,6 +3,7 @@
  * package.json: en este entorno ya viene instalado para todo el equipo.
  */
 import { execSync } from 'node:child_process';
+import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { join } from 'node:path';
 import { servir } from '../servidor.mjs';
@@ -17,11 +18,16 @@ function traerPlaywright() {
 }
 const { chromium } = traerPlaywright();
 
+/** Hoy en Colombia, que es la hora del celular simulado. */
+export const HOY = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Bogota' }).format(new Date());
+/** La base de alimentos de la app. */
+export const ALIMENTOS = JSON.parse(readFileSync(new URL('../../src/modulos/alimentacion/alimentos.json', import.meta.url), 'utf8')).alimentos;
+
 const pruebas = [];
 /**
  * Anota una prueba. `opciones`: ancho, alto, tema, agente (qué celular dice ser), datos
- * (finanzas ya guardadas), ajustes, antes, ruta, sinInternet (deja guardar la app para
- * abrirla sin internet) y permitirErrores.
+ * (finanzas ya guardadas), comida (Alimentación ya guardada), ajustes, antes, ruta,
+ * sinInternet (deja guardar la app para abrirla sin internet) y permitirErrores.
  */
 export const prueba = (nombre, opciones, hacer) => pruebas.push({ nombre, opciones, hacer });
 
@@ -37,7 +43,9 @@ export function cierto(condicion, que) {
 export const texto = async (l) => (await l.innerText()).replace(/\s+/g, ' ').trim();
 
 /** Guarda datos directamente en el celular simulado, como si ya se hubiera usado la app. */
-export async function sembrar(p, { finanzas, ajustes, antes }) {
+export async function sembrar(p, { finanzas, alimentacion, ajustes, antes }) {
+  const ahora = new Date().toISOString();
+  const modulos = alimentacion ? (finanzas ? ['finanzas', 'alimentacion'] : ['alimentacion']) : ['finanzas'];
   await p.evaluate(
     async (cajones) => {
       const base = await new Promise((bien, mal) => {
@@ -53,7 +61,7 @@ export async function sembrar(p, { finanzas, ajustes, antes }) {
       await new Promise((bien) => (tx.oncomplete = bien));
       base.close();
     },
-    { finanzas, antes, ajustes: ajustes ?? { version: 1, modulos: ['finanzas'], desde: new Date().toISOString(), ultimaCopia: new Date().toISOString() } },
+    { finanzas, alimentacion, antes, ajustes: ajustes ?? { version: 1, modulos, desde: ahora, ultimaCopia: ahora } },
   );
 }
 
@@ -122,10 +130,10 @@ export async function correr({ carpeta = process.env.CARPETA ?? 'dist', aLaVez =
       const inicio = Date.now();
       try {
         if (o.antesDeAbrir) await o.antesDeAbrir(p, contexto);
-        if (o.datos || o.ajustes || o.antes) {
+        if (o.datos || o.comida || o.ajustes || o.antes) {
           await p.goto(url);
           await p.locator('.app').waitFor();
-          await sembrar(p, { finanzas: o.datos, ajustes: o.ajustes, antes: o.antes });
+          await sembrar(p, { finanzas: o.datos, alimentacion: o.comida, ajustes: o.ajustes, antes: o.antes });
         }
         await p.goto(url + o.ruta);
         await p.locator('.app').waitFor();

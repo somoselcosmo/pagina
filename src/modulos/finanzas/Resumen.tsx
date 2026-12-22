@@ -137,7 +137,7 @@ export default function Resumen({ datos, hoy, mes, alCambiarMes, abrir, alVer, a
                 <Icono nombre="movimientos" tamano={20} /> No hay movimientos en {nombre}.
               </p>
             ) : (
-              <ul className="filas filas-movs">
+              <ul className="filas">
                 {ordenar(movs)
                   .slice(0, 5)
                   .map((m) => (

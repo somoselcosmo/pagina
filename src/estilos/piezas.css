@@ -84,11 +84,22 @@
   flex: 1 1 130px;
 }
 
+.enlace-centro {
+  display: block;
+  margin-inline: auto;
+}
+
 .cifra {
   font-weight: 760;
   line-height: 1.05;
   white-space: nowrap;
   overflow: hidden;
+}
+
+.unidad {
+  font-size: 1.25rem;
+  font-stretch: 100%;
+  font-weight: 600;
 }
 
 /* ---- Escoger una opción: siempre se ve igual en toda la app ---- */
@@ -124,6 +135,23 @@
   font-weight: 650;
   line-height: 1.15;
   text-align: center;
+}
+
+/* Cuatro opciones van en un renglón con la letra más apretada; si no caben, de a dos. */
+.segmento:has(label:nth-child(4)) {
+  flex-wrap: wrap;
+}
+
+.segmento:has(label:nth-child(4)) label {
+  flex-basis: calc((16.5rem - 100%) * 999);
+  min-width: calc(25% - 4px);
+  max-width: calc(50% - 2px);
+}
+
+.segmento:has(label:nth-child(4)) span {
+  padding-inline: 2px;
+  font-size: 0.9375rem;
+  font-stretch: 78%;
 }
 
 .segmento input:checked + span {
@@ -190,6 +218,16 @@
   background: var(--anil-suave);
 }
 
+/* Cuatro iguales, una al lado de la otra. */
+.opciones-parejas {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.opciones-parejas .opcion {
+  justify-content: center;
+}
+
 /* El calendario del celular se abre tocando el botón: el campo de verdad va encima, invisible. */
 .opcion-fecha input {
   position: absolute;
@@ -216,9 +254,124 @@
   line-height: 1;
 }
 
+/* Una opción por renglón, con su explicación. */
+.escoger {
+  display: grid;
+  gap: 8px;
+}
+
+.escoger label {
+  display: flex;
+  gap: 12px;
+  padding: 14px;
+  border-radius: var(--redondo);
+  box-shadow: inset 0 0 0 1px var(--borde);
+  cursor: pointer;
+}
+
+.escoger label:has(:checked) {
+  background: var(--anil-suave);
+  box-shadow: inset 0 0 0 2px var(--anil-texto);
+}
+
+.escoger label:has(:focus-visible) {
+  outline: 3px solid var(--anil-texto);
+  outline-offset: 2px;
+}
+
+.escoger input {
+  outline: none;
+}
+
+.escoger strong,
+.escoger em {
+  display: block;
+}
+
+.escoger strong {
+  margin-bottom: 2px;
+}
+
+.escoger em {
+  margin-top: 6px;
+  font-style: normal;
+  font-weight: 620;
+}
+
+/* Algo que la persona acepta. */
+.casilla {
+  display: flex;
+  gap: 12px;
+  min-height: 44px;
+  cursor: pointer;
+}
+
+.casilla + .error {
+  margin-top: 6px;
+}
+
+/* Cuadros y redondeles que se marcan. Los del celular salen de otro color, sobre todo en modo oscuro. */
+.casilla input,
+.fila-marcar input,
+.escoger input {
+  appearance: none;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  margin: 0;
+  border: 2px solid var(--borde);
+  border-radius: 5px;
+  background: var(--panel);
+}
+
+.escoger input {
+  border-radius: 50%;
+}
+
+.casilla input:checked,
+.fila-marcar input:checked,
+.escoger input:checked {
+  border-color: var(--anil-texto);
+}
+
+.casilla input:checked,
+.fila-marcar input:checked {
+  background: var(--anil-texto);
+}
+
+.casilla input[aria-invalid='true'] {
+  border-color: var(--peligro);
+}
+
+.casilla input:checked::after,
+.fila-marcar input:checked::after,
+.escoger input:checked::after {
+  content: '';
+  width: 14px;
+  height: 14px;
+  background: var(--panel);
+  clip-path: polygon(14% 44%, 0 58%, 38% 94%, 100% 20%, 86% 6%, 37% 66%);
+}
+
+.escoger input:checked::after {
+  background: var(--anil-texto);
+  clip-path: circle(6px);
+}
+
+.advertencia {
+  display: flex;
+  gap: 8px;
+  color: var(--alerta);
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
 /* ---- Campos ---- */
 
-.campo label {
+.campo label,
+.etiqueta {
   display: block;
   margin-bottom: 6px;
   font-size: 0.9375rem;
@@ -280,6 +433,109 @@
   padding-left: 32px;
   font-weight: 650;
   font-variant-numeric: tabular-nums;
+}
+
+.campo-unidad {
+  position: relative;
+}
+
+.campo-unidad > span {
+  position: absolute;
+  right: 14px;
+  top: 0;
+  bottom: 0;
+  display: grid;
+  place-items: center;
+  color: var(--texto-2);
+  pointer-events: none;
+}
+
+.campo-unidad input {
+  padding-right: 3.25rem;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+
+.campos {
+  display: grid;
+  gap: 16px;
+}
+
+/* De a dos si caben. */
+.campos-dos {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(8.25rem, 1fr));
+  align-items: start;
+  gap: 16px 12px;
+}
+
+/* Un número con − y + a los lados. */
+.contador {
+  display: grid;
+  grid-template-columns: 56px minmax(0, 1fr) 56px;
+  align-items: center;
+  gap: 8px;
+}
+
+.contador button {
+  display: grid;
+  place-items: center;
+  height: 56px;
+  border-radius: var(--redondo);
+  background: var(--anil-suave);
+  color: var(--anil-texto);
+}
+
+.contador button:active {
+  box-shadow: inset 0 0 0 2px var(--anil-texto);
+}
+
+.contador button:disabled {
+  opacity: 0.45;
+  box-shadow: none;
+}
+
+.contador label {
+  scroll-margin-block: 40px 12px;
+  display: grid;
+  justify-items: center;
+  padding: 2px 4px 6px;
+  border-bottom: 2px solid var(--borde);
+  cursor: text;
+}
+
+.contador label:focus-within {
+  border-color: var(--anil-texto);
+}
+
+.contador:has([aria-invalid='true']) label {
+  border-color: var(--peligro);
+}
+
+.contador input {
+  width: 100%;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  background: none;
+  font-size: 2rem;
+  font-weight: 760;
+  line-height: 1.15;
+  text-align: center;
+  caret-color: var(--anil-texto);
+}
+
+.contador span {
+  color: var(--texto-2);
+  font-size: 0.9375rem;
+  line-height: 1.25;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.contador + .error {
+  margin-top: 8px;
+  text-align: center;
 }
 
 .campo-fecha {
@@ -467,6 +723,16 @@
   gap: 8px;
 }
 
+.pie-total {
+  color: var(--texto-2);
+}
+
+.pie-total strong {
+  color: var(--texto);
+  font-size: 1.25rem;
+  font-variant-numeric: tabular-nums;
+}
+
 /* ---- Avisos cortos ---- */
 
 .avisos {
@@ -599,6 +865,16 @@
   font-weight: 650;
   font-variant-numeric: tabular-nums;
   text-align: right;
+}
+
+.comparar-frases div {
+  display: grid;
+  grid-template-columns: 3.5rem minmax(0, 1fr);
+}
+
+.comparar-frases dd {
+  margin: 0;
+  text-align: left;
 }
 
 /* Celular acostado: poco alto y mucho ancho. */

@@ -1,21 +1,29 @@
-import { useState } from 'react';
+import { useState, type ComponentType } from 'react';
 import { ajustes } from '../base/ajustes';
 import { useCajon } from '../base/cajon';
-import { copiaAtrasada } from '../base/copia';
+import { copiaAtrasada, ultimoCambio, useDatosDeAqui } from '../base/copia';
 import { nombreDia } from '../base/fechas';
 import { instalar, useInstalar } from '../base/instalar';
 import { useHoy } from '../base/useHoy';
-import { finanzas } from '../modulos/finanzas/datos';
+import TarjetaAlimentacion from '../modulos/alimentacion/TarjetaAlimentacion';
+import { MODULOS, type IdModulo } from '../modulos/catalogo';
 import TarjetaFinanzas from '../modulos/finanzas/TarjetaFinanzas';
 import Icono from '../piezas/Icono';
 import { useCopia } from '../piezas/useCopia';
 
+/** Lo que se ve de cada módulo sin entrar. */
+const TARJETAS: Record<IdModulo, ComponentType<{ hoy: string; alAbrir: () => void; alAnotar: () => void }>> = {
+  finanzas: TarjetaFinanzas,
+  alimentacion: TarjetaAlimentacion,
+};
+
 interface Props {
-  alAbrirFinanzas: (anotar: boolean) => void;
+  alAbrir: (id: IdModulo) => void;
+  alAnotar: (id: IdModulo) => void;
   alIrATienda: () => void;
 }
 
-export default function Inicio({ alAbrirFinanzas, alIrATienda }: Props) {
+export default function Inicio({ alAbrir, alAnotar, alIrATienda }: Props) {
   const a = useCajon(ajustes);
   const hoy = useHoy();
   const vacio = a.modulos.length === 0;
@@ -27,10 +35,11 @@ export default function Inicio({ alAbrirFinanzas, alIrATienda }: Props) {
       <main className="contenido">
         <AvisoInstalar />
         <AvisoCopia hoy={hoy} />
-        {a.modulos.includes('finanzas') && (
-          <TarjetaFinanzas hoy={hoy} alAbrir={() => alAbrirFinanzas(false)} alAnotar={() => alAbrirFinanzas(true)} />
-        )}
-        {vacio ? (
+        {a.modulos.map((id) => {
+          const Tarjeta = TARJETAS[id];
+          return <Tarjeta key={id} hoy={hoy} alAbrir={() => alAbrir(id)} alAnotar={() => alAnotar(id)} />;
+        })}
+        {vacio && (
           <section className="panel bienvenida">
             <span className="baldosas baldosas-por-poner" aria-hidden="true" />
             <h2>Aquí van tus módulos</h2>
@@ -39,7 +48,8 @@ export default function Inicio({ alAbrirFinanzas, alIrATienda }: Props) {
               Abrir la Tienda
             </button>
           </section>
-        ) : (
+        )}
+        {!vacio && a.modulos.length < MODULOS.length && (
           <button type="button" className="hueco" onClick={alIrATienda}>
             <span className="hueco-baldosa" aria-hidden="true">
               <Icono nombre="mas" />
@@ -100,9 +110,9 @@ function AvisoInstalar() {
 
 function AvisoCopia({ hoy }: { hoy: string }) {
   const a = useCajon(ajustes);
-  useCajon(finanzas); // para que se vuelva a mirar cuando cambien los datos
+  useDatosDeAqui(); // para que se vuelva a mirar cuando cambien
   const copiar = useCopia();
-  const atraso = copiaAtrasada(a, finanzas.cambio(), hoy);
+  const atraso = copiaAtrasada(a, ultimoCambio(), hoy);
   if (atraso === null) return null;
   return (
     <section className="panel nota-panel" aria-label="Copia de seguridad">

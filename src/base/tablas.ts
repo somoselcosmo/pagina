@@ -3,7 +3,9 @@ const PARECE_FORMULA = /^[=+\-@\t\r]/;
 
 function celda(v: string | number): string {
   if (typeof v === 'number') return String(v).replace('.', ','); // decimales con coma, como en Excel en español
-  const t = PARECE_FORMULA.test(v) ? `'${v}` : v;
+  // Los espacios que no se parten sirven en la pantalla; en Excel estorban para buscar.
+  const texto = v.replaceAll('\u00a0', ' ');
+  const t = PARECE_FORMULA.test(texto) ? `'${texto}` : texto;
   return /[";\r\n]/.test(t) ? `"${t.replace(/"/g, '""')}"` : t;
 }
 

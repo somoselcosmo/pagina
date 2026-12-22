@@ -1,7 +1,7 @@
 /*
  * Datos INVENTADOS para probar la app: seis meses de gastos e ingresos, límites, metas y
- * deudas. Tienen la misma forma que guarda Mis Finanzas. Siempre salen iguales para una
- * misma fecha.
+ * deudas, con la misma forma que guarda Mis Finanzas; y seis semanas de comidas, agua, peso
+ * y suplementos. Siempre salen iguales para una misma fecha.
  */
 
 const dos = (n) => String(n).padStart(2, '0');
@@ -65,5 +65,113 @@ export function ejemplo(hoy) {
       { id: 'd-1', nombre: 'Tarjeta de crédito', tipo: 'debo', monto: 1800000, nota: `Cuota el día ${dos(Math.min(28, dia))}`, abonos: [{ fecha: `${anio}-${dos(mes)}-01`, monto: 600000 }] },
       { id: 'd-2', nombre: 'Camila', tipo: 'medeben', monto: 150000, nota: '', abonos: [] },
     ],
+  };
+}
+
+// ---------- Alimentación ----------
+
+/** Lo que se come: [alimento, cantidad], y el nombre de la porción si no es la primera. */
+const DESAYUNOS = [
+  [['arepa-blanca', 1], ['huevo-revuelto', 2], ['cafe-leche', 1]],
+  [['calentado', 1], ['huevo-frito', 1], ['tinto-azucar', 1]],
+  [['pan-tajado', 2], ['queso-campesino', 1], ['chocolate', 1]],
+  [['avena-cocida', 1], ['banano', 1], ['tinto', 1]],
+  [['caldo-costilla', 1], ['pan-sal', 1], ['cafe-leche', 1]],
+  [['yogur-griego', 1], ['granola', 3], ['fresas', 0.5]],
+];
+const ALMUERZOS = [
+  [['sancocho', 1], ['arroz-casero', 0.5], ['jugo-mora', 1]],
+  [['frijoles-antioquenos', 1], ['arroz-casero', 1], ['res-asada', 1], ['limonada-panela', 1]],
+  [['pollo-pechuga', 1], ['arroz-casero', 1], ['ensalada-lechuga', 1], ['jugo-lulo', 1]],
+  [['ajiaco', 1], ['arroz-casero', 0.5], ['aguacate', 2]],
+  [['lentejas-guisadas', 1], ['arroz-casero', 1], ['tilapia-plancha', 1], ['jugo-maracuya', 1]],
+  [['bandeja-paisa', 0.75], ['limonada', 1]],
+];
+const CENAS = [
+  [['pollo-desmechado', 0.75], ['papa', 1], ['ensalada-repollo', 1]],
+  [['arepa-queso', 1], ['aguapanela-leche', 1]],
+  [['sandwich-pollo', 1], ['jugo-agua-sin-azucar', 1]],
+  [['omelette-jamon', 1], ['tomate', 1], ['pan-integral', 1]],
+  [['pasta-atun', 1], ['jugo-agua-sin-azucar', 1]],
+  [['sopa-verduras', 1], ['arepa-carne', 0.5]],
+];
+const ENTRE_COMIDAS = [[['manzana', 1]], [['almojabana', 1], ['tinto-azucar', 1]], [['mani', 1]], [['banano', 1], ['yogur-natural', 1]], [['empanada', 1]], []];
+
+const correr = (fecha, dias) => {
+  const [a, m, d] = fecha.split('-').map(Number);
+  return new Date(Date.UTC(a, m - 1, d + dias)).toISOString().slice(0, 10);
+};
+
+/** Un diario de seis semanas. `alimentos` es la lista de src/modulos/alimentacion/alimentos.json. */
+export function ejemploComida(hoy, alimentos) {
+  const r = azar(20261223);
+  const porId = new Map(alimentos.map((a) => [a.id, a]));
+  const registros = [];
+  const agua = {};
+  const pesos = {};
+  const tomas = {};
+  const uno = (lista) => lista[Math.floor(r() * lista.length)];
+  const anotar = (fecha, comida, lista) => {
+    for (const [id, cantidad] of lista) {
+      const a = porId.get(id);
+      const gramos = a.porciones[0].gramos * cantidad;
+      const parte = (n) => (a[n] * gramos) / 100;
+      registros.push({
+        id: `co-${registros.length + 1}`, fecha, comida, alimentoId: id, nombre: a.nombre, porcion: a.porciones[0].nombre, cantidad, gramos,
+        kcal: parte('kcal'), proteinas: parte('proteinas'), carbohidratos: parte('carbohidratos'), grasas: parte('grasas'),
+      });
+    }
+  };
+  for (let atras = 42; atras >= 0; atras--) {
+    const dia = correr(hoy, -atras);
+    if (atras % 3 === 0) pesos[dia] = Math.round((74.6 + atras * 0.055 + (r() - 0.5) * 0.9) * 10) / 10;
+    const [desayuno, almuerzo, cena, algo] = [uno(DESAYUNOS), uno(ALMUERZOS), uno(CENAS), uno(ENTRE_COMIDAS)];
+    const vasos = 4 + Math.floor(r() * 6);
+    const deTodo = r() > 0.25;
+    if (atras === 0) {
+      // Hoy va por el almuerzo.
+      anotar(dia, 'desayuno', DESAYUNOS[0]);
+      anotar(dia, 'almuerzo', ALMUERZOS[0]);
+      agua[dia] = 5 * 250;
+      tomas[dia] = ['su-1'];
+      continue;
+    }
+    if (atras === 9 || atras === 23) continue; // días sin anotar nada
+    anotar(dia, 'desayuno', desayuno);
+    anotar(dia, 'almuerzo', almuerzo);
+    anotar(dia, 'snacks', algo);
+    if (atras !== 4) anotar(dia, 'cena', cena);
+    agua[dia] = vasos * 250;
+    tomas[dia] = deTodo ? ['su-1', 'su-2'] : ['su-1'];
+  }
+  const cuando = `${correr(hoy, -42)}T12:00:00.000Z`;
+  return {
+    version: 1,
+    permiso: cuando,
+    permisoPeso: cuando,
+    cuerpo: { sexo: 'hombre', nacimiento: '1994-05-17', alturaCm: 172, pesoKg: 77, actividad: 'ligero', objetivo: 'bajar', ritmo: 'despacio' },
+    metaKcal: null,
+    metaAguaMl: null,
+    registros,
+    propios: [
+      { id: 'pr-1', nombre: 'Arepa de la tienda', categoria: 'Arepas, amasijos y fritos', kcal: 212, proteinas: 5.1, carbohidratos: 41, grasas: 2.9, porciones: [{ nombre: 'arepa', gramos: 95 }], propio: true },
+      { id: 'pr-2', nombre: 'Salsa de la casa', categoria: '', kcal: 165, proteinas: 1.2, carbohidratos: 7, grasas: 15, porciones: [], propio: true },
+    ],
+    agua,
+    pesos,
+    suplementos: [{ id: 'su-1', nombre: 'Creatina', cantidad: '5 g' }, { id: 'su-2', nombre: 'Vitamina D', cantidad: '1 cápsula' }],
+    tomas,
+  };
+}
+
+/** Los mismos datos de comida, como los guarda Avocado en su copia. */
+export function comoAvocado(d, fecha) {
+  const { cuerpo, metaKcal, metaAguaMl, registros, propios, agua, pesos, suplementos, tomas } = d;
+  return {
+    app: 'avocado', version: 4, fecha,
+    perfil: cuerpo && { nombre: 'Persona Inventada', ...cuerpo, ...(metaKcal && { metaManualKcal: metaKcal }), ...(metaAguaMl && { metaAguaMl }) },
+    registros,
+    alimentosPropios: propios.map((a) => ({ ...a, categoria: 'Creados por ti' })),
+    agua, pesos, suplementos, tomas,
   };
 }

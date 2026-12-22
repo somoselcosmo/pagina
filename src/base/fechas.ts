@@ -30,6 +30,12 @@ export function sumarDias(iso: string, dias: number): string {
   return isoDe(d);
 }
 
+/** Los siete días de su semana, de lunes a domingo. */
+export function semanaDe(iso: string): string[] {
+  const lunes = sumarDias(iso, -((fechaDe(iso).getDay() + 6) % 7));
+  return Array.from({ length: 7 }, (_, i) => sumarDias(lunes, i));
+}
+
 export const mesDe = (iso: string) => iso.slice(0, 7);
 
 export function sumarMeses(mes: string, delta: number): string {
@@ -65,11 +71,17 @@ export function mesEnFrase(mes: string, hoy: string): string {
 /** 'dic' */
 export const mesCorto = (mes: string) => MESES_CORTOS[fechaDe(mes).getMonth()];
 
+/** '22 dic' */
+export const diaCorto = (iso: string) => `${fechaDe(iso).getDate()} ${mesCorto(iso)}`;
+
 /** 'Martes, 22 de diciembre' */
 export function nombreDia(iso: string): string {
   const d = fechaDe(iso);
   return `${mayuscula(DIAS[d.getDay()])}, ${d.getDate()} de ${MESES[d.getMonth()]}`;
 }
+
+/** 'L', 'M', 'M', 'J', 'V', 'S', 'D' */
+export const inicialDia = (iso: string) => mayuscula(DIAS[fechaDe(iso).getDay()][0]);
 
 /** 'Hoy', 'Ayer' o 'Lunes, 21 de diciembre' */
 export function diaCercano(iso: string, hoy: string): string {
@@ -84,6 +96,10 @@ export function fechaCorta(iso: string, hoy: string): string {
   const base = `${d.getDate()} de ${MESES[d.getMonth()]}`;
   return iso.slice(0, 4) === hoy.slice(0, 4) ? base : `${base} de ${d.getFullYear()}`;
 }
+
+/** '3 de octubre a 22 de diciembre', o solo una si es el mismo día. */
+export const deFechaAFecha = (desde: string, hasta: string, hoy: string) =>
+  desde === hasta ? fechaCorta(desde, hoy) : `${fechaCorta(desde, hoy)} a ${fechaCorta(hasta, hoy)}`;
 
 /** 'Hoy', 'Ayer' o '19 de diciembre' */
 export const fechaCercana = (iso: string, hoy: string) => (iso === hoy || iso === sumarDias(hoy, -1) ? diaCercano(iso, hoy) : fechaCorta(iso, hoy));

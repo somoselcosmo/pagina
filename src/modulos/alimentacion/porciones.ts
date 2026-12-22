@@ -9,8 +9,8 @@ export const redondo = (n: number) => entero.format(Math.round(n) || 0);
 /** 78.5 → '78,5' */
 export const decimal = (n: number) => conUno.format(n);
 
-/** El peso de una porción: '180 g', o con un decimal si pesa muy poco ('4,5 g'). */
-export const gramos = (n: number) => `${n < 10 ? conUno.format(n) : redondo(n)} g`;
+/** El peso de una porción: '180 g', o con un decimal si pesa muy poco ('4,5 g'). La «g» no se separa del número al final del renglón. */
+export const gramos = (n: number) => `${n < 10 ? conUno.format(n) : redondo(n)}\u00a0g`;
 
 const FRACCION = new Map([[0.25, '¼'], [0.5, '½'], [0.75, '¾']]);
 

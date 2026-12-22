@@ -8,6 +8,7 @@ import { vigilarInstalacion } from './base/instalar';
 import { vigilarPantalla } from './base/pantalla';
 import { vigilarTema } from './base/tema';
 import { abrirLaMasNueva } from './base/version';
+import { alimentacion } from './modulos/alimentacion/datos';
 import { finanzas } from './modulos/finanzas/datos';
 import { ProveedorAvisos } from './piezas/avisos';
 import Barrera from './piezas/Barrera';
@@ -17,6 +18,7 @@ import './estilos/pantallas.css';
 import './estilos/modulos.css';
 import './modulos/baldosas/baldosas.css';
 import './modulos/finanzas/finanzas.css';
+import './modulos/alimentacion/alimentacion.css';
 
 vigilarTema();
 vigilarPantalla();
@@ -32,7 +34,7 @@ async function arrancar() {
   // Aunque salga ese aviso se sigue esperando: apenas el celular responda, la app abre sola.
   const demora = setTimeout(() => noAbrio('demorado'), ESPERA_MS);
   try {
-    await Promise.all([ajustes.cargar(), finanzas.cargar(), antes.cargar()]);
+    await Promise.all([ajustes, finanzas, alimentacion, antes].map((c) => c.cargar()));
   } catch (e) {
     console.error(e);
     noAbrio(e instanceof DatosMasNuevos ? 'nueva' : 'error');

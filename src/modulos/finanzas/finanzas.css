@@ -157,10 +157,6 @@
 
 /* ---- Movimientos ---- */
 
-.panel > .filas-movs {
-  margin-bottom: -12px;
-}
-
 .fila-monto.entro {
   color: var(--entro-texto);
 }

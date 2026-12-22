@@ -1,9 +1,11 @@
 import { useState } from 'react';
 import { ajustes, ponerModulo, quitarModulo } from '../base/ajustes';
 import { useCajon } from '../base/cajon';
+import { useDatosDeAqui } from '../base/copia';
 import { MODULOS, modulo, type IdModulo, type Modulo } from '../modulos/catalogo';
-import { finanzas } from '../modulos/finanzas/datos';
-import HojaBorrar from '../modulos/finanzas/HojaBorrar';
+import BorrarAlimentacion from '../modulos/alimentacion/HojaBorrar';
+import { estaVacio } from '../modulos/alimentacion/leer';
+import BorrarFinanzas from '../modulos/finanzas/HojaBorrar';
 import { sinTocar } from '../modulos/finanzas/leer';
 import { useGuardar } from '../piezas/avisos';
 import Hoja from '../piezas/Hoja';
@@ -42,11 +44,11 @@ export default function Tienda({ alAbrir }: { alAbrir: (id: IdModulo) => void })
                   {m.estado === 'pronto' ? (
                     <span className="pronto">Pronto</span>
                   ) : puesto ? (
-                    <button type="button" className="boton" onClick={() => alAbrir(m.id)}>
+                    <button type="button" className="boton" onClick={() => alAbrir(m.id)} aria-label={`Abrir ${m.nombre}`}>
                       Abrir
                     </button>
                   ) : (
-                    <button type="button" className="boton" onClick={() => agregar(m)}>
+                    <button type="button" className="boton" onClick={() => agregar(m)} aria-label={`Agregar ${m.nombre}`}>
                       Agregar
                     </button>
                   )}
@@ -85,8 +87,10 @@ interface PropsFicha {
 /** Todo lo que conviene saber de un módulo antes de agregarlo, y cómo quitarlo. */
 function Ficha({ m, puesto, alAgregar, alAbrir, alQuitar, alCerrar }: PropsFicha) {
   const [borrando, setBorrando] = useState(false);
-  const datos = useCajon(finanzas);
-  const conDatos = m.id === 'finanzas' && !sinTocar(datos);
+  const datos = useDatosDeAqui();
+  // Solo con el permiso de Alimentación ya hay algo que borrar.
+  const conDatos = { finanzas: !sinTocar(datos.finanzas), alimentacion: !estaVacio(datos.alimentacion) || !!datos.alimentacion.permiso }[m.id];
+  const HojaBorrar = m.id === 'finanzas' ? BorrarFinanzas : BorrarAlimentacion;
   return (
     <Hoja
       titulo={m.nombre}

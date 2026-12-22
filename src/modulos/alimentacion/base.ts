@@ -1,7 +1,7 @@
 import { sinTildes } from '../../base/formato';
 import archivo from './alimentos.json';
 import { alimentoDe } from './cuentas';
-import type { Alimento, DatosAlimentacion } from './tipos';
+import type { Alimento, DatosAlimentacion, Registro } from './tipos';
 
 /*
  * La base de alimentos y cómo se busca en ella. El archivo lo arma `npm run alimentos`
@@ -15,6 +15,22 @@ const porId = new Map(ALIMENTOS.map((a) => [a.id, a]));
 
 /** El alimento, si todavía está en la base o entre los propios. */
 export const buscarId = (d: DatosAlimentacion, id: string): Alimento | undefined => d.propios.find((a) => a.id === id) ?? porId.get(id);
+
+const parecidos = (a: number, b: number) => Math.abs(a - b) <= 0.01 * Math.max(1, a, b);
+
+/**
+ * El alimento de un registro, para cambiarle la cantidad: con los valores que quedaron en el
+ * diario, su porción y las que tenga hoy el alimento. Si los valores ya no son los mismos,
+ * no dice de dónde salieron: sería la fuente de otros.
+ */
+export function deRegistro(d: DatosAlimentacion, r: Registro): Alimento {
+  const suyo = alimentoDe(r);
+  const actual = buscarId(d, r.alimentoId);
+  if (!actual) return suyo;
+  const porciones = [...suyo.porciones, ...actual.porciones.filter((p) => !suyo.porciones.some((x) => x.nombre === p.nombre))];
+  const igual = (['kcal', 'proteinas', 'carbohidratos', 'grasas'] as const).every((n) => parecidos(suyo[n], actual[n]));
+  return igual ? { ...actual, nombre: r.nombre, porciones } : { ...suyo, categoria: actual.categoria, porciones };
+}
 
 /** Los últimos que se anotaron, sin repetir. Los que ya no están en la lista salen con los valores del diario. */
 export function recientes(d: DatosAlimentacion, cuantos = 15): Alimento[] {

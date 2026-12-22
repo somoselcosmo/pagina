@@ -1,17 +1,22 @@
-import { useCallback, useState } from 'react';
+import { useState } from 'react';
 import { ajustes, ponerModulo } from './base/ajustes';
 import { useCapa } from './base/useCapa';
+import Alimentacion, { type VistaAlimentacion } from './modulos/alimentacion/Alimentacion';
 import type { IdModulo } from './modulos/catalogo';
 import Finanzas, { type VistaFinanzas } from './modulos/finanzas/Finanzas';
 import Ajustes from './pantallas/Ajustes';
 import Inicio from './pantallas/Inicio';
 import Tienda from './pantallas/Tienda';
-import TraerDatos from './pantallas/TraerDatos';
+import TraerDatos, { type Fuente } from './pantallas/TraerDatos';
 import AvisoVersion from './piezas/AvisoVersion';
 import BarraAbajo from './piezas/BarraAbajo';
 
 type Seccion = 'inicio' | 'tienda' | 'ajustes';
-type Lugar = { en: Seccion } | { en: 'finanzas'; vista: VistaFinanzas; anotar?: boolean } | { en: 'traer'; desde: Lugar };
+type Lugar =
+  | { en: Seccion }
+  | { en: 'finanzas'; vista: VistaFinanzas; anotar?: boolean }
+  | { en: 'alimentacion'; vista: VistaAlimentacion }
+  | { en: 'traer'; fuente: Fuente; desde: Lugar };
 
 const SECCIONES = [
   { id: 'inicio', texto: 'Inicio', icono: 'inicio' },
@@ -21,17 +26,31 @@ const SECCIONES = [
 
 const INICIO: Lugar = { en: 'inicio' };
 
-/** El atajo del ícono («Anotar un gasto») abre la app en /?abrir=anotar. */
+/** Por dónde se entra a cada módulo, y a dónde se va directo a anotar. */
+const ENTRADA: Record<IdModulo, Lugar> = {
+  finanzas: { en: 'finanzas', vista: 'resumen' },
+  alimentacion: { en: 'alimentacion', vista: 'diario' },
+};
+const ANOTAR: Record<IdModulo, Lugar> = {
+  finanzas: { en: 'finanzas', vista: 'resumen', anotar: true },
+  alimentacion: { en: 'alimentacion', vista: 'agregar' },
+};
+
+/** Los atajos del ícono: «Anotar un gasto» abre la app en /?abrir=anotar, y «Anotar una comida», en /?abrir=comida. */
+const ATAJOS: Record<string, IdModulo> = { anotar: 'finanzas', comida: 'alimentacion' };
 function lugarInicial(): Lugar {
   const pide = new URLSearchParams(location.search).get('abrir');
-  if (pide) history.replaceState(null, '', '/');
-  return pide === 'anotar' && ajustes.valor().modulos.includes('finanzas') ? { en: 'finanzas', vista: 'resumen', anotar: true } : INICIO;
+  if (!pide) return INICIO;
+  history.replaceState(null, '', '/');
+  const id = Object.hasOwn(ATAJOS, pide) ? ATAJOS[pide] : null;
+  return id && ajustes.valor().modulos.includes(id) ? ANOTAR[id] : INICIO;
 }
 
 /** A dónde lleva «atrás» desde cada lugar. */
 function anterior(l: Lugar): Lugar {
   if (l.en === 'traer') return l.desde;
-  if (l.en === 'finanzas' && l.vista !== 'resumen') return { en: 'finanzas', vista: 'resumen' };
+  if (l.en === 'finanzas' && l.vista !== 'resumen') return ENTRADA.finanzas;
+  if (l.en === 'alimentacion' && l.vista !== 'diario') return ENTRADA.alimentacion;
   return INICIO;
 }
 
@@ -44,9 +63,8 @@ export default function App() {
     return a.en !== 'inicio'; // si todavía no llega a Inicio, «atrás» sigue sirviendo
   });
 
-  const irAFinanzas = useCallback((vista: VistaFinanzas = 'resumen', anotar = false) => setLugar({ en: 'finanzas', vista, anotar }), []);
-  const abrir = (id: IdModulo) => id === 'finanzas' && irAFinanzas();
-  const traer = () => setLugar((l) => ({ en: 'traer', desde: l }));
+  const abrir = (id: IdModulo) => setLugar(ENTRADA[id]);
+  const traer = (fuente: Fuente) => setLugar((l) => ({ en: 'traer', fuente, desde: l }));
 
   return (
     <div className="app">
@@ -55,24 +73,34 @@ export default function App() {
         <Finanzas
           vista={lugar.vista}
           anotar={lugar.anotar}
-          alCambiarVista={(vista) => irAFinanzas(vista)}
+          alCambiarVista={(vista) => setLugar({ en: 'finanzas', vista })}
           alSalir={() => setLugar(INICIO)}
-          alTraer={traer}
+          alTraer={() => traer('mis-finanzas')}
+        />
+      )}
+      {lugar.en === 'alimentacion' && (
+        <Alimentacion
+          vista={lugar.vista}
+          alCambiarVista={(vista) => setLugar({ en: 'alimentacion', vista })}
+          alSalir={() => setLugar(INICIO)}
+          alTraer={() => traer('avocado')}
         />
       )}
       {lugar.en === 'traer' && (
         <TraerDatos
+          fuente={lugar.fuente}
           alVolver={() => setLugar(lugar.desde)}
-          alVerFinanzas={() => {
+          alVer={(id) => {
+            if (!id) return setLugar(INICIO);
             // Si se devolvieron los datos, el módulo pudo haberse quitado: se vuelve a poner.
-            ajustes.cambiar((a) => ponerModulo(a, 'finanzas')).catch(() => {});
-            irAFinanzas();
+            ajustes.cambiar((a) => ponerModulo(a, id)).catch(() => {});
+            abrir(id);
           }}
         />
       )}
-      {lugar.en === 'inicio' && <Inicio alAbrirFinanzas={(anotar) => irAFinanzas('resumen', anotar)} alIrATienda={() => setLugar({ en: 'tienda' })} />}
+      {lugar.en === 'inicio' && <Inicio alAbrir={abrir} alAnotar={(id) => setLugar(ANOTAR[id])} alIrATienda={() => setLugar({ en: 'tienda' })} />}
       {lugar.en === 'tienda' && <Tienda alAbrir={abrir} />}
-      {lugar.en === 'ajustes' && <Ajustes alTraer={traer} />}
+      {lugar.en === 'ajustes' && <Ajustes alTraer={() => traer('copia')} />}
       {(lugar.en === 'inicio' || lugar.en === 'tienda' || lugar.en === 'ajustes') && (
         <BarraAbajo etiqueta="Secciones" botones={SECCIONES} actual={lugar.en} alIr={(en) => setLugar({ en })} />
       )}

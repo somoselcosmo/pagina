@@ -52,11 +52,15 @@ export const porciento = (fraccion: number) => `${Math.round(fraccion * 100)} %`
 /** 1 movimiento, 2 movimientos */
 export const cuantos = (n: number, uno: string, varios: string) => `${miles.format(n)} ${n === 1 ? uno : varios}`;
 
-/** 'a', 'a y b', 'a, b y c' */
+/** 'a', 'a y b', 'a, b y c'; y 'arroz e hígado', como se dice. */
 export function enLista(partes: string[]): string {
   if (partes.length < 2) return partes[0] ?? '';
-  return `${partes.slice(0, -1).join(', ')} y ${partes[partes.length - 1]}`;
+  const ultima = partes[partes.length - 1];
+  return `${partes.slice(0, -1).join(', ')} ${/^h?i(?![aeou])/.test(sinTildes(ultima)) ? 'e' : 'y'} ${ultima}`;
 }
+
+/** Para seguir una frase: 'Jugo de mora' → 'jugo de mora'. Las siglas se quedan igual. */
+export const minuscula = (t: string) => (/^\p{Lu}\p{Ll}/u.test(t) ? t[0].toLocaleLowerCase('es') + t.slice(1) : t);
 
 /** Para comparar textos sin fijarse en mayúsculas ni tildes. */
 export const sinTildes = (t: string) => t.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLocaleLowerCase('es').trim();

@@ -34,14 +34,16 @@ export const MODULOS: readonly Modulo[] = [
   {
     id: 'alimentacion',
     nombre: 'Alimentación',
-    frase: 'Comidas, calorías, agua y peso en un solo lugar.',
-    estado: 'pronto',
+    frase: 'Anota lo que comes y mira cómo van tus calorías, el agua y el peso.',
+    estado: 'listo',
     hace: [
-      'Diario de comidas con calorías y nutrientes',
-      'Alimentos propios y comidas que repites',
+      'Diario de comidas, con más de 500 alimentos y platos colombianos',
+      'Una meta de calorías: calculada, o la que te dio tu nutricionista',
       'Agua, peso y suplementos',
+      'Tus propios alimentos, con los datos de la etiqueta',
+      'Tabla del diario para abrir en Excel',
     ],
-    guarda: 'Lo que comes, tu peso y tus metas. Son datos de salud: se piden con permiso y se quedan en tu celular.',
+    guarda: 'Lo que comes, el agua, los suplementos y, si quieres, tu peso. Son datos de salud: se guardan solo si das permiso, y se quedan en tu celular.',
   },
 ];
 

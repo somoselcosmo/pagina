@@ -14,6 +14,10 @@ const ponerNombre: Plugin = {
 export default defineConfig({
   define: { __VERSION__: JSON.stringify(paquete.version) },
   test: { include: ['pruebas/*.test.ts'], css: true },
+  build: {
+    // La base de alimentos va en su propio archivo: cambia poco, y así una versión nueva no la baja otra vez.
+    rolldownOptions: { output: { codeSplitting: { groups: [{ name: 'alimentos', test: /alimentos\.json$/ }] } } },
+  },
   plugins: [
     react(),
     ponerNombre,
@@ -47,6 +51,7 @@ export default defineConfig({
         ],
         shortcuts: [
           { name: 'Anotar un gasto', url: '/?abrir=anotar', icons: [{ src: 'iconos/icono-192.png', sizes: '192x192', type: 'image/png' }] },
+          { name: 'Anotar una comida', url: '/?abrir=comida', icons: [{ src: 'iconos/icono-192.png', sizes: '192x192', type: 'image/png' }] },
         ],
       },
     }),

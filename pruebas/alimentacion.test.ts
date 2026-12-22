@@ -1,21 +1,25 @@
 import { describe, expect, it } from 'vitest';
 import { DatosMasNuevos } from '../src/base/cajon';
 import { leerDecimal, paraCampo, soloDecimal } from '../src/base/formato';
-import { ALIMENTOS, buscar, buscarId, CATEGORIAS, porCategoria, recientes } from '../src/modulos/alimentacion/base';
+import { ALIMENTOS, buscar, buscarId, CATEGORIAS, deRegistro, porCategoria, recientes } from '../src/modulos/alimentacion/base';
 import {
   anotar, copiarA, marcarToma, nuevoRegistro, ponerAgua, ponerCuerpo, ponerMetaAMano, ponerPeso, ponerPropio, ponerRegistro, ponerSuplemento,
   quitarPeso, quitarPropio, quitarRegistros, quitarSuplemento, sinPeso, sumarAgua,
 } from '../src/modulos/alimentacion/cambios';
 import {
-  alimentoDe, aguaDe, calcular, edad, escalaPeso, kilosAlMes, listaPesos, metaAgua, metaDe, pesoDe, pesosRecientes, racha, repartir,
-  resumenDia, sumar, totales, ultimosDias,
+  alimentoDe, aguaDe, baldosasPuestas, calcular, comidaSugerida, diferenciaPeso, edad, enVasos, escalaPeso, kilosAlMes, listaPesos, loQueQueda, metaAgua, metaDe,
+  pesoDe, pesosRecientes, racha, repartir, resumenDia, sumar, totales, ultimosDias,
 } from '../src/modulos/alimentacion/cuentas';
+import { csvDiario, csvPesos } from '../src/modulos/alimentacion/excel';
 import { hayNuevo, juntar } from '../src/modulos/alimentacion/juntar';
 import { estaVacio, leerAlimentacion, leerAvocado, tienePeso } from '../src/modulos/alimentacion/leer';
+import { loQueHay } from '../src/modulos/alimentacion/paraTraer';
 import { cantidadConPeso, cantidadDe, enPlural, fraccion, gramos } from '../src/modulos/alimentacion/porciones';
 import type { Alimento, Comida, Cuerpo, DatosAlimentacion, Registro } from '../src/modulos/alimentacion/tipos';
 
 const HOY = '2026-12-22';
+/** El espacio de «80 g» es de los que no se parten; aquí se compara como uno normal. */
+const plano = (t: string) => t.replace(/\s/g, ' ');
 const vacio = () => leerAlimentacion(undefined).datos;
 const con = (cambios: Partial<DatosAlimentacion>): DatosAlimentacion => ({ ...vacio(), ...cambios });
 const reg = (id: string, fecha: string, comida: Comida, kcal: number, mas: Partial<Registro> = {}): Registro => ({
@@ -253,6 +257,72 @@ describe('el diario', () => {
   });
 });
 
+describe('lo que se propone y cómo se muestra', () => {
+  it('la comida de hoy sale de la hora', () => {
+    const a = (hora: number) => comidaSugerida(vacio(), HOY, HOY, hora);
+    expect([0, 3, 4, 10, 11, 15, 16, 17, 18, 23].map(a)).toEqual([
+      'snacks', 'snacks', 'desayuno', 'desayuno', 'almuerzo', 'almuerzo', 'snacks', 'snacks', 'cena', 'cena',
+    ]);
+  });
+  it('otro día, la primera comida que esté vacía', () => {
+    const ayer = '2026-12-21';
+    expect(comidaSugerida(vacio(), ayer, HOY, 20)).toBe('desayuno');
+    const d = con({ registros: [reg('1', ayer, 'desayuno', 1), reg('2', ayer, 'cena', 1), reg('3', HOY, 'almuerzo', 1)] });
+    expect(comidaSugerida(d, ayer, HOY, 7)).toBe('almuerzo');
+    const lleno = con({ registros: (['desayuno', 'almuerzo', 'cena', 'snacks'] as const).map((c) => reg(c, ayer, c, 1)) });
+    expect(comidaSugerida(lleno, ayer, HOY, 7)).toBe('snacks');
+  });
+  it('las baldosas van enteras y la fila se completa al llegar a la meta, no antes', () => {
+    expect([0, 1, 125, 250, 1999, 2000, 5000].map((k) => baldosasPuestas(k, 2000))).toEqual([0, 1, 1, 2, 15, 16, 16]);
+    expect(baldosasPuestas(0, null)).toBe(16);
+  });
+  it('lo que falta para la meta, el agua y el peso se dicen con palabras', () => {
+    expect(loQueQueda(1143, 1829)).toBe('Te quedan 686 kcal');
+    expect(loQueQueda(1143, 1829, true)).toBe('Quedaron 686 kcal');
+    expect(loQueQueda(2000, 2000)).toBe('Justo en la meta');
+    expect(loQueQueda(3150, 2000)).toBe('1.150 kcal por encima de la meta');
+    expect(enVasos(con({ agua: { [HOY]: 625 } }), HOY, HOY)).toBe('2,5 de 8 vasos');
+    expect(enVasos(con({ metaAguaMl: 3000 }), HOY, HOY)).toBe('0 de 12 vasos');
+    expect([-1.24, 0.3, 0.04, 0].map(diferenciaPeso)).toEqual(['1,2 kg menos', '0,3 kg más', 'Igual', 'Igual']);
+  });
+  it('dice todo lo que se borra', () => {
+    expect(loQueHay(vacio())).toEqual([]);
+    const d = con({ registros: [reg('a', HOY, 'cena', 100)], propios: [pan], agua: { [HOY]: 250 }, pesos: { [HOY]: 70, '2026-12-20': 71 } });
+    expect(loQueHay(d)).toEqual(['1 alimento anotado', '1 alimento creado por ti', '1 día de agua', '2 pesos']);
+  });
+  it('la tabla para Excel va por fecha y en el orden de las comidas', () => {
+    const l = [
+      reg('1', HOY, 'cena', 300.4, { nombre: 'Arroz; con pollo', porcion: 'plato', cantidad: 1.5, gramos: 525 }),
+      reg('2', '2026-12-20', 'snacks', 95, { porcion: 'g', gramos: 80.25 }),
+      reg('3', HOY, 'desayuno', 152),
+    ];
+    const lineas = csvDiario(l).replace(/^\ufeff/, '').trim().split(/\r?\n/);
+    expect(lineas[0]).toBe('Fecha;Comida;Alimento;Cantidad;Gramos;Calorías;Proteínas (g);Carbohidratos (g);Grasas (g)');
+    expect(lineas.slice(1).map((x) => x.split(';').slice(0, 2))).toEqual([['2026-12-20', 'Entre comidas'], [HOY, 'Desayuno'], [HOY, 'Cena']]);
+    expect(lineas[1]).toBe('2026-12-20;Entre comidas;Arepa;80 g;80,3;95;10;20;5');
+    expect(lineas[3]).toBe('2026-12-22;Cena;"Arroz; con pollo";1½ platos;525;300;10;20;5');
+    expect(l.map((r) => r.id)).toEqual(['1', '2', '3']); // no desordena el diario
+    expect(csvPesos({ [HOY]: 70.5, '2026-12-01': 71 })).toContain('2026-12-01;71');
+  });
+  it('un registro viejo se cambia con sus propios valores y dice la fuente solo si son los mismos', () => {
+    const ajiaco = buscarId(vacio(), 'ajiaco')!;
+    const r = nuevoRegistro(ajiaco, HOY, 'almuerzo', ajiaco.porciones[0].nombre, 2);
+    const igual = deRegistro(vacio(), r);
+    expect(igual).toMatchObject({ id: 'ajiaco', lleva: ajiaco.lleva });
+    expect(igual.porciones.map((p) => p.nombre)).toEqual(ajiaco.porciones.map((p) => p.nombre));
+    expect(nuevoRegistro(igual, HOY, 'almuerzo', r.porcion, 2, r.id).kcal).toBeCloseTo(r.kcal);
+
+    const viejo = deRegistro(vacio(), { ...r, porcion: 'plato de la abuela', kcal: r.kcal * 2 });
+    expect(viejo).not.toHaveProperty('lleva');
+    expect(viejo.categoria).toBe(ajiaco.categoria);
+    expect(viejo.porciones[0].nombre).toBe('plato de la abuela');
+    expect(viejo.porciones).toHaveLength(ajiaco.porciones.length + 1);
+    expect(viejo.kcal).toBeCloseTo(ajiaco.kcal * 2);
+
+    expect(deRegistro(vacio(), reg('1', HOY, 'cena', 200, { alimentoId: 'ya-no-esta' })).nombre).toBe('Arepa');
+  });
+});
+
 describe('agua, peso y suplementos', () => {
   it('el agua no baja de cero ni pasa del tope', () => {
     let d = sumarAgua(vacio(), HOY, 250);
@@ -371,7 +441,7 @@ describe('buscar alimentos', () => {
 describe('cómo se escriben las cantidades', () => {
   it('las fracciones y los gramos', () => {
     expect([0.25, 0.5, 0.75, 1, 1.5, 2, 12.25, 1.3, 0.33].map(fraccion)).toEqual(['¼', '½', '¾', '1', '1½', '2', '12¼', '1,3', '0,33']);
-    expect([4.5, 9, 10.4, 1250].map(gramos)).toEqual(['4,5 g', '9 g', '10 g', '1.250 g']);
+    expect([4.5, 9, 10.4, 1250].map(gramos).map(plano)).toEqual(['4,5 g', '9 g', '10 g', '1.250 g']);
   });
   it('las porciones en plural', () => {
     const plurales = {
@@ -391,12 +461,12 @@ describe('cómo se escriben las cantidades', () => {
     }
   });
   it('con la cantidad', () => {
-    expect(cantidadConPeso('arepa mediana', 1, 110)).toBe('1 arepa mediana (110 g)');
-    expect(cantidadConPeso('arepa mediana', 1.5, 165)).toBe('1½ arepas medianas (165 g)');
-    expect(cantidadConPeso('taza', 0.5, 80)).toBe('½ taza (80 g)');
-    expect(cantidadConPeso('g', 35, 35)).toBe('35 g');
-    expect(cantidadDe('media pechuga', 1, 90)).toBe('media pechuga');
-    expect(cantidadDe('media pechuga', 2, 180)).toBe('2 medias pechugas');
+    expect(plano(cantidadConPeso('arepa mediana', 1, 110))).toBe('1 arepa mediana (110 g)');
+    expect(plano(cantidadConPeso('arepa mediana', 1.5, 165))).toBe('1½ arepas medianas (165 g)');
+    expect(plano(cantidadConPeso('taza', 0.5, 80))).toBe('½ taza (80 g)');
+    expect(plano(cantidadConPeso('g', 35, 35))).toBe('35 g');
+    expect(plano(cantidadDe('media pechuga', 1, 90))).toBe('media pechuga');
+    expect(plano(cantidadDe('media pechuga', 2, 180))).toBe('2 medias pechugas');
   });
   it('lo que se escribe en un campo', () => {
     expect(['1.5', '1,5', 'a12,3,4b', '7', ',5', ''].map(soloDecimal)).toEqual(['1,5', '1,5', '12,34', '7', ',5', '']);

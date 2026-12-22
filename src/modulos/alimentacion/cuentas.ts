@@ -1,4 +1,5 @@
 import { fechaDe, sumarDias } from '../../base/fechas';
+import { decimal, redondo } from './porciones';
 import { COMIDAS } from './tipos';
 import type {
   Actividad, Alimento, Comida, Cuerpo, DatosAlimentacion, Nutrientes, Objetivo, PorDia, Registro, Ritmo, Sexo,
@@ -33,6 +34,13 @@ export const nutrientesDe = (a: Nutrientes, gramos: number) => porVeces(a, gramo
 
 /** Los registros de un día, en el orden en que se anotaron. */
 export const delDia = (d: DatosAlimentacion, fecha: string) => d.registros.filter((r) => r.fecha === fecha);
+
+/** La comida que se propone al anotar: hoy, según la hora; otro día, la primera que esté vacía. */
+export function comidaSugerida(d: DatosAlimentacion, fecha: string, hoy: string, hora: number): Comida {
+  if (fecha === hoy) return hora < 4 ? 'snacks' : hora < 11 ? 'desayuno' : hora < 16 ? 'almuerzo' : hora < 18 ? 'snacks' : 'cena';
+  const llenas = new Set(delDia(d, fecha).map((r) => r.comida));
+  return COMIDAS.find((c) => !llenas.has(c.id))?.id ?? 'snacks';
+}
 
 export interface ResumenDia {
   fecha: string;
@@ -156,6 +164,21 @@ export function metaDe(d: DatosAlimentacion, hoy: string): MetaDia | null {
   return kcal ? { kcal, ...repartir(kcal, kg), aMano: d.metaKcal !== null } : null;
 }
 
+/** Cuánto falta para la meta del día, sin regaños si uno se pasó. */
+export function loQueQueda(kcal: number, meta: number, yaPaso = false): string {
+  const faltan = meta - kcal;
+  if (faltan === 0) return 'Justo en la meta';
+  if (faltan < 0) return `${redondo(-faltan)} kcal por encima de la meta`;
+  return `${yaPaso ? 'Quedaron' : 'Te quedan'} ${redondo(faltan)} kcal`;
+}
+
+/** Las baldosas de la fila que muestra cómo va el día. */
+export const BALDOSAS = 16;
+
+/** Cuántas van puestas: siempre enteras, y la fila solo se completa al llegar a la meta. Sin meta se ve completa. */
+export const baldosasPuestas = (kcal: number, meta: number | null) =>
+  meta === null ? BALDOSAS : kcal <= 0 ? 0 : Math.min(BALDOSAS, Math.max(1, Math.floor((kcal / meta) * BALDOSAS)));
+
 /** Reparto orientativo de las calorías del día entre las comidas. */
 export const REPARTO: Record<Comida, number> = { desayuno: 0.25, almuerzo: 0.35, cena: 0.25, snacks: 0.15 };
 
@@ -178,6 +201,10 @@ export const aguaDe = (pesoKg: number | null) =>
 
 export const metaAgua = (d: DatosAlimentacion, hoy: string) => d.metaAguaMl ?? aguaDe(pesoDe(d, hoy));
 
+/** '3 de 8 vasos' */
+export const enVasos = (d: DatosAlimentacion, fecha: string, hoy: string) =>
+  `${decimal((d.agua[fecha] ?? 0) / VASO)} de ${Math.round(metaAgua(d, hoy) / VASO)} vasos`;
+
 // ---------- Peso ----------
 
 export interface PesoDia {
@@ -196,6 +223,12 @@ export const ultimoPeso = (l: PesoDia[], hoy: string): PesoDia | undefined => l.
 
 /** El peso con el que se hacen las cuentas, o null si no lo ha dado. */
 export const pesoDe = (d: DatosAlimentacion, hoy: string): number | null => ultimoPeso(listaPesos(d.pesos), hoy)?.kg ?? d.cuerpo?.pesoKg ?? null;
+
+/** «1,2 kg menos», «0,3 kg más» o «Igual», para comparar dos pesos. */
+export function diferenciaPeso(kg: number): string {
+  const n = Math.round(Math.abs(kg) * 10) / 10;
+  return n === 0 ? 'Igual' : `${decimal(n)} kg ${kg < 0 ? 'menos' : 'más'}`;
+}
 
 export const DIAS_GRAFICA = 90;
 

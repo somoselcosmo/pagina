@@ -64,6 +64,13 @@ export function ponerCuerpo(d: D, cuerpo: Cuerpo, hoy: string): D {
   return pesoDe({ ...con, cuerpo: null }, hoy) === cuerpo.pesoKg ? con : ponerPeso(con, hoy, cuerpo.pesoKg);
 }
 export const ponerMetaAMano = (d: D, kcal: number): D => ({ ...d, metaKcal: Math.round(kcal) });
+/** Se sigue anotando igual, pero sin comparar con nada. Los pesos anotados no se tocan. */
+export const quitarMeta = (d: D): D => ({ ...d, cuerpo: null, metaKcal: null });
+/** null para volver a la calculada */
+export const ponerMetaAgua = (d: D, ml: number | null): D => ({ ...d, metaAguaMl: ml });
+
+/** Lo que cambian las hojas de metas y de peso, para poder devolverlo todo junto. */
+export const metasDe = ({ cuerpo, metaKcal, metaAguaMl, pesos, permisoPeso }: D) => ({ cuerpo, metaKcal, metaAguaMl, pesos, permisoPeso });
 
 // ---------- Suplementos ----------
 
@@ -79,6 +86,9 @@ export function marcarToma(d: D, fecha: string, id: string, si: boolean): D {
 }
 
 // ---------- Permisos ----------
+
+export const aceptar = (d: D, cuando: string): D => ({ ...d, permiso: cuando });
+export const aceptarPeso = (d: D, cuando: string): D => ({ ...d, permisoPeso: d.permisoPeso || cuando });
 
 /** Quita el peso y todo lo demás del cuerpo. Las metas quedan con el mismo número, como puestas a mano. */
 export function sinPeso(d: D, hoy: string): D {

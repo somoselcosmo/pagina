@@ -2,16 +2,18 @@ import { useState } from 'react';
 import { ajustes } from '../base/ajustes';
 import { puedeCompartir } from '../base/archivos';
 import { useCajon } from '../base/cajon';
-import { antes, devolver } from '../base/copia';
-import { momento } from '../base/fechas';
-import { cuantos, dinero } from '../base/formato';
+import { antes, devolver, useDatosDeAqui, type DatosModulos } from '../base/copia';
+import { mayuscula, momento } from '../base/fechas';
+import { cuantos, dinero, enLista } from '../base/formato';
 import { instalar, useInstalar } from '../base/instalar';
 import { cambiarTema, useTema, type Tema } from '../base/tema';
 import { useHoy } from '../base/useHoy';
+import { loQueHay } from '../modulos/alimentacion/paraTraer';
+import { modulo } from '../modulos/catalogo';
 import { saldo } from '../modulos/finanzas/cuentas';
-import { finanzas } from '../modulos/finanzas/datos';
 import { NOMBRE } from '../nombre';
 import { useGuardar } from '../piezas/avisos';
+import Comparar from '../piezas/Comparar';
 import Confirmar from '../piezas/Confirmar';
 import Icono, { type NombreIcono } from '../piezas/Icono';
 import { useCopia } from '../piezas/useCopia';
@@ -22,10 +24,17 @@ const TEMAS: readonly { valor: Tema; texto: string; icono: NombreIcono }[] = [
   { valor: 'oscuro', texto: 'Oscuro', icono: 'luna' },
 ];
 
+/** Lo que tiene un módulo, en una línea. */
+const loDe = {
+  finanzas: (d: DatosModulos['finanzas']) => `${cuantos(d.movimientos.length, 'movimiento', 'movimientos')}, saldo ${dinero(saldo(d))}`,
+  alimentacion: (d: DatosModulos['alimentacion']) => mayuscula(enLista(loQueHay(d))) || NADA,
+};
+const NADA = 'Nada anotado';
+
 export default function Ajustes({ alTraer }: { alTraer: () => void }) {
   const a = useCajon(ajustes);
   const foto = useCajon(antes);
-  const f = useCajon(finanzas);
+  const aqui = useDatosDeAqui();
   const tema = useTema();
   const forma = useInstalar();
   const hoy = useHoy();
@@ -55,7 +64,7 @@ export default function Ajustes({ alTraer }: { alTraer: () => void }) {
 
         <section className="panel">
           <h2>Traer datos</h2>
-          <p>Desde Mis Finanzas, o desde una copia de esta app.</p>
+          <p>Desde Mis Finanzas, desde Avocado o desde una copia de esta app.</p>
           <button type="button" className="boton boton-suave boton-con-icono" onClick={alTraer}>
             <Icono nombre="traer" tamano={20} /> Escoger un archivo
           </button>
@@ -107,21 +116,31 @@ export default function Ajustes({ alTraer }: { alTraer: () => void }) {
             if (await guardar(devolver, { texto: 'Listo, todo quedó como antes' })) setDevolviendo(false);
           }}
         >
-          <p>El {momento(foto.fecha, hoy)} trajiste datos de un archivo. Al devolverte, Finanzas pasa de lo que tiene ahora a lo que tenía en ese momento:</p>
-          <dl className="comparar">
-            <div>
-              <dt>Ahora</dt>
-              <dd>
-                {cuantos(f.movimientos.length, 'movimiento', 'movimientos')}, saldo {dinero(saldo(f))}
-              </dd>
-            </div>
-            <div>
-              <dt>Antes</dt>
-              <dd>
-                {foto.finanzas ? `${cuantos(foto.finanzas.movimientos.length, 'movimiento', 'movimientos')}, saldo ${dinero(saldo(foto.finanzas))}` : 'Nada anotado'}
-              </dd>
-            </div>
-          </dl>
+          <p>El {momento(foto.fecha, hoy)} trajiste datos de un archivo. Al devolverte, queda lo que había en ese momento:</p>
+          {foto.finanzas !== undefined && (
+            <>
+              <h3>{modulo('finanzas').nombre}</h3>
+              <Comparar
+                frases
+                filas={[
+                  ['Ahora', loDe.finanzas(aqui.finanzas)],
+                  ['Antes', foto.finanzas ? loDe.finanzas(foto.finanzas) : NADA],
+                ]}
+              />
+            </>
+          )}
+          {foto.alimentacion !== undefined && (
+            <>
+              <h3>{modulo('alimentacion').nombre}</h3>
+              <Comparar
+                frases
+                filas={[
+                  ['Ahora', loDe.alimentacion(aqui.alimentacion)],
+                  ['Antes', foto.alimentacion ? loDe.alimentacion(foto.alimentacion) : NADA],
+                ]}
+              />
+            </>
+          )}
           <p>Lo que hayas anotado después de traer el archivo se pierde.</p>
         </Confirmar>
       )}

@@ -1,51 +1,75 @@
-import { useEffect, useRef, useState } from 'react';
-import { useCajon } from '../base/cajon';
-import { ArchivoNoSirve, devolver, leerArchivo, MAX_ARCHIVO, planear, traer, type Leido, type Modo } from '../base/copia';
-import { fechaCorta, momento } from '../base/fechas';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import {
+  ArchivoNoSirve, conPermiso, devolver, faltaPermiso, leerArchivo, MAX_ARCHIVO, planear, traer, useDatosDeAqui, type DatosModulos, type Leido, type Modo, type Plan,
+} from '../base/copia';
+import { momento } from '../base/fechas';
 import { cuantos, dinero, enLista } from '../base/formato';
 import { useHoy } from '../base/useHoy';
-import { totales, type Totales } from '../modulos/finanzas/cuentas';
-import { finanzas } from '../modulos/finanzas/datos';
-import type { Junta } from '../modulos/finanzas/juntar';
-import type { Descartados } from '../modulos/finanzas/leer';
+import * as traerA from '../modulos/alimentacion/paraTraer';
+import { AvisoSalud, FALTA_PERMISO, TextoPermisoPeso } from '../modulos/alimentacion/Permiso';
+import { modulo, type IdModulo } from '../modulos/catalogo';
+import { totales } from '../modulos/finanzas/cuentas';
+import * as traerF from '../modulos/finanzas/paraTraer';
 import { useGuardar } from '../piezas/avisos';
+import Casilla from '../piezas/Casilla';
+import Comparar from '../piezas/Comparar';
+import Escoger from '../piezas/Escoger';
 import Icono from '../piezas/Icono';
+import Segmento from '../piezas/Segmento';
+
+export type Fuente = Leido['de'];
+
+const FUENTES = [
+  { valor: 'mis-finanzas', texto: 'Mis Finanzas' },
+  { valor: 'avocado', texto: 'Avocado' },
+  { valor: 'copia', texto: 'Esta app' },
+] as const;
+
+/** De dónde sale el archivo, según lo que se vaya a traer. */
+const PASOS: Record<Fuente, { abrir: string; boton: string; archivo: string; queda: string }> = {
+  'mis-finanzas': {
+    abrir: 'Abre Mis Finanzas y entra a Ajustes.',
+    boton: 'Descargar copia',
+    archivo: 'mis-finanzas',
+    queda: 'Mis Finanzas se queda como está, con todos sus datos.',
+  },
+  avocado: {
+    abrir: 'Abre Avocado y entra a Ajustes.',
+    boton: 'Guardar una copia',
+    archivo: 'avocado-copia',
+    queda: 'Avocado se queda como está, con todos sus datos.',
+  },
+  copia: {
+    abrir: 'En el celular donde tienes tus datos, abre esta app y entra a Ajustes.',
+    boton: 'Guardar una copia',
+    archivo: 'copia-modulos',
+    queda: 'Si la copia está en otro celular, pásala a este por Drive o por correo.',
+  },
+};
+
+const VER: Record<IdModulo, string> = { finanzas: 'Ver mis finanzas', alimentacion: 'Ver mi diario' };
 
 interface Props {
+  /** Desde dónde se quiere traer, si ya se sabe */
+  fuente: Fuente;
   alVolver: () => void;
-  alVerFinanzas: () => void;
+  /** Al terminar: a un módulo, o a Inicio si el archivo traía varios */
+  alVer: (id: IdModulo | null) => void;
 }
 
-/** Lo que el archivo agrega, dicho en una frase. */
-function loNuevo(n: Junta['nuevos']): string {
-  return enLista([
-    ...(n.movimientos ? [cuantos(n.movimientos, 'movimiento', 'movimientos')] : []),
-    ...(n.metas ? [cuantos(n.metas, 'meta', 'metas')] : []),
-    ...(n.deudas ? [cuantos(n.deudas, 'deuda', 'deudas')] : []),
-    ...(n.abonos ? [cuantos(n.abonos, 'pago o aporte', 'pagos o aportes')] : []),
-    ...(n.presupuestos ? [cuantos(n.presupuestos, 'límite', 'límites')] : []),
-    ...(n.categorias ? [cuantos(n.categorias, 'categoría', 'categorías')] : []),
-  ]);
-}
-
-function loDanado(d: Descartados): string {
-  return enLista([
-    ...(d.movimientos ? [cuantos(d.movimientos, 'movimiento', 'movimientos')] : []),
-    ...(d.metas ? [cuantos(d.metas, 'meta', 'metas')] : []),
-    ...(d.deudas ? [cuantos(d.deudas, 'deuda', 'deudas')] : []),
-    ...(d.abonos ? [cuantos(d.abonos, 'pago o aporte', 'pagos o aportes')] : []),
-  ]);
-}
-
-export default function TraerDatos({ alVolver, alVerFinanzas }: Props) {
-  const aqui = useCajon(finanzas);
+export default function TraerDatos({ fuente: inicial, alVolver, alVer }: Props) {
+  const aqui = useDatosDeAqui();
   const hoy = useHoy();
   const guardar = useGuardar();
+  const [fuente, setFuente] = useState(inicial);
   const [leido, setLeido] = useState<Leido | null>(null);
   const [modo, setModo] = useState<Modo>('juntar');
+  const [acepta, setAcepta] = useState({ comida: false, peso: false });
+  const [sinPermiso, setSinPermiso] = useState('');
   const [error, setError] = useState('');
   const [hecho, setHecho] = useState(false);
   const archivo = useRef<HTMLInputElement>(null);
+  const casilla = useRef<HTMLInputElement>(null);
   const contenido = useRef<HTMLElement>(null);
   const paso = hecho ? 'hecho' : leido ? 'revisar' : 'escoger';
   useEffect(() => {
@@ -57,17 +81,40 @@ export default function TraerDatos({ alVolver, alVerFinanzas }: Props) {
     setError('');
     try {
       if (f.size > MAX_ARCHIVO) throw new ArchivoNoSirve('Ese archivo es demasiado grande para ser una copia.');
-      setLeido(leerArchivo(await f.text()));
+      const l = leerArchivo(await f.text());
+      setLeido(l);
+      setFuente(l.de);
       setModo('juntar');
+      setAcepta({ comida: false, peso: false });
+      setSinPermiso('');
     } catch (e) {
       setLeido(null);
       setError(e instanceof ArchivoNoSirve ? e.message : 'No se pudo leer el archivo. Escógelo otra vez.');
     }
   };
-
   const escoger = () => archivo.current?.click();
-  const plan = leido && !hecho ? planear(aqui, leido) : null;
-  const danado = leido ? loDanado(leido.descartados) : '';
+
+  const falta = leido && !hecho ? faltaPermiso(aqui.alimentacion, leido) : { comida: false, peso: false };
+  const conPeso = !falta.peso || acepta.peso;
+  /** El archivo como quedaría guardado: sin el peso, si no se dio ese permiso. */
+  const listo = useMemo(() => leido && conPermiso(leido, conPeso, new Date().toISOString(), hoy), [leido, conPeso, hoy]);
+  const { finanzas, alimentacion } = aqui;
+  const plan = useMemo(() => (listo && !hecho ? planear({ finanzas, alimentacion }, listo) : null), [listo, hecho, finanzas, alimentacion]);
+
+  const danado = leido ? [...(leido.finanzas ? traerF.loDanado(leido.finanzas.descartados) : []), ...(leido.alimentacion ? traerA.loDanado(leido.alimentacion.descartados) : [])] : [];
+  const trae = (['finanzas', 'alimentacion'] as const).filter((m) => leido?.[m]);
+  const destino = trae.length === 1 ? trae[0] : null;
+  const ver = destino ? VER[destino] : 'Ir a Inicio';
+
+  const traerlo = async () => {
+    if (!listo || !plan) return;
+    if (falta.comida && !acepta.comida) {
+      setSinPermiso(FALTA_PERMISO);
+      casilla.current?.focus();
+      return;
+    }
+    if (await guardar(() => traer(listo, plan.deUna ? 'reemplazar' : modo))) setHecho(true);
+  };
 
   return (
     <>
@@ -93,15 +140,20 @@ export default function TraerDatos({ alVolver, alVerFinanzas }: Props) {
         />
         {paso === 'escoger' && (
           <section className="panel">
-            <h2>De Mis Finanzas a esta app</h2>
+            <h2>¿De dónde los traes?</h2>
+            <Segmento etiqueta="De dónde traer los datos" opciones={FUENTES} valor={fuente} alCambiar={setFuente} />
             <ol className="pasos">
-              <li>Abre Mis Finanzas y entra a Ajustes.</li>
+              <li>{PASOS[fuente].abrir}</li>
               <li>
-                Toca «Descargar copia». El archivo queda en Descargas, con un nombre como <b>mis-finanzas-{hoy}.json</b>.
+                Toca «{PASOS[fuente].boton}». El archivo queda en Descargas, con un nombre como{' '}
+                <b>
+                  {PASOS[fuente].archivo}-{hoy}.json
+                </b>
+                .
               </li>
               <li>Vuelve aquí y escógelo. Antes de guardar vas a ver lo que trae.</li>
             </ol>
-            <p className="suave">Mis Finanzas se queda como está, con todos sus datos. También puedes escoger una copia hecha en esta app.</p>
+            <p className="suave">{PASOS[fuente].queda}</p>
             {error && (
               <p className="error" role="alert">
                 {error}
@@ -110,67 +162,62 @@ export default function TraerDatos({ alVolver, alVerFinanzas }: Props) {
           </section>
         )}
 
-        {paso === 'revisar' && leido && plan && (
+        {paso === 'revisar' && leido && listo && plan && (
           <>
-            <section className="panel">
-              <h2>{leido.de === 'mis-finanzas' ? 'Esto trae tu copia de Mis Finanzas' : 'Esto trae la copia'}</h2>
-              {leido.creada && <p className="suave">Hecha el {momento(leido.creada, hoy)}.</p>}
-              <Lista t={plan.archivo} hoy={hoy} />
-              {leido.de === 'mis-finanzas' && (
-                <p className="ayuda">Compáralo con Mis Finanzas: el saldo está en Inicio, y el número de movimientos, al final de Ajustes.</p>
-              )}
-              {danado && (
-                <p className="error" role="alert">
-                  Una parte del archivo está dañada y no se puede traer: {danado}. Lo demás está bien.
-                </p>
-              )}
-            </section>
-
+            <LoQueTrae leido={leido} plan={plan} danado={danado} hoy={hoy} />
             {plan.yaEstaTodo ? (
               <section className="panel">
                 <h2>Ya tienes todo lo de este archivo</h2>
                 <p>No hay nada nuevo que traer.</p>
               </section>
             ) : (
-              !plan.deUna && (
-                <section className="panel">
-                  <h2>Aquí ya hay datos. ¿Qué hacemos con ellos?</h2>
-                  <div className="escoger" role="radiogroup" aria-label="Qué hacer con los datos de aquí">
-                    <label>
-                      <input type="radio" name="modo" checked={modo === 'juntar'} onChange={() => setModo('juntar')} />
-                      <span>
-                        <strong>Agregar lo que falta</strong>
-                        {loNuevo(plan.junta.nuevos) ? `El archivo agrega ${loNuevo(plan.junta.nuevos)}. ` : 'El archivo no trae nada nuevo. '}
-                        Lo que ya tienes aquí no cambia. El saldo queda en {dinero(plan.juntos.saldo)}.
-                        {plan.junta.distintos > 0 && (
-                          <em>
-                            {cuantos(plan.junta.distintos, 'cosa está distinta', 'cosas están distintas')} en los dos lados: se {plan.junta.distintos === 1 ? 'queda' : 'quedan'} como aquí.
-                          </em>
-                        )}
-                      </span>
-                    </label>
-                    <label>
-                      <input type="radio" name="modo" checked={modo === 'reemplazar'} onChange={() => setModo('reemplazar')} />
-                      <span>
-                        <strong>Dejar solo lo del archivo</strong>
-                        Quita lo que hay aquí ({cuantos(plan.aqui.movimientos, 'movimiento', 'movimientos')}) y deja lo del archivo (
-                        {cuantos(plan.archivo.movimientos, 'movimiento', 'movimientos')}). El saldo queda en {dinero(plan.archivo.saldo)}.
-                      </span>
-                    </label>
-                  </div>
-                </section>
-              )
+              <>
+                {falta.comida && <AvisoSalud />}
+                {(falta.comida || falta.peso) && (
+                  <section className="panel">
+                    <h2>Son datos de salud</h2>
+                    <p>Para guardarlos aquí hace falta tu permiso. No es obligatorio darlo, y los puedes borrar cuando quieras.</p>
+                    {falta.comida && (
+                      <Casilla
+                        campo={casilla}
+                        marcada={acepta.comida}
+                        alCambiar={(comida) => {
+                          setAcepta({ ...acepta, comida });
+                          setSinPermiso('');
+                        }}
+                        error={sinPermiso}
+                      >
+                        Acepto que la app guarde en este celular lo que como, el agua y los suplementos, para mostrarme mi diario y hacer mis cuentas. Soy mayor de 18
+                        años.
+                      </Casilla>
+                    )}
+                    {falta.peso && (
+                      <>
+                        <Casilla marcada={acepta.peso} alCambiar={(peso) => setAcepta({ ...acepta, peso })}>
+                          <TextoPermisoPeso />
+                        </Casilla>
+                        <p className="ayuda">Si no marcas la del peso, esos datos no se traen y tu meta queda con el mismo número.</p>
+                      </>
+                    )}
+                  </section>
+                )}
+                {!plan.deUna && <ComoTraerlo plan={plan} modo={modo} alCambiar={setModo} />}
+              </>
             )}
           </>
         )}
 
-        {paso === 'hecho' && (
-          <section className="panel bienvenida">
-            <Icono nombre="listo" tamano={40} grosor={2.4} />
-            <h2>Tus datos ya están aquí</h2>
-            <Lista t={totales(aqui)} hoy={hoy} />
-            <p>No borres Mis Finanzas todavía. Usa esta app unas semanas y compara de vez en cuando.</p>
-          </section>
+        {paso === 'hecho' && leido && (
+          <>
+            <section className="panel bienvenida">
+              <Icono nombre="listo" tamano={40} grosor={2.4} />
+              <h2>Tus datos ya están aquí</h2>
+              {leido.de !== 'copia' && (
+                <p>No borres {leido.de === 'avocado' ? 'Avocado' : 'Mis Finanzas'} todavía. Usa esta app unas semanas y compara de vez en cuando.</p>
+              )}
+            </section>
+            <Totales aqui={aqui} modulos={trae} hoy={hoy} />
+          </>
         )}
       </main>
 
@@ -180,20 +227,14 @@ export default function TraerDatos({ alVolver, alVerFinanzas }: Props) {
             Escoger el archivo
           </button>
         )}
-        {paso === 'revisar' && leido && plan && (
+        {paso === 'revisar' && plan && (
           <>
             {plan.yaEstaTodo ? (
-              <button type="button" className="boton" onClick={alVerFinanzas}>
-                Ver mis finanzas
+              <button type="button" className="boton" onClick={() => alVer(destino)}>
+                {ver}
               </button>
             ) : (
-              <button
-                type="button"
-                className="boton"
-                onClick={async () => {
-                  if (await guardar(() => traer(leido, plan.deUna ? 'reemplazar' : modo))) setHecho(true);
-                }}
-              >
+              <button type="button" className="boton" onClick={traerlo}>
                 {plan.deUna ? 'Traer estos datos' : modo === 'juntar' ? 'Agregar lo que falta' : 'Dejar solo lo del archivo'}
               </button>
             )}
@@ -204,8 +245,8 @@ export default function TraerDatos({ alVolver, alVerFinanzas }: Props) {
         )}
         {paso === 'hecho' && (
           <>
-            <button type="button" className="boton" onClick={alVerFinanzas}>
-              Ver mis finanzas
+            <button type="button" className="boton" onClick={() => alVer(destino)}>
+              {ver}
             </button>
             <button
               type="button"
@@ -225,27 +266,92 @@ export default function TraerDatos({ alVolver, alVerFinanzas }: Props) {
   );
 }
 
-function Lista({ t, hoy }: { t: Totales; hoy: string }) {
-  const filas: [string, string][] = [
-    ['Saldo disponible', dinero(t.saldo)],
-    ['Movimientos', String(t.movimientos)],
-    ['Ingresos en total', dinero(t.ingresos)],
-    ['Gastos en total', dinero(t.gastos)],
-    ...(t.primera ? [['Fechas', t.primera === t.ultima ? fechaCorta(t.primera, hoy) : `${fechaCorta(t.primera, hoy)} a ${fechaCorta(t.ultima, hoy)}`] as [string, string]] : []),
-    ['Presupuestos', t.presupuestos ? `${t.presupuestos}, por ${dinero(t.presupuestado)} al mes` : 'Ninguno'],
-    ['Metas', t.metas ? `${t.metas}, con ${dinero(t.ahorrado)} ahorrados` : 'Ninguna'],
-    ['Deudas', t.deudas ? String(t.deudas) : 'Ninguna'],
-    ...(t.debo > 0 ? [['Lo que debo', dinero(t.debo)] as [string, string]] : []),
-    ...(t.meDeben > 0 ? [['Lo que me deben', dinero(t.meDeben)] as [string, string]] : []),
-  ];
+const TITULO: Record<Fuente, string> = {
+  copia: 'Esto trae la copia',
+  'mis-finanzas': 'Esto trae tu copia de Mis Finanzas',
+  avocado: 'Esto trae tu copia de Avocado',
+};
+
+function LoQueTrae({ leido, plan, danado, hoy }: { leido: Leido; plan: Plan; danado: string[]; hoy: string }) {
+  const varios = plan.finanzas && leido.alimentacion;
   return (
-    <dl className="comparar">
-      {filas.map(([que, cuanto]) => (
-        <div key={que}>
-          <dt>{que}</dt>
-          <dd>{cuanto}</dd>
-        </div>
-      ))}
-    </dl>
+    <section className="panel">
+      <h2>{TITULO[leido.de]}</h2>
+      {leido.creada && <p className="suave">Hecha el {momento(leido.creada, hoy)}</p>}
+      {plan.finanzas && (
+        <>
+          {varios && <h3>Finanzas</h3>}
+          <Comparar filas={traerF.filasTotales(plan.finanzas.archivo, hoy)} />
+        </>
+      )}
+      {leido.alimentacion && (
+        <>
+          {varios && <h3>Alimentación</h3>}
+          <Comparar filas={traerA.filasTotales(leido.alimentacion.datos, hoy)} />
+        </>
+      )}
+      {leido.de === 'mis-finanzas' && (
+        <p className="ayuda">Compáralo con Mis Finanzas: el saldo está en Inicio, y el número de movimientos, al final de Ajustes.</p>
+      )}
+      {leido.de === 'avocado' && <p className="ayuda">Tu nombre no se trae: esta app no lo necesita.</p>}
+      {danado.length > 0 && (
+        <p className="error" role="alert">
+          Una parte del archivo está dañada y no se puede traer: {enLista(danado)}. Lo demás está bien.
+        </p>
+      )}
+    </section>
   );
+}
+
+/** Cuánto hay anotado en cada módulo, en pocas palabras. */
+const loAnotado = (f: number | undefined, a: number | undefined) =>
+  enLista([...(f === undefined ? [] : [cuantos(f, 'movimiento', 'movimientos')]), ...(a === undefined ? [] : [cuantos(a, 'alimento anotado', 'alimentos anotados')])]);
+
+function ComoTraerlo({ plan: { finanzas: f, alimentacion: a }, modo, alCambiar }: { plan: Plan; modo: Modo; alCambiar: (m: Modo) => void }) {
+  const nuevo = [...(f ? traerF.loNuevo(f.junta.nuevos) : []), ...(a ? traerA.loNuevo(a.junta.nuevos) : [])];
+  const distintos = (f?.junta.distintos ?? 0) + (a?.junta.distintos ?? 0);
+  return (
+    <section className="panel">
+      <h2>Aquí ya hay datos. ¿Qué hacemos con ellos?</h2>
+      <Escoger
+        etiqueta="Qué hacer con los datos de aquí"
+        valor={modo}
+        alCambiar={alCambiar}
+        opciones={[
+          {
+            valor: 'juntar',
+            titulo: 'Agregar lo que falta',
+            detalle: (
+              <>
+                {nuevo.length ? `El archivo agrega ${enLista(nuevo)}. ` : 'El archivo no trae nada nuevo. '}
+                Lo que ya tienes aquí no cambia.
+                {f && ` El saldo queda en ${dinero(f.juntos.saldo)}.`}
+                {distintos > 0 && (
+                  <em>
+                    {cuantos(distintos, 'cosa está distinta', 'cosas están distintas')} en los dos lados: se {distintos === 1 ? 'queda' : 'quedan'} como aquí.
+                  </em>
+                )}
+              </>
+            ),
+          },
+          {
+            valor: 'reemplazar',
+            titulo: 'Dejar solo lo del archivo',
+            detalle: `Quita lo que hay aquí (${loAnotado(f?.aqui.movimientos, a?.aqui.registros)}) y deja lo del archivo (${loAnotado(f?.archivo.movimientos, a?.archivo.registros)}).${
+              f ? ` El saldo queda en ${dinero(f.archivo.saldo)}.` : ''
+            }`,
+          },
+        ]}
+      />
+    </section>
+  );
+}
+
+function Totales({ aqui, modulos, hoy }: { aqui: DatosModulos; modulos: readonly IdModulo[]; hoy: string }) {
+  return modulos.map((m) => (
+    <section className="panel" key={m}>
+      <h2>{modulo(m).nombre}</h2>
+      <Comparar filas={m === 'finanzas' ? traerF.filasTotales(totales(aqui.finanzas), hoy) : traerA.filasTotales(aqui.alimentacion, hoy)} />
+    </section>
+  ));
 }

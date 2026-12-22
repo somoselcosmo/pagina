@@ -1,4 +1,4 @@
-import { borrarFinanzas } from '../../base/copia';
+import { borrarDatos } from '../../base/copia';
 import { useCajon } from '../../base/cajon';
 import { cuantos, enLista } from '../../base/formato';
 import { useGuardar } from '../../piezas/avisos';
@@ -19,7 +19,7 @@ export default function HojaBorrar({ alCerrar }: { alCerrar: () => void }) {
   ];
   const borrar = async () => {
     const eran = finanzas.valor();
-    const ok = await guardar(borrarFinanzas, {
+    const ok = await guardar(() => borrarDatos('finanzas'), {
       texto: 'Datos de Finanzas borrados',
       deshacer: () => finanzas.cambiar(() => eran),
     });

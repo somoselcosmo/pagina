@@ -8,7 +8,7 @@ interface Props<T extends string> {
   alCambiar: (v: T) => void;
 }
 
-/** Dos o tres opciones juntas; siempre hay una escogida. */
+/** De dos a cuatro opciones juntas; siempre hay una escogida. */
 export default function Segmento<T extends string>({ etiqueta, opciones, valor, alCambiar }: Props<T>) {
   const nombre = useId();
   return (
