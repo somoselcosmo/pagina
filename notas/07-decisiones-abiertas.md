@@ -53,8 +53,11 @@ la [bitácora](bitacora.md).
 **Hasta dónde llega esta revisión (22 de diciembre de 2026):**
 - Se buscó cada nombre en la App Store (Colombia, Estados Unidos y España), en Google Play
   (Colombia), en los registros de dominios .com y .app ✅, y en internet 🔎.
-- **Falta el registro de marcas de la SIC** ❓. Antes de encariñarme con uno, lo busco
-  gratis en SIPI, en las clases 9 (programas) y 42 (servicios de tecnología).
+- **Falta el registro de marcas de la SIC** ❓: no acepta búsquedas automáticas, así que lo
+  reviso yo antes de encariñarme con un nombre. Es gratis: abro
+  [SIPI](https://sipi.sic.gov.co/sipi/Extra/Default.aspx), toco «Buscar» en «Signos
+  Distintivos» y escribo el nombre. Me fijo sobre todo en las clases 9 (programas) y 42
+  (servicios de tecnología) 🔎.
 - Los dominios libres hoy se pueden ocupar mañana.
 
 **Descartados:** Juicioso (ya hay una app «Juiciosos» en Google Play), Carriel (es una marca
