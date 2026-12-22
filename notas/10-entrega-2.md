@@ -42,7 +42,7 @@ Cómo se hizo y cómo se cambia: [alimentos/LEEME.md](../alimentos/LEEME.md).
 
 ## Cómo se probó
 
-Pasan las **212 pruebas** de cuentas y guardado y las **114 en celulares simulados**. Lo que
+Pasan las **212 pruebas** de cuentas y guardado y las **118 en celulares simulados**. Lo que
 más importa:
 
 | Prueba | Resultado |
@@ -52,6 +52,7 @@ más importa:
 | Pantallas de 320 a 412 de ancho, acostado, con letra grande, en claro y en oscuro | Nada se corta |
 | Teclado abierto, en 5 celulares simulados | No tapa los botones |
 | Sin internet, con el servidor apagado | Busca, anota y guarda la copia |
+| Como quedaría en GitHub Pages, al lado de Avocado y Mis Finanzas | No les cambia ningún dato, y las tres abren sin internet |
 | Tres años de datos en un celular lento simulado | Cada toque responde en menos de medio segundo |
 
 Los datos de prueba son inventados.

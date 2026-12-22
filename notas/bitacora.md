@@ -27,3 +27,4 @@ las otras notas hasta que las apruebe.
 | 2026-12-22 | **La entrega 1 pasa a `main`**, con las notas. Cada entrega nueva necesita otra vez mi permiso. |
 | 2026-12-22 | **Alimentación usa una base propia de alimentos**, porque el ICBF no deja vender con la suya. Sale del USDA y de recetas nuestras ([02](02-modulos.md)). |
 | 2026-12-22 | Entrega 2 programada (versión 0.2.0): Alimentación con 507 alimentos, mis datos de Avocado y una sola copia para todo. Falta que yo la vea y la deje pasar a `main` ([10](10-entrega-2.md)). |
+| 2026-12-22 | Pregunté si, mientras es de prueba, puede ir en **GitHub Pages**. Sí, mientras no se venda. Quedó lista en la rama y empieza cuando yo lo prenda y diga «pásalo a main» ([08](08-publicar.md)). Cloudflare sigue para cuando la use otra persona. |

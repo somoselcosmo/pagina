@@ -24,9 +24,10 @@ npm run alimentos      # vuelve a armar la lista de alimentos
 ```
 
 `npm run test:celular` usa [Playwright](https://playwright.dev) instalado aparte
-(`npm install -g playwright`). Dos de sus pruebas comparan los números con los de las apps
-viejas. Necesitan esos repositorios en `../somoselcosmo/app-financiera` y
-`../somoselcosmo/fitness-`, o sus rutas en `MIS_FINANZAS` y `AVOCADO`. Si no están, se saltan.
+(`npm install -g playwright`). Algunas de sus pruebas usan las apps viejas: comparan los
+números y revisan que vivan juntas en la misma dirección. Necesitan esos repositorios en
+`../somoselcosmo/app-financiera` y `../somoselcosmo/fitness-`, o sus rutas en `MIS_FINANZAS`
+y `AVOCADO`. Si no están, se saltan. Con `SITIO=github` todo se prueba como en GitHub Pages.
 
 ## Dónde está cada cosa
 
@@ -39,7 +40,8 @@ viejas. Necesitan esos repositorios en `../somoselcosmo/app-financiera` y
 | `alimentos/` | La base propia de alimentos y [cómo se hizo](alimentos/LEEME.md) |
 | `src/nombre.ts` | El nombre de la app: se cambia solo ahí |
 | `public/_headers` | Reglas de seguridad de la página |
-| `wrangler.jsonc` | Cómo se publica en Cloudflare |
+| `.github/workflows/` | Publica en GitHub Pages lo que llega a `main` |
+| `wrangler.jsonc` | Cómo se publicará en Cloudflare |
 | `pruebas/` | Las pruebas y los datos inventados que usan |
 
 **Para agregar un módulo:** ponerlo en `src/modulos/catalogo.ts`, dibujar su baldosa en

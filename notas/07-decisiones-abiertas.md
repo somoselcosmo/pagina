@@ -11,7 +11,7 @@ la [bitácora](bitacora.md).
 | ~~2~~ | ~~¿La primera versión queda como está en [01](01-vision.md)?~~ | **Decidido:** Finanzas, Alimentación, Inicio y la Tienda sin precios. Solo para mí, sin cuentas ni cobros |
 | ~~3~~ | ~~¿Qué pasa con Avocado y Mis Finanzas?~~ ([04](04-tecnologia.md)) | **Decidido:** juntarlas en la app nueva y dejar las viejas quietas hasta comprobar mis datos |
 | ~~4~~ | ~~¿Dónde viven los datos?~~ ([04](04-tecnologia.md)) | **Decidido:** primero en el celular. Copia en la nube, opcional, desde la etapa 3: con Supabase gratis, y de pago con unos 30 clientes |
-| ~~5~~ | ~~¿Dónde se publica?~~ ([04](04-tecnologia.md)) | **Decidido:** Cloudflare. La cuenta la creo yo |
+| ~~5~~ | ~~¿Dónde se publica?~~ ([04](04-tecnologia.md)) | **Decidido:** Cloudflare, con una cuenta que creo yo. Mientras solo la pruebo yo también cabe en GitHub Pages: quedó lista y empieza cuando yo lo prenda ([08](08-publicar.md)) |
 
 ## Antes de que la use otra persona (etapa 3)
 

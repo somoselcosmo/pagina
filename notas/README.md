@@ -3,10 +3,10 @@
 Aquí pulimos cada idea **antes** de escribir código.
 
 **En qué vamos:** etapa 1 ([01-vision.md](01-vision.md)), con todo programado.
-- La [entrega 1](09-entrega-1.md), Finanzas, está en `main`. Me toca
-  [publicarla](08-publicar.md) y probarla en mi celular.
-- La [entrega 2](10-entrega-2.md), Alimentación, está en la rama. La miro en la muestra
-  privada y, si me gusta, digo «pásalo a main».
+- La [entrega 1](09-entrega-1.md), Finanzas, está en `main`. La [entrega 2](10-entrega-2.md),
+  Alimentación, está en la rama y la puedo mirar en la muestra privada.
+- Me toca [prender GitHub Pages](08-publicar.md) y decir «pásalo a main». Con eso queda
+  publicada y la pruebo en mi celular.
 
 > La idea: una app para el celular con una tienda de módulos adentro. Cada persona agrega
 > solo los que necesita. Primero la uso yo; después se vende. Todavía no tiene nombre.
@@ -22,7 +22,7 @@ Aquí pulimos cada idea **antes** de escribir código.
 | [05-privacidad-y-seguridad.md](05-privacidad-y-seguridad.md) | Datos sensibles, permisos, y cuándo necesito abogado o contador |
 | [06-costos.md](06-costos.md) | Cuánto cuesta al mes: solo yo, 10, 100 y 1.000 clientes |
 | [07-decisiones-abiertas.md](07-decisiones-abiertas.md) | Lo que me toca decidir, en orden, y los nombres propuestos |
-| [08-publicar.md](08-publicar.md) | Cómo publico la app en Cloudflare y paso mis datos, paso a paso |
+| [08-publicar.md](08-publicar.md) | Cómo publico la app (GitHub Pages por ahora, Cloudflare después) y paso mis datos |
 | [09-entrega-1.md](09-entrega-1.md) | Qué trae la primera entrega, cómo se probó y qué reviso yo |
 | [10-entrega-2.md](10-entrega-2.md) | Qué trae Alimentación, de dónde salen los alimentos y qué reviso yo |
 | [bitacora.md](bitacora.md) | Lo que ya se decidió, con fecha |

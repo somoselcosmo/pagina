@@ -6,7 +6,8 @@
 |---|---|---|
 | App | Una sola página web que se instala (PWA), con React, Vite y TypeScript: lo mismo de Avocado | Etapa 1 |
 | Datos | Primero en el celular | Etapa 1 |
-| Publicación | Cloudflare | Etapa 1 |
+| Publicación | GitHub Pages mientras solo la pruebo yo | Etapa 1 |
+| | Cloudflare, con dominio propio | Etapa 3 |
 | Cuentas y copia en la nube | Supabase: gratis al empezar, de pago con unos 30 clientes | Etapa 3 |
 | Cobros | Wompi (ver [03-cobros.md](03-cobros.md)) | Etapa 5 |
 
@@ -20,9 +21,9 @@
 
 ## Cómo paso mis datos sin perderlos
 
-Cada página web guarda los datos en su propio «cajón» del navegador, y la app nueva
-no puede abrir el cajón de las viejas. El puente es el archivo de copia, que las dos
-ya saben hacer ✅.
+Cada app guarda los datos en su propio «cajón» del navegador, y la nueva no abre el de
+las viejas. El puente es el archivo de copia, que las dos ya saben hacer ✅. Así, de paso,
+me queda una copia guardada.
 
 1. **En Avocado:** Ajustes → «Guardar una copia». Queda en Descargas
    `avocado-copia-AAAA-MM-DD.json`.
@@ -37,8 +38,8 @@ ya saben hacer ✅.
 
 **Cuidados**
 - No borrar los datos del navegador ni desinstalar las viejas antes del paso 6.
-- Si las dos están en la misma dirección (`somoselcosmo.github.io`), borrar los datos
-  de ese sitio borra **las dos**.
+- Avocado y Mis Finanzas comparten dirección (`somoselcosmo.github.io`), y la nueva también
+  mientras esté en GitHub Pages. Borrar los datos de ese sitio borra los de **todas**.
 - Traer el mismo archivo dos veces no puede duplicar nada.
 - La copia de Mis Finanzas no dice de qué app es ✅: la app nueva la reconoce por lo
   que trae adentro.
@@ -87,11 +88,14 @@ sola vez ✅: Estados Unidos (el porqué está en [05](05-privacidad-y-seguridad
 | **Netlify** | Sí 🔎 | 300 créditos al mes. Si se acaban, la página se pausa 🔎 |
 | **Vercel** | En el plan gratis, no. En el de pago, sí: US$20 al mes ✅ | El gratis es solo para uso personal o no comercial ✅ |
 | **Firebase Hosting** | Falta confirmarlo ❓ | 360 MB de descargas al día 🔎: se queda corto con muchas visitas |
-| **GitHub Pages** | **No** ✅ | Sirve para Avocado, no para vender |
+| **GitHub Pages** | **No** ✅ | Sirve para probarla yo, como Avocado, no para vender |
 
 **Recomendación: Cloudflare.** Si algún día no alcanza lo gratis, el plan de pago
-empieza en US$5 al mes ✅. La cuenta la creo yo; los pasos están en
-[08-publicar.md](08-publicar.md).
+empieza en US$5 al mes ✅.
+
+**Mientras solo la pruebo yo, sirve GitHub Pages:** es gratis, ya lo uso con Avocado y no toca
+crear otra cuenta. A cambio, el día que pase a Cloudflare llevo mis datos con el archivo de
+copia. Los pasos de los dos están en [08-publicar.md](08-publicar.md).
 
 **La única condición que nos toca:** en el plan gratis está prohibido recibir datos de
 tarjetas en mi página ✅. Por eso se paga en la de Wompi. El contrato cambia el 15 de
