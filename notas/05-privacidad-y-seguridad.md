@@ -41,7 +41,16 @@ el principio.
   persona ✅. Estados Unidos está en la lista (versión de 2020) ✅. Recomendación: servidor
   allá, y que el abogado revise la lista de hoy.
 
-### Borrador del permiso (lo revisa el abogado)
+### Lo que la app ya hace ✅
+- Alimentación pide permiso **antes** de guardar nada. El peso tiene el suyo aparte.
+- Se puede decir que no, y el resto de la app sigue igual. La meta se escribe a mano.
+- Hay botones para descargar los datos, para borrar solo el peso y para borrar todo lo de
+  Alimentación. Al borrar también se retira el permiso.
+- Es solo para mayores de 18. El peso y las comidas se quedan en el celular.
+
+Los textos los escribió Claude: **los revisa el abogado antes de la etapa 3**.
+
+### Borrador del permiso para la nube (lo revisa el abogado)
 
 > **¿Guardar una copia de tu alimentación en la nube?**
 > Tu peso y lo que comes son datos de salud, y la ley los llama sensibles. No estás
@@ -49,7 +58,7 @@ el principio.
 > progreso y para que no los pierdas si cambias de celular. Puedes borrarlos cuando quieras.
 > **[Sí, guardar] [No, solo en mi celular]**
 
-## Cómo se diseña la app
+## Cómo se diseña la app desde la etapa 3
 
 - Copia en la nube **apagada de fábrica**, con dos permisos separados: uno general y otro
   para alimentación y peso.
@@ -81,9 +90,10 @@ el principio.
 - Da **estimaciones, no diagnósticos**, y no promete tratar enfermedades. Si lo hiciera,
   podría entrar a las reglas del INVIMA para dispositivos médicos 📰.
 - No se presenta como nutricionista: para eso se necesita título (Ley 73 de 1979) 🔎.
-- No baja de un mínimo de calorías; Avocado ya lo hace ✅.
-- Avisa que no es para embarazo ni para trastornos de la alimentación, y manda donde un
-  profesional.
+- La meta que calcula la app no baja de 1.200 kcal para mujeres ni de 1.500 para hombres ✅.
+  Si alguien escribe una de menos de 1.200, la app avisa ✅.
+- Antes del permiso avisa que no es para guiarse en embarazo ni con trastornos de la
+  alimentación, y manda donde un profesional ✅.
 
 ## Cuándo necesito un abogado o un contador
 

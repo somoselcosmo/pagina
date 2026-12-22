@@ -18,8 +18,8 @@ la [bitácora](bitacora.md).
 | N.º | Decisión | Recomendación |
 |---|---|---|
 | 6 | ¿Qué nombre y qué dominio? (abajo). Decidí dejarlo para después | **Encarrila**, si pasa la revisión en la SIC |
-| 7 | ¿Qué datos de salud se piden? ([05](05-privacidad-y-seguridad.md)) | **Los mínimos:** peso opcional, permiso aparte y solo mayores de 18 |
-| 8 | ¿De dónde salen los alimentos? ([02](02-modulos.md)) | **USDA** y recetas propias. Los datos del ICBF, solo con su permiso escrito |
+| 7 | ¿Qué datos de salud se piden? ([05](05-privacidad-y-seguridad.md)) | **Los mínimos:** peso opcional, permiso aparte y solo mayores de 18. Así quedó programado; falta que yo lo vea |
+| ~~8~~ | ~~¿De dónde salen los alimentos?~~ ([02](02-modulos.md)) | **Decidido:** base propia, con datos del USDA y recetas nuestras. Nada del ICBF |
 
 ## Antes de vender (etapas 4 y 5)
 

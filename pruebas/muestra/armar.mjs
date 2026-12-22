@@ -21,6 +21,9 @@ for (const f of await readdir(sitio)) if (/^(sw|workbox-.*)\.js$|^manifest|^_hea
 await cp(join(aqui, 'muestra.js'), join(sitio, 'muestra.js'));
 await cp(join(aqui, 'muestra.css'), join(sitio, 'muestra.css'));
 await cp(join(raiz, 'pruebas/ejemplo.mjs'), join(sitio, 'ejemplo.js'));
+// Las comidas inventadas se arman con la lista de alimentos de la app.
+const { alimentos } = JSON.parse(await readFile(join(raiz, 'src/modulos/alimentacion/alimentos.json'), 'utf8'));
+await writeFile(join(sitio, 'alimentos.js'), `export const ALIMENTOS = ${JSON.stringify(alimentos)};\n`);
 
 const pagina = join(sitio, 'index.html');
 let html = await readFile(pagina, 'utf8');
@@ -34,7 +37,7 @@ cambiar(/<script type="module"[^>]*src="[^"]+"[^>]*><\/script>/, `<link rel="sty
 cambiar(
   /<title>[^<]*<\/title>/,
   `<title>Muestra de la app de módulos</title>
-    <meta name="claude:search" content="Muestra de una app para el celular con una tienda de módulos adentro. Trae el módulo de Finanzas con datos inventados: saldo, gastos e ingresos, presupuestos, metas y deudas en pesos colombianos. Se puede anotar, borrar, deshacer, y agregar o quitar el módulo en la Tienda. Fondo claro u oscuro, azul añil, amarillo mango y baldosas de colores." />`,
+    <meta name="claude:search" content="Muestra de una app para el celular con una tienda de módulos adentro. Trae dos módulos con datos inventados. Finanzas: saldo, gastos e ingresos, presupuestos, metas y deudas en pesos colombianos. Alimentación: diario de comidas con más de 500 alimentos y platos colombianos, meta de calorías, agua, peso y suplementos. Se puede anotar, borrar, deshacer, y agregar o quitar módulos en la Tienda. Fondo claro u oscuro, azul añil, amarillo mango y baldosas de colores." />`,
 );
 cambiar(/\s*<link rel="manifest"[^>]*>/, '');
 cambiar(/<body>/, '<body>\n    <p class="cinta">Muestra con datos inventados. No anotes aquí los tuyos.</p>');

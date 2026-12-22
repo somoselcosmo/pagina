@@ -33,13 +33,13 @@ Una app para el celular con una **tienda de módulos** adentro. Cada persona agr
 
 **No trae todavía:** cuentas, nube, cobros, inteligencia artificial ni módulos nuevos.
 
-Se hace en tres entregas pequeñas, y pruebo cada una en mi celular:
+Se planeó en tres entregas. La 3 quedó hecha junto con la 2:
 
 | Entrega | Qué puedo hacer al terminarla |
 |---|---|
-| [1. Base, Tienda y Finanzas](09-entrega-1.md): programada, falta probarla | Llevar mi plata en la app nueva, con mis datos de Mis Finanzas |
-| 2. Alimentación | Anotar mis comidas, con mis datos de Avocado |
-| 3. Inicio y copia única | Ver las dos cosas juntas y guardar una sola copia |
+| [1. Base, Tienda y Finanzas](09-entrega-1.md): en `main`, falta publicarla | Llevar mi plata en la app nueva, con mis datos de Mis Finanzas |
+| [2. Alimentación](10-entrega-2.md): programada, falta pasarla a `main` | Anotar mis comidas, con mis datos de Avocado |
+| [3. Inicio y copia única](10-entrega-2.md): hecha con la 2 | Ver las dos cosas juntas y guardar una sola copia |
 
 **Está terminada cuando**
 - los totales de la app nueva son iguales a los de las dos viejas;
@@ -52,7 +52,7 @@ Se hace en tres entregas pequeñas, y pruebo cada una en mi celular:
 |---|---|---|
 | **0. Preparar** ✔ | Cerrar las decisiones 1 a 5 | digo que el plan está listo: 22 de diciembre |
 | **1. Para mí** | La primera versión | la uso 30 días seguidos |
-| **2. Pulir** | Nombre, diseño propio, pantalla «Tu ahorro» y alimentos revisados | hay nombre y cada alimento tiene fuente con permiso |
+| **2. Pulir** | Nombre, pantalla «Tu ahorro» y lo que salga de usarla. Los alimentos ya tienen fuente con permiso ✔ | hay nombre |
 | **3. Gente de confianza** | Cuentas, copia en la nube opcional, descargar y borrar todo. De 5 a 10 personas, gratis | la usan un mes y nadie pierde datos |
 | **4. Primeras ventas** | Unos 10 clientes. La Tienda muestra precios. Cobro a mano y activo el módulo en el servidor | cobrar a mano ya me quita tiempo |
 | **5. Cobro automático** | Wompi: compra suelta, mensualidad y año. Marca registrada | el cobro funciona solo y sin reclamos |

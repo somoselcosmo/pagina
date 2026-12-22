@@ -1,7 +1,7 @@
 # Entrega 1: base, Tienda y Finanzas ✅ programada
 
-Versión 0.1.0, del 22 de diciembre de 2026. Falta publicarla ([08](08-publicar.md)) y que
-yo la pruebe en mi celular.
+Versión 0.1.0, del 22 de diciembre de 2026. Ya está en `main`. Falta publicarla
+([08](08-publicar.md)) y que yo la pruebe en mi celular.
 
 ## Qué trae
 
@@ -61,4 +61,4 @@ Si algo sale mal, le mando a Claude una foto de la pantalla, sin mis números.
 
 ## Qué sigue
 
-**Entrega 2: Alimentación**, con lo que ya hace Avocado y mis datos de allá.
+La [entrega 2: Alimentación](10-entrega-2.md), con lo que ya hace Avocado y mis datos de allá.

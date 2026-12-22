@@ -50,7 +50,7 @@ El botón de un módulo que ya tengo dice **Abrir**.
 |---|---|---|
 | **Inicio** y **Tienda** | Siempre vienen | Etapa 1 |
 | **Finanzas** | **Gratis, de cortesía** | [Programado](09-entrega-1.md). Viene de Mis Finanzas |
-| **Alimentación** | De pago | Etapa 1 para mí. Viene de Avocado |
+| **Alimentación** | De pago | [Programado](10-entrega-2.md). Viene de Avocado |
 | **Mercado** (lista de compras y precios) | De pago | Idea ❓ |
 | **Carro y moto** (SOAT, tecnomecánica, gasolina) | De pago | Idea ❓ |
 | **Hábitos** | De pago | Idea ❓ |
@@ -65,30 +65,30 @@ Para escoger el siguiente: ¿lo usaría yo?, ¿aprovecha datos que ya están?,
 - No pide claves del banco.
 
 ### Alimentación
-- **Ya existe** ✅: meta de calorías y macros, diario, unos 100 alimentos, alimentos
-  propios, agua, peso, suplementos y progreso.
-- **Antes de venderlo:**
-  - Revisar los alimentos (abajo).
-  - Que sirva **sin dar el peso**: la persona escribe su meta a mano. La ley no
-    deja obligar a dar datos sensibles (ver [05](05-privacidad-y-seguridad.md)).
-  - Solo para mayores de 18, con el aviso de que no reemplaza a un profesional.
-  - Anotar suplementos, no recomendarlos.
+- **Ya existe** ✅: diario de comidas, meta de calorías, agua, peso, suplementos, progreso,
+  alimentos propios y exportar a Excel ([10](10-entrega-2.md)).
+- **Ya cumple** ✅: sirve sin dar el peso, porque la meta se puede escribir a mano (la ley no
+  deja obligar a dar datos sensibles, ver [05](05-privacidad-y-seguridad.md)). Es solo para
+  mayores de 18, avisa que no reemplaza a un profesional, y anota suplementos sin
+  recomendarlos.
+- **Antes de venderlo:** que un nutricionista revise los alimentos (abajo).
 
 ## De dónde salen los alimentos
 
-Hoy los valores de Avocado son aproximados: vienen del USDA, del ICBF y de
-estimaciones propias ✅.
+**Decidido el 22 de diciembre:** base propia, sin datos del ICBF. Ya está hecha: 507
+alimentos y platos, con la fuente de cada uno.
 
-| Fuente | ¿Sirve para vender? |
-|---|---|
-| **USDA FoodData Central** ⭐ | Sí. Es de dominio público; piden citarla 🔎 |
-| **Tabla del ICBF** (comida colombiana) | **No, sin permiso escrito.** Sus condiciones prohíben el uso comercial ✅ |
-| **Open Food Facts** (código de barras) | Sí, pero hay que citarla y compartir la base que salga de mezclarla 🔎. Mejor después, y aparte |
-| **Platos típicos** | Con recetas propias, sumando ingredientes del USDA |
+| Fuente | ¿Sirve para vender? | ¿Se usa? |
+|---|---|---|
+| **USDA FoodData Central** | Sí. Es de dominio público; piden citarla ✅ | Sí, y la app la cita |
+| **Recetas propias** (platos de aquí) | Sí, son nuestras. Suman ingredientes del USDA | Sí |
+| **Tabla del ICBF** | **No, sin permiso escrito.** Sus condiciones prohíben el uso comercial ✅ | No |
+| **Lista de Avocado** | No: mezcla datos del USDA, del ICBF y estimaciones, sin decir cuál es cuál ✅ | No |
+| **Open Food Facts** (código de barras) | Sí, pero hay que citarla y compartir la base que salga de mezclarla 🔎 | Todavía no. Después, y aparte |
 
-**Recomendación:** rehacer la lista con el USDA, anotar la fuente de cada alimento
-y pedirle a un nutricionista que la revise antes de vender. Lo que venga del ICBF se
-cambia, o se le pide permiso por escrito.
+**Lo que falta antes de vender:** las cantidades de las recetas y varias porciones son un
+cálculo de Claude 🧮. Hay que pesarlas y pedirle a un nutricionista que revise
+[la tabla](../alimentos/tabla-para-revisar.csv).
 
 ## Tu ahorro: cuentas honestas
 
@@ -117,7 +117,7 @@ Lo que se aparta para una meta se muestra aparte: es plata guardada, no gasto qu
 anuncia obliga, y la publicidad engañosa está prohibida (Ley 1480, artículos 29 y 30) ✅.
 
 ## Fuentes
-- Alimentos: [USDA FoodData Central](https://fdc.nal.usda.gov/) · [Open Food Facts, condiciones](https://world.openfoodfacts.org/terms-of-use) · [ICBF, tabla de composición](https://www.icbf.gov.co/nutricion/tabla-de-composicion-de-alimentos-colombianos) y sus [condiciones de uso](https://www.icbf.gov.co/instituto/politicas-portal)
+- Alimentos: [USDA FoodData Central](https://fdc.nal.usda.gov/) y sus [condiciones de uso](https://fdc.nal.usda.gov/api-guide) · [Open Food Facts, condiciones](https://world.openfoodfacts.org/terms-of-use) · [ICBF, tabla de composición](https://www.icbf.gov.co/nutricion/tabla-de-composicion-de-alimentos-colombianos) y sus [condiciones de uso](https://www.icbf.gov.co/instituto/politicas-portal)
 - Íconos en iPhone: [firt.dev](https://firt.dev/ios-14/)
 - Cobro de Apple dentro de las apps: [Apple](https://developer.apple.com/in-app-purchase/)
 - Publicidad: [Ley 1480 de 2011](https://www.sic.gov.co/sites/default/files/files/Nuestra_Entidad/Publicaciones/DO%2048220%20Ley%201480%2012%2010%2011%20Estatuto%20del%20Consumidor.pdf)

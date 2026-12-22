@@ -5,8 +5,8 @@ que necesita. Funciona sin internet y guarda los datos en el celular. Todavía n
 definitivo.
 
 - Notas y decisiones del proyecto: [`notas/`](notas/README.md)
-- Estado: **entrega 1** programada, con la base, la Tienda y el módulo de Finanzas
-  ([qué trae](notas/09-entrega-1.md)).
+- Estado: programados la Tienda, [Finanzas](notas/09-entrega-1.md) y
+  [Alimentación](notas/10-entrega-2.md).
 - Cómo se publica: [`notas/08-publicar.md`](notas/08-publicar.md)
 
 ## Probarla en el computador
@@ -20,11 +20,13 @@ npm test               # prueba las cuentas y el guardado
 npm run test:celular   # prueba la app en celulares simulados
 npm run build          # arma la versión final en dist/
 npm run muestra        # arma una muestra con datos inventados en dist-muestra/
+npm run alimentos      # vuelve a armar la lista de alimentos
 ```
 
 `npm run test:celular` usa [Playwright](https://playwright.dev) instalado aparte
-(`npm install -g playwright`). Una de sus pruebas compara los números con los de Mis Finanzas:
-necesita ese repositorio en `../somoselcosmo/app-financiera`, o su ruta en `MIS_FINANZAS`.
+(`npm install -g playwright`). Dos de sus pruebas comparan los números con los de las apps
+viejas. Necesitan esos repositorios en `../somoselcosmo/app-financiera` y
+`../somoselcosmo/fitness-`, o sus rutas en `MIS_FINANZAS` y `AVOCADO`. Si no están, se saltan.
 
 ## Dónde está cada cosa
 
@@ -34,6 +36,7 @@ necesita ese repositorio en `../somoselcosmo/app-financiera`, o su ruta en `MIS_
 | `src/piezas/` | Botones, hojas, avisos y otras piezas de pantalla |
 | `src/pantallas/` | Inicio, Tienda, Ajustes y Traer datos |
 | `src/modulos/` | El catálogo de la Tienda y una carpeta por módulo |
+| `alimentos/` | La base propia de alimentos y [cómo se hizo](alimentos/LEEME.md) |
 | `src/nombre.ts` | El nombre de la app: se cambia solo ahí |
 | `public/_headers` | Reglas de seguridad de la página |
 | `wrangler.jsonc` | Cómo se publica en Cloudflare |

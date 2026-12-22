@@ -6,10 +6,10 @@ Claude me guía, pero no entra en ella.
 > Los pasos salen de la documentación de Cloudflare, leída el 22 de diciembre de 2026 ✅.
 > Sus botones están en inglés. Si algo se ve distinto, le mando una foto a Claude.
 
-## 1. Pasar la app a `main`
+## 1. Pasar la app a `main` ✔
 
-Cloudflare publica lo que haya en `main`, y hoy ahí solo está el README. Le escribo a
-Claude: **«pásalo a main»**. Sin esa frase no lo hace.
+Hecho el 22 de diciembre con la entrega 1. Cloudflare publica lo que haya en `main`, así que
+para cada entrega nueva le escribo a Claude: **«pásalo a main»**. Sin esa frase no lo hace.
 
 ## 2. Crear la cuenta de Cloudflare
 
@@ -72,6 +72,20 @@ app instalada 🔎.
 5. En Ajustes toco **Guardar una copia** y la mando a Drive.
 
 **No borro Mis Finanzas.** Uso la nueva un mes y comparo de vez en cuando.
+
+## 7. Traer mis datos de Avocado
+
+Cuando Alimentación ya esté en `main`:
+
+1. En Avocado: Ajustes → **Guardar una copia**. Guardo otra igual fuera del celular.
+2. En la app nueva: Tienda → **Agregar** Alimentación → **Abrir** → **Ya uso Avocado: traer
+   mis datos** → **Escoger el archivo**.
+3. Marco los permisos que acepto. El del peso va aparte: si no lo marco, no llegan ni el peso
+   ni los datos del cuerpo, y la meta queda con el mismo número.
+4. Comparo los números con Avocado. Si coinciden, toco **Traer estos datos**.
+5. En Ajustes toco **Guardar una copia** y la mando a Drive. Esa copia ya trae las dos cosas.
+
+**Tampoco borro Avocado** hasta que pase el mes.
 
 ## Después, con cada cambio
 

@@ -2,10 +2,17 @@
  * Prepara la muestra: guarda los datos inventados la primera vez y después abre la app.
  * Lo que se toque queda guardado solo en este navegador.
  */
-import { ejemplo } from './ejemplo.js';
+import { ejemplo, ejemploComida } from './ejemplo.js';
+import { ALIMENTOS } from './alimentos.js';
 
 const { app } = document.querySelector('script[data-app]').dataset;
 const hoy = new Intl.DateTimeFormat('en-CA').format(new Date());
+
+/** Los datos inventados de cada módulo, en el orden en que salen en Inicio. */
+const EJEMPLOS = {
+  finanzas: () => ejemplo(hoy),
+  alimentacion: () => ejemploComida(hoy, ALIMENTOS),
+};
 
 const abrir = () =>
   new Promise((bien, mal) => {
@@ -15,21 +22,34 @@ const abrir = () =>
     pedido.onerror = () => mal(pedido.error);
   });
 
+/** Quien ya había abierto la muestra conserva lo que tenga, y recibe solo los módulos nuevos. */
 async function sembrar() {
   const base = await abrir();
   const cajones = base.transaction('cajones', 'readwrite');
   const guardados = cajones.objectStore('cajones');
   const cambio = new Date().toISOString();
-  const ya = guardados.get('ajustes');
-  ya.onsuccess = () => {
-    if (ya.result) return; // ya la habían abierto: se respeta lo que tenga
-    guardados.put({ valor: ejemplo(hoy), cambio }, 'finanzas');
-    guardados.put({ valor: { version: 1, modulos: ['finanzas'], desde: cambio, ultimaCopia: cambio }, cambio }, 'ajustes');
-  };
-  await new Promise((bien, mal) => {
+  const leer = (clave) =>
+    new Promise((bien, mal) => {
+      const pedido = guardados.get(clave);
+      pedido.onsuccess = () => bien(pedido.result?.valor);
+      pedido.onerror = () => mal(pedido.error);
+    });
+  const listo = new Promise((bien, mal) => {
     cajones.oncomplete = bien;
     cajones.onerror = () => mal(cajones.error);
   });
+
+  const ajustes = await leer('ajustes');
+  // La primera muestra solo traía Finanzas y no lo dejaba escrito.
+  const yaSembrados = (await leer('muestra')) ?? (ajustes ? ['finanzas'] : []);
+  const nuevos = Object.keys(EJEMPLOS).filter((modulo) => !yaSembrados.includes(modulo));
+  if (nuevos.length) {
+    for (const modulo of nuevos) guardados.put({ valor: EJEMPLOS[modulo](), cambio }, modulo);
+    const modulos = [...new Set([...(ajustes?.modulos ?? []), ...nuevos])];
+    guardados.put({ valor: { version: 1, desde: cambio, ...ajustes, modulos, ultimaCopia: cambio }, cambio }, 'ajustes');
+    guardados.put({ valor: [...yaSembrados, ...nuevos], cambio }, 'muestra');
+  }
+  await listo;
   base.close();
 }
 
