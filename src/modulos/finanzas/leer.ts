@@ -1,4 +1,5 @@
 import { DatosMasNuevos } from '../../base/cajon';
+import { lista, numero, objeto, repartidorDeIds, texto } from '../../base/crudo';
 import { esFecha } from '../../base/fechas';
 import { CATEGORIAS_BASE, type Abono, type DatosFinanzas, type Deuda, type Meta, type Movimiento } from './tipos';
 
@@ -9,34 +10,7 @@ import { CATEGORIAS_BASE, type Abono, type DatosFinanzas, type Deuda, type Meta,
  */
 
 /** Cuántas cosas del archivo venían dañadas y se dejaron por fuera. */
-export interface Descartados {
-  movimientos: number;
-  metas: number;
-  deudas: number;
-  abonos: number;
-}
-
-type Suelto = Record<string, unknown>;
-
-const lista = (x: unknown): unknown[] => (Array.isArray(x) ? x : []);
-const objeto = (x: unknown): Suelto => (x && typeof x === 'object' && !Array.isArray(x) ? (x as Suelto) : {});
-const numero = (x: unknown): number => (Number.isFinite(Number(x)) ? Number(x) : 0);
-const texto = (x: unknown): string => (x === undefined || x === null ? '' : String(x));
-
-/**
- * Da a cada cosa un id propio. Si falta o se repite se arma con lo que ya trae, sin azar:
- * así, el mismo archivo da siempre los mismos ids y traerlo dos veces no duplica nada.
- */
-function repartidorDeIds() {
-  const usados = new Set<string>();
-  return (id: unknown, deRepuesto: string): string => {
-    const base = texto(id) || deRepuesto;
-    let final = base;
-    for (let n = 2; usados.has(final); n++) final = `${base}~${n}`;
-    usados.add(final);
-    return final;
-  };
-}
+export type Descartados = Record<'movimientos' | 'metas' | 'deudas' | 'abonos', number>;
 
 function leerAbonos(crudo: unknown, malos: Descartados): Abono[] {
   const buenos: Abono[] = [];

@@ -1,21 +1,11 @@
 import type { Abono, DatosFinanzas, Deuda, Meta, Movimiento, TipoMovimiento } from './tipos';
 import { sinTildes } from '../../base/formato';
+import { poner, quitar } from '../../base/listas';
 
 /*
  * Los cambios que se pueden hacer. Cada función recibe los datos y devuelve otros nuevos,
  * sin tocar los de antes: así, deshacer es volver a poner la pieza que cambió.
  */
-
-interface ConId {
-  id: string;
-}
-
-/** Reemplaza el que tenga el mismo id. Si no está, lo agrega (en `lugar`, o al final). */
-function poner<T extends ConId>(l: T[], x: T, lugar = l.length): T[] {
-  const i = l.findIndex((y) => y.id === x.id);
-  return i === -1 ? l.toSpliced(lugar, 0, x) : l.with(i, x);
-}
-const quitar = <T extends ConId>(l: T[], id: string): T[] => l.filter((x) => x.id !== id);
 
 export const ponerMovimiento = (d: DatosFinanzas, m: Movimiento, lugar?: number): DatosFinanzas => ({
   ...d, movimientos: poner(d.movimientos, m, lugar),
