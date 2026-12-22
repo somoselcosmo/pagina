@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from 'react';
 
-/** Claro, oscuro o lo que diga el celular. public/tema.js lo aplica antes de dibujar. */
+/** Claro, oscuro o lo que diga el celular. public/arranque.js lo aplica antes de dibujar. */
 export type Tema = 'sistema' | 'claro' | 'oscuro';
 
 const CLAVE = 'tema';

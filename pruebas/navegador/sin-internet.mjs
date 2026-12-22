@@ -25,7 +25,7 @@ async function sitioPropio() {
     const sw = join(carpeta, 'sw.js');
     await writeFile(sw, (await readFile(sw, 'utf8')).replace(/(url:"index\.html",revision:")\w+/, '$1otra'));
   };
-  return { ...sitio, publicarOtra, borrar: () => rm(carpeta, { recursive: true, force: true }) };
+  return { ...sitio, carpeta, publicarOtra, borrar: () => rm(carpeta, { recursive: true, force: true }) };
 }
 
 /** Espera a que la app quede guardada para abrirla sin internet. */
@@ -111,6 +111,58 @@ prueba('si la app no puede seguir, su botón trae la versión nueva', { sinInter
   await p.getByText('Falta actualizar la app').waitFor();
   igual(await p.locator('meta[name=es-la-nueva]').count(), 1, 'no quedó la versión nueva');
   igual(await guardado(p, 'finanzas'), { version: 7 });
+  await s.cerrar();
+  await s.borrar();
+});
+
+prueba('si la app no bajó completa no queda en blanco, y se puede bajar otra vez', { sinInternet: true, permitirErrores: true }, async ({ p, contexto, tocar }) => {
+  const s = await sitioPropio();
+  await p.goto(s.url);
+  await p.locator('.app').waitFor();
+  await sembrar(p, { finanzas: datos });
+  await guardarApp(p);
+  // Se daña a propósito el archivo principal que quedó guardado en el celular.
+  const danados = await p.evaluate(async () => {
+    let n = 0;
+    for (const nombre of await caches.keys()) {
+      const guardado = await caches.open(nombre);
+      for (const pedido of await guardado.keys()) {
+        if (!/assets\/index-.*\.js/.test(pedido.url)) continue;
+        await guardado.put(pedido, new Response('<!doctype html>', { headers: { 'Content-Type': 'text/html' } }));
+        n++;
+      }
+    }
+    return n;
+  });
+  igual(danados, 1);
+  await contexto.setOffline(true);
+  await p.reload();
+  await p.getByText('La app no bajó completa').waitFor();
+  await tocar('Bajar otra vez');
+  await p.getByText('Todavía no hay internet.').waitFor();
+  await contexto.setOffline(false);
+  await Promise.all([p.waitForEvent('load'), tocar('Bajar otra vez')]);
+  await p.locator('#t-finanzas').waitFor();
+  igual((await guardado(p, 'finanzas')).movimientos.length, datos.movimientos.length);
+  await s.cerrar();
+  await s.borrar();
+});
+
+prueba('si falta un archivo al publicar, el celular se queda con la versión que tenía', { sinInternet: true, permitirErrores: true }, async ({ p }) => {
+  const s = await sitioPropio();
+  await p.goto(s.url);
+  await p.locator('.app').waitFor();
+  await guardarApp(p);
+  await s.publicarOtra();
+  await rm(join(s.carpeta, 'arranque.js'));
+  const sw = join(s.carpeta, 'sw.js');
+  await writeFile(sw, (await readFile(sw, 'utf8')).replace(/(url:"arranque\.js",revision:")\w+/, '$1otra'));
+  await p.evaluate(async () => (await navigator.serviceWorker.ready).update().catch(() => {}));
+  await p.waitForTimeout(600);
+  igual(await p.locator('.version-nueva').count(), 0);
+  await p.reload();
+  await p.getByText('Aquí van tus módulos').waitFor();
+  igual(await p.locator('meta[name=es-la-nueva]').count(), 0);
   await s.cerrar();
   await s.borrar();
 });

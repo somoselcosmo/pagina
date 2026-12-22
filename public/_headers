@@ -8,6 +8,5 @@
   Cross-Origin-Opener-Policy: same-origin
   Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()
 
-# Estos archivos cambian de nombre en cada versión: se pueden guardar para siempre.
-/assets/*
-  Cache-Control: public, max-age=31536000, immutable
+# No se le pide al navegador que guarde nada «para siempre»: la app ya queda guardada en el
+# celular, y así una descarga dañada no se queda pegada.

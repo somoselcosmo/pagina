@@ -1,5 +1,5 @@
 /*
- * Sirve la carpeta dist/ con las mismas reglas de public/_headers que aplica Cloudflare,
+ * Sirve la carpeta dist/ como lo hace Cloudflare (las reglas de public/_headers, los 404),
  * para probar la app como va a quedar publicada.
  *   node pruebas/servidor.mjs [puerto] [carpeta]
  */
@@ -41,22 +41,25 @@ export async function servir(carpeta = 'dist', puerto = 0) {
   const raiz = resolve(carpeta);
   const reglas = await leerReglas(raiz);
   const servidor = createServer(async (pedido, respuesta) => {
-    const ruta = decodeURIComponent(new URL(pedido.url, 'http://x').pathname);
-    let archivo = join(raiz, normalize(ruta));
-    let cuerpo = null;
-    if (archivo.startsWith(raiz) && ruta !== '/_headers') cuerpo = await readFile(archivo).catch(() => null);
-    if (!cuerpo) {
-      // Como en Cloudflare: lo que no existe abre la app.
-      archivo = join(raiz, 'index.html');
-      cuerpo = await readFile(archivo);
-    }
-    respuesta.setHeader('Content-Type', TIPOS[extname(archivo)] ?? 'application/octet-stream');
-    respuesta.setHeader('Cache-Control', 'public, max-age=0, must-revalidate');
+    const { pathname, search } = new URL(pedido.url, 'http://x');
+    const ruta = decodeURIComponent(pathname);
     for (const r of reglas) if (coincide(r.donde, ruta)) for (const [clave, valor] of r.pone) respuesta.setHeader(clave, valor);
+    // Como en Cloudflare: la página principal es «/», y lo que no existe responde 404.
+    if (ruta === '/index.html') return respuesta.writeHead(307, { Location: `/${search}` }).end();
+    const archivo = join(raiz, normalize(ruta === '/' ? '/index.html' : ruta));
+    const cuerpo = archivo.startsWith(raiz) && ruta !== '/_headers' ? await readFile(archivo).catch(() => null) : null;
+    if (!cuerpo) return respuesta.writeHead(404).end();
+    respuesta.setHeader('Content-Type', TIPOS[extname(archivo)] ?? 'application/octet-stream');
+    if (!respuesta.hasHeader('Cache-Control')) respuesta.setHeader('Cache-Control', 'public, max-age=0, must-revalidate');
     respuesta.end(cuerpo);
   });
   await new Promise((listo) => servidor.listen(puerto, '127.0.0.1', listo));
-  return { url: `http://localhost:${servidor.address().port}`, cerrar: () => new Promise((listo) => servidor.close(listo)) };
+  const cerrar = () =>
+    new Promise((listo) => {
+      servidor.close(listo);
+      servidor.closeAllConnections(); // el navegador deja conexiones abiertas sin usar
+    });
+  return { url: `http://localhost:${servidor.address().port}`, cerrar };
 }
 
 if (process.argv[1] === import.meta.filename) {
