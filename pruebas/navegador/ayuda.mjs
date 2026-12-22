@@ -98,6 +98,13 @@ export function dedos(p) {
   };
 }
 
+/** Espera a que la app quede guardada para abrirla sin internet. */
+export const guardarApp = (p) =>
+  p.evaluate(async () => {
+    const r = await navigator.serviceWorker.ready;
+    if (r.active.state !== 'activated') await new Promise((bien) => (r.active.onstatechange = bien));
+  });
+
 /** Corre todas las pruebas del archivo, varias a la vez, y dice cómo salieron. */
 export async function correr({ carpeta = process.env.CARPETA ?? 'dist', aLaVez = 4 } = {}) {
   const { url, cerrar } = await servir(carpeta);
@@ -132,7 +139,7 @@ export async function correr({ carpeta = process.env.CARPETA ?? 'dist', aLaVez =
       try {
         if (o.antesDeAbrir) await o.antesDeAbrir(p, contexto);
         if (o.datos || o.comida || o.ajustes || o.antes) {
-          await p.goto(url);
+          await p.goto(`${url}/`);
           await p.locator('.app').waitFor();
           await sembrar(p, { finanzas: o.datos, alimentacion: o.comida, ajustes: o.ajustes, antes: o.antes });
         }

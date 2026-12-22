@@ -20,19 +20,20 @@
     boton.disabled = true;
     nota.textContent = '';
     // Primero se comprueba que hay internet: sin eso, no se bota lo que hay guardado de la app.
-    fetch('/manifest.webmanifest?' + Date.now(), { cache: 'no-store' })
+    fetch('manifest.webmanifest?' + Date.now(), { cache: 'no-store' })
       .then(function (r) {
         if (!r.ok) throw new Error(r.status);
-        return navigator.serviceWorker ? navigator.serviceWorker.getRegistrations() : [];
+        return navigator.serviceWorker && navigator.serviceWorker.getRegistration();
       })
-      .then(function (registros) {
-        return Promise.all(registros.map(function (r) { return r.unregister(); }));
-      })
-      .then(function () {
-        return window.caches ? caches.keys() : [];
-      })
-      .then(function (claves) {
-        return Promise.all(claves.map(function (c) { return caches.delete(c); }));
+      .then(function (registro) {
+        if (!registro) return;
+        // En la misma dirección puede haber otras apps: solo se bota lo de esta.
+        return caches.keys()
+          .then(function (claves) {
+            var propias = claves.filter(function (c) { return c.endsWith(registro.scope); });
+            return Promise.all(propias.map(function (c) { return caches.delete(c); }));
+          })
+          .then(function () { return registro.unregister(); });
       })
       .then(function () {
         location.reload();

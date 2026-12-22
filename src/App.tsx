@@ -36,12 +36,12 @@ const ANOTAR: Record<IdModulo, Lugar> = {
   alimentacion: { en: 'alimentacion', vista: 'agregar' },
 };
 
-/** Los atajos del ícono: «Anotar un gasto» abre la app en /?abrir=anotar, y «Anotar una comida», en /?abrir=comida. */
+/** Los atajos del ícono: «Anotar un gasto» abre la app con ?abrir=anotar, y «Anotar una comida», con ?abrir=comida. */
 const ATAJOS: Record<string, IdModulo> = { anotar: 'finanzas', comida: 'alimentacion' };
 function lugarInicial(): Lugar {
   const pide = new URLSearchParams(location.search).get('abrir');
   if (!pide) return INICIO;
-  history.replaceState(null, '', '/');
+  history.replaceState(null, '', location.pathname);
   const id = Object.hasOwn(ATAJOS, pide) ? ATAJOS[pide] : null;
   return id && ajustes.valor().modulos.includes(id) ? ANOTAR[id] : INICIO;
 }

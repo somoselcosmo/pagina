@@ -7,7 +7,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { ejemplo, ejemploComida } from '../ejemplo.mjs';
 import { servir } from '../servidor.mjs';
-import { ALIMENTOS, cierto, correr, guardado, HOY, igual, prueba, sembrar, texto } from './ayuda.mjs';
+import { ALIMENTOS, cierto, correr, guardado, guardarApp, HOY, igual, prueba, sembrar, texto } from './ayuda.mjs';
 
 const datos = ejemplo(HOY);
 const comida = ejemploComida(HOY, ALIMENTOS);
@@ -28,16 +28,9 @@ async function sitioPropio() {
   return { ...sitio, carpeta, publicarOtra, borrar: () => rm(carpeta, { recursive: true, force: true }) };
 }
 
-/** Espera a que la app quede guardada para abrirla sin internet. */
-const guardarApp = (p) =>
-  p.evaluate(async () => {
-    const r = await navigator.serviceWorker.ready;
-    if (r.active.state !== 'activated') await new Promise((bien) => (r.active.onstatechange = bien));
-  });
-
 prueba('sin internet abre, anota, agrega módulos y guarda la copia', { sinInternet: true }, async ({ p, contexto, tocar, teclear, sinHoja, aviso }) => {
   const s = await sitioPropio();
-  await p.goto(s.url);
+  await p.goto(`${s.url}/`);
   await p.locator('.app').waitFor();
   await sembrar(p, { finanzas: datos, alimentacion: comida });
   await guardarApp(p);
@@ -52,7 +45,7 @@ prueba('sin internet abre, anota, agrega módulos y guarda la copia', { sinInter
   await tocar('Anotar gasto');
   await aviso('Gasto anotado');
   await sinHoja();
-  await p.goto(s.url);
+  await p.goto(`${s.url}/`);
   await tocar('Abrir Finanzas');
   await p.locator('.fila').first().waitFor();
   igual((await guardado(p, 'finanzas')).movimientos.length, datos.movimientos.length + 1);
@@ -79,7 +72,7 @@ prueba('sin internet abre, anota, agrega módulos y guarda la copia', { sinInter
 
 prueba('una versión nueva se avisa, no se recarga sola y no pierde nada', { sinInternet: true }, async ({ p, tocar, teclear, sinHoja }) => {
   const s = await sitioPropio();
-  await p.goto(s.url);
+  await p.goto(`${s.url}/`);
   await p.locator('.app').waitFor();
   await sembrar(p, { finanzas: datos });
   await guardarApp(p);
@@ -105,7 +98,7 @@ prueba('una versión nueva se avisa, no se recarga sola y no pierde nada', { sin
 
 prueba('si la app no puede seguir, su botón trae la versión nueva', { sinInternet: true, permitirErrores: true }, async ({ p, tocar }) => {
   const s = await sitioPropio();
-  await p.goto(s.url);
+  await p.goto(`${s.url}/`);
   await p.locator('.app').waitFor();
   await sembrar(p, { finanzas: { version: 7 } });
   await guardarApp(p);
@@ -125,7 +118,7 @@ prueba('si la app no puede seguir, su botón trae la versión nueva', { sinInter
 
 for (const [cual, archivo] of [['el programa', 'index-'], ['la lista de alimentos', 'alimentos-']]) prueba(`si ${cual} no bajó completo no queda en blanco, y se puede bajar otra vez`, { sinInternet: true, permitirErrores: true }, async ({ p, contexto, tocar }) => {
   const s = await sitioPropio();
-  await p.goto(s.url);
+  await p.goto(`${s.url}/`);
   await p.locator('.app').waitFor();
   await sembrar(p, { finanzas: datos });
   await guardarApp(p);
@@ -176,7 +169,7 @@ prueba('con mala señal dice «Abriendo…» mientras baja, en vez de quedar en 
 
 prueba('si falta un archivo al publicar, el celular se queda con la versión que tenía', { sinInternet: true, permitirErrores: true }, async ({ p }) => {
   const s = await sitioPropio();
-  await p.goto(s.url);
+  await p.goto(`${s.url}/`);
   await p.locator('.app').waitFor();
   await guardarApp(p);
   await s.publicarOtra();

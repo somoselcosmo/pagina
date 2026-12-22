@@ -40,6 +40,8 @@ cambiar(
     <meta name="claude:search" content="Muestra de una app para el celular con una tienda de módulos adentro. Trae dos módulos con datos inventados. Finanzas: saldo, gastos e ingresos, presupuestos, metas y deudas en pesos colombianos. Alimentación: diario de comidas con más de 500 alimentos y platos colombianos, meta de calorías, agua, peso y suplementos. Se puede anotar, borrar, deshacer, y agregar o quitar módulos en la Tienda. Fondo claro u oscuro, azul añil, amarillo mango y baldosas de colores." />`,
 );
 cambiar(/\s*<link rel="manifest"[^>]*>/, '');
+// La página donde se ve la muestra trae sus propias reglas y sus propios programas.
+cambiar(/\s*<meta http-equiv="Content-Security-Policy"[^>]*>/, '');
 cambiar(/<body>/, '<body>\n    <p class="cinta">Muestra con datos inventados. No anotes aquí los tuyos.</p>');
 await writeFile(pagina, html);
 console.log('Lista en dist-muestra/');

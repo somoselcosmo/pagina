@@ -463,7 +463,8 @@ prueba('el progreso: el promedio, los días seguidos y cada día', lleno, async 
 });
 
 prueba('buscar sin tildes, en plural y por otra palabra; filtrar; y lo que no está', { ...lleno, ruta: '/?abrir=comida' }, async ({ p, tocar, boton }) => {
-  const nombres = () => p.locator('.fila-alimento .fila-titulo').allInnerTexts();
+  // «textContent»: el navegador deja para el cuadro siguiente el dibujo de las filas, y las de abajo, para cuando se vean.
+  const nombres = () => p.locator('.fila-alimento .fila-titulo').allTextContents();
   const hay = async (t, que) => {
     await buscador(p).fill(t);
     const l = await nombres();
