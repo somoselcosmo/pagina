@@ -47,6 +47,8 @@
     'error',
     function (e) {
       if (!(e.target instanceof HTMLScriptElement) || document.querySelector('.pantalla-aviso')) return;
+      var abriendo = document.querySelector('.abriendo');
+      if (abriendo) abriendo.remove();
       var pantalla = document.createElement('main');
       pantalla.className = 'app pantalla-aviso';
       pantalla.innerHTML =

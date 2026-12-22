@@ -138,6 +138,7 @@ prueba('si la app no bajó completa no queda en blanco, y se puede bajar otra ve
   await contexto.setOffline(true);
   await p.reload();
   await p.getByText('La app no bajó completa').waitFor();
+  igual(await p.getByText('Abriendo…').count(), 0);
   await tocar('Bajar otra vez');
   await p.getByText('Todavía no hay internet.').waitFor();
   await contexto.setOffline(false);
@@ -146,6 +147,23 @@ prueba('si la app no bajó completa no queda en blanco, y se puede bajar otra ve
   igual((await guardado(p, 'finanzas')).movimientos.length, datos.movimientos.length);
   await s.cerrar();
   await s.borrar();
+});
+
+prueba('con mala señal dice «Abriendo…» mientras baja, en vez de quedar en blanco', {}, async ({ p }) => {
+  let soltar;
+  const llego = new Promise((bien) => (soltar = bien));
+  await p.route(/assets\/index-.*\.js$/, async (r) => {
+    await llego;
+    await r.continue();
+  });
+  await p.reload({ waitUntil: 'commit' });
+  await p.waitForFunction(() => {
+    const e = document.querySelector('.abriendo');
+    return e && getComputedStyle(e).opacity === '1' && e.getBoundingClientRect().height > 0;
+  });
+  soltar();
+  await p.locator('.app').waitFor();
+  igual(await p.getByText('Abriendo…').count(), 0);
 });
 
 prueba('si falta un archivo al publicar, el celular se queda con la versión que tenía', { sinInternet: true, permitirErrores: true }, async ({ p }) => {

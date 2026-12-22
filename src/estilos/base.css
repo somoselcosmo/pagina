@@ -426,6 +426,21 @@ label {
   --seguro-arriba: 0px;
 }
 
+/* Espera un momento antes de aparecer, para que no parpadee cada vez que se abre la app. */
+.abriendo {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  color: var(--texto-2);
+  animation: aparecer 0.2s 1.2s both;
+}
+
+/* Sin JavaScript no va a abrir: queda solo el aviso que lo explica. */
+:root:not([data-tema]) .abriendo {
+  display: none;
+}
+
 .pantalla-aviso {
   justify-content: center;
   gap: 14px;

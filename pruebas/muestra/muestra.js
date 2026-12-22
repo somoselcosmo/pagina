@@ -51,7 +51,12 @@ HTMLAnchorElement.prototype.click = function () {
 
 try {
   localStorage.setItem('sin-instalar', '1'); // la muestra no se puede instalar
-  await sembrar();
+} catch {
+  /* sin permiso: solo se ofrecería instalarla */
+}
+try {
+  // Si el celular no responde, se sigue: la app sabe explicar qué pasó.
+  await Promise.race([sembrar(), new Promise((_, mal) => setTimeout(() => mal(new Error('no respondió')), 3000))]);
 } catch (e) {
   console.warn('La muestra no pudo guardar los datos de ejemplo:', e);
 }

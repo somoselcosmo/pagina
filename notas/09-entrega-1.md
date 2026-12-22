@@ -31,7 +31,7 @@ Es una propuesta de Claude: se cambia si no me gusta.
 
 ## Cómo se probó
 
-Pasan las **126 pruebas** de cuentas y guardado y las **53 en celulares simulados**. Lo que
+Pasan las **126 pruebas** de cuentas y guardado y las **55 en celulares simulados**. Lo que
 más importa:
 
 | Prueba | Resultado |
@@ -40,7 +40,7 @@ más importa:
 | Teclado abierto, en 5 celulares simulados | No tapa los botones |
 | Sin internet, con el servidor apagado | Abre, anota y guarda la copia |
 | Los mismos datos aquí y en Mis Finanzas | Números iguales: 6 meses, 173 movimientos, 49 totales por categoría, y 6 metas y deudas |
-| Una descarga dañada o una publicación a medias | No queda en blanco ni pierde lo anotado |
+| Una descarga dañada, mala señal o un celular que no responde | No queda en blanco ni pierde lo anotado |
 | La publicación, con la herramienta de Cloudflare y sin publicar | Funciona |
 
 Los datos de prueba son inventados.

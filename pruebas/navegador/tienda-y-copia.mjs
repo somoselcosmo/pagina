@@ -169,6 +169,41 @@ prueba('si los datos son de una versión más nueva, no se abren ni se tocan', {
   igual(await guardado(p, 'finanzas'), { version: 7, secreto: 1 });
 });
 
+prueba('si el celular se demora en entregar los datos, lo dice, y abre sola cuando responde', lleno, async ({ p, tocar }) => {
+  await p.clock.install();
+  await p.addInitScript(() => {
+    // Un celular que no contesta hasta que la prueba llame a responder().
+    const abrir = IDBFactory.prototype.open;
+    IDBFactory.prototype.open = function (...a) {
+      const pedido = {};
+      window.responder = () => {
+        const real = abrir.apply(this, a);
+        real.onsuccess = () => {
+          pedido.result = real.result;
+          pedido.onsuccess();
+        };
+      };
+      return pedido;
+    };
+  });
+  const demorado = p.getByText('Tus datos se demoran en abrir');
+  await p.reload();
+  await p.getByText('Abriendo…').waitFor();
+  await p.clock.fastForward(4000);
+  igual(await demorado.count(), 0);
+  await p.clock.fastForward(1500);
+  await demorado.waitFor();
+  igual(await p.getByText('Abriendo…').count(), 0);
+  await Promise.all([p.waitForEvent('load'), tocar('Intentar otra vez')]);
+  await p.clock.fastForward(5500);
+  await demorado.waitFor();
+  await p.evaluate(() => window.responder());
+  await p.locator('#t-finanzas').waitFor();
+  igual(await demorado.count(), 0);
+  await tocar('Abrir Finanzas');
+  await p.locator('.fila-mov').first().waitFor();
+});
+
 prueba('si una pantalla falla no queda en blanco, y se puede sacar una copia', { ...lleno, permitirErrores: true }, async ({ p, tocar }) => {
   // Se daña a propósito lo que escribe los números.
   await p.evaluate(() => Object.defineProperty(Intl.NumberFormat.prototype, 'format', { get() { throw new Error('falla de prueba'); } }));
