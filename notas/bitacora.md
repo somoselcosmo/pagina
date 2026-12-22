@@ -1,0 +1,21 @@
+# Bitácora de decisiones
+
+Aquí solo va lo que **yo** ya decidí. Las propuestas de Claude están en las otras notas
+hasta que las apruebe.
+
+| Fecha | Decisión |
+|---|---|
+| 2026-12-22 | Empieza el proyecto: una app para el celular donde cada persona usa solo los módulos que necesita. Primero las notas; no se programa hasta que yo diga que el plan está listo. |
+| 2026-12-22 | Es un sitio web que se instala como aplicación (PWA), sin tiendas por ahora. |
+| 2026-12-22 | Primero la uso yo; después se vende. |
+| 2026-12-22 | Cada módulo se compra suelto, o se paga una mensualidad que los abre todos. |
+| 2026-12-22 | **Finanzas va gratis**, de cortesía, para que la gente entre y coja confianza. |
+| 2026-12-22 | El ahorro se muestra con **cuentas honestas**: con los datos de cada persona, o con ejemplos que digan que son ejemplos. |
+| 2026-12-22 | Avocado será el módulo de Alimentación y, aquí, **sí es para vender**. Las notas de Avocado decían que no; eso cambia solo para esta app. |
+| 2026-12-22 | Avocado y Mis Finanzas no se tocan. |
+| 2026-12-22 | Las compras se comprueban en el servidor, no solo en el celular. |
+| 2026-12-22 | Nombre y diseño originales. No se usa «Jarvis» para vender. |
+| 2026-12-22 | GitHub Pages no sirve para vender: hay que publicarla en otro sitio. |
+| 2026-12-22 | Cada persona debe poder descargar y borrar lo suyo. |
+| 2026-12-22 | La inteligencia artificial queda como decisión abierta. |
+| 2026-12-22 | El repositorio `pagina` **se queda público**, y las notas se suben así. |

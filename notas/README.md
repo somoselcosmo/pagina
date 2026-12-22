@@ -1,0 +1,48 @@
+# Notas del proyecto
+
+Aquí pulimos la idea **antes** de escribir código. No se programa hasta que yo
+diga que el plan está listo.
+
+> La idea: una app para el celular donde cada persona activa solo los módulos que
+> necesita. Primero la uso yo; después se vende. Todavía no tiene nombre.
+
+## Archivos
+
+| Archivo | Qué contiene |
+|---|---|
+| [01-vision.md](01-vision.md) | Qué es, para quién, la primera versión y las etapas hasta venderla |
+| [02-modulos.md](02-modulos.md) | Qué significa «instalar» un módulo, qué trae cada uno y cómo se cuenta el ahorro |
+| [03-cobros.md](03-cobros.md) | Qué se vende, con qué se cobra en Colombia y qué pide la ley |
+| [04-tecnologia.md](04-tecnologia.md) | Con qué se construye, cómo paso mis datos, la nube y dónde se publica |
+| [05-privacidad-y-seguridad.md](05-privacidad-y-seguridad.md) | Datos sensibles, permisos, y cuándo necesito abogado o contador |
+| [06-costos.md](06-costos.md) | Cuánto cuesta al mes: solo yo, 10, 100 y 1.000 clientes |
+| [07-decisiones-abiertas.md](07-decisiones-abiertas.md) | Lo que me toca decidir, en orden, y los nombres propuestos |
+| [bitacora.md](bitacora.md) | Lo que ya se decidió, con fecha |
+
+## Cómo trabajamos
+
+1. Conversamos una idea → se anota aquí.
+2. Cuando decido algo, se tacha en decisiones abiertas y pasa a la bitácora.
+3. Claude escribe el código y me lo explica en español, corto y con palabras sencillas.
+4. Se trabaja en una rama. Nada va a `main` sin mi permiso.
+5. Avocado y Mis Finanzas no se tocan.
+6. En el repositorio no se guardan claves ni datos personales.
+7. Claude no crea cuentas ni contrata nada a mi nombre.
+
+## Antes de decir «está lista»
+
+La app se prueba en pantalla pequeña, con una mano, en modo claro y oscuro, sin
+internet y con el teclado abierto: el teclado no puede tapar los botones.
+
+## Qué tan seguro es cada dato
+
+Precios y leyes consultados el **22 de diciembre de 2026**. Se revisan otra vez
+antes de contratar, cobrar o publicar.
+
+| Marca | Qué quiere decir |
+|---|---|
+| ✅ | Leído directo en la página oficial o en el código de mis apps |
+| 🔎 | Sale de la página oficial, pero visto en el resumen del buscador, sin abrir la página |
+| 📰 | Prensa, blog o foro: hay que confirmarlo |
+| 🧮 | Cálculo o deducción de Claude |
+| ❓ | Falta confirmar o decidir |

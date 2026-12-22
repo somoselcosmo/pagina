@@ -1,0 +1,64 @@
+# Visión
+
+## En una frase
+Una app para el celular donde cada persona activa **solo los módulos que
+necesita**: finanzas, alimentación y los que vengan después.
+
+## Para quién
+- **Primero, para mí.** Si no me sirve a mí, no se vende.
+- **Después, para venderla** a personas en Colombia que quieren llevar su plata
+  y su día a día en un solo lugar.
+
+## Problema que resuelve
+- Hoy tengo dos apps que no se hablan: dos íconos y dos copias de seguridad.
+- Las apps que traen de todo estorban: uno usa una parte y paga por el resto.
+- Quiero que funcione sin internet y que los datos sean de cada persona.
+
+## Lo que NO es (por ahora)
+- No está en las tiendas (App Store, Google Play). Se instala desde la página.
+- No mueve plata ni se conecta con el banco: solo anota.
+- No es nutricionista, médico ni asesor financiero.
+- No se vende con el nombre «Jarvis». Marvel ya ha reclamado por él: Jarvis.ai
+  terminó llamándose Jasper 📰.
+
+## Primera versión: la app para mí (etapa 1)
+
+**Trae**
+- **Finanzas:** lo que ya hace Mis Finanzas.
+- **Alimentación:** lo que ya hace Avocado.
+- **Inicio:** lo de hoy en una pantalla. Cuánta plata me queda y cuánto llevo comido.
+- **Módulos:** activar y desactivar cada uno.
+- **Traer mis datos** desde las copias de las dos apps.
+- **Una sola copia de seguridad** para todo.
+
+**No trae todavía:** cuentas, nube, cobros, inteligencia artificial ni módulos nuevos.
+
+Se hace en tres entregas pequeñas, y pruebo cada una en mi celular:
+
+| Entrega | Qué puedo hacer al terminarla |
+|---|---|
+| 1. Base y Finanzas | Llevar mi plata en la app nueva, con mis datos de Mis Finanzas |
+| 2. Alimentación | Anotar mis comidas, con mis datos de Avocado |
+| 3. Inicio y copia única | Ver las dos cosas juntas y guardar una sola copia |
+
+**Está terminada cuando**
+- los totales de la app nueva son iguales a los de las dos viejas;
+- la uso 30 días seguidos sin abrir las viejas;
+- pasa la prueba del [README](README.md) (una mano, teclado, claro y oscuro, sin internet).
+
+## Etapas hasta poder venderla
+
+| Etapa | Qué trae | Se pasa a la siguiente cuando… |
+|---|---|---|
+| **0. Preparar** | Guardar las dos copias y cerrar las decisiones 1 a 5 | digo que el plan está listo |
+| **1. Para mí** | La primera versión | la uso 30 días seguidos |
+| **2. Pulir** | Nombre, diseño propio, pantalla «Tu ahorro» y alimentos revisados | hay nombre y cada alimento tiene fuente con permiso |
+| **3. Gente de confianza** | Cuentas, copia en la nube opcional, descargar y borrar todo. De 5 a 10 personas, gratis | la usan un mes y nadie pierde datos |
+| **4. Primeras ventas** | Unos 10 clientes. Cobro a mano y activo el módulo en el servidor | cobrar a mano ya me quita tiempo |
+| **5. Cobro automático** | Wompi: compra suelta, mensualidad y año. Marca registrada | el cobro funciona solo y sin reclamos |
+| **6. Crecer** | Módulos nuevos. Decidir si lleva IA y si va a las tiendas | — |
+
+Cuándo entran el abogado y el contador: [05-privacidad-y-seguridad.md](05-privacidad-y-seguridad.md).
+
+## Fuentes
+- Jarvis: [Bleeding Cool](https://bleedingcool.com/comics/will-marvel-comics-go-after-microsofts-ai-program-jarvis) · [Goodmans](https://www.goodmans.ca/insights/post/goodmans-ip-blog/marvel-and-nimbix-oppose-blackberry-jarvis-trademark)
