@@ -1,7 +1,7 @@
 # Costos
 
-Los precios de Cloudflare, Supabase y Wompi salen de sus páginas ✅. Las cuentas son de
-Claude 🧮.
+Los precios de Cloudflare, Supabase, Vercel y Wompi salen de sus páginas ✅. Las cuentas
+son de Claude 🧮.
 
 ## Cuánto cuesta al mes
 
@@ -54,8 +54,8 @@ lo pagan.
 
 ## ¿Y si se publica en Vercel?
 
-- **El plan gratis no deja vender:** es solo para uso personal o no comercial 🔎.
-- **El de pago sí:** US$20 al mes, unos $68.000 🔎. Con 10 clientes, el mes pasaría de
+- **El plan gratis no deja vender:** es solo para uso personal o no comercial ✅.
+- **El de pago sí:** US$20 al mes ✅, unos $68.000. Con 10 clientes, el mes pasaría de
   $16.000 a $84.000 🧮.
 - **No reemplaza a Supabase.** Haría el trabajo de Cloudflare, que aquí vale $0.
 - **Recomendación:** Cloudflare. El Vercel gratis serviría mientras la app sea solo para mí,

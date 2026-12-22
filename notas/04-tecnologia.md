@@ -85,7 +85,7 @@ sola vez ✅: Estados Unidos (el porqué está en [05](05-privacidad-y-seguridad
 |---|---|---|
 | **Cloudflare** ⭐ | **Sí.** Su contrato no lo prohíbe ✅ | Páginas sin límite y 100.000 consultas al servidor por día ✅ |
 | **Netlify** | Sí 🔎 | 300 créditos al mes. Si se acaban, la página se pausa 🔎 |
-| **Vercel** | En el plan gratis, no. En el de pago, sí: US$20 al mes 🔎 | Solo uso personal |
+| **Vercel** | En el plan gratis, no. En el de pago, sí: US$20 al mes ✅ | El gratis es solo para uso personal o no comercial ✅ |
 | **Firebase Hosting** | Falta confirmarlo ❓ | 360 MB de descargas al día 🔎: se queda corto con muchas visitas |
 | **GitHub Pages** | **No** ✅ | Sirve para Avocado, no para vender |
 
