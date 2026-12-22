@@ -298,7 +298,7 @@
 @media (max-height: 420px) and (orientation: landscape) {
   .zona-buscar:has(.sin-teclado) {
     display: grid;
-    grid-template-columns: 17.5rem minmax(0, 1fr);
+    grid-template-columns: min(17.5rem, 64%) minmax(0, 1fr);
     align-items: center;
     gap: 8px 12px;
     padding-block: 6px;
@@ -365,7 +365,7 @@
   align-items: center;
   padding-right: var(--lado);
   content-visibility: auto;
-  contain-intrinsic-size: auto 60px;
+  contain-intrinsic-size: auto 3.75rem;
 }
 
 .fila-alimento .fila {

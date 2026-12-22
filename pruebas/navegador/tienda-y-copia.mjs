@@ -1,10 +1,10 @@
 /* Agregar y quitar módulos, guardar una copia, traer datos y devolverse. */
 import { readFile } from 'node:fs/promises';
-import { ejemplo } from '../ejemplo.mjs';
-import { cierto, correr, guardado, igual, prueba, texto } from './ayuda.mjs';
+import { comoAvocado, ejemplo, ejemploComida } from '../ejemplo.mjs';
+import { ALIMENTOS, cierto, correr, guardado, HOY, igual, prueba, texto } from './ayuda.mjs';
 
-const HOY = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Bogota' }).format(new Date());
 const datos = ejemplo(HOY);
+const comida = ejemploComida(HOY, ALIMENTOS);
 const lleno = { datos };
 
 async function escogerArchivo(p, tocar, nombreBoton, contenido, nombre = `mis-finanzas-${HOY}.json`) {
@@ -16,13 +16,21 @@ prueba('la primera vez: Inicio invita a la Tienda, se agrega Finanzas y queda en
   await p.getByText('Aquí van tus módulos').waitFor();
   await tocar('Abrir la Tienda');
   igual(await p.locator('.muestra.puesta').count(), 0);
-  igual(await boton('Agregar').count(), 1); // Alimentación todavía dice «Pronto»
-  await tocar('Agregar');
+  igual(await boton(/^Agregar /).allInnerTexts(), ['Agregar', 'Agregar']);
+  await tocar('Agregar Finanzas');
   await aviso('Finanzas ya está en Inicio');
   igual(await p.locator('.modulo-finanzas .muestra.puesta').count(), 1);
   await p.reload();
   await p.locator('#t-finanzas').waitFor();
   igual((await guardado(p, 'ajustes')).modulos, ['finanzas']);
+  // Lo que falta por agregar se ve, y lleva a la Tienda.
+  await tocar('Agregar otro módulo');
+  igual(await p.locator('.modulo-alimentacion .muestra.puesta').count(), 0);
+  await tocar('Agregar Alimentación');
+  await aviso('Alimentación ya está en Inicio');
+  await tocar('Inicio');
+  await p.locator('#t-alimentacion').waitFor();
+  igual((await guardado(p, 'ajustes')).modulos, ['finanzas', 'alimentacion']);
 });
 
 prueba('quitar un módulo no borra sus datos', lleno, async ({ p, tocar, aviso }) => {
@@ -32,8 +40,8 @@ prueba('quitar un módulo no borra sus datos', lleno, async ({ p, tocar, aviso }
   await aviso('Sus datos siguen guardados');
   igual((await guardado(p, 'ajustes')).modulos, []);
   igual((await guardado(p, 'finanzas')).movimientos.length, datos.movimientos.length);
-  await tocar('Agregar');
-  await tocar('Abrir');
+  await tocar('Agregar Finanzas');
+  await tocar('Abrir Finanzas');
   cierto((await texto(p.locator('.franja .cifra'))) !== '$ 0', 'los datos no volvieron');
 });
 
@@ -54,8 +62,8 @@ prueba('borrar los datos pregunta, borra de verdad y se puede deshacer en el mom
   igual(await guardado(p, 'finanzas'), eran);
 });
 
-prueba('la copia baja al celular y al traerla en uno nuevo queda todo igual', lleno, async ({ p, contexto, navegador, url, tocar, aviso }) => {
-  const eran = await guardado(p, 'finanzas');
+prueba('la copia baja al celular y al traerla en uno nuevo queda todo igual', { datos, comida }, async ({ p, contexto, navegador, url, tocar, aviso }) => {
+  const eran = [await guardado(p, 'finanzas'), await guardado(p, 'alimentacion')];
   await tocar('Ajustes');
   const [bajada] = await Promise.all([p.waitForEvent('download'), tocar('Guardar una copia')]);
   igual(bajada.suggestedFilename(), `copia-modulos-${HOY}.json`);
@@ -73,8 +81,12 @@ prueba('la copia baja al celular y al traerla en uno nuevo queda todo igual', ll
   await q.getByText('Esto trae la copia').waitFor();
   await tocarQ('Traer estos datos');
   await q.getByText('Tus datos ya están aquí').waitFor();
-  igual(await guardado(q, 'finanzas'), eran);
-  igual((await guardado(q, 'ajustes')).modulos, ['finanzas']);
+  igual([await guardado(q, 'finanzas'), await guardado(q, 'alimentacion')], eran);
+  igual((await guardado(q, 'ajustes')).modulos, ['finanzas', 'alimentacion']);
+  // El permiso va en la copia: el diario abre de una vez.
+  await tocarQ('Ir a Inicio');
+  await tocarQ('Abrir Alimentación');
+  await q.getByText('Comido hoy').waitFor();
   await otro.close();
   void contexto;
 });
@@ -119,7 +131,7 @@ prueba('un archivo que no sirve se explica y no cambia nada', lleno, async ({ p,
   const eran = await guardado(p, 'finanzas');
   await tocar('Ajustes');
   await tocar('Escoger un archivo');
-  for (const [contenido, dice] of [['', /vacío/], ['{"movimientos": [', /quedó incompleto/], ['{"app":"avocado"}', /Avocado/], ['%PDF-1.7', /no es una copia/]]) {
+  for (const [contenido, dice] of [['', /vacío/], ['{"movimientos": [', /quedó incompleto/], ['{"app":"avocado","version":1}', /no tiene nada anotado/], ['{"app":"avocado","version":9}', /Actualiza la app/], ['%PDF-1.7', /no es una copia/]]) {
     await escogerArchivo(p, tocar, 'Escoger el archivo', contenido);
     await p.locator('.error', { hasText: dice }).waitFor();
   }
@@ -137,15 +149,80 @@ prueba('un archivo con partes dañadas dice cuántas se quedan por fuera', {}, a
   igual((await guardado(p, 'finanzas')).movimientos.length, datos.movimientos.length);
 });
 
+prueba('traer Avocado: pide permiso, trae todo menos el nombre y lleva al diario', {}, async ({ p, tocar }) => {
+  await tocar('Ajustes');
+  await tocar('Escoger un archivo');
+  await p.getByRole('radio', { name: 'Avocado' }).locator('xpath=following-sibling::span').tap();
+  await escogerArchivo(p, tocar, 'Escoger el archivo', JSON.stringify(comoAvocado(comida, `${HOY}T12:00:00.000Z`)), 'avocado-copia.json');
+  await p.getByText('Esto trae tu copia de Avocado').waitFor();
+  const filas = Object.fromEntries((await p.locator('.comparar div').allInnerTexts()).map((t) => t.split('\n')));
+  igual([filas['Alimentos anotados'], filas.Pesos, filas.Suplementos], [String(comida.registros.length), String(Object.keys(comida.pesos).length), '2']);
+  // Sin aceptar no se guarda nada, y se dice por qué.
+  await tocar('Traer estos datos');
+  await p.getByText('Sin marcar esta casilla no se puede guardar.').waitFor();
+  igual(await guardado(p, 'alimentacion'), undefined);
+  await p.locator('.casilla').first().tap();
+  await p.locator('.casilla').last().tap();
+  await tocar('Traer estos datos');
+  await p.getByText('Tus datos ya están aquí').waitFor();
+  const quedo = await guardado(p, 'alimentacion');
+  igual(quedo.registros, comida.registros);
+  igual([quedo.pesos, quedo.cuerpo, quedo.agua, quedo.tomas], [comida.pesos, comida.cuerpo, comida.agua, comida.tomas]);
+  cierto(quedo.permiso && quedo.permisoPeso, 'no quedó anotado el permiso');
+  cierto(!JSON.stringify(quedo).includes('Persona Inventada'), 'se guardó el nombre');
+  await tocar('Ver mi diario');
+  await p.getByText('Comido hoy').waitFor();
+});
+
+prueba('traer Avocado sin dar el permiso del peso deja por fuera el cuerpo y conserva la meta', {}, async ({ p, tocar }) => {
+  await tocar('Ajustes');
+  await tocar('Escoger un archivo');
+  await escogerArchivo(p, tocar, 'Escoger el archivo', JSON.stringify(comoAvocado(comida, `${HOY}T12:00:00.000Z`)), 'avocado-copia.json');
+  const meta = (await texto(p.locator('.comparar div', { hasText: 'Meta de calorías' }))).match(/[\d.]+/)[0];
+  await p.locator('.casilla').first().tap();
+  await tocar('Traer estos datos');
+  await p.getByText('Tus datos ya están aquí').waitFor();
+  const quedo = await guardado(p, 'alimentacion');
+  igual([quedo.cuerpo, quedo.pesos, quedo.permisoPeso, quedo.metaKcal], [null, {}, '', Number(meta.replace('.', ''))]);
+  igual(quedo.registros.length, comida.registros.length);
+  // «Atrás» del celular, desde Ajustes, y la foto de antes sigue ahí para devolverse.
+  await tocar('Devolver lo que traje');
+  igual(await guardado(p, 'alimentacion'), undefined);
+});
+
+prueba('borrar los datos de un módulo no toca los del otro', { datos, comida }, async ({ p, tocar, aviso }) => {
+  const [f, a] = [await guardado(p, 'finanzas'), await guardado(p, 'alimentacion')];
+  await tocar('Tienda');
+  await tocar('Ver qué trae Alimentación');
+  await tocar('Borrar sus datos');
+  await p.locator('.hoja').last().getByRole('button', { name: 'Borrar los datos' }).tap();
+  await aviso('Datos de Alimentación borrados');
+  igual([await guardado(p, 'finanzas'), await guardado(p, 'alimentacion')], [f, undefined]);
+  await tocar('Deshacer');
+  await aviso('quedó como estaba');
+  igual(await guardado(p, 'alimentacion'), a);
+});
+
 prueba('el atajo «Anotar un gasto» del ícono abre la hoja', { ...lleno, ruta: '/?abrir=anotar' }, async ({ p }) => {
   await p.locator('.hoja').waitFor();
   igual(new URL(p.url()).search, '');
 });
 
-prueba('el atajo no abre nada si Finanzas no se ha agregado', { ruta: '/?abrir=anotar' }, async ({ p }) => {
-  await p.getByText('Aquí van tus módulos').waitFor();
-  igual(await p.locator('.hoja').count(), 0);
+prueba('el atajo «Anotar una comida» abre el buscador, y «atrás» vuelve al diario', { comida, ruta: '/?abrir=comida' }, async ({ p, tocar }) => {
+  await p.getByRole('textbox', { name: 'Buscar un alimento' }).waitFor();
+  igual(new URL(p.url()).search, '');
+  await p.goBack();
+  await p.getByText('Comido hoy').waitFor();
+  await tocar('Volver a Inicio');
+  await p.locator('#t-alimentacion').waitFor();
 });
+
+for (const atajo of ['anotar', 'comida']) {
+  prueba(`el atajo «${atajo}» no abre nada si el módulo no se ha agregado`, { ruta: `/?abrir=${atajo}` }, async ({ p }) => {
+    await p.getByText('Aquí van tus módulos').waitFor();
+    igual(await p.locator('.hoja, .buscador').count(), 0);
+  });
+}
 
 prueba('la apariencia escogida se queda al volver a abrir', { tema: 'light' }, async ({ p, tocar, escoger }) => {
   await tocar('Ajustes');

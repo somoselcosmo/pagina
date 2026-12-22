@@ -4,7 +4,7 @@ import Icono from '../../piezas/Icono';
 import { sumarAgua } from './cambios';
 import { enVasos, metaAgua, TOPE_AGUA, VASO } from './cuentas';
 import { alimentacion } from './datos';
-import { decimal } from './porciones';
+import { litros } from './porciones';
 import type { DatosAlimentacion } from './tipos';
 
 /** El agua del día. Un toque en «+» anota un vaso. */
@@ -28,7 +28,7 @@ export default function Agua({ datos, hoy, fecha }: { datos: DatosAlimentacion; 
                 <strong className="cumplida">Meta cumplida:</strong> {cuenta}
               </>
             ) : (
-              `${cuenta} (${decimal(ml / 1000)} de ${decimal(meta / 1000)} L)`
+              `${cuenta} (${litros(ml)} de ${litros(meta)} L)`
             )}
           </p>
         </div>

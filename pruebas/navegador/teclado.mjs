@@ -5,11 +5,11 @@
  *   iPhone: la página sigue igual de alta, solo cambia la parte que se ve, y a veces se corre.
  * Se prueba cada campo de cada hoja.
  */
-import { ejemplo } from '../ejemplo.mjs';
-import { cierto, correr, prueba } from './ayuda.mjs';
+import { ejemplo, ejemploComida } from '../ejemplo.mjs';
+import { ALIMENTOS, cierto, correr, HOY, prueba } from './ayuda.mjs';
 
-const HOY = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Bogota' }).format(new Date());
 const datos = ejemplo(HOY);
+const comida = ejemploComida(HOY, ALIMENTOS);
 
 const CELULARES = [
   { nombre: 'Android de 360×640', ancho: 360, alto: 640, teclado: 280, sistema: 'android' },
@@ -74,82 +74,184 @@ function revisar({ alto, teclado, sistema }) {
   seVe(campo, 'el campo');
   const etiqueta = campo.labels?.[0];
   if (etiqueta && !etiqueta.contains(campo)) seVe(etiqueta, 'el nombre del campo');
+  for (const b of campo.closest('.contador')?.querySelectorAll('button, span') ?? []) seVe(b, `«${b.getAttribute('aria-label') ?? b.textContent}», al lado del campo,`);
   const hoja = [...document.querySelectorAll('.hoja')].at(-1);
   for (const b of hoja?.querySelectorAll('.hoja-pie .boton') ?? []) seVe(b, `el botón «${b.getAttribute('aria-label') ?? b.textContent}»`);
   if (hoja) seVe(hoja.querySelector('.hoja-cabeza .boton-icono'), 'la X para cerrar');
   return malas;
 }
 
-for (const c of CELULARES) {
-  prueba(c.nombre, { ancho: c.ancho, alto: c.alto, datos, tema: c.sistema === 'iphone' ? 'dark' : 'light' }, async ({ p, tocar, boton, sinHoja }) => {
-    if (c.letra) await p.evaluate((l) => { document.documentElement.style.fontSize = `${l}px`; }, c.letra);
-    const malas = [];
-    let probados = 0;
+/** Lo que comparten los recorridos: tocar cada campo, moverse y, al final, decir los problemas. */
+async function recorrer({ p, tocar, sinHoja }, c) {
+  if (c.letra) await p.evaluate((l) => { document.documentElement.style.fontSize = `${l}px`; }, c.letra);
+  const malas = [];
+  let probados = 0;
+  const revisarAqui = async (donde) => {
+    for (const m of await p.evaluate(revisar, c)) malas.push(`${donde}: ${m}`);
+  };
+  return {
+    malas,
     /** Toca cada campo que abre el teclado en lo que se está viendo, y revisa. */
-    const campos = async (donde) => {
+    async campos(donde) {
       await p.waitForTimeout(260);
       const capa = (await p.locator('.hoja').count()) ? p.locator('.hoja').last() : p.locator('.app');
-      const todos = capa.locator('input:not([type=date]):not([type=radio]):not([type=file]):not([inputmode=none]), textarea');
+      const todos = capa.locator('input:not([type=date]):not([type=radio]):not([type=checkbox]):not([type=file]):not([inputmode=none]), textarea');
       for (let i = 0; i < (await todos.count()); i++) {
         const campo = todos.nth(i);
         const nombre = (await campo.getAttribute('aria-label')) ?? (await campo.evaluate((e) => e.labels[0].textContent));
         await campo.tap();
         await abrirTeclado(p, c);
-        for (const m of await p.evaluate(revisar, c)) malas.push(`${donde}, «${nombre}»: ${m}`);
+        await revisarAqui(`${donde}, «${nombre}»`);
         await cerrarTeclado(p, c);
         probados++;
       }
-    };
-    const cerrar = async () => {
+    },
+    /** Con el teclado abierto en un campo, el botón dice qué falta y lleva hasta el que es. */
+    async alFaltar(campo, boton, error) {
+      await campo.tap();
+      await abrirTeclado(p, c);
+      await tocar(boton);
+      await p.getByText(error).waitFor();
+      await p.waitForTimeout(120);
+      await revisarAqui(`«${boton}», al faltar algo`);
+      await cerrarTeclado(p, c);
+    },
+    ir: (n) => p.locator('nav').getByRole('button', { name: n, exact: true }).tap(),
+    async cerrar() {
       await p.keyboard.press('Escape');
       await sinHoja();
-    };
-    const ir = (n) => p.locator('nav').getByRole('button', { name: n, exact: true }).tap();
-    await tocar('Abrir Finanzas');
-    await ir('Anotar');
-    await campos('Anotar');
-    await tocar('Otra categoría');
-    await campos('Categoría nueva');
-    await p.keyboard.press('Escape');
-    await p.waitForFunction(() => document.querySelectorAll('.hoja').length === 1);
+    },
+    /** Cierra la hoja de encima y deja la otra. */
+    async cerrarUna() {
+      await p.keyboard.press('Escape');
+      await p.waitForFunction(() => document.querySelectorAll('.hoja').length === 1);
+    },
+    terminar(menos) {
+      cierto(probados >= menos, `solo se probaron ${probados} campos`);
+      if (malas.length) throw new Error(malas.join('\n'));
+    },
+  };
+}
+
+async function finanzas(t, c) {
+  const { p, tocar, boton } = t;
+  const { campos, alFaltar, ir, cerrar, cerrarUna, terminar } = await recorrer(t, c);
+  await tocar('Abrir Finanzas');
+  await ir('Anotar');
+  await campos('Anotar');
+  await tocar('Otra categoría');
+  await campos('Categoría nueva');
+  await cerrarUna();
+  await cerrar();
+  await ir('Movimientos');
+  await campos('Movimientos');
+  await p.locator('.fila').first().tap();
+  await campos('Cambiar movimiento');
+  await cerrar();
+  await ir('Metas');
+  await tocar('Nueva meta');
+  await campos('Nueva meta');
+  // Con el teclado abierto, el botón dice qué falta y lleva hasta el campo.
+  await alFaltar(p.getByLabel('Ya tengo ahorrado (opcional)'), 'Crear meta', 'Ponle un nombre.');
+  await cerrar();
+  await tocar('Nueva deuda');
+  await campos('Nueva deuda');
+  await cerrar();
+  await p.locator('.avance-datos').first().tap();
+  await campos('Cambiar meta');
+  await cerrar();
+  await p.locator('.avance-datos').last().tap();
+  await campos('Cambiar deuda');
+  await cerrar();
+  cierto(await p.locator('.barra-abajo').isVisible(), 'la barra de abajo no volvió');
+  // Las hojas de solo montos usan las teclas de la app: nunca abren el teclado del celular.
+  for (const n of [/^Aportar a /, /^Anotar un pago de /]) {
+    await boton(n).first().tap();
+    cierto((await p.locator('.hoja .monto-grande input').getAttribute('inputmode')) === 'none', 'el monto abriría el teclado del celular');
+    cierto(await p.locator('.teclas').isVisible(), 'no salen las teclas de la app');
     await cerrar();
-    await ir('Movimientos');
-    await campos('Movimientos');
-    await p.locator('.fila').first().tap();
-    await campos('Cambiar movimiento');
-    await cerrar();
-    await ir('Metas');
-    await tocar('Nueva meta');
-    await campos('Nueva meta');
-    // Con el teclado abierto, el botón dice qué falta y lleva hasta el campo.
-    await p.getByLabel('Ya tengo ahorrado (opcional)').tap();
+  }
+  terminar(14);
+}
+
+async function alimentacion(t, c) {
+  const { p, tocar, boton, escoger } = t;
+  const { malas, campos, alFaltar, ir, cerrar, cerrarUna, terminar } = await recorrer(t, c);
+  const buscador = p.getByRole('textbox', { name: 'Buscar un alimento' });
+  await tocar('Abrir Alimentación');
+
+  // Buscar con el teclado abierto: tienen que caber por lo menos dos alimentos, con su «+».
+  for (const [seccion, conMas] of [['Anotar', true], ['Alimentos', false]]) {
+    await ir(seccion);
+    await campos(seccion);
+    await buscador.tap();
     await abrirTeclado(p, c);
-    await tocar('Crear meta');
-    await p.getByText('Ponle un nombre.').waitFor();
-    await p.waitForTimeout(120);
-    for (const m of await p.evaluate(revisar, c)) malas.push(`Nueva meta, al faltar el nombre: ${m}`);
-    await cerrarTeclado(p, c);
-    await cerrar();
-    await tocar('Nueva deuda');
-    await campos('Nueva deuda');
-    await cerrar();
-    await p.locator('.avance-datos').first().tap();
-    await campos('Cambiar meta');
-    await cerrar();
-    await p.locator('.avance-datos').last().tap();
-    await campos('Cambiar deuda');
-    await cerrar();
-    cierto(await p.locator('.barra-abajo').isVisible(), 'la barra de abajo no volvió');
-    // Las hojas de solo montos usan las teclas de la app: nunca abren el teclado del celular.
-    for (const n of [/^Aportar a /, /^Anotar un pago de /]) {
-      await boton(n).first().tap();
-      cierto((await p.locator('.hoja .monto-grande input').getAttribute('inputmode')) === 'none', 'el monto abriría el teclado del celular');
-      cierto(await p.locator('.teclas').isVisible(), 'no salen las teclas de la app');
-      await cerrar();
+    await buscador.pressSequentially('arepa');
+    await p.waitForTimeout(60);
+    for (const m of await p.evaluate(revisar, c)) malas.push(`${seccion}, buscando: ${m}`);
+    const caben = await p.evaluate(({ alto, teclado, sistema }) => {
+      const hasta = sistema === 'android' ? innerHeight : visualViewport.offsetTop + alto - teclado;
+      return [...document.querySelectorAll('.fila-alimento')].filter((f) => {
+        const b = [...f.querySelectorAll('button')].at(-1).getBoundingClientRect();
+        const encima = document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2);
+        return b.bottom <= hasta && encima?.closest('.fila-alimento') === f;
+      }).length;
+    }, c);
+    if (caben < 2) malas.push(`${seccion}, buscando: solo se ven ${caben} alimentos encima del teclado`);
+    if (conMas) {
+      await p.locator('.fila-alimento .boton-mas').nth(1).tap();
+      await p.locator('.aviso').waitFor();
     }
-    cierto(probados >= 14, `solo se probaron ${probados} campos`);
-    if (malas.length) throw new Error(malas.join('\n'));
-  });
+    await cerrarTeclado(p, c);
+    if (conMas) await tocar('Volver al diario');
+  }
+
+  await p.locator('.fila-alimento .fila').first().tap();
+  await campos('Alimento');
+  await cerrar();
+  await buscador.fill('');
+  // Está al final de cientos de alimentos: como una persona, primero se baja y luego se toca.
+  await boton('Crear un alimento').scrollIntoViewIfNeeded();
+  await p.waitForTimeout(60);
+  await tocar('Crear un alimento');
+  await campos('Crear alimento');
+  await alFaltar(p.getByLabel('Grasas'), 'Crear alimento', 'Escribe el nombre del alimento.');
+  await cerrar();
+  await ir('Diario');
+  await p.locator('#t-desayuno').locator('xpath=ancestor::section').locator('.fila').first().tap();
+  await campos('Cambiar lo anotado');
+  await cerrar();
+  await boton(/^Meta: /).tap();
+  await campos('Meta calculada');
+  await p.getByLabel('Estatura').fill('');
+  await alFaltar(p.getByLabel('Peso', { exact: true }), 'Guardar meta', 'Entre 120 y 220 cm.');
+  await escoger('Escribirla yo');
+  await campos('Meta a mano');
+  await alFaltar(p.getByLabel('Calorías al día'), 'Guardar meta', 'Escribe un número entre 1.000 y 6.000.');
+  await cerrar();
+  await ir('Peso');
+  await tocar('Anotar mi peso');
+  await campos('Peso');
+  await p.getByLabel('Peso en kilos').fill('');
+  await alFaltar(p.getByLabel('Peso en kilos'), 'Guardar peso', 'Escribe tu peso, entre 20 y 400 kg.');
+  await cerrar();
+  await tocar('Opciones de Alimentación');
+  await boton(/^Agua /).tap();
+  await escoger(/^Poner la mía/);
+  await campos('Meta de agua');
+  await cerrar();
+  await tocar('Agregar un suplemento');
+  await campos('Suplemento');
+  await alFaltar(p.getByLabel('Cuánto tomas (opcional)'), 'Agregar suplemento', 'Escribe el nombre del suplemento.');
+  await cerrar();
+  cierto(await p.locator('.barra-abajo').isVisible(), 'la barra de abajo no volvió');
+  terminar(16);
+}
+
+for (const c of CELULARES) {
+  const opciones = { ancho: c.ancho, alto: c.alto, tema: c.sistema === 'iphone' ? 'dark' : 'light' };
+  prueba(`Finanzas en ${c.nombre}`, { ...opciones, datos }, (t) => finanzas(t, c));
+  prueba(`Alimentación en ${c.nombre}`, { ...opciones, comida }, (t) => alimentacion(t, c));
 }
 
 await correr({ aLaVez: 5 });

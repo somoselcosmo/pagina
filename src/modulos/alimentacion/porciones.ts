@@ -8,6 +8,8 @@ const conDos = new Intl.NumberFormat('es-CO', { maximumFractionDigits: 2 });
 export const redondo = (n: number) => entero.format(Math.round(n) || 0);
 /** 78.5 → '78,5' */
 export const decimal = (n: number) => conUno.format(n);
+/** Mililitros en litros, sin redondear los cuartos: 1250 → '1,25' */
+export const litros = (ml: number) => conDos.format(ml / 1000);
 
 /** El peso de una porción: '180 g', o con un decimal si pesa muy poco ('4,5 g'). La «g» no se separa del número al final del renglón. */
 export const gramos = (n: number) => `${n < 10 ? conUno.format(n) : redondo(n)}\u00a0g`;

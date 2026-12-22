@@ -104,6 +104,7 @@ export async function correr({ carpeta = process.env.CARPETA ?? 'dist', aLaVez =
   const navegador = await chromium.launch();
   const soloEsta = process.argv[2];
   const cola = pruebas.filter((x) => !soloEsta || x.nombre.includes(soloEsta));
+  const cuantas = cola.length;
   let malas = 0;
   const trabajar = async () => {
     for (let x = cola.shift(); x; x = cola.shift()) {
@@ -153,8 +154,8 @@ export async function correr({ carpeta = process.env.CARPETA ?? 'dist', aLaVez =
   await navegador.close();
   await cerrar();
   if (malas) {
-    console.log(`${malas} de ${pruebas.length} fallaron`);
+    console.log(`${malas} de ${cuantas} fallaron`);
     process.exit(1);
   }
-  console.log(`${pruebas.length} pruebas bien`);
+  console.log(`${cuantas} pruebas bien`);
 }

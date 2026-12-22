@@ -291,7 +291,17 @@ label {
   overflow-x: hidden;
   overflow-y: auto;
   overscroll-behavior: contain;
-  padding-bottom: 20px;
+}
+
+/* Para que lo último se pueda subir y no quede debajo de un aviso. */
+.contenido::after {
+  content: '';
+  display: block;
+  height: 5rem;
+}
+
+.contenido:has(+ .pie-fijo)::after {
+  height: 20px;
 }
 
 /* Los paneles van de lado a lado; entre uno y otro se ve el fondo, como la junta de un piso. */

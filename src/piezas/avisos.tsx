@@ -42,7 +42,8 @@ export function ProveedorAvisos({ children }: { children: ReactNode }) {
       {createPortal(
         <div className="avisos" role="status">
           {aviso && (
-            <div className={`aviso${aviso.error ? ' aviso-error' : ''}`} key={aviso.id}>
+            // Al tocarlo se quita. El que trae «Deshacer» no: un toque mal puesto haría perder esa salida.
+            <div className={`aviso${aviso.error ? ' aviso-error' : ''}`} key={aviso.id} onClick={aviso.deshacer ? undefined : () => setAviso(null)}>
               <span>{aviso.texto}</span>
               {aviso.deshacer && (
                 <button type="button" onClick={deshacer}>

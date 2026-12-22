@@ -5,12 +5,12 @@
 import { cp, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { ejemplo } from '../ejemplo.mjs';
+import { ejemplo, ejemploComida } from '../ejemplo.mjs';
 import { servir } from '../servidor.mjs';
-import { cierto, correr, guardado, igual, prueba, sembrar, texto } from './ayuda.mjs';
+import { ALIMENTOS, cierto, correr, guardado, HOY, igual, prueba, sembrar, texto } from './ayuda.mjs';
 
-const HOY = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Bogota' }).format(new Date());
 const datos = ejemplo(HOY);
+const comida = ejemploComida(HOY, ALIMENTOS);
 const IPHONE = 'Mozilla/5.0 (iPhone; CPU iPhone OS 26_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Mobile/15E148 Safari/604.1';
 
 /** Un sitio propio para la prueba, que se puede apagar o cambiar de versión. */
@@ -39,7 +39,7 @@ prueba('sin internet abre, anota, agrega módulos y guarda la copia', { sinInter
   const s = await sitioPropio();
   await p.goto(s.url);
   await p.locator('.app').waitFor();
-  await sembrar(p, { finanzas: datos });
+  await sembrar(p, { finanzas: datos, alimentacion: comida });
   await guardarApp(p);
   // Sin internet de verdad: el sitio ya no existe.
   await s.cerrar();
@@ -61,10 +61,18 @@ prueba('sin internet abre, anota, agrega módulos y guarda la copia', { sinInter
   await tocar('Tienda');
   await tocar('Ver qué trae Finanzas');
   await tocar('Quitar de Inicio');
-  await tocar('Agregar');
+  await tocar('Agregar Finanzas');
+  // La lista de alimentos también quedó guardada.
+  await p.goto(`${s.url}/?abrir=comida`);
+  await p.getByRole('textbox', { name: 'Buscar un alimento' }).fill('ajiaco');
+  await p.locator('.boton-mas').first().tap();
+  await aviso(/^Agregado .*: Ajiaco/);
+  await tocar('Listo');
+  await tocar('Volver a Inicio');
   await tocar('Ajustes');
   const [bajada] = await Promise.all([p.waitForEvent('download'), tocar('Guardar una copia')]);
-  igual(JSON.parse(await readFile(await bajada.path(), 'utf8')).datos.finanzas.movimientos.length, datos.movimientos.length + 1);
+  const copia = JSON.parse(await readFile(await bajada.path(), 'utf8')).datos;
+  igual([copia.finanzas.movimientos.length, copia.alimentacion.registros.length], [datos.movimientos.length + 1, comida.registros.length + 1]);
   igual(fallaron, [], 'pidió cosas a internet');
   await s.borrar();
 });
@@ -115,25 +123,25 @@ prueba('si la app no puede seguir, su botón trae la versión nueva', { sinInter
   await s.borrar();
 });
 
-prueba('si la app no bajó completa no queda en blanco, y se puede bajar otra vez', { sinInternet: true, permitirErrores: true }, async ({ p, contexto, tocar }) => {
+for (const [cual, archivo] of [['el programa', 'index-'], ['la lista de alimentos', 'alimentos-']]) prueba(`si ${cual} no bajó completo no queda en blanco, y se puede bajar otra vez`, { sinInternet: true, permitirErrores: true }, async ({ p, contexto, tocar }) => {
   const s = await sitioPropio();
   await p.goto(s.url);
   await p.locator('.app').waitFor();
   await sembrar(p, { finanzas: datos });
   await guardarApp(p);
-  // Se daña a propósito el archivo principal que quedó guardado en el celular.
-  const danados = await p.evaluate(async () => {
+  // Se daña a propósito el archivo que quedó guardado en el celular.
+  const danados = await p.evaluate(async (archivo) => {
     let n = 0;
     for (const nombre of await caches.keys()) {
       const guardado = await caches.open(nombre);
       for (const pedido of await guardado.keys()) {
-        if (!/assets\/index-.*\.js/.test(pedido.url)) continue;
+        if (!pedido.url.includes(`/assets/${archivo}`) || !pedido.url.includes('.js')) continue;
         await guardado.put(pedido, new Response('<!doctype html>', { headers: { 'Content-Type': 'text/html' } }));
         n++;
       }
     }
     return n;
-  });
+  }, archivo);
   igual(danados, 1);
   await contexto.setOffline(true);
   await p.reload();
@@ -196,7 +204,7 @@ prueba('cumple lo que pide el celular para instalarla', { sinInternet: true }, a
   // La prueba corre en una ventana de incógnito, que nunca deja instalar.
   igual(installabilityErrors.map((e) => e.errorId).filter((e) => e !== 'in-incognito'), []);
   const m = await (await contexto.request.get(donde)).json();
-  for (const i of [...m.icons, ...m.shortcuts[0].icons]) {
+  for (const i of [...m.icons, ...m.shortcuts.flatMap((x) => x.icons)]) {
     const r = await contexto.request.get(`${url}/${i.src}`);
     igual(r.headers()['content-type'], 'image/png', i.src);
     const png = await r.body();

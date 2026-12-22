@@ -49,7 +49,7 @@ async function numerosDeLaVieja(p, hoy) {
     for (let k = 0; k < (await barras.count()); k++) categorias.push([await texto(barras.nth(k).locator('.nombre')), plata(await texto(barras.nth(k).locator('.valor')))]);
     await ir('movimientos');
     const resumen = await texto(p.locator('.resumen-filtro'));
-    const montos = (await p.locator('.filas li').allInnerTexts()).map((t) => numeros(t.replace(/\s+/g, ' ')).at(-1));
+    const montos = (await p.locator('.lista-movs li').allInnerTexts()).map((t) => numeros(t.replace(/\s+/g, ' ')).at(-1));
     await ir('presupuestos');
     const limites = [];
     const items = p.locator('.item-progreso');

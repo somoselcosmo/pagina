@@ -38,27 +38,39 @@ if (canal) {
   };
 }
 
+/** Lo que sigue a todo cambio: que las otras pestañas se enteren y que el celular no borre los datos. */
+function avisarAfuera(claves: string[]) {
+  canal?.postMessage(claves);
+  pedirPersistencia();
+}
+
 export function crearCajon<T>(clave: string, leer: (crudo: unknown) => T): Cajon<T> {
   let valor = leer(undefined);
   let cambio = '';
   const oyentes = new Set<() => void>();
+
+  const poner = (nuevo: T, cuando: string) => {
+    valor = nuevo;
+    cambio = cuando;
+    for (const avisar of oyentes) avisar();
+  };
 
   const cajon: Cajon<T> = {
     clave,
     leer,
     valor: () => valor,
     cambio: () => cambio,
-    recibir(registro) {
-      valor = leer(registro?.valor);
-      cambio = registro?.cambio ?? '';
-      for (const avisar of oyentes) avisar();
-    },
+    recibir: (registro) => poner(leer(registro?.valor), registro?.cambio ?? ''),
     async cargar() {
       cajon.recibir(await leerCajon(clave));
     },
     async cambiar(hacer) {
-      await cambiarVarios([clave], (guardado) => ({ [clave]: hacer(leer(guardado[clave])) }));
-      return valor;
+      let nuevo = valor;
+      const quedo = await cambiarCajones([clave], (guardado) => ({ [clave]: (nuevo = hacer(leer(guardado[clave]))) }));
+      // Lo que se acaba de guardar ya está revisado: con años de datos, leerlo otra vez se nota en cada toque.
+      poner(nuevo, quedo[clave]?.cambio ?? '');
+      avisarAfuera([clave]);
+      return nuevo;
     },
     suscribir(alCambiar) {
       oyentes.add(alCambiar);
@@ -76,8 +88,7 @@ export async function cambiarVarios(
 ): Promise<void> {
   const quedo = await cambiarCajones(claves, decidir);
   for (const [clave, registro] of Object.entries(quedo)) todos.get(clave)?.recibir(registro);
-  canal?.postMessage(Object.keys(quedo));
-  pedirPersistencia();
+  avisarAfuera(Object.keys(quedo));
 }
 
 export function useCajon<T>(cajon: Cajon<T>): T {
