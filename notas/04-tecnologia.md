@@ -7,7 +7,7 @@
 | App | Una sola página web que se instala (PWA), con React, Vite y TypeScript: lo mismo de Avocado | Etapa 1 |
 | Datos | Primero en el celular | Etapa 1 |
 | Publicación | Cloudflare | Etapa 1 |
-| Cuentas y copia en la nube | Supabase | Etapa 3 |
+| Cuentas y copia en la nube | Supabase: gratis al empezar, de pago con unos 30 clientes | Etapa 3 |
 | Cobros | Wompi (ver [03-cobros.md](03-cobros.md)) | Etapa 5 |
 
 ## Qué hacer con Avocado y Mis Finanzas
@@ -64,12 +64,13 @@ ya saben hacer ✅.
 | | Supabase ⭐ | Cloudflare D1 | Firebase |
 |---|---|---|---|
 | Entrar con cuenta | Ya viene hecho | Hay que armarlo | Ya viene hecho |
-| Precio | Gratis para probar; US$25 al mes con clientes ✅ | Gratis hasta 5 GB y 100.000 cambios al día ✅ | Gratis para empezar; las funciones de servidor piden plan de pago 🔎 |
-| Lo malo | El plan gratis se pausa tras 1 semana sin uso y no hace copias automáticas ✅ | Más código propio en la parte más delicada | Cuesta más irse a otro lado después 🧮 |
+| Precio | Gratis al empezar; el de pago, US$25 al mes ✅ | Gratis hasta 5 GB y 100.000 cambios al día ✅ | Gratis para empezar; las funciones de servidor piden plan de pago 🔎 |
+| Lo malo | El plan gratis no hace copias automáticas y se puede pausar si casi no se usa en 7 días ✅ | Más código propio en la parte más delicada | Cuesta más irse a otro lado después 🧮 |
 
 **Recomendación: Supabase.** La entrada con cuenta y los permisos por persona ya vienen
-probados. Si los US$25 pesan al principio, Cloudflare D1 es el plan B. El país del servidor
-se escoge una sola vez ✅: Estados Unidos (el porqué está en [05](05-privacidad-y-seguridad.md)).
+probados. Se empieza con el plan gratis y se paga cuando haya unos 30 clientes (la cuenta
+está en [06](06-costos.md)). Cloudflare D1 es el plan B. El país del servidor se escoge una
+sola vez ✅: Estados Unidos (el porqué está en [05](05-privacidad-y-seguridad.md)).
 
 ### Dos detalles que hay que cuidar
 - Las dos apps guardan en `localStorage` ✅, que llega a unos 5 MB por página 🔎. Quien
@@ -84,7 +85,7 @@ se escoge una sola vez ✅: Estados Unidos (el porqué está en [05](05-privacid
 |---|---|---|
 | **Cloudflare** ⭐ | **Sí.** Su contrato no lo prohíbe ✅ | Páginas sin límite y 100.000 consultas al servidor por día ✅ |
 | **Netlify** | Sí 🔎 | 300 créditos al mes. Si se acaban, la página se pausa 🔎 |
-| **Vercel** | No en el plan gratis 🔎 | Solo uso personal |
+| **Vercel** | En el plan gratis, no. En el de pago, sí: US$20 al mes 🔎 | Solo uso personal |
 | **Firebase Hosting** | Falta confirmarlo ❓ | 360 MB de descargas al día 🔎: se queda corto con muchas visitas |
 | **GitHub Pages** | **No** ✅ | Sirve para Avocado, no para vender |
 
@@ -118,6 +119,6 @@ cambia después, cada celular deja de ver su cajón y toca pasar los datos con a
 ## Fuentes
 - GitHub: [límites de Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits) · [cambiar a privado](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/managing-repository-settings/setting-repository-visibility) · [precios](https://github.com/pricing)
 - Cloudflare: [precios](https://developers.cloudflare.com/workers/platform/pricing/) · [límites de D1](https://developers.cloudflare.com/d1/platform/limits/) · [contrato de hoy](https://www.cloudflare.com/terms/) y [el de enero de 2027](https://www.cloudflare.com/terms-update/), punto 2.2.1
-- Otros sitios: [Netlify](https://www.netlify.com/pricing/) · [Vercel, condiciones](https://vercel.com/legal/terms) · [Firebase](https://firebase.google.com/pricing)
+- Otros sitios: [Netlify](https://www.netlify.com/pricing/) · [Vercel, condiciones](https://vercel.com/legal/terms) y [precios](https://vercel.com/pricing) · [Firebase](https://firebase.google.com/pricing)
 - Supabase: [precios](https://supabase.com/pricing) · [copias](https://supabase.com/docs/guides/platform/backups) · [países](https://supabase.com/docs/guides/platform/regions)
 - Guardar en el celular: [MDN](https://developer.mozilla.org/en-US/docs/Web/API/Storage_API/Storage_quotas_and_eviction_criteria) · [WebKit](https://webkit.org/blog/14205/)

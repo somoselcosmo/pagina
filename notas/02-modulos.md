@@ -1,25 +1,53 @@
 # Módulos
 
-## Qué significa «instalar» un módulo
+## La tienda de módulos
+
+**Decidido el 22 de diciembre:** una sola app con una **tienda adentro**. Desde ahí se
+compran y se agregan los módulos.
+
+1. Instalo la app una sola vez. En el celular se ve **un solo ícono**.
+2. Adentro hay una sección **Tienda**, con una tarjeta por módulo: ícono, qué hace, qué
+   datos guarda, precio y un botón.
+3. Si es gratis, se agrega. Si es de pago, primero se paga.
+4. El celular descarga el módulo y su ícono aparece en **Inicio**. Desde ahí funciona sin
+   internet.
+5. **Quitar** solo lo esconde: la compra y los datos se quedan. Borrar los datos es otro
+   botón, con confirmación.
+
+| Tarjeta | Precio de ejemplo | Botón |
+|---|---|---|
+| Finanzas | Gratis | Agregar |
+| Alimentación | $60.000 una vez | Comprar |
+| Mercado | — | Pronto |
+| Todos los módulos (cuando haya 2 o 3 de pago) | $15.000 al mes | Suscribirme |
+
+El botón de un módulo que ya tengo dice **Abrir**.
+
+**La Tienda crece por etapas**
+- **Etapa 1, solo yo:** «Agregar» y «Quitar», sin precios.
+- **Etapa 4:** «Comprar» muestra cómo pagar por Nequi, y yo activo el módulo.
+- **Etapa 5:** «Comprar» abre la página de Wompi y el módulo se activa solo.
+
+**Lo que hay que cuidar**
+- Comprar o descargar un módulo necesita internet. Usar los que ya tengo, no.
+- Solo hay módulos míos: nadie más publica ahí ❓.
+- No se llama «App Store»: ese nombre es de Apple.
+- Hoy nadie cobra comisión por vender en mi tienda, aparte del medio de pago. Si algún día
+  la app entra a la App Store, los módulos tendrían que venderse con el cobro de Apple 🔎.
+
+### Por qué una sola app
 
 | Opción | Lo bueno | Lo malo |
 |---|---|---|
-| **A. Una sola app; los módulos se activan** ⭐ | Un ícono, una cuenta y una copia. Los módulos se ayudan: Inicio junta plata y comida. Vender un módulo es abrirlo | Si la app falla, fallan todos. Hay que probar bien cada cambio |
+| **A. Una sola app; los módulos se agregan** ✔ | Un ícono, una cuenta y una copia. Los módulos se ayudan: Inicio junta plata y comida | Si la app falla, fallan todos. Hay que probar bien cada cambio |
 | **B. Una app aparte por módulo** | Cada una es liviana. Si una falla, las otras siguen | Varios íconos, cuentas y copias. Sin internet no comparten datos. Más trabajo |
 | **C. Una app, con un ícono directo por módulo** | Se entra derecho a Finanzas | En iPhone cada ícono guarda sus datos por separado 📰. Se mira después |
-
-**Recomendación: A.** Se vería así:
-
-1. Instalo la app una sola vez.
-2. Adentro hay una pantalla «Módulos». Toco **Activar** en el que quiero.
-3. El celular descarga esa parte y desde ahí funciona sin internet.
-4. **Desactivar** solo lo esconde. Borrar los datos es otro botón, con confirmación.
 
 ## Lista de módulos
 
 | Módulo | Precio | Estado |
 |---|---|---|
-| **Inicio** | Gratis | Etapa 1 |
+| **Inicio** y **Tienda** | Siempre vienen | Etapa 1 |
 | **Finanzas** | **Gratis, de cortesía** | Etapa 1. Viene de Mis Finanzas |
 | **Alimentación** | De pago | Etapa 1 para mí. Viene de Avocado |
 | **Mercado** (lista de compras y precios) | De pago | Idea ❓ |
@@ -90,4 +118,5 @@ anuncia obliga, y la publicidad engañosa está prohibida (Ley 1480, artículos 
 ## Fuentes
 - Alimentos: [USDA FoodData Central](https://fdc.nal.usda.gov/) · [Open Food Facts, condiciones](https://world.openfoodfacts.org/terms-of-use) · [ICBF, tabla de composición](https://www.icbf.gov.co/nutricion/tabla-de-composicion-de-alimentos-colombianos) y sus [condiciones de uso](https://www.icbf.gov.co/instituto/politicas-portal)
 - Íconos en iPhone: [firt.dev](https://firt.dev/ios-14/)
+- Cobro de Apple dentro de las apps: [Apple](https://developer.apple.com/in-app-purchase/)
 - Publicidad: [Ley 1480 de 2011](https://www.sic.gov.co/sites/default/files/files/Nuestra_Entidad/Publicaciones/DO%2048220%20Ley%201480%2012%2010%2011%20Estatuto%20del%20Consumidor.pdf)

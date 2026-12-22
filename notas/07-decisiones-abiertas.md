@@ -7,17 +7,17 @@ la [bitácora](bitacora.md).
 
 | N.º | Decisión | Recomendación |
 |---|---|---|
-| 1 | ¿Una sola app con módulos, o apps separadas? ([02](02-modulos.md)) | **Una sola app** |
+| ~~1~~ | ~~¿Una sola app con módulos, o apps separadas?~~ ([02](02-modulos.md)) | **Decidido:** una sola app, con una tienda de módulos adentro |
 | 2 | ¿La primera versión queda como está en [01](01-vision.md)? | **Sí:** Finanzas, Alimentación e Inicio, solo para mí, sin cuentas ni cobros |
 | 3 | ¿Qué pasa con Avocado y Mis Finanzas? ([04](04-tecnologia.md)) | **Juntarlas en la app nueva** y dejar las viejas quietas hasta comprobar mis datos |
-| 4 | ¿Dónde viven los datos? ([04](04-tecnologia.md)) | **Primero en el celular.** Copia en la nube, opcional, desde la etapa 3 |
+| 4 | ¿Dónde viven los datos? ([04](04-tecnologia.md)) | **Primero en el celular.** Copia en la nube, opcional, desde la etapa 3: con Supabase gratis, y de pago con unos 30 clientes |
 | 5 | ¿Dónde se publica? ([04](04-tecnologia.md)) | **Cloudflare.** La cuenta la creo yo |
 
 ## Antes de que la use otra persona (etapa 3)
 
 | N.º | Decisión | Recomendación |
 |---|---|---|
-| 6 | ¿Qué nombre y qué dominio? (abajo) | **Encarrila**, si pasa la revisión en la SIC |
+| 6 | ¿Qué nombre y qué dominio? (abajo). Decidí dejarlo para después | **Encarrila**, si pasa la revisión en la SIC |
 | 7 | ¿Qué datos de salud se piden? ([05](05-privacidad-y-seguridad.md)) | **Los mínimos:** peso opcional, permiso aparte y solo mayores de 18 |
 | 8 | ¿De dónde salen los alimentos? ([02](02-modulos.md)) | **USDA** y recetas propias. Los datos del ICBF, solo con su permiso escrito |
 

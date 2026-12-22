@@ -1,8 +1,8 @@
 # Visión
 
 ## En una frase
-Una app para el celular donde cada persona activa **solo los módulos que
-necesita**: finanzas, alimentación y los que vengan después.
+Una app para el celular con una **tienda de módulos** adentro. Cada persona agrega
+**solo los que necesita**: finanzas, alimentación y los que vengan después.
 
 ## Para quién
 - **Primero, para mí.** Si no me sirve a mí, no se vende.
@@ -15,7 +15,7 @@ necesita**: finanzas, alimentación y los que vengan después.
 - Quiero que funcione sin internet y que los datos sean de cada persona.
 
 ## Lo que NO es (por ahora)
-- No está en las tiendas (App Store, Google Play). Se instala desde la página.
+- No está en las tiendas del celular (App Store, Google Play). Se instala desde la página.
 - No mueve plata ni se conecta con el banco: solo anota.
 - No es nutricionista, médico ni asesor financiero.
 - No se vende con el nombre «Jarvis». Marvel ya ha reclamado por él: Jarvis.ai
@@ -27,7 +27,7 @@ necesita**: finanzas, alimentación y los que vengan después.
 - **Finanzas:** lo que ya hace Mis Finanzas.
 - **Alimentación:** lo que ya hace Avocado.
 - **Inicio:** lo de hoy en una pantalla. Cuánta plata me queda y cuánto llevo comido.
-- **Módulos:** activar y desactivar cada uno.
+- **Tienda:** agregar y quitar módulos. Todavía sin precios ni compras.
 - **Traer mis datos** desde las copias de las dos apps.
 - **Una sola copia de seguridad** para todo.
 
@@ -37,7 +37,7 @@ Se hace en tres entregas pequeñas, y pruebo cada una en mi celular:
 
 | Entrega | Qué puedo hacer al terminarla |
 |---|---|
-| 1. Base y Finanzas | Llevar mi plata en la app nueva, con mis datos de Mis Finanzas |
+| 1. Base, Tienda y Finanzas | Llevar mi plata en la app nueva, con mis datos de Mis Finanzas |
 | 2. Alimentación | Anotar mis comidas, con mis datos de Avocado |
 | 3. Inicio y copia única | Ver las dos cosas juntas y guardar una sola copia |
 
@@ -50,11 +50,11 @@ Se hace en tres entregas pequeñas, y pruebo cada una en mi celular:
 
 | Etapa | Qué trae | Se pasa a la siguiente cuando… |
 |---|---|---|
-| **0. Preparar** | Guardar las dos copias y cerrar las decisiones 1 a 5 | digo que el plan está listo |
+| **0. Preparar** | Guardar las dos copias y cerrar las decisiones 2 a 5 (la 1 ya está) | digo que el plan está listo |
 | **1. Para mí** | La primera versión | la uso 30 días seguidos |
 | **2. Pulir** | Nombre, diseño propio, pantalla «Tu ahorro» y alimentos revisados | hay nombre y cada alimento tiene fuente con permiso |
 | **3. Gente de confianza** | Cuentas, copia en la nube opcional, descargar y borrar todo. De 5 a 10 personas, gratis | la usan un mes y nadie pierde datos |
-| **4. Primeras ventas** | Unos 10 clientes. Cobro a mano y activo el módulo en el servidor | cobrar a mano ya me quita tiempo |
+| **4. Primeras ventas** | Unos 10 clientes. La Tienda muestra precios. Cobro a mano y activo el módulo en el servidor | cobrar a mano ya me quita tiempo |
 | **5. Cobro automático** | Wompi: compra suelta, mensualidad y año. Marca registrada | el cobro funciona solo y sin reclamos |
 | **6. Crecer** | Módulos nuevos. Decidir si lleva IA y si va a las tiendas | — |
 

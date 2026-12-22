@@ -3,15 +3,15 @@
 Aquí pulimos la idea **antes** de escribir código. No se programa hasta que yo
 diga que el plan está listo.
 
-> La idea: una app para el celular donde cada persona activa solo los módulos que
-> necesita. Primero la uso yo; después se vende. Todavía no tiene nombre.
+> La idea: una app para el celular con una tienda de módulos adentro. Cada persona agrega
+> solo los que necesita. Primero la uso yo; después se vende. Todavía no tiene nombre.
 
 ## Archivos
 
 | Archivo | Qué contiene |
 |---|---|
 | [01-vision.md](01-vision.md) | Qué es, para quién, la primera versión y las etapas hasta venderla |
-| [02-modulos.md](02-modulos.md) | Qué significa «instalar» un módulo, qué trae cada uno y cómo se cuenta el ahorro |
+| [02-modulos.md](02-modulos.md) | La tienda de módulos, qué trae cada uno y cómo se cuenta el ahorro |
 | [03-cobros.md](03-cobros.md) | Qué se vende, con qué se cobra en Colombia y qué pide la ley |
 | [04-tecnologia.md](04-tecnologia.md) | Con qué se construye, cómo paso mis datos, la nube y dónde se publica |
 | [05-privacidad-y-seguridad.md](05-privacidad-y-seguridad.md) | Datos sensibles, permisos, y cuándo necesito abogado o contador |

@@ -28,11 +28,13 @@ mensualidad entra cuando haya 2 o 3.
 
 ## La compra se comprueba en el servidor
 
-1. La persona paga en la página de Wompi, no dentro de la app.
+1. La persona toca «Comprar» en la [Tienda](02-modulos.md) y paga en la página de Wompi,
+   no dentro de la app.
 2. Wompi le avisa a **nuestro servidor** con un mensaje firmado ✅. El servidor
    revisa la firma y el valor, y anota la compra.
 3. El servidor le da al celular un **pase** firmado: qué módulos tiene y hasta cuándo.
-4. Con el pase, la app abre sin internet. Se renueva solo cuando hay conexión.
+4. Con el pase, el módulo aparece en Inicio y abre sin internet. Se renueva solo cuando
+   hay conexión.
 
 - La compra suelta no vence. La mensualidad dura hasta la fecha pagada, más 7 días
   de gracia ❓.

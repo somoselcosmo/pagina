@@ -19,3 +19,5 @@ hasta que las apruebe.
 | 2026-12-22 | Cada persona debe poder descargar y borrar lo suyo. |
 | 2026-12-22 | La inteligencia artificial queda como decisión abierta. |
 | 2026-12-22 | El repositorio `pagina` **se queda público**, y las notas se suben así. |
+| 2026-12-22 | Los módulos se compran y se agregan desde una **tienda dentro de la app**. Queda una sola app, no apps separadas. |
+| 2026-12-22 | El nombre se decide después. |

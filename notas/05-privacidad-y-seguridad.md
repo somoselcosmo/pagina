@@ -58,7 +58,8 @@ el principio.
   - **Borrar mis datos:** del celular, de la nube, o la cuenta entera.
   - **Retirar el permiso.**
 - Al borrar, los datos salen de una vez. De las copias de respaldo salen a los 7 días, que
-  es lo que Supabase las guarda en su plan de pago ✅.
+  es lo que Supabase las guarda en su plan de pago ✅. Nuestra copia propia sigue la misma
+  regla.
 - Sin publicidad ni rastreadores.
 
 ## Seguridad
@@ -69,7 +70,8 @@ el principio.
 - La compra se verifica en el servidor (ver [03](03-cobros.md)).
 - Mis cuentas (GitHub, Cloudflare, Supabase, Wompi, correo y dominio) con **verificación en
   dos pasos**.
-- Copia diaria de la nube, y una prueba al mes de que se puede recuperar.
+- Copia diaria de la nube, y una prueba al mes de que se puede recuperar. Mientras Supabase
+  sea gratis, la copia la hacemos nosotros: cifrada, en un sitio privado y nunca en GitHub.
 - **Ojo con la ley de salud de Estados Unidos (HIPAA):** Cloudflare y Supabase no dejan
   guardar historias clínicas sin un permiso o contrato aparte ✅. El peso que alguien anota
   por su cuenta no debería contar como eso 🧮, pero hay que confirmarlo con el abogado.
