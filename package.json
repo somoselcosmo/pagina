@@ -10,7 +10,8 @@
     "build": "tsc -b && vite build",
     "preview": "vite preview --host",
     "publicar": "npm test && npm run build",
-    "muestra": "node pruebas/muestra/armar.mjs"
+    "muestra": "node pruebas/muestra/armar.mjs",
+    "alimentos": "node alimentos/armar.mjs"
   },
   "dependencies": {
     "react": "^19.3.1",

@@ -1,0 +1,406 @@
+# Alimentos sencillos: cada uno toma sus valores de un alimento del USDA.
+#
+# Una línea por alimento, con cinco partes separadas por «|»:
+#   código | nombre | número del USDA | porciones | otros nombres para buscarlo
+#
+# Número del USDA: el «FDC ID», que se puede mirar en
+#   https://fdc.nal.usda.gov/food-details/NÚMERO/nutrients
+# Con «~» adelante es un parecido: el USDA no tiene ese alimento y se usó el más cercano,
+# que se escribe después del número. En la app sale como «aproximado».
+#
+# Porciones: gramos de la parte que se come (sin cáscara, hueso ni pepas).
+#   Con «u» el peso es del USDA. Sin «u» es un cálculo propio: falta pesarlo.
+#   La primera es la que propone la app.
+#
+# Después de cambiar algo aquí: npm run alimentos
+
+[Platos]
+lasana | Lasaña de carne | 2708750 | porción 232u; taza 250u |
+
+[Sopas]
+consome | Consomé de pollo | 172884 | taza 240u | caldo de pollo
+crema-tomate | Crema de tomate | 2709758 | taza 255u; plato 300 | sopa de tomate
+crema-pollo | Crema de pollo | 2707137 | taza 255u; plato 300 | sopa de pollo
+crema-champinones | Crema de champiñones | 2710107 | taza 255u; plato 300 | sopa de champiñones
+sopa-instantanea | Sopa instantánea de fideos | 2709152 | taza 245u; vaso 300 | ramen, sopa de vaso
+
+[Arepas, amasijos y fritos]
+casabe | Casabe | 2709566 | casabe 100u; trozo 25 | torta de yuca
+empanada-trigo | Empanada de harina de trigo | 167660 | empanada 89u | empanada horneada, empanada argentina
+
+[Arroz, pan y cereales]
+arroz-blanco | Arroz blanco sin aceite | 169757 | taza 158u; cucharada 15 | arroz solo, arroz cocido
+arroz-integral | Arroz integral | 169704 | taza 202u; cucharada 18 | arroz cocido
+pasta | Pasta cocida sin salsa | 169737 | taza 124u; plato 250 | espaguetis, spaghetti, macarrones, fideos, tallarines
+quinua | Quinua cocida | 168917 | taza 185u; cucharada 12 | quinoa
+pan-sal | Pan de sal | 172795 | pan 38u; pan grande 60 | pan blanco, pan aliñado, pan francés
+pan-frances | Pan baguette | 172675 | tajada 30; pan pequeño 125 | pan francés
+pan-blandito | Pan blandito | 174107 | pan 30u; pan grande 60 | pan de leche, pan suave
+pan-tajado | Pan tajado blanco | 174924 | tajada 25u | pan de molde, pan de sándwich
+pan-tostado | Pan tajado tostado | 174925 | tajada 22u | tostada, tostadas
+pan-integral | Pan tajado integral | 172688 | tajada 32u | pan de molde
+mogolla | Mogolla integral | ~172794 panecillo de trigo integral | mogolla 65u | pan integral
+pan-dulce | Pan dulce | 167935 | pan 63u | mojicón
+croissant | Croissant | 174987 | croissant mediano 57u; croissant pequeño 42u; croissant grande 67u | cruasán, cachito
+pan-hamburguesa | Pan de hamburguesa o de perro | 172796 | pan 44u; pan grande 65 |
+pan-pita | Pan pita | 174915 | pan grande 60u; pan pequeño 28u | pan árabe
+tortilla-maiz | Tortilla de maíz | 175036 | tortilla 24u | taco
+tortilla-harina | Tortilla de harina | 175037 | tortilla mediana 49u; tortilla pequeña 30u; tortilla grande 72u | wrap, burrito, taco
+calado | Calado | 174981 | calado 10u | tostada dulce, pan tostado, biscote
+galletas-soda | Galletas de soda | 172746 | galleta rectangular 6u; galleta pequeña 3u; galleta redonda 10u | galletas de sal, saltinas
+galletas-integrales | Galletas de sal integrales | 172749 | galleta 4.6u |
+avena-hojuelas | Avena en hojuelas | 173904 | cucharada 8; taza 81u |
+granola | Granola | 171646 | cucharada 10; taza 122u |
+hojuelas-maiz | Hojuelas de maíz | 2708453 | taza 30u | cereal, corn flakes
+hojuelas-azucaradas | Hojuelas de maíz azucaradas | 2708474 | taza 40u | cereal
+cereal-chocolate | Cereal de chocolate | 2708449 | taza 35u |
+pancakes | Pancakes | 175009 | pancake 38u; pancake grande 77u | panqueques, tortitas
+waffle | Waffle | 175039 | waffle 75u | gofre
+mazorca | Mazorca cocida | 168539 | mazorca mediana 103u; mazorca pequeña 89u; mazorca grande 116u | choclo, elote, maíz tierno
+maiz-lata | Maíz tierno de lata | 169214 | cucharada 10; taza 164u | maíz dulce, maicitos
+maiz-peto | Maíz peto cocido | 169701 | taza 165u; cucharada 11 | maíz trillado, mazamorra
+harina-maiz | Harina de maíz precocida | ~172015 harina de maíz blanco sin germen | cucharada 10; taza 157u | harina para arepas, masarepa
+harina-trigo | Harina de trigo | 169761 | cucharada 8; taza 125u |
+fecula-maiz | Fécula de maíz | 169698 | cucharada 8; taza 128u | maicena, almidón de maíz
+salvado | Salvado de trigo | 169722 | cucharada 4; taza 58u | fibra
+
+[Papa, yuca y plátano]
+papa | Papa cocida | 170440 | papa mediana 167u; papa pequeña 125u; taza 156u | papa salada, papa pastusa, papa sabanera, papa al vapor
+papa-criolla | Papa criolla cocida | ~2346403 papa amarilla cruda | papa criolla 30; taza 150 | papa amarilla
+papa-horno | Papa al horno con cáscara | 170093 | papa mediana 173u; papa pequeña 138u; papa grande 299u | papa asada
+papa-frita | Papas a la francesa | 170698 | porción mediana 117u; porción pequeña 71u; porción grande 154u | papas fritas, papitas
+pure-papa | Puré de papa | 168555 | taza 210u; cucharada 30 |
+yuca | Yuca cocida | ~169985 yuca cruda, que pesa casi lo mismo al hervirla | trozo 100; taza 206u | yuca al vapor
+yuca-frita | Yuca frita | 2709565 | trozo 40; taza 140u |
+maduro-frito | Tajadas de plátano maduro | 168200 | tajada 25; taza 169u | plátano frito, maduro frito, tajaditas
+maduro-asado | Plátano maduro asado | 169131 | plátano 150; taza 139u | maduro al horno
+platano-verde | Plátano verde cocido | 168216 | trozo 70; taza 137u | plátano hartón
+patacon | Patacón | 168199 | patacón mediano 50; patacón grande 100; taza 118u | tostón, plátano verde frito
+batata | Batata cocida | 168484 | batata mediana 151u; taza 328u | camote, papa dulce
+niame | Ñame cocido | 170072 | trozo 100; taza 136u |
+malanga | Malanga cocida | 168486 | trozo 100; taza 132u | bore, taro, ocumo
+arracacha | Arracacha cocida | ~169308 malanga cruda | trozo 80; taza 140 |
+
+[Fríjoles y granos]
+frijoles | Fríjol rojo sin aceite | 175194 | taza 177u; cucharada 11u | frijoles, caraotas, judías
+frijol-cargamanto | Fríjol cargamanto sin aceite | 173736 | taza 177u; cucharada 11 | frijoles, bola roja
+frijol-negro | Fríjol negro sin aceite | 173735 | taza 172u; cucharada 11 | frijoles, caraotas
+frijol-blanco | Fríjol blanco sin aceite | 175203 | taza 179u; cucharada 11.2u | frijoles
+frijol-cabecita | Fríjol cabecita negra sin aceite | 173759 | taza 171u; cucharada 11 | frijoles, caupí
+lentejas | Lentejas sin aceite | 172421 | taza 198u; cucharada 12.3u |
+garbanzos | Garbanzos cocidos | 173757 | taza 164u; cucharada 10 |
+arveja | Arveja verde cocida | 170420 | cucharada 10; taza 160u | alverja, guisante, chícharo
+arveja-seca | Arveja seca cocida | 172429 | taza 196u; cucharada 12.2u | alverja, guisante
+habas | Habas cocidas | 173753 | taza 170u; cucharada 11 |
+guandul | Guandul cocido | 172437 | taza 168u; cucharada 11 | guandú, gandul
+soya | Soya cocida | 174271 | taza 172u; cucharada 10.7u | soja
+carne-soya | Carne de soya seca | 2707451 | taza 68u; cucharada 4 | proteína de soya, soja texturizada
+tofu | Tofu firme | 172475 | trozo 81u; taza 252u | queso de soya
+hummus | Hummus | 172454 | cucharada 15u; taza 246u | puré de garbanzo
+
+[Carnes y huevos]
+huevo | Huevo cocido | 173424 | huevo 50u | huevo duro, huevo tibio
+huevo-frito | Huevo frito | 173423 | huevo 46u |
+huevo-revuelto | Huevo revuelto | 172187 | huevo 61u |
+omelette | Omelette de solo huevo | 172185 | omelette de 2 huevos 122u; omelette de 1 huevo 61u | tortilla de huevo
+clara | Clara de huevo | 172183 | clara 33u |
+yema | Yema de huevo | 172184 | yema 17u |
+huevo-codorniz | Huevo de codorniz | 172191 | huevo 9u |
+pollo-pechuga | Pechuga a la plancha, sin piel | 171534 | filete mediano 120; filete pequeño 85u; filete grande 170 | pollo a la plancha, pechuga de pollo
+pollo-desmechado | Pechuga cocida o desmechada | 171478 | taza 140u; media pechuga 95u | pollo desmechado, pollo cocido, pechuga de pollo
+pollo-muslo | Contramuslo de pollo con piel | 173625 | contramuslo 90; porción 85u | muslo, pollo asado
+pollo-muslo-sin-piel | Contramuslo de pollo sin piel | 172388 | contramuslo 75; porción 85u | muslo, pollo asado
+pollo-pierna | Pierna de pollo con piel | 173612 | pierna 70; porción 85u | muslo, pollo asado
+pollo-pernil | Pernil de pollo con piel | 173617 | pernil 160; porción 85u | pierna pernil, pollo asado
+pollo-ala | Ala de pollo asada | 173630 | ala 45 | alitas
+pollo-ala-frita | Ala de pollo frita | 173629 | ala 32u | alitas
+pollo-asado | Pollo asado con piel | 171450 | presa 100; cuarto de pollo 200; taza 140u | pollo de asadero, pollo a la brasa, pollo rostizado
+gallina | Gallina cocida con piel | 172401 | presa 120; porción 85u |
+higado-pollo | Hígado de pollo | 171061 | hígado 44u | menudencias
+molleja | Mollejas de pollo | 171457 | taza 145u | menudencias
+corazon-pollo | Corazones de pollo | 171059 | taza 145u | menudencias
+pavo | Pavo asado | 171481 | tajada 30; porción 85u |
+jamon-pavo | Jamón de pavo | 172941 | tajada 16u | pechuga de pavo
+res-asada | Carne de res asada | 168633 | porción mediana 120; porción pequeña 85u; porción grande 200 | bistec, churrasco, carne a la plancha, punta de anca, chata
+res-lomo | Lomo fino de res | 170237 | medallón 117u; porción 85u | solomito, carne asada
+res-molida | Carne molida de res | 171799 | porción 85u; cucharada 15 |
+res-molida-magra | Carne molida magra | 171794 | porción 85u; cucharada 15 |
+sobrebarriga | Sobrebarriga cocida | 169434 | porción 100; trozo 50 | falda de res
+muchacho | Muchacho de res al horno | 170632 | tajada 50; porción 85u | carne mechada, roast beef
+res-guisar | Carne de res cocida | 171203 | porción 85u; trozo 30 | carne sudada, carne para guisar
+costilla-res | Costilla de res cocida | 171222 | porción 85u; trozo 50 |
+murillo | Murillo de res cocido | 169442 | porción 85u | morrillo, hueso carnudo
+higado | Hígado de res frito | 168627 | tajada 81u |
+lengua | Lengua de res cocida | 170598 | tajada 40; porción 85u |
+callo | Callo cocido | 174769 | porción 85u | panza, menudo, tripa, mondongo
+ternera | Ternera asada | 173816 | porción 85u; porción grande 150 | mamona, ternera a la llanera
+cerdo-lomo | Lomo de cerdo asado | 167821 | tajada 60; porción 85u |
+cerdo-solomito | Solomito de cerdo | 167905 | medallón 60; porción 85u | lomito de cerdo
+cerdo-chuleta | Chuleta de cerdo a la plancha | 168292 | chuleta 120; porción 85u |
+cerdo-pernil | Pernil de cerdo al horno | 167844 | tajada 50; porción 85u |
+cerdo-costilla | Costillas de cerdo | 167854 | porción 120; costilla 35 |
+cerdo-molida | Carne molida de cerdo | 167903 | porción 85u; cucharada 15 |
+chicharron | Chicharrón | ~2705895 tocino de cerdo frito en trozos | trozo 40; taza 90u | tocino, panceta
+pezuna | Pezuña de cerdo cocida | 168290 | porción 85u | garra, pata de cerdo
+tocineta | Tocineta frita | 168322 | tira 11.5u | bacon, panceta
+jamon | Jamón de cerdo | 173864 | tajada 28u |
+jamon-magro | Jamón bajo en grasa | 173863 | tajada 13u |
+chorizo | Chorizo frito | 746781 | chorizo 80.4u | longaniza
+salchicha | Salchicha | 174615 | salchicha 52u | perro
+salchicha-pollo | Salchicha de pollo | 171624 | salchicha 45u |
+salchichon | Salchichón | ~172013 embutido cocido de res y cerdo | tajada 25 | cervecero
+mortadela | Mortadela | 174573 | tajada 15u |
+salami | Salami | 172938 | tajada 10u |
+conejo | Conejo cocido | 174346 | porción 85u |
+cabro | Chivo asado | 175304 | porción 85u | cabro, cabrito, friche
+cordero | Cordero asado | 172480 | porción 85u | ovejo
+
+[Pescados y mariscos]
+tilapia-plancha | Mojarra a la plancha | 175177 | filete 87u; mojarra entera 150 | tilapia, pescado asado
+pescado-apanado | Filete de pescado apanado | 2706322 | filete 90u; filete grande 135u | tilapia frita, pescado frito
+trucha | Trucha al horno | 173718 | trucha entera 180; filete 71u | pescado
+salmon | Salmón al horno | 175168 | filete 178u; porción 85u | pescado
+bagre | Bagre al horno | 175166 | filete 143u; porción 85u | pescado
+pargo | Pargo rojo al horno | 173699 | filete 170u; porción 85u | pescado
+robalo | Róbalo al horno | 173694 | filete 101u; porción 85u | corvina, pescado
+atun-agua | Atún en agua, escurrido | 173709 | lata 110; cucharada 15 |
+atun-aceite | Atún en aceite, escurrido | 173708 | lata 110; cucharada 15 |
+sardina-tomate | Sardinas en salsa de tomate | 175140 | sardina 38u; taza 89u |
+sardina-aceite | Sardinas en aceite | 175139 | sardina 12u; taza 149u |
+jurel | Jurel de lata | 175121 | cucharada 15; taza 190u |
+camaron | Camarones cocidos | 175180 | porción 85u; camarón 7 | langostinos
+calamar | Calamares fritos | 171982 | porción 85u | anillos de calamar
+pulpo | Pulpo cocido | 174249 | porción 85u |
+
+[Leche y quesos]
+leche-entera | Leche entera | 172217 | vaso 200; taza 244u |
+leche-semidescremada | Leche semidescremada | 172205 | vaso 200; taza 246u |
+leche-descremada | Leche descremada | 173432 | vaso 200; taza 245u |
+leche-deslactosada | Leche deslactosada entera | 2705392 | vaso 200; taza 244u | sin lactosa
+leche-deslactosada-light | Leche deslactosada semidescremada | 2705391 | vaso 200; taza 244u | sin lactosa, light
+leche-polvo | Leche en polvo entera | 173454 | cucharada 8; taza 128u |
+leche-chocolate | Leche con chocolate | 2705467 | vaso 200; caja 248u | leche achocolatada
+leche-soya | Bebida de soya sin azúcar | 175215 | vaso 200; taza 243u | leche de soya
+leche-almendra | Bebida de almendra sin azúcar | 174832 | vaso 200; taza 262u | leche de almendras
+leche-avena | Bebida de avena de caja | 2705412 | vaso 200; taza 244u | leche de avena
+yogur-natural | Yogur natural sin azúcar | 171284 | vaso 200; taza 245u | yogurt, kéfir, yogurt natural
+yogur | Yogur con fruta | 171286 | vaso 200; pote 170u | yogurt, yogurt de fresa, yogurt de melocotón, yogurt de mora
+yogur-griego | Yogur griego | 171304 | pote 150; cucharada 20 | yogurt griego
+yogur-griego-descremado | Yogur griego sin grasa | 170894 | pote 150; cucharada 20 | yogurt griego
+suero-costeno | Suero costeño | ~173443 crema agria baja en grasa | cucharada 12u | suero atollabuey
+queso-campesino | Queso campesino | 2647442 | tajada 30u; cucharada de queso rallado 7 | queso blanco, queso fresco
+quesito | Quesito | ~172223 queso fresco | tajada 30; taza de quesito desmenuzado 122u | quesito antioqueño
+queso-costeno | Queso costeño | ~2647443 queso cotija | tajada 30u; cucharada de queso rallado 7 | queso salado
+queso-doble-crema | Queso doble crema | ~170846 mozzarella de leche entera | tajada 25; trozo 18u | quesillo, queso pera
+queso-mozzarella | Queso mozzarella | 170845 | tajada 28.35u; taza de queso rallado 112u |
+queso-americano | Queso amarillo en tajadas | 170853 | tajada 21u | queso americano, queso cheddar, queso fundido
+queso-parmesano | Queso parmesano rallado | 171247 | cucharada 5u |
+queso-crema | Queso crema | 173418 | cucharada 14.5u |
+queso-cottage | Queso cottage | 172179 | cucharada 15; taza 210u | requesón
+ricotta | Queso ricotta | 170851 | cucharada 15; taza 246u | requesón
+crema-leche | Crema de leche | 170857 | cucharada 15u; taza 240u |
+crema-agria | Crema agria | 171257 | cucharada 12u |
+leche-condensada | Leche condensada | 171275 | cucharada 19.1u; taza 306u |
+leche-evaporada | Leche evaporada | 171276 | cucharada 16; taza 252u |
+
+[Frutas]
+banano | Banano | 173944 | banano mediano 118u; banano pequeño 101u; banano grande 136u | banana, plátano, guineo
+mango | Mango | 169910 | taza en trozos 165u; mango mediano 200; mango grande 336u | mango tommy, mango de azúcar
+papaya | Papaya | 169926 | taza en trozos 145u; tajada 150 |
+pina | Piña | 169124 | tajada 84u; taza en trozos 165u |
+guayaba | Guayaba | 173044 | guayaba pequeña 55u; guayaba mediana 90 |
+mandarina | Mandarina | 169105 | mandarina mediana 88u; mandarina pequeña 76u; mandarina grande 120u |
+naranja | Naranja | 169097 | naranja mediana 131u; naranja grande 184u; naranja pequeña 96u |
+manzana | Manzana con cáscara | 171688 | manzana mediana 182u; manzana pequeña 149u; manzana grande 223u |
+pera | Pera | 169118 | pera mediana 178u; pera pequeña 148u |
+fresas | Fresas | 167762 | taza 144u; fresa 12u | frutillas
+mora | Mora | 173946 | taza 144u; mora 5 | moras
+uvas | Uvas | 174683 | taza 151u; uva 4.9u |
+sandia | Sandía | 167765 | taza en trozos 152u; tajada grande 286u | patilla
+melon | Melón | 169092 | taza en trozos 160u; tajada 102u |
+maracuya | Maracuyá con pepas | ~169108 maracuyá morado | maracuyá 55; cucharada 15 |
+gulupa | Gulupa | 169108 | gulupa 18u | maracuyá morado
+granadilla | Granadilla | ~169108 maracuyá morado | granadilla 60 |
+curuba | Curuba | ~167790 pulpa de lulo | curuba 40 |
+lulo | Lulo | 167790 | lulo mediano 80; taza 120u | naranjilla
+tomate-arbol | Tomate de árbol | ~167790 pulpa de lulo | tomate de árbol 70 | tamarillo
+uchuva | Uchuvas | 173043 | taza 140u; uchuva 4 |
+guanabana | Guanábana | 167761 | taza de pulpa 225u |
+chirimoya | Chirimoya | 173953 | taza de pulpa 160u; chirimoya 235u |
+anon | Anón | 168175 | anón 155u; taza de pulpa 250u |
+nispero | Níspero | 167759 | níspero 170u |
+zapote | Zapote costeño | 167760 | taza en trozos 175u | mamey
+pitahaya | Pitahaya | 2709234 | taza en trozos 180u; pitahaya 75u | pitaya
+feijoa | Feijoa | 168176 | feijoa 42u |
+ciruela | Ciruela | 169949 | ciruela 66u |
+durazno | Durazno | 169928 | durazno mediano 150u; durazno pequeño 130u | melocotón
+kiwi | Kiwi | 168153 | kiwi 69u |
+carambolo | Carambolo | 171715 | carambolo mediano 91u | fruta estrella
+breva | Breva | 173021 | breva mediana 50u; breva pequeña 40u | higo
+arandanos | Arándanos | 171711 | taza 148u; cucharada 9 |
+cereza | Cerezas | 171719 | taza 154u; cereza 8.2u |
+toronja | Toronja | 174676 | toronja 236u | pomelo
+limon | Limón | 168155 | limón 67u |
+aguacate | Aguacate | 171705 | tajada 30; aguacate mediano 201u; taza en trozos 150u | palta, papelillo
+aguacate-hass | Aguacate Hass | 171706 | aguacate 136u; tajada 20 | palta
+coco | Coco fresco | 170169 | trozo 45u; taza de coco rallado 80u |
+coco-deshidratado | Coco deshidratado | 170170 | cucharada 5 | coco rallado
+pasas | Uvas pasas | 168165 | cucharada 9; taza 145u |
+ciruela-pasa | Ciruela pasa | 168162 | ciruela 9.5u |
+datil | Dátil | 168191 | dátil 24u |
+
+[Verduras]
+tomate | Tomate | 170457 | tomate mediano 123u; tajada 20u; taza de tomate picado 180u |
+cebolla | Cebolla cabezona | 170000 | cebolla mediana 110u; tajada 14u; taza de cebolla picada 160u |
+cebolla-larga | Cebolla larga | 170005 | tallo 25u; taza de cebolla picada 100u | cebolla junca, cebollín
+lechuga | Lechuga | 169249 | hoja 24u; taza de lechuga picada 36u |
+repollo | Repollo | 169975 | taza de repollo rallado 70u; hoja 23u |
+zanahoria | Zanahoria | 170393 | zanahoria mediana 61u; taza de zanahoria rallada 110u |
+zanahoria-cocida | Zanahoria cocida | 170394 | taza 156u; cucharada 9.7u |
+espinaca | Espinaca | 168462 | taza 30u |
+espinaca-cocida | Espinaca cocida | 168463 | taza 180u |
+acelga | Acelga cocida | 170401 | taza 175u |
+brocoli | Brócoli cocido | 169967 | taza 156u |
+coliflor | Coliflor cocida | 170397 | taza 124u |
+habichuela | Habichuela cocida | 169141 | taza 125u | ejote, judía verde
+pepino | Pepino | 168409 | taza en rodajas 104u; pepino 301u | pepino cohombro
+pimenton | Pimentón | 170108 | pimentón mediano 119u; taza de pimentón picado 149u | pimiento
+ahuyama | Ahuyama cocida | 169296 | taza en trozos 205u; trozo 80 | auyama, calabaza, zapallo
+calabacin | Calabacín cocido | 169292 | taza 180u | zucchini
+cidra | Cidra cocida | 170403 | taza 160u | cidrayota, chayote, guatila
+remolacha | Remolacha cocida | 169146 | taza en rodajas 170u; remolacha 50u |
+apio | Apio | 169988 | tallo 40u; taza de apio picado 101u |
+berenjena | Berenjena cocida | 169229 | taza 99u |
+champinones | Champiñones | 169251 | taza 70u; champiñón 18u | hongos, setas
+champinones-cocidos | Champiñones cocidos | 169252 | taza 156u | hongos, setas
+esparragos | Espárragos cocidos | 168390 | espárrago 15u; taza 180u |
+ensalada-repollo-mayonesa | Ensalada de repollo con mayonesa | 2709815 | taza 220u; cucharada 15 | ensalada dulce, coleslaw
+raices-chinas | Raíces chinas | 2709768 | taza 90u |
+palmitos | Palmitos | 168569 | palmito 33u; taza 146u |
+verduras-mixtas | Verduras mixtas cocidas | 170472 | taza 182u; cucharada 11 | arveja, zanahoria, habichuela y maíz
+arveja-zanahoria | Arveja con zanahoria | 170018 | taza 160u; cucharada 10 | alverja
+aceitunas | Aceitunas verdes | 169096 | aceituna 2.7u |
+pepinillos | Pepinillos | 168558 | tajada 7 |
+
+[Jugos y bebidas]
+tinto | Tinto sin azúcar | 171890 | pocillo 120; taza 237u | café negro, café americano
+te | Té o aromática sin azúcar | 171917 | taza 245u; pocillo 120 | agua aromática, infusión, té verde
+chocolate-polvo | Chocolate en polvo con azúcar | 174159 | cucharada 11 | achocolatado
+jugo-naranja | Jugo de naranja natural | 169098 | vaso 250; taza 248u | zumo
+agua-coco | Agua de coco | 170174 | vaso 250; taza 240u |
+gaseosa | Gaseosa de cola | 174852 | vaso 250; lata 370u; botella personal 410 | refresco, soda
+gaseosa-sabores | Gaseosa de sabores | 174854 | vaso 250; lata 372u; botella personal 410 | refresco, soda, manzana, uva, naranja
+gaseosa-cero | Gaseosa sin azúcar | 175099 | vaso 250; lata 355u | light, dieta, cero
+te-frio | Té frío con azúcar | 2710527 | vaso 250; botella 524u |
+jugo-caja | Refresco de fruta de caja | ~2710570 bebida de limón con jugo de fruta | caja 200; vaso 250 | jugo de caja, néctar
+hidratante | Bebida hidratante | 2710771 | vaso 250; botella 524u | bebida deportiva
+energizante | Bebida energizante | 2710756 | lata 248u; lata grande 496u |
+malta | Malta | 174863 | botella 330; vaso 250 | bebida de malta
+cerveza | Cerveza | 168746 | lata 356u; botella 330; vaso 250 | pola
+cerveza-light | Cerveza ligera | 168749 | lata 354u; botella 330 | pola, light
+vino-tinto | Vino tinto | 173190 | copa 147u |
+vino-blanco | Vino blanco | 174837 | copa 147u |
+ron | Ron | 174817 | trago 42u |
+whisky | Whisky | 174819 | trago 42u |
+
+[Proteína y batidos]
+proteina-whey | Proteína de suero en polvo | 173180 | medida 32u | whey, scoop, proteína en polvo
+malteada | Malteada de vainilla | 170884 | vaso 313u | milkshake, merengada
+malteada-chocolate | Malteada de chocolate | 170883 | vaso 300u | milkshake, merengada
+
+[Aceites y salsas]
+aceite | Aceite de cocina | 172370 | cucharada 13.6u; cucharadita 4.5u | aceite vegetal, aceite de girasol, aceite de soya
+aceite-oliva | Aceite de oliva | 171413 | cucharada 13.5u; cucharadita 4.5u |
+mantequilla | Mantequilla | 173410 | cucharadita 5u; cucharada 14.2u |
+margarina | Margarina | 172347 | cucharadita 5; cucharada 14.2u |
+mayonesa | Mayonesa | 171009 | cucharada 13.8u; sobre 10u |
+mayonesa-light | Mayonesa ligera | 173594 | cucharada 15u | light
+salsa-tomate | Salsa de tomate | 168556 | cucharada 17u; sobre 9u | ketchup, catsup
+mostaza | Mostaza | 172234 | cucharadita 5u |
+salsa-soya | Salsa de soya | 174277 | cucharada 16u; cucharadita 5.3u | salsa negra, salsa china
+salsa-bbq | Salsa BBQ | 174523 | cucharada 17u | barbacoa
+salsa-tartara | Salsa tártara | 171826 | cucharada 15u |
+salsa-pasta | Salsa de tomate para pasta | 171192 | cucharada 16; taza 264u | napolitana, boloñesa
+vinagreta | Vinagreta de aceite y vinagre | 171417 | cucharada 16u | aderezo
+aderezo-ranch | Aderezo ranch | 173592 | cucharada 15u |
+
+[Dulces y postres]
+azucar | Azúcar | 169655 | cucharadita 4.2u; cucharada 12.5; sobre 5 |
+azucar-morena | Azúcar morena | 168833 | cucharadita 4.6u; cucharada 13 |
+panela | Panela | ~168833 azúcar morena | cucharada de panela rallada 10; trozo 20 | piloncillo, raspadura
+miel | Miel de abejas | 169640 | cucharada 21u; cucharadita 7 |
+mermelada | Mermelada | 169641 | cucharada 20u; sobre 14u |
+arequipe | Arequipe | 173461 | cucharada 19u | dulce de leche, manjar blanco, cajeta
+bocadillo | Bocadillo de guayaba | 2710307 | bocadillo mediano 32u; bocadillo pequeño 16u | dulce de guayaba
+pastilla-chocolate | Chocolate de mesa con azúcar | ~167999 chocolate mexicano en pastilla | pastilla 20u | chocolate para taza
+pastilla-chocolate-amargo | Chocolate de mesa sin azúcar | 167568 | pastilla 20 | chocolate amargo
+cocoa | Cocoa en polvo sin azúcar | 169593 | cucharada 5.4u | cacao
+chocolatina | Chocolatina de leche | 167587 | chocolatina pequeña 12; chocolatina grande 44u | chocolate
+chocolate-oscuro | Chocolate oscuro | 170273 | cuadro 10; barra 101u | chocolate negro, chocolate amargo
+helado | Helado de crema | 167575 | bola 66u; taza 132u | helado de vainilla
+helado-chocolate | Helado de chocolate | 168809 | bola 66u; taza 132u |
+cono | Cono de helado | 2705645 | cono 125u | helado
+paleta-crema | Paleta de crema con chocolate | 173466 | paleta 50u | helado
+paleta-agua | Paleta de agua | 168813 | paleta 52u | helado
+gelatina | Gelatina | 169596 | taza 270u; vaso pequeño 135u |
+flan | Flan de caramelo | 167574 | porción 153u | quesillo, leche asada
+brownie | Brownie | 172713 | brownie 56u |
+ponque | Ponqué | 172704 | tajada 61u | torta, bizcocho, pastel, pan de queso inglés
+torta-chocolate | Torta de chocolate con cubierta | 174934 | tajada 64u; tajada grande 138u | ponqué, pastel
+bizcochuelo | Bizcochuelo | 172707 | tajada 63u | torta, ponqué
+torta-banano | Torta de banano | 174906 | tajada 60u | ponqué
+cheesecake | Cheesecake | 172711 | tajada 80u; tajada grande 125u | torta de queso
+dona | Dona glaseada | 172758 | dona mediana 60u; dona grande 75u | rosquilla
+galletas-maria | Galletas dulces sencillas | 171867 | galleta 5.6u | galletas maría
+galletas-chips | Galletas con chips de chocolate | 172716 | galleta 12.9u; galleta grande 40u |
+galletas-avena | Galletas de avena con pasas | 174963 | galleta 24u |
+galletas-rellenas | Galletas rellenas de crema | 172737 | galleta 10u; galleta grande 15u | galletas de sándwich
+wafer | Galletas wafer | 2707973 | wafer 8u; wafer grande 9u | barquillo
+caramelos | Dulces o caramelos | 167990 | dulce 6u; dulce pequeño 3u | confites, bombón, colombina
+gomas | Gomas | 167989 | goma 2.2u; taza 182u | gomitas
+masmelos | Masmelos | 167995 | masmelo 7.2u | malvaviscos
+
+[Maní y semillas]
+mani | Maní tostado con sal | 174262 | puñado 28.35u; cucharada 9 | cacahuate
+mantequilla-mani | Mantequilla de maní | 174266 | cucharada 16u | crema de cacahuate
+almendras | Almendras | 170567 | puñado 28.35u; almendra 1.2u |
+nueces | Nueces de nogal | 170187 | puñado 28.35u; taza 100u |
+maranon | Marañones | 170571 | puñado 28.35u; cucharada 8.6u | nueces de la India, anacardo
+pistachos | Pistachos | 170185 | puñado 28.35u; pistacho 0.7u |
+nuez-brasil | Nuez del Brasil | 170569 | nuez 5u | nuez amazónica
+macadamia | Macadamias | 170178 | puñado 28.35u |
+mezcla-nueces | Mezcla de nueces y maní | 168600 | puñado 28.35u; taza 134u | frutos secos
+chia | Semillas de chía | 170554 | cucharada 12 |
+linaza | Linaza | 169414 | cucharada 10.3u; cucharada de linaza molida 7u |
+ajonjoli | Ajonjolí | 170150 | cucharada 9u | sésamo
+girasol | Semillas de girasol | 170563 | puñado 28.35u; cucharada 8 |
+semillas-ahuyama | Semillas de ahuyama | 170557 | puñado 28.35u; cucharada 7 | semillas de calabaza, pepitas
+
+[Comida rápida]
+hamburguesa | Hamburguesa con queso y verduras | 172081 | hamburguesa 215u |
+hamburguesa-doble | Hamburguesa doble con queso | 173320 | hamburguesa 280u |
+hamburguesa-sencilla | Hamburguesa sencilla | 170694 | hamburguesa 97u |
+pizza | Pizza de queso | 173292 | porción 107u |
+pizza-pepperoni | Pizza de pepperoni | 173295 | porción 111u | pizza de salami
+pollo-frito-pechuga | Pechuga de pollo frita apanada | 170756 | pechuga 130; pechuga pequeña 85 | pollo broaster
+pollo-frito-contramuslo | Contramuslo de pollo frito apanado | 170359 | contramuslo 100 | pollo broaster
+pollo-frito-pierna | Pierna de pollo frita apanada | 170757 | pierna 55 | pollo broaster
+nuggets | Nuggets de pollo | 170718 | nugget 16u |
+sandwich | Sándwich de jamón y queso | 2706965 | sándwich 135u; sándwich grande 205u | sánduche, emparedado
+arroz-chino | Arroz frito con pollo | 2708953 | taza 198u; caja 400 | arroz chino, arroz chaufa
+sushi | Sushi de salmón | 2708963 | pieza 30u; rollo de 8 piezas 240 |
+quesadilla | Quesadilla de queso | 2708591 | quesadilla 120u; media quesadilla 60u |
+burrito | Burrito de carne y fríjol | 173277 | burrito 241u |
+nachos | Nachos con queso | 2708577 | porción 250u; taza 135u |
+
+[Mecato]
+papas-paquete | Papas de paquete | 169677 | paquete pequeño 28u; paquete grande 105 | papas fritas, papitas
+platanitos | Platanitos de paquete | 2709563 | paquete pequeño 28.35u; taza 38u | tajaditas, chips de plátano
+yuca-paquete | Chips de yuca | 173152 | paquete pequeño 28.35u; paquete grande 105u |
+tortillas-paquete | Triángulos de maíz con queso | 167559 | paquete pequeño 28.35u | nachos, tortillas de paquete
+extruidos-queso | Pasabocas de maíz con queso | 167949 | paquete pequeño 28.35u | extruidos
+chicharron-paquete | Chicharrón de paquete | 167961 | paquete pequeño 14.2u; paquete 28.35u |
+maiz-tostado | Maíz tostado | 2708195 | paquete pequeño 28u; paquete 57u | maicitos
+crispetas | Crispetas con aceite y sal | 170247 | taza 11u; bolsa 85 | palomitas, maíz pira
+crispetas-aire | Crispetas sin aceite | 167959 | taza 8u; bolsa 60 | palomitas, maíz pira
+barra-granola | Barra de granola | 167542 | barra 21u; barra grande 28u | barra de cereal

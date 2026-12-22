@@ -1,0 +1,1236 @@
+# Recetas propias: platos y preparaciones de aquí que el USDA no tiene.
+# Los valores de cada plato salen de sumar sus ingredientes y repartirlos en lo que queda servido.
+#
+# Primera línea:   código | nombre | porciones | otros nombres para buscarlo
+# Después, una línea por ingrediente: gramos y nombre. El nombre sale de ingredientes.txt,
+# o es el código de otra receta o de un alimento de sencillos.txt.
+# Al final, «queda»: cuánto pesa lo servido, sin huesos ni hojas.
+#
+# Las cantidades y lo que «queda» son un cálculo propio de una preparación casera corriente:
+# falta pesarlas en una cocina. El aceite de los fritos es el que se queda en la comida.
+# En los guisos con agua, lo que falta entre lo que entra y lo que queda es vapor.
+#
+# Después de cambiar algo aquí: npm run alimentos
+
+[Platos]
+
+bandeja-paisa | Bandeja paisa | bandeja 800; bandeja pequeña 450 |
+  220 frijoles-antioquenos
+  150 arroz-casero
+  90 molida-guisada
+  60 chicharrón
+  50 chorizo frito
+  46 huevo frito
+  60 plátano maduro frito
+  50 arepa-blanca
+  70 aguacate
+  queda 796
+
+calentado | Calentado de fríjoles y arroz | plato 300 |
+  150 frijoles-antioquenos
+  140 arroz-casero
+  15 hogao
+  queda 300
+
+arroz-pollo | Arroz con pollo | plato 350; taza 180 |
+  100 arroz crudo
+  110 pollo sin piel crudo
+  30 zanahoria cruda
+  25 arveja verde cruda
+  20 habichuela cruda
+  20 pimentón
+  20 cebolla cabezona
+  15 salsa de tomate
+  12 aceite
+  3 sal
+  190 agua
+  queda 475
+
+arroz-huevo | Arroz con huevo frito | plato 250 |
+  200 arroz-casero
+  46 huevo frito
+  queda 246
+
+arroz-atun | Arroz con atún | plato 300 |
+  200 arroz-casero
+  60 atún en agua
+  25 hogao
+  queda 283
+
+arroz-atollado | Arroz atollado | plato 400 | arroz caldoso
+  60 arroz crudo
+  40 costilla de cerdo cruda
+  40 pollo con piel crudo
+  25 chorizo frito
+  60 papa cruda
+  30 hogao
+  5 aceite
+  3 sal
+  190 agua
+  queda 400
+
+lechona | Lechona | porción 250; plato 350 | lechona tolimense
+  120 pernil de cerdo crudo
+  30 tocino de cerdo crudo
+  50 arveja seca
+  20 cebolla larga
+  8 manteca de cerdo
+  4 sal
+  100 agua
+  queda 265
+
+tamal | Tamal de pollo y cerdo | tamal 400; tamal pequeño 200 | tamal tolimense, tamal santafereño, hayaca, hallaca
+  50 harina de maíz precocida
+  15 arroz crudo
+  20 arveja seca
+  50 pollo con piel crudo
+  40 costilla de cerdo cruda
+  20 tocino de cerdo crudo
+  30 papa cruda
+  15 zanahoria cruda
+  12 huevo cocido
+  25 hogao
+  6 manteca de cerdo
+  2 sal
+  200 agua
+  queda 420
+
+sobrebarriga-salsa | Sobrebarriga en salsa | porción 180 | sobrebarriga a la criolla
+  120 sobrebarriga cocida
+  60 hogao
+  20 agua
+  queda 185
+
+posta-negra | Posta negra cartagenera | porción 180 | posta cartagenera
+  130 muchacho de res cocido
+  12 panela
+  20 cebolla cabezona
+  8 aceite
+  4 salsa de soya
+  40 agua
+  queda 180
+
+carne-desmechada | Carne desmechada | porción 120; cucharada 20 | ropa vieja, carne mechada
+  100 carne de res cocida
+  40 hogao
+  3 aceite
+  1 sal
+  queda 135
+
+molida-guisada | Carne molida guisada | porción 100; cucharada 18 | carne en polvo, picadillo
+  50 carne molida de res cruda
+  50 carne molida magra cruda
+  30 hogao
+  1 sal
+  queda 110
+
+bistec | Bistec a la criolla | porción 200 | bistec encebollado, carne en salsa
+  130 carne de res asada
+  60 hogao
+  20 cebolla cabezona
+  10 agua
+  queda 205
+
+carne-sudada | Carne sudada con papa y yuca | plato 350 | sudado de carne, carne guisada
+  120 carne de res para guisar cruda
+  110 papa cruda
+  70 yuca cruda
+  45 hogao
+  4 aceite
+  3 sal
+  80 agua
+  queda 365
+
+sudado-pollo | Pollo sudado con papa y yuca | plato 400 | sudado de pollo, pollo guisado
+  150 contramuslo de pollo con piel crudo
+  110 papa cruda
+  70 yuca cruda
+  50 hogao
+  3 sal
+  90 agua
+  queda 400
+
+pollo-apanado | Pechuga apanada | filete 150 | milanesa de pollo, pollo apanado
+  120 pechuga de pollo cruda
+  18 miga de pan
+  15 huevo crudo
+  5 harina de trigo
+  12 aceite
+  1 sal
+  queda 145
+
+pollo-champinones | Pollo en salsa de champiñones | porción 200 | pechuga en salsa
+  120 pechuga de pollo cruda
+  50 champiñones
+  40 crema de leche
+  20 leche entera
+  5 mantequilla
+  1 sal
+  queda 200
+
+chuleta | Chuleta valluna | chuleta 180 | chuleta apanada, milanesa de cerdo
+  130 lomo de cerdo crudo
+  20 miga de pan
+  8 harina de trigo
+  18 huevo crudo
+  15 aceite
+  1 sal
+  queda 165
+
+costillas-bbq | Costillas en salsa BBQ | porción 180 | costillas de cerdo
+  130 cerdo-costilla
+  40 salsa BBQ
+  queda 165
+
+albondigas | Albóndigas en salsa | porción 180; albóndiga 45 |
+  100 carne molida magra cruda
+  12 miga de pan
+  10 huevo crudo
+  60 salsa de tomate para pasta
+  4 aceite
+  1 sal
+  queda 165
+
+higado-encebollado | Hígado encebollado | porción 130 |
+  90 hígado de res frito
+  40 cebolla cabezona
+  4 aceite
+  queda 122
+
+lengua-salsa | Lengua en salsa | porción 160 | lengua a la criolla
+  100 lengua de res cocida
+  60 hogao
+  10 agua
+  queda 160
+
+picada | Picada | porción 300 | fritanga
+  50 chorizo frito
+  50 morcilla
+  40 chicharrón
+  50 carne de res asada
+  70 papa-criolla-frita
+  40 plátano maduro frito
+  queda 300
+
+mojarra-frita | Mojarra frita | mojarra mediana 150; mojarra grande 220 | tilapia frita, pescado frito
+  170 tilapia cruda
+  6 harina de trigo
+  12 aceite
+  2 sal
+  queda 142
+
+viudo-pescado | Viudo de pescado | plato 450 | viudo de bocachico, viudo de capaz
+  150 tilapia cruda
+  90 yuca cruda
+  90 plátano verde crudo
+  60 papa cruda
+  50 hogao
+  3 sal
+  120 agua
+  queda 490
+
+ceviche | Ceviche de camarón | porción 200 | cóctel de camarones
+  100 camarón cocido
+  40 salsa de tomate
+  30 cebolla cabezona
+  25 limón exprimido
+  8 mayonesa
+  3 cilantro
+  queda 205
+
+espaguetis-carne | Espaguetis con carne molida | plato 350 | pasta boloñesa, spaghetti
+  200 pasta
+  50 carne molida de res cocida
+  90 salsa de tomate para pasta
+  5 queso parmesano
+  4 aceite
+  queda 345
+
+pasta-pollo | Pasta con pollo y crema | plato 350 | fettuccine, pasta alfredo, pasta en salsa blanca
+  190 pasta
+  60 pechuga de pollo cocida
+  50 crema de leche
+  30 leche entera
+  8 mantequilla
+  10 queso parmesano
+  queda 340
+
+pasta-atun | Pasta con atún | plato 300 |
+  200 pasta
+  60 atún en agua
+  15 mayonesa
+  20 salsa de tomate
+  queda 295
+
+[Sopas]
+
+ajiaco | Ajiaco con pollo | plato 500; plato pequeño 300 | ajiaco santafereño, sopa de papa
+  90 pechuga de pollo cruda
+  120 papa criolla cruda
+  150 papa cruda
+  50 maíz tierno crudo
+  15 cebolla larga
+  15 crema de leche
+  6 alcaparras
+  3 sal
+  200 agua
+  queda 580
+
+sancocho | Sancocho de pollo | plato 500; plato pequeño 300 | sancocho trifásico
+  110 pollo con piel crudo
+  80 papa cruda
+  80 yuca cruda
+  60 plátano verde crudo
+  50 maíz tierno crudo
+  20 hogao
+  3 cilantro
+  3 sal
+  220 agua
+  queda 570
+
+sancocho-gallina | Sancocho de gallina | plato 500; plato pequeño 300 |
+  100 gallina cruda
+  80 papa cruda
+  80 yuca cruda
+  60 plátano verde crudo
+  50 maíz tierno crudo
+  20 hogao
+  3 cilantro
+  3 sal
+  220 agua
+  queda 560
+
+sancocho-res | Sancocho de costilla de res | plato 500; plato pequeño 300 | sancocho de carne
+  90 costilla de res cruda
+  80 papa cruda
+  80 yuca cruda
+  60 plátano verde crudo
+  50 maíz tierno crudo
+  20 hogao
+  3 cilantro
+  3 sal
+  220 agua
+  queda 550
+
+sancocho-pescado | Sancocho de pescado con coco | plato 500; plato pequeño 300 |
+  110 tilapia cruda
+  70 yuca cruda
+  60 plátano verde crudo
+  60 ñame crudo
+  60 leche de coco
+  20 hogao
+  3 sal
+  220 agua
+  queda 550
+
+mondongo | Sopa de mondongo | plato 500; plato pequeño 300 | callo, menudo
+  100 callo de res crudo
+  30 costilla de cerdo cruda
+  90 papa cruda
+  50 yuca cruda
+  25 zanahoria cruda
+  20 arveja verde cruda
+  25 hogao
+  3 sal
+  230 agua
+  queda 510
+
+caldo-costilla | Caldo de costilla | plato 450 | caldo de papa
+  80 costilla de res cruda
+  150 papa cruda
+  10 cebolla larga
+  3 cilantro
+  3 sal
+  270 agua
+  queda 470
+
+changua | Changua | plato 400 |
+  180 leche entera
+  150 agua
+  50 huevo crudo
+  15 cebolla larga
+  3 cilantro
+  10 calado
+  2 sal
+  queda 395
+
+sopa-pasta | Sopa de pasta | plato 350 | sopa de fideos, sopa de letras
+  25 fideos secos
+  50 papa cruda
+  20 zanahoria cruda
+  15 hogao
+  100 caldo de pollo casero
+  2 sal
+  180 agua
+  queda 360
+
+sopa-arroz | Sopa de arroz | plato 350 | sopa de arroz con pollo
+  20 arroz crudo
+  50 papa cruda
+  20 zanahoria cruda
+  15 arveja verde cruda
+  30 pollo sin piel crudo
+  15 hogao
+  2 sal
+  270 agua
+  queda 370
+
+sopa-verduras | Sopa de verduras | plato 350 |
+  60 papa cruda
+  30 zanahoria cruda
+  30 habichuela cruda
+  30 arveja verde cruda
+  20 repollo
+  20 maíz tierno crudo
+  15 hogao
+  2 sal
+  210 agua
+  queda 385
+
+sopa-platano | Sopa de plátano verde | plato 400 | sopa de patacón
+  80 plátano verde crudo
+  60 papa cruda
+  30 carne de res para guisar cruda
+  15 zanahoria cruda
+  15 hogao
+  3 sal
+  240 agua
+  queda 400
+
+cuchuco | Cuchuco de trigo con espinazo | plato 450 |
+  40 trigo partido
+  50 costilla de cerdo cruda
+  70 papa cruda
+  20 habas verdes cocidas
+  20 arveja verde cruda
+  15 zanahoria cruda
+  20 repollo
+  15 hogao
+  3 sal
+  300 agua
+  queda 500
+
+mute | Mute santandereano | plato 500 |
+  90 maíz peto cocido
+  40 callo de res crudo
+  40 carne de res para guisar cruda
+  30 costilla de cerdo cruda
+  30 garbanzo cocido
+  60 papa cruda
+  40 ahuyama cruda
+  10 pasta seca
+  20 hogao
+  3 sal
+  200 agua
+  queda 510
+
+crema-ahuyama | Crema de ahuyama | plato 300 | crema de auyama, crema de calabaza
+  180 ahuyama cruda
+  40 papa cruda
+  15 cebolla cabezona
+  80 leche entera
+  15 crema de leche
+  5 mantequilla
+  2 sal
+  60 agua
+  queda 370
+
+cazuela-mariscos | Cazuela de mariscos | plato 400 |
+  70 camarón crudo
+  60 calamar crudo
+  70 tilapia cruda
+  80 leche de coco
+  40 crema de leche
+  40 hogao
+  15 pimentón
+  3 sal
+  80 agua
+  queda 415
+
+[Arepas, amasijos y fritos]
+
+arepa-blanca | Arepa blanca | arepa mediana 80; arepa delgada 45; arepa grande 120 | arepa asada, arepa de maíz, arepa antioqueña
+  100 harina de maíz precocida
+  125 agua
+  1.5 sal
+  queda 195
+
+arepa-queso | Arepa rellena de queso | arepa mediana 120; arepa grande 180 | arepa con queso
+  100 harina de maíz precocida
+  120 agua
+  80 queso campesino
+  10 mantequilla
+  1 sal
+  queda 280
+
+arepa-huevo | Arepa de huevo | arepa 130 | arepa e huevo
+  45 harina de maíz precocida
+  50 agua
+  50 huevo crudo
+  12 aceite
+  1 sal
+  queda 130
+
+arepa-boyacense | Arepa boyacense | arepa 110 |
+  100 harina de maíz precocida
+  25 harina de trigo
+  60 queso campesino
+  60 cuajada
+  20 mantequilla
+  20 panela
+  100 leche entera
+  queda 335
+
+arepa-chocolo | Arepa de chócolo | arepa mediana 110; arepa grande 160 | arepa de choclo, arepa de maíz tierno
+  300 maíz tierno crudo
+  40 harina de maíz precocida
+  60 queso campesino
+  20 mantequilla
+  15 azúcar
+  30 leche entera
+  1 sal
+  queda 390
+
+arepa-chocolo-queso | Arepa de chócolo con queso | arepa 160 | arepa de choclo
+  110 arepa-chocolo
+  50 queso campesino
+  queda 160
+
+arepa-carne | Arepa rellena de carne y queso | arepa 240 | arepa con todo, arepa rellena
+  120 arepa-blanca
+  70 carne-desmechada
+  40 queso mozzarella
+  10 hogao
+  queda 240
+
+envuelto | Envuelto de mazorca | envuelto 120 | bollo de mazorca, envuelto de maíz
+  300 maíz tierno crudo
+  50 queso campesino
+  20 mantequilla
+  20 azúcar
+  1 sal
+  queda 365
+
+bollo-limpio | Bollo limpio | trozo 100 | bollo de maíz
+  100 harina de maíz precocida
+  190 agua
+  2 sal
+  queda 285
+
+pandebono | Pandebono | pandebono mediano 60; pandebono pequeño 35 |
+  100 almidón de yuca
+  30 harina de maíz precocida
+  75 queso costeño
+  75 queso campesino
+  50 huevo crudo
+  30 leche entera
+  10 azúcar
+  queda 310
+
+pandequeso | Pandequeso | pandequeso mediano 45; pandequeso grande 80 | pan de queso
+  100 almidón de yuca
+  25 harina de maíz precocida
+  200 queso campesino
+  50 huevo crudo
+  20 leche entera
+  10 azúcar
+  queda 325
+
+almojabana | Almojábana | almojábana mediana 70; almojábana pequeña 40 |
+  80 harina de maíz precocida
+  20 almidón de yuca
+  200 queso campesino
+  50 huevo crudo
+  20 mantequilla
+  40 leche entera
+  15 azúcar
+  queda 345
+
+pan-yuca | Pan de yuca | pan de yuca 40 |
+  100 almidón de yuca
+  200 queso campesino
+  50 huevo crudo
+  15 mantequilla
+  queda 295
+
+bunuelo | Buñuelo | buñuelo mediano 50; buñuelo pequeño 30; buñuelo grande 90 |
+  100 queso costeño
+  50 fécula de maíz
+  35 huevo crudo
+  5 azúcar
+  15 leche entera
+  12 aceite
+  queda 190
+
+empanada | Empanada de carne y papa | empanada mediana 70; empanada pequeña 40; empanada grande 110 | empanada de pollo, empanada frita
+  22 harina de maíz precocida
+  28 agua
+  16 papa cocida
+  12 carne de res cocida
+  5 hogao
+  7 aceite
+  0.5 sal
+  queda 78
+
+pastel-pollo | Pastel de pollo | pastel 100; pastel grande 150 | pastel de hojaldre
+  50 hojaldre horneado
+  30 pollo cocido
+  12 hogao
+  8 zanahoria cocida
+  queda 100
+
+pastel-yuca | Pastel de yuca | pastel 120 |
+  85 yuca cruda
+  20 molida-guisada
+  12 arroz-casero
+  8 huevo cocido
+  10 aceite
+  queda 120
+
+carimanola | Carimañola | carimañola 90 |
+  85 yuca cruda
+  20 molida-guisada
+  9 aceite
+  queda 100
+
+papa-rellena | Papa rellena | papa rellena 180 |
+  120 papa cocida
+  30 molida-guisada
+  10 arroz-casero
+  10 huevo cocido
+  8 harina de trigo
+  10 huevo crudo
+  11 aceite
+  queda 180
+
+deditos | Deditos de queso | dedito 45 | palitos de queso, tequeños
+  100 harina de trigo
+  15 mantequilla
+  45 agua
+  120 queso costeño
+  22 aceite
+  queda 275
+
+palito-queso | Palito de queso de hojaldre | palito 80 | pastel de queso
+  50 hojaldre horneado
+  30 queso campesino
+  3 azúcar
+  queda 80
+
+roscon | Roscón con bocadillo | roscón 100 | pan con bocadillo
+  75 pan-dulce
+  25 bocadillo
+  queda 100
+
+aborrajado | Aborrajado | aborrajado 135 | plátano con queso
+  80 plátano maduro frito
+  25 queso mozzarella
+  12 harina de trigo
+  12 huevo crudo
+  6 leche entera
+  8 aceite
+  queda 135
+
+maduro-queso | Maduro con queso y bocadillo | plátano 200 | plátano asado con queso
+  140 maduro-asado
+  40 queso mozzarella
+  20 bocadillo
+  queda 200
+
+patacon-carne | Patacón con carne y queso | patacón 215 | patacón con todo, patacón relleno
+  100 plátano verde frito
+  60 carne-desmechada
+  30 queso mozzarella
+  25 hogao
+  queda 215
+
+[Arroz, pan y cereales]
+
+arroz-casero | Arroz blanco con aceite | taza 160; cucharada 15; plato 200 | arroz, arroz cocido
+  100 arroz crudo
+  8 aceite
+  2 sal
+  200 agua
+  queda 285
+
+arroz-verduras | Arroz con verduras | taza 170; cucharada 16 | arroz primavera
+  100 arroz crudo
+  30 zanahoria cruda
+  30 arveja verde cruda
+  25 habichuela cruda
+  15 pimentón
+  10 aceite
+  2 sal
+  190 agua
+  queda 365
+
+arroz-coco | Arroz con coco | taza 170; cucharada 16 |
+  100 arroz crudo
+  120 leche de coco
+  15 panela
+  10 uvas pasas
+  2 sal
+  90 agua
+  queda 310
+
+avena-cocida | Avena cocida en leche | taza 240 | avena sin azúcar, porridge
+  40 avena en hojuelas
+  200 leche entera
+  30 agua
+  queda 250
+
+cereal-leche | Cereal azucarado con leche | taza 240 | hojuelas con leche
+  40 hojuelas-azucaradas
+  200 leche entera
+  queda 240
+
+[Papa, yuca y plátano]
+
+papa-criolla-frita | Papa criolla frita | porción 100; papa criolla 25 |
+  120 papa criolla cruda
+  8 aceite
+  1 sal
+  queda 100
+
+papa-chorreada | Papa chorreada | porción 240 | papas con hogao
+  170 papa cocida
+  45 hogao
+  20 queso campesino
+  10 crema de leche
+  queda 240
+
+[Fríjoles y granos]
+
+frijoles-antioquenos | Fríjoles guisados | taza 200; plato 300; cucharada 15 | frijoles antioqueños, frijoles rojos, fríjol cargamanto
+  100 fríjol cargamanto seco
+  50 plátano verde crudo
+  20 zanahoria cruda
+  50 hogao
+  6 aceite
+  4 sal
+  330 agua
+  queda 420
+
+frijoles-garra | Fríjoles con garra | taza 200; plato 300 | frijoles con pezuña, frijoles con tocino
+  100 fríjol cargamanto seco
+  50 plátano verde crudo
+  60 pezuña de cerdo cocida
+  50 hogao
+  5 aceite
+  4 sal
+  330 agua
+  queda 465
+
+lentejas-guisadas | Lentejas guisadas | taza 200; plato 300; cucharada 15 | sopa de lentejas
+  100 lentejas secas
+  60 papa cruda
+  30 zanahoria cruda
+  40 hogao
+  6 aceite
+  4 sal
+  330 agua
+  queda 450
+
+arvejas-guisadas | Arvejas guisadas | taza 200; cucharada 15 | alverjas
+  100 arveja seca
+  40 papa cruda
+  20 zanahoria cruda
+  40 hogao
+  6 aceite
+  4 sal
+  330 agua
+  queda 440
+
+[Carnes y huevos]
+
+pericos | Huevos pericos | porción de 2 huevos 130 | huevos revueltos con tomate y cebolla
+  100 huevo crudo
+  30 tomate
+  15 cebolla larga
+  6 aceite
+  1 sal
+  queda 130
+
+huevos-salchicha | Huevos con salchicha | porción de 2 huevos 150 | huevos rancheros
+  100 huevo crudo
+  40 salchicha
+  25 hogao
+  3 aceite
+  queda 150
+
+omelette-jamon | Omelette de jamón y queso | omelette de 2 huevos 140 | tortilla de huevo
+  100 huevo crudo
+  28 jamón
+  25 queso mozzarella
+  4 mantequilla
+  queda 140
+
+morcilla | Morcilla con arroz | trozo 50; morcilla 120 | rellena
+  50 morcilla sin arroz
+  45 arroz-blanco
+  5 cebolla larga
+  queda 100
+
+[Verduras]
+
+ensalada-lechuga | Ensalada de lechuga y tomate | plato 130 | ensalada verde
+  70 lechuga
+  45 tomate
+  10 cebolla cabezona
+  5 limón exprimido
+  1 sal
+  queda 131
+
+ensalada-repollo | Ensalada de repollo y zanahoria | taza 120; cucharada 12 |
+  80 repollo
+  30 zanahoria cruda
+  6 limón exprimido
+  5 aceite
+  2 azúcar
+  1 sal
+  queda 124
+
+ensalada-rusa | Ensalada rusa | porción 150; cucharada 20 | ensalada de papa, ensalada payasa
+  100 papa cocida
+  35 zanahoria cocida
+  20 arveja
+  25 huevo cocido
+  28 mayonesa
+  queda 208
+
+[Leche y quesos]
+
+kumis | Kumis | vaso 200; botella 150 |
+  92 leche entera
+  8 azúcar
+  queda 100
+
+yogur-granola | Yogur con granola y banano | vaso 240 | yogurt con cereal, parfait
+  150 yogur-natural
+  30 granola
+  60 banano
+  queda 240
+
+[Jugos y bebidas]
+
+aguapanela | Aguapanela | vaso 250; pocillo 150 | agua de panela
+  25 panela
+  230 agua
+  queda 250
+
+aguapanela-leche | Aguapanela con leche | vaso 250; pocillo 150 |
+  25 panela
+  120 leche entera
+  110 agua
+  queda 250
+
+limonada-panela | Limonada de panela | vaso 250 | aguapanela con limón
+  25 panela
+  20 limón exprimido
+  210 agua
+  queda 255
+
+chocolate | Chocolate en leche | taza 230; pocillo 150 | chocolate caliente
+  20 chocolate de mesa con azúcar
+  220 leche entera
+  queda 230
+
+chocolate-agua | Chocolate en agua | taza 230; pocillo 150 | chocolate caliente
+  20 chocolate de mesa con azúcar
+  220 agua
+  queda 230
+
+cafe-leche | Café con leche sin azúcar | taza 240; pocillo 150 | capuchino, latte, perico
+  120 café negro
+  120 leche entera
+  queda 240
+
+cafe-leche-azucar | Café con leche y azúcar | taza 240; pocillo 150 | capuchino, latte, perico
+  120 café negro
+  120 leche entera
+  8 azúcar
+  queda 248
+
+tinto-azucar | Tinto con azúcar | pocillo 125; taza 240 | café negro
+  120 café negro
+  6 azúcar
+  queda 126
+
+avena-bebida | Avena de tomar | vaso 250 | avena con leche, avena cubana, avena helada
+  40 avena en hojuelas
+  500 leche entera
+  300 agua
+  50 azúcar
+  queda 840
+
+colada | Colada de fécula de maíz | taza 250 | colada de maicena, tetero
+  15 fécula de maíz
+  250 leche entera
+  12 azúcar
+  queda 262
+
+limonada | Limonada | vaso 250 |
+  25 limón exprimido
+  20 azúcar
+  210 agua
+  queda 255
+
+limonada-coco | Limonada de coco | vaso 255 |
+  60 crema de coco dulce
+  15 leche condensada
+  25 limón exprimido
+  5 azúcar
+  150 agua
+  queda 255
+
+jugo-agua | Jugo de fruta en agua | vaso 250 | jugo natural
+  30 mora
+  30 mango
+  30 guayaba
+  15 azúcar
+  155 agua
+  queda 260
+
+jugo-agua-sin-azucar | Jugo de fruta en agua sin azúcar | vaso 250 | jugo natural
+  30 mora
+  30 mango
+  30 guayaba
+  165 agua
+  queda 255
+
+jugo-leche | Jugo de fruta en leche | vaso 250 | sorbete, batido
+  30 mora
+  25 mango
+  25 guayaba
+  12 azúcar
+  180 leche entera
+  queda 272
+
+jugo-mora | Jugo de mora en agua | vaso 250 |
+  90 mora
+  16 azúcar
+  155 agua
+  queda 260
+
+jugo-mora-leche | Jugo de mora en leche | vaso 250 | sorbete de mora
+  80 mora
+  15 azúcar
+  180 leche entera
+  queda 275
+
+jugo-lulo | Jugo de lulo | vaso 250 |
+  90 lulo
+  20 azúcar
+  155 agua
+  queda 265
+
+jugo-guayaba | Jugo de guayaba en agua | vaso 250 |
+  90 guayaba
+  14 azúcar
+  155 agua
+  queda 259
+
+jugo-guayaba-leche | Jugo de guayaba en leche | vaso 250 |
+  80 guayaba
+  12 azúcar
+  180 leche entera
+  queda 272
+
+jugo-maracuya | Jugo de maracuyá | vaso 250 |
+  45 jugo puro de maracuyá
+  22 azúcar
+  190 agua
+  queda 257
+
+jugo-mango | Jugo de mango en agua | vaso 250 |
+  100 mango
+  10 azúcar
+  150 agua
+  queda 260
+
+jugo-mango-leche | Jugo de mango en leche | vaso 250 | sorbete de mango
+  80 mango
+  8 azúcar
+  180 leche entera
+  queda 268
+
+jugo-pina | Jugo de piña | vaso 250 |
+  110 piña
+  10 azúcar
+  140 agua
+  queda 260
+
+jugo-fresa | Jugo de fresa en agua | vaso 250 |
+  100 fresas
+  15 azúcar
+  145 agua
+  queda 260
+
+jugo-fresa-leche | Jugo de fresa en leche | vaso 250 | malteada de fresa casera
+  80 fresas
+  14 azúcar
+  180 leche entera
+  queda 274
+
+jugo-guanabana | Jugo de guanábana en agua | vaso 250 |
+  90 guanábana
+  12 azúcar
+  158 agua
+  queda 260
+
+jugo-guanabana-leche | Jugo de guanábana en leche | vaso 250 | sorbete de guanábana
+  80 guanábana
+  12 azúcar
+  180 leche entera
+  queda 272
+
+jugo-tomate-arbol | Jugo de tomate de árbol | vaso 250 |
+  80 tomate-arbol
+  16 azúcar
+  164 agua
+  queda 260
+
+jugo-banano-leche | Batido de banano con leche | vaso 250 | jugo de banano, sorbete de banano
+  90 banano
+  8 azúcar
+  180 leche entera
+  queda 278
+
+lulada | Lulada | vaso 300 |
+  120 lulo
+  25 azúcar
+  5 limón exprimido
+  155 agua
+  queda 305
+
+cholado | Cholado | vaso 400 | raspao con fruta
+  50 papaya
+  40 banano
+  40 piña
+  30 manzana
+  20 mango
+  35 leche condensada
+  25 azúcar
+  140 agua
+  queda 380
+
+refajo | Refajo | vaso 250; botella 330 | cerveza con gaseosa
+  125 cerveza
+  125 gaseosa de sabores
+  queda 250
+
+aguardiente | Aguardiente | trago 30 | guaro
+  72.5 licor de 40 grados
+  27.5 agua
+  queda 100
+
+[Proteína y batidos]
+
+batido-proteina | Batido de proteína con leche y banano | vaso 380 | malteada de proteína, whey
+  32 proteína de suero en polvo
+  250 leche entera
+  100 banano
+  queda 382
+
+batido-proteina-leche | Proteína en leche | vaso 280 | whey, batido de proteína
+  32 proteína de suero en polvo
+  250 leche entera
+  queda 282
+
+batido-proteina-agua | Proteína en agua | vaso 280 | whey, batido de proteína
+  32 proteína de suero en polvo
+  250 agua
+  queda 282
+
+[Aceites y salsas]
+
+hogao | Hogao | cucharada 18; porción 50 | guiso, sofrito, salsa criolla
+  100 tomate
+  60 cebolla larga
+  14 aceite
+  1 sal
+  queda 125
+
+aji | Ají casero | cucharada 15; cucharadita 5 | ají picante, picante
+  40 cebolla larga
+  30 tomate
+  10 cilantro
+  8 ají
+  20 limón exprimido
+  5 aceite
+  30 agua
+  1.5 sal
+  queda 144
+
+guacamole | Guacamole | cucharada 20; porción 80 | aguacate con cebolla y tomate
+  150 aguacate
+  25 tomate
+  15 cebolla cabezona
+  10 limón exprimido
+  4 cilantro
+  1 sal
+  queda 205
+
+salsa-rosada | Salsa rosada | cucharada 15 | salsa golf
+  50 mayonesa
+  50 salsa de tomate
+  queda 100
+
+[Dulces y postres]
+
+arroz-leche | Arroz con leche | porción 150; cucharada 20 |
+  100 arroz crudo
+  1000 leche entera
+  90 azúcar
+  60 leche condensada
+  20 uvas pasas
+  200 agua
+  queda 1050
+
+natilla | Natilla | porción 120 | natilla navideña
+  1000 leche entera
+  90 fécula de maíz
+  150 panela
+  10 mantequilla
+  queda 1080
+
+mazamorra | Mazamorra con leche | taza 250 | peto, claro
+  130 maíz peto cocido
+  130 leche entera
+  queda 260
+
+oblea | Oblea con arequipe | oblea 50 |
+  14 galleta de oblea
+  36 arequipe
+  queda 50
+
+salpicon | Salpicón de frutas | vaso 300 | ensalada de frutas
+  60 sandía
+  50 papaya
+  40 piña
+  40 banano
+  30 mango
+  30 manzana
+  60 gaseosa de sabores
+  queda 310
+
+ensalada-frutas | Ensalada de frutas con crema | vaso 315 | ensalada de frutas con queso
+  60 papaya
+  50 banano
+  40 piña
+  40 mango
+  40 fresas
+  40 crema de leche
+  25 leche condensada
+  20 queso mozzarella
+  queda 315
+
+fresas-crema | Fresas con crema | vaso 235 |
+  150 fresas
+  60 crema de leche
+  25 leche condensada
+  queda 235
+
+tres-leches | Postre de tres leches | porción 135 | torta de tres leches
+  50 bizcochuelo
+  25 leche condensada
+  30 leche evaporada
+  25 crema de leche
+  5 azúcar
+  queda 135
+
+postre-maracuya | Postre de maracuyá | porción 120 | mousse de maracuyá
+  60 jugo puro de maracuyá
+  80 leche condensada
+  80 crema de leche
+  queda 220
+
+cocada | Cocada | cocada 40 |
+  100 coco fresco rallado
+  90 panela
+  30 leche entera
+  queda 185
+
+brevas-arequipe | Brevas con arequipe | porción 90 |
+  60 brevas en almíbar
+  30 arequipe
+  queda 90
+
+bocadillo-queso | Bocadillo con queso | porción 60 | matrimonio
+  30 bocadillo
+  30 queso campesino
+  queda 60
+
+[Comida rápida]
+
+perro-caliente | Perro caliente con todo | perro 185 | hot dog
+  55 pan de perro
+  52 salchicha
+  20 queso mozzarella
+  12 papas de paquete
+  15 cebolla cabezona
+  15 salsa de tomate
+  10 mayonesa
+  5 mostaza
+  queda 184
+
+perro-sencillo | Perro caliente sencillo | perro 115 | hot dog
+  44 pan de perro
+  52 salchicha
+  15 salsa de tomate
+  5 mostaza
+  queda 116
+
+salchipapa | Salchipapa | porción 300; porción pequeña 180 | salchipapas
+  200 papas a la francesa
+  80 salchicha
+  15 salsa de tomate
+  12 mayonesa
+  queda 307
+
+mazorcada | Mazorcada | porción 350 | maíz desgranado
+  150 maiz-lata
+  80 pechuga de pollo cocida
+  50 queso mozzarella
+  20 papas de paquete
+  15 mantequilla
+  15 mayonesa
+  15 salsa de tomate
+  queda 345
+
+chuzo-pollo | Chuzo de pollo | chuzo 130 | pincho, brocheta
+  150 pechuga de pollo cruda
+  15 pimentón
+  15 cebolla cabezona
+  5 aceite
+  10 salsa BBQ
+  1 sal
+  queda 140
+
+chorizo-arepa | Chorizo con arepa | porción 130 |
+  80 chorizo frito
+  50 arepa-blanca
+  queda 130
+
+sandwich-pollo | Sándwich de pollo | sándwich 165 | sánduche, emparedado
+  60 pan-tajado
+  60 pechuga de pollo cocida
+  12 mayonesa
+  15 lechuga
+  20 tomate
+  queda 167
+
+pizza-hawaiana | Pizza hawaiana | porción 115 | pizza de jamón y piña
+  92 pizza
+  12 jamón
+  12 piña
+  queda 115
+
+[Mecato]
+
+achiras | Achiras | achira 5; paquete 30 | bizcochos de achira
+  100 almidón de yuca
+  90 queso campesino
+  25 mantequilla
+  15 yema
+  queda 175
