@@ -19,6 +19,7 @@ npm run dev            # abre la app en http://localhost:5173
 npm test               # prueba las cuentas y el guardado
 npm run test:celular   # prueba la app en celulares simulados
 npm run build          # arma la versión final en dist/
+npm run muestra        # arma una muestra con datos inventados en dist-muestra/
 ```
 
 `npm run test:celular` usa [Playwright](https://playwright.dev) instalado aparte

@@ -1,0 +1,27 @@
+/* La cinta que dice que es una muestra, siempre a la vista. La app empieza debajo. */
+:root {
+  --cinta: calc(32px + env(safe-area-inset-top, 0px));
+}
+body {
+  --seguro-arriba: 0px;
+}
+body .app,
+body .hoja-fondo,
+body .avisos {
+  top: calc(var(--arriba-visible, 0px) + var(--cinta));
+  height: calc(var(--alto-visible, 100dvh) - var(--cinta));
+}
+.cinta {
+  position: fixed;
+  inset: 0 0 auto;
+  box-sizing: border-box;
+  height: var(--cinta);
+  padding: calc(env(safe-area-inset-top, 0px) + 4px) 12px 4px;
+  background: var(--mango);
+  color: var(--sobre-mango);
+  font-size: min(0.8125rem, 3.5vw);
+  font-weight: 650;
+  line-height: 24px;
+  text-align: center;
+  white-space: nowrap;
+}

@@ -75,7 +75,8 @@ app instalada 🔎.
 
 ## Después, con cada cambio
 
-1. Claude me muestra lo nuevo y yo digo «pásalo a main».
+1. Claude me deja ver lo nuevo en una muestra privada, con datos inventados. Si me gusta,
+   digo «pásalo a main».
 2. Cloudflare lo publica solo.
 3. En el celular sale **«Hay una versión nueva»** y toco **Actualizar**. Lo anotado no se toca.
 

@@ -1,5 +1,6 @@
 node_modules
 dist
+dist-muestra
 dev-dist
 *.tsbuildinfo
 .wrangler
