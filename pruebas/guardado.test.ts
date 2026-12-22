@@ -155,15 +155,17 @@ describe('traer datos de Mis Finanzas', () => {
 });
 
 describe('recordar la copia', () => {
+  /** Mediodía de ese día en la hora del celular: así la prueba da lo mismo en cualquier país. */
+  const el = (dia: string) => new Date(`${dia}T12:00:00`).toISOString();
   const a = (desde: string, ultimaCopia = '') => ({ version: 1 as const, modulos: ['finanzas' as const], desde, ultimaCopia });
   it('recuerda la primera a la semana', () => {
-    expect(copiaAtrasada(a('2026-12-18T12:00:00.000Z'), '2026-12-22T12:00:00.000Z', '2026-12-22')).toBeNull();
-    expect(copiaAtrasada(a('2026-12-10T12:00:00.000Z'), '2026-12-22T12:00:00.000Z', '2026-12-22')).toBe('nunca');
+    expect(copiaAtrasada(a(el('2026-12-18')), el('2026-12-22'), '2026-12-22')).toBeNull();
+    expect(copiaAtrasada(a(el('2026-12-10')), el('2026-12-22'), '2026-12-22')).toBe('nunca');
   });
   it('después, cada 30 días y solo si hubo cambios', () => {
-    expect(copiaAtrasada(a('2026-01-01T12:00:00.000Z', '2026-12-01T12:00:00.000Z'), '2026-12-22T12:00:00.000Z', '2026-12-22')).toBeNull();
-    expect(copiaAtrasada(a('2026-01-01T12:00:00.000Z', '2026-11-01T12:00:00.000Z'), '2026-12-22T12:00:00.000Z', '2026-12-22')).toBe(51);
-    expect(copiaAtrasada(a('2026-01-01T12:00:00.000Z', '2026-11-01T12:00:00.000Z'), '2026-10-20T12:00:00.000Z', '2026-12-22')).toBeNull();
+    expect(copiaAtrasada(a(el('2026-01-01'), el('2026-12-01')), el('2026-12-22'), '2026-12-22')).toBeNull();
+    expect(copiaAtrasada(a(el('2026-01-01'), el('2026-11-01')), el('2026-12-22'), '2026-12-22')).toBe(51);
+    expect(copiaAtrasada(a(el('2026-01-01'), el('2026-11-01')), el('2026-10-20'), '2026-12-22')).toBeNull();
   });
   it('sin datos no recuerda nada', () => {
     expect(copiaAtrasada(a(''), '', '2026-12-22')).toBeNull();
