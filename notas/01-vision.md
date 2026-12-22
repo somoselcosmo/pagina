@@ -37,7 +37,7 @@ Se hace en tres entregas pequeñas, y pruebo cada una en mi celular:
 
 | Entrega | Qué puedo hacer al terminarla |
 |---|---|
-| 1. Base, Tienda y Finanzas | Llevar mi plata en la app nueva, con mis datos de Mis Finanzas |
+| [1. Base, Tienda y Finanzas](09-entrega-1.md): programada, falta probarla | Llevar mi plata en la app nueva, con mis datos de Mis Finanzas |
 | 2. Alimentación | Anotar mis comidas, con mis datos de Avocado |
 | 3. Inicio y copia única | Ver las dos cosas juntas y guardar una sola copia |
 

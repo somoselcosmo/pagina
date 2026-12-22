@@ -1,7 +1,7 @@
 # Bitácora de decisiones
 
-Aquí solo va lo que **yo** ya decidí. Las propuestas de Claude están en las otras notas
-hasta que las apruebe.
+Aquí va lo que **yo** ya decidí y lo que se ha entregado. Las propuestas de Claude están en
+las otras notas hasta que las apruebe.
 
 | Fecha | Decisión |
 |---|---|
@@ -23,3 +23,4 @@ hasta que las apruebe.
 | 2026-12-22 | El nombre se decide después. |
 | 2026-12-22 | Aprobadas las decisiones 2 a 5: primera versión solo para mí, juntar Avocado y Mis Finanzas sin borrar las viejas, datos en el celular con nube opcional después, y publicar en Cloudflare. |
 | 2026-12-22 | **El plan está listo: empieza el código.** Primera entrega: base, Tienda y Finanzas. |
+| 2026-12-22 | Entrega 1 programada (versión 0.1.0): base, Tienda y Finanzas. Falta publicarla y que yo la pruebe en mi celular ([09](09-entrega-1.md)). |

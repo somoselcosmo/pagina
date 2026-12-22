@@ -1,7 +1,10 @@
 # Notas del proyecto
 
-Aquí pulimos cada idea **antes** de escribir código. El plan quedó listo el 22 de
-diciembre de 2026 y ya va la **etapa 1** ([01-vision.md](01-vision.md)).
+Aquí pulimos cada idea **antes** de escribir código.
+
+**En qué vamos:** etapa 1 ([01-vision.md](01-vision.md)). La
+[primera entrega](09-entrega-1.md) está programada. Me toca [publicarla](08-publicar.md) y
+probarla en mi celular.
 
 > La idea: una app para el celular con una tienda de módulos adentro. Cada persona agrega
 > solo los que necesita. Primero la uso yo; después se vende. Todavía no tiene nombre.
@@ -17,6 +20,8 @@ diciembre de 2026 y ya va la **etapa 1** ([01-vision.md](01-vision.md)).
 | [05-privacidad-y-seguridad.md](05-privacidad-y-seguridad.md) | Datos sensibles, permisos, y cuándo necesito abogado o contador |
 | [06-costos.md](06-costos.md) | Cuánto cuesta al mes: solo yo, 10, 100 y 1.000 clientes |
 | [07-decisiones-abiertas.md](07-decisiones-abiertas.md) | Lo que me toca decidir, en orden, y los nombres propuestos |
+| [08-publicar.md](08-publicar.md) | Cómo publico la app en Cloudflare y paso mis datos, paso a paso |
+| [09-entrega-1.md](09-entrega-1.md) | Qué trae la primera entrega, cómo se probó y qué reviso yo |
 | [bitacora.md](bitacora.md) | Lo que ya se decidió, con fecha |
 
 ## Cómo trabajamos
@@ -32,7 +37,8 @@ diciembre de 2026 y ya va la **etapa 1** ([01-vision.md](01-vision.md)).
 ## Antes de decir «está lista»
 
 La app se prueba en pantalla pequeña, con una mano, en modo claro y oscuro, sin
-internet y con el teclado abierto: el teclado no puede tapar los botones.
+internet y con el teclado abierto: el teclado no puede tapar los botones. Todo eso se
+revisa solo con `npm run test:celular`. Después falta mi prueba en un celular de verdad.
 
 ## Qué tan seguro es cada dato
 

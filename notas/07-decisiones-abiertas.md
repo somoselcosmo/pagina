@@ -38,7 +38,7 @@ la [bitácora](bitacora.md).
 |---|---|---|
 | 15 | ¿Lleva inteligencia artificial? ([06](06-costos.md)) | **No** en las primeras versiones |
 | 16 | ¿Cuál es el siguiente módulo? ([02](02-modulos.md)) | **Mercado**, porque une comida y plata |
-| 17 | ¿Va a las tiendas? | **No por ahora.** Apple y Google se quedan con cerca del 15 % de cada venta 🔎 |
+| 17 | ¿Va a las tiendas? ([04](04-tecnologia.md)) | **No por ahora.** A Google Play se puede llevar esta misma app cuando ya venda. Apple y Google se quedan con cerca del 15 % de cada venta 🔎 |
 
 ## Nombres propuestos
 

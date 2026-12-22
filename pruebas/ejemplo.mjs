@@ -18,7 +18,7 @@ function azar(semilla) {
 const GASTOS = [
   // categoría, notas posibles, desde, hasta (en miles), veces al mes
   ['Mercado', ['Plaza', 'Supermercado', 'Fruver'], 45, 210, 5],
-  ['Restaurantes', ['Almuerzo', 'Domicilio', 'Café con Laura'], 9, 62, 7],
+  ['Restaurantes', ['Almuerzo', 'Domicilio', 'Café con amigos'], 9, 62, 7],
   ['Transporte', ['Bus', 'Taxi', 'Gasolina'], 3, 70, 8],
   ['Vivienda', ['Arriendo'], 1150, 1150, 1],
   ['Servicios', ['Luz', 'Agua', 'Internet y celular'], 58, 135, 3],

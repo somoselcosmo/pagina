@@ -1,1 +1,42 @@
 # pagina
+
+Una app para el celular con una **tienda de módulos** adentro: cada persona agrega solo los
+que necesita. Funciona sin internet y guarda los datos en el celular. Todavía no tiene nombre
+definitivo.
+
+- Notas y decisiones del proyecto: [`notas/`](notas/README.md)
+- Estado: **entrega 1** programada, con la base, la Tienda y el módulo de Finanzas
+  ([qué trae](notas/09-entrega-1.md)).
+- Cómo se publica: [`notas/08-publicar.md`](notas/08-publicar.md)
+
+## Probarla en el computador
+
+Hace falta [Node.js](https://nodejs.org) 22 o más reciente.
+
+```bash
+npm install            # instala lo necesario (solo la primera vez)
+npm run dev            # abre la app en http://localhost:5173
+npm test               # prueba las cuentas y el guardado
+npm run test:celular   # prueba la app en celulares simulados
+npm run build          # arma la versión final en dist/
+```
+
+`npm run test:celular` usa [Playwright](https://playwright.dev) instalado aparte
+(`npm install -g playwright`). Una de sus pruebas compara los números con los de Mis Finanzas:
+necesita ese repositorio en `../somoselcosmo/app-financiera`, o su ruta en `MIS_FINANZAS`.
+
+## Dónde está cada cosa
+
+| Carpeta | Qué hay |
+|---|---|
+| `src/base/` | Lo que usan todos los módulos: guardado, copia, fechas, tema, teclado |
+| `src/piezas/` | Botones, hojas, avisos y otras piezas de pantalla |
+| `src/pantallas/` | Inicio, Tienda, Ajustes y Traer datos |
+| `src/modulos/` | El catálogo de la Tienda y una carpeta por módulo |
+| `src/nombre.ts` | El nombre de la app: se cambia solo ahí |
+| `public/_headers` | Reglas de seguridad de la página |
+| `wrangler.jsonc` | Cómo se publica en Cloudflare |
+| `pruebas/` | Las pruebas y los datos inventados que usan |
+
+**Para agregar un módulo:** ponerlo en `src/modulos/catalogo.ts`, dibujar su baldosa en
+`src/modulos/baldosas/` y conectarlo en `src/App.tsx`.

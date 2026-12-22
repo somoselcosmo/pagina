@@ -74,8 +74,8 @@ sola vez ✅: Estados Unidos (el porqué está en [05](05-privacidad-y-seguridad
 
 ### Dos detalles que hay que cuidar
 - Las dos apps guardan en `localStorage` ✅, que llega a unos 5 MB por página 🔎. Quien
-  anote mucho gastaría cerca de 1,7 MB al año 🧮. La nueva usará **IndexedDB**, que tiene
-  más espacio, y pedirá al celular que no borre los datos.
+  anote mucho gastaría cerca de 1,7 MB al año 🧮. La nueva usa **IndexedDB**, que tiene
+  más espacio, y le pide al celular que no borre los datos.
 - En iPhone, Safari y la app instalada guardan por separado 🔎. La app debe decir:
   «instálala primero y anota después».
 
@@ -90,7 +90,8 @@ sola vez ✅: Estados Unidos (el porqué está en [05](05-privacidad-y-seguridad
 | **GitHub Pages** | **No** ✅ | Sirve para Avocado, no para vender |
 
 **Recomendación: Cloudflare.** Si algún día no alcanza lo gratis, el plan de pago
-empieza en US$5 al mes ✅. La cuenta la creo yo; Claude me guía.
+empieza en US$5 al mes ✅. La cuenta la creo yo; los pasos están en
+[08-publicar.md](08-publicar.md).
 
 **La única condición que nos toca:** en el plan gratis está prohibido recibir datos de
 tarjetas en mi página ✅. Por eso se paga en la de Wompi. El contrato cambia el 15 de
@@ -98,6 +99,35 @@ enero de 2027, y la versión nueva dice lo mismo en estos puntos ✅.
 
 **El dominio propio va antes de que entre otra persona (etapa 3).** Si la dirección
 cambia después, cada celular deja de ver su cajón y toca pasar los datos con archivo.
+Además, la dirección gratis (`workers.dev`) es para proyectos personales, según Cloudflare ✅.
+
+## ¿Y una app para Android?
+
+**Es muy factible, y casi todo lo hecho sirve.** Hay tres formas:
+
+| Forma | Lo bueno | Lo malo |
+|---|---|---|
+| **A. Instalarla desde la página**, como hoy | $0. Se actualiza sola y se cobra con Wompi | No sale al buscar en Google Play |
+| **B. La misma app, empacada para Google Play** ⭐ cuando ya venda | Es el mismo código 🔎. La gente la encuentra y le tiene más confianza | Revisión y reglas de Google. Los módulos se cobran con su sistema 🔎 |
+| **C. Hacerla otra vez, solo para Android** | Permite cosas que una página no puede, como widgets | Dos apps que mantener. Hoy no hace falta 🧮 |
+
+**Qué pide Google para la forma B** 🔎
+- **Cuenta de desarrollador:** US$25, una sola vez.
+- **Prueba previa:** con cuenta personal, 12 personas la usan 14 días seguidos antes de
+  publicarla.
+- **Cuenta de empresa** para apps de servicios financieros o de salud «como las médicas». Una
+  que solo anota gastos y comidas quizás no entra ahí: hay que confirmarlo ❓.
+- **Formularios** de finanzas y de salud. Llevar comidas y peso cuenta como salud.
+- **Mi nombre y mi dirección quedan a la vista** si vendo con cuenta personal.
+- **Comisión:** hoy, 15 % de cada venta. Google anunció una nueva, del 10 % más un cargo por
+  usar su cobro, que llegaría aquí el 30 de septiembre de 2027. Ese cargo es del 5 % en
+  Estados Unidos y Europa; el de Colombia no está publicado.
+
+**En plata:** de una mensualidad de $15.000, Google se quedaría hoy con $2.250 y Wompi con
+$1.306 🧮.
+
+**Lo que conviene desde ahora:** el dominio propio. La app de Google Play queda amarrada a
+esa dirección 🔎.
 
 ## ¿Vuelvo privados `fitness-` y `app-financiera`?
 
@@ -121,4 +151,6 @@ cambia después, cada celular deja de ver su cajón y toca pasar los datos con a
 - Cloudflare: [precios](https://developers.cloudflare.com/workers/platform/pricing/) · [límites de D1](https://developers.cloudflare.com/d1/platform/limits/) · [contrato de hoy](https://www.cloudflare.com/terms/) y [el de enero de 2027](https://www.cloudflare.com/terms-update/), punto 2.2.1
 - Otros sitios: [Netlify](https://www.netlify.com/pricing/) · [Vercel, condiciones](https://vercel.com/legal/terms) y [precios](https://vercel.com/pricing) · [Firebase](https://firebase.google.com/pricing)
 - Supabase: [precios](https://supabase.com/pricing) · [copias](https://supabase.com/docs/guides/platform/backups) · [países](https://supabase.com/docs/guides/platform/regions)
+- Dirección gratis de Cloudflare: [workers.dev](https://developers.cloudflare.com/workers/configuration/routing/workers-dev/)
+- Android: [empacar una página](https://developer.chrome.com/docs/android/trusted-web-activity) · [cuenta](https://support.google.com/googleplay/android-developer/answer/6112435?hl=en) · [prueba con 12 personas](https://support.google.com/googleplay/android-developer/answer/14151465?hl=en) · [personal o empresa](https://support.google.com/googleplay/android-developer/answer/13634885?hl=en-EN) · [formulario de finanzas](https://support.google.com/googleplay/android-developer/answer/13849271?hl=en) y [de salud](https://support.google.com/googleplay/android-developer/answer/14738291?hl=en) · [datos a la vista](https://support.google.com/googleplay/android-developer/answer/139626?hl=en) · [reglas de cobro](https://support.google.com/googleplay/android-developer/answer/10281818?hl=en) · [comisión de hoy](https://support.google.com/googleplay/android-developer/answer/112622?hl=en) y [la nueva](https://support.google.com/googleplay/android-developer/answer/16954621?hl=en)
 - Guardar en el celular: [MDN](https://developer.mozilla.org/en-US/docs/Web/API/Storage_API/Storage_quotas_and_eviction_criteria) · [WebKit](https://webkit.org/blog/14205/)

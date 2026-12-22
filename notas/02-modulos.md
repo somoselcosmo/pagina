@@ -9,8 +9,8 @@ compran y se agregan los módulos.
 2. Adentro hay una sección **Tienda**, con una tarjeta por módulo: ícono, qué hace, qué
    datos guarda, precio y un botón.
 3. Si es gratis, se agrega. Si es de pago, primero se paga.
-4. El celular descarga el módulo y su ícono aparece en **Inicio**. Desde ahí funciona sin
-   internet.
+4. El módulo aparece de una vez en **Inicio**. Ya viene dentro de la app: no hay que
+   esperar una descarga y funciona sin internet.
 5. **Quitar** solo lo esconde: la compra y los datos se quedan. Borrar los datos es otro
    botón, con confirmación.
 
@@ -29,11 +29,12 @@ El botón de un módulo que ya tengo dice **Abrir**.
 - **Etapa 5:** «Comprar» abre la página de Wompi y el módulo se activa solo.
 
 **Lo que hay que cuidar**
-- Comprar o descargar un módulo necesita internet. Usar los que ya tengo, no.
+- Comprar un módulo necesita internet. Agregar los gratis y usar los que ya tengo, no.
 - Solo hay módulos míos: nadie más publica ahí ❓.
 - No se llama «App Store»: ese nombre es de Apple.
 - Hoy nadie cobra comisión por vender en mi tienda, aparte del medio de pago. Si algún día
-  la app entra a la App Store, los módulos tendrían que venderse con el cobro de Apple 🔎.
+  la app entra a la App Store o a Google Play, los módulos tendrían que venderse con el
+  cobro de esa tienda 🔎 (Android, en [04](04-tecnologia.md)).
 
 ### Por qué una sola app
 
@@ -48,7 +49,7 @@ El botón de un módulo que ya tengo dice **Abrir**.
 | Módulo | Precio | Estado |
 |---|---|---|
 | **Inicio** y **Tienda** | Siempre vienen | Etapa 1 |
-| **Finanzas** | **Gratis, de cortesía** | Etapa 1. Viene de Mis Finanzas |
+| **Finanzas** | **Gratis, de cortesía** | [Programado](09-entrega-1.md). Viene de Mis Finanzas |
 | **Alimentación** | De pago | Etapa 1 para mí. Viene de Avocado |
 | **Mercado** (lista de compras y precios) | De pago | Idea ❓ |
 | **Carro y moto** (SOAT, tecnomecánica, gasolina) | De pago | Idea ❓ |
