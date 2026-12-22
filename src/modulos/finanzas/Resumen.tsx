@@ -5,10 +5,10 @@ import Cifra from '../../piezas/Cifra';
 import Icono from '../../piezas/Icono';
 import SelectorMes from '../../piezas/SelectorMes';
 import { delMes, gastosPorCategoria, ordenar, presupuestosDelMes, resumenMes, saldo, ultimosMeses } from './cuentas';
+import Estado from './Estado';
 import Grafica from './Grafica';
 import type { Abrir } from './hojas';
 import { estaVacio } from './leer';
-import { Estado } from './Medidor';
 import FilaMovimiento from './Movimiento';
 import type { DatosFinanzas } from './tipos';
 
@@ -137,7 +137,7 @@ export default function Resumen({ datos, hoy, mes, alCambiarMes, abrir, alVer, a
                 <Icono nombre="movimientos" tamano={20} /> No hay movimientos en {nombre}.
               </p>
             ) : (
-              <ul className="lista-movs">
+              <ul className="filas filas-movs">
                 {ordenar(movs)
                   .slice(0, 5)
                   .map((m) => (

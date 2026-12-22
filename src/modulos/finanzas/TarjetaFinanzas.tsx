@@ -4,8 +4,8 @@ import { dinero, porciento } from '../../base/formato';
 import Cifra from '../../piezas/Cifra';
 import { presupuestosDelMes, resumenMes, saldo } from './cuentas';
 import { finanzas } from './datos';
+import Estado from './Estado';
 import { estaVacio } from './leer';
-import { Estado } from './Medidor';
 
 /** Lo de Finanzas que se ve en Inicio, sin entrar al módulo. */
 export default function TarjetaFinanzas({ hoy, alAbrir, alAnotar }: { hoy: string; alAbrir: () => void; alAnotar: () => void }) {

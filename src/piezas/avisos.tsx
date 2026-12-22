@@ -66,14 +66,15 @@ function motivoDelFallo(e: unknown): string {
 
 /**
  * Guarda un cambio y avisa cómo salió. Devuelve true solo si quedó guardado: así, una hoja
- * se cierra únicamente cuando es verdad. Un segundo toque mientras guarda no hace nada.
+ * se cierra únicamente cuando es verdad. Un segundo toque mientras guarda no hace nada, a
+ * menos que sean cosas distintas y cada toque cuente (`seguidos`).
  */
-export function useGuardar() {
+export function useGuardar({ seguidos = false } = {}) {
   const avisar = useAviso();
   const ocupado = useRef(false);
   return useCallback(
     async (accion: () => Promise<unknown>, aviso?: Aviso): Promise<boolean> => {
-      if (ocupado.current) return false;
+      if (ocupado.current && !seguidos) return false;
       ocupado.current = true;
       try {
         await accion();
@@ -94,6 +95,6 @@ export function useGuardar() {
       }
       return true;
     },
-    [avisar],
+    [avisar, seguidos],
   );
 }

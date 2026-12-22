@@ -201,7 +201,7 @@ prueba('si el celular se demora en entregar los datos, lo dice, y abre sola cuan
   await p.locator('#t-finanzas').waitFor();
   igual(await demorado.count(), 0);
   await tocar('Abrir Finanzas');
-  await p.locator('.fila-mov').first().waitFor();
+  await p.locator('.fila').first().waitFor();
 });
 
 prueba('si una pantalla falla no queda en blanco, y se puede sacar una copia', { ...lleno, permitirErrores: true }, async ({ p, tocar }) => {

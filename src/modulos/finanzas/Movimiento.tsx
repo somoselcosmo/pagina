@@ -8,7 +8,7 @@ export default function FilaMovimiento({ m, cuando, alTocar }: { m: Movimiento; 
   const detalle = [cuando, m.nota].filter(Boolean).join(', ');
   return (
     <li>
-      <button type="button" className="fila-mov" onClick={alTocar}>
+      <button type="button" className="fila fila-con-icono" onClick={alTocar}>
         <span className="ficha-icono">
           <IconoCategoria nombre={m.categoria} />
         </span>

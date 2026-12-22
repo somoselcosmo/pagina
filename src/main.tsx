@@ -14,6 +14,7 @@ import Barrera from './piezas/Barrera';
 import './estilos/base.css';
 import './estilos/piezas.css';
 import './estilos/pantallas.css';
+import './estilos/modulos.css';
 import './modulos/baldosas/baldosas.css';
 import './modulos/finanzas/finanzas.css';
 

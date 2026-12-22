@@ -53,13 +53,3 @@ export function cantidadDe(porcion: string, cantidad: number, peso: number): str
 /** Con lo que pesa: '1½ arepas medianas (165 g)' */
 export const cantidadConPeso = (porcion: string, cantidad: number, peso: number) =>
   porcion === 'g' ? gramos(peso) : `${cantidadDe(porcion, cantidad, peso)} (${gramos(peso)})`;
-
-/** Lo que se escribe en un campo: solo cifras y una coma. */
-export const soloDecimal = (t: string) => {
-  const [entera, ...resto] = t.replace(/[^\d.,]/g, '').split(/[.,]/);
-  return resto.length ? `${entera},${resto.join('')}` : entera;
-};
-/** '1,5' → 1.5; '' → 0 */
-export const leerDecimal = (t: string) => Number(t.replace(',', '.')) || 0;
-/** 23.456 → '23,46', para poner en un campo */
-export const paraCampo = (n: number) => String(Math.round(n * 100) / 100).replace('.', ',');

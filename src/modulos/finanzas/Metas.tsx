@@ -1,9 +1,10 @@
 import { mesDe, nombreMes } from '../../base/fechas';
 import { dinero, porciento } from '../../base/formato';
 import Icono from '../../piezas/Icono';
+import Medidor from '../../piezas/Medidor';
 import { avanceMeta, deudasDe } from './cuentas';
+import Estado from './Estado';
 import type { Abrir } from './hojas';
-import { Estado, Medidor } from './Medidor';
 import type { DatosFinanzas, TipoDeuda } from './tipos';
 
 export default function Metas({ datos, hoy, abrir }: { datos: DatosFinanzas; hoy: string; abrir: Abrir }) {
@@ -24,7 +25,7 @@ export default function Metas({ datos, hoy, abrir }: { datos: DatosFinanzas; hoy
                     {m.nombre} <Icono nombre="lapiz" tamano={16} />
                   </span>
                   <span className="limite-cifras">{porciento(a.parte)}</span>
-                  <Medidor parte={a.parte} tono={a.cumplida ? 'bien' : 'normal'} />
+                  <Medidor parte={a.parte} tono={a.cumplida ? 'bien' : ''} />
                   <span className="avance-detalle">
                     {dinero(a.ahorrado)} de {dinero(m.objetivo)}
                   </span>
@@ -88,7 +89,7 @@ function Lado({ datos, tipo, titulo, abrir }: { datos: DatosFinanzas; tipo: Tipo
                 {d.nombre} <Icono nombre="lapiz" tamano={16} />
               </span>
               <span className="limite-cifras">{porciento(a.parte)}</span>
-              <Medidor parte={a.parte} tono={a.pagada ? 'bien' : 'normal'} />
+              <Medidor parte={a.parte} tono={a.pagada ? 'bien' : ''} />
               <span className="avance-detalle">
                 {dinero(a.pagado)} de {dinero(d.monto)}
               </span>

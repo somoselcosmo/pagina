@@ -171,21 +171,6 @@ export function deudasDe(d: DatosFinanzas, tipo: TipoDeuda) {
   };
 }
 
-// ---------- Gráfica ----------
-
-/** Marcas redondas para el eje de una gráfica: 0, 500 mil, 1 M… */
-export function escala(maximo: number, partes = 4): number[] {
-  if (!(maximo > 0)) return [0];
-  const crudo = maximo / partes;
-  const potencia = 10 ** Math.floor(Math.log10(crudo));
-  const n = crudo / potencia;
-  const paso = (n <= 1 ? 1 : n <= 2 ? 2 : n <= 2.5 ? 2.5 : n <= 5 ? 5 : 10) * potencia;
-  const marcas = Array.from({ length: partes + 1 }, (_, i) => i * paso);
-  // Se quitan las marcas que sobran arriba, sin dejar ninguna barra por fuera.
-  while (marcas.length > 2 && marcas[marcas.length - 2] >= maximo) marcas.pop();
-  return marcas;
-}
-
 /** Los totales que se comparan con Mis Finanzas al traer los datos. */
 export interface Totales {
   movimientos: number;

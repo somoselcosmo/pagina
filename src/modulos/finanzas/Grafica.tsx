@@ -1,17 +1,12 @@
 import { useRef, useState } from 'react';
 import { mayuscula, mesCorto, mesDe, nombreMes } from '../../base/fechas';
 import { compacto, conSigno, dinero } from '../../base/formato';
+import { barra, escala } from '../../base/graficas';
 import { useAncho } from '../../piezas/Cifra';
-import { escala, type ResumenMes } from './cuentas';
+import type { ResumenMes } from './cuentas';
 
 const ALTO = 190;
 const MARGEN = { arriba: 10, derecha: 2, abajo: 26 };
-
-/** Barra con la punta redondeada y la base recta. */
-function barra(x: number, base: number, ancho: number, alto: number) {
-  const r = Math.min(4, alto, ancho / 2);
-  return `M${x},${base}V${base - alto + r}a${r},${r} 0 0 1 ${r},${-r}h${ancho - 2 * r}a${r},${r} 0 0 1 ${r},${r}V${base}Z`;
-}
 
 /** Ingresos y gastos de los últimos meses. Al tocar un mes se leen sus cifras debajo. */
 export default function Grafica({ meses, hoy }: { meses: ResumenMes[]; hoy: string }) {
@@ -56,7 +51,7 @@ export default function Grafica({ meses, hoy }: { meses: ResumenMes[]; hoy: stri
               return (
                 <g
                   key={m.mes}
-                  className={`mes-grafica${m === leido ? ' leido' : ''}`}
+                  className={`tramo${m === leido ? ' leido' : ''}`}
                   role="button"
                   tabIndex={0}
                   aria-label={`${nombreMes(m.mes)}: ingresos ${dinero(m.ingresos)}, gastos ${dinero(m.gastos)}, balance ${conSigno(m.balance)}`}
@@ -77,7 +72,7 @@ export default function Grafica({ meses, hoy }: { meses: ResumenMes[]; hoy: stri
         )}
       </div>
       <div className="lectura">
-        <p className="lectura-mes">{nombreMes(leido.mes)}</p>
+        <p className="lectura-de">{nombreMes(leido.mes)}</p>
         <dl>
           <div>
             <dt>

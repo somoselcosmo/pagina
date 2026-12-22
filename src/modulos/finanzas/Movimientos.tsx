@@ -90,7 +90,7 @@ export default function Movimientos({ datos, hoy, mes, alCambiarMes, filtro, alF
                 <span>{diaCercano(d.fecha, hoy)}</span>
                 <span className="suave">{conSigno(d.neto)}</span>
               </h2>
-              <ul className="lista-movs">
+              <ul className="filas filas-movs">
                 {d.movimientos.map((m) => (
                   <FilaMovimiento key={m.id} m={m} alTocar={() => abrir({ que: 'movimiento', id: m.id })} />
                 ))}

@@ -115,7 +115,7 @@ for (const c of CELULARES) {
     await cerrar();
     await ir('Movimientos');
     await campos('Movimientos');
-    await p.locator('.fila-mov').first().tap();
+    await p.locator('.fila').first().tap();
     await campos('Cambiar movimiento');
     await cerrar();
     await ir('Metas');

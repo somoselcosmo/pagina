@@ -78,7 +78,7 @@ prueba('cambiar y eliminar un movimiento, y deshacerlo', lleno, async ({ p, toca
   const eran = await guardado(p, 'finanzas');
   await tocar('Abrir Finanzas');
   await seccion(p, 'Movimientos');
-  await p.locator('.fila-mov').first().tap();
+  await p.locator('.fila').first().tap();
   await tocar('Borrar la última cifra');
   await teclear('5');
   await tocar('Guardar cambios');
@@ -88,7 +88,7 @@ prueba('cambiar y eliminar un movimiento, y deshacerlo', lleno, async ({ p, toca
   await tocar('Deshacer');
   await aviso('quedó como estaba');
   igual(await guardado(p, 'finanzas'), eran);
-  await p.locator('.fila-mov').nth(2).tap();
+  await p.locator('.fila').nth(2).tap();
   await tocar('Eliminar este movimiento');
   await aviso('Movimiento eliminado');
   igual((await guardado(p, 'finanzas')).movimientos.length, eran.movimientos.length - 1);
@@ -122,7 +122,7 @@ prueba('buscar, filtrar y entrar desde una categoría', lleno, async ({ p, tocar
   await p.getByLabel('Buscar en este mes').fill('nada que ver');
   await p.getByText('Ningún movimiento de este mes coincide').waitFor();
   await tocar('Ver todos');
-  cierto((await p.locator('.fila-mov').count()) > 10, 'no volvieron todos');
+  cierto((await p.locator('.fila').count()) > 10, 'no volvieron todos');
 });
 
 prueba('poner, cambiar y quitar un límite', recien, async ({ p, tocar, teclear, aviso, sinHoja }) => {
@@ -225,7 +225,7 @@ prueba('«atrás» cierra la hoja, después la sección, después el módulo', l
 
 prueba('la gráfica dice las cifras del mes que se toca', lleno, async ({ p, tocar }) => {
   await tocar('Abrir Finanzas');
-  const barra = p.locator('.mes-grafica').nth(2);
+  const barra = p.locator('.tramo').nth(2);
   await barra.scrollIntoViewIfNeeded();
   const dice = await barra.getAttribute('aria-label');
   await barra.tap();

@@ -1,11 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { DatosMasNuevos } from '../src/base/cajon';
+import { escala } from '../src/base/graficas';
 import {
   abonar, aportar, deshacerAbono, deshacerAporte, existeCategoria, ponerCategoria, ponerDeuda, ponerLimite, ponerMeta, ponerMovimiento,
   quitarCategoria, quitarMovimiento,
 } from '../src/modulos/finanzas/cambios';
 import {
-  avanceDeuda, avanceMeta, delMes, deudasDe, escala, estadoPresupuesto, filtrar, gastosPorCategoria, ordenar, porDia, presupuestosDelMes,
+  avanceDeuda, avanceMeta, delMes, deudasDe, estadoPresupuesto, filtrar, gastosPorCategoria, ordenar, porDia, presupuestosDelMes,
   resumenMes, saldo, totales, ultimosMeses,
 } from '../src/modulos/finanzas/cuentas';
 import { csvMovimientos } from '../src/modulos/finanzas/excel';

@@ -1,0 +1,293 @@
+/* Lo que comparten las pantallas de los módulos: encabezado, listas, medidores y gráficas. */
+
+.cabeza-modulo {
+  min-height: calc(56px + var(--seguro-arriba));
+  padding-block: calc(5px + var(--seguro-arriba)) 5px;
+  background: var(--franja);
+  color: var(--sobre-franja);
+}
+
+.cabeza-modulo h1 {
+  font-size: 1.1875rem;
+}
+
+.cabeza-modulo .boton-icono:active,
+.franja .boton-icono:active {
+  background: rgb(255 255 255 / 0.16);
+}
+
+.cabeza-modulo :focus-visible,
+.franja :focus-visible {
+  outline-color: var(--mango);
+  outline-offset: -3px;
+}
+
+/* Lo más importante del módulo, en grande. */
+.franja {
+  padding: 2px var(--lado) 22px;
+  background: var(--franja);
+  color: var(--sobre-franja);
+}
+
+.franja > p:first-child {
+  color: var(--sobre-franja-2);
+}
+
+/* ---- Escoger el mes o la semana ---- */
+
+.selector-mes {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: -10px -10px 0;
+}
+
+.mes-nombre {
+  flex: 1;
+  text-align: center;
+}
+
+.mes-nombre strong {
+  display: block;
+  font-size: 1.125rem;
+  font-stretch: 108%;
+  font-weight: 740;
+}
+
+.mes-nombre .enlace {
+  margin-block: -8px -10px;
+}
+
+/* ---- Listas de lo anotado: cada renglón se toca para cambiarlo ---- */
+
+.filas {
+  margin-inline: calc(-1 * var(--lado));
+}
+
+.fila {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 60px;
+  padding: 8px var(--lado);
+}
+
+.fila-con-icono {
+  grid-template-columns: 40px minmax(0, 1fr) auto;
+}
+
+.fila:active {
+  background: var(--panel-suave);
+}
+
+.fila:focus-visible {
+  outline-offset: -3px;
+}
+
+/* Un baldosín con un dibujo. */
+.ficha-icono {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  background: var(--anil-suave);
+  color: var(--anil-texto);
+}
+
+.fila-texto {
+  min-width: 0;
+}
+
+.fila-titulo {
+  display: block;
+  font-weight: 620;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.fila-nota {
+  display: block;
+  color: var(--texto-2);
+  font-size: 0.875rem;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.fila-monto {
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.vacio {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--texto-2);
+}
+
+.buscador {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-left: 14px;
+}
+
+.buscador .icono {
+  color: var(--texto-2);
+}
+
+.buscador input {
+  flex: 1;
+  min-width: 0;
+  min-height: 48px;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  background: none;
+}
+
+/* ---- Medidores: la punta redondeada y la base recta ---- */
+
+.medidor {
+  display: block;
+  height: 10px;
+  background: var(--panel-suave);
+}
+
+.medidor span {
+  display: block;
+  min-width: 3px;
+  height: 100%;
+  border-radius: 0 4px 4px 0;
+  background: var(--anil-texto);
+}
+
+/* ---- Gráficas ---- */
+
+.leyenda {
+  display: flex;
+  gap: 18px;
+  font-size: 0.9375rem;
+}
+
+.leyenda li,
+.lectura dt {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.leyenda i,
+.lectura i {
+  flex: none;
+  width: 12px;
+  height: 12px;
+}
+
+.grafica {
+  margin-inline: -4px;
+}
+
+.grafica svg {
+  display: block;
+  overflow: visible;
+}
+
+.grafica .rejilla {
+  stroke: var(--linea);
+}
+
+.grafica .base {
+  stroke: var(--borde);
+}
+
+.grafica .eje {
+  fill: var(--texto-2);
+  font-size: 13px;
+  font-stretch: 88%;
+  font-weight: 550;
+}
+
+.grafica .eje-hoy {
+  fill: var(--texto);
+  font-weight: 760;
+}
+
+/* Un mes o un día de la gráfica: se toca para leer sus cifras. */
+.tramo {
+  cursor: pointer;
+  outline: none;
+}
+
+.tramo .zona {
+  fill: transparent;
+}
+
+.tramo.leido .zona {
+  fill: var(--panel-suave);
+}
+
+.tramo:focus-visible .zona {
+  stroke: var(--anil-texto);
+  stroke-width: 3;
+}
+
+.lectura-de {
+  font-weight: 700;
+}
+
+/* Tres cifras lado a lado; si una no cabe completa, baja al otro renglón. */
+.lectura dl {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  margin-top: 6px;
+}
+
+.lectura dl > div {
+  flex: 1 1 96px;
+  min-width: max-content;
+}
+
+.lectura dt {
+  color: var(--texto-2);
+  font-size: 0.875rem;
+}
+
+.lectura dd {
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+
+.tabla-corre {
+  overflow-x: auto;
+}
+
+.tabla table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.tabla th,
+.tabla td {
+  padding: 8px 0 8px 12px;
+  border-top: 1px solid var(--linea);
+  text-align: right;
+  white-space: nowrap;
+}
+
+.tabla thead th {
+  border-top: 0;
+  color: var(--texto-2);
+  font-weight: 600;
+}
+
+.tabla th:first-child {
+  padding-left: 0;
+  text-align: left;
+}

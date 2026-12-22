@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
-import { diaCercano, fechaCorta, mesDe, sumarDias } from '../../base/fechas';
+import { mesDe } from '../../base/fechas';
 import { limpiar, nuevoId } from '../../base/formato';
+import EscogerFecha from '../../piezas/EscogerFecha';
 import Hoja from '../../piezas/Hoja';
 import Icono from '../../piezas/Icono';
 import { MontoGrande, TeclasMonto } from '../../piezas/Monto';
@@ -39,8 +40,6 @@ export default function HojaAnotar({ datos, hoy, mes, movimiento: m, tipoInicial
   const campoMonto = useRef<HTMLInputElement>(null);
   const grupo = useRef<HTMLDivElement>(null);
 
-  const ayer = sumarDias(hoy, -1);
-  const otroDia = fecha !== hoy && fecha !== ayer;
   // Si la categoría ya no está en la lista (se quitó), se muestra igual para no perderla.
   const lista = datos.categorias[tipo];
   const categorias = categoria && !lista.includes(categoria) ? [...lista, categoria] : lista;
@@ -152,31 +151,7 @@ export default function HojaAnotar({ datos, hoy, mes, movimiento: m, tipoInicial
         </div>
       </div>
 
-      <div className="opciones" role="group" aria-label="Fecha">
-        <button type="button" className="opcion" aria-pressed={fecha === hoy} onClick={() => setFecha(hoy)}>
-          Hoy
-        </button>
-        <button type="button" className="opcion" aria-pressed={fecha === ayer} onClick={() => setFecha(ayer)}>
-          Ayer
-        </button>
-        <label className={`opcion opcion-fecha${otroDia ? ' escogida' : ''}`}>
-          <Icono nombre="calendario" tamano={18} />
-          <span aria-hidden="true">{otroDia ? fechaCorta(fecha, hoy) : 'Otro día'}</span>
-          <input
-            type="date"
-            aria-label={`Fecha: ${diaCercano(fecha, hoy)}`}
-            value={fecha}
-            onChange={(e) => e.target.value && setFecha(e.target.value)}
-            onClick={(e) => {
-              try {
-                e.currentTarget.showPicker();
-              } catch {
-                /* este navegador abre el calendario a su manera */
-              }
-            }}
-          />
-        </label>
-      </div>
+      <EscogerFecha fecha={fecha} hoy={hoy} alCambiar={setFecha} />
 
       <input
         className="nota"

@@ -128,7 +128,7 @@ for (const [tamano, medidas] of TAMANOS) {
       await ir('Movimientos');
       await mirar('Movimientos');
       await p.evaluate(() => document.querySelector('.contenido').scrollTo(0, 0));
-      await p.locator('.fila-mov').first().tap();
+      await p.locator('.fila').first().tap();
       await mirar('Cambiar movimiento');
       await cerrar();
       await ir('Presupuestos');

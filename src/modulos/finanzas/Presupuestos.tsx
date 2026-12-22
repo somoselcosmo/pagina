@@ -1,11 +1,12 @@
 import { mesEnFrase } from '../../base/fechas';
 import { dinero } from '../../base/formato';
 import Icono from '../../piezas/Icono';
+import Medidor from '../../piezas/Medidor';
 import SelectorMes from '../../piezas/SelectorMes';
 import { presupuestosDelMes, type Presupuesto } from './cuentas';
+import Estado from './Estado';
 import type { Abrir } from './hojas';
 import IconoCategoria from './iconoCategoria';
-import { Estado, Medidor } from './Medidor';
 import type { DatosFinanzas } from './tipos';
 
 interface Props {

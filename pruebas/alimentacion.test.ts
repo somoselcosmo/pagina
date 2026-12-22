@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { DatosMasNuevos } from '../src/base/cajon';
+import { leerDecimal, paraCampo, soloDecimal } from '../src/base/formato';
 import { ALIMENTOS, buscar, buscarId, CATEGORIAS, porCategoria, recientes } from '../src/modulos/alimentacion/base';
 import {
   anotar, copiarA, marcarToma, nuevoRegistro, ponerAgua, ponerCuerpo, ponerMetaAMano, ponerPeso, ponerPropio, ponerRegistro, ponerSuplemento,
@@ -11,7 +12,7 @@ import {
 } from '../src/modulos/alimentacion/cuentas';
 import { hayNuevo, juntar } from '../src/modulos/alimentacion/juntar';
 import { estaVacio, leerAlimentacion, leerAvocado, tienePeso } from '../src/modulos/alimentacion/leer';
-import { cantidadConPeso, cantidadDe, enPlural, fraccion, gramos, leerDecimal, paraCampo, soloDecimal } from '../src/modulos/alimentacion/porciones';
+import { cantidadConPeso, cantidadDe, enPlural, fraccion, gramos } from '../src/modulos/alimentacion/porciones';
 import type { Alimento, Comida, Cuerpo, DatosAlimentacion, Registro } from '../src/modulos/alimentacion/tipos';
 
 const HOY = '2026-12-22';

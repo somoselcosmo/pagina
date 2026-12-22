@@ -31,6 +31,8 @@ const TEXTOS: [string, string][] = [
 const FORMAS: [string, string][] = [
   ['entro', 'panel'], ['salio', 'panel'], ['entro', 'panel-suave'], ['salio', 'panel-suave'],
   ['borde', 'panel'], ['anil-texto', 'panel-suave'], ['bien', 'panel-suave'], ['alerta', 'panel-suave'], ['peligro', 'panel-suave'],
+  ['proteinas', 'panel'], ['carbohidratos', 'panel'], ['grasas', 'panel'],
+  ['proteinas', 'panel-suave'], ['carbohidratos', 'panel-suave'], ['grasas', 'panel-suave'],
 ];
 
 describe.each([['claro', claro], ['oscuro', oscuro]] as const)('contraste en %s', (_, c) => {

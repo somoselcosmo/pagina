@@ -18,14 +18,25 @@ export function useAncho(ref: RefObject<HTMLElement | null>): number {
 /** Cuánto agrandó la letra la persona en su celular (1 = normal). */
 const escalaLetra = () => parseFloat(getComputedStyle(document.documentElement).fontSize) / 16 || 1;
 
+interface Props {
+  texto: string;
+  tamano?: number;
+  /** Va después del número, en letra normal: «kcal», «kg» */
+  unidad?: string;
+}
+
 /** Un número grande que se estira o se aprieta para llenar su espacio sin salirse. */
-export default function Cifra({ texto, tamano = 60 }: { texto: string; tamano?: number }) {
+export default function Cifra({ texto, tamano = 60, unidad }: Props) {
   const ref = useRef<HTMLParagraphElement>(null);
   const ancho = useAncho(ref);
-  const a = ajustarCifra(texto, ancho, tamano * escalaLetra());
+  const letra = escalaLetra();
+  // La unidad va de un tamaño fijo: se le aparta su espacio y el número se acomoda en el resto.
+  const apartado = unidad ? (unidad.length * 12 + 8) * letra : 0;
+  const a = ajustarCifra(texto, ancho - apartado, tamano * letra);
   return (
     <p ref={ref} className="cifra" style={{ fontSize: a.tamano, fontStretch: `${a.estirado}%` }}>
       {texto}
+      {unidad && <span className="unidad"> {unidad}</span>}
     </p>
   );
 }
