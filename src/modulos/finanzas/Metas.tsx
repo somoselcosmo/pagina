@@ -19,12 +19,12 @@ export default function Metas({ datos, hoy, abrir }: { datos: DatosFinanzas; hoy
             const a = avanceMeta(m, hoy);
             return (
               <li key={m.id}>
-                <button type="button" className="avance-datos" onClick={() => abrir({ que: 'meta', id: m.id })} aria-label={`${m.nombre}: ${dinero(a.ahorrado)} de ${dinero(m.objetivo)}. Ver o cambiar la meta`}>
+                <button type="button" className="avance-datos" onClick={() => abrir({ que: 'meta', id: m.id })}>
                   <span className="limite-nombre">
                     {m.nombre} <Icono nombre="lapiz" tamano={16} />
                   </span>
                   <span className="limite-cifras">{porciento(a.parte)}</span>
-                  <Medidor etiqueta={m.nombre} parte={a.parte} tono={a.cumplida ? 'bien' : 'normal'} />
+                  <Medidor parte={a.parte} tono={a.cumplida ? 'bien' : 'normal'} />
                   <span className="avance-detalle">
                     {dinero(a.ahorrado)} de {dinero(m.objetivo)}
                   </span>
@@ -39,6 +39,7 @@ export default function Metas({ datos, hoy, abrir }: { datos: DatosFinanzas; hoy
                           : `Faltan ${dinero(a.falta)}`}
                     </span>
                   )}
+                  <span className="oculto">Ver o cambiar la meta</span>
                 </button>
                 <button
                   type="button"
@@ -82,17 +83,18 @@ function Lado({ datos, tipo, titulo, abrir }: { datos: DatosFinanzas; tipo: Tipo
       <ul className="avances">
         {lista.map(({ deuda: d, avance: a }) => (
           <li key={d.id}>
-            <button type="button" className="avance-datos" onClick={() => abrir({ que: 'deuda', id: d.id })} aria-label={`${d.nombre}: ${dinero(a.pagado)} de ${dinero(d.monto)}. Ver o cambiar la deuda`}>
+            <button type="button" className="avance-datos" onClick={() => abrir({ que: 'deuda', id: d.id })}>
               <span className="limite-nombre">
                 {d.nombre} <Icono nombre="lapiz" tamano={16} />
               </span>
               <span className="limite-cifras">{porciento(a.parte)}</span>
-              <Medidor etiqueta={d.nombre} parte={a.parte} tono={a.pagada ? 'bien' : 'normal'} />
+              <Medidor parte={a.parte} tono={a.pagada ? 'bien' : 'normal'} />
               <span className="avance-detalle">
                 {dinero(a.pagado)} de {dinero(d.monto)}
               </span>
               {a.pagada ? <Estado estado="bien">Pagada</Estado> : <span className="avance-detalle">Faltan {dinero(a.falta)}</span>}
               {d.nota && <span className="avance-detalle suave">{d.nota}</span>}
+              <span className="oculto">Ver o cambiar la deuda</span>
             </button>
             {!a.pagada && (
               <button type="button" className="boton boton-suave boton-corto" onClick={() => abrir({ que: 'pago', id: d.id })} aria-label={`Anotar un pago de ${d.nombre}`}>

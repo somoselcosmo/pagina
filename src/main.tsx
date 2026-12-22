@@ -1,4 +1,4 @@
-import { StrictMode } from 'react';
+import { StrictMode, useState } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import App from './App';
 import { ajustes } from './base/ajustes';
@@ -7,6 +7,7 @@ import { antes } from './base/copia';
 import { vigilarInstalacion } from './base/instalar';
 import { vigilarPantalla } from './base/pantalla';
 import { vigilarTema } from './base/tema';
+import { abrirLaMasNueva } from './base/version';
 import { finanzas } from './modulos/finanzas/datos';
 import { ProveedorAvisos } from './piezas/avisos';
 import Barrera from './piezas/Barrera';
@@ -43,16 +44,26 @@ async function arrancar() {
 }
 
 function NoAbrio({ nueva }: { nueva: boolean }) {
+  const [ocupada, setOcupada] = useState(false);
   return (
     <main className="app pantalla-aviso">
       <h1>{nueva ? 'Falta actualizar la app' : 'No se pudieron abrir tus datos'}</h1>
       <p>
         {nueva
-          ? 'Tus datos los guardó una versión más nueva. Siguen ahí: abre la app con internet para que se actualice.'
+          ? 'Tus datos los guardó una versión más nueva. Siguen ahí, completos. Conéctate a internet y actualiza la app para verlos.'
           : 'No se borró nada. Cierra las otras pestañas de la app y vuelve a intentarlo. Si estás en modo incógnito, ábrela en una ventana normal.'}
       </p>
-      <button type="button" className="boton" onClick={() => (nueva ? location.reload() : arrancar())}>
-        Intentar otra vez
+      <button
+        type="button"
+        className="boton"
+        disabled={ocupada}
+        onClick={() => {
+          setOcupada(true);
+          if (nueva) abrirLaMasNueva();
+          else arrancar().finally(() => setOcupada(false));
+        }}
+      >
+        {nueva ? (ocupada ? 'Actualizando…' : 'Actualizar la app') : 'Intentar otra vez'}
       </button>
     </main>
   );

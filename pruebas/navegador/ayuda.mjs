@@ -18,7 +18,11 @@ function traerPlaywright() {
 const { chromium } = traerPlaywright();
 
 const pruebas = [];
-/** Anota una prueba. `opciones`: ancho, alto, tema, datos (finanzas ya guardadas), ruta y permitirErrores. */
+/**
+ * Anota una prueba. `opciones`: ancho, alto, tema, agente (qué celular dice ser), datos
+ * (finanzas ya guardadas), ajustes, antes, ruta, sinInternet (deja guardar la app para
+ * abrirla sin internet) y permitirErrores.
+ */
 export const prueba = (nombre, opciones, hacer) => pruebas.push({ nombre, opciones, hacer });
 
 export function igual(a, b, que = '') {
@@ -87,7 +91,7 @@ export function dedos(p) {
 }
 
 /** Corre todas las pruebas del archivo, varias a la vez, y dice cómo salieron. */
-export async function correr({ carpeta = 'dist', aLaVez = 4 } = {}) {
+export async function correr({ carpeta = process.env.CARPETA ?? 'dist', aLaVez = 4 } = {}) {
   const { url, cerrar } = await servir(carpeta);
   const navegador = await chromium.launch();
   const soloEsta = process.argv[2];
@@ -105,7 +109,7 @@ export async function correr({ carpeta = 'dist', aLaVez = 4 } = {}) {
         hasTouch: true,
         acceptDownloads: true,
         serviceWorkers: o.sinInternet ? 'allow' : 'block',
-        permissions: [],
+        ...(o.agente && { userAgent: o.agente }),
       });
       const p = await contexto.newPage();
       p.setDefaultTimeout(5000);

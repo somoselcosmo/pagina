@@ -1,0 +1,164 @@
+/*
+ * La app tiene que abrir y guardar sin internet, avisar cuando hay una versión nueva sin
+ * recargarse sola, y poderse instalar.
+ */
+import { cp, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { ejemplo } from '../ejemplo.mjs';
+import { servir } from '../servidor.mjs';
+import { cierto, correr, guardado, igual, prueba, sembrar, texto } from './ayuda.mjs';
+
+const HOY = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Bogota' }).format(new Date());
+const datos = ejemplo(HOY);
+const IPHONE = 'Mozilla/5.0 (iPhone; CPU iPhone OS 26_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Mobile/15E148 Safari/604.1';
+
+/** Un sitio propio para la prueba, que se puede apagar o cambiar de versión. */
+async function sitioPropio() {
+  const carpeta = await mkdtemp(join(tmpdir(), 'app-de-modulos-'));
+  await cp('dist', carpeta, { recursive: true });
+  const sitio = await servir(carpeta);
+  /** Publica otra versión: la misma, con una marca para reconocerla. */
+  const publicarOtra = async () => {
+    const pagina = join(carpeta, 'index.html');
+    await writeFile(pagina, (await readFile(pagina, 'utf8')).replace('</head>', '<meta name="es-la-nueva" content="si"></head>'));
+    const sw = join(carpeta, 'sw.js');
+    await writeFile(sw, (await readFile(sw, 'utf8')).replace(/(url:"index\.html",revision:")\w+/, '$1otra'));
+  };
+  return { ...sitio, publicarOtra, borrar: () => rm(carpeta, { recursive: true, force: true }) };
+}
+
+/** Espera a que la app quede guardada para abrirla sin internet. */
+const guardarApp = (p) =>
+  p.evaluate(async () => {
+    const r = await navigator.serviceWorker.ready;
+    if (r.active.state !== 'activated') await new Promise((bien) => (r.active.onstatechange = bien));
+  });
+
+prueba('sin internet abre, anota, agrega módulos y guarda la copia', { sinInternet: true }, async ({ p, contexto, tocar, teclear, sinHoja, aviso }) => {
+  const s = await sitioPropio();
+  await p.goto(s.url);
+  await p.locator('.app').waitFor();
+  await sembrar(p, { finanzas: datos });
+  await guardarApp(p);
+  // Sin internet de verdad: el sitio ya no existe.
+  await s.cerrar();
+  await contexto.setOffline(true);
+  const fallaron = [];
+  p.on('requestfailed', (r) => fallaron.push(r.url()));
+  await p.goto(`${s.url}/?abrir=anotar`);
+  await teclear('5000');
+  await tocar('Mercado');
+  await tocar('Anotar gasto');
+  await aviso('Gasto anotado');
+  await sinHoja();
+  await p.goto(s.url);
+  await tocar('Abrir Finanzas');
+  await p.locator('.fila-mov').first().waitFor();
+  igual((await guardado(p, 'finanzas')).movimientos.length, datos.movimientos.length + 1);
+  cierto(await p.evaluate(() => document.fonts.check('700 16px Archivo') && [...document.fonts].some((f) => f.status === 'loaded')), 'la letra no quedó guardada');
+  await tocar('Volver a Inicio');
+  await tocar('Tienda');
+  await tocar('Ver qué trae Finanzas');
+  await tocar('Quitar de Inicio');
+  await tocar('Agregar');
+  await tocar('Ajustes');
+  const [bajada] = await Promise.all([p.waitForEvent('download'), tocar('Guardar una copia')]);
+  igual(JSON.parse(await readFile(await bajada.path(), 'utf8')).datos.finanzas.movimientos.length, datos.movimientos.length + 1);
+  igual(fallaron, [], 'pidió cosas a internet');
+  await s.borrar();
+});
+
+prueba('una versión nueva se avisa, no se recarga sola y no pierde nada', { sinInternet: true }, async ({ p, tocar, teclear, sinHoja }) => {
+  const s = await sitioPropio();
+  await p.goto(s.url);
+  await p.locator('.app').waitFor();
+  await sembrar(p, { finanzas: datos });
+  await guardarApp(p);
+  await p.reload();
+  await tocar('Anotar');
+  await teclear('45000');
+  await s.publicarOtra(); // mientras la persona está anotando
+  await p.evaluate(async () => (await navigator.serviceWorker.ready).update());
+  await p.locator('.version-nueva').waitFor();
+  igual(await p.getByLabel('Monto en pesos').inputValue(), '45.000', 'se perdió lo que se estaba escribiendo');
+  await tocar('Ropa');
+  await tocar('Anotar gasto');
+  await sinHoja();
+  igual(await p.locator('meta[name=es-la-nueva]').count(), 0);
+  await Promise.all([p.waitForEvent('load'), tocar('Actualizar')]);
+  await p.locator('.app').waitFor();
+  igual(await p.locator('meta[name=es-la-nueva]').count(), 1, 'no quedó la versión nueva');
+  igual(await p.locator('.version-nueva').count(), 0);
+  igual((await guardado(p, 'finanzas')).movimientos.length, datos.movimientos.length + 1);
+  await s.cerrar();
+  await s.borrar();
+});
+
+prueba('si la app no puede seguir, su botón trae la versión nueva', { sinInternet: true, permitirErrores: true }, async ({ p, tocar }) => {
+  const s = await sitioPropio();
+  await p.goto(s.url);
+  await p.locator('.app').waitFor();
+  await sembrar(p, { finanzas: { version: 7 } });
+  await guardarApp(p);
+  await p.reload();
+  await p.getByText('Falta actualizar la app').waitFor();
+  // Sin una versión nueva publicada, sigue igual y no toca los datos.
+  await Promise.all([p.waitForEvent('load'), tocar('Actualizar la app')]);
+  await p.getByText('Falta actualizar la app').waitFor();
+  await s.publicarOtra();
+  await Promise.all([p.waitForEvent('load'), tocar('Actualizar la app')]);
+  await p.getByText('Falta actualizar la app').waitFor();
+  igual(await p.locator('meta[name=es-la-nueva]').count(), 1, 'no quedó la versión nueva');
+  igual(await guardado(p, 'finanzas'), { version: 7 });
+  await s.cerrar();
+  await s.borrar();
+});
+
+prueba('cumple lo que pide el celular para instalarla', { sinInternet: true }, async ({ p, contexto, url }) => {
+  await guardarApp(p);
+  await p.reload();
+  const cdp = await contexto.newCDPSession(p);
+  const { errors, url: donde } = await cdp.send('Page.getAppManifest');
+  igual(errors, []);
+  igual(donde, `${url}/manifest.webmanifest`);
+  const { installabilityErrors } = await cdp.send('Page.getInstallabilityErrors');
+  // La prueba corre en una ventana de incógnito, que nunca deja instalar.
+  igual(installabilityErrors.map((e) => e.errorId).filter((e) => e !== 'in-incognito'), []);
+  const m = await (await contexto.request.get(donde)).json();
+  for (const i of [...m.icons, ...m.shortcuts[0].icons]) {
+    const r = await contexto.request.get(`${url}/${i.src}`);
+    igual(r.headers()['content-type'], 'image/png', i.src);
+    const png = await r.body();
+    igual(`${png.readUInt32BE(16)}x${png.readUInt32BE(20)}`, i.sizes, i.src);
+  }
+});
+
+prueba('en Android ofrece instalarla con un botón', {}, async ({ p, tocar }) => {
+  igual(await p.getByText('Instálala antes de anotar').count(), 0);
+  await p.evaluate(() => {
+    const e = new Event('beforeinstallprompt', { cancelable: true });
+    e.prompt = async () => { window.pidio = true; };
+    e.userChoice = Promise.resolve({ outcome: 'accepted' });
+    window.dispatchEvent(e);
+    window.freno = e.defaultPrevented;
+  });
+  await p.getByText('Instálala antes de anotar').waitFor();
+  await tocar('Instalar');
+  await p.getByText('Instálala antes de anotar').waitFor({ state: 'detached' });
+  igual(await p.evaluate(() => [window.pidio, window.freno]), [true, true]);
+});
+
+prueba('en iPhone explica los pasos, y si se cierra no vuelve a salir', { agente: IPHONE }, async ({ p, boton }) => {
+  const nota = p.getByRole('region', { name: 'Instalar la app' });
+  cierto(/Compartir/.test(await texto(nota)), 'no explica los pasos');
+  await nota.getByRole('button').last().tap();
+  igual(await nota.count(), 0);
+  await p.reload();
+  await p.locator('.app').waitFor();
+  igual(await nota.count(), 0);
+  await boton('Ajustes').tap();
+  cierto(/Compartir/.test(await texto(p.locator('main'))), 'los pasos no quedaron en Ajustes');
+});
+
+await correr({ aLaVez: 5 });

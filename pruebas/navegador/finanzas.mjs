@@ -113,7 +113,7 @@ prueba('al anotar en otro mes, la pantalla se va a ese mes', recien, async ({ p,
 
 prueba('buscar, filtrar y entrar desde una categoría', lleno, async ({ p, tocar, boton, escoger }) => {
   await tocar('Abrir Finanzas');
-  await boton(/^Mercado: /).tap();
+  await boton(/^Mercado /).tap();
   igual(await p.getByLabel('Buscar en este mes').inputValue(), 'Mercado');
   cierto((await p.locator('.fila-titulo').allInnerTexts()).every((t) => t === 'Mercado'), 'salieron otras categorías');
   await tocar('Borrar la búsqueda');
@@ -134,7 +134,7 @@ prueba('poner, cambiar y quitar un límite', recien, async ({ p, tocar, teclear,
   await aviso('Límite guardado');
   await sinHoja();
   igual((await guardado(p, 'finanzas')).presupuestos, { Mercado: 300000 });
-  await p.getByRole('button', { name: /^Mercado: / }).tap();
+  await p.getByRole('button', { name: /^Mercado / }).tap();
   await tocar('Quitar límite');
   await aviso('Límite quitado');
   igual((await guardado(p, 'finanzas')).presupuestos, {});
@@ -193,7 +193,7 @@ prueba('una deuda: crearla, pagarla toda y eliminarla', recien, async ({ p, toca
   await sinHoja();
   await p.getByText('Pagada', { exact: true }).waitFor();
   igual(await boton('Anotar un pago de Banco').count(), 0);
-  await p.getByRole('button', { name: /^Banco: / }).tap();
+  await p.getByRole('button', { name: /^Banco / }).tap();
   await tocar('Eliminar esta deuda');
   await aviso('Deuda eliminada');
   igual((await guardado(p, 'finanzas')).deudas, []);

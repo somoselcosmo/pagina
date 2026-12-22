@@ -300,15 +300,19 @@
   color: var(--texto-2);
 }
 
-.dia h3 {
+.dia h2 {
   display: flex;
   justify-content: space-between;
   gap: 12px;
   padding: 10px 0 4px;
   border-top: 1px solid var(--linea);
+  font-size: 1rem;
+  font-stretch: 100%;
+  font-weight: 700;
+  line-height: 1.25;
 }
 
-.dia h3 .suave {
+.dia h2 .suave {
   font-variant-numeric: tabular-nums;
 }
 
@@ -357,7 +361,6 @@
 }
 
 .limites button > .medidor,
-.limites button > .estado,
 .avance-datos > .medidor,
 .avance-datos > .avance-detalle,
 .avance-datos > .estado {
@@ -371,11 +374,27 @@
 }
 
 /* El lápiz dice que se puede tocar para cambiarlo. */
+.limites button > .icono,
+.limite-nombre .icono {
+  color: var(--texto-2);
+}
+
+/* En los límites va al final del renglón de abajo: arriba no cabe en pantallas pequeñas. */
+.limites button > .estado {
+  grid-area: 3 / 1 / auto / -1;
+  padding-right: 28px;
+}
+
+.limites button > .icono {
+  grid-area: 3 / 2;
+  align-self: center;
+  justify-self: end;
+}
+
 .limite-nombre .icono {
   display: inline-block;
   margin-left: 3px;
   vertical-align: -2px;
-  color: var(--texto-2);
 }
 
 .limite-cifras {

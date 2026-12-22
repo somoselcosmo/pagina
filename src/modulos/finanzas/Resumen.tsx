@@ -102,7 +102,7 @@ export default function Resumen({ datos, hoy, mes, alCambiarMes, abrir, alVer, a
                 <ul className="por-categoria">
                   {categorias.map((c) => (
                     <li key={c.categoria}>
-                      <button type="button" onClick={() => alVerCategoria(c.categoria)} aria-label={`${c.categoria}: ${dinero(c.monto)}, ${porciento(c.parte)} de los gastos. Ver sus movimientos`}>
+                      <button type="button" onClick={() => alVerCategoria(c.categoria)}>
                         <span className="pc-nombre">
                           {c.categoria} <span className="suave">{porciento(c.parte)}</span>
                         </span>

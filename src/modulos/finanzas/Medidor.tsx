@@ -2,11 +2,11 @@ import type { ReactNode } from 'react';
 import Icono, { type NombreIcono } from '../../piezas/Icono';
 import type { EstadoPresupuesto } from './cuentas';
 
-/** Cuánto va de un total. La barra nunca se sale; lo que se pasa se dice con palabras. */
-export function Medidor({ etiqueta, parte, tono = 'normal' }: { etiqueta: string; parte: number; tono?: 'normal' | EstadoPresupuesto }) {
+/** Cuánto va de un total. Siempre va junto a las cifras, así que un lector de pantalla se la salta. */
+export function Medidor({ parte, tono = 'normal' }: { parte: number; tono?: 'normal' | EstadoPresupuesto }) {
   const lleno = Math.min(1, Math.max(0, parte));
   return (
-    <span className={`medidor tono-${tono}`} role="img" aria-label={`${etiqueta}: ${Math.round(parte * 100)} %`}>
+    <span className={`medidor tono-${tono}`} aria-hidden="true">
       {lleno > 0 && <span style={{ width: `${lleno * 100}%` }} />}
     </span>
   );

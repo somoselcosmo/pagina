@@ -29,7 +29,7 @@ export default function Presupuestos({ datos, hoy, mes, alCambiarMes, abrir }: P
             <p>
               <strong>{dinero(total.gastado)}</strong> <span className="suave">de {dinero(total.limite)}</span>
             </p>
-            <Medidor etiqueta="Total" parte={total.gastado / total.limite} tono={total.estado} />
+            <Medidor parte={total.gastado / total.limite} tono={total.estado} />
             <Estado estado={total.estado}>{queda(total)}</Estado>
           </div>
         ) : (
@@ -46,15 +46,15 @@ export default function Presupuestos({ datos, hoy, mes, alCambiarMes, abrir }: P
           <ul className="limites">
             {conLimite.map((p) => (
               <li key={p.categoria}>
-                <button type="button" onClick={() => abrir({ que: 'limite', categoria: p.categoria })} aria-label={`${p.categoria}: ${dinero(p.gastado)} de ${dinero(p.limite)}. ${queda(p)}. Cambiar el límite`}>
-                  <span className="limite-nombre">
-                    {p.categoria} <Icono nombre="lapiz" tamano={16} />
-                  </span>
+                <button type="button" onClick={() => abrir({ que: 'limite', categoria: p.categoria })}>
+                  <span className="limite-nombre">{p.categoria}</span>
                   <span className="limite-cifras">
                     {dinero(p.gastado)} <span className="suave">de {dinero(p.limite)}</span>
                   </span>
-                  <Medidor etiqueta={p.categoria} parte={p.gastado / p.limite} tono={p.estado} />
+                  <Medidor parte={p.gastado / p.limite} tono={p.estado} />
                   <Estado estado={p.estado}>{queda(p)}</Estado>
+                  <Icono nombre="lapiz" tamano={16} />
+                  <span className="oculto">Cambiar el límite</span>
                 </button>
               </li>
             ))}

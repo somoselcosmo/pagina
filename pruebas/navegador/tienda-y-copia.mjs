@@ -169,6 +169,18 @@ prueba('si los datos son de una versión más nueva, no se abren ni se tocan', {
   igual(await guardado(p, 'finanzas'), { version: 7, secreto: 1 });
 });
 
+prueba('si una pantalla falla no queda en blanco, y se puede sacar una copia', { ...lleno, permitirErrores: true }, async ({ p, tocar }) => {
+  // Se daña a propósito lo que escribe los números.
+  await p.evaluate(() => Object.defineProperty(Intl.NumberFormat.prototype, 'format', { get() { throw new Error('falla de prueba'); } }));
+  await tocar('Abrir Finanzas');
+  await p.getByText('Algo falló en esta pantalla').waitFor();
+  const [bajada] = await Promise.all([p.waitForEvent('download'), tocar('Guardar una copia')]);
+  igual(JSON.parse(await readFile(await bajada.path(), 'utf8')).datos.finanzas.movimientos.length, datos.movimientos.length);
+  await p.getByText('Copia guardada en Descargas.').waitFor();
+  await Promise.all([p.waitForEvent('load'), tocar('Abrir otra vez')]);
+  await p.locator('#t-finanzas').waitFor();
+});
+
 prueba('dos pestañas abiertas se ponen de acuerdo', lleno, async ({ p, contexto, url, tocar }) => {
   const q = await contexto.newPage();
   q.setDefaultTimeout(5000);

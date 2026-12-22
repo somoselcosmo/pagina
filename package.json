@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "vite --host",
     "test": "vitest run",
+    "test:celular": "npm run build && node pruebas/navegador/todas.mjs",
     "build": "tsc -b && vite build",
     "preview": "vite preview --host",
     "publicar": "npm test && npm run build"
@@ -23,5 +24,10 @@
     "vite": "^8.4.5",
     "vite-plugin-pwa": "^2.0.0",
     "vitest": "^5.1.2"
+  },
+  "overrides": {
+    "workbox-build": {
+      "glob": "^15.0.9"
+    }
   }
 }

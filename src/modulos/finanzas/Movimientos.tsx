@@ -86,10 +86,10 @@ export default function Movimientos({ datos, hoy, mes, alCambiarMes, filtro, alF
           </p>
           {porDia(vistos).map((d) => (
             <div key={d.fecha} className="dia">
-              <h3>
+              <h2>
                 <span>{diaCercano(d.fecha, hoy)}</span>
                 <span className="suave">{conSigno(d.neto)}</span>
-              </h3>
+              </h2>
               <ul className="lista-movs">
                 {d.movimientos.map((m) => (
                   <FilaMovimiento key={m.id} m={m} alTocar={() => abrir({ que: 'movimiento', id: m.id })} />

@@ -1,5 +1,6 @@
 import { Component, type ReactNode } from 'react';
 import { guardarCopia } from '../base/guardarCopia';
+import { abrirLaMasNueva } from '../base/version';
 
 /** Si una pantalla falla, la app no queda en blanco: se puede sacar una copia y volver a abrir. */
 export default class Barrera extends Component<{ children: ReactNode }, { fallo: boolean; copia: '' | 'lista' | 'mal' }> {
@@ -18,8 +19,8 @@ export default class Barrera extends Component<{ children: ReactNode }, { fallo:
     return (
       <main className="app pantalla-aviso">
         <h1>Algo falló en esta pantalla</h1>
-        <p>Tus datos siguen guardados en el celular. Abre la app otra vez. Si vuelve a pasar, guarda una copia primero.</p>
-        <button type="button" className="boton" onClick={() => location.reload()}>
+        <p>Lo que ya habías anotado sigue guardado en el celular. Abre la app otra vez. Si vuelve a pasar, guarda una copia.</p>
+        <button type="button" className="boton" onClick={() => abrirLaMasNueva()}>
           Abrir otra vez
         </button>
         <button

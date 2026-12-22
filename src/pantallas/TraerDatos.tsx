@@ -77,21 +77,20 @@ export default function TraerDatos({ alVolver, alVerFinanzas }: Props) {
         </button>
         <h1>Traer datos</h1>
       </header>
-      {/* Fuera de la vista, pero alcanzable: lo abren los botones de abajo. */}
-      <input
-        ref={archivo}
-        type="file"
-        className="oculto"
-        tabIndex={-1}
-        aria-label="Archivo de copia"
-        accept=".json,.txt,application/json,text/plain"
-        onChange={(e) => {
-          abrir(e.target.files?.[0]);
-          e.target.value = '';
-        }}
-      />
-
       <main className="contenido" ref={contenido}>
+        {/* Fuera de la vista, pero alcanzable: lo abren los botones de abajo. */}
+        <input
+          ref={archivo}
+          type="file"
+          className="oculto"
+          tabIndex={-1}
+          aria-label="Archivo de copia"
+          accept=".json,.txt,application/json,text/plain"
+          onChange={(e) => {
+            abrir(e.target.files?.[0]);
+            e.target.value = '';
+          }}
+        />
         {paso === 'escoger' && (
           <section className="panel">
             <h2>De Mis Finanzas a esta app</h2>
