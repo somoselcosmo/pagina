@@ -29,3 +29,5 @@ las otras notas hasta que las apruebe.
 | 2026-12-22 | Entrega 2 programada (versión 0.2.0): Alimentación con 507 alimentos, mis datos de Avocado y una sola copia para todo. Falta que yo la vea y la deje pasar a `main` ([10](10-entrega-2.md)). |
 | 2026-12-22 | Pregunté si, mientras es de prueba, puede ir en **GitHub Pages**. Sí, mientras no se venda. Quedó lista en la rama y empieza cuando yo lo prenda y diga «pásalo a main» ([08](08-publicar.md)). Cloudflare sigue para cuando la use otra persona. |
 | 2026-12-22 | **La entrega 2 pasa a `main`**, con la publicación en GitHub Pages. |
+| 2026-12-22 | La app quedó publicada en <https://somoselcosmo.github.io/pagina/>. |
+| 2026-12-22 | Pregunté si la app base puede ser liviana y descargar cada módulo adentro. **Sí se puede**: Claude lo probó en una copia aparte ([11](11-por-piezas.md)). Falta que yo decida (la 18). |

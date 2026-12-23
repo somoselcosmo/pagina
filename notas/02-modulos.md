@@ -30,6 +30,8 @@ El botón de un módulo que ya tengo dice **Abrir**.
 
 **Lo que hay que cuidar**
 - Comprar un módulo necesita internet. Agregar los gratis y usar los que ya tengo, no.
+- **¿Y cuando los módulos pesen?** Cada uno se puede descargar aparte al agregarlo. Ya se
+  comprobó, y falta que yo decida ([11](11-por-piezas.md)).
 - Solo hay módulos míos: nadie más publica ahí ❓.
 - No se llama «App Store»: ese nombre es de Apple.
 - Hoy nadie cobra comisión por vender en mi tienda, aparte del medio de pago. Si algún día

@@ -1,0 +1,2077 @@
+diff --git a/README.md b/README.md
+index 97fd616..831d694 100644
+--- a/README.md
++++ b/README.md
+@@ -45,4 +45,6 @@ y `AVOCADO`. Si no están, se saltan. Con `SITIO=github` todo se prueba como en
+ | `pruebas/` | Las pruebas y los datos inventados que usan |
+ 
+ **Para agregar un módulo:** ponerlo en `src/modulos/catalogo.ts`, dibujar su baldosa en
+-`src/modulos/baldosas/` y conectarlo en `src/App.tsx`.
++`src/modulos/baldosas/`, decir qué se baja en su `paquete-….ts`, anotarlo en
++`src/modulos/paquetes.ts` y conectarlo en `src/App.tsx`. Lo que usen varios módulos va en la
++base: si uno usa algo de otro, la app no se arma y dice cuál.
+diff --git a/pruebas/navegador/ayuda.mjs b/pruebas/navegador/ayuda.mjs
+index ad9dc69..36f6156 100644
+--- a/pruebas/navegador/ayuda.mjs
++++ b/pruebas/navegador/ayuda.mjs
+@@ -60,6 +60,10 @@ export async function sembrar(p, { finanzas, alimentacion, ajustes, antes }) {
+       }
+       await new Promise((bien) => (tx.oncomplete = bien));
+       base.close();
++      // La app abierta se entera, como si se hubiera hecho en otra pestaña.
++      const canal = new BroadcastChannel('modulos');
++      canal.postMessage(Object.keys(cajones));
++      canal.close();
+     },
+     { finanzas, alimentacion, antes, ajustes: ajustes ?? { version: 1, modulos, desde: ahora, ultimaCopia: ahora } },
+   );
+@@ -98,12 +102,65 @@ export function dedos(p) {
+   };
+ }
+ 
+-/** Espera a que la app quede guardada para abrirla sin internet. */
+-export const guardarApp = (p) =>
++/** Los archivos que esta app guardó en el celular para abrir sin internet. */
++export const archivosGuardados = (p) =>
++  p.evaluate(async () => {
++    const { scope } = await navigator.serviceWorker.ready;
++    const suyos = (await caches.keys()).filter((c) => c.endsWith(scope));
++    const listas = await Promise.all(suyos.map(async (c) => (await (await caches.open(c)).keys()).map((k) => k.url)));
++    return listas.flat();
++  });
++
++/** Cambia algunos de esos archivos por otra cosa, o los borra. Devuelve cuántos. */
++export const danar = (p, cuales, otraCosa = null) =>
++  p.evaluate(
++    async ([cuales, otraCosa]) => {
++      const { scope } = await navigator.serviceWorker.ready;
++      let n = 0;
++      for (const c of (await caches.keys()).filter((c) => c.endsWith(scope))) {
++        const guardado = await caches.open(c);
++        for (const k of await guardado.keys()) {
++          if (!new RegExp(cuales).test(k.url)) continue;
++          if (otraCosa) await guardado.put(k, new Response(otraCosa, { headers: { 'Content-Type': 'text/html' } }));
++          else await guardado.delete(k);
++          n++;
++        }
++      }
++      return n;
++    },
++    [cuales.source, otraCosa],
++  );
++
++/** Qué le falta al celular para abrir sin internet: nombres de archivos de la base y de los módulos agregados. */
++export const loQueFalta = (p) =>
+   p.evaluate(async () => {
++    const r = await navigator.serviceWorker.ready;
++    const lista = [...(await (await fetch(r.active.scriptURL)).text()).matchAll(/"huella":"(\w+)"[^{}]*"paquete":"([\w-]+)"[^{}]*"url":"([^"]+)"/g)];
++    if (!lista.length) return []; // es la app de al lado
++    const base = await new Promise((bien) => (indexedDB.open('modulos', 1).onsuccess = (e) => bien(e.target.result)));
++    const ajustes = await new Promise((bien) => (base.transaction('cajones').objectStore('cajones').get('ajustes').onsuccess = (e) => bien(e.target.result)));
++    base.close();
++    const falta = async ([, huella, paquete, url]) => {
++      if (url.startsWith('modulos/') && !ajustes?.valor.modulos.includes(url.split('/')[1])) return null;
++      const esta = caches.open(`${paquete}-${r.scope}`).then((g) => g.match(`${new URL(url, r.scope).href}?${huella}`));
++      // Un lugar trabado no contesta nunca: es como si faltara.
++      return (await Promise.race([esta, new Promise((b) => setTimeout(b, 1000))])) ? null : url;
++    };
++    return (await Promise.all(lista.map(falta))).filter(Boolean);
++  });
++
++/** Espera a que la app quede guardada para abrirla sin internet. */
++export async function guardarApp(p, limiteMs = 8000) {
++  await p.evaluate(async () => {
+     const r = await navigator.serviceWorker.ready;
+     if (r.active.state !== 'activated') await new Promise((bien) => (r.active.onstatechange = bien));
+   });
++  const limite = Date.now() + limiteMs;
++  for (let falta = await loQueFalta(p); falta.length; falta = await loQueFalta(p)) {
++    if (Date.now() > limite) throw new Error(`no quedó guardada: falta ${falta.join(', ')}`);
++    await p.waitForTimeout(50);
++  }
++}
+ 
+ /** Corre todas las pruebas del archivo, varias a la vez, y dice cómo salieron. */
+ export async function correr({ carpeta = process.env.CARPETA ?? 'dist', aLaVez = 4 } = {}) {
+diff --git a/pruebas/navegador/en-github-pages.mjs b/pruebas/navegador/en-github-pages.mjs
+index 16f15b0..ad02c15 100644
+--- a/pruebas/navegador/en-github-pages.mjs
++++ b/pruebas/navegador/en-github-pages.mjs
+@@ -7,7 +7,7 @@
+ import { existsSync } from 'node:fs';
+ import { ejemplo, ejemploComida } from '../ejemplo.mjs';
+ import { servir } from '../servidor.mjs';
+-import { ALIMENTOS, cierto, correr, guardado, guardarApp, HOY, igual, prueba, sembrar } from './ayuda.mjs';
++import { ALIMENTOS, cierto, correr, danar, guardado, guardarApp, HOY, igual, prueba, sembrar } from './ayuda.mjs';
+ 
+ const dist = process.env.CARPETA ?? 'dist';
+ const datos = ejemplo(HOY);
+@@ -18,7 +18,7 @@ const vecinas = { 'app-financiera': vieja };
+ /** Qué apps de esta dirección quedaron guardadas para abrir sin internet. */
+ const guardadas = (p) =>
+   p.evaluate(async () => ({
+-    listas: (await caches.keys()).map((c) => c.replace(/^.*\/(\w+)\/$/, '$1')).sort(),
++    listas: [...new Set((await caches.keys()).map((c) => c.replace(/^.*\/(\w+)\/$/, '$1')))].sort(),
+     registradas: (await navigator.serviceWorker.getRegistrations()).map((r) => new URL(r.scope).pathname).sort(),
+   }));
+ const LAS_DOS = { listas: ['mis-finanzas-v1', 'pagina'], registradas: ['/app-financiera/', '/pagina/'] };
+@@ -78,11 +78,7 @@ if (existsSync(vieja)) {
+     await guardarApp(p);
+     igual(await guardadas(p), LAS_DOS);
+     // Se daña a propósito el programa que quedó guardado en el celular.
+-    await p.evaluate(async () => {
+-      const mia = await caches.open((await caches.keys()).find((c) => c.endsWith('/pagina/')));
+-      const programa = (await mia.keys()).find((k) => /assets\/index-.*\.js/.test(k.url));
+-      await mia.put(programa, new Response('<!doctype html>', { headers: { 'Content-Type': 'text/html' } }));
+-    });
++    igual(await danar(p, /assets\/index-.*\.js/, '<!doctype html>'), 1);
+     await p.reload();
+     await Promise.all([p.waitForEvent('load'), tocar('Bajar otra vez')]);
+     await p.locator('#t-finanzas').waitFor();
+@@ -103,13 +99,9 @@ if (existsSync(vieja)) {
+     await p.goto(new URL('/app-financiera/', s.url).href);
+     await guardarApp(p);
+     igual((await guardadas(p)).listas, ['mis-finanzas-v1'], 'Mis Finanzas ya no borra lo de las demás');
+-    // Al abrirla se da cuenta, y al volver a abrirla ya quedó guardada otra vez.
++    // Al abrirla se da cuenta y lo vuelve a guardar.
+     await p.goto(`${s.url}/`);
+     await p.locator('#t-finanzas').waitFor();
+-    await p.evaluate(async () => {
+-      while (await navigator.serviceWorker.getRegistration()) await new Promise((r) => setTimeout(r, 50));
+-    });
+-    await p.goto(`${s.url}/`);
+     await guardarApp(p);
+     igual(await guardadas(p), LAS_DOS);
+     igual(await p.locator('.version-nueva').count(), 0);
+diff --git a/pruebas/navegador/pantallas.mjs b/pruebas/navegador/pantallas.mjs
+index cd203d2..8728043 100644
+--- a/pruebas/navegador/pantallas.mjs
++++ b/pruebas/navegador/pantallas.mjs
+@@ -116,7 +116,8 @@ async function recorrer({ p, sinHoja }, letra) {
+   };
+   return {
+     async mirar(donde) {
+-      await p.waitForTimeout(260); // que termine de abrir
++      await p.waitForTimeout(60);
++      await p.evaluate(() => Promise.allSettled(document.getAnimations().map((a) => a.finished))); // que termine de abrir
+       await revisarAqui(donde);
+       // También lo que queda más abajo.
+       const sigue = await p.evaluate(() => {
+diff --git a/pruebas/navegador/por-piezas.mjs b/pruebas/navegador/por-piezas.mjs
+new file mode 100644
+index 0000000..979cfcc
+--- /dev/null
++++ b/pruebas/navegador/por-piezas.mjs
+@@ -0,0 +1,644 @@
++/*
++ * La base de la app y cada módulo se bajan por aparte. Aquí se le hace la vida difícil: la señal se
++ * corta, llega otra cosa, se publica otra versión en mal momento. Tres cosas no pueden pasar nunca:
++ * que la app no abra, que un módulo agregado no abra sin internet y que se pierda un dato.
++ */
++import { readFileSync } from 'node:fs';
++import { cp, mkdtemp, rename, rm, symlink } from 'node:fs/promises';
++import { tmpdir } from 'node:os';
++import { join, resolve } from 'node:path';
++import { build } from 'vite';
++import { ejemplo, ejemploComida } from '../ejemplo.mjs';
++import { servir } from '../servidor.mjs';
++import { ALIMENTOS, archivosGuardados, cierto, correr, danar, dedos, guardado, guardarApp, HOY, igual, loQueFalta, prueba, sembrar, texto } from './ayuda.mjs';
++
++const datos = ejemplo(HOY);
++const comida = ejemploComida(HOY, ALIMENTOS);
++const DOS = ['finanzas', 'alimentacion'];
++
++/** Versiones de verdad: la que está en dist y otra, armada igual pero con otro número. */
++const actual = resolve(process.env.CARPETA ?? 'dist');
++const temporales = await mkdtemp(join(tmpdir(), 'por-piezas-'));
++const siguiente = join(temporales, 'siguiente');
++const { log, warn } = console;
++/** Y dos en las que Alimentación pesa 5 MB más, como podría pesar un módulo con fotos o sonidos. */
++const PESADOS = ['guia.mp3', ...Array.from({ length: 8 }, (_, i) => `foto-${i}.webp`)].map((x) => `modulos/alimentacion/${x}`);
++const engordar = {
++  name: 'engordar',
++  generateBundle() {
++    for (const [i, fileName] of PESADOS.entries()) this.emitFile({ type: 'asset', fileName, source: Buffer.alloc(i ? 256 * 1024 : 3 * 1024 * 1024, i + 1) });
++  },
++};
++const pesada = join(temporales, 'pesada');
++const pesadaSiguiente = join(temporales, 'pesada-siguiente');
++Object.assign(console, { log() {}, warn() {} }); // que al armarlas no llene la pantalla
++await build({ logLevel: 'silent', define: { __VERSION__: '"9.9.9"' }, build: { outDir: siguiente } });
++await build({ logLevel: 'silent', define: { __VERSION__: '"9.9.1"' }, build: { outDir: pesada }, plugins: [engordar] });
++await build({ logLevel: 'silent', define: { __VERSION__: '"9.9.2"' }, build: { outDir: pesadaSiguiente }, plugins: [engordar] });
++Object.assign(console, { log, warn });
++/** Algunos servicios siguen entregando un rato los archivos de la versión anterior. */
++const conLosViejos = join(temporales, 'con-los-viejos');
++for (const c of [actual, siguiente]) await cp(c, conLosViejos, { recursive: true });
++const listaDe = (carpeta) => JSON.parse(readFileSync(join(carpeta, 'index.html'), 'utf8').match(/id="paquetes">(.+?)<\/script>/)[1]);
++
++/** Un sitio propio: anota lo que le piden, puede fallar a propósito y publicar otra versión. */
++async function abrirSitio(cual = actual) {
++  const carpeta = join(await mkdtemp(join(temporales, 'sitio-')), 'publicada');
++  await symlink(cual, carpeta);
++  const s = { pedidos: [], falla: null, esperan: [] };
++  const responder = (ruta, r) => {
++    const nombre = ruta.replace(/^\/pagina/, '').slice(1);
++    s.pedidos.push(nombre);
++    const como = s.falla?.(nombre);
++    if (!como) return false;
++    if (como === 'callado') return true; // recibe el pedido y no contesta nunca
++    if (typeof como === 'number') return !!r.writeHead(como).end();
++    if (como === 'otra cosa') return !!r.writeHead(200, { 'Content-Type': 'text/html' }).end('<!doctype html><p>Red del café</p>');
++    const cuerpo = readFileSync(join(carpeta, nombre));
++    if (como === 'espera') return !!s.esperan.push(() => r.writeHead(200, { 'Content-Type': 'text/javascript' }).end(cuerpo)); // contesta cuando se le diga
++    if (como === 'despacio') {
++      // De a poquitos: 64 KB cada 50 ms por archivo.
++      r.writeHead(200, { 'Content-Type': 'application/octet-stream' });
++      const seguir = (i) => (i < cuerpo.length ? !r.destroyed && r.write(cuerpo.subarray(i, i + 65_536), () => setTimeout(seguir, 50, i + 65_536)) : r.end());
++      seguir(0);
++      return true;
++    }
++    const mitad = cuerpo.subarray(0, cuerpo.length >> 1);
++    r.writeHead(200, { 'Content-Type': nombre.endsWith('.css') ? 'text/css' : 'text/javascript', ...(como === 'se corta' && { 'Content-Length': cuerpo.length }) });
++    if (como === 'incompleto') return !!r.end(mitad); // la mitad, sin decir que faltaba
++    if (como === 'a medias') return r.write(mitad), true; // la mitad, y lo demás no acaba de llegar
++    r.write(mitad, () => setTimeout(() => r.destroy(), 30));
++    return true;
++  };
++  const sitio = await servir(carpeta, 0, null, responder);
++  /** Publica de una sola vez, como lo hacen los servicios de publicación. */
++  s.publicar = async (cual) => {
++    await symlink(cual, `${carpeta}-nueva`);
++    await rename(`${carpeta}-nueva`, carpeta);
++  };
++  s.modulosPedidos = () => [...new Set(s.pedidos.filter((x) => x.startsWith('modulos/')).map((x) => x.split('/')[1]))];
++  return Object.assign(s, sitio);
++}
++
++/** Abre el sitio propio y espera a que la base quede guardada. */
++async function abrir(p, opciones = {}) {
++  const s = await abrirSitio(opciones.cual);
++  await p.goto(`${s.url}/`);
++  await p.locator('.app').waitFor();
++  if (opciones.finanzas || opciones.alimentacion) await sembrar(p, opciones);
++  await guardarApp(p);
++  return s;
++}
++const versionDe = (p) => p.evaluate(() => document.documentElement.dataset.version);
++const versionEn = (carpeta) => readFileSync(join(carpeta, 'index.html'), 'utf8').match(/data-version="(\w+)"/)[1];
++const buscarNueva = (p) => p.evaluate(async () => (await navigator.serviceWorker.getRegistration()).update().then(() => {}, () => {}));
++
++/** En qué lugar del celular guarda una versión la base o un módulo. */
++const lugarDe = (s, carpeta, que) => `${readFileSync(join(carpeta, 'sw.js'), 'utf8').match(new RegExp(`"paquete":"(${que}-\\w+)"`))[1]}-${s.url}/`;
++/** Una página del mismo sitio, sin la app. */
++async function paginaPelada(contexto, s) {
++  const q = await contexto.newPage();
++  await q.goto(`${s.url}/robots.txt`);
++  return q;
++}
++/**
++ * A veces, si el celular mata la app a la fuerza mientras guarda un archivo, Chrome deja trabado ese
++ * lugar: no contesta más. Aquí se logra de verdad: se mata una página que guarda ahí, hasta que pase.
++ */
++async function trabar(contexto, s, lugar) {
++  for (let i = 0; i < 100; i++) {
++    const q = await paginaPelada(contexto, s);
++    const cdp = await contexto.newCDPSession(q);
++    const guardando = q.waitForEvent('console');
++    const guardar = async (lugar) => {
++      const g = await caches.open(lugar);
++      console.log('guardando');
++      await g.put('/algo', new Response(new Uint8Array(200 * 1024)));
++    };
++    q.evaluate(guardar, lugar).catch(() => {});
++    await guardando;
++    const murio = q.waitForEvent('crash');
++    cdp.send('Page.crash').catch(() => {}); // no contesta: es lo que la mata
++    await murio;
++    await q.close();
++    const otra = await paginaPelada(contexto, s);
++    const callado = (lugar) => Promise.race([caches.open(lugar).then((g) => g.keys()).then(() => false), new Promise((b) => setTimeout(b, 1000, true))]);
++    const quedoTrabado = await otra.evaluate(callado, lugar);
++    await otra.close();
++    if (quedoTrabado) return;
++  }
++  throw new Error('no se pudo trabar: puede que este navegador ya no tenga esa falla');
++}
++/** Abre la app en otra ventana. Tiene que quedar lista antes del límite. */
++async function abrirDeNuevo(contexto, s, limite = 5000) {
++  const q = await contexto.newPage();
++  const inicio = Date.now();
++  await q.goto(`${s.url}/`, { timeout: limite });
++  await q.locator('#t-finanzas').waitFor({ timeout: limite - (Date.now() - inicio) });
++  q.setDefaultTimeout(5000);
++  return q;
++}
++
++/** Cierra la app, quita el internet de verdad (el sitio ya no existe) y la abre otra vez. */
++async function abrirSinInternet(p, contexto, s) {
++  await s.cerrar();
++  // Si a la app la mataron, la herramienta de pruebas se queda esperando a la que ya no existe.
++  await Promise.race([contexto.setOffline(true).catch(() => {}), p.waitForTimeout(1000)]);
++  await p.close();
++  const q = await contexto.newPage();
++  q.setDefaultTimeout(5000);
++  await q.goto(`${s.url}/`);
++  await q.locator('.app').waitFor();
++  return q;
++}
++/** Entra a cada módulo y comprueba que abre completo, con sus datos. */
++async function entrarALosDos(q) {
++  const { tocar } = dedos(q);
++  await tocar('Abrir Finanzas');
++  cierto((await texto(q.locator('.franja .cifra'))) !== '$ 0', 'Finanzas abrió sin datos');
++  await tocar('Volver a Inicio');
++  await tocar('Abrir Alimentación');
++  await q.getByText('Comido hoy').waitFor();
++  await tocar('Anotar');
++  await q.getByRole('textbox', { name: 'Buscar un alimento' }).fill('arepa');
++  cierto((await q.locator('.fila-alimento .fila-titulo').allTextContents())[0].startsWith('Arepa'), 'no está la lista de alimentos');
++}
++
++prueba('la primera vez baja solo la base, y cada módulo baja al agregarlo', { sinInternet: true }, async ({ p, contexto, tocar, aviso }) => {
++  const s = await abrir(p);
++  igual(s.modulosPedidos(), []);
++  await tocar('Abrir la Tienda');
++  await tocar('Agregar Finanzas');
++  await aviso('Finanzas ya está en Inicio');
++  igual(s.modulosPedidos(), ['finanzas']);
++  await tocar('Agregar Alimentación');
++  await aviso('Alimentación ya está en Inicio');
++  igual(s.modulosPedidos(), DOS);
++  // Apenas dice que ya está, ya sirve sin internet: no hay que esperar nada más.
++  const q = await abrirSinInternet(p, contexto, s);
++  const d = dedos(q);
++  await d.tocar('Abrir Finanzas');
++  await d.tocar('Volver a Inicio');
++  await d.tocar('Abrir Alimentación');
++  await q.getByRole('heading', { name: 'Alimentación' }).waitFor();
++});
++
++prueba('sin internet no se puede agregar, lo dice, y lo demás sigue igual', { sinInternet: true, permitirErrores: true }, async ({ p, contexto }) => {
++  const s = await abrir(p, { finanzas: datos });
++  const q = await abrirSinInternet(p, contexto, s);
++  const d = dedos(q);
++  await d.tocar('Tienda');
++  await d.tocar('Agregar Alimentación');
++  await d.aviso('No se pudo bajar. Revisa el internet y vuelve a intentarlo.');
++  igual((await guardado(q, 'ajustes')).modulos, ['finanzas']);
++  await d.tocar('Abrir Finanzas');
++  cierto((await texto(q.locator('.franja .cifra'))) !== '$ 0', 'Finanzas abrió sin datos');
++});
++
++for (const como of ['se corta', 'incompleto', 'otra cosa', 503]) {
++  prueba(`si un archivo falla (${como}) no queda agregado, y al insistir sigue donde iba`, { sinInternet: true, permitirErrores: true }, async ({ p, contexto, tocar, aviso }) => {
++    const s = await abrir(p);
++    await tocar('Abrir la Tienda');
++    s.falla = (x) => x.includes('/alimentos-') && como;
++    await tocar('Agregar Alimentación');
++    await aviso(/No llegó bien|No se pudo bajar|no respondió bien/);
++    igual((await guardado(p, 'ajustes'))?.modulos ?? [], []);
++    s.falla = null;
++    s.pedidos.length = 0;
++    await tocar('Agregar Alimentación');
++    await aviso('Alimentación ya está en Inicio');
++    igual(s.pedidos.filter((x) => x.startsWith('modulos/')), [listaDe(actual).alimentacion.find((a) => a.url.includes('/alimentos-')).url], 'bajó otra vez lo que ya tenía');
++    igual(await loQueFalta(p), []);
++    const q = await abrirSinInternet(p, contexto, s);
++    await dedos(q).tocar('Abrir Alimentación');
++  });
++}
++
++prueba('si el servidor se queda callado no espera para siempre', { sinInternet: true, permitirErrores: true }, async ({ p, tocar, aviso, boton }) => {
++  const s = await abrirSitio();
++  await p.clock.install();
++  await p.goto(`${s.url}/`);
++  await tocar('Abrir la Tienda');
++  s.falla = (x) => x.startsWith('modulos/') && 'callado';
++  await tocar('Agregar Finanzas');
++  await p.getByText('Bajando…').waitFor();
++  cierto(await boton('Agregar Alimentación').isDisabled(), 'deja agregar otro mientras baja uno');
++  await p.clock.fastForward(21_000);
++  await aviso('No se pudo bajar.');
++  s.falla = null;
++  await tocar('Agregar Finanzas');
++  await aviso('Finanzas ya está en Inicio');
++  await s.cerrar();
++});
++
++prueba('una versión nueva trae los módulos agregados, y apenas se actualiza abre sin internet', { sinInternet: true }, async ({ p, contexto, tocar }) => {
++  const s = await abrir(p, { finanzas: datos, alimentacion: comida });
++  await s.publicar(siguiente);
++  s.pedidos.length = 0;
++  await buscarNueva(p);
++  await p.locator('.version-nueva').waitFor();
++  igual(await versionDe(p), versionEn(actual));
++  // Lo pesado que no cambió no se baja otra vez.
++  igual(s.pedidos.filter((x) => /alimentos-|letra\/|iconos\//.test(x)), []);
++  await Promise.all([p.waitForEvent('load'), tocar('Actualizar')]);
++  await p.locator('.app').waitFor();
++  igual(await versionDe(p), versionEn(siguiente));
++  const q = await abrirSinInternet(p, contexto, s);
++  igual(await versionDe(q), versionEn(siguiente));
++  await entrarALosDos(q);
++  igual((await guardado(q, 'finanzas')).movimientos.length, datos.movimientos.length);
++});
++
++prueba('al limpiar no se bota lo de la versión que viene', { sinInternet: true, permitirErrores: true }, async ({ p, contexto }) => {
++  const s = await abrir(p, { finanzas: datos, alimentacion: comida });
++  await s.publicar(siguiente);
++  await buscarNueva(p);
++  await p.locator('.version-nueva').waitFor();
++  s.falla = () => 503; // lo que se bote no se puede volver a bajar
++  await p.reload(); // al abrir, la versión de ahora revisa lo guardado y limpia
++  await p.locator('.version-nueva').waitFor();
++  await p.waitForTimeout(300);
++  const q = await abrirSinInternet(p, contexto, s);
++  igual(await versionDe(q), versionEn(siguiente));
++  await entrarALosDos(q);
++});
++
++prueba('solo se actualiza lo agregado', { sinInternet: true }, async ({ p }) => {
++  const s = await abrir(p, { finanzas: datos });
++  await s.publicar(siguiente);
++  s.pedidos.length = 0;
++  await buscarNueva(p);
++  await p.locator('.version-nueva').waitFor();
++  igual(s.modulosPedidos(), ['finanzas']);
++  await s.cerrar();
++});
++
++prueba('si cierran la app mientras baja una versión nueva, esa espera a que la abran otra vez', { sinInternet: true }, async ({ p, contexto }) => {
++  const s = await abrir(p, { finanzas: datos, alimentacion: comida });
++  await s.publicar(siguiente);
++  s.falla = (x) => x.startsWith('assets/index-') && x.endsWith('.js') && 'espera';
++  await buscarNueva(p);
++  while (!s.esperan.length) await p.waitForTimeout(20);
++  await p.close();
++  for (const contestar of s.esperan) contestar();
++  s.falla = null;
++  const q = await contexto.newPage(); // en blanco: la app sigue cerrada
++  await q.waitForTimeout(1200);
++  const suya = contexto.serviceWorkers().find((w) => w.url().startsWith(s.url));
++  igual(await suya.evaluate(() => [!!self.registration.installing, !!self.registration.waiting]), [true, false]);
++  await q.goto(`${s.url}/`);
++  await q.locator('.version-nueva').waitFor();
++  igual(await versionDe(q), versionEn(actual));
++  await Promise.all([q.waitForEvent('load'), dedos(q).tocar('Actualizar')]);
++  await q.locator('.app').waitFor();
++  igual(await versionDe(q), versionEn(siguiente));
++  await entrarALosDos(await abrirSinInternet(q, contexto, s));
++});
++
++prueba('avisa de la versión nueva aunque ya viniera bajando cuando se abrió la app', { sinInternet: true }, async ({ p }) => {
++  const s = await abrir(p, { finanzas: datos });
++  await s.publicar(siguiente);
++  s.falla = (x) => x.startsWith('assets/index-') && x.endsWith('.js') && 'espera';
++  await buscarNueva(p);
++  while (!s.esperan.length) await p.waitForTimeout(20);
++  await p.reload();
++  await p.locator('.app').waitFor();
++  await p.waitForTimeout(700);
++  igual(await p.locator('.version-nueva').count(), 0);
++  for (const contestar of s.esperan) contestar();
++  await p.locator('.version-nueva').waitFor();
++  await s.cerrar();
++});
++
++prueba('avisa de la versión nueva aunque las primeras veces no haya bajado', { sinInternet: true, permitirErrores: true }, async ({ p }) => {
++  const s = await abrir(p, { finanzas: datos });
++  await s.publicar(siguiente);
++  s.falla = (x) => x.startsWith('assets/index-') && 503;
++  for (let i = 0; i < 4; i++) {
++    await buscarNueva(p);
++    await p.waitForFunction(async () => !(await navigator.serviceWorker.getRegistration()).installing);
++  }
++  igual(await p.locator('.version-nueva').count(), 0);
++  s.falla = null;
++  s.pedidos.length = 0;
++  while (!s.pedidos.includes('sw.js')) await buscarNueva(p); // si la búsqueda de antes no ha terminado del todo, Chrome no hace otra
++  await p.locator('.version-nueva').waitFor();
++  await s.cerrar();
++});
++
++prueba('si al tocar Actualizar llega otra todavía más nueva, queda en esa', { sinInternet: true, permitirErrores: true }, async ({ p, tocar }) => {
++  const s = await abrir(p, { finanzas: datos });
++  await s.publicar(siguiente);
++  await buscarNueva(p);
++  await p.locator('.version-nueva').waitFor();
++  // La que estaba lista perdió un archivo, y mientras lo espera llega la otra y la reemplaza.
++  const [programa] = readFileSync(join(siguiente, 'index.html'), 'utf8').match(/assets\/index-[\w-]+\.js/);
++  igual(await danar(p, new RegExp(programa)), 1);
++  s.falla = (x) => x === programa && 'callado';
++  await s.publicar(pesada);
++  const abierta = p.waitForEvent('load', { timeout: 15_000 });
++  await tocar('Actualizar');
++  await buscarNueva(p);
++  await abierta;
++  await p.locator('#t-finanzas').waitFor();
++  igual(await versionDe(p), versionEn(pesada));
++  igual(await p.locator('.version-nueva').count(), 0);
++  await s.cerrar();
++});
++
++prueba('si el celular la mata mientras guarda un módulo, abre como siempre y se puede agregar', { sinInternet: true, permitirErrores: true }, async ({ p, contexto }) => {
++  const ahora = new Date().toISOString();
++  // Alguna vez usó Alimentación y la quitó: los datos siguen ahí.
++  const s = await abrir(p, { finanzas: datos, alimentacion: comida, ajustes: { version: 1, modulos: ['finanzas'], desde: ahora, ultimaCopia: ahora } });
++  await p.close();
++  await trabar(contexto, s, lugarDe(s, actual, 'alimentacion'));
++  const q = await abrirDeNuevo(contexto, s);
++  await dedos(q).tocar('Tienda');
++  await dedos(q).tocar('Agregar Alimentación');
++  await q.locator('.aviso').filter({ hasText: 'Alimentación ya está en Inicio' }).waitFor({ timeout: 15_000 });
++  await entrarALosDos(await abrirSinInternet(q, contexto, s));
++});
++
++prueba('si la mata mientras guarda una versión nueva, abre la que tenía, y la nueva entra después', { sinInternet: true, permitirErrores: true }, async ({ p, contexto }) => {
++  const s = await abrir(p, { finanzas: datos, alimentacion: comida });
++  await p.close();
++  await trabar(contexto, s, lugarDe(s, siguiente, 'base'));
++  await s.publicar(siguiente);
++  const q = await abrirDeNuevo(contexto, s);
++  igual(await versionDe(q), versionEn(actual));
++  await q.locator('.version-nueva').waitFor({ timeout: 15_000 });
++  await Promise.all([q.waitForEvent('load'), dedos(q).tocar('Actualizar')]);
++  await q.locator('.app').waitFor();
++  igual(await versionDe(q), versionEn(siguiente));
++  await entrarALosDos(await abrirSinInternet(q, contexto, s));
++});
++
++prueba('si se traba hasta lo que está usando, con internet abre y se repone sola', { sinInternet: true, permitirErrores: true }, async ({ p, contexto }) => {
++  const s = await abrir(p, { finanzas: datos, alimentacion: comida });
++  await p.close();
++  await trabar(contexto, s, lugarDe(s, actual, 'base'));
++  const q = await abrirDeNuevo(contexto, s, 9000);
++  await guardarApp(q, 20_000);
++  await entrarALosDos(await abrirSinInternet(q, contexto, s));
++});
++
++prueba('si se traba todo lo guardado, con internet abre completa', { sinInternet: true, permitirErrores: true }, async ({ p, contexto }) => {
++  const s = await abrir(p, { finanzas: datos, alimentacion: comida });
++  await p.close();
++  const lugar = lugarDe(s, actual, 'base');
++  await trabar(contexto, s, lugar);
++  // Preguntar así por un lugar trabado traba los demás. La app no lo hace, pero en GitHub Pages las de al lado sí.
++  const vecina = await paginaPelada(contexto, s);
++  const preguntar = (lugar) => {
++    caches.match('/algo', { cacheName: lugar });
++    return Promise.race([caches.open('otro').then(() => false), new Promise((b) => setTimeout(b, 1000, true))]);
++  };
++  cierto(await vecina.evaluate(preguntar, lugar), 'no se trabó todo');
++  const q = await abrirDeNuevo(contexto, s, 16_000);
++  await entrarALosDos(q);
++  await s.cerrar();
++});
++
++prueba('si a la versión nueva le falta un archivo de un módulo, sigue completa la de antes', { sinInternet: true, permitirErrores: true }, async ({ p, contexto }) => {
++  const s = await abrir(p, { finanzas: datos, alimentacion: comida });
++  await s.publicar(siguiente);
++  const falta = listaDe(siguiente).finanzas[0].url;
++  s.falla = (x) => x === falta && 404;
++  await buscarNueva(p);
++  await p.waitForTimeout(400);
++  igual(await p.locator('.version-nueva').count(), 0);
++  const q = await abrirSinInternet(p, contexto, s);
++  igual(await versionDe(q), versionEn(actual));
++  await entrarALosDos(q);
++});
++
++prueba('si al agregar ya hay otra versión publicada, se actualiza sola y termina de agregar', { sinInternet: true, permitirErrores: true }, async ({ p, contexto, tocar }) => {
++  const s = await abrir(p, { finanzas: datos });
++  await tocar('Tienda');
++  await s.publicar(siguiente); // los archivos de la versión abierta ya no están en el servidor
++  await tocar('Agregar Alimentación');
++  await p.locator('.aviso').filter({ hasText: 'Alimentación ya está en Inicio' }).waitFor({ timeout: 15_000 });
++  igual(await versionDe(p), versionEn(siguiente));
++  igual((await guardado(p, 'ajustes')).modulos, DOS);
++  const q = await abrirSinInternet(p, contexto, s);
++  await dedos(q).tocar('Abrir Alimentación');
++  await q.getByRole('heading', { name: 'Alimentación' }).waitFor();
++});
++
++prueba('con una versión nueva esperando, el módulo se agrega en esa y no en la que va de salida', { sinInternet: true, permitirErrores: true }, async ({ p, contexto, tocar }) => {
++  const s = await abrir(p, { finanzas: datos });
++  await s.publicar(conLosViejos);
++  await buscarNueva(p);
++  await p.locator('.version-nueva').waitFor();
++  await tocar('Tienda');
++  await tocar('Agregar Alimentación');
++  await p.locator('.aviso').filter({ hasText: 'Alimentación ya está en Inicio' }).waitFor({ timeout: 15_000 });
++  igual(await versionDe(p), versionEn(siguiente));
++  // Aunque la señal se vaya apenas lo dice, abre sin internet.
++  const q = await abrirSinInternet(p, contexto, s);
++  igual(await versionDe(q), versionEn(siguiente));
++  await dedos(q).tocar('Abrir Alimentación');
++  await q.getByRole('heading', { name: 'Alimentación' }).waitFor();
++});
++
++prueba('si llega una versión nueva mientras baja un módulo, el módulo queda en esa', { sinInternet: true, permitirErrores: true }, async ({ p, contexto, tocar }) => {
++  const s = await abrir(p, { finanzas: datos });
++  await s.publicar(conLosViejos);
++  await tocar('Tienda');
++  s.falla = (x) => x.startsWith('modulos/alimentacion/') && 'espera';
++  await tocar('Agregar Alimentación');
++  while (!s.esperan.length) await p.waitForTimeout(20);
++  await buscarNueva(p);
++  await p.waitForTimeout(500); // la nueva ya bajó lo suyo, y el módulo todavía viene en camino
++  // Lo que se pida desde ahora se demora: si dijera «ya está» antes de tiempo, a la nueva le faltaría.
++  const deAntes = s.esperan.splice(0);
++  s.falla = (x) => x.startsWith('modulos/alimentacion/') && 'espera';
++  const reloj = setInterval(() => s.esperan.length && setTimeout((l) => l.forEach((f) => f()), 1000, s.esperan.splice(0)), 20);
++  for (const contestar of deAntes) contestar();
++  await p.locator('.aviso').filter({ hasText: 'Alimentación ya está en Inicio' }).waitFor({ timeout: 15_000 });
++  const q = await abrirSinInternet(p, contexto, s);
++  clearInterval(reloj);
++  igual(await versionDe(q), versionEn(siguiente));
++  await dedos(q).tocar('Abrir Alimentación');
++  await q.getByRole('heading', { name: 'Alimentación' }).waitFor();
++});
++
++prueba('si la persona se fue a anotar algo, la app no se recarga sola, y al actualizar termina de agregar', { sinInternet: true, permitirErrores: true }, async ({ p, tocar, aviso, teclear, sinHoja }) => {
++  const s = await abrir(p, { finanzas: datos });
++  await s.publicar(siguiente); // agregar en la versión abierta ya no se puede: hay que poner la nueva
++  s.falla = (x) => x.startsWith('assets/index-') && x.endsWith('.js') && 'espera';
++  await tocar('Tienda');
++  await tocar('Agregar Alimentación');
++  while (!s.esperan.length) await p.waitForTimeout(20);
++  await tocar('Inicio');
++  await tocar('Abrir Finanzas');
++  await tocar('Anotar');
++  await teclear('7000');
++  for (const contestar of s.esperan) contestar();
++  s.falla = null;
++  await aviso('Actualiza la app para terminar de agregarlo.');
++  await tocar('Mercado');
++  await tocar('Anotar gasto');
++  await sinHoja();
++  igual((await guardado(p, 'finanzas')).movimientos.length, datos.movimientos.length + 1);
++  igual(await versionDe(p), versionEn(actual));
++  await tocar('Actualizar');
++  await p.locator('.aviso').filter({ hasText: 'Alimentación ya está en Inicio' }).waitFor({ timeout: 15_000 });
++  igual(await versionDe(p), versionEn(siguiente));
++  igual((await guardado(p, 'ajustes')).modulos, DOS);
++  igual((await guardado(p, 'finanzas')).movimientos.length, datos.movimientos.length + 1);
++  await s.cerrar();
++});
++
++prueba('al traer una copia en un celular nuevo se bajan sus módulos; si no hay internet, los datos quedan y se baja después', { sinInternet: true, permitirErrores: true }, async ({ p, contexto, tocar }) => {
++  const s = await abrir(p);
++  const copia = { formato: 'copia-de-modulos', version: 2, creada: new Date().toISOString(), modulos: DOS, datos: { finanzas: datos, alimentacion: comida } };
++  await tocar('Ajustes');
++  await tocar('Escoger un archivo');
++  s.falla = (x) => x.startsWith('modulos/') && 'se corta';
++  const [selector] = await Promise.all([p.waitForEvent('filechooser'), tocar('Escoger el archivo')]);
++  await selector.setFiles({ name: 'copia.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(copia)) });
++  await tocar('Traer estos datos');
++  await p.getByText('Tus datos ya están aquí').waitFor();
++  igual((await guardado(p, 'finanzas')).movimientos.length, datos.movimientos.length);
++  await tocar('Ir a Inicio');
++  await p.getByText('Falta bajar Finanzas').waitFor();
++  await p.getByText('Falta bajar Alimentación').waitFor();
++  s.falla = null;
++  await contexto.setOffline(true);
++  await contexto.setOffline(false); // vuelve el internet
++  await p.locator('#t-finanzas').waitFor();
++  await p.locator('#t-alimentacion').waitFor();
++  igual(await p.getByText(/^Falta bajar/).count(), 0);
++  await guardarApp(p);
++  await entrarALosDos(await abrirSinInternet(p, contexto, s));
++});
++
++prueba('si falta un módulo y no hay internet, la app abre, lo dice y los datos siguen ahí', { sinInternet: true, permitirErrores: true }, async ({ p, contexto }) => {
++  const s = await abrir(p, { finanzas: datos, alimentacion: comida });
++  cierto((await danar(p, /\/modulos\/finanzas\//)) > 0, 'no había nada que borrar');
++  const q = await abrirSinInternet(p, contexto, s);
++  await q.locator('#t-alimentacion').waitFor();
++  await q.getByText('Falta bajar Finanzas').waitFor();
++  igual((await guardado(q, 'finanzas')).movimientos.length, datos.movimientos.length);
++  await dedos(q).tocar('Bajar');
++  await dedos(q).aviso('No se pudo bajar.');
++});
++
++prueba('un módulo dañado en el celular se arregla solo', { sinInternet: true, permitirErrores: true }, async ({ p, contexto, tocar }) => {
++  const s = await abrir(p, { finanzas: datos, alimentacion: comida });
++  cierto((await danar(p, /\/modulos\/alimentacion\/.*\.js/, '<!doctype html>')) > 0, 'no había nada que dañar');
++  await (await contexto.newCDPSession(p)).send('Network.clearBrowserCache'); // que no use una copia buena que tenga en la memoria
++  await p.reload();
++  await p.locator('#t-finanzas').waitFor(); // lo demás abre
++  await tocar('Bajar');
++  await p.reload();
++  await p.locator('#t-alimentacion').waitFor();
++  igual((await guardado(p, 'alimentacion')).registros.length, comida.registros.length);
++  await s.cerrar();
++});
++
++prueba('al quitar un módulo se bota lo que pesaba y quedan sus datos', { sinInternet: true }, async ({ p, contexto, tocar, aviso }) => {
++  const s = await abrir(p, { finanzas: datos, alimentacion: comida });
++  const guardados = async () => (await archivosGuardados(p)).filter((x) => x.includes('/modulos/alimentacion/')).length;
++  await tocar('Tienda');
++  await tocar('Ver qué trae Alimentación');
++  await tocar('Quitar de Inicio');
++  await aviso('Sus datos siguen guardados');
++  igual(await guardados(), 3); // mientras se puede deshacer, no se bota
++  await p.reload();
++  while (await guardados()) await p.waitForTimeout(50);
++  await p.locator('#t-finanzas').waitFor();
++  igual((await guardado(p, 'alimentacion')).registros.length, comida.registros.length);
++  await tocar('Tienda');
++  await tocar('Agregar Alimentación');
++  await aviso('Alimentación ya está en Inicio');
++  igual(await guardados(), 3);
++  await entrarALosDos(await abrirSinInternet(p, contexto, s));
++});
++
++prueba('si el celular está lleno lo dice y no deja nada a medias', { sinInternet: true, permitirErrores: true }, async ({ p, contexto, tocar, aviso }) => {
++  const s = await abrir(p, { finanzas: datos });
++  const cdp = await contexto.newCDPSession(p);
++  const { usage } = await cdp.send('Storage.getUsageAndQuota', { origin: new URL(s.url).origin });
++  await cdp.send('Storage.overrideQuotaForOrigin', { origin: new URL(s.url).origin, quotaSize: usage + 40_000 });
++  await tocar('Tienda');
++  await tocar('Agregar Alimentación');
++  await aviso('el celular no tiene espacio');
++  igual((await guardado(p, 'ajustes')).modulos, ['finanzas']);
++  await cdp.send('Storage.overrideQuotaForOrigin', { origin: new URL(s.url).origin });
++  await tocar('Agregar Alimentación');
++  await aviso('Alimentación ya está en Inicio');
++  await s.cerrar();
++});
++
++prueba('un módulo pesado no frena la app, y si se corta sigue donde iba', { sinInternet: true, permitirErrores: true }, async ({ p, contexto, tocar, aviso, teclear, sinHoja }) => {
++  const s = await abrir(p, { finanzas: datos, cual: pesada });
++  igual(s.pedidos.filter((x) => x.startsWith('modulos/alimentacion/')), []); // lo pesado no viene con la base
++  // Unos llegan despacio y otros se quedan a medias: solo alcanzan a bajar algunas fotos.
++  s.falla = (x) => PESADOS.includes(x) && (PESADOS.indexOf(x) % 2 ? 'despacio' : 'a medias');
++  await tocar('Tienda');
++  await tocar('Agregar Alimentación');
++  await p.getByText('Bajando…').waitFor();
++  // Mientras baja se puede usar lo demás.
++  await tocar('Inicio');
++  await tocar('Abrir Finanzas');
++  await tocar('Anotar');
++  await teclear('5000');
++  await tocar('Mercado');
++  await tocar('Anotar gasto');
++  await sinHoja();
++  igual((await guardado(p, 'finanzas')).movimientos.length, datos.movimientos.length + 1);
++  const fotos = async () => (await archivosGuardados(p)).filter((x) => x.includes('.webp')).length;
++  while ((await fotos()) < 3) await p.waitForTimeout(30);
++  await p.reload(); // se cierra la app a mitad de camino
++  await p.locator('#t-finanzas').waitFor();
++  const tenia = await fotos();
++  cierto(tenia >= 3 && tenia < 8, `tenía ${tenia} de 8 fotos`);
++  igual((await guardado(p, 'ajustes')).modulos, ['finanzas']);
++  s.falla = null;
++  s.pedidos.length = 0;
++  await tocar('Tienda');
++  await tocar('Agregar Alimentación');
++  await aviso('Alimentación ya está en Inicio');
++  igual(s.pedidos.filter((x) => x.includes('.webp')).length, 8 - tenia, 'fotos que faltaban');
++  // Una versión nueva no vuelve a bajar lo pesado que no cambió.
++  await s.publicar(pesadaSiguiente);
++  s.pedidos.length = 0;
++  await buscarNueva(p);
++  await p.locator('.version-nueva').waitFor();
++  igual(s.pedidos.filter((x) => PESADOS.includes(x)), []);
++  await Promise.all([p.waitForEvent('load'), tocar('Actualizar')]);
++  await p.locator('.app').waitFor();
++  const q = await abrirSinInternet(p, contexto, s);
++  igual(await versionDe(q), versionEn(pesadaSiguiente));
++  igual(await q.evaluate((urls) => Promise.all(urls.map((u) => fetch(u).then((r) => r.arrayBuffer()).then((b) => b.byteLength))), PESADOS), [3 * 1024 * 1024, ...Array(8).fill(256 * 1024)]);
++  await dedos(q).tocar('Abrir Alimentación');
++  await q.getByRole('heading', { name: 'Alimentación' }).waitFor();
++  igual((await guardado(q, 'finanzas')).movimientos.length, datos.movimientos.length + 1);
++});
++
++for (const como of ['ni mirar', 'ni abrir']) {
++  const sinGuardarArchivos = (p) =>
++    p.addInitScript((como) => {
++      const no = () => {
++        throw new DOMException('No se puede', 'SecurityError');
++      };
++      if (como === 'ni mirar') Object.defineProperty(window, 'caches', { get: no });
++      else CacheStorage.prototype.open = async () => no();
++    }, como);
++  prueba(`si el navegador no deja guardar archivos (${como}), los módulos sirven con internet`, { antesDeAbrir: sinGuardarArchivos }, async ({ p, tocar, aviso }) => {
++    await tocar('Abrir la Tienda');
++    await tocar('Agregar Alimentación');
++    await aviso('Alimentación ya está en Inicio');
++    await p.reload();
++    await tocar('Abrir Alimentación');
++    await p.getByRole('heading', { name: 'Alimentación' }).waitFor();
++  });
++}
++
++try {
++  await correr();
++} finally {
++  await rm(temporales, { recursive: true, force: true });
++}
+diff --git a/pruebas/navegador/sin-internet.mjs b/pruebas/navegador/sin-internet.mjs
+index b3843b5..9928810 100644
+--- a/pruebas/navegador/sin-internet.mjs
++++ b/pruebas/navegador/sin-internet.mjs
+@@ -2,6 +2,7 @@
+  * La app tiene que abrir y guardar sin internet, avisar cuando hay una versión nueva sin
+  * recargarse sola, y poderse instalar.
+  */
++import { createHash } from 'node:crypto';
+ import { cp, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+ import { tmpdir } from 'node:os';
+ import { join } from 'node:path';
+@@ -13,6 +14,16 @@ const datos = ejemplo(HOY);
+ const comida = ejemploComida(HOY, ALIMENTOS);
+ const IPHONE = 'Mozilla/5.0 (iPhone; CPU iPhone OS 26_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Mobile/15E148 Safari/604.1';
+ 
++const huellaDe = (cuerpo) => createHash('sha256').update(cuerpo).digest('hex');
++/** Anota en sw.js que un archivo cambió. */
++async function cambiarHuella(carpeta, url, nueva) {
++  const sw = join(carpeta, 'sw.js');
++  const eran = await readFile(sw, 'utf8');
++  const quedo = eran.replace(new RegExp(`("huella":")\\w+("[^{}]*"url":"${url.replace('.', '\\.')}")`), `$1${nueva}$2`).replace(/data-version=\\"\w+\\"/, 'data-version=\\"otra\\"');
++  cierto(eran !== quedo, 'no se pudo publicar otra versión');
++  await writeFile(sw, quedo);
++}
++
+ /** Un sitio propio para la prueba, que se puede apagar o cambiar de versión. */
+ async function sitioPropio() {
+   const carpeta = await mkdtemp(join(tmpdir(), 'app-de-modulos-'));
+@@ -21,9 +32,8 @@ async function sitioPropio() {
+   /** Publica otra versión: la misma, con una marca para reconocerla. */
+   const publicarOtra = async () => {
+     const pagina = join(carpeta, 'index.html');
+-    await writeFile(pagina, (await readFile(pagina, 'utf8')).replace('</head>', '<meta name="es-la-nueva" content="si"></head>'));
+-    const sw = join(carpeta, 'sw.js');
+-    await writeFile(sw, (await readFile(sw, 'utf8')).replace(/(url:"index\.html",revision:")\w+/, '$1otra'));
++    await writeFile(pagina, (await readFile(pagina, 'utf8')).replace(/data-version="\w+"/, 'data-version="otra"').replace('</head>', '<meta name="es-la-nueva" content="si"></head>'));
++    await cambiarHuella(carpeta, 'index.html', huellaDe(await readFile(pagina)));
+   };
+   return { ...sitio, carpeta, publicarOtra, borrar: () => rm(carpeta, { recursive: true, force: true }) };
+ }
+@@ -116,25 +126,25 @@ prueba('si la app no puede seguir, su botón trae la versión nueva', { sinInter
+   await s.borrar();
+ });
+ 
+-for (const [cual, archivo] of [['el programa', 'index-'], ['la lista de alimentos', 'alimentos-']]) prueba(`si ${cual} no bajó completo no queda en blanco, y se puede bajar otra vez`, { sinInternet: true, permitirErrores: true }, async ({ p, contexto, tocar }) => {
++prueba('si el programa no bajó completo no queda en blanco, y se puede bajar otra vez', { sinInternet: true, permitirErrores: true }, async ({ p, contexto, tocar }) => {
+   const s = await sitioPropio();
+   await p.goto(`${s.url}/`);
+   await p.locator('.app').waitFor();
+   await sembrar(p, { finanzas: datos });
+   await guardarApp(p);
+   // Se daña a propósito el archivo que quedó guardado en el celular.
+-  const danados = await p.evaluate(async (archivo) => {
++  const danados = await p.evaluate(async () => {
+     let n = 0;
+     for (const nombre of await caches.keys()) {
+       const guardado = await caches.open(nombre);
+       for (const pedido of await guardado.keys()) {
+-        if (!pedido.url.includes(`/assets/${archivo}`) || !pedido.url.includes('.js')) continue;
++        if (!/\/assets\/index-.*\.js/.test(pedido.url)) continue;
+         await guardado.put(pedido, new Response('<!doctype html>', { headers: { 'Content-Type': 'text/html' } }));
+         n++;
+       }
+     }
+     return n;
+-  }, archivo);
++  });
+   igual(danados, 1);
+   await contexto.setOffline(true);
+   await p.reload();
+@@ -174,8 +184,7 @@ prueba('si falta un archivo al publicar, el celular se queda con la versión que
+   await guardarApp(p);
+   await s.publicarOtra();
+   await rm(join(s.carpeta, 'arranque.js'));
+-  const sw = join(s.carpeta, 'sw.js');
+-  await writeFile(sw, (await readFile(sw, 'utf8')).replace(/(url:"arranque\.js",revision:")\w+/, '$1otra'));
++  await cambiarHuella(s.carpeta, 'arranque.js', huellaDe('otro'));
+   await p.evaluate(async () => (await navigator.serviceWorker.ready).update().catch(() => {}));
+   await p.waitForTimeout(600);
+   igual(await p.locator('.version-nueva').count(), 0);
+diff --git a/pruebas/servidor.mjs b/pruebas/servidor.mjs
+index 16a6ca1..a2cdad5 100644
+--- a/pruebas/servidor.mjs
++++ b/pruebas/servidor.mjs
+@@ -7,6 +7,7 @@
+ import { createServer } from 'node:http';
+ import { readFile } from 'node:fs/promises';
+ import { extname, join, normalize, resolve } from 'node:path';
++import { gzipSync } from 'node:zlib';
+ 
+ const TIPOS = {
+   '.html': 'text/html; charset=utf-8',
+@@ -38,13 +39,15 @@ async function leerReglas(carpeta) {
+ 
+ const coincide = (donde, ruta) => (donde.endsWith('*') ? ruta.startsWith(donde.slice(0, -1)) : donde === ruta);
+ 
+-/** Entrega un archivo de la carpeta, o un 404. */
++/** Entrega un archivo de la carpeta, o un 404. El texto va comprimido, como en los dos sitios. */
+ async function entregar(respuesta, carpeta, ruta) {
+   const archivo = join(carpeta, normalize(ruta === '/' ? '/index.html' : ruta));
+   const cuerpo = archivo.startsWith(carpeta) ? await readFile(archivo).catch(() => null) : null;
+   if (!cuerpo) return respuesta.writeHead(404).end();
+   respuesta.setHeader('Content-Type', TIPOS[extname(archivo)] ?? 'application/octet-stream');
+-  respuesta.end(cuerpo);
++  if (!/\.(html|js|css|svg|json|webmanifest)$/.test(archivo)) return respuesta.end(cuerpo);
++  respuesta.setHeader('Content-Encoding', 'gzip');
++  respuesta.end(gzipSync(cuerpo));
+ }
+ 
+ async function comoCloudflare(carpeta) {
+@@ -69,12 +72,16 @@ function comoGitHub(carpetas) {
+   };
+ }
+ 
+-/** `vecinas`: otras apps publicadas en la misma dirección. Solo pasa en GitHub Pages. */
+-export async function servir(carpeta = 'dist', puerto = 0, vecinas = null) {
++/**
++ * `vecinas`: otras apps publicadas en la misma dirección. Solo pasa en GitHub Pages.
++ * `antes`: recibe cada pedido antes de responderlo; si devuelve true, ya respondió. Sirve para fingir fallas.
++ */
++export async function servir(carpeta = 'dist', puerto = 0, vecinas = null, antes = null) {
+   const enGitHub = !!vecinas || process.env.SITIO === 'github';
+   const responder = enGitHub ? comoGitHub({ pagina: carpeta, ...vecinas }) : await comoCloudflare(resolve(carpeta));
+   const servidor = createServer((pedido, respuesta) => {
+     const { pathname, search } = new URL(pedido.url, 'http://x');
++    if (antes?.(pathname, respuesta)) return;
+     return responder(respuesta, decodeURIComponent(pathname), search);
+   });
+   await new Promise((listo) => servidor.listen(puerto, '127.0.0.1', listo));
+diff --git a/src/App.tsx b/src/App.tsx
+index d370f3a..0c389ab 100644
+--- a/src/App.tsx
++++ b/src/App.tsx
+@@ -1,15 +1,19 @@
+ import { useState } from 'react';
+ import { ajustes, ponerModulo } from './base/ajustes';
++import { pendiente } from './base/version';
+ import { useCapa } from './base/useCapa';
+-import Alimentacion, { type VistaAlimentacion } from './modulos/alimentacion/Alimentacion';
++import type { VistaAlimentacion } from './modulos/alimentacion/Alimentacion';
+ import type { IdModulo } from './modulos/catalogo';
+-import Finanzas, { type VistaFinanzas } from './modulos/finanzas/Finanzas';
++import type { VistaFinanzas } from './modulos/finanzas/Finanzas';
++import { usePaquete } from './modulos/paquetes';
+ import Ajustes from './pantallas/Ajustes';
+ import Inicio from './pantallas/Inicio';
+ import Tienda from './pantallas/Tienda';
+ import TraerDatos, { type Fuente } from './pantallas/TraerDatos';
+ import AvisoVersion from './piezas/AvisoVersion';
+ import BarraAbajo from './piezas/BarraAbajo';
++import FaltaBajar from './piezas/FaltaBajar';
++import Icono from './piezas/Icono';
+ 
+ type Seccion = 'inicio' | 'tienda' | 'ajustes';
+ type Lugar =
+@@ -40,6 +44,7 @@ const ANOTAR: Record<IdModulo, Lugar> = {
+ const ATAJOS: Record<string, IdModulo> = { anotar: 'finanzas', comida: 'alimentacion' };
+ function lugarInicial(): Lugar {
+   const pide = new URLSearchParams(location.search).get('abrir');
++  if (pendiente()) return { en: 'tienda' };
+   if (!pide) return INICIO;
+   history.replaceState(null, '', location.pathname);
+   const id = Object.hasOwn(ATAJOS, pide) ? ATAJOS[pide] : null;
+@@ -56,6 +61,8 @@ function anterior(l: Lugar): Lugar {
+ 
+ export default function App() {
+   const [lugar, setLugar] = useState<Lugar>(lugarInicial);
++  const finanzas = usePaquete('finanzas');
++  const alimentacion = usePaquete('alimentacion');
+ 
+   useCapa(lugar.en !== 'inicio', 'pantalla', () => {
+     const a = anterior(lugar);
+@@ -69,8 +76,8 @@ export default function App() {
+   return (
+     <div className="app">
+       <AvisoVersion />
+-      {lugar.en === 'finanzas' && (
+-        <Finanzas
++      {lugar.en === 'finanzas' && finanzas && (
++        <finanzas.Pantalla
+           vista={lugar.vista}
+           anotar={lugar.anotar}
+           alCambiarVista={(vista) => setLugar({ en: 'finanzas', vista })}
+@@ -78,14 +85,26 @@ export default function App() {
+           alTraer={() => traer('mis-finanzas')}
+         />
+       )}
+-      {lugar.en === 'alimentacion' && (
+-        <Alimentacion
++      {lugar.en === 'alimentacion' && alimentacion && (
++        <alimentacion.Pantalla
+           vista={lugar.vista}
+           alCambiarVista={(vista) => setLugar({ en: 'alimentacion', vista })}
+           alSalir={() => setLugar(INICIO)}
+           alTraer={() => traer('avocado')}
+         />
+       )}
++      {((lugar.en === 'finanzas' && !finanzas) || (lugar.en === 'alimentacion' && !alimentacion)) && (
++        <>
++          <header className="cabeza">
++            <button type="button" className="boton-icono" onClick={() => setLugar(INICIO)} aria-label="Volver">
++              <Icono nombre="atras" />
++            </button>
++          </header>
++          <main className="contenido">
++            <FaltaBajar id={lugar.en} />
++          </main>
++        </>
++      )}
+       {lugar.en === 'traer' && (
+         <TraerDatos
+           fuente={lugar.fuente}
+diff --git a/src/base/ajustes.ts b/src/base/ajustes.ts
+index 0608a12..e9bdbbe 100644
+--- a/src/base/ajustes.ts
++++ b/src/base/ajustes.ts
+@@ -28,5 +28,5 @@ export const ajustes = crearCajon('ajustes', leerAjustes);
+ export const ponerModulo = (a: Ajustes, id: IdModulo): Ajustes =>
+   a.modulos.includes(id) ? a : { ...a, modulos: [...a.modulos, id], desde: a.desde || new Date().toISOString() };
+ 
+-/** Quitar un módulo solo lo esconde: sus datos se quedan en su cajón. */
++/** Quitar un módulo no borra sus datos: se quedan en su cajón. */
+ export const quitarModulo = (a: Ajustes, id: IdModulo): Ajustes => ({ ...a, modulos: a.modulos.filter((m) => m !== id) });
+diff --git a/src/base/bajar.ts b/src/base/bajar.ts
+new file mode 100644
+index 0000000..1d0c410
+--- /dev/null
++++ b/src/base/bajar.ts
+@@ -0,0 +1,169 @@
++/*
++ * Lo que se guarda en el celular para abrir sin internet: la base de la app y los módulos agregados.
++ *
++ * La base es un paquete y cada módulo es otro. Cada versión de un paquete se guarda aparte, se usa solo
++ * si está completa y no se vuelve a tocar. Así, si algo sale mal al bajar una nueva, lo que ya servía
++ * sigue sirviendo: ni a medias, ni mezclado con otra versión, ni trabado. Lo usan la app y src/sw.ts.
++ */
++
++export interface Archivo {
++  url: string;
++  /** SHA-256 del archivo: si no coincide, llegó dañado o es de otra versión */
++  huella: string;
++  /** De qué paquete es, con la marca de su contenido: si cambia un solo archivo, es otro paquete */
++  paquete: string;
++  /** Solo la página principal: la reconoce aunque el servidor le haya agregado algo suyo */
++  marca?: string;
++}
++
++/** Dónde se guarda su paquete. Termina en la dirección de la app: en GitHub Pages hay otras en el mismo sitio. */
++export const lugarDe = (a: Archivo, direccion: string) => `${a.paquete}-${direccion}`;
++/**
++ * Con qué dirección se pide y se guarda un archivo. Lleva la huella: así ni el navegador ni los
++ * servidores del camino entregan una copia vieja que tengan guardada.
++ */
++export const claveDe = (a: Archivo, direccion: string) => `${new URL(a.url, direccion).href}?${a.huella}`;
++
++/** No bajó. El mensaje le dice a la persona qué hacer. */
++export class NoBajo extends Error {}
++/** El servidor ya no tiene ese archivo: casi siempre, porque se publicó otra versión de la app. */
++export class NoEsElMismo extends NoBajo {}
++/** Bajó completo, pero el navegador no lo abrió. */
++export class NoAbrio extends NoBajo {}
++
++/** Cuánto silencio se aguanta. No es el tiempo total: con mala señal, un módulo pesado se demora. */
++const SILENCIO_MS = 20_000;
++const A_LA_VEZ = 4;
++
++/** Pide un archivo y lo recibe completo. Se rinde solo si deja de llegar. */
++async function traer(url: string) {
++  const corte = new AbortController();
++  let reloj = setTimeout(() => corte.abort(), SILENCIO_MS);
++  try {
++    const respuesta = await fetch(url, { cache: 'reload', signal: corte.signal });
++    const partes: Uint8Array<ArrayBuffer>[] = [];
++    const lector = respuesta.body?.getReader();
++    for (let p = await lector?.read(); p && !p.done; p = await lector?.read()) {
++      partes.push(p.value);
++      clearTimeout(reloj);
++      reloj = setTimeout(() => corte.abort(), SILENCIO_MS);
++    }
++    return { respuesta, cuerpo: await new Blob(partes).arrayBuffer() };
++  } catch {
++    throw new NoBajo('No se pudo bajar. Revisa el internet y vuelve a intentarlo.');
++  } finally {
++    clearTimeout(reloj);
++  }
++}
++
++async function esElMismo({ huella, marca }: Archivo, cuerpo: ArrayBuffer) {
++  const bytes = new Uint8Array(await crypto.subtle.digest('SHA-256', cuerpo));
++  if ([...bytes].map((b) => b.toString(16).padStart(2, '0')).join('') === huella) return true;
++  return !!marca && new TextDecoder().decode(cuerpo).includes(marca);
++}
++
++export const pausa = (ms: number) => new Promise<undefined>((seguir) => setTimeout(seguir, ms));
++
++/*
++ * Si el celular cierra la app a la fuerza justo mientras se guarda un archivo, ese lugar puede quedar
++ * trabado: no contesta más, hasta que se reinicie el navegador. Se puede botar y empezar de nuevo.
++ * Nunca se busca con `caches.match`: preguntarle así a un lugar trabado traba también a los demás.
++ */
++const CALLADO_MS = 3000;
++
++/** Con el turno en la mano. Si otro lugar va y viene y este sigue callado, no es que el celular esté lento. */
++async function estaTrabado(guardado: Cache, direccion: string) {
++  const contesta = guardado.match(direccion).then(() => true);
++  if (await Promise.race([contesta, pausa(CALLADO_MS)])) return false;
++  const prueba = `prueba-${direccion}`;
++  await caches.delete(prueba);
++  const otro = await caches.open(prueba);
++  await otro.put(direccion, new Response());
++  await otro.match(direccion);
++  await caches.delete(prueba);
++  return !(await Promise.race([contesta, pausa(2000)]));
++}
++
++/** Lo que hay en un lugar. Nada, si está trabado. */
++export async function loQueHay(lugar: string) {
++  const guardado = await caches.open(lugar);
++  const claves = (await Promise.race([guardado.keys(), pausa(CALLADO_MS)])) ?? [];
++  return new Map(claves.map((k) => [k.url, guardado]));
++}
++
++/** Lo que ya está en otros paquetes. Casi todo lo pesado queda igual de una versión a otra: se copia, no se baja. */
++async function loDeOtros(lugar: string, direccion: string) {
++  const otros = (await caches.keys()).filter((x) => x !== lugar && x.endsWith(direccion));
++  return new Map((await Promise.all(otros.map(loQueHay))).flatMap((x) => [...x]));
++}
++
++async function bajarUno(a: Archivo, clave: string) {
++  const { respuesta, cuerpo } = await traer(clave);
++  if (respuesta.status === 404) throw new NoEsElMismo('Se está publicando una versión nueva. Vuelve a intentarlo en unos minutos.');
++  if (!respuesta.ok) throw new NoBajo('El sitio de la app no respondió bien. Vuelve a intentarlo en unos minutos.');
++  if (!(await esElMismo(a, cuerpo))) throw new NoEsElMismo('No llegó bien y no se guardó. Vuelve a intentarlo.');
++  // Ya está descomprimido: lo que decía cómo venía por el camino no se guarda.
++  const headers = new Headers(respuesta.headers);
++  for (const h of ['Content-Encoding', 'Content-Length']) headers.delete(h);
++  return new Response(cuerpo, { headers });
++}
++
++async function completarPaquete(archivos: readonly Archivo[], direccion: string, aFondo: boolean) {
++  const lugar = lugarDe(archivos[0], direccion);
++  let guardado = await caches.open(lugar);
++  if (await estaTrabado(guardado, direccion)) {
++    await caches.delete(lugar);
++    guardado = await caches.open(lugar);
++  }
++  const hay = new Set((await guardado.keys()).map((k) => k.url));
++  const cola = archivos.filter((a) => aFondo || !hay.has(claveDe(a, direccion)));
++  if (!cola.length) return;
++  const otros = await loDeOtros(lugar, direccion);
++  /** Una copia que ya esté en el celular, si está sana. */
++  const copia = async (a: Archivo, clave: string, donde?: Cache) => {
++    const r = await donde?.match(clave);
++    const cuerpo = await r?.arrayBuffer();
++    return r && cuerpo && (await esElMismo(a, cuerpo)) ? new Response(cuerpo, { headers: r.headers }) : null;
++  };
++  let fallo: unknown;
++  const siguiente = async () => {
++    for (let a = cola.shift(); a; a = cola.shift()) {
++      const clave = claveDe(a, direccion);
++      try {
++        if (await copia(a, clave, guardado)) continue;
++        await guardado.put(clave, (await copia(a, clave, otros.get(clave))) ?? (await bajarUno(a, clave)));
++      } catch (e) {
++        fallo ??= e;
++        cola.length = 0;
++      }
++    }
++  };
++  await Promise.all(Array.from({ length: A_LA_VEZ }, siguiente));
++  if (fallo) throw fallo;
++}
++
++/**
++ * Baja lo que falte y revisa que llegue completo. Lo que ya está no se baja otra vez: si se corta,
++ * el siguiente intento sigue donde iba. Con `aFondo` revisa también lo que ya estaba guardado.
++ */
++export async function completar(archivos: readonly Archivo[], direccion: string, aFondo = false): Promise<void> {
++  for (const paquete of new Set(archivos.map((a) => a.paquete))) {
++    const suyos = archivos.filter((a) => a.paquete === paquete);
++    await conTurno(lugarDe(suyos[0], direccion), () => completarPaquete(suyos, direccion, aFondo));
++  }
++}
++
++/** Hay navegadores que no dejan guardar archivos: algunas ventanas privadas, o una página dentro de otra. */
++export async function sePuedeGuardar([a]: readonly Archivo[], direccion: string) {
++  let lugar: Cache | undefined;
++  try {
++    lugar = await Promise.race([caches.open(lugarDe(a, direccion)), pausa(CALLADO_MS)]);
++  } catch {
++    return false;
++  }
++  if (!lugar) throw new Error('Lo guardado no contesta'); // no es que no deje: hay que decir que no quedó guardado
++  return true;
++}
++
++/** Una cosa a la vez: que dos no guarden en el mismo lugar, ni se limpie mientras se agrega un módulo. */
++export const conTurno = <T>(que: string, hacer: () => Promise<T>): Promise<T> => (navigator.locks ? navigator.locks.request(`modulos-${que}`, hacer) : hacer());
+diff --git a/src/base/version.ts b/src/base/version.ts
+index 7656a08..d86a0fd 100644
+--- a/src/base/version.ts
++++ b/src/base/version.ts
+@@ -1,25 +1,131 @@
++import { useSyncExternalStore } from 'react';
++import { esModulo, type IdModulo } from '../modulos/catalogo';
++import { NoBajo } from './bajar';
++
++/** Con mala señal no se espera más. */
++const ESPERA_MS = 6000;
++/** Cada cuánto se busca una versión nueva, como mucho, si la app sigue abierta. */
++const CADA_MS = 60 * 60 * 1000;
++
++let hayNueva = false;
++const oyentes = new Set<() => void>();
++const recargar = () => location.reload();
++
++/**
++ * Prepara la app para funcionar sin internet y avisa cuando una versión nueva queda lista para entrar,
++ * aunque ya viniera bajando cuando se abrió la app.
++ */
++export async function vigilarVersiones() {
++  if (!import.meta.env.PROD || !navigator.serviceWorker) return; // con `npm run dev` no hay
++  if (document.readyState !== 'complete') await new Promise((lista) => window.addEventListener('load', lista, { once: true }));
++  const registro = await navigator.serviceWorker.register('./sw.js');
++  // En GitHub Pages, Mis Finanzas borra al instalarse lo que las demás apps tenían guardado.
++  registro.active?.postMessage({ type: 'COMPLETAR' });
++
++  const mirar = () => {
++    registro.installing?.addEventListener('statechange', mirar);
++    if (!registro.waiting || !registro.active) return; // en la primera visita no hay nada que avisar
++    registro.waiting.postMessage({ type: 'COMPLETAR' });
++    // Entra cuando la persona lo pida, aquí o en otra ventana. Lo de esta deja de estar guardado.
++    navigator.serviceWorker.addEventListener('controllerchange', recargar);
++    hayNueva = true;
++    for (const avisar of oyentes) avisar();
++  };
++  registro.addEventListener('updatefound', mirar);
++  mirar();
++
++  let ultima = Date.now();
++  document.addEventListener('visibilitychange', () => {
++    if (document.visibilityState !== 'visible' || Date.now() - ultima < CADA_MS) return;
++    ultima = Date.now();
++    registro.update().catch(() => {}); // sin internet: se intenta después
++  });
++}
++
++export const useHayNueva = () =>
++  useSyncExternalStore(
++    (f) => {
++      oyentes.add(f);
++      return () => oyentes.delete(f);
++    },
++    () => hayNueva,
++  );
++
++/** Espera a que una versión llegue a donde se dice. Si no llega, no se espera más de `ms`. */
++const llegarA = (cual: ServiceWorker, estados: ServiceWorkerState[], ms: number) =>
++  new Promise<void>((lista) => {
++    const mirar = () => estados.includes(cual.state) && lista();
++    cual.addEventListener('statechange', mirar);
++    mirar();
++    window.setTimeout(lista, ms);
++  });
++
++/** Busca la versión más nueva y la baja. Devuelve la que quedó lista para entrar, si hay. */
++async function traerNueva(ms: number) {
++  const registro = await navigator.serviceWorker?.getRegistration();
++  await registro?.update().catch(() => {}); // sin internet sirve la que ya esté bajada
++  if (!registro?.active) return null; // primera visita: la que está abierta es la única
++  if (registro.installing) await llegarA(registro.installing, ['installed', 'redundant'], ms);
++  return registro.waiting;
++}
++
++async function abrir(nueva: ServiceWorker | null) {
++  for (let cual = nueva; cual; ) {
++    cual.postMessage({ type: 'SKIP_WAITING' });
++    await llegarA(cual, ['activated', 'redundant'], ESPERA_MS);
++    // Si justo la reemplazó otra más nueva, se sigue con esa.
++    const otra = (await navigator.serviceWorker.getRegistration())?.waiting;
++    cual = cual.state === 'redundant' && otra ? otra : null;
++  }
++  recargar();
++}
++/** Pone la que está lista para entrar y vuelve a abrir la app. */
++export const ponerLaNueva = async () => abrir((await navigator.serviceWorker.getRegistration())?.waiting ?? null);
++
+ /**
+  * Busca la versión más nueva de la app, la pone y vuelve a abrir. Es para cuando la app no
+- * puede seguir como está; sin internet, abre otra vez la que hay.
++ * puede seguir como está; si no hay otra, abre otra vez la que hay.
+  */
+-export async function abrirLaMasNueva() {
++export const abrirLaMasNueva = async () => abrir(await traerNueva(ESPERA_MS));
++
++/** Si hay una versión lista para entrar, le pide que baje lo que le falte de los módulos agregados. */
++export async function completarLaNueva() {
++  (await navigator.serviceWorker?.getRegistration())?.waiting?.postMessage({ type: 'COMPLETAR' });
++}
++
++const PENDIENTE = 'agregar';
++
++/** El módulo que se estaba agregando cuando la app se abrió otra vez, si hay. */
++export function pendiente(): IdModulo | null {
+   try {
+-    const registro = await navigator.serviceWorker?.getRegistration();
+-    await registro?.update();
+-    const nueva = registro?.installing ?? registro?.waiting;
+-    if (nueva) {
+-      await new Promise<void>((lista) => {
+-        const mirar = () => {
+-          if (nueva.state === 'installed') nueva.postMessage({ type: 'SKIP_WAITING' });
+-          if (nueva.state === 'activated' || nueva.state === 'redundant') lista();
+-        };
+-        nueva.addEventListener('statechange', mirar);
+-        mirar();
+-        window.setTimeout(lista, 6000); // con mala señal no se espera más
+-      });
+-    }
++    const id = sessionStorage.getItem(PENDIENTE);
++    return esModulo(id) ? id : null;
+   } catch {
+-    /* sin internet */
++    return null; // el navegador no deja guardar nada
+   }
+-  location.reload();
++}
++export function tomarPendiente() {
++  const id = pendiente();
++  if (id) sessionStorage.removeItem(PENDIENTE);
++  return id;
++}
++
++/** Si ya hay otra versión bajada o bajando. */
++export async function hayOtraVersion() {
++  const registro = await navigator.serviceWorker?.getRegistration();
++  return !!registro?.active && !!(registro.waiting || registro.installing);
++}
++
++/**
++ * Un módulo se agrega siempre en la versión más nueva: así no queda en una que ya va de salida. Si hay
++ * otra, la pone y al abrir sigue agregándolo; si no hay, no hace nada, a menos que haya que `recargar`.
++ */
++export async function actualizarYSeguir(id: IdModulo, { sigueAqui, recargar }: { sigueAqui: () => boolean; recargar: boolean }) {
++  const nueva = await traerNueva(60_000);
++  if (!nueva && !recargar) return;
++  sessionStorage.setItem(PENDIENTE, id);
++  // Si ya está en otra cosa no se recarga: perdería lo que esté escribiendo.
++  if (!sigueAqui()) throw new NoBajo('Hay una versión nueva. Actualiza la app para terminar de agregarlo.');
++  await abrir(nueva);
++  await new Promise(() => {}); // la página ya se está abriendo otra vez
+ }
+diff --git a/src/main.tsx b/src/main.tsx
+index 789e631..d2221f9 100644
+--- a/src/main.tsx
++++ b/src/main.tsx
+@@ -7,9 +7,10 @@ import { antes } from './base/copia';
+ import { vigilarInstalacion } from './base/instalar';
+ import { vigilarPantalla } from './base/pantalla';
+ import { vigilarTema } from './base/tema';
+-import { abrirLaMasNueva } from './base/version';
++import { abrirLaMasNueva, vigilarVersiones } from './base/version';
+ import { alimentacion } from './modulos/alimentacion/datos';
+ import { finanzas } from './modulos/finanzas/datos';
++import { cargar, vigilarModulos } from './modulos/paquetes';
+ import { ProveedorAvisos } from './piezas/avisos';
+ import Barrera from './piezas/Barrera';
+ import './estilos/base.css';
+@@ -17,8 +18,6 @@ import './estilos/piezas.css';
+ import './estilos/pantallas.css';
+ import './estilos/modulos.css';
+ import './modulos/baldosas/baldosas.css';
+-import './modulos/finanzas/finanzas.css';
+-import './modulos/alimentacion/alimentacion.css';
+ 
+ vigilarTema();
+ vigilarPantalla();
+@@ -33,8 +32,14 @@ const ESPERA_MS = 5000;
+ async function arrancar() {
+   // Aunque salga ese aviso se sigue esperando: apenas el celular responda, la app abre sola.
+   const demora = setTimeout(() => noAbrio('demorado'), ESPERA_MS);
++  // Los módulos agregados se van abriendo mientras llegan los datos.
++  const deAjustes = ajustes.cargar();
++  const modulos = deAjustes.then(
++    () => Promise.allSettled(ajustes.valor().modulos.map(cargar)),
++    () => {},
++  );
+   try {
+-    await Promise.all([ajustes, finanzas, alimentacion, antes].map((c) => c.cargar()));
++    await Promise.all([deAjustes, ...[finanzas, alimentacion, antes].map((c) => c.cargar())]);
+   } catch (e) {
+     console.error(e);
+     noAbrio(e instanceof DatosMasNuevos ? 'nueva' : 'error');
+@@ -42,6 +47,10 @@ async function arrancar() {
+   } finally {
+     clearTimeout(demora);
+   }
++  // Lo normal es que los módulos ya estén en el celular y abran de una. Si alguno falta, no se espera más.
++  await Promise.race([modulos, new Promise((r) => setTimeout(r, 1500))]);
++  vigilarModulos();
++  vigilarVersiones().catch((e) => console.warn('Sin modo sin internet:', e));
+   raiz.render(
+     <StrictMode>
+       <Barrera>
+diff --git a/src/modulos/alimentacion/paquete-alimentacion.ts b/src/modulos/alimentacion/paquete-alimentacion.ts
+new file mode 100644
+index 0000000..d9dbb9d
+--- /dev/null
++++ b/src/modulos/alimentacion/paquete-alimentacion.ts
+@@ -0,0 +1,5 @@
++/** Lo que se baja al agregar Alimentación. */
++import './alimentacion.css';
++
++export { default as Pantalla } from './Alimentacion';
++export { default as Tarjeta } from './TarjetaAlimentacion';
+diff --git a/src/modulos/finanzas/paquete-finanzas.ts b/src/modulos/finanzas/paquete-finanzas.ts
+new file mode 100644
+index 0000000..e13f96b
+--- /dev/null
++++ b/src/modulos/finanzas/paquete-finanzas.ts
+@@ -0,0 +1,5 @@
++/** Lo que se baja al agregar Finanzas. */
++import './finanzas.css';
++
++export { default as Pantalla } from './Finanzas';
++export { default as Tarjeta } from './TarjetaFinanzas';
+diff --git a/src/modulos/paquetes.ts b/src/modulos/paquetes.ts
+new file mode 100644
+index 0000000..64cb7ea
+--- /dev/null
++++ b/src/modulos/paquetes.ts
+@@ -0,0 +1,124 @@
++import { useSyncExternalStore } from 'react';
++import { ajustes, ponerModulo } from '../base/ajustes';
++import { completar, conTurno, NoAbrio, NoBajo, NoEsElMismo, sePuedeGuardar, type Archivo } from '../base/bajar';
++import { actualizarYSeguir, completarLaNueva, hayOtraVersion } from '../base/version';
++import type { IdModulo } from './catalogo';
++
++/** El código de cada módulo. No se pide hasta que esté completo en el celular. */
++const CODIGO = {
++  finanzas: () => import('./finanzas/paquete-finanzas'),
++  alimentacion: () => import('./alimentacion/paquete-alimentacion'),
++};
++type Paquete<I extends IdModulo> = Awaited<ReturnType<(typeof CODIGO)[I]>>;
++
++/** La lista va dentro de la página: así siempre es la de esta versión. Con `npm run dev` no hay. */
++const LISTA = JSON.parse(document.getElementById('paquetes')?.textContent ?? 'null') as Record<IdModulo, Archivo[]> | null;
++const DIRECCION = new URL('./', document.baseURI).href;
++/** Baja lo que le falte a un módulo y lo guarda. Si el navegador no deja guardar, nada: ahí se usa con internet. */
++async function guardarlo(id: IdModulo, aFondo = false) {
++  if (LISTA && (await sePuedeGuardar(LISTA[id], DIRECCION))) await completar(LISTA[id], DIRECCION, aFondo);
++}
++
++export type Estado = 'sin-bajar' | 'bajando' | 'listo' | 'falta';
++const listos = new Map<IdModulo, unknown>();
++const estados = new Map<IdModulo, Estado>();
++const enCurso = new Map<IdModulo, Promise<void>>();
++const oyentes = new Set<() => void>();
++const avisar = () => {
++  for (const f of oyentes) f();
++};
++const poner = (id: IdModulo, e: Estado) => {
++  estados.set(id, e);
++  avisar();
++};
++
++/**
++ * Deja el módulo listo para usar: completo en el celular y abierto. Si algo falla, no queda a medias.
++ * Aunque ya esté abierto revisa lo guardado: es lo que se necesita la próxima vez, sin internet.
++ */
++export function cargar(id: IdModulo): Promise<void> {
++  const ya = enCurso.get(id);
++  if (ya) return ya;
++  const tarea = (async () => {
++    let sinGuardar: unknown;
++    try {
++      await guardarlo(id).catch((e) => {
++        if (e instanceof NoBajo) throw e;
++        sinGuardar = e; // no cupo, por ejemplo: se puede usar, pero hay que decirlo
++      });
++      if (!listos.has(id)) listos.set(id, await CODIGO[id]().catch((e) => arreglar(id, e)));
++      poner(id, 'listo');
++    } catch (e) {
++      if (!listos.has(id)) poner(id, 'falta');
++      throw e;
++    } finally {
++      enCurso.delete(id);
++    }
++    if (sinGuardar) throw sinGuardar;
++  })();
++  enCurso.set(id, tarea);
++  if (!listos.has(id)) poner(id, 'bajando');
++  return tarea;
++}
++
++/** Está guardado, pero no abre: se revisa a fondo, para que la próxima vez sí. */
++async function arreglar(id: IdModulo, motivo: unknown): Promise<never> {
++  console.warn(motivo);
++  await guardarlo(id, true);
++  throw new NoAbrio('Quedó bajado, pero no abrió. Cierra la app y ábrela otra vez.');
++}
++
++let agregando: IdModulo | null = null;
++
++/**
++ * Lo baja y, solo si quedó completo, lo agrega. Si hay una versión nueva de la app, primero la pone: al
++ * abrir se sigue con `primeraVez` en falso. `sigueAqui` dice si la persona no se ha ido a otra cosa.
++ */
++export async function agregarModulo(id: IdModulo, primeraVez: boolean, sigueAqui: () => boolean) {
++  const alDia = async (recargar = false) => {
++    if (primeraVez) await actualizarYSeguir(id, { sigueAqui, recargar });
++  };
++  agregando = id;
++  avisar();
++  try {
++    for (let quedo = false, otraVez = primeraVez; !quedo; otraVez = false) {
++      if (await hayOtraVersion()) await alDia();
++      quedo = await conTurno(DIRECCION, async () => {
++        await cargar(id);
++        // Si mientras bajaba llegó otra versión, se agrega en esa: aquí quedaría puesto, y a la nueva le faltaría.
++        if (otraVez && (await hayOtraVersion())) return false;
++        await ajustes.cambiar((x) => ponerModulo(x, id));
++        return true;
++      });
++    }
++  } catch (e) {
++    // Lo que falta ya no está en el servidor, o no abrió: puede que haya otra versión.
++    if (e instanceof NoEsElMismo || e instanceof NoAbrio) await alDia(e instanceof NoAbrio);
++    throw e;
++  } finally {
++    agregando = null;
++    avisar();
++  }
++}
++
++/**
++ * Baja lo que falte cada vez que cambia lo agregado: aquí, en otra pestaña o al traer una copia.
++ * También cuando vuelve el internet.
++ */
++export function vigilarModulos() {
++  const revisar = () => Promise.allSettled(ajustes.valor().modulos.map(cargar)).then(completarLaNueva);
++  ajustes.suscribir(revisar);
++  window.addEventListener('online', revisar);
++}
++
++const suscribir = (f: () => void) => {
++  oyentes.add(f);
++  return () => oyentes.delete(f);
++};
++export const useEstado = (id: IdModulo): Estado => useSyncExternalStore(suscribir, () => estados.get(id) ?? 'sin-bajar');
++/** El módulo que se está agregando, si hay alguno. */
++export const useAgregando = () => useSyncExternalStore(suscribir, () => agregando);
++/** El módulo, solo si ya está listo. */
++export function usePaquete<I extends IdModulo>(id: I): Paquete<I> | null {
++  return useEstado(id) === 'listo' ? (listos.get(id) as Paquete<I>) : null;
++}
+diff --git a/src/pantallas/Inicio.tsx b/src/pantallas/Inicio.tsx
+index 5268b1e..341b77d 100644
+--- a/src/pantallas/Inicio.tsx
++++ b/src/pantallas/Inicio.tsx
+@@ -1,21 +1,21 @@
+-import { useState, type ComponentType } from 'react';
++import { useState } from 'react';
+ import { ajustes } from '../base/ajustes';
+ import { useCajon } from '../base/cajon';
+ import { copiaAtrasada, ultimoCambio, useDatosDeAqui } from '../base/copia';
+ import { nombreDia } from '../base/fechas';
+ import { instalar, useInstalar } from '../base/instalar';
+ import { useHoy } from '../base/useHoy';
+-import TarjetaAlimentacion from '../modulos/alimentacion/TarjetaAlimentacion';
+ import { MODULOS, type IdModulo } from '../modulos/catalogo';
+-import TarjetaFinanzas from '../modulos/finanzas/TarjetaFinanzas';
++import { usePaquete } from '../modulos/paquetes';
++import FaltaBajar from '../piezas/FaltaBajar';
+ import Icono from '../piezas/Icono';
+ import { useCopia } from '../piezas/useCopia';
+ 
+ /** Lo que se ve de cada módulo sin entrar. */
+-const TARJETAS: Record<IdModulo, ComponentType<{ hoy: string; alAbrir: () => void; alAnotar: () => void }>> = {
+-  finanzas: TarjetaFinanzas,
+-  alimentacion: TarjetaAlimentacion,
+-};
++function Tarjeta({ id, ...props }: { id: IdModulo; hoy: string; alAbrir: () => void; alAnotar: () => void }) {
++  const p = usePaquete(id);
++  return p ? <p.Tarjeta {...props} /> : <FaltaBajar id={id} />;
++}
+ 
+ interface Props {
+   alAbrir: (id: IdModulo) => void;
+@@ -35,10 +35,9 @@ export default function Inicio({ alAbrir, alAnotar, alIrATienda }: Props) {
+       <main className="contenido">
+         <AvisoInstalar />
+         <AvisoCopia hoy={hoy} />
+-        {a.modulos.map((id) => {
+-          const Tarjeta = TARJETAS[id];
+-          return <Tarjeta key={id} hoy={hoy} alAbrir={() => alAbrir(id)} alAnotar={() => alAnotar(id)} />;
+-        })}
++        {a.modulos.map((id) => (
++          <Tarjeta key={id} id={id} hoy={hoy} alAbrir={() => alAbrir(id)} alAnotar={() => alAnotar(id)} />
++        ))}
+         {vacio && (
+           <section className="panel bienvenida">
+             <span className="baldosas baldosas-por-poner" aria-hidden="true" />
+diff --git a/src/pantallas/Tienda.tsx b/src/pantallas/Tienda.tsx
+index a3aaf34..5426b64 100644
+--- a/src/pantallas/Tienda.tsx
++++ b/src/pantallas/Tienda.tsx
+@@ -1,12 +1,14 @@
+-import { useState } from 'react';
++import { useEffect, useRef, useState } from 'react';
+ import { ajustes, ponerModulo, quitarModulo } from '../base/ajustes';
+ import { useCajon } from '../base/cajon';
+ import { useDatosDeAqui } from '../base/copia';
++import { tomarPendiente } from '../base/version';
+ import { MODULOS, modulo, type IdModulo, type Modulo } from '../modulos/catalogo';
+ import BorrarAlimentacion from '../modulos/alimentacion/HojaBorrar';
+ import { estaVacio } from '../modulos/alimentacion/leer';
+ import BorrarFinanzas from '../modulos/finanzas/HojaBorrar';
+ import { sinTocar } from '../modulos/finanzas/leer';
++import { agregarModulo, useAgregando } from '../modulos/paquetes';
+ import { useGuardar } from '../piezas/avisos';
+ import Hoja from '../piezas/Hoja';
+ import Icono from '../piezas/Icono';
+@@ -14,9 +16,24 @@ import Icono from '../piezas/Icono';
+ export default function Tienda({ alAbrir }: { alAbrir: (id: IdModulo) => void }) {
+   const a = useCajon(ajustes);
+   const guardar = useGuardar();
++  const guardarNuevo = useGuardar(); // bajar un módulo puede demorarse, y mientras tanto lo demás sigue sirviendo
++  const bajando = useAgregando();
+   const [viendo, setViendo] = useState<IdModulo | null>(null);
+ 
+-  const agregar = (m: Modulo) => guardar(() => ajustes.cambiar((x) => ponerModulo(x, m.id)), { texto: `${m.nombre} ya está en Inicio` });
++  const aqui = useRef(true); // si la persona se va a otra pantalla, la app no se recarga sola
++
++  /** Primero baja completo y después se agrega: nunca queda puesto a medias. */
++  const agregar = (m: Modulo, primeraVez = true) =>
++    guardarNuevo(() => agregarModulo(m.id, primeraVez, () => aqui.current), { texto: `${m.nombre} ya está en Inicio` });
++  useEffect(() => {
++    aqui.current = true;
++    const id = tomarPendiente();
++    if (id) agregar(modulo(id), false);
++    return () => {
++      aqui.current = false;
++    };
++    // eslint-disable-next-line react-hooks/exhaustive-deps
++  }, []);
+   const quitar = async (m: Modulo) => {
+     const ok = await guardar(() => ajustes.cambiar((x) => quitarModulo(x, m.id)), {
+       texto: `Quitaste ${m.nombre}. Sus datos siguen guardados`,
+@@ -48,8 +65,8 @@ export default function Tienda({ alAbrir }: { alAbrir: (id: IdModulo) => void })
+                       Abrir
+                     </button>
+                   ) : (
+-                    <button type="button" className="boton" onClick={() => agregar(m)} aria-label={`Agregar ${m.nombre}`}>
+-                      Agregar
++                    <button type="button" className="boton" disabled={!!bajando} onClick={() => agregar(m)} aria-label={`${bajando === m.id ? 'Bajando' : 'Agregar'} ${m.nombre}`}>
++                      {bajando === m.id ? 'Bajando…' : 'Agregar'}
+                     </button>
+                   )}
+                   <button type="button" className="boton boton-suave" onClick={() => setViendo(m.id)} aria-label={`Ver qué trae ${m.nombre}`}>
+@@ -65,6 +82,7 @@ export default function Tienda({ alAbrir }: { alAbrir: (id: IdModulo) => void })
+         <Ficha
+           m={modulo(viendo)}
+           puesto={a.modulos.includes(viendo)}
++          bajando={bajando === viendo}
+           alAgregar={() => agregar(modulo(viendo))}
+           alAbrir={() => alAbrir(viendo)}
+           alQuitar={() => quitar(modulo(viendo))}
+@@ -78,6 +96,7 @@ export default function Tienda({ alAbrir }: { alAbrir: (id: IdModulo) => void })
+ interface PropsFicha {
+   m: Modulo;
+   puesto: boolean;
++  bajando: boolean;
+   alAgregar: () => void;
+   alAbrir: () => void;
+   alQuitar: () => void;
+@@ -85,7 +104,7 @@ interface PropsFicha {
+ }
+ 
+ /** Todo lo que conviene saber de un módulo antes de agregarlo, y cómo quitarlo. */
+-function Ficha({ m, puesto, alAgregar, alAbrir, alQuitar, alCerrar }: PropsFicha) {
++function Ficha({ m, puesto, bajando, alAgregar, alAbrir, alQuitar, alCerrar }: PropsFicha) {
+   const [borrando, setBorrando] = useState(false);
+   const datos = useDatosDeAqui();
+   // Solo con el permiso de Alimentación ya hay algo que borrar.
+@@ -98,8 +117,8 @@ function Ficha({ m, puesto, alAgregar, alAbrir, alQuitar, alCerrar }: PropsFicha
+       alCerrar={alCerrar}
+       pie={
+         m.estado === 'listo' && (
+-          <button type="button" className="boton" onClick={puesto ? alAbrir : alAgregar}>
+-            {puesto ? 'Abrir' : 'Agregar'}
++          <button type="button" className="boton" disabled={bajando} onClick={puesto ? alAbrir : alAgregar}>
++            {puesto ? 'Abrir' : bajando ? 'Bajando…' : 'Agregar'}
+           </button>
+         )
+       }
+@@ -118,7 +137,7 @@ function Ficha({ m, puesto, alAgregar, alAbrir, alQuitar, alCerrar }: PropsFicha
+         <h3>Qué guarda</h3>
+         <p>{m.guarda}</p>
+       </section>
+-      <p className="ayuda">{m.estado === 'listo' ? 'Funciona sin internet.' : 'Todavía lo estamos haciendo.'}</p>
++      <p className="ayuda">{m.estado === 'listo' ? 'Se baja una sola vez. Después funciona sin internet.' : 'Todavía lo estamos haciendo.'}</p>
+       {(puesto || conDatos) && (
+         <div className="acciones-ficha">
+           {puesto && (
+@@ -131,7 +150,7 @@ function Ficha({ m, puesto, alAgregar, alAbrir, alQuitar, alCerrar }: PropsFicha
+               Borrar sus datos
+             </button>
+           )}
+-          <p className="ayuda">Quitarlo solo lo esconde: si lo agregas otra vez, tus datos siguen ahí.</p>
++          <p className="ayuda">Quitarlo no borra tus datos: si lo agregas otra vez, siguen ahí.</p>
+         </div>
+       )}
+       {borrando && <HojaBorrar alCerrar={() => setBorrando(false)} />}
+diff --git a/src/piezas/AvisoVersion.tsx b/src/piezas/AvisoVersion.tsx
+index a8e9e41..ea855b8 100644
+--- a/src/piezas/AvisoVersion.tsx
++++ b/src/piezas/AvisoVersion.tsx
+@@ -1,58 +1,15 @@
+-import { useEffect, useRef } from 'react';
+-import { useRegisterSW } from 'virtual:pwa-register/react';
+-
+-const CADA = 60 * 60 * 1000; // buscar versión nueva cada hora, como mucho
++import { ponerLaNueva, useHayNueva } from '../base/version';
+ 
+ /**
+- * En GitHub Pages la dirección se comparte con Mis Finanzas que, al instalarse, borra lo que las
+- * demás apps guardaron para abrir sin internet. Si pasó, esta se suelta aquí y se guarda completa
+- * la próxima vez que se abra: el navegador no deja hacer las dos cosas en la misma apertura.
+- */
+-async function revisarGuardado(r: ServiceWorkerRegistration) {
+-  if (r.active && !(await caches.keys()).some((c) => c.endsWith(r.scope))) await r.unregister();
+-}
+-
+-/**
+- * Prepara la app para funcionar sin internet y avisa cuando hay una versión nueva.
+- * No se recarga sola: la persona decide cuándo, para no perder algo a medio escribir.
++ * Avisa cuando hay una versión nueva. No se recarga sola: la persona decide cuándo, para no perder
++ * algo a medio escribir.
+  */
+ export default function AvisoVersion() {
+-  const registro = useRef<ServiceWorkerRegistration | undefined>(undefined);
+-  const ultima = useRef(Date.now());
+-  const {
+-    needRefresh: [hayNueva],
+-    updateServiceWorker,
+-  } = useRegisterSW({
+-    onRegisteredSW: (_url, r) => {
+-      registro.current = r;
+-      if (r) revisarGuardado(r).catch(() => {});
+-    },
+-    onRegisterError: (e) => console.warn('Sin modo sin internet:', e),
+-  });
+-
+-  useEffect(() => {
+-    const buscar = () => {
+-      if (document.visibilityState !== 'visible' || Date.now() - ultima.current < CADA) return;
+-      ultima.current = Date.now();
+-      registro.current?.update().catch(() => {
+-        /* sin internet: se intenta después */
+-      });
+-    };
+-    document.addEventListener('visibilitychange', buscar);
+-    return () => document.removeEventListener('visibilitychange', buscar);
+-  }, []);
+-
+-  if (!hayNueva) return null;
+-  const actualizar = () => {
+-    const recargar = () => location.reload();
+-    navigator.serviceWorker.addEventListener('controllerchange', recargar, { once: true });
+-    updateServiceWorker();
+-    window.setTimeout(recargar, 3000); // por si el celular no avisa del cambio
+-  };
++  if (!useHayNueva()) return null;
+   return (
+     <div className="version-nueva" role="status">
+       <span>Hay una versión nueva.</span>
+-      <button type="button" onClick={actualizar}>
++      <button type="button" onClick={ponerLaNueva}>
+         Actualizar
+       </button>
+     </div>
+diff --git a/src/piezas/FaltaBajar.tsx b/src/piezas/FaltaBajar.tsx
+new file mode 100644
+index 0000000..0cdeb65
+--- /dev/null
++++ b/src/piezas/FaltaBajar.tsx
+@@ -0,0 +1,25 @@
++import { modulo, type IdModulo } from '../modulos/catalogo';
++import { cargar, useEstado } from '../modulos/paquetes';
++import Icono from './Icono';
++import { useGuardar } from './avisos';
++
++/** El módulo está agregado, pero a este celular le falta bajarlo. Sus datos sí están. */
++export default function FaltaBajar({ id }: { id: IdModulo }) {
++  const bajando = useEstado(id) === 'bajando';
++  const guardar = useGuardar();
++  const { nombre } = modulo(id);
++  return (
++    <section className="panel nota-panel" aria-label={nombre}>
++      <Icono nombre="descargar" />
++      <div>
++        <h2>{bajando ? `Bajando ${nombre}…` : `Falta bajar ${nombre}`}</h2>
++        <p>Tus datos están aquí, completos. Solo falta el módulo, y para traerlo hace falta internet.</p>
++        <div className="fila-botones">
++          <button type="button" className="boton boton-corto" disabled={bajando} onClick={() => guardar(() => cargar(id))}>
++            Bajar
++          </button>
++        </div>
++      </div>
++    </section>
++  );
++}
+diff --git a/src/piezas/avisos.tsx b/src/piezas/avisos.tsx
+index 06ab531..bf73cec 100644
+--- a/src/piezas/avisos.tsx
++++ b/src/piezas/avisos.tsx
+@@ -1,5 +1,6 @@
+ import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
+ import { createPortal } from 'react-dom';
++import { NoBajo } from '../base/bajar';
+ import { DatosMasNuevos } from '../base/cajon';
+ 
+ export interface Aviso {
+@@ -69,6 +70,7 @@ export function vibrar() {
+ }
+ 
+ function motivoDelFallo(e: unknown): string {
++  if (e instanceof NoBajo) return e.message;
+   if (e instanceof DatosMasNuevos) return 'No se guardó: actualiza la app y vuelve a intentarlo.';
+   if (e instanceof DOMException && e.name === 'QuotaExceededError') return 'No se guardó: el celular no tiene espacio. Libera un poco y vuelve a intentarlo.';
+   return 'No se guardó. Vuelve a intentarlo.';
+diff --git a/src/sw.ts b/src/sw.ts
+new file mode 100644
+index 0000000..471c618
+--- /dev/null
++++ b/src/sw.ts
+@@ -0,0 +1,110 @@
++/// <reference lib="webworker" />
++/*
++ * La parte de la app que trabaja sin internet. Guarda la base y los módulos agregados, todos de la
++ * misma versión: si falta un solo archivo, la versión nueva no entra y el celular sigue con la que tenía.
++ */
++import { leerCajon } from './base/almacen';
++import { claveDe, completar, conTurno, loQueHay, lugarDe, pausa, type Archivo } from './base/bajar';
++
++declare const self: ServiceWorkerGlobalScope & { __WB_MANIFEST: Archivo[] };
++
++const DIRECCION = self.registration.scope;
++/** Todos los archivos de esta versión, con su huella y su paquete. La lista la escribe vite.config.ts. */
++const TODOS = self.__WB_MANIFEST.filter((a) => a.huella);
++const POR_DIRECCION = new Map(TODOS.map((a) => [new URL(a.url, DIRECCION).href, a]));
++const PAGINA = new URL('index.html', DIRECCION).href;
++const moduloDe = (url: string) => url.match(/^modulos\/([\w-]+)\//)?.[1];
++
++const MODULOS = [...new Set(TODOS.map((a) => moduloDe(a.url)))].filter((id) => id !== undefined);
++
++/** Los módulos agregados. Si no se puede leer cuáles son, todos: mejor que sobre a que falte. */
++const agregados = () =>
++  leerCajon('ajustes').then(
++    (r) => (r?.valor as { modulos?: string[] } | undefined)?.modulos ?? [],
++    () => MODULOS,
++  );
++
++/** Baja lo que falte de lo que este celular necesita: la base y los módulos agregados. */
++async function bajarTodo() {
++  const suyos = await agregados();
++  const hacenFalta = TODOS.filter((a) => {
++    const id = moduloDe(a.url);
++    return !id || suyos.includes(id);
++  });
++  await completar(hacenFalta, DIRECCION);
++}
++
++/** Bota lo de versiones anteriores y lo de los módulos que se quitaron. Los datos no viven aquí. */
++async function botarLoQueSobra() {
++  // Lo que no es de esta versión puede ser de la que viene: esa limpia cuando entre.
++  if (self.registration.installing || self.registration.waiting) return;
++  const suyos = await agregados();
++  for (const lugar of await caches.keys()) {
++    if (!lugar.endsWith(DIRECCION)) continue; // es de otra app
++    const archivos = TODOS.filter((a) => lugarDe(a, DIRECCION) === lugar);
++    const id = moduloDe(archivos[0]?.url ?? '');
++    if (archivos.length && (!id || suyos.includes(id))) continue;
++    // Uno completo que no está agregado es que se quitó. Uno a medias es que se cortó al bajarlo: se deja, para seguir.
++    const hay = archivos.length && (await loQueHay(lugar)).size;
++    if (!hay || hay === archivos.length) await caches.delete(lugar);
++  }
++}
++
++/**
++ * Espera a que la app esté abierta. Si una versión nueva termina de entrar justo cuando la app se está
++ * abriendo otra vez, Chrome puede dejar esa pantalla en blanco. Si en medio minuto nadie la abre, entra.
++ */
++async function conLaAppAbierta() {
++  const abierta = () =>
++    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(
++      (l) => l.some((c) => c.url.startsWith(DIRECCION)),
++      () => true,
++    );
++  for (let i = 0; i < 60 && self.registration.active && !(await abierta()); i++) await new Promise((seguir) => setTimeout(seguir, 500));
++}
++
++self.addEventListener('install', (e) => {
++  const entrar = async () => {
++    await bajarTodo();
++    await conLaAppAbierta();
++    // Mientras tanto pudo agregarse un módulo. Se mira con el turno en la mano: el que se agregue después ya
++    // ve esta versión y se pone en ella. Así, a ninguna le falta lo que la app dijo que ya estaba.
++    await conTurno(DIRECCION, bajarTodo);
++  };
++  e.waitUntil(entrar());
++});
++
++self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()));
++
++self.addEventListener('message', (e) => {
++  // Antes de entrar se vuelve a mirar: pudo agregarse un módulo después de bajar esta versión.
++  if (e.data?.type === 'SKIP_WAITING') e.waitUntil(bajarTodo().then(() => self.skipWaiting()));
++  if (e.data?.type === 'COMPLETAR') e.waitUntil(bajarTodo().then(() => conTurno(DIRECCION, botarLoQueSobra)));
++});
++
++/** Lugares que no contestaron. Por ellos no se vuelve a esperar con cada archivo. */
++const callados = new Set<string>();
++
++/** Lo guardado. Si no está, por internet; y si no contesta, lo que llegue primero. */
++async function responder(request: Request, a: Archivo) {
++  const lugar = lugarDe(a, DIRECCION);
++  const guardado = caches
++    .open(lugar)
++    .then((g) => g.match(claveDe(a, DIRECCION)))
++    .then((r) => {
++      callados.delete(lugar);
++      return r ?? Promise.reject(new Error(`No está guardado ${a.url}`));
++    });
++  const r = await Promise.race([guardado, pausa(callados.has(lugar) ? 0 : 4000)]).catch(() => null);
++  if (r) return r;
++  if (r === undefined) callados.add(lugar); // se acabó el tiempo y no contestó
++  return Promise.any([guardado, fetch(request)]);
++}
++
++self.addEventListener('fetch', (e) => {
++  const { request } = e;
++  if (request.method !== 'GET') return;
++  const esLaApp = request.mode === 'navigate' && [DIRECCION, PAGINA].includes(request.url.split(/[?#]/)[0]);
++  const a = POR_DIRECCION.get(esLaApp ? PAGINA : request.url);
++  if (a) e.respondWith(responder(request, a)); // lo que no es de esta versión lo responde el servidor
++});
+diff --git a/tsconfig.json b/tsconfig.json
+index eef9dd4..c69cbec 100644
+--- a/tsconfig.json
++++ b/tsconfig.json
+@@ -13,7 +13,7 @@
+     "allowImportingTsExtensions": true,
+     "allowJs": true,
+     "skipLibCheck": true,
+-    "types": ["vite/client", "vite-plugin-pwa/client"]
++    "types": ["vite/client"]
+   },
+   "include": ["src", "pruebas/*.ts"]
+ }
+diff --git a/vite.config.ts b/vite.config.ts
+index e6d4ad0..d92a40d 100644
+--- a/vite.config.ts
++++ b/vite.config.ts
+@@ -1,4 +1,6 @@
+-import { readFileSync } from 'node:fs';
++import { createHash } from 'node:crypto';
++import { readFileSync, writeFileSync } from 'node:fs';
++import { join } from 'node:path';
+ import type { Plugin } from 'vite';
+ import { defineConfig } from 'vitest/config';
+ import react from '@vitejs/plugin-react';
+@@ -24,6 +26,49 @@ const ponerReglas: Plugin = {
+   },
+ };
+ 
++const huellaDe = (archivo: string) => createHash('sha256').update(readFileSync(archivo)).digest('hex');
++/** La carpeta donde queda la app armada. */
++let salida = 'dist';
++const moduloDe = (archivo: string) => archivo.match(/^modulos\/([\w-]+)\//)?.[1];
++type Listado = { url: string; huella: string }[];
++/** Le pone a cada archivo el nombre de su paquete, con una marca del contenido: si algo cambia, es otro. */
++const enPaquete = (que: string, lista: Listado) => {
++  const paquete = `${que}-${createHash('sha256').update(JSON.stringify(lista)).digest('hex').slice(0, 12)}`;
++  return lista.map((a) => ({ ...a, paquete }));
++};
++
++/** Pone dentro de la página la lista de archivos de cada módulo, con la huella de cada uno y su paquete. */
++const anotarPaquetes: Plugin = {
++  name: 'anotar-paquetes',
++  apply: 'build',
++  configResolved: (c) => void (salida = c.build.outDir),
++  writeBundle({ dir }, archivos) {
++    const listas: Record<string, Listado> = {};
++    for (const [url, a] of Object.entries(archivos)) {
++      const id = moduloDe(url);
++      if (!id) continue;
++      (listas[id] ??= []).push({ url, huella: huellaDe(join(dir!, url)) });
++      const ajeno = a.type === 'chunk' && [...a.imports, ...a.dynamicImports].find((x) => moduloDe(x) && moduloDe(x) !== id);
++      if (ajeno) throw new Error(`El módulo «${id}» usa algo de otro módulo: ${ajeno}`);
++    }
++    const lista = Object.fromEntries(Object.entries(listas).map(([id, l]) => [id, enPaquete(id, l)]));
++    const pagina = join(dir!, 'index.html');
++    const html = readFileSync(pagina, 'utf8').replace('<body>', `<body>\n    <script type="application/json" id="paquetes">${JSON.stringify(lista)}</script>`);
++    // Con la marca se reconoce la página de esta versión aunque el servidor le agregue algo suyo.
++    writeFileSync(pagina, html.replace('<html ', `<html data-version="${createHash('sha256').update(html).digest('hex').slice(0, 16)}" `));
++  },
++};
++/** La lista que recibe src/sw.ts: todo lo que se guarda en el celular, con su huella y su paquete. */
++const conHuella = (urls: string[]) => {
++  const pagina = readFileSync(join(salida, 'index.html'), 'utf8');
++  const deModulos = Object.values(JSON.parse(pagina.match(/id="paquetes">(.+?)<\/script>/)![1]) as Record<string, ReturnType<typeof enPaquete>>).flat();
++  const falta = deModulos.find((a) => !urls.includes(a.url));
++  if (falta) throw new Error(`Sin internet haría falta ${falta.url}: no está en la lista de lo que se guarda`);
++  const base = urls.filter((url) => !moduloDe(url)).map((url) => ({ url, huella: huellaDe(join(salida, url)) }));
++  const marca = pagina.match(/data-version="\w+"/)![0];
++  return [...enPaquete('base', base), ...deModulos].map((a) => ({ ...a, revision: null, size: 0, ...(a.url === 'index.html' && { marca }) }));
++};
++
+ export default defineConfig({
+   // Los mismos archivos sirven en la raíz de una dirección (Cloudflare) o en una carpeta (GitHub Pages).
+   base: './',
+@@ -31,22 +76,34 @@ export default defineConfig({
+   test: { include: ['pruebas/*.test.ts'], css: true },
+   build: {
+     // La base de alimentos va en su propio archivo: cambia poco, y así una versión nueva no la baja otra vez.
+-    rolldownOptions: { output: { codeSplitting: { groups: [{ name: 'alimentos', test: /alimentos\.json$/ }] } } },
++    // Cada módulo queda en su carpeta. Lo que usan varios es de la base.
++    rolldownOptions: {
++      output: {
++        codeSplitting: { groups: [{ name: 'alimentos', test: /alimentos\.json$/ }] },
++        chunkFileNames: ({ name }) => {
++          if (name === 'alimentos') return 'modulos/alimentacion/alimentos-[hash].js';
++          return name.startsWith('paquete-') ? `modulos/${name.slice(8)}/[hash].js` : 'assets/[name]-[hash].js';
++        },
++        assetFileNames: ({ names: [nombre = ''] }) => (nombre.startsWith('paquete-') ? `modulos/${nombre.slice(8).replace(/\..*/, '')}/[hash][extname]` : 'assets/[name]-[hash][extname]'),
++      },
++    },
+   },
+   plugins: [
+     react(),
+     ponerNombre,
+     ponerReglas,
++    anotarPaquetes,
+     VitePWA({
+-      // La app avisa cuando hay versión nueva y la persona decide cuándo ponerla:
+-      // así no se recarga sola mientras alguien está anotando.
+-      registerType: 'prompt',
+-      injectRegister: null,
++      injectRegister: null, // de eso se encarga src/base/version.ts
+       includeManifestIcons: false,
+-      workbox: {
+-        // Lo que se guarda en el celular para funcionar sin internet.
+-        globPatterns: ['**/*.{js,css,html,svg,woff2}'],
+-        cleanupOutdatedCaches: true,
++      strategies: 'injectManifest',
++      srcDir: 'src',
++      filename: 'sw.ts',
++      injectManifest: {
++        // Lo que se guarda en el celular para funcionar sin internet: la base, y de los módulos agregados, todo.
++        globPatterns: ['**/*.{js,css,html,svg,woff2}', 'modulos/**/*'],
++        maximumFileSizeToCacheInBytes: 50 * 1024 * 1024,
++        manifestTransforms: [(lista) => ({ manifest: conHuella([...lista.map((a) => a.url), 'manifest.webmanifest']), warnings: [] })],
+       },
+       manifest: {
+         name: NOMBRE,

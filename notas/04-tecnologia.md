@@ -5,6 +5,7 @@
 | Pieza | Recomendación | Desde |
 |---|---|---|
 | App | Una sola página web que se instala (PWA), con React, Vite y TypeScript: lo mismo de Avocado | Etapa 1 |
+| Módulos | Hoy vienen todos adentro. Recomendado: que cada uno se descargue al agregarlo ([11](11-por-piezas.md)) | Falta decidir |
 | Datos | Primero en el celular | Etapa 1 |
 | Publicación | GitHub Pages mientras solo la pruebo yo | Etapa 1 |
 | | Cloudflare, con dominio propio | Etapa 3 |
@@ -77,8 +78,9 @@ sola vez ✅: Estados Unidos (el porqué está en [05](05-privacidad-y-seguridad
 - Las dos apps guardan en `localStorage` ✅, que llega a unos 5 MB por página 🔎. Quien
   anote mucho gastaría cerca de 1,7 MB al año 🧮. La nueva usa **IndexedDB**, que tiene
   más espacio, y le pide al celular que no borre los datos.
-- En iPhone, Safari y la app instalada guardan por separado 🔎. La app debe decir:
-  «instálala primero y anota después».
+- En iPhone, Safari y la app instalada guardan por separado 🔎. Además, Safari borra lo
+  guardado si se usa siete días sin tocar la página ✅; la app instalada no entra en esa regla
+  🔎. La app debe decir: «instálala primero y anota después».
 
 ## Dónde publicarla
 
@@ -157,4 +159,4 @@ esa dirección 🔎.
 - Supabase: [precios](https://supabase.com/pricing) · [copias](https://supabase.com/docs/guides/platform/backups) · [países](https://supabase.com/docs/guides/platform/regions)
 - Dirección gratis de Cloudflare: [workers.dev](https://developers.cloudflare.com/workers/configuration/routing/workers-dev/)
 - Android: [empacar una página](https://developer.chrome.com/docs/android/trusted-web-activity) · [cuenta](https://support.google.com/googleplay/android-developer/answer/6112435?hl=en) · [prueba con 12 personas](https://support.google.com/googleplay/android-developer/answer/14151465?hl=en) · [personal o empresa](https://support.google.com/googleplay/android-developer/answer/13634885?hl=en-EN) · [formulario de finanzas](https://support.google.com/googleplay/android-developer/answer/13849271?hl=en) y [de salud](https://support.google.com/googleplay/android-developer/answer/14738291?hl=en) · [datos a la vista](https://support.google.com/googleplay/android-developer/answer/139626?hl=en) · [reglas de cobro](https://support.google.com/googleplay/android-developer/answer/10281818?hl=en) · [comisión de hoy](https://support.google.com/googleplay/android-developer/answer/112622?hl=en) y [la nueva](https://support.google.com/googleplay/android-developer/answer/16954621?hl=en)
-- Guardar en el celular: [MDN](https://developer.mozilla.org/en-US/docs/Web/API/Storage_API/Storage_quotas_and_eviction_criteria) · [WebKit](https://webkit.org/blog/14205/)
+- Guardar en el celular: [MDN](https://developer.mozilla.org/en-US/docs/Web/API/Storage_API/Storage_quotas_and_eviction_criteria) · [WebKit](https://webkit.org/blog/14205/) y [los siete días](https://webkit.org/tracking-prevention/)
