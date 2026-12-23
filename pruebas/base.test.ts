@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { ajustarCifra } from '../src/base/cifra';
 import {
-  deFechaAFecha, diaCercano, diaCorto, diasEntre, esFecha, fechaCercana, fechaCorta, inicialDia, mesDe, mesEnFrase, mesesEntre, momento, nombreDia, nombreMes, semanaDe,
+  deFechaAFecha, diaCercano, diaCorto, diasEntre, esFecha, fechaCercana, fechaCorta, inicialDia, mesDe, mesEnFrase, mesesEntre, momento, nombreDia, nombreMes, saludo, semanaDe,
   sumarDias, sumarMeses,
 } from '../src/base/fechas';
 import { compacto, conPuntos, conSigno, cuantos, dinero, enLista, leerMonto, limpiar, minuscula, porciento, sinTildes } from '../src/base/formato';
@@ -53,6 +53,12 @@ describe('fechas', () => {
     const medianoche = new Date(2026, 11, 22, 0, 9).toISOString();
     expect(momento(medianoche, '2026-12-22')).toBe('22 de diciembre, 12:09 a. m.');
     expect(momento('no es fecha', '2026-12-22')).toBe('');
+  });
+  it('saluda según la hora', () => {
+    const a = (hora: number) => saludo(new Date(2026, 11, 22, hora, 59));
+    expect([0, 4, 5, 11, 12, 18, 19, 23].map(a)).toEqual([
+      'Buenas noches', 'Buenas noches', 'Buenos días', 'Buenos días', 'Buenas tardes', 'Buenas tardes', 'Buenas noches', 'Buenas noches',
+    ]);
   });
   it('reconoce una fecha bien escrita', () => {
     expect(esFecha('2026-12-22')).toBe(true);

@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
+import { ajustes } from '../../base/ajustes';
 import { useCajon } from '../../base/cajon';
 import { fechaCercana, sumarDias } from '../../base/fechas';
-import { barraDeModulo } from '../../base/tema';
-import { useHoy } from '../../base/useHoy';
+import { useColoresDe } from '../../base/tema';
+import { useHoy, useSaludo } from '../../base/useHoy';
 import { useGuardar } from '../../piezas/avisos';
 import BarraAbajo from '../../piezas/BarraAbajo';
-import Cenefa from '../../piezas/Cenefa';
 import Icono from '../../piezas/Icono';
 import Agregar from './Agregar';
 import Alimentos from './Alimentos';
@@ -21,6 +21,7 @@ import HojaAlimento from './HojaAlimento';
 import HojaCrear from './HojaCrear';
 import HojaMeta from './HojaMeta';
 import HojaMetaAgua from './HojaMetaAgua';
+import HojaNombre from './HojaNombre';
 import HojaPeso from './HojaPeso';
 import type { AlimentoPorCrear, HojaAlimentacion } from './hojas';
 import HojaSuplemento from './HojaSuplemento';
@@ -34,20 +35,29 @@ import { fraseComida, type Alimento, type Comida, type DatosAlimentacion, type R
 
 export type VistaAlimentacion = 'diario' | 'progreso' | 'peso' | 'alimentos' | 'agregar' | 'opciones';
 
-const TITULOS: Record<Exclude<VistaAlimentacion, 'agregar'>, string> = {
-  diario: 'Alimentación',
+/** El encabezado va del color del fondo, y la barra de arriba del celular también. Son los de alimentacion.css. */
+const BARRA = { claro: '#F3F6E6', oscuro: '#11170D' };
+
+/** El diario saluda, y al anotar se dice de qué día es la comida. */
+const TITULOS: Record<Exclude<VistaAlimentacion, 'diario' | 'agregar'>, string> = {
   progreso: 'Progreso',
-  peso: 'Peso',
+  peso: 'Tu peso',
   alimentos: 'Alimentos',
-  opciones: 'Opciones de Alimentación',
+  opciones: 'Ajustes de Alimentación',
 };
 
 const SECCIONES = [
-  { id: 'diario', texto: 'Diario', icono: 'diario' },
-  { id: 'progreso', texto: 'Progreso', icono: 'resumen' },
-  { id: 'peso', texto: 'Peso', icono: 'peso' },
-  { id: 'alimentos', texto: 'Alimentos', icono: 'alimentos' },
+  { id: 'diario', texto: 'Hoy', icono: 'aguacate' },
+  { id: 'progreso', texto: 'Progreso', icono: 'progreso' },
+  { id: 'opciones', texto: 'Ajustes', icono: 'ajustes' },
 ] as const;
+
+/** Las que no están en la barra: a cuál vuelven, que es la que queda marcada. */
+const DENTRO_DE = {
+  agregar: { id: 'diario', texto: 'Volver al diario' },
+  peso: { id: 'progreso', texto: 'Volver a Progreso' },
+  alimentos: { id: 'opciones', texto: 'Volver a Ajustes' },
+} as const;
 
 /** 'Comida de hoy', 'Comida de ayer' o 'Comida del 19 de diciembre' */
 function tituloAgregar(fecha: string, hoy: string): string {
@@ -66,6 +76,8 @@ interface Props {
 
 export default function Alimentacion({ vista, alCambiarVista, alSalir, alTraer }: Props) {
   const datos = useCajon(alimentacion);
+  const { nombre } = useCajon(ajustes);
+  const saludo = useSaludo();
   const hoy = useHoy();
   const guardar = useGuardar();
   const sumar = useGuardar({ seguidos: true });
@@ -92,10 +104,7 @@ export default function Alimentacion({ vista, alCambiarVista, alSalir, alTraer }
     setFiltro('todos');
   }
 
-  useEffect(() => {
-    barraDeModulo(true);
-    return () => barraDeModulo(false);
-  }, []);
+  useColoresDe('alimentacion', BARRA);
   // Y desde arriba.
   useEffect(() => {
     contenido.current?.scrollTo(0, 0);
@@ -192,8 +201,7 @@ export default function Alimentacion({ vista, alCambiarVista, alSalir, alTraer }
           </button>
           <h1>Alimentación</h1>
         </header>
-        <main className="contenido modulo-alimentacion" ref={contenido}>
-          <Cenefa />
+        <main className="contenido" ref={contenido}>
           <Permiso alAceptar={() => guardar(() => alimentacion.cambiar((d) => aceptar(d, new Date().toISOString())))} alSalir={alSalir} alTraer={alTraer} />
         </main>
       </>
@@ -204,7 +212,7 @@ export default function Alimentacion({ vista, alCambiarVista, alSalir, alTraer }
   const propio = hoja?.que === 'alimento' ? datos.propios.find((a) => a.id === hoja.alimento.id) : undefined;
   const suplemento = hoja?.que === 'suplemento' ? datos.suplementos.find((s) => s.id === hoja.id) : undefined;
   const meta = metaDe(datos, hoy);
-  const deLado = vista === 'opciones' || vista === 'agregar';
+  const dentro = vista === 'agregar' || vista === 'peso' || vista === 'alimentos' ? DENTRO_DE[vista] : null;
   const lista = { datos, busqueda, alBuscar: setBusqueda, filtro, alFiltrar: setFiltro, alCrear: crear };
 
   return (
@@ -213,17 +221,12 @@ export default function Alimentacion({ vista, alCambiarVista, alSalir, alTraer }
         <button
           type="button"
           className="boton-icono"
-          onClick={() => (deLado ? alCambiarVista('diario') : alSalir())}
-          aria-label={deLado ? 'Volver al diario' : 'Volver a Inicio'}
+          onClick={() => (dentro ? alCambiarVista(dentro.id) : alSalir())}
+          aria-label={dentro ? dentro.texto : 'Volver a Inicio'}
         >
           <Icono nombre="atras" />
         </button>
-        <h1>{vista === 'agregar' ? tituloAgregar(fecha, hoy) : TITULOS[vista]}</h1>
-        {!deLado && (
-          <button type="button" className="boton-icono" onClick={() => alCambiarVista('opciones')} aria-label="Opciones de Alimentación">
-            <Icono nombre="ajustes" />
-          </button>
-        )}
+        <h1>{vista === 'diario' ? [saludo, nombre].filter(Boolean).join(', ') : vista === 'agregar' ? tituloAgregar(fecha, hoy) : TITULOS[vista]}</h1>
       </header>
 
       {vista === 'agregar' ? (
@@ -239,18 +242,13 @@ export default function Alimentacion({ vista, alCambiarVista, alSalir, alTraer }
       ) : vista === 'alimentos' ? (
         <Alimentos {...lista} abrir={setHoja} />
       ) : (
-        <main className="contenido modulo-alimentacion" ref={contenido}>
+        <main className="contenido" ref={contenido}>
           {vista === 'diario' && (
             <Diario datos={datos} hoy={hoy} fecha={fecha} alCambiarFecha={setFecha} alAgregar={irAAgregar} abrir={setHoja} alTraer={alTraer} />
           )}
-          {vista === 'progreso' && <Progreso datos={datos} hoy={hoy} abrir={setHoja} alAnotar={() => irAAgregar()} />}
+          {vista === 'progreso' && <Progreso datos={datos} hoy={hoy} abrir={setHoja} alAnotar={() => irAAgregar()} alVerPeso={() => alCambiarVista('peso')} />}
           {vista === 'peso' && <Peso datos={datos} hoy={hoy} abrir={setHoja} />}
-          {vista === 'opciones' && (
-            <>
-              <Cenefa />
-              <Opciones datos={datos} hoy={hoy} abrir={setHoja} alTraer={alTraer} />
-            </>
-          )}
+          {vista === 'opciones' && <Opciones datos={datos} hoy={hoy} abrir={setHoja} alTraer={alTraer} alVerAlimentos={() => alCambiarVista('alimentos')} />}
         </main>
       )}
 
@@ -258,9 +256,11 @@ export default function Alimentacion({ vista, alCambiarVista, alSalir, alTraer }
         <BarraAbajo
           etiqueta="Secciones de Alimentación"
           botones={SECCIONES}
-          actual={vista === 'opciones' ? null : vista}
-          alIr={alCambiarVista}
-          central={{ texto: 'Anotar', icono: 'mas', accion: () => irAAgregar() }}
+          actual={vista === 'peso' || vista === 'alimentos' ? DENTRO_DE[vista].id : vista}
+          alIr={(v) => {
+            if (v === 'diario') setFecha(hoy);
+            alCambiarVista(v);
+          }}
         />
       )}
 
@@ -330,6 +330,7 @@ export default function Alimentacion({ vista, alCambiarVista, alSalir, alTraer }
       {hoja?.que === 'suplemento' && (!hoja.id || suplemento) && (
         <HojaSuplemento suplemento={suplemento} otros={datos.suplementos} alGuardar={guardarSuplemento} alQuitar={borrarSuplemento} alCerrar={cerrar} />
       )}
+      {hoja?.que === 'nombre' && <HojaNombre alCerrar={cerrar} />}
     </>
   );
 }

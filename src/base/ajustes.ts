@@ -1,9 +1,15 @@
 import { crearCajon, DatosMasNuevos } from './cajon';
+import { limpiar } from './formato';
 import { esModulo, type IdModulo } from '../modulos/catalogo';
+
+/** Lo más largo que puede ser el nombre de la persona. */
+export const LARGO_NOMBRE = 30;
 
 /** Lo que es de la app y no de un módulo. */
 export interface Ajustes {
   version: 1;
+  /** Cómo saludar a la persona ('' si no lo ha dicho: es opcional) */
+  nombre: string;
   /** Módulos agregados, en el orden en que se agregaron */
   modulos: IdModulo[];
   /** Cuándo se agregó el primer módulo ('' si ninguno) */
@@ -12,11 +18,14 @@ export interface Ajustes {
   ultimaCopia: string;
 }
 
+export const leerNombre = (x: unknown) => (typeof x === 'string' ? limpiar(limpiar(x).slice(0, LARGO_NOMBRE)) : '');
+
 export function leerAjustes(crudo: unknown): Ajustes {
   const a = (crudo && typeof crudo === 'object' ? crudo : {}) as Record<string, unknown>;
   if (typeof a.version === 'number' && a.version > 1) throw new DatosMasNuevos();
   return {
     version: 1,
+    nombre: leerNombre(a.nombre),
     modulos: [...new Set(Array.isArray(a.modulos) ? a.modulos.filter(esModulo) : [])],
     desde: typeof a.desde === 'string' ? a.desde : '',
     ultimaCopia: typeof a.ultimaCopia === 'string' ? a.ultimaCopia : '',

@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import { fechaCorta, nombreDia } from '../../base/fechas';
-import Cenefa from '../../piezas/Cenefa';
 import Cifra from '../../piezas/Cifra';
 import { diferenciaPeso, listaPesos, pesosRecientes, ultimoPeso } from './cuentas';
 import GraficaPeso from './GraficaPeso';
@@ -23,7 +22,6 @@ export default function Peso({ datos, hoy, abrir }: { datos: DatosAlimentacion; 
   if (kg === null) {
     return (
       <>
-        <Cenefa />
         <section className="panel bienvenida">
           <h2>Mira cómo cambia tu peso</h2>
           <p>Pésate una vez por semana, en ayunas, y anótalo aquí. Con el segundo peso ya sale una gráfica.</p>
@@ -47,7 +45,6 @@ export default function Peso({ datos, hoy, abrir }: { datos: DatosAlimentacion; 
           </p>
         )}
       </section>
-      <Cenefa />
       <section className="panel" aria-label="Anotar">
         <button type="button" className="boton" onClick={anotar}>
           Anotar mi peso

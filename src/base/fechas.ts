@@ -74,6 +74,12 @@ export const mesCorto = (mes: string) => MESES_CORTOS[fechaDe(mes).getMonth()];
 /** '22 dic' */
 export const diaCorto = (iso: string) => `${fechaDe(iso).getDate()} ${mesCorto(iso)}`;
 
+/** 'Buenas tardes', según la hora */
+export function saludo(d = new Date()): string {
+  const hora = d.getHours();
+  return hora >= 5 && hora < 12 ? 'Buenos días' : hora >= 12 && hora < 19 ? 'Buenas tardes' : 'Buenas noches';
+}
+
 /** 'Martes, 22 de diciembre' */
 export function nombreDia(iso: string): string {
   const d = fechaDe(iso);

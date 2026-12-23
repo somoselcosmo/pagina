@@ -46,20 +46,20 @@ async function leerDias({ cual, hoy }) {
       suplementos: todos('.suplemento').map((s) => [texto('strong', s), s.querySelector('input').checked, numeros(texto('.suplemento-racha', s))[0] ?? 0]),
     }),
     nueva: () => ({
-      comido: numeros(texto('.franja .cifra')),
-      meta: numeros(texto('.queda .enlace')),
-      macros: todos('.macros dd').map((m) => numeros(m.innerText)),
-      agua: [/cumplida/.test(texto('[aria-labelledby="t-agua"] .cabeza-fila p')), ...numeros(texto('[aria-labelledby="t-agua"] .cabeza-fila p'))],
+      comido: numeros(texto('.resumen-lado strong')),
+      meta: numeros(todos('.resumen-lado strong')[1].innerText),
+      macros: todos('.tres-macros dd').map((m) => numeros(m.innerText)),
+      agua: [/cumplida/.test(texto('[aria-labelledby="t-agua"] p')), ...numeros(texto('[aria-labelledby="t-agua"] p'))],
       comidas: ['desayuno', 'almuerzo', 'cena', 'snacks'].map((id) => {
         const c = document.querySelector(`[aria-labelledby="t-${id}"]`);
         return {
           cual: texto('h2', c),
-          total: numeros(texto('.cabeza-fila p', c)),
-          registros: todos('.filas li', c).map((r) => [texto('.fila-titulo', r), ...numeros(texto('.fila-monto', r))]),
-          macros: numeros(texto('.ayuda', c)),
+          total: numeros(texto('.tarjeta-titulo p', c)),
+          registros: todos('.registros li', c).map((r) => [texto('.registro-texto strong', r), ...numeros(texto('.registro-kcal', r))]),
+          macros: todos('.comida-macros [aria-hidden]', c).flatMap((m) => numeros(m.innerText)),
         };
       }),
-      suplementos: todos('.fila-marcar').map((s) => [texto('.fila-titulo', s), s.querySelector('input').checked, Number(s.innerText.match(/(\d+) días seguidos/)?.[1] ?? 0)]),
+      suplementos: todos('.marcar label').map((s) => [texto('strong', s), s.querySelector('input').checked, numeros(texto('.racha', s))[0] ?? 0]),
     }),
   }[cual];
   const hoyMismo = new Date(`${hoy}T12:00:00`);
@@ -139,7 +139,7 @@ async function restoDeLaNueva(p) {
     dias: await p.locator('table tbody tr').evaluateAll((l) => l.map((f) => [...f.querySelectorAll('td')].map((c) => c.innerText).join(' '))).then((l) => l.map(numeros)),
     macros: (await textos(p.locator('.macros dd'))).map(numeros),
   };
-  await ir('Peso');
+  await p.getByRole('button', { name: 'Ver mi peso' }).tap();
   await p.getByRole('button', { name: /^Ver los/ }).tap();
   const filas = p.locator('.filas');
   const peso = {
@@ -160,6 +160,7 @@ for (const [quien, meta] of Object.entries({
     const q = await contexto.newPage();
     q.setDefaultTimeout(5000);
     await anotarEnAvocado(q, meta);
+    const [saludo] = await textos(q.locator('h1'));
     const antes = { dias: await q.evaluate(leerDias, { cual: 'avocado', hoy: HOY }), ...(await restoDeAvocado(q)) };
     await q.close();
 
@@ -172,12 +173,11 @@ for (const [quien, meta] of Object.entries({
     for (const permiso of ['first', 'last']) await p.locator('.casilla')[permiso]().tap();
     await tocar('Traer estos datos');
     await tocar('Ver mi diario');
+    igual(await textos(p.locator('h1')), [saludo]);
     const ahora = { dias: await p.evaluate(leerDias, { cual: 'nueva', hoy: HOY }), ...(await restoDeLaNueva(p)) };
 
     igual(ahora.dias.length, 21);
     antes.dias.forEach((d, i) => {
-      // Avocado cuenta «1 día»; la app nueva empieza a contar en 2.
-      for (const s of d.suplementos) if (s[2] === 1) s[2] = 0;
       for (const clave of Object.keys(d)) igual(ahora.dias[i][clave], d[clave], `día ${d.dia}, ${clave}`);
     });
     igual(ahora.progreso, antes.progreso, 'progreso');

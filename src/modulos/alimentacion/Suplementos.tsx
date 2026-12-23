@@ -1,31 +1,33 @@
-import { cuantos } from '../../base/formato';
 import { useGuardar, vibrar } from '../../piezas/avisos';
+import Icono from '../../piezas/Icono';
 import { marcarToma } from './cambios';
 import { racha, tomado } from './cuentas';
 import { alimentacion } from './datos';
+import Tarjeta from './Tarjeta';
 import type { DatosAlimentacion } from './tipos';
 
-/** Los suplementos del día: un toque marca lo que ya se tomó. */
+/** Los suplementos del día: un toque marca lo que ya se tomó, con los días seguidos que lleva. */
 export default function Suplementos({ datos, hoy, fecha }: { datos: DatosAlimentacion; hoy: string; fecha: string }) {
   const guardar = useGuardar({ seguidos: true });
   const { suplementos, tomas } = datos;
   if (!suplementos.length) return null;
   const van = suplementos.filter((s) => tomado(tomas, fecha, s.id)).length;
+  const todos = van === suplementos.length;
   return (
-    <section className="panel" aria-labelledby="t-suplementos">
-      <div className="cabeza-fila">
-        <div>
-          <h2 id="t-suplementos">Suplementos</h2>
-          <p aria-live="polite">{van === suplementos.length ? <strong className="cumplida">Todos tomados</strong> : `Tomados: ${van} de ${suplementos.length}`}</p>
-        </div>
-      </div>
-      <ul className="filas">
+    <Tarjeta
+      id="t-suplementos"
+      icono={todos ? 'listo' : 'pastilla'}
+      titulo="Suplementos"
+      avisa
+      detalle={todos ? <strong>{fecha === hoy ? '¡Listo por hoy!' : '¡Todo tomado!'}</strong> : `Tomados: ${van} de ${suplementos.length}`}
+    >
+      <ul className="marcar">
         {suplementos.map((s) => {
           const si = tomado(tomas, fecha, s.id);
           const seguidos = racha((dia) => tomado(tomas, dia, s.id), hoy);
           return (
             <li key={s.id}>
-              <label className="fila fila-marcar">
+              <label>
                 <input
                   type="checkbox"
                   checked={si}
@@ -33,16 +35,21 @@ export default function Suplementos({ datos, hoy, fecha }: { datos: DatosAliment
                     if ((await guardar(() => alimentacion.cambiar((d) => marcarToma(d, fecha, s.id, !si)))) && !si) vibrar();
                   }}
                 />
-                <span className="fila-texto">
-                  <span className="fila-titulo">{s.nombre}</span>
-                  {s.cantidad && <span className="fila-nota">{s.cantidad}</span>}
+                <span className="marcar-texto">
+                  <strong>{s.nombre}</strong>
+                  {s.cantidad && <small>{s.cantidad}</small>}
                 </span>
-                {seguidos > 1 && <span className="fila-nota">{cuantos(seguidos, 'día seguido', 'días seguidos')}</span>}
+                {seguidos > 0 && (
+                  <span className="racha">
+                    <Icono nombre="llama" tamano={16} />
+                    {seguidos} {seguidos === 1 ? 'día' : 'días'} <span className="oculto">{seguidos === 1 ? 'seguido' : 'seguidos'}</span>
+                  </span>
+                )}
               </label>
             </li>
           );
         })}
       </ul>
-    </section>
+    </Tarjeta>
   );
 }

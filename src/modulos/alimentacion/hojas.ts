@@ -7,7 +7,8 @@ export type HojaAlimentacion =
   | { que: 'meta' }
   | { que: 'meta-agua' }
   | { que: 'peso'; fecha: string }
-  | { que: 'suplemento'; id?: string };
+  | { que: 'suplemento'; id?: string }
+  | { que: 'nombre' };
 
 export type Abrir = (h: HojaAlimentacion) => void;
 

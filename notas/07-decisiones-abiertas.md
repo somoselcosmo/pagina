@@ -7,7 +7,6 @@ la [bitácora](bitacora.md).
 
 | N.º | Decisión | Recomendación |
 |---|---|---|
-| 19 | ¿Qué recupera Alimentación de Avocado? ([12](12-recuperar-avocado.md)) | **Las ocho cosas de la lista**, sin perder lo que la nueva hace mejor |
 | 20 | ¿Inicio, la Tienda y Finanzas también toman ese estilo? | **Sí, pero lo decido después de ver la pantalla del diario.** Serían la misma letra y las mismas formas, con un color para cada módulo. Si no, parecen dos apps distintas |
 
 ## Para empezar (etapa 0): ya decididas
@@ -20,6 +19,7 @@ la [bitácora](bitacora.md).
 | ~~4~~ | ~~¿Dónde viven los datos?~~ ([04](04-tecnologia.md)) | **Decidido:** primero en el celular. Copia en la nube, opcional, desde la etapa 3: con Supabase gratis, y de pago con unos 30 clientes |
 | ~~5~~ | ~~¿Dónde se publica?~~ ([04](04-tecnologia.md)) | **Decidido:** Cloudflare, con una cuenta que creo yo. Mientras solo la pruebo yo también cabe en GitHub Pages: ya está publicada ahí ([08](08-publicar.md)) |
 | ~~18~~ | ~~¿Cada módulo se descarga aparte, al agregarlo?~~ ([11](11-por-piezas.md)) | **Decidido:** sí. Quedó en la versión 0.3.0 |
+| ~~19~~ | ~~¿Qué recupera Alimentación de Avocado?~~ ([12](12-recuperar-avocado.md)) | **Decidido:** las ocho cosas de la lista, sin perder lo que la nueva hace mejor. Va por partes: primero el diario |
 
 ## Antes de que la use otra persona (etapa 3)
 

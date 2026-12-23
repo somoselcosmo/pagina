@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { mesDe } from '../../base/fechas';
 import { useCajon } from '../../base/cajon';
-import { barraDeModulo } from '../../base/tema';
+import { useColoresDe } from '../../base/tema';
 import { useHoy } from '../../base/useHoy';
 import { useGuardar, type Aviso } from '../../piezas/avisos';
 import BarraAbajo from '../../piezas/BarraAbajo';
@@ -61,10 +61,7 @@ export default function Finanzas({ vista, alCambiarVista, alSalir, alTraer, anot
   const [creando, setCreando] = useState<{ tipo: TipoMovimiento; alCrear: (nombre: string) => void } | null>(null);
   const contenido = useRef<HTMLElement>(null);
 
-  useEffect(() => {
-    barraDeModulo(true);
-    return () => barraDeModulo(false);
-  }, []);
+  useColoresDe('finanzas');
   // Cada sección empieza desde arriba.
   useEffect(() => {
     contenido.current?.scrollTo(0, 0);

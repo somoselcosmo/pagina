@@ -51,11 +51,14 @@ function lugarInicial(): Lugar {
   return id && ajustes.valor().modulos.includes(id) ? ANOTAR[id] : INICIO;
 }
 
+/** Las vistas de Alimentación que se abren desde otra sección, y a cuál vuelven. Las demás, al diario. */
+const VUELVE_A: Partial<Record<VistaAlimentacion, VistaAlimentacion>> = { peso: 'progreso', alimentos: 'opciones' };
+
 /** A dónde lleva «atrás» desde cada lugar. */
 function anterior(l: Lugar): Lugar {
   if (l.en === 'traer') return l.desde;
   if (l.en === 'finanzas' && l.vista !== 'resumen') return ENTRADA.finanzas;
-  if (l.en === 'alimentacion' && l.vista !== 'diario') return ENTRADA.alimentacion;
+  if (l.en === 'alimentacion' && l.vista !== 'diario') return { en: 'alimentacion', vista: VUELVE_A[l.vista] ?? 'diario' };
   return INICIO;
 }
 

@@ -47,6 +47,8 @@ el principio.
 - Hay botones para descargar los datos, para borrar solo el peso y para borrar todo lo de
   Alimentación. Al borrar también se retira el permiso.
 - Es solo para mayores de 18. El peso y las comidas se quedan en el celular.
+- El nombre es opcional y solo sirve para el saludo. Se queda en el celular, se quita en Ajustes y
+  se borra con los datos de Alimentación.
 
 Los textos los escribió Claude: **los revisa el abogado antes de la etapa 3**.
 

@@ -8,8 +8,9 @@ Aquí pulimos cada idea **antes** de escribir código.
 - Ya está [publicada en GitHub Pages](08-publicar.md) ✅. Me toca probarla en mi celular.
 - Cada módulo ya se [descarga aparte](11-por-piezas.md): es la versión 0.3.0, en la rama. Falta
   que yo diga «pásalo a main».
-- Lo que sigue es [recuperar el diseño de Avocado](12-recuperar-avocado.md) en Alimentación.
-  Falta que yo escoja de la lista.
+- Alimentación está [recuperando el diseño de Avocado](12-recuperar-avocado.md). El diario ya
+  está programado (0.4.0), también en la rama. **Me toca verlo** antes de seguir con las demás
+  pantallas.
 
 > La idea: una app para el celular con una tienda de módulos adentro. Cada persona agrega
 > solo los que necesita. Primero la uso yo; después se vende. Todavía no tiene nombre.
@@ -29,7 +30,7 @@ Aquí pulimos cada idea **antes** de escribir código.
 | [09-entrega-1.md](09-entrega-1.md) | Qué trae la primera entrega, cómo se probó y qué reviso yo |
 | [10-entrega-2.md](10-entrega-2.md) | Qué trae Alimentación, de dónde salen los alimentos y qué reviso yo |
 | [11-por-piezas.md](11-por-piezas.md) | La base liviana y los módulos que se descargan: cómo funciona, cómo se probó y qué reviso yo |
-| [12-recuperar-avocado.md](12-recuperar-avocado.md) | Qué tenía Avocado que le falta a Alimentación, y qué se queda de la nueva |
+| [12-recuperar-avocado.md](12-recuperar-avocado.md) | Las ocho cosas de Avocado que recupera Alimentación, cómo va cada una y qué reviso yo |
 | [bitacora.md](bitacora.md) | Lo que ya se decidió, con fecha |
 
 ## Cómo trabajamos

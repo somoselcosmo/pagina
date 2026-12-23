@@ -312,7 +312,6 @@
 
 /* Cuadros y redondeles que se marcan. Los del celular salen de otro color, sobre todo en modo oscuro. */
 .casilla input,
-.fila-marcar input,
 .escoger input {
   appearance: none;
   flex: none;
@@ -331,13 +330,11 @@
 }
 
 .casilla input:checked,
-.fila-marcar input:checked,
 .escoger input:checked {
   border-color: var(--anil-texto);
 }
 
-.casilla input:checked,
-.fila-marcar input:checked {
+.casilla input:checked {
   background: var(--anil-texto);
 }
 
@@ -346,7 +343,6 @@
 }
 
 .casilla input:checked::after,
-.fila-marcar input:checked::after,
 .escoger input:checked::after {
   content: '';
   width: 14px;

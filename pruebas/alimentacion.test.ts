@@ -7,7 +7,7 @@ import {
   quitarPeso, quitarPropio, quitarRegistros, quitarSuplemento, sinPeso, sumarAgua,
 } from '../src/modulos/alimentacion/cambios';
 import {
-  alimentoDe, aguaDe, baldosasPuestas, calcular, comidaSugerida, diferenciaPeso, edad, enVasos, escalaPeso, kilosAlMes, listaPesos, loQueQueda, metaAgua, metaDe,
+  alimentoDe, aguaDe, calcular, comidaSugerida, diferenciaPeso, edad, enVasos, escalaPeso, kilosAlMes, listaPesos, loQueQueda, metaAgua, metaDe,
   pesoDe, pesosRecientes, racha, repartir, resumenDia, sumar, totales, ultimosDias,
 } from '../src/modulos/alimentacion/cuentas';
 import { csvDiario, csvPesos } from '../src/modulos/alimentacion/excel';
@@ -272,13 +272,8 @@ describe('lo que se propone y cómo se muestra', () => {
     const lleno = con({ registros: (['desayuno', 'almuerzo', 'cena', 'snacks'] as const).map((c) => reg(c, ayer, c, 1)) });
     expect(comidaSugerida(lleno, ayer, HOY, 7)).toBe('snacks');
   });
-  it('las baldosas van enteras y la fila se completa al llegar a la meta, no antes', () => {
-    expect([0, 1, 125, 250, 1999, 2000, 5000].map((k) => baldosasPuestas(k, 2000))).toEqual([0, 1, 1, 2, 15, 16, 16]);
-    expect(baldosasPuestas(0, null)).toBe(16);
-  });
   it('lo que falta para la meta, el agua y el peso se dicen con palabras', () => {
     expect(loQueQueda(1143, 1829)).toBe('Te quedan 686 kcal');
-    expect(loQueQueda(1143, 1829, true)).toBe('Quedaron 686 kcal');
     expect(loQueQueda(2000, 2000)).toBe('Justo en la meta');
     expect(loQueQueda(3150, 2000)).toBe('1.150 kcal por encima de la meta');
     expect(enVasos(con({ agua: { [HOY]: 625 } }), HOY, HOY)).toBe('2,5 de 8 vasos');

@@ -14,6 +14,19 @@ const EJEMPLOS = {
   alimentacion: () => ejemploComida(hoy, ALIMENTOS),
 };
 
+/**
+ * Los datos inventados son del día en que se abrió la muestra. Al volver otro día se corren las
+ * fechas: así hoy siempre tiene algo, y lo que se haya tocado sigue ahí.
+ */
+function traerAHoy(d) {
+  const ultimo = d.registros.reduce((f, r) => (r.fecha > f ? r.fecha : f), '');
+  const dias = ultimo ? Math.round((Date.parse(hoy) - Date.parse(ultimo)) / 86_400_000) : 0;
+  if (dias <= 0) return null;
+  const correr = (fecha) => new Date(Date.parse(fecha) + dias * 86_400_000).toISOString().slice(0, 10);
+  const claves = (x) => Object.fromEntries(Object.entries(x).map(([fecha, v]) => [correr(fecha), v]));
+  return { ...d, registros: d.registros.map((r) => ({ ...r, fecha: correr(r.fecha) })), agua: claves(d.agua), pesos: claves(d.pesos), tomas: claves(d.tomas) };
+}
+
 const abrir = () =>
   new Promise((bien, mal) => {
     const pedido = indexedDB.open('modulos', 1);
@@ -45,9 +58,15 @@ async function sembrar() {
   const nuevos = Object.keys(EJEMPLOS).filter((modulo) => !yaSembrados.includes(modulo));
   if (nuevos.length) {
     for (const modulo of nuevos) guardados.put({ valor: EJEMPLOS[modulo](), cambio }, modulo);
-    const modulos = [...new Set([...(ajustes?.modulos ?? []), ...nuevos])];
-    guardados.put({ valor: { version: 1, desde: cambio, ...ajustes, modulos, ultimaCopia: cambio }, cambio }, 'ajustes');
     guardados.put({ valor: [...yaSembrados, ...nuevos], cambio }, 'muestra');
+  }
+  const comida = nuevos.includes('alimentacion') ? null : await leer('alimentacion');
+  const deHoy = comida && traerAHoy(comida);
+  if (deHoy) guardados.put({ valor: deHoy, cambio }, 'alimentacion');
+  // El nombre también es inventado. Las primeras muestras no lo traían.
+  if (nuevos.length || ajustes?.nombre === undefined) {
+    const modulos = [...new Set([...(ajustes?.modulos ?? []), ...nuevos])];
+    guardados.put({ valor: { version: 1, desde: cambio, nombre: 'Lucía', ...ajustes, modulos, ultimaCopia: cambio }, cambio }, 'ajustes');
   }
   await listo;
   base.close();

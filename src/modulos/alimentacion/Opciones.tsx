@@ -1,9 +1,12 @@
 import { useState } from 'react';
+import { ajustes } from '../../base/ajustes';
 import { descargar } from '../../base/archivos';
+import { useCajon } from '../../base/cajon';
 import { borrarPeso } from '../../base/copia';
 import { useAviso, useGuardar } from '../../piezas/avisos';
 import Confirmar from '../../piezas/Confirmar';
 import Icono from '../../piezas/Icono';
+import { ALIMENTOS } from './base';
 import { metasDe } from './cambios';
 import { metaAgua, metaDe, VASO } from './cuentas';
 import { alimentacion } from './datos';
@@ -14,10 +17,19 @@ import { tienePeso } from './leer';
 import { redondo } from './porciones';
 import type { DatosAlimentacion } from './tipos';
 
-export default function Opciones({ datos, hoy, abrir, alTraer }: { datos: DatosAlimentacion; hoy: string; abrir: Abrir; alTraer: () => void }) {
+interface Props {
+  datos: DatosAlimentacion;
+  hoy: string;
+  abrir: Abrir;
+  alTraer: () => void;
+  alVerAlimentos: () => void;
+}
+
+export default function Opciones({ datos, hoy, abrir, alTraer, alVerAlimentos }: Props) {
   const [borrando, setBorrando] = useState<'todo' | 'peso' | null>(null);
   const guardar = useGuardar();
   const avisar = useAviso();
+  const { nombre } = useCajon(ajustes);
   const meta = metaDe(datos, hoy);
   const hayPesos = Object.keys(datos.pesos).length > 0;
 
@@ -37,6 +49,14 @@ export default function Opciones({ datos, hoy, abrir, alTraer }: { datos: DatosA
 
   return (
     <>
+      <section className="panel" aria-label="Tú">
+        <ul className="filas">
+          <li>
+            <FilaCambiar titulo="Tu nombre" nota={nombre || 'Para saludarte en el diario, si quieres'} alTocar={() => abrir({ que: 'nombre' })} />
+          </li>
+        </ul>
+      </section>
+
       <section className="panel">
         <h2>Metas</h2>
         <ul className="filas">
@@ -64,6 +84,14 @@ export default function Opciones({ datos, hoy, abrir, alTraer }: { datos: DatosA
         )}
         <button type="button" className="boton boton-suave boton-con-icono" onClick={() => abrir({ que: 'suplemento' })}>
           <Icono nombre="mas" tamano={20} /> Agregar un suplemento
+        </button>
+      </section>
+
+      <section className="panel">
+        <h2>Alimentos</h2>
+        <p>Los {redondo(ALIMENTOS.length)} de la app, con su fuente, y los que tú creas.</p>
+        <button type="button" className="boton boton-suave boton-con-icono" onClick={alVerAlimentos}>
+          <Icono nombre="buscar" tamano={20} /> Ver la lista de alimentos
         </button>
       </section>
 

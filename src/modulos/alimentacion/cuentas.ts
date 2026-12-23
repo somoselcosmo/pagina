@@ -165,19 +165,12 @@ export function metaDe(d: DatosAlimentacion, hoy: string): MetaDia | null {
 }
 
 /** Cuánto falta para la meta del día, sin regaños si uno se pasó. */
-export function loQueQueda(kcal: number, meta: number, yaPaso = false): string {
+export function loQueQueda(kcal: number, meta: number): string {
   const faltan = meta - kcal;
   if (faltan === 0) return 'Justo en la meta';
   if (faltan < 0) return `${redondo(-faltan)} kcal por encima de la meta`;
-  return `${yaPaso ? 'Quedaron' : 'Te quedan'} ${redondo(faltan)} kcal`;
+  return `Te quedan ${redondo(faltan)} kcal`;
 }
-
-/** Las baldosas de la fila que muestra cómo va el día. */
-export const BALDOSAS = 16;
-
-/** Cuántas van puestas: siempre enteras, y la fila solo se completa al llegar a la meta. Sin meta se ve completa. */
-export const baldosasPuestas = (kcal: number, meta: number | null) =>
-  meta === null ? BALDOSAS : kcal <= 0 ? 0 : Math.min(BALDOSAS, Math.max(1, Math.floor((kcal / meta) * BALDOSAS)));
 
 /** Reparto orientativo de las calorías del día entre las comidas. */
 export const REPARTO: Record<Comida, number> = { desayuno: 0.25, almuerzo: 0.35, cena: 0.25, snacks: 0.15 };

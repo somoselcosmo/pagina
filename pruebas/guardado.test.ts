@@ -1,6 +1,6 @@
 import 'fake-indexeddb/auto';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { ajustes, leerAjustes, ponerModulo, quitarModulo } from '../src/base/ajustes';
+import { ajustes, leerAjustes, leerNombre, ponerModulo, quitarModulo } from '../src/base/ajustes';
 import { cambiarCajones, leerCajon } from '../src/base/almacen';
 import { cambiarVarios, DatosMasNuevos } from '../src/base/cajon';
 import {
@@ -196,14 +196,14 @@ describe('traer datos de Mis Finanzas', () => {
 });
 
 describe('traer datos de Avocado', () => {
-  it('trae todo, menos el nombre, y agrega el módulo', async () => {
+  it('trae todo y agrega el módulo', async () => {
     const leido = leerArchivo(deAvocado());
     expect(leido).toMatchObject({ de: 'avocado', creada: '2026-12-20T10:00:00.000Z', modulos: ['alimentacion'], finanzas: null });
     expect(faltaPermiso(alimentacion.valor(), leido)).toEqual({ comida: true, peso: true });
     const listo = conPermiso(leido, true, AHORA, HOY);
     expect(planear(datosDeAqui(), listo)).toMatchObject({ deUna: true, finanzas: null });
     await traer(listo, 'reemplazar');
-    expect(ajustes.valor().modulos).toEqual(['alimentacion']);
+    expect(ajustes.valor()).toMatchObject({ modulos: ['alimentacion'], nombre: 'Persona Inventada' });
     // Lo mismo que había, con el permiso de ahora y sin la categoría «Creados por ti», que aquí no hace falta.
     const era = comida();
     expect(alimentacion.valor()).toEqual({ ...era, permiso: AHORA, permisoPeso: AHORA, propios: era.propios.map((a) => ({ ...a, categoria: '' })) });
@@ -269,6 +269,65 @@ describe('traer datos de Avocado', () => {
   });
 });
 
+describe('el nombre con el que saluda', () => {
+  const ponerNombre = (nombre: string) => ajustes.cambiar((a) => ({ ...a, nombre }));
+  const nombre = () => ajustes.valor().nombre;
+  const suyo = () => conPermiso(leerArchivo(deAvocado()), true, AHORA, HOY);
+  it('es un texto corto, y si no sirve queda vacío', () => {
+    expect(leerNombre('  Ana   María ')).toBe('Ana María');
+    expect(leerNombre('N'.repeat(29) + ' de más')).toBe('N'.repeat(29));
+    for (const x of [undefined, null, 7, {}, '   ']) expect(leerNombre(x)).toBe('');
+    // Quien ya usaba la app tiene los ajustes sin nombre.
+    expect(leerAjustes({ version: 1, modulos: ['finanzas'] }).nombre).toBe('');
+  });
+  it('va en la copia y vuelve con ella; las copias de antes no lo traen', async () => {
+    await ponerNombre('Lucía');
+    await anotar('a');
+    const texto = copiaDeAqui();
+    await ponerNombre('');
+    expect(leerArchivo(texto).nombre).toBe('Lucía');
+    await traer(leerArchivo(texto), 'juntar');
+    expect(nombre()).toBe('Lucía');
+    const { nombre: _, ...deAntes } = JSON.parse(texto);
+    expect(leerArchivo(JSON.stringify(deAntes)).nombre).toBe('');
+    await traer(leerArchivo(JSON.stringify(deAntes)), 'reemplazar');
+    expect(nombre()).toBe('Lucía');
+    expect(leerArchivo(archivoViejo).nombre).toBe('');
+  });
+  it('al juntar manda el que ya se escribió aquí; al reemplazar, el del archivo; y se puede devolver', async () => {
+    await ponerNombre('Lucía');
+    await traer(suyo(), 'juntar');
+    expect(nombre()).toBe('Lucía');
+    await traer(suyo(), 'reemplazar');
+    expect(nombre()).toBe('Persona Inventada');
+    await devolver();
+    expect(nombre()).toBe('Lucía');
+  });
+  it('una foto que tomó una versión anterior no sabía del nombre: al devolver queda el de ahora', async () => {
+    await anotar('a');
+    await traer(suyo(), 'reemplazar');
+    await antes.cambiar((foto) => {
+      const { nombre: _, ...deAntes } = foto!;
+      return deAntes;
+    });
+    await ponerNombre('Lucía');
+    await devolver();
+    expect(nombre()).toBe('Lucía');
+  });
+  it('se borra con los datos de Alimentación, también de la foto de antes, y no con los de Finanzas', async () => {
+    await ponerNombre('Lucía');
+    await anotar('a');
+    await alimentacion.cambiar(comida);
+    await traer(leerArchivo(copiaDeAqui()), 'reemplazar');
+    expect(antes.valor()!.nombre).toBe('Lucía');
+    await borrarDatos('alimentacion');
+    for (const cajon of ['ajustes', 'antes'] as const) expect(JSON.stringify(await leerCajon(cajon))).not.toContain('Lucía');
+    await ponerNombre('Lucía');
+    await borrarDatos('finanzas');
+    expect(nombre()).toBe('Lucía');
+  });
+});
+
 describe('borrar datos de salud', () => {
   it('borrar un módulo deja lo del otro, también en la foto de antes', async () => {
     await anotar('a', 5000);
@@ -315,7 +374,7 @@ describe('recordar la copia', () => {
   });
   /** Mediodía de ese día en la hora del celular: así la prueba da lo mismo en cualquier país. */
   const el = (dia: string) => new Date(`${dia}T12:00:00`).toISOString();
-  const a = (desde: string, ultimaCopia = '') => ({ version: 1 as const, modulos: ['finanzas' as const], desde, ultimaCopia });
+  const a = (desde: string, ultimaCopia = '') => ({ version: 1 as const, nombre: '', modulos: ['finanzas' as const], desde, ultimaCopia });
   it('recuerda la primera a la semana', () => {
     expect(copiaAtrasada(a(el('2026-12-18')), el('2026-12-22'), '2026-12-22')).toBeNull();
     expect(copiaAtrasada(a(el('2026-12-10')), el('2026-12-22'), '2026-12-22')).toBe('nunca');

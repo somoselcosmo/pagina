@@ -287,13 +287,12 @@ function LoQueTrae({ leido, plan, danado, hoy }: { leido: Leido; plan: Plan; dan
       {leido.alimentacion && (
         <>
           {varios && <h3>Alimentación</h3>}
-          <Comparar filas={traerA.filasTotales(leido.alimentacion.datos, hoy)} />
+          <Comparar filas={[...(leido.nombre ? [['Nombre', leido.nombre] as [string, string]] : []), ...traerA.filasTotales(leido.alimentacion.datos, hoy)]} />
         </>
       )}
       {leido.de === 'mis-finanzas' && (
         <p className="ayuda">Compáralo con Mis Finanzas: el saldo está en Inicio, y el número de movimientos, al final de Ajustes.</p>
       )}
-      {leido.de === 'avocado' && <p className="ayuda">Tu nombre no se trae: esta app no lo necesita.</p>}
       {danado.length > 0 && (
         <p className="error" role="alert">
           Una parte del archivo está dañada y no se puede traer: {enLista(danado)}. Lo demás está bien.

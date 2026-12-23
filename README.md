@@ -6,7 +6,8 @@ definitivo.
 
 - Notas y decisiones del proyecto: [`notas/`](notas/README.md)
 - Estado: programados la Tienda, [Finanzas](notas/09-entrega-1.md) y
-  [Alimentación](notas/10-entrega-2.md).
+  [Alimentación](notas/10-entrega-2.md), que está
+  [recuperando el diseño de Avocado](notas/12-recuperar-avocado.md).
 - Cómo se publica: [`notas/08-publicar.md`](notas/08-publicar.md)
 
 ## Probarla en el computador
@@ -47,4 +48,5 @@ y `AVOCADO`. Si no están, se saltan. Con `SITIO=github` todo se prueba como en 
 **Para agregar un módulo:** ponerlo en `src/modulos/catalogo.ts`, dibujar su baldosa en
 `src/modulos/baldosas/`, decir qué se baja en su `paquete-….ts`, anotarlo en
 `src/modulos/paquetes.ts` y conectarlo en `src/App.tsx`. Lo que usen varios módulos va en la
-base: si uno usa algo de otro, la app no se arma y dice cuál.
+base: si uno usa algo de otro, la app no se arma y dice cuál. Si lleva sus propios colores o su
+letra, van en su carpeta y los prende `useColoresDe`, como en Alimentación.

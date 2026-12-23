@@ -181,8 +181,9 @@ async function alimentacion(t, c) {
   await tocar('Abrir Alimentación');
 
   // Buscar con el teclado abierto: tienen que caber por lo menos dos alimentos, con su «+».
-  for (const [seccion, conMas] of [['Anotar', true], ['Alimentos', false]]) {
-    await ir(seccion);
+  for (const [seccion, conMas] of [['Agregar al almuerzo', true], ['Ver la lista de alimentos', false]]) {
+    if (!conMas) await ir('Ajustes');
+    await tocar(seccion);
     await campos(seccion);
     await buscador.tap();
     await abrirTeclado(p, c);
@@ -217,8 +218,8 @@ async function alimentacion(t, c) {
   await campos('Crear alimento');
   await alFaltar(p.getByLabel('Grasas'), 'Crear alimento', 'Escribe el nombre del alimento.');
   await cerrar();
-  await ir('Diario');
-  await p.locator('#t-desayuno').locator('xpath=ancestor::section').locator('.fila').first().tap();
+  await ir('Hoy');
+  await p.locator('#t-desayuno').locator('xpath=ancestor::section').locator('.registros button').first().tap();
   await campos('Cambiar lo anotado');
   await cerrar();
   await boton(/^Meta: /).tap();
@@ -229,13 +230,17 @@ async function alimentacion(t, c) {
   await campos('Meta a mano');
   await alFaltar(p.getByLabel('Calorías al día'), 'Guardar meta', 'Escribe un número entre 1.000 y 6.000.');
   await cerrar();
-  await ir('Peso');
+  await ir('Progreso');
+  await tocar('Ver mi peso');
   await tocar('Anotar mi peso');
   await campos('Peso');
   await p.getByLabel('Peso en kilos').fill('');
   await alFaltar(p.getByLabel('Peso en kilos'), 'Guardar peso', 'Escribe tu peso, entre 20 y 400 kg.');
   await cerrar();
-  await tocar('Opciones de Alimentación');
+  await ir('Ajustes');
+  await boton(/^Tu nombre/).tap();
+  await campos('Tu nombre');
+  await cerrar();
   await boton(/^Agua /).tap();
   await escoger(/^Poner la mía/);
   await campos('Meta de agua');
@@ -245,7 +250,7 @@ async function alimentacion(t, c) {
   await alFaltar(p.getByLabel('Cuánto tomas (opcional)'), 'Agregar suplemento', 'Escribe el nombre del suplemento.');
   await cerrar();
   cierto(await p.locator('.barra-abajo').isVisible(), 'la barra de abajo no volvió');
-  terminar(16);
+  terminar(17);
 }
 
 for (const c of CELULARES) {

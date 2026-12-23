@@ -113,7 +113,7 @@ prueba('al anotar en otro mes, la pantalla se va a ese mes', recien, async ({ p,
 
 prueba('buscar, filtrar y entrar desde una categoría', lleno, async ({ p, tocar, boton, escoger }) => {
   await tocar('Abrir Finanzas');
-  await boton(/^Mercado /).tap();
+  await boton(/^Mercado \d+ %/).tap(); // la categoría, y no un movimiento de mercado de hoy
   igual(await p.getByLabel('Buscar en este mes').inputValue(), 'Mercado');
   cierto((await p.locator('.fila-titulo').allInnerTexts()).every((t) => t === 'Mercado'), 'salieron otras categorías');
   await tocar('Borrar la búsqueda');

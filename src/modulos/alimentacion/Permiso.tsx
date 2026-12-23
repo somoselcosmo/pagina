@@ -35,7 +35,7 @@ export default function Permiso({ alAceptar, alSalir, alTraer }: Props) {
           </li>
           <li>
             <Icono nombre="listo" tamano={20} />
-            <span>Los descargas o los borras cuando quieras, en las opciones de Alimentación.</span>
+            <span>Los descargas o los borras cuando quieras, en los ajustes de Alimentación.</span>
           </li>
         </ul>
       </section>

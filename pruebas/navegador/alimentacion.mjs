@@ -22,6 +22,13 @@ const buscador = (p) => p.getByRole('textbox', { name: 'Buscar un alimento' });
 const panel = (p, comida) => p.locator(`section[aria-labelledby="t-${comida}"]`);
 const alimento = (id) => ALIMENTOS.find((a) => a.id === id);
 const ponerEnPie = (p) => p.locator('.hoja-pie .boton').last().tap();
+/** Las calorías comidas: a la izquierda del aguacate, o en la semilla si no hay meta. */
+const comido = async (p) => Number((await p.locator('.resumen-lado strong, .semilla-numero').first().textContent()).replace(/\D/g, ''));
+const botonMeta = (kcal) => `Meta: ${kcal} kcal. Cambiarla`;
+async function irAlPeso(p) {
+  await ir(p, 'Progreso');
+  await p.getByRole('button', { name: /^(Ver|Llevar) mi peso$/ }).tap();
+}
 
 prueba('sin el permiso no se guarda nada; al darlo, sigue donde iba', { ajustes: { version: 1, modulos: ['alimentacion'], desde: '', ultimaCopia: '' } }, async ({ p, tocar }) => {
   await tocar('Abrir Alimentación');
@@ -68,8 +75,8 @@ prueba('con el «+» cada toque cuenta, y se deshace el último', vacio, async (
     });
   }
   await tocar('Listo');
-  igual(await texto(panel(p, 'almuerzo').locator('.cabeza-fila p')), `${redondo(suma(registros))} kcal`);
-  igual(await numero(p.locator('.franja .cifra')), Math.round(suma(registros)));
+  igual(await texto(panel(p, 'almuerzo').locator('.tarjeta-titulo p')), `${redondo(suma(registros))} kcal`);
+  igual(await comido(p), Math.round(suma(registros)));
 });
 
 prueba('la porción y la cantidad: con botones, escritas y en gramos', anotando, async ({ p, tocar, boton, escoger, aviso, sinHoja }) => {
@@ -106,13 +113,13 @@ prueba('la porción y la cantidad: con botones, escritas y en gramos', anotando,
   const { registros } = await datos(p);
   igual(registros.map((r) => [r.comida, r.porcion, r.cantidad, r.gramos, r.kcal]), [['cena', 'g', 100, 100, a.kcal]]);
   await tocar('Listo');
-  igual(await texto(panel(p, 'cena').locator('.fila .fila-nota')), '100 g');
+  igual(await texto(panel(p, 'cena').locator('.registro-texto small')), '100 g');
 });
 
 prueba('cambiar, pasar de comida y quitar lo anotado, y deshacerlo', lleno, async ({ p, tocar, escoger, aviso, sinHoja }) => {
   const eran = await datos(p);
   await tocar('Abrir Alimentación');
-  await panel(p, 'desayuno').locator('.fila').first().tap();
+  await panel(p, 'desayuno').locator('.registros button').first().tap();
   await tocar('2');
   await escoger('Cena');
   await tocar('Guardar cambios');
@@ -124,7 +131,7 @@ prueba('cambiar, pasar de comida y quitar lo anotado, y deshacerlo', lleno, asyn
   await tocar('Deshacer');
   await aviso('quedó como estaba');
   igual(await datos(p), eran);
-  await panel(p, 'almuerzo').locator('.fila').last().tap();
+  await panel(p, 'almuerzo').locator('.registros button').last().tap();
   await tocar('Quitar del diario');
   await aviso(/^Quitaste /);
   await sinHoja();
@@ -154,7 +161,7 @@ prueba('copiar lo de ayer trae lo mismo, y se puede deshacer', lleno, async ({ p
 prueba('la semana: ver otro día, anotar en él y volver a hoy', lleno, async ({ p, tocar }) => {
   const { registros } = await datos(p);
   const kcalDe = (f) => Math.round(suma(registros.filter((r) => r.fecha === f)));
-  const cifra = () => numero(p.locator('.franja .cifra'));
+  const cifra = () => comido(p);
   const escogido = p.locator('.semana-dias [aria-pressed="true"]');
   await tocar('Abrir Alimentación');
   igual(await cifra(), kcalDe(HOY));
@@ -179,7 +186,14 @@ prueba('la semana: ver otro día, anotar en él y volver a hoy', lleno, async ({
   const nuevo = (await datos(p)).registros.at(-1);
   igual([nuevo.fecha, nuevo.comida], [hace7, 'snacks']);
   await tocar('Ir a hoy');
-  await p.getByText('Comido hoy').waitFor();
+  await p.locator('.semana-cabeza .oculto', { hasText: 'Hoy' }).waitFor({ state: 'attached' });
+  igual(await cifra(), kcalDe(HOY));
+  igual(await p.getByRole('button', { name: 'Ir a hoy' }).count(), 0);
+  // El botón «Hoy» de abajo también vuelve a hoy.
+  await tocar('Semana anterior');
+  igual(await cifra(), Math.round(suma((await datos(p)).registros.filter((r) => r.fecha === hace7))));
+  await ir(p, 'Progreso');
+  await ir(p, 'Hoy');
   igual(await cifra(), kcalDe(HOY));
 });
 
@@ -197,12 +211,12 @@ prueba('el agua: sumar, quitar y cumplir la meta', vacio, async ({ p, tocar, bot
   await panel(p, 'agua').getByText('3 de 8 vasos (0,75 de 2 L)').waitFor();
   igual((await datos(p)).agua, { [HOY]: 750 });
   for (let i = 0; i < 5; i++) await mas.tap();
-  await panel(p, 'agua').getByText('Meta cumplida:').waitFor();
+  await panel(p, 'agua').getByText('¡Meta cumplida! 8 de 8 vasos').waitFor();
   for (let i = 0; i < 8; i++) await menos.tap();
-  await panel(p, 'agua').getByText('0 de 8 vasos').waitFor();
+  await panel(p, 'agua').getByText('0 de 8 vasos (0 de 2 L)').waitFor();
   igual((await datos(p)).agua, {});
   // La meta se puede cambiar, y volver a la de la app.
-  await tocar('Opciones de Alimentación');
+  await ir(p, 'Ajustes');
   await boton(/^Agua /).tap();
   await p.getByRole('radio', { name: /^Poner la mía/ }).locator('xpath=following-sibling::span').tap();
   const vasos = p.getByRole('textbox', { name: 'Vasos al día' });
@@ -217,7 +231,7 @@ prueba('el agua: sumar, quitar y cumplir la meta', vacio, async ({ p, tocar, bot
 
 prueba('los suplementos: agregar, no repetir, marcar, cambiar y quitar', vacio, async ({ p, tocar, boton, aviso, sinHoja }) => {
   await tocar('Abrir Alimentación');
-  await tocar('Opciones de Alimentación');
+  await ir(p, 'Ajustes');
   await tocar('Agregar un suplemento');
   await tocar('Creatina');
   await p.getByLabel('Cuánto tomas (opcional)').fill('5 g');
@@ -235,16 +249,16 @@ prueba('los suplementos: agregar, no repetir, marcar, cambiar y quitar', vacio, 
   const [creatina, omega] = (await datos(p)).suplementos;
   igual([creatina.nombre, creatina.cantidad, omega.nombre, omega.cantidad], ['Creatina', '5 g', 'Omega 3', '']);
 
-  await tocar('Volver al diario');
-  await panel(p, 'suplementos').locator('.fila').first().tap();
+  await ir(p, 'Hoy');
+  await panel(p, 'suplementos').locator('label').first().tap();
   await panel(p, 'suplementos').getByText('Tomados: 1 de 2').waitFor();
-  await panel(p, 'suplementos').locator('.fila').last().tap();
-  await panel(p, 'suplementos').getByText('Todos tomados').waitFor();
-  await panel(p, 'suplementos').locator('.fila').last().tap();
+  await panel(p, 'suplementos').locator('label').last().tap();
+  await panel(p, 'suplementos').getByText('¡Listo por hoy!').waitFor();
+  await panel(p, 'suplementos').locator('label').last().tap();
   await panel(p, 'suplementos').getByText('Tomados: 1 de 2').waitFor();
   igual((await datos(p)).tomas, { [HOY]: [creatina.id] });
 
-  await tocar('Opciones de Alimentación');
+  await ir(p, 'Ajustes');
   await boton(/^Creatina/).tap();
   await p.getByLabel('Nombre').fill('Creatina monohidrato');
   await tocar('Guardar cambios');
@@ -258,6 +272,57 @@ prueba('los suplementos: agregar, no repetir, marcar, cambiar y quitar', vacio, 
   await tocar('Deshacer');
   await aviso('quedó como estaba');
   igual(await datos(p), d);
+});
+
+prueba('el nombre: se escribe en Ajustes, saluda en el diario y se puede quitar', vacio, async ({ p, tocar, boton, aviso, sinHoja }) => {
+  const saluda = async (que) => cierto(que.test(await texto(p.locator('h1'))), `el saludo es «${await texto(p.locator('h1'))}»`);
+  const poner = async (nombre, dice) => {
+    await ir(p, 'Ajustes');
+    await boton(/^Tu nombre/).tap();
+    await p.getByLabel('Cómo te llamas').fill(nombre);
+    await tocar('Guardar nombre');
+    await aviso(dice);
+    await sinHoja();
+    await ir(p, 'Hoy');
+  };
+  await tocar('Abrir Alimentación');
+  await saluda(/^Buen(os días|as tardes|as noches)$/);
+  await poner('  Lucía  ', 'Nombre guardado');
+  await saluda(/^Buen(os días|as tardes|as noches), Lucía$/);
+  await poner('', 'Nombre quitado');
+  await saluda(/^Buen(os días|as tardes|as noches)$/);
+  await tocar('Deshacer');
+  await aviso('quedó como estaba');
+  await saluda(/, Lucía$/);
+  igual((await guardado(p, 'ajustes')).nombre, 'Lucía');
+  // En una pantalla angosta, un nombre largo baja de renglón: no se corta.
+  await poner('Maximiliano Bartolomé del Río', 'Nombre guardado');
+  await saluda(/, Maximiliano Bartolomé del Río$/);
+});
+
+prueba('el aguacate dice lo mismo que las cifras: lo que queda, lo que sobra y sin meta', lleno, async ({ p, tocar, escoger, sinHoja }) => {
+  const kcal = Math.round(suma((await datos(p)).registros.filter((r) => r.fecha === HOY)));
+  const lleno = async () => Number((await p.locator('.cascara-llena').getAttribute('stroke-dasharray')).split(' ')[0]);
+  const ponerMeta = async (n) => {
+    await tocar(/^Meta: /);
+    await escoger('Escribirla yo');
+    await p.getByLabel('Calorías al día').fill(String(n));
+    await tocar('Guardar meta');
+    await sinHoja();
+    await p.waitForTimeout(250);
+  };
+  await tocar('Abrir Alimentación');
+  await ponerMeta(2000);
+  await p.getByRole('img', { name: `Quedan ${redondo(2000 - kcal)} de 2.000 kilocalorías` }).waitFor();
+  igual([await p.locator('.semilla-numero').textContent(), Math.round(await lleno())], [redondo(2000 - kcal), Math.round(kcal / 20)]);
+  await ponerMeta(1000);
+  await p.getByRole('img', { name: `${redondo(kcal - 1000)} kilocalorías por encima de tu meta de 1.000` }).waitFor();
+  await p.getByText('kcal de más').waitFor();
+  igual(await lleno(), 100);
+  await tocar(/^Meta: /);
+  await tocar('Quitar la meta');
+  await sinHoja();
+  await p.getByRole('img', { name: `${redondo(kcal)} kilocalorías comidas` }).waitFor();
 });
 
 prueba('crear un alimento con la etiqueta, anotarlo, cambiarlo y borrarlo', anotando, async ({ p, tocar, aviso, sinHoja }) => {
@@ -326,18 +391,18 @@ prueba('la meta calculada: pide permiso, no es para menores y da lo de la fórmu
   await sinHoja();
   const d = await datos(p);
   igual([d.pesos, d.metaKcal, d.permisoPeso !== ''], [{ [HOY]: 62.5 }, null, true]);
-  await boton(`Meta: ${meta(62.5)}`).waitFor();
+  await boton(botonMeta(meta(62.5))).waitFor();
 
   // Con otro peso se ajusta sola.
-  await ir(p, 'Peso');
+  await irAlPeso(p);
   await tocar('Anotar mi peso');
   igual(await p.locator('.hoja .casilla').count(), 0);
   await p.getByLabel('Peso en kilos').fill('58');
   await tocar('Guardar peso');
   await aviso(`Peso guardado. Tu meta ahora es ${meta(58)} kcal`);
   await sinHoja();
-  await ir(p, 'Diario');
-  await boton(`Meta: ${meta(58)}`).tap();
+  await ir(p, 'Hoy');
+  await boton(botonMeta(meta(58))).tap();
   await tocar('Quitar la meta');
   await aviso('Quitaste la meta');
   await tocar('Poner una meta de calorías');
@@ -360,7 +425,7 @@ prueba('la meta escrita a mano no pide ningún dato del cuerpo', vacio, async ({
   await tocar('Guardar meta');
   await aviso('Tu meta ahora es 2.100 kcal');
   await sinHoja();
-  await p.getByText('Te quedan 2.100 kcal').waitFor();
+  await p.getByRole('img', { name: 'Quedan 2.100 de 2.100 kilocalorías' }).waitFor();
   const d = await datos(p);
   igual([d.metaKcal, d.cuerpo, d.pesos, d.permisoPeso], [2100, null, {}, '']);
 });
@@ -368,7 +433,7 @@ prueba('la meta escrita a mano no pide ningún dato del cuerpo', vacio, async ({
 prueba('el peso: anotar otro día, cambiarlo y borrarlo', lleno, async ({ p, tocar, aviso, sinHoja }) => {
   const eran = await datos(p);
   await tocar('Abrir Alimentación');
-  await ir(p, 'Peso');
+  await irAlPeso(p);
   await tocar('Anotar mi peso');
   await tocar('Ayer');
   const campo = p.getByLabel('Peso en kilos');
@@ -403,7 +468,7 @@ prueba('la gráfica del peso se lee con el dedo y con las flechas', lleno, async
   const pesos = Object.entries((await datos(p)).pesos).sort();
   const kg = (i) => `${new Intl.NumberFormat('es-CO', { maximumFractionDigits: 1 }).format(pesos.at(i)[1])} kg`;
   await tocar('Abrir Alimentación');
-  await ir(p, 'Peso');
+  await irAlPeso(p);
   const grafica = p.getByRole('slider', { name: 'Peso de los últimos tres meses' });
   const lectura = p.locator('.lectura strong');
   igual(await texto(lectura), kg(-1));
@@ -421,7 +486,7 @@ prueba('borrar solo el peso deja el diario y la meta como estaban', lleno, async
   const eran = await datos(p);
   await tocar('Abrir Alimentación');
   const meta = await numero(boton(/^Meta: /));
-  await tocar('Opciones de Alimentación');
+  await ir(p, 'Ajustes');
   await tocar('Borrar mi peso');
   await p.locator('.hoja').getByRole('button', { name: 'Borrar mi peso' }).tap();
   await aviso('Peso y datos del cuerpo borrados');
@@ -437,7 +502,7 @@ prueba('borrar solo el peso deja el diario y la meta como estaban', lleno, async
 prueba('las tablas para Excel traen todo', lleno, async ({ p, tocar }) => {
   const d = await datos(p);
   await tocar('Abrir Alimentación');
-  await tocar('Opciones de Alimentación');
+  await ir(p, 'Ajustes');
   for (const [boton, nombre, filas, titulo] of [
     ['Descargar mi diario', `diario-${HOY}.csv`, d.registros.length, 'Fecha;Comida;Alimento;Cantidad;Gramos;Calorías;Proteínas (g);Carbohidratos (g);Grasas (g)'],
     ['Descargar mis pesos', `pesos-${HOY}.csv`, Object.keys(d.pesos).length, 'Fecha;Peso (kg)'],
@@ -489,12 +554,13 @@ prueba('buscar sin tildes, en plural y por otra palabra; filtrar; y lo que no es
   await p.locator('.aviso', { hasText: eran[3] }).waitFor();
   igual(await nombres(), eran);
   await tocar('Listo');
-  await boton('Meta: 1.829').waitFor();
+  await boton(botonMeta('1.829')).waitFor();
 });
 
 prueba('«atrás» cierra una cosa a la vez', lleno, async ({ p, tocar }) => {
   await tocar('Abrir Alimentación');
-  await ir(p, 'Alimentos');
+  await ir(p, 'Ajustes');
+  await tocar('Ver la lista de alimentos');
   await p.locator('.filtros').getByRole('button', { name: 'Creados por ti' }).tap();
   await p.locator('.fila-alimento .fila').first().tap();
   await tocar('Cambiar sus datos');
@@ -505,7 +571,9 @@ prueba('«atrás» cierra una cosa a la vez', lleno, async ({ p, tocar }) => {
   await p.locator('.hoja').waitFor({ state: 'detached' });
   igual(await texto(p.locator('h1')), 'Alimentos');
   await p.goBack();
-  await p.getByText('Comido hoy').waitFor();
+  await p.locator('h1', { hasText: 'Ajustes de Alimentación' }).waitFor();
+  await p.goBack();
+  await p.locator('.diario').waitFor();
   await p.goBack();
   await p.locator('#t-alimentacion').waitFor();
 });
@@ -527,11 +595,11 @@ const casiMedianoche = { antesDeAbrir: (p) => p.clock.install({ time: new Date(`
 
 prueba('a medianoche el diario pasa solo al día nuevo', { ...lleno, ...casiMedianoche }, async ({ p, tocar }) => {
   await tocar('Abrir Alimentación');
-  cierto((await numero(p.locator('.franja .cifra'))) > 0, 'el ejemplo no trae nada hoy');
+  cierto((await comido(p)) > 0, 'el ejemplo no trae nada hoy');
   await p.clock.fastForward('03:00');
   await p.waitForFunction((n) => document.querySelector('.semana-dias [aria-pressed="true"] b').textContent === n, String(Number(dia(1).slice(8))));
-  igual(await numero(p.locator('.franja .cifra')), 0);
-  igual(await texto(p.locator('.semana-cabeza strong')), 'Hoy');
+  igual(await comido(p), 0);
+  igual(await texto(p.locator('.semana-cabeza .oculto')), 'Hoy');
   cierto((await p.locator('.copiar-ayer').count()) >= 2, 'no ofrece copiar lo de ayer');
 });
 
@@ -543,7 +611,7 @@ prueba('si a medianoche se está anotando, queda en el día que era', { ...anota
   await p.locator('.aviso').waitFor();
   igual((await datos(p)).registros[0].fecha, HOY);
   await tocar('Listo');
-  await p.locator('.semana-cabeza strong', { hasText: 'Ayer' }).waitFor();
+  await p.locator('.semana-cabeza .oculto', { hasText: 'Ayer' }).waitFor({ state: 'attached' });
 });
 
 await correr({ aLaVez: 5 });

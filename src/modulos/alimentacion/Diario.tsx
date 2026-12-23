@@ -2,19 +2,20 @@ import { useMemo } from 'react';
 import { sumarDias } from '../../base/fechas';
 import { cuantos, enLista, minuscula } from '../../base/formato';
 import { useGuardar } from '../../piezas/avisos';
-import Cifra from '../../piezas/Cifra';
-import Icono from '../../piezas/Icono';
+import Icono, { type NombreIcono } from '../../piezas/Icono';
 import Agua from './Agua';
-import AvanceDia from './AvanceDia';
+import Aguacate from './Aguacate';
 import { anotar, copiarA, quitarRegistros } from './cambios';
-import { delDia, diasAnotados, loQueQueda, metaDe, REPARTO, resumenDia } from './cuentas';
+import { delDia, diasAnotados, metaDe, REPARTO, resumenDia } from './cuentas';
 import { alimentacion } from './datos';
 import type { Abrir } from './hojas';
 import { estaVacio } from './leer';
-import Macros, { macrosEnFrase } from './Macros';
+import { MACROS, macrosEnFrase } from './Macros';
 import { cantidadDe, redondo } from './porciones';
+import ResumenDia from './ResumenDia';
 import Semana from './Semana';
 import Suplementos from './Suplementos';
+import Tarjeta from './Tarjeta';
 import { fraseComida, nombreComida, type Comida, type DatosAlimentacion, type Nutrientes, type Registro } from './tipos';
 
 interface Props {
@@ -27,37 +28,27 @@ interface Props {
   alTraer: () => void;
 }
 
+/** El día: la semana para escogerlo, cómo va, el agua, las comidas y los suplementos. */
 export default function Diario({ datos, hoy, fecha, alCambiarFecha, alAgregar, abrir, alTraer }: Props) {
   const dia = resumenDia(datos, fecha);
   const meta = metaDe(datos, hoy);
-  const kcal = Math.round(dia.total.kcal);
   const anotados = useMemo(() => diasAnotados(datos), [datos]);
   const ayer = delDia(datos, sumarDias(fecha, -1));
+  const ponerMeta = () => abrir({ que: 'meta' });
 
   return (
-    <>
-      <section className="franja" aria-label="El día">
-        <Semana fecha={fecha} hoy={hoy} alCambiar={alCambiarFecha} anotados={anotados} />
-        <div className="comido">
-          <p>{fecha === hoy ? 'Comido hoy' : 'Comido'}</p>
-          {fecha !== hoy && (
-            <button type="button" className="enlace" onClick={() => alCambiarFecha(hoy)}>
-              Ir a hoy
-            </button>
-          )}
-        </div>
-        <Cifra texto={redondo(kcal)} unidad="kcal" />
-      </section>
-      <AvanceDia key={fecha} fecha={fecha} kcal={kcal} meta={meta?.kcal ?? null} />
+    <div className="diario">
+      <Semana fecha={fecha} hoy={hoy} alCambiar={alCambiarFecha} anotados={anotados} />
 
       {estaVacio(datos) ? (
-        <section className="panel bienvenida">
+        <section className="tarjeta primera-vez">
+          <Aguacate fecha={fecha} kcal={0} meta={null} />
           <h2>Anota lo primero que comiste hoy</h2>
           <p>Busca el alimento, toca el «+» y queda anotado. Las calorías las calcula la app.</p>
           <button type="button" className="boton" onClick={() => alAgregar()}>
             Anotar
           </button>
-          <button type="button" className="boton boton-suave" onClick={() => abrir({ que: 'meta' })}>
+          <button type="button" className="boton boton-suave" onClick={ponerMeta}>
             Poner una meta de calorías
           </button>
           <button type="button" className="boton boton-suave" onClick={alTraer}>
@@ -65,28 +56,13 @@ export default function Diario({ datos, hoy, fecha, alCambiarFecha, alAgregar, a
           </button>
         </section>
       ) : (
-        <section className="panel" aria-label="Cómo va el día">
-          {meta && (
-            <div className="queda">
-              <p>{loQueQueda(kcal, meta.kcal, fecha < hoy)}</p>
-              <button type="button" className="enlace" onClick={() => abrir({ que: 'meta' })}>
-                Meta: {redondo(meta.kcal)}
-              </button>
-            </div>
-          )}
-          <Macros n={dia.total} meta={meta} />
-          {!meta && (
-            <button type="button" className="boton boton-suave" onClick={() => abrir({ que: 'meta' })}>
-              Poner una meta de calorías
-            </button>
-          )}
-        </section>
+        <ResumenDia fecha={fecha} total={dia.total} meta={meta} alPonerMeta={ponerMeta} />
       )}
 
       <Agua datos={datos} hoy={hoy} fecha={fecha} />
 
       {dia.comidas.map((c) => (
-        <PanelComida
+        <TarjetaComida
           key={c.comida}
           {...c}
           meta={meta && meta.kcal * REPARTO[c.comida]}
@@ -98,10 +74,13 @@ export default function Diario({ datos, hoy, fecha, alCambiarFecha, alAgregar, a
         />
       ))}
 
+      {/* Se marcan una vez al día: van al final para no empujar las comidas hacia abajo. */}
       <Suplementos datos={datos} hoy={hoy} fecha={fecha} />
-    </>
+    </div>
   );
 }
+
+const DIBUJO: Record<Comida, NombreIcono> = { desayuno: 'taza', almuerzo: 'sol', cena: 'luna', snacks: 'alimentos' };
 
 /** «Pasta con atún y jugo de mora», «Sancocho, arroz y 2 más» */
 function loDeAyer(ayer: Registro[]): string {
@@ -123,7 +102,7 @@ interface PropsComida {
   alTocar: (r: Registro) => void;
 }
 
-function PanelComida({ comida, registros, total, meta, ayer, esHoy, fecha, alAgregar, alTocar }: PropsComida) {
+function TarjetaComida({ comida, registros, total, meta, ayer, esHoy, fecha, alAgregar, alTocar }: PropsComida) {
   const guardar = useGuardar();
   const nombre = nombreComida(comida);
   const copiar = () => {
@@ -134,51 +113,55 @@ function PanelComida({ comida, registros, total, meta, ayer, esHoy, fecha, alAgr
     });
   };
   return (
-    <section className="panel" aria-labelledby={`t-${comida}`}>
-      <div className="cabeza-fila">
-        <div>
-          <h2 id={`t-${comida}`}>{nombre}</h2>
-          <p className="suave">
-            {redondo(total.kcal)}
-            {meta !== null && ` de ${redondo(meta)}`} kcal
-          </p>
-        </div>
-        <button type="button" className="boton-mas" onClick={alAgregar} aria-label={`Agregar ${fraseComida(comida)}`}>
+    <Tarjeta
+      id={`t-${comida}`}
+      icono={DIBUJO[comida]}
+      titulo={nombre}
+      detalle={`${redondo(total.kcal)}${meta === null ? '' : ` de ${redondo(meta)}`} kcal`}
+      botones={
+        <button type="button" className="boton-redondo" onClick={alAgregar} aria-label={`Agregar ${fraseComida(comida)}`}>
           <Icono nombre="mas" />
         </button>
-      </div>
+      }
+    >
       {registros.length > 0 ? (
         <>
-          <ul className="filas">
+          <ul className="registros">
             {registros.map((r) => (
               <li key={r.id}>
-                <button type="button" className="fila" onClick={() => alTocar(r)}>
-                  <span className="fila-texto">
-                    <span className="fila-titulo">{r.nombre}</span>
-                    <span className="fila-nota">{cantidadDe(r.porcion, r.cantidad, r.gramos)}</span>
+                <button type="button" onClick={() => alTocar(r)}>
+                  <span className="registro-texto">
+                    <strong>{r.nombre}</strong>
+                    <small>{cantidadDe(r.porcion, r.cantidad, r.gramos)}</small>
                   </span>
-                  <span className="fila-monto">
+                  <span className="registro-kcal">
                     {redondo(r.kcal)} <small>kcal</small>
                   </span>
                 </button>
               </li>
             ))}
           </ul>
-          <p className="ayuda">{macrosEnFrase(total)}</p>
+          <p className="comida-macros">
+            <span className="oculto">{macrosEnFrase(total)}</span>
+            {MACROS.map((m) => (
+              <span key={m.id} aria-hidden="true">
+                <i className={`color-${m.id}`} />
+                {m.nombre[0]} {redondo(total[m.id])} g
+              </span>
+            ))}
+          </p>
         </>
       ) : (
         ayer.length > 0 && (
           <button type="button" className="copiar-ayer" onClick={copiar}>
-            <Icono nombre="copiar" tamano={20} />
+            <Icono nombre="copiar" tamano={18} />
             <span>
               <strong>{esHoy ? 'Copiar lo de ayer' : 'Copiar lo del día anterior'}</strong>
-              <span className="fila-nota">
-                {loDeAyer(ayer)}
-              </span>
+              <small>{loDeAyer(ayer)}</small>
             </span>
           </button>
         )
       )}
-    </section>
+    </Tarjeta>
   );
 }

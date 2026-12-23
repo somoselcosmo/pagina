@@ -1,4 +1,4 @@
-/** Los datos del módulo de Alimentación: los mismos que ya llevaba Avocado, menos el nombre de la persona. */
+/** Los datos del módulo de Alimentación: los mismos que ya llevaba Avocado, menos el nombre, que va en los ajustes de la app. */
 
 export type Sexo = 'hombre' | 'mujer';
 export type Actividad = 'sedentario' | 'ligero' | 'moderado' | 'activo' | 'muy_activo';

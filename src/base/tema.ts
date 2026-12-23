@@ -1,4 +1,4 @@
-import { useSyncExternalStore } from 'react';
+import { useLayoutEffect, useSyncExternalStore } from 'react';
 
 /** Claro, oscuro o lo que diga el celular. public/arranque.js lo aplica antes de dibujar. */
 export type Tema = 'sistema' | 'claro' | 'oscuro';
@@ -21,13 +21,16 @@ function leer(): Tema {
 }
 
 let elegido: Tema = typeof window === 'undefined' ? 'sistema' : leer();
-/** El color de la barra de arriba del celular sigue al encabezado que se está viendo. */
-let enModulo = false;
+/** El módulo que se está viendo, si hay alguno. */
+let enModulo: { id: string; barra: typeof COLOR_BARRA } | null = null;
 
 function aplicar() {
   const visto = elegido === 'sistema' ? (prefiereOscuro().matches ? 'oscuro' : 'claro') : elegido;
-  document.documentElement.dataset.tema = visto;
-  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', (enModulo ? COLOR_MODULO : COLOR_BARRA)[visto]);
+  const { dataset } = document.documentElement;
+  dataset.tema = visto;
+  if (enModulo) dataset.modulo = enModulo.id;
+  else delete dataset.modulo;
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', (enModulo?.barra ?? COLOR_BARRA)[visto]);
 }
 
 export function vigilarTema() {
@@ -53,9 +56,19 @@ export function cambiarTema(t: Tema) {
   for (const avisar of oyentes) avisar();
 }
 
-export function barraDeModulo(si: boolean) {
-  enModulo = si;
-  aplicar();
+/**
+ * Mientras se ve un módulo, la página lleva su nombre: así puede traer sus propios colores y su letra.
+ * La barra de arriba del celular sigue al encabezado, y por eso cambia con él.
+ */
+export function useColoresDe(id: string, barra = COLOR_MODULO) {
+  useLayoutEffect(() => {
+    enModulo = { id, barra };
+    aplicar();
+    return () => {
+      enModulo = null;
+      aplicar();
+    };
+  }, [id, barra]);
 }
 
 export const useTema = () =>

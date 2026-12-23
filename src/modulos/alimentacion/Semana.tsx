@@ -1,4 +1,4 @@
-import { diaCercano, fechaDe, inicialDia, nombreDia, semanaDe, sumarDias } from '../../base/fechas';
+import { diaCercano, fechaDe, inicialDia, mayuscula, mesDe, mesEnFrase, nombreDia, semanaDe, sumarDias } from '../../base/fechas';
 import Icono from '../../piezas/Icono';
 
 interface Props {
@@ -12,19 +12,25 @@ interface Props {
 /** La semana de lunes a domingo, para escoger el día. */
 export default function Semana({ fecha, hoy, alCambiar, anotados }: Props) {
   return (
-    <div className="semana">
+    <section className="semana" aria-label="Escoger el día">
       <div className="semana-cabeza">
+        <p>{mayuscula(mesEnFrase(mesDe(fecha), hoy))}</p>
+        <span className="oculto" aria-live="polite">
+          {diaCercano(fecha, hoy)}
+        </span>
+        {fecha !== hoy && (
+          <button type="button" className="boton-texto" onClick={() => alCambiar(hoy)}>
+            Ir a hoy
+          </button>
+        )}
         <button type="button" className="boton-icono" onClick={() => alCambiar(sumarDias(fecha, -7))} aria-label="Semana anterior">
           <Icono nombre="atras" />
         </button>
-        <p aria-live="polite">
-          <strong>{diaCercano(fecha, hoy)}</strong>
-        </p>
         <button type="button" className="boton-icono" onClick={() => alCambiar(sumarDias(fecha, 7))} aria-label="Semana siguiente">
           <Icono nombre="adelante" />
         </button>
       </div>
-      <div className="semana-dias" role="group" aria-label="Escoger el día">
+      <div className="semana-dias" role="group" aria-label="Los días de la semana">
         {semanaDe(fecha).map((d) => (
           <button
             type="button"
@@ -40,6 +46,6 @@ export default function Semana({ fecha, hoy, alCambiar, anotados }: Props) {
           </button>
         ))}
       </div>
-    </div>
+    </section>
   );
 }

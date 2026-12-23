@@ -158,8 +158,8 @@ async function entrarALosDos(q) {
   cierto((await texto(q.locator('.franja .cifra'))) !== '$ 0', 'Finanzas abrió sin datos');
   await tocar('Volver a Inicio');
   await tocar('Abrir Alimentación');
-  await q.getByText('Comido hoy').waitFor();
-  await tocar('Anotar');
+  await q.locator('.diario').waitFor();
+  await tocar('Agregar al almuerzo');
   await q.getByRole('textbox', { name: 'Buscar un alimento' }).fill('arepa');
   cierto((await q.locator('.fila-alimento .fila-titulo').allTextContents())[0].startsWith('Arepa'), 'no está la lista de alimentos');
 }
@@ -546,7 +546,7 @@ prueba('al quitar un módulo se bota lo que pesaba y quedan sus datos', { sinInt
   await tocar('Ver qué trae Alimentación');
   await tocar('Quitar de Inicio');
   await aviso('Sus datos siguen guardados');
-  igual(await guardados(), 3); // mientras se puede deshacer, no se bota
+  igual(await guardados(), 4); // mientras se puede deshacer, no se bota
   await p.reload();
   while (await guardados()) await p.waitForTimeout(50);
   await p.locator('#t-finanzas').waitFor();
@@ -554,7 +554,7 @@ prueba('al quitar un módulo se bota lo que pesaba y quedan sus datos', { sinInt
   await tocar('Tienda');
   await tocar('Agregar Alimentación');
   await aviso('Alimentación ya está en Inicio');
-  igual(await guardados(), 3);
+  igual(await guardados(), 4);
   await entrarALosDos(await abrirSinInternet(p, contexto, s));
 });
 

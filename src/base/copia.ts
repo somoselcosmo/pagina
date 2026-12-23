@@ -1,5 +1,6 @@
-import { leerAjustes, ponerModulo, type Ajustes } from './ajustes';
+import { leerAjustes, leerNombre, ponerModulo, type Ajustes } from './ajustes';
 import { cambiarVarios, crearCajon, DatosMasNuevos, useCajon } from './cajon';
+import { objeto } from './crudo';
 import { diasEntre, isoDe } from './fechas';
 import { esModulo, type IdModulo } from '../modulos/catalogo';
 import { sinPeso } from '../modulos/alimentacion/cambios';
@@ -35,6 +36,8 @@ export interface ArchivoCopia {
   formato: typeof FORMATO;
   version: typeof VERSION;
   creada: string;
+  /** El de la persona, o '' */
+  nombre: string;
   modulos: IdModulo[];
   /** null: no tenía nada anotado */
   datos: { [M in IdModulo]: DatosModulos[M] | null };
@@ -49,6 +52,7 @@ export function armarCopia(a: Ajustes, d: DatosModulos, ahora: string): ArchivoC
     formato: FORMATO,
     version: VERSION,
     creada: ahora,
+    nombre: a.nombre,
     modulos: a.modulos,
     datos: { finanzas: leerF.sinTocar(d.finanzas) ? null : d.finanzas, alimentacion: leerA.estaVacio(d.alimentacion) ? null : d.alimentacion },
   };
@@ -62,6 +66,8 @@ export interface Leido {
   de: 'copia' | 'mis-finanzas' | 'avocado';
   /** Cuándo se hizo, si el archivo lo dice */
   creada: string;
+  /** El de la persona, o '' si no lo trae */
+  nombre: string;
   modulos: IdModulo[];
   /** Lo que trae de cada módulo. null: no trae nada de ese, y al traer el archivo no se toca. */
   finanzas: ReturnType<typeof leerF.leerFinanzas> | null;
@@ -92,7 +98,7 @@ export function leerArchivo(texto: string): Leido {
       const a = leerA.leerAvocado(x);
       const danada = Object.values(a.descartados).some((n) => n > 0);
       if (leerA.estaVacio(a.datos) && !danada) throw new ArchivoNoSirve('Esa copia de Avocado no tiene nada anotado.');
-      return { de: 'avocado', creada: fechaTexto(x.fecha), modulos: ['alimentacion'], finanzas: null, alimentacion: a };
+      return { de: 'avocado', creada: fechaTexto(x.fecha), nombre: leerNombre(objeto(x.perfil).nombre), modulos: ['alimentacion'], finanzas: null, alimentacion: a };
     }
     if (x.formato === FORMATO) {
       if (Number(x.version) > VERSION) throw new DatosMasNuevos();
@@ -100,6 +106,7 @@ export function leerArchivo(texto: string): Leido {
       const leido: Leido = {
         de: 'copia',
         creada: fechaTexto(x.creada),
+        nombre: leerNombre(x.nombre),
         modulos: Array.isArray(x.modulos) ? x.modulos.filter(esModulo) : [],
         finanzas: datos.finanzas ? leerF.leerFinanzas(datos.finanzas) : null,
         alimentacion: datos.alimentacion ? leerA.leerAlimentacion(datos.alimentacion) : null,
@@ -108,7 +115,7 @@ export function leerArchivo(texto: string): Leido {
       return leido;
     }
     if (Array.isArray(x.movimientos)) {
-      return { de: 'mis-finanzas', creada: '', modulos: ['finanzas'], finanzas: leerF.leerFinanzas(x), alimentacion: null };
+      return { de: 'mis-finanzas', creada: '', nombre: '', modulos: ['finanzas'], finanzas: leerF.leerFinanzas(x), alimentacion: null };
     }
   } catch (e) {
     if (e instanceof DatosMasNuevos) throw new ArchivoNoSirve('Esa copia la hizo una versión más nueva de la app. Actualiza la app y vuelve a intentarlo.');
@@ -210,6 +217,8 @@ const quedaria = <D, J extends { datos: D; distintos: number }, T>(m: Piezas<D, 
 export interface Antes {
   version: 1;
   fecha: string;
+  /** No está en las fotos que tomó una versión que no lo pedía: ahí se deja el de ahora. */
+  nombre?: string;
   modulos: IdModulo[];
   /** Solo están los módulos que traía el archivo. null: no tenía nada anotado. */
   finanzas?: DatosFinanzas | null;
@@ -222,6 +231,7 @@ export const antes = crearCajon<Antes | null>('antes', (crudo) => {
   return {
     version: 1,
     fecha: a.fecha,
+    ...('nombre' in a && { nombre: leerNombre(a.nombre) }),
     modulos: Array.isArray(a.modulos) ? a.modulos.filter(esModulo) : [],
     ...('finanzas' in a && { finanzas: a.finanzas ? leerF.leerFinanzas(a.finanzas).datos : null }),
     ...('alimentacion' in a && { alimentacion: a.alimentacion ? leerA.leerAlimentacion(a.alimentacion).datos : null }),
@@ -231,7 +241,7 @@ export const antes = crearCajon<Antes | null>('antes', (crudo) => {
 export async function traer(leido: Leido, modo: Modo): Promise<void> {
   await cambiarVarios(['finanzas', 'alimentacion', 'ajustes', 'antes'], (guardado) => {
     const a = leerAjustes(guardado.ajustes);
-    const foto: Antes = { version: 1, fecha: new Date().toISOString(), modulos: a.modulos };
+    const foto: Antes = { version: 1, fecha: new Date().toISOString(), nombre: a.nombre, modulos: a.modulos };
     const queda: Record<string, unknown> = {};
     if (leido.finanzas) {
       const f = finanzas.leer(guardado.finanzas);
@@ -243,7 +253,9 @@ export async function traer(leido: Leido, modo: Modo): Promise<void> {
       foto.alimentacion = ALIMENTACION.vacio(d) && !d.permiso ? null : d;
       queda.alimentacion = quedaria(ALIMENTACION, d, leido.alimentacion.datos, modo);
     }
-    return { ...queda, ajustes: leido.modulos.reduce(ponerModulo, a), antes: foto };
+    // Si se juntan, el nombre que ya se escribió aquí manda, como todo lo demás.
+    const nombre = modo === 'juntar' ? a.nombre || leido.nombre : leido.nombre || a.nombre;
+    return { ...queda, ajustes: leido.modulos.reduce(ponerModulo, { ...a, nombre }), antes: foto };
   });
 }
 
@@ -252,10 +264,11 @@ export async function devolver(): Promise<void> {
   await cambiarVarios(['finanzas', 'alimentacion', 'ajustes', 'antes'], (guardado) => {
     const foto = antes.leer(guardado.antes);
     if (!foto) return {};
+    const a = leerAjustes(guardado.ajustes);
     return {
       ...(foto.finanzas !== undefined && { finanzas: foto.finanzas ?? undefined }),
       ...(foto.alimentacion !== undefined && { alimentacion: foto.alimentacion ?? undefined }),
-      ajustes: { ...leerAjustes(guardado.ajustes), modulos: foto.modulos },
+      ajustes: { ...a, nombre: foto.nombre ?? a.nombre, modulos: foto.modulos },
       antes: undefined,
     };
   });
@@ -265,11 +278,14 @@ export async function devolver(): Promise<void> {
 
 /** Borra de verdad los datos de un módulo, también los que estén en la foto de «antes de traer». */
 export async function borrarDatos(id: IdModulo): Promise<void> {
-  await cambiarVarios([id, 'antes'], (guardado) => {
+  await cambiarVarios([id, 'antes', 'ajustes'], (guardado) => {
+    // El nombre se escribe en Alimentación: se va con lo demás.
+    const sinNombre = id === 'alimentacion' && { nombre: '' };
+    const queda = { [id]: undefined, ...(sinNombre && { ajustes: { ...leerAjustes(guardado.ajustes), ...sinNombre } }) };
     const foto = antes.leer(guardado.antes);
-    if (!foto) return { [id]: undefined };
+    if (!foto) return queda;
     const { [id]: _, ...resto } = foto;
-    return { [id]: undefined, antes: 'finanzas' in resto || 'alimentacion' in resto ? resto : undefined };
+    return { ...queda, antes: 'finanzas' in resto || 'alimentacion' in resto ? { ...resto, ...sinNombre } : undefined };
   });
 }
 

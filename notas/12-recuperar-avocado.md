@@ -1,18 +1,55 @@
-# Qué recuperar de Avocado
+# Recuperar el diseño de Avocado
 
-Comparación del 22 de diciembre de 2026 entre Avocado (0.6.1) y Alimentación (0.3.0). A Avocado
-no se le cambió nada.
+**Decidido el 22 de diciembre de 2026:** Alimentación recupera las ocho cosas de la lista de
+abajo. Va por partes: primero la pantalla del diario y, si me gusta, las demás.
 
-**Qué quiero:** que Alimentación recupere el diseño y el trabajo que ya tenía Avocado. Primero
-escojo de esta lista y después se programa.
+## Cómo va
 
-**Cómo se comparó:** Claude leyó el código de las dos y les tomó fotos a las mismas pantallas,
-con los mismos datos inventados, en claro y en oscuro ✅. Las cuentas ya dan igual en las dos
-([10](10-entrega-2.md)). Lo que cambia es cómo se ven y cómo se usan.
+| Qué | Estado |
+|---|---|
+| **El diario:** el aguacate, los dibujos, la llama, el saludo y los tres botones de abajo | Programado (versión 0.4.0), en la rama. **Me toca verlo** |
+| Los verdes y la letra redonda, en todas las pantallas de Alimentación | Programado |
+| Mi nombre: llega de Avocado, y se escribe o se quita en Ajustes | Programado |
+| Agregar un alimento: el acomodo de Avocado, sin los recientes arriba | Falta |
+| Progreso, con el peso en la misma pantalla | Falta |
+| El comienzo paso a paso | Falta |
+| Las ruedas para la fecha, la altura y el peso | Falta |
+| Inicio, la Tienda y Finanzas | Lo decido después de ver el diario (la 20 de [07](07-decisiones-abiertas.md)) |
 
-## Lo que conviene recuperar
+**Lo que no es igual a Avocado, a propósito:**
+- Arriba está la flecha para volver a Inicio, al lado del saludo.
+- La meta se cambia tocándola ahí mismo.
+- «Copiar lo de ayer» dice qué va a copiar.
 
-| N.º | En Avocado | En la app nueva |
+### Cómo se probó
+
+| Prueba | Resultado |
+|---|---|
+| Cuentas, guardado y colores: 326 pruebas | Pasan |
+| Celulares simulados: 150 pruebas, como en Cloudflare y como en GitHub Pages | Pasan |
+| Los mismos datos aquí y en Avocado | Los mismos números, y el mismo saludo |
+| Pantallas de 320 a 412 de ancho, acostado, con letra grande, en claro y en oscuro | Nada se corta, y los botones son grandes para el dedo |
+| Teclado abierto, en 5 celulares simulados | No tapa los botones |
+| Pasar de la versión publicada a esta, y devolverse | Los datos quedan idénticos, también sin internet |
+
+Los datos de prueba son inventados. **No se ha probado** en un celular de verdad ni en Safari.
+
+### Qué reviso yo del diario
+
+1. ¿Se siente como Avocado? ¿Qué le falta?
+2. ¿Se lee bien en mi celular, en claro y en oscuro?
+3. ¿Anoto una comida con una sola mano?
+
+## De dónde salió la lista
+
+Es una comparación del 22 de diciembre entre Avocado (0.6.1) y Alimentación (0.3.0). A Avocado
+no se le cambió nada. Claude leyó el código de las dos y les tomó fotos a las mismas pantallas,
+con los mismos datos inventados, en claro y en oscuro ✅. Las cuentas ya daban igual en las dos
+([10](10-entrega-2.md)). Lo que cambiaba era cómo se ven y cómo se usan.
+
+## Las ocho cosas
+
+| N.º | En Avocado | En la app nueva (0.3.0) |
 |---|---|---|
 | 1 | Un aguacate que se va llenando, con lo que me queda en la semilla | Un número grande y una fila de baldosas |
 | 2 | Verdes de aguacate, letra redonda y tarjetas redondeadas, también en modo oscuro | Azul, letra recta y bloques planos |
@@ -22,9 +59,6 @@ con los mismos datos inventados, en claro y en oscuro ✅. Las cuentas ya dan ig
 | 6 | El saludo con mi nombre | No pide el nombre, ni lo trae de Avocado |
 | 7 | Progreso en una sola pantalla: el peso, tres cifras a la vista y las calorías | Progreso y Peso van en pantallas aparte |
 | 8 | Tres botones abajo: Hoy, Progreso y Ajustes. Cada comida tiene su «+» | Cinco botones, con «Anotar» en el medio |
-
-**Recomendación de Claude:** recuperar las ocho. Son las que hacen que se reconozca como mi
-app, y ninguna choca con lo que la nueva ya sabe hacer.
 
 **Se corrige de una vez:** en Avocado yo había decidido que «Todos» no pusiera los alimentos
 recientes arriba. La nueva los pone.
@@ -47,7 +81,7 @@ recientes arriba. La nueva los pone.
 2. La rueda del peso lleva arriba «Hoy», «Ayer» y «Otro día».
 3. El nombre es opcional y se queda en el celular, como todo lo demás.
 4. Arriba queda la flecha para volver a Inicio, y la lista de alimentos se abre desde Ajustes.
-5. La letra redonda suma unos 39 KB a la descarga 🧮.
+5. Con la letra redonda y los dibujos, Alimentación pasa de 179 a 231 KB (medido).
 
 ## Qué cuidar antes de vender
 
@@ -63,12 +97,12 @@ recientes arriba. La nueva los pone.
 
 ## Qué sigue
 
-1. Escojo: «recupera las ocho», o digo cuáles no.
-2. Claude hace solo la pantalla del diario y me la muestra con datos inventados.
-3. Si me gusta, sigue con las demás.
-4. Se repiten todas las pruebas y se corrige el aviso «Hay una versión nueva», que hoy empuja la
+1. Veo el diario en la muestra, que tiene datos inventados. Digo qué cambio, o «me gusta, sigue
+   con las demás».
+2. Claude hace las que faltan y corrige el aviso «Hay una versión nueva», que hoy empuja la
    pantalla hacia abajo.
-5. Pasa a `main` cuando yo lo diga.
+3. Se repiten todas las pruebas.
+4. Pasa a `main` cuando yo lo diga.
 
 ## Fuentes
 - Avocado: su código y su [bitácora](https://github.com/somoselcosmo/fitness-/blob/main/notas/bitacora.md)

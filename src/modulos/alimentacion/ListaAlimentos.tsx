@@ -108,7 +108,7 @@ export default function ListaAlimentos({ datos, busqueda, alBuscar, filtro, alFi
         )}
       </div>
 
-      <main className="contenido modulo-alimentacion" ref={lista}>
+      <main className="contenido" ref={lista}>
         {!buscando && children}
         {buscando ? (
           encontrados.length > 0 && <section className="panel grupo-alimentos" aria-label="Resultados">{filas(encontrados)}</section>

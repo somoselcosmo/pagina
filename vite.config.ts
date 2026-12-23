@@ -84,7 +84,12 @@ export default defineConfig({
           if (name === 'alimentos') return 'modulos/alimentacion/alimentos-[hash].js';
           return name.startsWith('paquete-') ? `modulos/${name.slice(8)}/[hash].js` : 'assets/[name]-[hash].js';
         },
-        assetFileNames: ({ names: [nombre = ''] }) => (nombre.startsWith('paquete-') ? `modulos/${nombre.slice(8).replace(/\..*/, '')}/[hash][extname]` : 'assets/[name]-[hash][extname]'),
+        assetFileNames: ({ names: [nombre = ''], originalFileNames: [de = ''] }) => {
+          if (nombre.startsWith('paquete-')) return `modulos/${nombre.slice(8).replace(/\..*/, '')}/[hash][extname]`;
+          // La letra de un módulo va en su carpeta. Las baldosas de todos son de la base: salen en la Tienda.
+          const suyo = de.match(/^src\/modulos\/(?!baldosas\/)([\w-]+)\//)?.[1];
+          return suyo ? `modulos/${suyo}/[name]-[hash][extname]` : 'assets/[name]-[hash][extname]';
+        },
       },
     },
   },

@@ -72,7 +72,7 @@ function revisar() {
   }
 
   // Los toques: 44 píxeles de lado, como piden Apple y las guías de accesibilidad.
-  const toques = capa.querySelectorAll('button, summary, a[href], input:not([type=radio]):not([type=checkbox]):not([type=file]), .segmento label, .temas label, .escoger label, .casilla, .fila-marcar');
+  const toques = capa.querySelectorAll('button, summary, a[href], input:not([type=radio]):not([type=checkbox]):not([type=file]), .segmento label, .temas label, .escoger label, .casilla, .marcar label');
   for (const toque of toques) {
     // Un campo dentro de su nombre se abre tocando cualquiera de los dos.
     const el = toque.closest('label') ?? toque;
@@ -207,7 +207,7 @@ async function alimentacion(t, letra) {
   const buscador = p.getByRole('textbox', { name: 'Buscar un alimento' });
   await tocar('Abrir Alimentación');
   await mirar('Diario');
-  await p.locator('#t-desayuno').locator('xpath=ancestor::section').locator('.fila').last().tap();
+  await p.locator('#t-desayuno').locator('xpath=ancestor::section').locator('.registros button').last().tap();
   await mirar('Cambiar lo anotado');
   await cerrar();
   await boton(/^Meta: /).tap();
@@ -221,7 +221,8 @@ async function alimentacion(t, letra) {
   await tocar('Agregar a la cena');
   await mirar('Agregar en otro día');
   await tocar('Volver al diario');
-  await ir('Anotar');
+  await ir('Hoy');
+  await tocar('Agregar al almuerzo');
   await mirar('Agregar');
   await buscador.fill('arepa');
   await mirar('Buscar');
@@ -243,14 +244,15 @@ async function alimentacion(t, letra) {
   await p.locator('.tramo').first().tap();
   await p.getByText('Ver los siete días en una tabla').tap();
   await mirar('Progreso');
-  await ir('Peso');
+  await tocar('Ver mi peso');
   await boton(/^Ver los \d+$/).tap();
   await mirar('Peso');
   await p.evaluate(() => document.querySelector('.contenido').scrollTo(0, 0));
   await tocar('Anotar mi peso');
   await mirar('Anotar el peso');
   await cerrar();
-  await ir('Alimentos');
+  await ir('Ajustes');
+  await tocar('Ver la lista de alimentos');
   await p.getByText(/^De dónde salen los /).tap();
   await mirar('Alimentos');
   await p.locator('.filtros').getByRole('button', { name: 'Creados por ti' }).tap();
@@ -263,8 +265,11 @@ async function alimentacion(t, letra) {
   await mirar('Cambiar alimento');
   await cerrarUna();
   await cerrar();
-  await tocar('Opciones de Alimentación');
-  await mirar('Opciones');
+  await ir('Ajustes');
+  await mirar('Ajustes de Alimentación');
+  await boton(/^Tu nombre/).tap();
+  await mirar('Tu nombre');
+  await cerrar();
   await boton(/^Agua /).tap();
   await escoger(/^Poner la mía/);
   await mirar('Meta de agua');
@@ -300,14 +305,14 @@ async function alimentacionNueva(t, letra, suyo) {
   await cerrar();
   await ir('Progreso');
   await mirar('Progreso vacío');
-  await ir('Peso');
+  await tocar('Llevar mi peso');
   await mirar('Peso vacío');
   await tocar('Anotar mi peso');
   await tocar('Guardar peso');
   await mirar('Primer peso, con errores');
   await cerrar();
-  await tocar('Opciones de Alimentación');
-  await mirar('Opciones vacías');
+  await ir('Ajustes');
+  await mirar('Ajustes vacíos');
   await tocar('Traer datos de Avocado');
   await p.locator('input[type=file]').setInputFiles({ name: 'avocado-copia.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(comoAvocado(suyo, `${HOY}T12:00:00.000Z`))) });
   await p.getByText('Esto trae tu copia de Avocado').waitFor();

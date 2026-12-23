@@ -1,130 +1,807 @@
 /* El módulo de Alimentación. Lo que comparte con los otros módulos está en src/estilos/modulos.css. */
 
-/* ---- El día: la semana arriba y lo comido en grande ---- */
+/*
+ * ---- Los colores, la letra y las formas ----
+ * Son los de Avocado. Los nombres son los de la base, y así todas sus piezas los toman: aquí
+ * «añil» es el verde. Lo que se ponga en claro hay que ponerlo también en oscuro, porque lo
+ * claro de aquí le gana a lo oscuro de la base. Los contrastes se miden en pruebas/contraste.test.ts.
+ * Esta hoja también se carga en Inicio: por eso lo que cambia piezas de la base lleva [data-modulo].
+ */
 
-.semana {
-  margin-inline: calc(6px - var(--lado));
+/* Nunito, con licencia abierta: public/letra/LICENCIA-OFL-nunito.txt */
+@font-face {
+  font-family: Nunito;
+  src: url('./nunito-latin.woff2') format('woff2');
+  font-weight: 200 1000;
+  font-display: swap;
 }
+
+:root[data-modulo='alimentacion'] {
+  --fondo: #f3f6e6;
+  --panel: #ffffff;
+  --panel-suave: #e9f0d2;
+  --texto: #1d2a15;
+  --texto-2: #5f6b52;
+  --linea: #e1e8ce;
+  --borde: #84916c;
+
+  --anil: #4f7a27;
+  --sobre-anil: #ffffff;
+  --anil-texto: #3f6620;
+  --anil-suave: #e3edc2;
+  --franja: #f3f6e6;
+  --sobre-franja: #1d2a15;
+  --sobre-franja-2: #5f6b52;
+
+  --bien: #3f6620;
+  --peligro: #b3261e;
+  --boton-peligro: #b3261e;
+  --alerta: #b8460b;
+
+  --proteinas: #c8436a;
+  --carbohidratos: #ad7d09;
+  --grasas: #6a5bd1;
+
+  --aviso: #23361a;
+  --sobre-aviso: #f3f6e6;
+  --sobre-aviso-2: #b9dd7e;
+  --velo: rgb(17 26 10 / 0.45);
+
+  /* Solo de aquí: los títulos, el aguacate, el agua y lo que va punteado. */
+  --titulo: #23361a;
+  --cascara: #6fa03a;
+  --cascara-vacia: #cfdaae;
+  --pulpa-centro: #f8fadf;
+  --pulpa-borde: #dceaae;
+  --semilla: #8b5a2b;
+  --sobre-semilla: #fff8ee;
+  --suavecito: #f5f8e8;
+  --punteado: #c5d0aa;
+  --agua: #1f7fb4;
+  --agua-vacia: #d3e6f0;
+  --agua-suave: #e1eff6;
+  --agua-texto: #1b6a97;
+
+  --redondo: 14px;
+  --alto-barra: 68px;
+}
+
+:root[data-tema='oscuro'][data-modulo='alimentacion'] {
+  --fondo: #11170d;
+  --panel: #1a2414;
+  --panel-suave: #26341c;
+  --texto: #eef2e2;
+  --texto-2: #a4ae96;
+  --linea: #2a3820;
+  --borde: #6f7f5c;
+
+  --anil: #8dbf4e;
+  --sobre-anil: #11170d;
+  --anil-texto: #a6d06a;
+  --anil-suave: #26341c;
+  --franja: #11170d;
+  --sobre-franja: #eef2e2;
+  --sobre-franja-2: #a4ae96;
+
+  --bien: #a6d06a;
+  --peligro: #f2b8b5;
+  --boton-peligro: #f2b8b5;
+  --alerta: #f59e5b;
+
+  --proteinas: #e2668a;
+  --carbohidratos: #be8e14;
+  --grasas: #8c86e8;
+
+  --aviso: #e6efc9;
+  --sobre-aviso: #11170d;
+  --sobre-aviso-2: #3f6a1c;
+  --velo: rgb(0 0 0 / 0.6);
+
+  --titulo: #e6efc9;
+  --cascara: #8dbf4e;
+  --cascara-vacia: #2e3d24;
+  --pulpa-centro: #4a5c2a;
+  --pulpa-borde: #33441f;
+  --semilla: #c8925c;
+  --sobre-semilla: #1a1208;
+  --suavecito: #1f2b18;
+  --punteado: #3c4d2f;
+  --agua: #5cb3e3;
+  --agua-vacia: #24404f;
+  --agua-suave: #1c3240;
+  --agua-texto: #8fcdef;
+}
+
+:where([data-modulo='alimentacion']) body {
+  font-family: Nunito, system-ui, sans-serif;
+  font-weight: 500;
+}
+
+:where([data-modulo='alimentacion']) :is(h1, h2, h3, b, strong) {
+  font-weight: 800;
+}
+
+:where([data-modulo='alimentacion']) :is(h1, h2, h3) {
+  color: var(--titulo);
+}
+
+:where([data-modulo='alimentacion']) .boton {
+  min-height: 52px;
+  border-radius: 999px;
+  font-weight: 800;
+}
+
+:where([data-modulo='alimentacion']) .boton-corto {
+  min-height: 44px;
+}
+
+:where([data-modulo='alimentacion']) :is(.boton-icono, .boton-mas, .contador button) {
+  border-radius: 50%;
+}
+
+:where([data-modulo='alimentacion']) .opcion {
+  padding-inline: 14px;
+  border-radius: 999px;
+  font-weight: 700;
+}
+
+:where([data-modulo='alimentacion']) .segmento {
+  border-radius: 26px;
+}
+
+:where([data-modulo='alimentacion']) .segmento span {
+  border-radius: 22px;
+  font-weight: 700;
+}
+
+:where([data-modulo='alimentacion']) .hoja {
+  border-radius: 28px 28px 0 0;
+}
+
+:where([data-modulo='alimentacion']) .aviso {
+  border-radius: 18px;
+}
+
+:where([data-modulo='alimentacion']) .aviso-error {
+  color: var(--sobre-anil);
+}
+
+:where([data-modulo='alimentacion']) .medidor {
+  height: 8px;
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+:where([data-modulo='alimentacion']) .medidor span {
+  border-radius: 4px;
+}
+
+/* Los paneles de las otras pantallas, como tarjetas. */
+:where([data-modulo='alimentacion']) .contenido > .panel {
+  margin-inline: var(--lado);
+  border: 1px solid var(--linea);
+  border-radius: 22px;
+  overflow: clip;
+}
+
+:where([data-modulo='alimentacion']) .contenido > .panel + .panel {
+  margin-top: 12px;
+}
+
+/* El primer renglón también trae su espacio, como el último. */
+:where([data-modulo='alimentacion']) .panel > .filas:first-child {
+  margin-top: -12px;
+}
+
+:where([data-modulo='alimentacion']) .cabeza-modulo {
+  min-height: calc(60px + var(--seguro-arriba));
+}
+
+:where([data-modulo='alimentacion']) .cabeza-modulo h1 {
+  font-size: min(1.5rem, 6.2vw);
+  overflow-wrap: anywhere;
+}
+
+:where([data-modulo='alimentacion']) .boton-icono:active {
+  background: var(--anil-suave);
+}
+
+:where([data-modulo='alimentacion']) :is(.cabeza-modulo, .franja) :focus-visible {
+  outline-color: var(--anil-texto);
+}
+
+/* ---- La barra de abajo: tres botones, con el dibujo del que se está viendo sobre una pastilla ---- */
+
+:where([data-modulo='alimentacion']) .barra-abajo button {
+  justify-content: center;
+  gap: 2px;
+  padding: 4px 0;
+  font-size: min(0.8125rem, 4vw);
+  font-weight: 700;
+}
+
+:where([data-modulo='alimentacion']) .barra-abajo .icono {
+  box-sizing: content-box;
+  padding: 4px 18px;
+  border-radius: 999px;
+}
+
+:where([data-modulo='alimentacion']) .barra-abajo [aria-current] {
+  font-weight: 800;
+}
+
+:where([data-modulo='alimentacion']) .barra-abajo [aria-current]::before {
+  content: none;
+}
+
+:where([data-modulo='alimentacion']) .barra-abajo [aria-current] .icono {
+  background: var(--anil-suave);
+}
+
+/* ---- El diario ---- */
+
+.diario {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  padding: 0 var(--lado);
+}
+
+.boton-texto {
+  min-height: 44px;
+  padding: 8px 12px;
+  border-radius: 999px;
+  color: var(--anil-texto);
+  font-size: 0.9375rem;
+  font-weight: 800;
+}
+
+.boton-texto:active {
+  background: var(--anil-suave);
+}
+
+.boton-redondo {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--anil);
+  color: var(--sobre-anil);
+  transition: transform 0.12s ease;
+}
+
+.boton-menos {
+  background: var(--anil-suave);
+  color: var(--anil-texto);
+}
+
+.boton-redondo:active {
+  transform: scale(0.92);
+}
+
+.boton-redondo:disabled {
+  opacity: 0.4;
+  transform: none;
+}
+
+/* ---- La semana ---- */
 
 .semana-cabeza {
   display: flex;
   align-items: center;
+  margin-right: -10px;
 }
 
 .semana-cabeza p {
   flex: 1;
   min-width: 0;
-  font-size: 1.125rem;
-  font-stretch: 104%;
-  line-height: 1.2;
-  text-align: center;
+  color: var(--texto-2);
+  font-weight: 800;
 }
 
+/*
+ * Cada día mide por lo menos 44 píxeles, para el dedo: si no caben, la fila se sale un poco hacia
+ * los lados. El espacio entre uno y otro es un borde transparente, así también se puede tocar.
+ */
 .semana-dias {
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
-  margin-bottom: 14px;
+  margin-inline: min(-2px, (100% - 308px) / 2);
 }
 
 .semana-dias button {
   display: grid;
   justify-items: center;
   align-content: center;
-  gap: 3px;
-  min-height: 64px;
-  border-radius: var(--redondo);
-  color: var(--sobre-franja-2);
-  font-size: 0.8125rem;
-  font-weight: 600;
-  line-height: 1.1;
+  gap: 2px;
+  min-height: 62px;
+  border: solid transparent;
+  border-width: 0 2px;
+  border-radius: 20px / 18px;
+  background-clip: padding-box;
+  color: var(--texto-2);
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1.2;
 }
 
 .semana-dias b {
-  color: var(--sobre-franja);
-  font-size: 1.0625rem;
-  font-variant-numeric: tabular-nums;
+  color: var(--texto);
+  font-size: 1.125rem;
 }
 
-/* Un baldosín en los días que tienen algo anotado. */
+/* Un punto en los días que tienen algo anotado. */
 .semana-dias i {
-  width: 7px;
-  height: 7px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
 }
 
 .semana-dias .anotado {
-  background: currentColor;
-}
-
-.semana-dias .es-hoy {
-  box-shadow: inset 0 0 0 1.5px var(--sobre-franja-2);
+  background: var(--anil);
 }
 
 .semana-dias button:active {
-  background: rgb(255 255 255 / 0.16);
+  background-color: var(--anil-suave);
+}
+
+.semana-dias .es-hoy {
+  box-shadow: inset 0 0 0 1.5px var(--anil);
+}
+
+.semana-dias .es-hoy b {
+  color: var(--anil-texto);
 }
 
 .semana-dias [aria-pressed='true'] {
-  background: var(--sobre-franja);
+  background-color: var(--anil);
   box-shadow: none;
 }
 
 .semana-dias [aria-pressed='true'],
 .semana-dias [aria-pressed='true'] b {
-  color: var(--franja);
+  color: var(--sobre-anil);
 }
 
-.comido {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
+.semana-dias [aria-pressed='true'] .anotado {
+  background: currentColor;
 }
 
-.comido p {
-  color: var(--sobre-franja-2);
-}
+/* ---- Las tarjetas ---- */
 
-.comido .enlace {
-  margin-block: -12px;
-  color: inherit;
-}
-
-/* La fila de baldosas: las que faltan se ven dibujadas y se pintan a medida que se come. */
-.avance-dia {
-  position: relative;
+.tarjeta {
+  padding: 14px 14px 14px 16px;
+  border: 1px solid var(--linea);
+  border-radius: 22px;
   background: var(--panel);
 }
 
-.avance-dia::before,
-.avance-dia::after {
-  content: '';
-  position: absolute;
-  inset: 0;
+.tarjeta-cabeza {
+  display: flex;
+  align-items: center;
+  gap: 10px;
 }
 
-.avance-dia::before {
-  background: var(--borde);
-  mask: var(--boceto) 0 0 / 6.25% 100%;
+.tarjeta-dibujo {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 14px;
+  background: var(--anil-suave);
+  color: var(--anil-texto);
 }
 
-.avance-dia::after {
-  background: var(--baldosa) 0 0 / 6.25% 100%;
-  clip-path: inset(0 calc(var(--faltan) * 100%) 0 0);
-  transition: clip-path calc(var(--pasos) * 0.07s) steps(var(--pasos), jump-end);
+.tarjeta-dibujo-azul {
+  background: var(--agua-suave);
+  color: var(--agua-texto);
 }
 
-.queda {
+.tarjeta-titulo {
+  flex: 1;
+  min-width: 0;
+}
+
+.tarjeta-titulo h2 {
+  font-size: 1.0625rem;
+}
+
+.tarjeta-titulo p {
+  color: var(--texto-2);
+  font-size: 0.875rem;
+}
+
+.tarjeta-titulo strong {
+  color: var(--anil-texto);
+}
+
+.tarjeta-titulo .agua-cumplida {
+  color: var(--agua-texto);
+}
+
+.entero {
+  display: inline-block;
+}
+
+/* ---- Cómo va el día: el aguacate ---- */
+
+.resumen-dia {
+  container-type: inline-size;
+  padding: 20px 16px 18px;
+  border-radius: 28px;
+}
+
+/* El aguacate se encoge si la pantalla es angosta o la letra es grande: las cifras no. */
+.resumen-tres {
+  display: grid;
+  grid-template-columns: minmax(max-content, 1fr) minmax(0, 164px) minmax(max-content, 1fr);
+  align-items: center;
+  gap: 8px;
+}
+
+.resumen-lado {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  min-height: 76px;
+  color: var(--texto-2);
+  font-size: min(0.875rem, 5.4cqi);
+  font-weight: 700;
+  text-align: center;
+}
+
+.resumen-lado > span {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.resumen-lado strong {
+  color: var(--texto);
+  font-size: min(1.375rem, 8.2cqi);
+  font-weight: 900;
+  line-height: 1.2;
+}
+
+.resumen-lado small {
+  font-size: min(0.8125rem, 5cqi);
+  font-weight: 500;
+}
+
+.resumen-dia button.resumen-lado:active {
+  border-radius: 18px;
+  background: var(--panel-suave);
+}
+
+.aguacate {
+  display: grid;
+  gap: 4px;
+  width: min(164px, 100%);
+  margin-inline: auto;
+}
+
+.aguacate svg {
+  display: block;
+  width: 100%;
+  overflow: visible;
+}
+
+.pulpa-centro {
+  stop-color: var(--pulpa-centro);
+}
+
+.pulpa-borde {
+  stop-color: var(--pulpa-borde);
+}
+
+.cascara {
+  fill: none;
+  stroke: var(--cascara-vacia);
+  stroke-width: 20;
+  stroke-linejoin: round;
+}
+
+.cascara-llena {
+  stroke: var(--cascara);
+  stroke-linecap: round;
+  transition: stroke-dasharray 0.7s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.semilla {
+  fill: var(--semilla);
+}
+
+.semilla-numero {
+  fill: var(--sobre-semilla);
+  font-weight: 900;
+  letter-spacing: -1px;
+}
+
+.aguacate figcaption {
+  color: var(--texto-2);
+  font-size: min(0.875rem, 5.4cqi);
+  font-weight: 800;
+  text-align: center;
+}
+
+.aguacate-de-mas .cascara-llena {
+  stroke: var(--alerta);
+}
+
+.aguacate-de-mas figcaption {
+  color: var(--alerta);
+}
+
+/* Cada nutriente ocupa lo que necesita: «Carbohidratos» cabe completo también en pantallas angostas. */
+.tres-macros {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid var(--linea);
+}
+
+.tres-macros > div {
+  flex: 1 1 0;
+  min-width: max-content;
+}
+
+.tres-macros dt {
+  font-size: min(0.875rem, 5.2cqi);
+  font-weight: 700;
+}
+
+.tres-macros dd {
+  color: var(--texto-2);
+  font-size: min(0.8125rem, 4.9cqi);
+}
+
+.tres-macros dd strong {
+  color: var(--texto);
+  font-size: 1rem;
+}
+
+.tres-macros .medidor {
+  margin-block: 6px;
+}
+
+.tres-macros .de-mas dd {
+  color: var(--alerta);
+  font-weight: 800;
+}
+
+.resumen-dia > .boton {
+  margin-top: 16px;
+}
+
+.primera-vez {
+  display: grid;
+  gap: 12px;
+  padding: 20px 16px 16px;
+  border-radius: 28px;
+}
+
+.primera-vez .aguacate {
+  width: 120px;
+}
+
+.primera-vez h2 {
+  font-size: 1.25rem;
+}
+
+/* ---- El agua ---- */
+
+.vasos {
+  display: flex;
+  gap: 4px;
+  margin-top: 14px;
+}
+
+.vasos i {
+  flex: 1;
+  height: 10px;
+  border-radius: 999px;
+  background: linear-gradient(var(--agua) 0 0) no-repeat 0 / calc(var(--lleno) * 100%) var(--agua-vacia);
+  transition: background-size 0.25s ease;
+}
+
+/* ---- Lo que se anotó en cada comida ---- */
+
+.registros {
+  margin-top: 12px;
+  border-top: 1px solid var(--linea);
+}
+
+.registros li + li {
+  border-top: 1px dashed var(--linea);
+}
+
+.registros button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 56px;
+  padding: 8px 2px;
+  border-radius: 10px;
+  line-height: 1.35;
+}
+
+.registros button:active {
+  background: var(--suavecito);
+}
+
+.registro-texto {
+  flex: 1;
+  min-width: 0;
+}
+
+.registro-texto strong {
+  display: block;
+  overflow-wrap: anywhere;
+  font-weight: 700;
+}
+
+.registro-texto small {
+  color: var(--texto-2);
+  font-size: 0.875rem;
+}
+
+.registro-kcal {
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.registro-kcal small {
+  color: var(--texto-2);
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.comida-macros {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  padding-top: 10px;
+  border-top: 1px solid var(--linea);
+  color: var(--texto-2);
+  font-size: 0.8125rem;
+  font-weight: 700;
+}
+
+.comida-macros span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.comida-macros i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+/* Algo que se puede poner de un toque: va punteado, como lo que falta por agregar en Inicio. */
+.copiar-ayer {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 52px;
+  margin-top: 12px;
+  padding: 7px 14px;
+  border: 1.5px dashed var(--punteado);
+  border-radius: 18px;
+  background: var(--suavecito);
+  color: var(--anil-texto);
+  font-size: 0.875rem;
+  line-height: 1.35;
+}
+
+.copiar-ayer > span {
+  min-width: 0;
+}
+
+.copiar-ayer strong,
+.copiar-ayer small {
+  display: block;
+}
+
+.copiar-ayer small {
+  color: var(--texto-2);
+  font-size: 0.8125rem;
+  overflow-wrap: anywhere;
+}
+
+.copiar-ayer:active {
+  background: var(--anil-suave);
+}
+
+/* ---- Los suplementos ---- */
+
+.marcar {
+  margin: 8px 0 -4px;
+}
+
+.marcar li + li {
+  border-top: 1px solid var(--linea);
+}
+
+/* Con la letra muy grande, los días seguidos bajan de renglón. */
+.marcar label {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
-  gap: 0 12px;
-  margin-block: -8px -4px;
+  gap: 4px 12px;
+  min-height: 54px;
+  padding: 6px 0;
+  cursor: pointer;
 }
 
-.queda p {
-  font-size: 1.125rem;
+/* El redondel queda centrado debajo del dibujo de la tarjeta. */
+.marcar input {
+  appearance: none;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  margin: 0 7px;
+  border: 2px solid var(--borde);
+  border-radius: 50%;
+}
+
+.marcar input:checked {
+  border-color: var(--anil);
+  background: var(--anil);
+}
+
+.marcar input:checked::after {
+  content: '';
+  width: 14px;
+  height: 14px;
+  background: var(--sobre-anil);
+  clip-path: polygon(14% 44%, 0 58%, 38% 94%, 100% 20%, 86% 6%, 37% 66%);
+}
+
+.marcar-texto {
+  flex: 1 1 6em;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  line-height: 1.3;
+}
+
+.marcar-texto strong {
+  display: block;
   font-weight: 700;
+}
+
+.marcar-texto small {
+  color: var(--texto-2);
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.racha {
+  flex: none;
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px 4px 8px;
+  border-radius: 999px;
+  background: var(--suavecito);
+  font-size: 0.8125rem;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.racha .icono {
+  color: var(--semilla);
 }
 
 /* ---- Proteínas, carbohidratos y grasas ---- */
@@ -226,68 +903,20 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* ---- Los paneles del diario ---- */
-
-.cumplida {
-  color: var(--bien);
-}
-
-.vasos {
-  display: flex;
-  gap: 4px;
-}
-
-.vasos i {
-  position: relative;
-  flex: 0 1 26px;
-  height: 30px;
-  background: var(--panel-suave);
-  clip-path: polygon(0 0, 100% 0, 86% 100%, 14% 100%);
-}
-
-.vasos i::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: var(--anil-texto);
-  transform: scaleY(var(--lleno));
-  transform-origin: bottom;
-  transition: transform 0.25s ease-out;
-}
-
-.panel > .cabeza-fila + .filas {
-  margin-top: 8px;
-}
-
-.panel > .filas + .ayuda {
-  margin-top: 6px;
-}
-
-/* Algo que se puede poner de un toque: va punteado, como lo que falta por agregar en Inicio. */
-.copiar-ayer {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  width: 100%;
-  min-height: 56px;
-  padding: 9px 14px;
-  border: 1.5px dashed var(--borde);
-  border-radius: var(--redondo);
-  color: var(--anil-texto);
-  line-height: 1.3;
-}
-
-.copiar-ayer:active {
-  background: var(--panel-suave);
-}
-
 /* ---- Buscar y agregar ---- */
+
+/* Con la letra grande y el teclado abierto, el total cabe en un renglón: así no tapa lo que se escribe. */
+.teclado-abierto .pie-total {
+  font-size: min(1rem, 4.7vw);
+}
+
+.teclado-abierto .pie-total strong {
+  font-size: min(1.25rem, 5.6vw);
+}
 
 .zona-buscar {
   flex: none;
-  padding: 10px var(--lado);
-  border-bottom: 1px solid var(--linea);
-  background: var(--panel);
+  padding: 0 var(--lado) 12px;
 }
 
 .zona-buscar > * + * {
@@ -346,12 +975,8 @@
   display: none;
 }
 
-.grupo-alimentos > .filas {
+.grupo-alimentos > h2 + .filas {
   margin-block: 6px -12px;
-}
-
-.grupo-alimentos > .filas:first-child {
-  margin-top: -12px;
 }
 
 /* De dónde salen los alimentos: un renglón, para no alejar la lista. */

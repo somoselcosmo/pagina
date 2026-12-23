@@ -86,7 +86,7 @@ prueba('la copia baja al celular y al traerla en uno nuevo queda todo igual', { 
   // El permiso va en la copia: el diario abre de una vez.
   await tocarQ('Ir a Inicio');
   await tocarQ('Abrir Alimentación');
-  await q.getByText('Comido hoy').waitFor();
+  await q.locator('.diario').waitFor();
   await otro.close();
   void contexto;
 });
@@ -149,14 +149,17 @@ prueba('un archivo con partes dañadas dice cuántas se quedan por fuera', {}, a
   igual((await guardado(p, 'finanzas')).movimientos.length, datos.movimientos.length);
 });
 
-prueba('traer Avocado: pide permiso, trae todo menos el nombre y lleva al diario', {}, async ({ p, tocar }) => {
+prueba('traer Avocado: pide permiso, trae todo y lleva al diario, que saluda por el nombre', {}, async ({ p, tocar }) => {
   await tocar('Ajustes');
   await tocar('Escoger un archivo');
   await p.getByRole('radio', { name: 'Avocado' }).locator('xpath=following-sibling::span').tap();
   await escogerArchivo(p, tocar, 'Escoger el archivo', JSON.stringify(comoAvocado(comida, `${HOY}T12:00:00.000Z`)), 'avocado-copia.json');
   await p.getByText('Esto trae tu copia de Avocado').waitFor();
   const filas = Object.fromEntries((await p.locator('.comparar div').allInnerTexts()).map((t) => t.split('\n')));
-  igual([filas['Alimentos anotados'], filas.Pesos, filas.Suplementos], [String(comida.registros.length), String(Object.keys(comida.pesos).length), '2']);
+  igual(
+    [filas.Nombre, filas['Alimentos anotados'], filas.Pesos, filas.Suplementos],
+    ['Persona Inventada', String(comida.registros.length), String(Object.keys(comida.pesos).length), '2'],
+  );
   // Sin aceptar no se guarda nada, y se dice por qué.
   await tocar('Traer estos datos');
   await p.getByText('Sin marcar esta casilla no se puede guardar.').waitFor();
@@ -169,9 +172,9 @@ prueba('traer Avocado: pide permiso, trae todo menos el nombre y lleva al diario
   igual(quedo.registros, comida.registros);
   igual([quedo.pesos, quedo.cuerpo, quedo.agua, quedo.tomas], [comida.pesos, comida.cuerpo, comida.agua, comida.tomas]);
   cierto(quedo.permiso && quedo.permisoPeso, 'no quedó anotado el permiso');
-  cierto(!JSON.stringify(quedo).includes('Persona Inventada'), 'se guardó el nombre');
   await tocar('Ver mi diario');
-  await p.getByText('Comido hoy').waitFor();
+  await p.locator('.diario').waitFor();
+  cierto(/^Buen(os días|as tardes|as noches), Persona Inventada$/.test(await texto(p.locator('h1'))), 'no saluda por el nombre');
 });
 
 prueba('traer Avocado sin dar el permiso del peso deja por fuera el cuerpo y conserva la meta', {}, async ({ p, tocar }) => {
@@ -212,7 +215,7 @@ prueba('el atajo «Anotar una comida» abre el buscador, y «atrás» vuelve al 
   await p.getByRole('textbox', { name: 'Buscar un alimento' }).waitFor();
   igual(new URL(p.url()).search, '');
   await p.goBack();
-  await p.getByText('Comido hoy').waitFor();
+  await p.locator('.diario').waitFor();
   await tocar('Volver a Inicio');
   await p.locator('#t-alimentacion').waitFor();
 });

@@ -185,7 +185,7 @@ export const VERSION_AVOCADO = 4;
 
 /**
  * Lee una copia de Avocado. La versión 1 solo traía el perfil, la 2 no traía agua y la 3 no
- * traía pesos ni suplementos: lo que falta queda vacío. El nombre de la persona no se trae.
+ * traía pesos ni suplementos: lo que falta queda vacío. El nombre de la persona va aparte, en los ajustes de la app (src/base/copia.ts).
  */
 export function leerAvocado(crudo: unknown): Leido {
   const d = objeto(crudo);

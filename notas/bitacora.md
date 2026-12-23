@@ -34,3 +34,5 @@ las otras notas hasta que las apruebe.
 | 2026-12-22 | Todo sigue por un solo chat, para que no se crucen los cambios. |
 | 2026-12-22 | **Decidida la 18: la app va por piezas.** Quedó en la versión 0.3.0, en la rama. Falta que yo diga «pásalo a main». |
 | 2026-12-22 | Quiero que **Alimentación recupere el diseño y el trabajo de Avocado**. Claude comparó las dos ([12](12-recuperar-avocado.md)). Falta que yo escoja qué se recupera; antes de eso no se programa. |
+| 2026-12-22 | **Decidida la 19: Alimentación recupera las ocho cosas de Avocado** que están en la lista. Va por partes: primero la pantalla del diario ([12](12-recuperar-avocado.md)). |
+| 2026-12-23 | El diario ya tiene el diseño de Avocado (versión 0.4.0), en la rama. Falta que yo lo vea y diga si siguen las demás pantallas. |
