@@ -3,10 +3,10 @@
 Aquí pulimos cada idea **antes** de escribir código.
 
 **En qué vamos:** etapa 1 ([01-vision.md](01-vision.md)), con todo programado.
-- La [entrega 1](09-entrega-1.md), Finanzas, está en `main`. La [entrega 2](10-entrega-2.md),
-  Alimentación, está en la rama y la puedo mirar en la muestra privada.
-- Me toca [prender GitHub Pages](08-publicar.md) y decir «pásalo a main». Con eso queda
-  publicada y la pruebo en mi celular.
+- La [entrega 1](09-entrega-1.md), Finanzas, y la [entrega 2](10-entrega-2.md),
+  Alimentación, están en `main`.
+- Me toca tener [prendido GitHub Pages](08-publicar.md) para que quede publicada, y probarla
+  en mi celular.
 
 > La idea: una app para el celular con una tienda de módulos adentro. Cada persona agrega
 > solo los que necesita. Primero la uso yo; después se vende. Todavía no tiene nombre.

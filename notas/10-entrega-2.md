@@ -1,7 +1,6 @@
 # Entrega 2: Alimentación ✅ programada
 
-Versión 0.2.0, del 22 de diciembre de 2026. Está en la rama. Pasa a `main` cuando yo diga
-**«pásalo a main»**.
+Versión 0.2.0, del 22 de diciembre de 2026. Está en `main` desde ese mismo día.
 
 ## Qué trae
 
