@@ -1,11 +1,11 @@
 import { useEffect, useState } from 'react';
-import { hoyISO, saludo } from './fechas';
+import { hoyISO } from './fechas';
 
-/** Algo que cambia con la hora, al día aunque la app se quede abierta. */
-function useReloj(leer: () => string): string {
-  const [dice, setDice] = useState(leer);
+/** La fecha de hoy, al día aunque la app se quede abierta. */
+export function useHoy(): string {
+  const [hoy, setHoy] = useState(hoyISO);
   useEffect(() => {
-    const revisar = () => setDice(leer());
+    const revisar = () => setHoy(hoyISO());
     const reloj = window.setInterval(revisar, 60_000);
     document.addEventListener('visibilitychange', revisar);
     window.addEventListener('focus', revisar);
@@ -14,11 +14,6 @@ function useReloj(leer: () => string): string {
       document.removeEventListener('visibilitychange', revisar);
       window.removeEventListener('focus', revisar);
     };
-  }, [leer]);
-  return dice;
+  }, []);
+  return hoy;
 }
-
-/** La fecha de hoy. */
-export const useHoy = () => useReloj(hoyISO);
-/** «Buenos días», «Buenas tardes» o «Buenas noches». */
-export const useSaludo = () => useReloj(saludo);

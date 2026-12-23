@@ -27,6 +27,8 @@ function ponerGuardia() {
 }
 
 if (typeof window !== 'undefined') {
+  // Al ir «atrás», el navegador no corre la página por su cuenta a donde estaba antes.
+  history.scrollRestoration = 'manual';
   window.addEventListener('popstate', () => {
     if (pendientes > 0) {
       pendientes--;

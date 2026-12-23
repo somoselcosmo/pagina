@@ -1,9 +1,8 @@
-import { leerAjustes, leerNombre, ponerModulo, type Ajustes } from './ajustes';
+import { ajustes, leerAjustes, leerNombre, ponerModulo, type Ajustes } from './ajustes';
 import { cambiarVarios, crearCajon, DatosMasNuevos, useCajon } from './cajon';
 import { objeto } from './crudo';
 import { diasEntre, isoDe } from './fechas';
 import { esModulo, type IdModulo } from '../modulos/catalogo';
-import { sinPeso } from '../modulos/alimentacion/cambios';
 import * as cuentasA from '../modulos/alimentacion/cuentas';
 import { alimentacion } from '../modulos/alimentacion/datos';
 import * as juntarA from '../modulos/alimentacion/juntar';
@@ -133,12 +132,12 @@ export const faltaPermiso = (aqui: DatosAlimentacion, { alimentacion: a }: Leido
 });
 
 /** El archivo con el permiso puesto. Si la persona no dio el del peso, esos datos no se traen. */
-export function conPermiso(leido: Leido, peso: boolean, ahora: string, hoy: string): Leido {
+export function conPermiso(leido: Leido, peso: boolean, ahora: string): Leido {
   if (!leido.alimentacion) return leido;
   const { datos, descartados } = leido.alimentacion;
   const d = { ...datos, permiso: datos.permiso || ahora };
   const conPeso = leerA.tienePeso(d) ? { ...d, permisoPeso: d.permisoPeso || ahora } : d;
-  return { ...leido, alimentacion: { descartados, datos: peso ? conPeso : sinPeso(d, hoy) } };
+  return { ...leido, alimentacion: { descartados, datos: peso ? conPeso : cuentasA.sinPeso(d) } };
 }
 
 // ---------- Traer lo que tiene ----------
@@ -257,6 +256,12 @@ export async function traer(leido: Leido, modo: Modo): Promise<void> {
     const nombre = modo === 'juntar' ? a.nombre || leido.nombre : leido.nombre || a.nombre;
     return { ...queda, ajustes: leido.modulos.reduce(ponerModulo, { ...a, nombre }), antes: foto };
   });
+}
+
+/** Lo mismo, cuando la copia se restaura desde adentro de Alimentación y no desde Ajustes. */
+export async function tomarFotoDeAlimentacion(): Promise<void> {
+  const [{ nombre, modulos }, d] = [ajustes.valor(), alimentacion.valor()];
+  await antes.cambiar(() => ({ version: 1, fecha: new Date().toISOString(), nombre, modulos, alimentacion: ALIMENTACION.vacio(d) ? null : d }));
 }
 
 /** Vuelve a como estaba antes de traer el último archivo. */

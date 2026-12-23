@@ -22,8 +22,9 @@
 
 ## Dónde vive el código
 
-**Todo en este repositorio, `pagina`:** una carpeta por módulo, en `src/modulos/`. La app no toma
-nada de `fitness-` ni de `app-financiera`, que se quedan quietos.
+**Todo en este repositorio, `pagina`:** una carpeta por módulo, en `src/modulos/`. Alimentación
+guarda aquí una copia del código de Avocado, así que la app funciona sin `fitness-` y sin
+`app-financiera`, que se quedan quietos.
 
 - Los módulos comparten cosas, como la copia y la forma de guardar, y se prueban juntos.
 - Que el código esté junto no hace pesada la app: el celular descarga solo los módulos que

@@ -67,11 +67,13 @@ prueba('sin internet abre, anota, agrega módulos y guarda la copia', { sinInter
   await tocar('Agregar Finanzas');
   // La lista de alimentos también quedó guardada.
   await p.goto(`${s.url}/?abrir=comida`);
-  await p.getByRole('searchbox', { name: 'Buscar un alimento' }).fill('ajiaco');
-  await p.locator('.av-boton-rapido').first().tap();
+  await p.getByRole('searchbox', { name: 'Buscar alimento' }).fill('ajiaco');
+  await p.locator('.boton-rapido').first().tap();
   await aviso(/^Ajiaco.*: agregado /);
+  cierto(await p.evaluate(() => [...document.fonts].some((f) => f.family === 'Nunito' && f.status === 'loaded')), 'la letra de Avocado no quedó guardada');
   await tocar('Listo');
-  await tocar('Volver a Inicio');
+  await p.goBack();
+  await p.locator('#t-alimentacion').waitFor();
   await tocar('Ajustes');
   const [bajada] = await Promise.all([p.waitForEvent('download'), tocar('Guardar una copia')]);
   const copia = JSON.parse(await readFile(await bajada.path(), 'utf8')).datos;

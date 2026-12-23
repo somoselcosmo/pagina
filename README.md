@@ -5,9 +5,8 @@ que necesita. Funciona sin internet y guarda los datos en el celular. Todavía n
 definitivo.
 
 - Notas y decisiones del proyecto: [`notas/`](notas/README.md)
-- Estado: programados la Tienda, [Finanzas](notas/09-entrega-1.md) y
-  [Alimentación](notas/10-entrega-2.md), con
-  [las pantallas de Avocado](notas/12-recuperar-avocado.md).
+- Estado: programados la Tienda, [Finanzas](notas/09-entrega-1.md) y Alimentación, que
+  [es Avocado tal cual](notas/12-recuperar-avocado.md).
 - Cómo se publica: [`notas/08-publicar.md`](notas/08-publicar.md)
 
 ## Probarla en el computador
@@ -21,7 +20,8 @@ npm test               # prueba las cuentas y el guardado
 npm run test:celular   # prueba la app en celulares simulados
 npm run build          # arma la versión final en dist/
 npm run muestra        # arma una muestra con datos inventados en dist-muestra/
-npm run alimentos      # vuelve a armar la lista de alimentos
+npm run alimentos      # vuelve a armar nuestra lista de alimentos
+npm run avocado -- ../fitness-   # vuelve a copiar Avocado en Alimentación
 ```
 
 `npm run test:celular` usa [Playwright](https://playwright.dev) instalado aparte
@@ -38,7 +38,8 @@ y `AVOCADO`. Si no están, se saltan. Con `SITIO=github` todo se prueba como en 
 | `src/piezas/` | Botones, hojas, avisos y otras piezas de pantalla |
 | `src/pantallas/` | Inicio, Tienda, Ajustes y Traer datos |
 | `src/modulos/` | El catálogo de la Tienda y una carpeta por módulo |
-| `alimentos/` | La base propia de alimentos y [cómo se hizo](alimentos/LEEME.md) |
+| `src/modulos/alimentacion/avocado/` | El código de Avocado, copiado. **No se edita aquí:** se cambia en Avocado y se copia otra vez |
+| `alimentos/` | La base propia de alimentos y [cómo se hizo](alimentos/LEEME.md). Hoy la app no la usa |
 | `src/nombre.ts` | El nombre de la app: se cambia solo ahí |
 | `public/_headers` | Reglas de seguridad de la página |
 | `.github/workflows/` | Publica en GitHub Pages lo que llega a `main` |
@@ -48,5 +49,4 @@ y `AVOCADO`. Si no están, se saltan. Con `SITIO=github` todo se prueba como en 
 **Para agregar un módulo:** ponerlo en `src/modulos/catalogo.ts`, dibujar su baldosa en
 `src/modulos/baldosas/`, decir qué se baja en su `paquete-….ts`, anotarlo en
 `src/modulos/paquetes.ts` y conectarlo en `src/App.tsx`. Lo que usen varios módulos va en la
-base: si uno usa algo de otro, la app no se arma y dice cuál. Si lleva sus propios colores o su
-letra, van en su carpeta y los prende `useColoresDe`, como en Alimentación.
+base: si uno usa algo de otro, la app no se arma y dice cuál.

@@ -1,8 +1,8 @@
 import { useRef, useState, type CSSProperties } from 'react';
 import { ajustes, ponerModulo } from './base/ajustes';
+import { crecerEncima } from './base/movimiento';
 import { pendiente } from './base/version';
 import { useCapa } from './base/useCapa';
-import type { VistaAlimentacion } from './modulos/alimentacion/Alimentacion';
 import type { IdModulo } from './modulos/catalogo';
 import type { VistaFinanzas } from './modulos/finanzas/Finanzas';
 import { usePaquete } from './modulos/paquetes';
@@ -18,7 +18,7 @@ type Seccion = 'inicio' | 'tienda' | 'ajustes';
 type Lugar =
   | { en: Seccion }
   | { en: 'finanzas'; vista: VistaFinanzas; anotar?: boolean }
-  | { en: 'alimentacion'; vista: VistaAlimentacion }
+  | { en: 'alimentacion'; anotar?: boolean }
   | { en: 'traer'; fuente: Fuente; desde: Lugar };
 
 const SECCIONES = [
@@ -32,11 +32,11 @@ const INICIO: Lugar = { en: 'inicio' };
 /** Por dónde se entra a cada módulo, y a dónde se va directo a anotar. */
 const ENTRADA: Record<IdModulo, Lugar> = {
   finanzas: { en: 'finanzas', vista: 'resumen' },
-  alimentacion: { en: 'alimentacion', vista: 'diario' },
+  alimentacion: { en: 'alimentacion' },
 };
 const ANOTAR: Record<IdModulo, Lugar> = {
   finanzas: { en: 'finanzas', vista: 'resumen', anotar: true },
-  alimentacion: { en: 'alimentacion', vista: 'agregar' },
+  alimentacion: { en: 'alimentacion', anotar: true },
 };
 
 /** Los atajos del ícono: «Anotar un gasto» abre la app con ?abrir=anotar, y «Anotar una comida», con ?abrir=comida. */
@@ -54,7 +54,6 @@ function lugarInicial(): Lugar {
 function anterior(l: Lugar): Lugar {
   if (l.en === 'traer') return l.desde;
   if (l.en === 'finanzas' && l.vista !== 'resumen') return ENTRADA.finanzas;
-  if (l.en === 'alimentacion' && l.vista !== 'diario') return ENTRADA.alimentacion;
   return INICIO;
 }
 
@@ -67,11 +66,15 @@ export default function App() {
   const [{ lugar, paso }, setDonde] = useState<{ lugar: Lugar; paso: Paso }>(() => ({ lugar: lugarInicial(), paso: 'arranca' }));
   /** El alto de la pantalla donde se tocó por última vez: de ahí sale lo que se abre. */
   const toque = useRef<string>(undefined);
-  const setLugar = (a: Lugar) =>
-    setDonde(({ lugar: de }) => {
-      const cambio = HONDO[a.en] - HONDO[de.en];
-      return { lugar: a, paso: cambio > 0 ? 'entra' : cambio < 0 ? 'vuelve' : 'cambia' };
-    });
+  const setLugar = (a: Lugar) => {
+    const ir = () =>
+      setDonde(({ lugar: de }) => {
+        const cambio = HONDO[a.en] - HONDO[de.en];
+        return { lugar: a, paso: cambio > 0 ? 'entra' : cambio < 0 ? 'vuelve' : 'cambia' };
+      });
+    if (a.en === 'alimentacion') crecerEncima(ir, toque.current);
+    else ir();
+  };
   const finanzas = usePaquete('finanzas');
   const alimentacion = usePaquete('alimentacion');
 
@@ -97,12 +100,7 @@ export default function App() {
           />
         )}
         {lugar.en === 'alimentacion' && alimentacion && (
-          <alimentacion.Pantalla
-            vista={lugar.vista}
-            alCambiarVista={(vista) => setLugar({ en: 'alimentacion', vista })}
-            alSalir={() => setLugar(INICIO)}
-            alTraer={() => traer('avocado')}
-          />
+          <alimentacion.Pantalla anotar={lugar.anotar} alSalir={() => setLugar(INICIO)} />
         )}
         {((lugar.en === 'finanzas' && !finanzas) || (lugar.en === 'alimentacion' && !alimentacion)) && (
           <>

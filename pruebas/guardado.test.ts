@@ -7,11 +7,11 @@ import {
   antes, armarCopia, ArchivoNoSirve, borrarDatos, conPermiso, copiaAtrasada, datosDeAqui, devolver, faltaPermiso, leerArchivo, nombreCopia, planear,
   traer, ultimoCambio,
 } from '../src/base/copia';
-import { aceptar, ponerAgua, ponerMetaAMano, ponerPeso } from '../src/modulos/alimentacion/cambios';
-import { metaDe } from '../src/modulos/alimentacion/cuentas';
+import { ALIMENTOS } from '../src/modulos/alimentacion/avocado/datos/alimentos';
+import { metaKcalDe } from '../src/modulos/alimentacion/cuentas';
 import { alimentacion } from '../src/modulos/alimentacion/datos';
 import { estaVacio, leerAlimentacion, tienePeso } from '../src/modulos/alimentacion/leer';
-import { ALIMENTOS } from '../src/modulos/alimentacion/base';
+import type { DatosAlimentacion } from '../src/modulos/alimentacion/tipos';
 import { ponerCategoria, ponerMovimiento } from '../src/modulos/finanzas/cambios';
 import { saldo } from '../src/modulos/finanzas/cuentas';
 import { finanzas } from '../src/modulos/finanzas/datos';
@@ -27,6 +27,8 @@ const archivoViejo = JSON.stringify(ejemplo(HOY)); // como lo descarga Mis Finan
 const comida = () => leerAlimentacion(ejemploComida(HOY, ALIMENTOS)).datos;
 const deAvocado = (cambios = {}) => JSON.stringify({ ...comoAvocado(comida(), '2026-12-20T10:00:00.000Z'), ...cambios });
 const AHORA = '2026-12-22T15:00:00.000Z';
+const aceptar = (d: DatosAlimentacion): DatosAlimentacion => ({ ...d, permiso: AHORA });
+const ponerAgua = (d: DatosAlimentacion, fecha: string, ml: number): DatosAlimentacion => ({ ...d, agua: { ...d.agua, [fecha]: ml } });
 const copiaDeAqui = () => JSON.stringify(armarCopia(ajustes.valor(), datosDeAqui(), AHORA));
 
 beforeEach(async () => {
@@ -91,7 +93,7 @@ describe('módulos', () => {
 describe('la copia de seguridad', () => {
   it('ida y vuelta: la copia trae exactamente lo mismo', async () => {
     await traer(leerArchivo(archivoViejo), 'juntar');
-    await traer(conPermiso(leerArchivo(deAvocado()), true, AHORA, HOY), 'juntar');
+    await traer(conPermiso(leerArchivo(deAvocado()), true, AHORA), 'juntar');
     const texto = copiaDeAqui();
     const eran = datosDeAqui();
     await borrarDatos('finanzas');
@@ -116,7 +118,7 @@ describe('la copia de seguridad', () => {
   });
   it('un módulo sin nada anotado no va en la copia, y al traerla no borra lo que haya', async () => {
     await anotar('a', 5000);
-    await alimentacion.cambiar((d) => aceptar(d, AHORA));
+    await alimentacion.cambiar((d) => aceptar(d));
     const leido = leerArchivo(copiaDeAqui());
     expect(leido.alimentacion).toBeNull();
     await alimentacion.cambiar((d) => ponerAgua(d, HOY, 500));
@@ -200,19 +202,18 @@ describe('traer datos de Avocado', () => {
     const leido = leerArchivo(deAvocado());
     expect(leido).toMatchObject({ de: 'avocado', creada: '2026-12-20T10:00:00.000Z', modulos: ['alimentacion'], finanzas: null });
     expect(faltaPermiso(alimentacion.valor(), leido)).toEqual({ comida: true, peso: true });
-    const listo = conPermiso(leido, true, AHORA, HOY);
+    const listo = conPermiso(leido, true, AHORA);
     expect(planear(datosDeAqui(), listo)).toMatchObject({ deUna: true, finanzas: null });
     await traer(listo, 'reemplazar');
     expect(ajustes.valor()).toMatchObject({ modulos: ['alimentacion'], nombre: 'Persona Inventada' });
-    // Lo mismo que había, con el permiso de ahora y sin la categoría «Creados por ti», que aquí no hace falta.
-    const era = comida();
-    expect(alimentacion.valor()).toEqual({ ...era, permiso: AHORA, permisoPeso: AHORA, propios: era.propios.map((a) => ({ ...a, categoria: '' })) });
+    // Lo mismo que había, con el permiso de ahora.
+    expect(alimentacion.valor()).toEqual({ ...comida(), permiso: AHORA, permisoPeso: AHORA });
     expect(JSON.stringify(await leerCajon('alimentacion'))).not.toContain('Persona Inventada');
   });
   it('sin el permiso del peso, no se guarda nada del cuerpo y la meta queda con el mismo número', async () => {
     const leido = leerArchivo(deAvocado());
-    const meta = metaDe(leido.alimentacion!.datos, HOY)!.kcal;
-    await traer(conPermiso(leido, false, AHORA, HOY), 'juntar');
+    const meta = metaKcalDe(leido.alimentacion!.datos);
+    await traer(conPermiso(leido, false, AHORA), 'juntar');
     const d = alimentacion.valor();
     expect(tienePeso(d)).toBe(false);
     expect(d).toMatchObject({ permiso: AHORA, permisoPeso: '', cuerpo: null, pesos: {}, metaKcal: meta });
@@ -221,7 +222,7 @@ describe('traer datos de Avocado', () => {
   it('si el archivo no trae peso, no se pide ese permiso', () => {
     const leido = leerArchivo(deAvocado({ perfil: null, pesos: {} }));
     expect(faltaPermiso(alimentacion.valor(), leido)).toEqual({ comida: true, peso: false });
-    expect(conPermiso(leido, true, AHORA, HOY).alimentacion!.datos).toMatchObject({ permiso: AHORA, permisoPeso: '' });
+    expect(conPermiso(leido, true, AHORA).alimentacion!.datos).toMatchObject({ permiso: AHORA, permisoPeso: '' });
   });
   it('con el permiso ya dado aquí, no lo vuelve a pedir', () => {
     const d = { ...leerAlimentacion(undefined).datos, permiso: AHORA, permisoPeso: AHORA };
@@ -242,9 +243,9 @@ describe('traer datos de Avocado', () => {
     expect(leerArchivo('{"app":"avocado","version":4,"registros":[{"id":"x"}]}').alimentacion!.descartados.registros).toBe(1);
   });
   it('juntar dos veces no duplica nada, y se puede devolver', async () => {
-    await alimentacion.cambiar((d) => ponerAgua(aceptar(d, AHORA), '2026-01-05', 750));
+    await alimentacion.cambiar((d) => ponerAgua(aceptar(d), '2026-01-05', 750));
     const eran = alimentacion.valor();
-    const listo = conPermiso(leerArchivo(deAvocado()), true, AHORA, HOY);
+    const listo = conPermiso(leerArchivo(deAvocado()), true, AHORA);
     await traer(listo, 'juntar');
     await traer(listo, 'juntar');
     expect(alimentacion.valor().registros).toHaveLength(comida().registros.length);
@@ -259,7 +260,7 @@ describe('traer datos de Avocado', () => {
   });
   it('la foto solo guarda los módulos del archivo: devolverse no toca los otros', async () => {
     await anotar('a', 5000);
-    await traer(conPermiso(leerArchivo(deAvocado()), true, AHORA, HOY), 'juntar');
+    await traer(conPermiso(leerArchivo(deAvocado()), true, AHORA), 'juntar');
     await anotar('b', 6000);
     expect(antes.valor()).toMatchObject({ alimentacion: null });
     expect(antes.valor()).not.toHaveProperty('finanzas');
@@ -272,7 +273,7 @@ describe('traer datos de Avocado', () => {
 describe('el nombre con el que saluda', () => {
   const ponerNombre = (nombre: string) => ajustes.cambiar((a) => ({ ...a, nombre }));
   const nombre = () => ajustes.valor().nombre;
-  const suyo = () => conPermiso(leerArchivo(deAvocado()), true, AHORA, HOY);
+  const suyo = () => conPermiso(leerArchivo(deAvocado()), true, AHORA);
   it('es un texto corto, y si no sirve queda vacío', () => {
     expect(leerNombre('  Ana   María ')).toBe('Ana María');
     expect(leerNombre('N'.repeat(29) + ' de más')).toBe('N'.repeat(29));
@@ -331,7 +332,7 @@ describe('el nombre con el que saluda', () => {
 describe('borrar datos de salud', () => {
   it('borrar un módulo deja lo del otro, también en la foto de antes', async () => {
     await anotar('a', 5000);
-    await alimentacion.cambiar((d) => ponerAgua(aceptar(d, AHORA), HOY, 500));
+    await alimentacion.cambiar((d) => ponerAgua(aceptar(d), HOY, 500));
     const texto = copiaDeAqui();
     await traer(leerArchivo(texto), 'reemplazar');
     expect(antes.valor()).toMatchObject({ finanzas: { version: 1 }, alimentacion: { version: 1 } });
@@ -348,15 +349,15 @@ describe('borrar datos de salud', () => {
 describe('recordar la copia', () => {
   it('cuenta el último cambio de cualquier módulo, pero no solo dar el permiso', async () => {
     expect(ultimoCambio()).toBe('');
-    await alimentacion.cambiar((d) => aceptar(d, AHORA));
+    await alimentacion.cambiar((d) => aceptar(d));
     expect(ultimoCambio()).toBe('');
-    await alimentacion.cambiar((d) => ponerPeso(d, HOY, 70));
+    await alimentacion.cambiar((d) => ({ ...d, pesos: { [HOY]: 70 } }));
     expect(ultimoCambio()).toBe(alimentacion.cambio());
     await new Promise((listo) => setTimeout(listo, 5));
     await anotar('a');
     expect(ultimoCambio()).toBe(finanzas.cambio());
     await new Promise((listo) => setTimeout(listo, 5));
-    await alimentacion.cambiar((d) => ponerMetaAMano(d, 2000));
+    await alimentacion.cambiar((d) => ({ ...d, metaKcal: 2000 }));
     expect(ultimoCambio()).toBe(alimentacion.cambio());
   });
   /** Mediodía de ese día en la hora del celular: así la prueba da lo mismo en cualquier país. */

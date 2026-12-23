@@ -6,6 +6,7 @@ import { defineConfig } from 'vitest/config';
 import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
 import paquete from './package.json' with { type: 'json' };
+import avocado from './src/modulos/alimentacion/copiado.json' with { type: 'json' };
 import { NOMBRE, NOMBRE_CORTO } from './src/nombre.ts';
 
 /** Pone el nombre de la app en index.html, para que viva en un solo sitio (src/nombre.ts). */
@@ -72,18 +73,13 @@ const conHuella = (urls: string[]) => {
 export default defineConfig({
   // Los mismos archivos sirven en la raíz de una dirección (Cloudflare) o en una carpeta (GitHub Pages).
   base: './',
-  define: { __VERSION__: JSON.stringify(paquete.version) },
-  test: { include: ['pruebas/*.test.ts'], css: true },
+  define: { __VERSION_APP__: JSON.stringify(paquete.version), __VERSION__: JSON.stringify(avocado.version) },
+  test: { include: ['pruebas/*.test.{ts,mjs}', 'src/modulos/alimentacion/avocado/**/*.test.ts'], css: true },
   build: {
-    // La base de alimentos va en su propio archivo: cambia poco, y así una versión nueva no la baja otra vez.
     // Cada módulo queda en su carpeta. Lo que usan varios es de la base.
     rolldownOptions: {
       output: {
-        codeSplitting: { groups: [{ name: 'alimentos', test: /alimentos\.json$/ }] },
-        chunkFileNames: ({ name }) => {
-          if (name === 'alimentos') return 'modulos/alimentacion/alimentos-[hash].js';
-          return name.startsWith('paquete-') ? `modulos/${name.slice(8)}/[hash].js` : 'assets/[name]-[hash].js';
-        },
+        chunkFileNames: ({ name }) => (name.startsWith('paquete-') ? `modulos/${name.slice(8)}/[hash].js` : 'assets/[name]-[hash].js'),
         assetFileNames: ({ names: [nombre = ''], originalFileNames: [de = ''] }) => {
           if (nombre.startsWith('paquete-')) return `modulos/${nombre.slice(8).replace(/\..*/, '')}/[hash][extname]`;
           // La letra de un módulo va en su carpeta. Las baldosas de todos son de la base: salen en la Tienda.

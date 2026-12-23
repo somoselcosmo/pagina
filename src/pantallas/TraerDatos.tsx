@@ -99,7 +99,7 @@ export default function TraerDatos({ fuente: inicial, alVolver, alVer }: Props) 
   const falta = leido && !hecho ? faltaPermiso(aqui.alimentacion, leido) : { comida: false, peso: false };
   const conPeso = !falta.peso || acepta.peso;
   /** El archivo como quedaría guardado: sin el peso, si no se dio ese permiso. */
-  const listo = useMemo(() => leido && conPermiso(leido, conPeso, new Date().toISOString(), hoy), [leido, conPeso, hoy]);
+  const listo = useMemo(() => leido && conPermiso(leido, conPeso, new Date().toISOString()), [leido, conPeso]);
   const { finanzas, alimentacion } = aqui;
   const plan = useMemo(() => (listo && !hecho ? planear({ finanzas, alimentacion }, listo) : null), [listo, hecho, finanzas, alimentacion]);
 

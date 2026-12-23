@@ -592,7 +592,7 @@
 }
 
 /* Si abajo no hay nada, queda en la orilla: así no tapa lo último de la pantalla. */
-:root:not(:has(.barra-abajo, .av-navegacion)) .avisos {
+:root:not(:has(.barra-abajo)) .avisos {
   padding-bottom: calc(12px + var(--seguro-abajo));
 }
 
@@ -607,7 +607,7 @@
 
 /* Si abajo hay botones, el aviso sale arriba para no taparlos. */
 .con-hoja .avisos,
-:root:has(.pie-fijo, .av-bienvenida-pie) .avisos {
+:root:has(.pie-fijo) .avisos {
   align-items: flex-start;
 }
 

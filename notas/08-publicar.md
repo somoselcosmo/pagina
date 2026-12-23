@@ -58,12 +58,13 @@ app instalada 🔎.
 ## 5. Traer mis datos de Avocado
 
 1. En Avocado: Ajustes → **Guardar una copia**. Guardo otra igual fuera del celular.
-2. En la app nueva: Tienda → **Agregar** Alimentación → **Abrir** → **Traer mis datos de
-   Avocado** → **Escoger el archivo**. Si ya la estoy usando, ese botón está en sus Ajustes.
-3. Marco los permisos que acepto. El del peso va aparte: si no lo marco, no llegan ni el peso
-   ni los datos del cuerpo, y la meta queda con el mismo número.
-4. Comparo los números con Avocado. Si coinciden, toco **Traer estos datos**.
-5. En Ajustes toco **Guardar una copia** y la mando a Drive. Esa copia ya trae las dos cosas.
+2. En la app nueva: Tienda → **Agregar** Alimentación → **Abrir** → **Restaurar una copia**, y
+   escojo ese archivo. Queda igual a Avocado.
+3. Vuelvo a Inicio con el botón «atrás» del celular. En los Ajustes de la app toco **Guardar una
+   copia** y la mando a Drive. Esa copia ya trae las dos cosas.
+
+Si ya anoté comidas en la app nueva y no quiero perderlas, no uso ese botón: en los Ajustes de la
+app voy a **Traer datos → Escoger un archivo** y escojo **Agregar lo que falta**.
 
 **Tampoco borro Avocado** hasta que pase el mes.
 

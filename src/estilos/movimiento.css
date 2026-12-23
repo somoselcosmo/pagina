@@ -270,7 +270,7 @@
 }
 
 .con-hoja .avisos,
-:root:has(.pie-fijo, .av-bienvenida-pie) .avisos {
+:root:has(.pie-fijo) .avisos {
   --desde: -16px;
 }
 

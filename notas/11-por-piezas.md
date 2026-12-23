@@ -30,8 +30,7 @@ cuidar es que nada quede a medias.
 | Agregar Alimentación | 0 | 179 KB |
 | **Con los dos módulos** | **655 KB** | **659 KB** |
 
-- **En la 0.5.0**, con las pantallas copiadas de Avocado: la base, 441 KB; Finanzas, 43; y
-  Alimentación, 275.
+- **En la 0.6.0**, con Avocado tal cual: la base, 437 KB; Finanzas, 45; y Alimentación, 168.
 - **Por ahora el ahorro es pequeño:** la app completa pesa menos que una foto del celular 🧮. El
   ahorro crece con cada módulo nuevo, sobre todo si trae fotos o sonidos.
 - **Abre casi igual:** 0,39 segundos antes y 0,42 por piezas, en un celular lento simulado.

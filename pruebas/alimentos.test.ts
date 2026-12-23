@@ -3,8 +3,8 @@ import { armar, leerTodo } from '../alimentos/armar.mjs';
 import { calcular } from '../alimentos/calcular.mjs';
 import { leerIngredientes, leerRecetas, leerSencillos, leerUsda } from '../alimentos/leer.mjs';
 import tablaGuardada from '../alimentos/tabla-para-revisar.csv?raw';
-import base from '../src/modulos/alimentacion/alimentos.json';
-import appGuardada from '../src/modulos/alimentacion/alimentos.json?raw';
+import base from '../alimentos/alimentos.json';
+import guardada from '../alimentos/alimentos.json?raw';
 
 const usda = leerUsda(
   [
@@ -29,8 +29,8 @@ describe('la base de alimentos', () => {
     expect(alimentos.length).toBeGreaterThan(500);
   });
 
-  it('lo que usa la app y la tabla para revisar están al día', () => {
-    expect(appGuardada).toBe(app);
+  it('la lista y la tabla para revisar están al día', () => {
+    expect(guardada).toBe(app);
     expect(tablaGuardada).toBe(tabla);
   });
 

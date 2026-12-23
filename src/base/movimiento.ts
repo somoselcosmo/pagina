@@ -1,4 +1,5 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
+import { flushSync } from 'react-dom';
 
 /*
  * Lo que el movimiento de la app necesita y el CSS no puede hacer solo. Todo lo demás, con sus
@@ -7,6 +8,18 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 
 /** La persona pidió en su celular que las cosas no se muevan. */
 export const sinMovimiento = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/**
+ * Para abrir un módulo que ocupa toda la página: crece desde donde se tocó, encima de lo que estaba. Cómo crece
+ * lo dicen los estilos de esa página. Si el celular no sabe hacerlo, cambia de una vez.
+ */
+export function crecerEncima(cambiar: () => void, toque = '50%') {
+  if (sinMovimiento() || !('startViewTransition' in document)) return cambiar();
+  document.documentElement.style.setProperty('--toque', toque);
+  const paso = document.startViewTransition(() => flushSync(cambiar));
+  // Si no se alcanza a ver (otra empezó encima, o la app no está a la vista), el cambio se hace igual.
+  for (const parte of [paso.ready, paso.finished]) parte.catch(() => {});
+}
 
 /** De cada cosa que va de salida, su copia: si se cierran dos a la vez, cada una sale en su lugar. */
 const copias = new WeakMap<Element, Element>();
@@ -36,36 +49,6 @@ export function despedir(el: HTMLElement) {
     for (const [i, top, left] of corridos) partes[i].scrollTo({ top, left, behavior: 'instant' });
     Promise.allSettled(copia.getAnimations({ subtree: true }).map((a) => a.finished)).then(() => copia.remove());
   });
-}
-
-/** Sigue en `true` un momento después de que algo se cierra, para que se alcance a ver salir. */
-export function useSaliendo(abierto: boolean, ms = 200) {
-  const [antes, setAntes] = useState(abierto);
-  const [saliendo, setSaliendo] = useState(false);
-  if (antes !== abierto) {
-    setAntes(abierto);
-    setSaliendo(!abierto && !sinMovimiento());
-  }
-  useEffect(() => {
-    if (!saliendo) return;
-    const t = window.setTimeout(() => setSaliendo(false), ms);
-    return () => window.clearTimeout(t);
-  }, [saliendo, ms]);
-  return saliendo;
-}
-
-/** Para una fila de opciones que se corre hacia los lados: la escogida queda siempre a la vista, en el centro si se puede. */
-export function useALaVista(escogida: string) {
-  const fila = useRef<HTMLDivElement>(null);
-  const antes = useRef<HTMLDivElement>(null);
-  useLayoutEffect(() => {
-    const [f, b] = [fila.current, fila.current?.querySelector<HTMLElement>('[aria-checked="true"]')];
-    // Al abrir la pantalla ya está en su sitio: solo se ve correr cuando se escoge otra.
-    const seguida = f === antes.current && !sinMovimiento();
-    antes.current = f;
-    if (f && b) f.scrollTo({ left: b.offsetLeft - f.offsetLeft - (f.clientWidth - b.offsetWidth) / 2, behavior: seguida ? 'smooth' : 'instant' });
-  }, [escogida]);
-  return fila;
 }
 
 /** Hacia dónde se movió algo que va en orden, como un mes: así lo nuevo entra por el lado que toca. */

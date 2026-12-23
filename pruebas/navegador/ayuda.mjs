@@ -3,9 +3,9 @@
  * package.json: en este entorno ya viene instalado para todo el equipo.
  */
 import { execSync } from 'node:child_process';
-import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { join } from 'node:path';
+import { ALIMENTOS } from '../../src/modulos/alimentacion/avocado/datos/alimentos.ts';
 import { servir } from '../servidor.mjs';
 
 const require = createRequire(import.meta.url);
@@ -20,8 +20,7 @@ const { chromium } = traerPlaywright();
 
 /** Hoy en Colombia, que es la hora del celular simulado. */
 export const HOY = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Bogota' }).format(new Date());
-/** La base de alimentos de la app. */
-export const ALIMENTOS = JSON.parse(readFileSync(new URL('../../src/modulos/alimentacion/alimentos.json', import.meta.url), 'utf8')).alimentos;
+export { ALIMENTOS };
 
 const pruebas = [];
 /**
@@ -55,10 +54,15 @@ export async function dice(l, esperado, que = '') {
   }
 }
 
+/** Espera a que la app haya abierto, aunque lo que se vea sea Alimentación, que la tapa. */
+export const abierta = (p) => p.locator('#raiz .app').waitFor({ state: 'attached' });
+
 /** Guarda datos directamente en el celular simulado, como si ya se hubiera usado la app. */
 export async function sembrar(p, { finanzas, alimentacion, ajustes, antes }) {
   const ahora = new Date().toISOString();
   const modulos = alimentacion ? (finanzas ? ['finanzas', 'alimentacion'] : ['alimentacion']) : ['finanzas'];
+  // Quien ya puso sus datos en Alimentación también puso su nombre.
+  const nombre = alimentacion?.cuerpo ? 'Lucía' : '';
   await p.evaluate(
     async (cajones) => {
       const base = await new Promise((bien, mal) => {
@@ -78,7 +82,7 @@ export async function sembrar(p, { finanzas, alimentacion, ajustes, antes }) {
       canal.postMessage(Object.keys(cajones));
       canal.close();
     },
-    { finanzas, alimentacion, antes, ajustes: ajustes ?? { version: 1, modulos, desde: ahora, ultimaCopia: ahora } },
+    { finanzas, alimentacion, antes, ajustes: ajustes ?? { version: 1, nombre, modulos, desde: ahora, ultimaCopia: ahora } },
   );
 }
 
@@ -116,8 +120,13 @@ export function dedos(p) {
       for (const parte of cifras.match(/000|\d/g)) await boton(parte === '000' ? 'Tres ceros' : parte).tap();
     },
     escoger: (n) => p.getByRole('radio', { name: n, exact: true }).locator('xpath=following-sibling::span').tap(),
-    /** Lo mismo en Alimentación, donde cada opción es un botón. */
+    /** Lo mismo en Alimentación (Avocado), donde cada opción es un botón. */
     opcion: (n) => p.getByRole('radio', { name: n, exact: typeof n === 'string' }).tap(),
+    /** El «atrás» del celular. Entre dos seguidos deja lo que tarda un dedo: sin ese momento, la herramienta va más rápido que el navegador y se sale de la app. */
+    async atras() {
+      await p.goBack();
+      await p.waitForTimeout(100);
+    },
     aviso: (t) => p.locator('.aviso').filter({ hasText: t }).waitFor(),
     /** Ni abierta ni saliendo. */
     async sinHoja() {
@@ -222,11 +231,11 @@ export async function correr({ carpeta = process.env.CARPETA ?? 'dist', aLaVez =
         if (o.antesDeAbrir) await o.antesDeAbrir(p, contexto);
         if (o.datos || o.comida || o.ajustes || o.antes) {
           await p.goto(`${url}/`);
-          await p.locator('.app').waitFor();
+          await abierta(p);
           await sembrar(p, { finanzas: o.datos, alimentacion: o.comida, ajustes: o.ajustes, antes: o.antes });
         }
         await p.goto(url + o.ruta);
-        await p.locator('.app').waitFor();
+        await abierta(p);
         await x.hacer({ p, contexto, url, navegador, ...dedos(p) });
         if (errores.length && !o.permitirErrores) throw new Error(`errores en la consola: ${errores.join(' | ').slice(0, 400)}`);
         console.log(`  bien  ${x.nombre} (${Date.now() - inicio} ms)`);

@@ -45,6 +45,8 @@ export function vigilarTema() {
   });
 }
 
+export const temaElegido = (): Tema => elegido;
+
 export function cambiarTema(t: Tema) {
   elegido = t;
   try {

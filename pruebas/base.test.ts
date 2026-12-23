@@ -1,20 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import { ajustarCifra } from '../src/base/cifra';
 import {
-  deFechaAFecha, diaCercano, diaCorto, diasEntre, esFecha, fechaCercana, fechaCorta, inicialDia, mesDe, mesEnFrase, mesesEntre, momento, nombreDia, nombreMes, saludo, semanaDe,
-  sumarDias, sumarMeses,
+  deFechaAFecha, diaCercano, diasEntre, esFecha, fechaCercana, fechaCorta, mesDe, mesEnFrase, mesesEntre, momento, nombreDia, nombreMes, sumarDias, sumarMeses,
 } from '../src/base/fechas';
-import { compacto, conPuntos, conSigno, cuantos, dinero, enLista, leerMonto, limpiar, minuscula, porciento, sinTildes } from '../src/base/formato';
+import { compacto, conPuntos, conSigno, cuantos, dinero, enLista, leerMonto, limpiar, porciento, sinTildes } from '../src/base/formato';
 
 /** El espacio de «$ 1.000» es de los que no se parten; aquí se compara como uno normal. */
 const plano = (t: string) => t.replace(/\s/g, ' ');
 
 describe('fechas', () => {
-  it('la semana va de lunes a domingo, también cuando cambia el mes o el año', () => {
-    const semana = ['2026-12-28', '2026-12-29', '2026-12-30', '2026-12-31', '2027-01-01', '2027-01-02', '2027-01-03'];
-    for (const dia of semana) expect(semanaDe(dia)).toEqual(semana);
-    expect(semana.map(inicialDia).join('')).toBe('LMMJVSD');
-  });
   it('suma y resta días pasando de mes, de año y por febrero', () => {
     expect(sumarDias('2026-12-31', 1)).toBe('2027-01-01');
     expect(sumarDias('2026-03-01', -1)).toBe('2026-02-28');
@@ -43,7 +37,6 @@ describe('fechas', () => {
     expect(fechaCercana('2026-12-21', '2026-12-22')).toBe('Ayer');
     expect(fechaCercana('2026-12-19', '2026-12-22')).toBe('19 de diciembre');
     expect(fechaCorta('2025-03-04', '2026-12-22')).toBe('4 de marzo de 2025');
-    expect(diaCorto('2026-12-02')).toBe('2 dic');
     expect(deFechaAFecha('2026-10-03', '2026-12-22', '2026-12-22')).toBe('3 de octubre a 22 de diciembre');
     expect(deFechaAFecha('2025-10-03', '2025-10-03', '2026-12-22')).toBe('3 de octubre de 2025');
   });
@@ -53,12 +46,6 @@ describe('fechas', () => {
     const medianoche = new Date(2026, 11, 22, 0, 9).toISOString();
     expect(momento(medianoche, '2026-12-22')).toBe('22 de diciembre, 12:09 a. m.');
     expect(momento('no es fecha', '2026-12-22')).toBe('');
-  });
-  it('saluda según la hora', () => {
-    const a = (hora: number) => saludo(new Date(2026, 11, 22, hora, 59));
-    expect([0, 4, 5, 11, 12, 18, 19, 23].map(a)).toEqual([
-      'Buenas noches', 'Buenas noches', 'Buenos días', 'Buenos días', 'Buenas tardes', 'Buenas tardes', 'Buenas noches', 'Buenas noches',
-    ]);
   });
   it('reconoce una fecha bien escrita', () => {
     expect(esFecha('2026-12-22')).toBe(true);
@@ -96,8 +83,6 @@ describe('plata y textos', () => {
     expect(enLista(['a', 'b', 'c'])).toBe('a, b y c');
     expect(enLista(['arroz', 'hígado'])).toBe('arroz e hígado');
     expect(enLista(['limonada', 'hielo'])).toBe('limonada y hielo');
-    expect(minuscula('Ñame cocido')).toBe('ñame cocido');
-    expect(minuscula('BBQ')).toBe('BBQ');
     expect(porciento(0.856)).toBe('86 %');
     expect(sinTildes('  EducaciÓn ')).toBe('educacion');
     expect(limpiar('  Fondo   de viaje ')).toBe('Fondo de viaje');

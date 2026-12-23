@@ -1,9 +1,9 @@
 import { deFechaAFecha } from '../../base/fechas';
 import { cuantos } from '../../base/formato';
-import { metaDe, totales } from './cuentas';
+import { entero } from './avocado/lib/formato';
+import { metaKcalDe, totales } from './cuentas';
 import type { Junta } from './juntar';
 import type { Descartados } from './leer';
-import { redondo } from './porciones';
 import type { DatosAlimentacion } from './tipos';
 
 /** Lo de Alimentación que se muestra al traer un archivo. */
@@ -34,17 +34,17 @@ export function loQueHay(d: DatosAlimentacion): string[] {
 
 export function filasTotales(d: DatosAlimentacion, hoy: string): [string, string][] {
   const t = totales(d);
-  const meta = metaDe(d, hoy);
-  const o = (n: number) => (n ? redondo(n) : 'Ninguno');
+  const meta = metaKcalDe(d);
+  const o = (n: number) => (n ? entero(n) : 'Ninguno');
   return [
     ['Alimentos anotados', o(t.registros)],
     ...(t.registros
       ? ([
-          ['Calorías en total', `${redondo(t.kcal)} kcal`],
+          ['Calorías en total', `${entero(t.kcal)} kcal`],
           ['Fechas', deFechaAFecha(t.primera, t.ultima, hoy)],
         ] as [string, string][])
       : []),
-    ['Meta de calorías', meta ? `${redondo(meta.kcal)} kcal al día` : 'Ninguna'],
+    ['Meta de calorías', meta ? `${entero(meta)} kcal al día` : 'Ninguna'],
     ['Alimentos creados por ti', o(t.propios)],
     ['Días con agua', o(t.agua)],
     ['Pesos', o(t.pesos)],

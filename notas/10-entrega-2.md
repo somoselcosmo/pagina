@@ -2,8 +2,9 @@
 
 Versión 0.2.0, del 22 de diciembre de 2026. Está en `main` desde ese mismo día.
 
-**Esta nota cuenta cómo era la 0.2.0.** Desde la 0.5.0 las pantallas son las de Avocado, y la del
-permiso está quitada por ahora ([12](12-recuperar-avocado.md)).
+**Esta nota cuenta cómo era la 0.2.0.** Desde la 0.6.0 Alimentación es Avocado, el mismo código
+([12](12-recuperar-avocado.md)). La lista de 507 alimentos está guardada, y la app no la usa por
+ahora.
 
 ## Qué trae
 

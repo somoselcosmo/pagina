@@ -27,7 +27,7 @@ El USDA dice que sus datos son de dominio público (licencia CC0): se pueden usa
 | `usda.csv` | Lo que se sacó de los archivos oficiales del USDA | No, se arma sola |
 | `leer.mjs`, `calcular.mjs`, `armar.mjs`, `sacar-del-usda.mjs` | Los programas que hacen las cuentas | No |
 
-Lo que usa la app queda en `src/modulos/alimentacion/alimentos.json`, que también se arma solo.
+La lista queda en `alimentos.json`, que también se arma solo. **Desde la versión 0.6.0 la app no la usa:** Alimentación es Avocado tal cual, con su propia lista. Esta queda guardada aquí por si más adelante hace falta.
 
 ## Cómo cambiar algo
 

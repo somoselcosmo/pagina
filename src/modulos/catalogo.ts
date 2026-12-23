@@ -37,13 +37,13 @@ export const MODULOS: readonly Modulo[] = [
     frase: 'Anota lo que comes y mira cómo van tus calorías, el agua y el peso.',
     estado: 'listo',
     hace: [
-      'Diario de comidas, con más de 500 alimentos y platos colombianos',
-      'Una meta de calorías: calculada, o la que te dio tu nutricionista',
+      'Diario de comidas, con más de 100 alimentos y platos colombianos',
+      'Tu meta de calorías, que sale de tu peso, tu altura, tu edad y tu ejercicio',
       'Agua, peso y suplementos',
       'Tus propios alimentos, con los datos de la etiqueta',
-      'Tabla del diario para abrir en Excel',
+      'Tu progreso de la semana',
     ],
-    guarda: 'Lo que comes, el agua, los suplementos y, si quieres, tu peso. Son datos de salud: se quedan en tu celular y los puedes borrar cuando quieras.',
+    guarda: 'Lo que comes, el agua, los suplementos, tu peso y los datos con que se calcula tu meta. Son datos de salud: se quedan en tu celular y los puedes borrar cuando quieras.',
   },
 ];
 

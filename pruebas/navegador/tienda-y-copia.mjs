@@ -86,7 +86,7 @@ prueba('la copia baja al celular y al traerla en uno nuevo queda todo igual', { 
   // El permiso va en la copia: el diario abre de una vez.
   await tocarQ('Ir a Inicio');
   await tocarQ('Abrir Alimentación');
-  await q.locator('.av-resumen').waitFor();
+  await q.locator('.resumen').waitFor();
   await otro.close();
   void contexto;
 });
@@ -173,8 +173,8 @@ prueba('traer Avocado: pide permiso, trae todo y lleva al diario, que saluda por
   igual([quedo.pesos, quedo.cuerpo, quedo.agua, quedo.tomas], [comida.pesos, comida.cuerpo, comida.agua, comida.tomas]);
   cierto(quedo.permiso && quedo.permisoPeso, 'no quedó anotado el permiso');
   await tocar('Ver mi diario');
-  await p.locator('.av-resumen').waitFor();
-  cierto(/^Buen(os días|as tardes|as noches), Persona Inventada$/.test(await texto(p.locator('h1'))), 'no saluda por el nombre');
+  await p.locator('.resumen').waitFor();
+  cierto(/^Buen(os días|as tardes|as noches), Persona Inventada$/.test(await texto(p.locator('#root h1'))), 'no saluda por el nombre');
 });
 
 prueba('traer Avocado sin dar el permiso del peso deja por fuera el cuerpo y conserva la meta', {}, async ({ p, tocar }) => {
@@ -211,20 +211,20 @@ prueba('el atajo «Anotar un gasto» del ícono abre la hoja', { ...lleno, ruta:
   igual(new URL(p.url()).search, '');
 });
 
-prueba('el atajo «Anotar una comida» abre el buscador, y «atrás» vuelve al diario', { comida, ruta: '/?abrir=comida' }, async ({ p, tocar }) => {
-  await p.getByRole('searchbox', { name: 'Buscar un alimento' }).waitFor();
+prueba('el atajo «Anotar una comida» abre el buscador, y «atrás» vuelve al diario y después a Inicio', { comida, ruta: '/?abrir=comida' }, async ({ p }) => {
+  await p.getByRole('searchbox', { name: 'Buscar alimento' }).waitFor();
   igual(new URL(p.url()).search, '');
   await p.goBack();
   await p.getByRole('searchbox').waitFor({ state: 'detached' });
-  await p.locator('.av-resumen').waitFor();
-  await tocar('Volver a Inicio');
+  await p.locator('.resumen').waitFor();
+  await p.goBack();
   await p.locator('#t-alimentacion').waitFor();
 });
 
 for (const atajo of ['anotar', 'comida']) {
   prueba(`el atajo «${atajo}» no abre nada si el módulo no se ha agregado`, { ruta: `/?abrir=${atajo}` }, async ({ p }) => {
     await p.getByText('Aquí van tus módulos').waitFor();
-    igual(await p.locator('.hoja, .av-buscador').count(), 0);
+    igual(await p.locator('.hoja, #root').count(), 0);
   });
 }
 

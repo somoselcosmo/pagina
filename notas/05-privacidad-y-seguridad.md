@@ -42,18 +42,20 @@ el principio.
   allá, y que el abogado revise la lista de hoy.
 
 ### Lo que la app ya hace ✅
-- El peso y las comidas se quedan en el celular.
-- Se puede usar sin dar el peso ni la edad: la meta se escribe a mano.
-- Calcular la meta es solo para mayores de 18.
-- Si empiezo trayendo mis datos de Avocado, el permiso sí se marca. El del peso va aparte.
+- El peso, las comidas y el nombre se quedan en el celular.
 - Hay botones para descargar los datos, para borrar cada peso y para borrar todo lo de
-  Alimentación. Al borrar todo también se retira el permiso.
-- El nombre es opcional y solo sirve para el saludo. Se queda en el celular, se quita en Ajustes y
-  se borra con los datos de Alimentación.
+  Alimentación.
+- Si traigo mis datos de Avocado desde los Ajustes de la app, pide el permiso, y el del peso va
+  aparte.
 
-**Lo que se quitó en la 0.5.0, mientras solo la uso yo:** la pantalla que pide permiso antes de
-guardar nada, y el botón para borrar de una vez solo el peso. **Las dos vuelven antes de que la
-use otra persona.** El código del permiso está en la versión 0.4.0.
+**Lo que le falta desde que Alimentación es Avocado tal cual** ([12](12-recuperar-avocado.md)). Hoy
+no hace falta, porque solo la uso yo. **Todo esto vuelve antes de que la use otra persona:**
+- La pantalla que pide permiso antes de guardar nada.
+- Usarla sin dar el peso ni la edad: Avocado pide todos los datos para empezar.
+- Solo para mayores de 18: Avocado deja desde los 14.
+- El nombre opcional, y un botón para borrar de una vez solo el peso.
+
+Todo eso ya se programó una vez: está en la versión 0.4.0.
 
 Los textos los escribió Claude: **los revisa el abogado antes de la etapa 3**.
 
@@ -97,10 +99,11 @@ Los textos los escribió Claude: **los revisa el abogado antes de la etapa 3**.
 - Da **estimaciones, no diagnósticos**, y no promete tratar enfermedades. Si lo hiciera,
   podría entrar a las reglas del INVIMA para dispositivos médicos 📰.
 - No se presenta como nutricionista: para eso se necesita título (Ley 73 de 1979) 🔎.
-- La meta que calcula la app no baja de 1.200 kcal para mujeres ni de 1.500 para hombres ✅.
-  Si alguien escribe una de menos de 1.200, la app avisa ✅.
-- Antes del permiso avisa que no es para guiarse en embarazo ni con trastornos de la
-  alimentación, y manda donde un profesional ✅.
+- La meta que calcula la app no baja de 1.200 kcal para mujeres ni de 1.500 para hombres ✅. A
+  mano deja escribir desde 1.000.
+- En Ajustes dice que la meta es una estimación y que no reemplaza a un profesional de la salud ✅.
+- **Con el permiso vuelven dos avisos** que tenía la 0.4.0: que no es para guiarse en embarazo ni
+  con trastornos de la alimentación, y que una meta de menos de 1.200 es muy baja.
 
 ## Cuándo necesito un abogado o un contador
 

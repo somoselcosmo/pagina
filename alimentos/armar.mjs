@@ -1,8 +1,8 @@
 // Arma la base de alimentos de la app.   npm run alimentos
 //
 // Lee sencillos.txt, ingredientes.txt, recetas.txt y usda.csv, hace las cuentas, revisa que todo cuadre y escribe:
-//   src/modulos/alimentacion/alimentos.json   lo que usa la app
-//   alimentos/tabla-para-revisar.csv          lo mismo con la fuente de cada dato, para abrir en Excel
+//   alimentos.json           la lista, como la leería la app
+//   tabla-para-revisar.csv   lo mismo con la fuente de cada dato, para abrir en Excel
 
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -104,7 +104,7 @@ if (process.argv[1] === import.meta.filename) {
     console.error(`\nHay ${problemas.length} cosas que no cuadran y no se escribió nada:\n- ${problemas.join('\n- ')}`);
     process.exit(1);
   }
-  writeFileSync(join(AQUI, '../src/modulos/alimentacion/alimentos.json'), app);
+  writeFileSync(join(AQUI, 'alimentos.json'), app);
   writeFileSync(join(AQUI, 'tabla-para-revisar.csv'), tabla);
   console.log('Listo: se actualizaron alimentos.json y tabla-para-revisar.csv.');
 }

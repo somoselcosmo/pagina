@@ -44,3 +44,6 @@ las otras notas hasta que las apruebe.
 | 2026-12-23 | Programada la versión 0.5.0, en la rama: las pantallas de Avocado en Alimentación, y movimiento en toda la app. Falta que yo diga «pásalo a main». |
 | 2026-12-23 | Mientras solo la uso yo, se quita la pantalla que pide permiso para los datos de salud (propuesta de Claude). Vuelve antes de que la use otra persona ([05](05-privacidad-y-seguridad.md)). |
 | 2026-12-23 | **La 0.5.0 pasa a `main`:** las pantallas de Avocado en Alimentación y movimiento en toda la app. Me toca probarla en mi celular. |
+| 2026-12-23 | Probé la 0.5.0 en mi celular. El aguacate no se llenaba y **no era la misma aplicación**. |
+| 2026-12-23 | **Decidida la 21: Alimentación es Avocado tal cual.** Se copia y se pega su código, sin agregarle funciones. Si no es lo mismo, no quiero nada ([12](12-recuperar-avocado.md)). |
+| 2026-12-23 | Programada la versión 0.6.0, en la rama: el mismo código de Avocado en Alimentación. Nuestra lista de 507 alimentos queda guardada aparte. Falta que yo diga «pásalo a main». |

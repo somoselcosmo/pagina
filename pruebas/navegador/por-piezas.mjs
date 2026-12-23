@@ -32,9 +32,9 @@ const engordar = {
 const pesada = join(temporales, 'pesada');
 const pesadaSiguiente = join(temporales, 'pesada-siguiente');
 Object.assign(console, { log() {}, warn() {} }); // que al armarlas no llene la pantalla
-await build({ logLevel: 'silent', define: { __VERSION__: '"9.9.9"' }, build: { outDir: siguiente } });
-await build({ logLevel: 'silent', define: { __VERSION__: '"9.9.1"' }, build: { outDir: pesada }, plugins: [engordar] });
-await build({ logLevel: 'silent', define: { __VERSION__: '"9.9.2"' }, build: { outDir: pesadaSiguiente }, plugins: [engordar] });
+await build({ logLevel: 'silent', define: { __VERSION_APP__: '"9.9.9"' }, build: { outDir: siguiente } });
+await build({ logLevel: 'silent', define: { __VERSION_APP__: '"9.9.1"' }, build: { outDir: pesada }, plugins: [engordar] });
+await build({ logLevel: 'silent', define: { __VERSION_APP__: '"9.9.2"' }, build: { outDir: pesadaSiguiente }, plugins: [engordar] });
 Object.assign(console, { log, warn });
 /** Algunos servicios siguen entregando un rato los archivos de la versión anterior. */
 const conLosViejos = join(temporales, 'con-los-viejos');
@@ -151,6 +151,8 @@ async function abrirSinInternet(p, contexto, s) {
   await q.locator('.app').waitFor();
   return q;
 }
+/** Avocado ya se ve: la bienvenida, si todavía no hay datos, o el diario. */
+const alimentacionAbierta = (q) => q.locator('#root .bienvenida, #root .resumen').first().waitFor();
 /** Entra a cada módulo y comprueba que abre completo, con sus datos. */
 async function entrarALosDos(q) {
   const { tocar } = dedos(q);
@@ -158,10 +160,10 @@ async function entrarALosDos(q) {
   cierto((await texto(q.locator('.franja .cifra'))) !== '$ 0', 'Finanzas abrió sin datos');
   await tocar('Volver a Inicio');
   await tocar('Abrir Alimentación');
-  await q.locator('.av-resumen').waitFor();
+  await q.locator('.resumen').waitFor();
   await tocar('Agregar al almuerzo');
-  await q.getByRole('searchbox', { name: 'Buscar un alimento' }).fill('arepa');
-  cierto((await q.locator('.av-fila-alimento-nombre').allTextContents())[0].startsWith('Arepa'), 'no está la lista de alimentos');
+  await q.getByRole('searchbox', { name: 'Buscar alimento' }).fill('arepa');
+  cierto((await q.locator('.fila-alimento-nombre').allTextContents())[0].startsWith('Arepa'), 'no está la lista de alimentos');
 }
 
 prueba('la primera vez baja solo la base, y cada módulo baja al agregarlo', { sinInternet: true }, async ({ p, contexto, tocar, aviso }) => {
@@ -180,7 +182,7 @@ prueba('la primera vez baja solo la base, y cada módulo baja al agregarlo', { s
   await d.tocar('Abrir Finanzas');
   await d.tocar('Volver a Inicio');
   await d.tocar('Abrir Alimentación');
-  await q.getByRole('heading', { name: 'Alimentación' }).waitFor();
+  await alimentacionAbierta(q);
 });
 
 prueba('sin internet no se puede agregar, lo dice, y lo demás sigue igual', { sinInternet: true, permitirErrores: true }, async ({ p, contexto }) => {
@@ -195,11 +197,13 @@ prueba('sin internet no se puede agregar, lo dice, y lo demás sigue igual', { s
   cierto((await texto(q.locator('.franja .cifra'))) !== '$ 0', 'Finanzas abrió sin datos');
 });
 
+/** Uno de los archivos de Alimentación: la letra de Avocado. */
+const LETRA = /\/nunito-/;
 for (const como of ['se corta', 'incompleto', 'otra cosa', 503]) {
   prueba(`si un archivo falla (${como}) no queda agregado, y al insistir sigue donde iba`, { sinInternet: true, permitirErrores: true }, async ({ p, contexto, tocar, aviso }) => {
     const s = await abrir(p);
     await tocar('Abrir la Tienda');
-    s.falla = (x) => x.includes('/alimentos-') && como;
+    s.falla = (x) => LETRA.test(x) && como;
     await tocar('Agregar Alimentación');
     await aviso(/No llegó bien|No se pudo bajar|no respondió bien/);
     igual((await guardado(p, 'ajustes'))?.modulos ?? [], []);
@@ -207,7 +211,7 @@ for (const como of ['se corta', 'incompleto', 'otra cosa', 503]) {
     s.pedidos.length = 0;
     await tocar('Agregar Alimentación');
     await aviso('Alimentación ya está en Inicio');
-    igual(s.pedidos.filter((x) => x.startsWith('modulos/')), [listaDe(actual).alimentacion.find((a) => a.url.includes('/alimentos-')).url], 'bajó otra vez lo que ya tenía');
+    igual(s.pedidos.filter((x) => x.startsWith('modulos/')), [listaDe(actual).alimentacion.find((a) => LETRA.test(a.url)).url], 'bajó otra vez lo que ya tenía');
     igual(await loQueFalta(p), []);
     const q = await abrirSinInternet(p, contexto, s);
     await dedos(q).tocar('Abrir Alimentación');
@@ -350,7 +354,7 @@ prueba('si al tocar Actualizar llega otra todavía más nueva, queda en esa', { 
 prueba('si el celular la mata mientras guarda un módulo, abre como siempre y se puede agregar', { sinInternet: true, permitirErrores: true }, async ({ p, contexto }) => {
   const ahora = new Date().toISOString();
   // Alguna vez usó Alimentación y la quitó: los datos siguen ahí.
-  const s = await abrir(p, { finanzas: datos, alimentacion: comida, ajustes: { version: 1, modulos: ['finanzas'], desde: ahora, ultimaCopia: ahora } });
+  const s = await abrir(p, { finanzas: datos, alimentacion: comida, ajustes: { version: 1, nombre: 'Lucía', modulos: ['finanzas'], desde: ahora, ultimaCopia: ahora } });
   await p.close();
   await trabar(contexto, s, lugarDe(s, actual, 'alimentacion'));
   const q = await abrirDeNuevo(contexto, s);
@@ -423,7 +427,7 @@ prueba('si al agregar ya hay otra versión publicada, se actualiza sola y termin
   igual((await guardado(p, 'ajustes')).modulos, DOS);
   const q = await abrirSinInternet(p, contexto, s);
   await dedos(q).tocar('Abrir Alimentación');
-  await q.getByRole('heading', { name: 'Alimentación' }).waitFor();
+  await alimentacionAbierta(q);
 });
 
 prueba('con una versión nueva esperando, el módulo se agrega en esa y no en la que va de salida', { sinInternet: true, permitirErrores: true }, async ({ p, contexto, tocar }) => {
@@ -439,7 +443,7 @@ prueba('con una versión nueva esperando, el módulo se agrega en esa y no en la
   const q = await abrirSinInternet(p, contexto, s);
   igual(await versionDe(q), versionEn(siguiente));
   await dedos(q).tocar('Abrir Alimentación');
-  await q.getByRole('heading', { name: 'Alimentación' }).waitFor();
+  await alimentacionAbierta(q);
 });
 
 prueba('si llega una versión nueva mientras baja un módulo, el módulo queda en esa', { sinInternet: true, permitirErrores: true }, async ({ p, contexto, tocar }) => {
@@ -461,7 +465,7 @@ prueba('si llega una versión nueva mientras baja un módulo, el módulo queda e
   clearInterval(reloj);
   igual(await versionDe(q), versionEn(siguiente));
   await dedos(q).tocar('Abrir Alimentación');
-  await q.getByRole('heading', { name: 'Alimentación' }).waitFor();
+  await alimentacionAbierta(q);
 });
 
 prueba('si la persona se fue a anotar algo, la app no se recarga sola, y al actualizar termina de agregar', { sinInternet: true, permitirErrores: true }, async ({ p, tocar, aviso, teclear, sinHoja }) => {
@@ -493,7 +497,7 @@ prueba('si la persona se fue a anotar algo, la app no se recarga sola, y al actu
 
 prueba('al traer una copia en un celular nuevo se bajan sus módulos; si no hay internet, los datos quedan y se baja después', { sinInternet: true, permitirErrores: true }, async ({ p, contexto, tocar }) => {
   const s = await abrir(p);
-  const copia = { formato: 'copia-de-modulos', version: 2, creada: new Date().toISOString(), modulos: DOS, datos: { finanzas: datos, alimentacion: comida } };
+  const copia = { formato: 'copia-de-modulos', version: 2, creada: new Date().toISOString(), nombre: 'Lucía', modulos: DOS, datos: { finanzas: datos, alimentacion: comida } };
   await tocar('Ajustes');
   await tocar('Escoger un archivo');
   s.falla = (x) => x.startsWith('modulos/') && 'se corta';
@@ -542,11 +546,12 @@ prueba('un módulo dañado en el celular se arregla solo', { sinInternet: true, 
 prueba('al quitar un módulo se bota lo que pesaba y quedan sus datos', { sinInternet: true }, async ({ p, contexto, tocar, aviso }) => {
   const s = await abrir(p, { finanzas: datos, alimentacion: comida });
   const guardados = async () => (await archivosGuardados(p)).filter((x) => x.includes('/modulos/alimentacion/')).length;
+  const todos = listaDe(actual).alimentacion.length;
   await tocar('Tienda');
   await tocar('Ver qué trae Alimentación');
   await tocar('Quitar de Inicio');
   await aviso('Sus datos siguen guardados');
-  igual(await guardados(), 4); // mientras se puede deshacer, no se bota
+  igual(await guardados(), todos); // mientras se puede deshacer, no se bota
   await p.reload();
   while (await guardados()) await p.waitForTimeout(50);
   await p.locator('#t-finanzas').waitFor();
@@ -554,7 +559,7 @@ prueba('al quitar un módulo se bota lo que pesaba y quedan sus datos', { sinInt
   await tocar('Tienda');
   await tocar('Agregar Alimentación');
   await aviso('Alimentación ya está en Inicio');
-  igual(await guardados(), 4);
+  igual(await guardados(), todos);
   await entrarALosDos(await abrirSinInternet(p, contexto, s));
 });
 
@@ -615,7 +620,7 @@ prueba('un módulo pesado no frena la app, y si se corta sigue donde iba', { sin
   igual(await versionDe(q), versionEn(pesadaSiguiente));
   igual(await q.evaluate((urls) => Promise.all(urls.map((u) => fetch(u).then((r) => r.arrayBuffer()).then((b) => b.byteLength))), PESADOS), [3 * 1024 * 1024, ...Array(8).fill(256 * 1024)]);
   await dedos(q).tocar('Abrir Alimentación');
-  await q.getByRole('heading', { name: 'Alimentación' }).waitFor();
+  await alimentacionAbierta(q);
   igual((await guardado(q, 'finanzas')).movimientos.length, datos.movimientos.length + 1);
 });
 
@@ -634,7 +639,7 @@ for (const como of ['ni mirar', 'ni abrir']) {
     await aviso('Alimentación ya está en Inicio');
     await p.reload();
     await tocar('Abrir Alimentación');
-    await p.getByRole('heading', { name: 'Alimentación' }).waitFor();
+    await alimentacionAbierta(p);
   });
 }
 

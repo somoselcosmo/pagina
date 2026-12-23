@@ -28,10 +28,9 @@ export function vigilarPantalla() {
     const escribiendo = abreTeclado(document.activeElement);
     raiz.classList.toggle('teclado-abierto', escribiendo && maximo - alto > 120);
     // Al encogerse la pantalla, el campo donde se escribe puede quedar tapado: se trae a la vista.
-    if (escribiendo && alto < altoAnterior) {
-      const campo = document.activeElement!;
-      requestAnimationFrame(() => campo.scrollIntoView({ block: 'nearest' }));
-    }
+    // En Avocado (`#root`) lo hace solo el navegador, como en la app de donde viene.
+    const campo = document.activeElement;
+    if (escribiendo && alto < altoAnterior && !campo!.closest('#root')) requestAnimationFrame(() => campo!.scrollIntoView({ block: 'nearest' }));
     altoAnterior = alto;
   };
 

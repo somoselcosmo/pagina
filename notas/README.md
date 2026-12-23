@@ -5,10 +5,9 @@ Aquí pulimos cada idea **antes** de escribir código.
 **En qué vamos:** etapa 1 ([01-vision.md](01-vision.md)), **puliendo las apps**. Por ahora no se
 piensa en vender.
 - La versión 0.5.0 está en `main` y [publicada en GitHub Pages](08-publicar.md). Trae Finanzas
-  ([09](09-entrega-1.md)) y Alimentación ([10](10-entrega-2.md)), y cada módulo se
-  [descarga aparte](11-por-piezas.md).
-- Alimentación [copia las pantallas de Avocado](12-recuperar-avocado.md), y toda la app se mueve.
-  **Me toca probarla en mi celular** y decir qué cambio.
+  ([09](09-entrega-1.md)) y Alimentación, y cada módulo se [descarga aparte](11-por-piezas.md).
+- La 0.6.0 está lista en la rama: **Alimentación [es Avocado](12-recuperar-avocado.md)**, el mismo
+  código. Llega a mi celular cuando yo diga «pásalo a main».
 
 > La idea: una app para el celular con una tienda de módulos adentro. Cada persona agrega
 > solo los que necesita. Primero la uso yo; después se vende. Todavía no tiene nombre.
@@ -26,9 +25,9 @@ piensa en vender.
 | [07-decisiones-abiertas.md](07-decisiones-abiertas.md) | Lo que me toca decidir, en orden, y los nombres propuestos |
 | [08-publicar.md](08-publicar.md) | Cómo publico la app (GitHub Pages por ahora, Cloudflare después) y paso mis datos |
 | [09-entrega-1.md](09-entrega-1.md) | Qué trae la primera entrega, cómo se probó y qué reviso yo |
-| [10-entrega-2.md](10-entrega-2.md) | Qué trae Alimentación, de dónde salen los alimentos y qué reviso yo |
+| [10-entrega-2.md](10-entrega-2.md) | Cómo fue la primera Alimentación, y de dónde sale nuestra lista de alimentos |
 | [11-por-piezas.md](11-por-piezas.md) | La base liviana y los módulos que se descargan: cómo funciona, cómo se probó y qué reviso yo |
-| [12-recuperar-avocado.md](12-recuperar-avocado.md) | Las ocho cosas de Avocado que recupera Alimentación, cómo va cada una y qué reviso yo |
+| [12-recuperar-avocado.md](12-recuperar-avocado.md) | Alimentación es Avocado: qué es igual, lo poco que cambia, mis datos y qué reviso yo |
 | [bitacora.md](bitacora.md) | Lo que ya se decidió, con fecha |
 
 ## Cómo trabajamos

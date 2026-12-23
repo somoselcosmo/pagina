@@ -51,7 +51,7 @@ El botón de un módulo que ya tengo dice **Abrir**.
 |---|---|---|
 | **Inicio** y **Tienda** | Siempre vienen | Etapa 1 |
 | **Finanzas** | **Gratis, de cortesía** | [Programado](09-entrega-1.md). Viene de Mis Finanzas |
-| **Alimentación** | De pago | [Programado](10-entrega-2.md). Viene de Avocado |
+| **Alimentación** | De pago | [Programado](12-recuperar-avocado.md). Es Avocado, el mismo código |
 | **Mercado** (lista de compras y precios) | De pago | Idea ❓ |
 | **Carro y moto** (SOAT, tecnomecánica, gasolina) | De pago | Idea ❓ |
 | **Hábitos** | De pago | Idea ❓ |
@@ -66,24 +66,28 @@ Para escoger el siguiente: ¿lo usaría yo?, ¿aprovecha datos que ya están?,
 - No pide claves del banco.
 
 ### Alimentación
-- **Ya existe** ✅: diario de comidas, meta de calorías, agua, peso, suplementos, progreso,
-  alimentos propios y exportar a Excel ([10](10-entrega-2.md)).
-- **Ya cumple** ✅: sirve sin dar el peso, porque la meta se puede escribir a mano (la ley no
-  deja obligar a dar datos sensibles, ver [05](05-privacidad-y-seguridad.md)). Calcula la meta
-  solo desde los 18, avisa que no reemplaza a un profesional, y anota suplementos sin
+- **Es Avocado** ✅ ([12](12-recuperar-avocado.md)): diario de comidas, meta de calorías que sale
+  sola, agua, peso, suplementos, progreso y alimentos propios.
+- **Ya cumple** ✅: avisa que no reemplaza a un profesional, y anota suplementos sin
   recomendarlos.
-- **Falta antes de que la use otra persona:** la pantalla del permiso, que se quitó en la 0.5.0
-  mientras solo la uso yo ([12](12-recuperar-avocado.md)).
-- **Antes de venderlo:** que un nutricionista revise los alimentos (abajo).
+- **Falta antes de que la use otra persona:** el permiso para los datos de salud, que sirva sin
+  dar el peso (la ley no deja obligar a dar datos sensibles, ver
+  [05](05-privacidad-y-seguridad.md)) y que sea solo desde los 18.
+- **Antes de venderlo:** cambiar la lista de alimentos por la nuestra, y que la revise un
+  nutricionista (abajo).
 
 ## De dónde salen los alimentos
 
-**Decidido el 22 de diciembre:** base propia, sin datos del ICBF. Ya está hecha: 507
-alimentos y platos, con la fuente de cada uno.
+**Decidido el 22 de diciembre:** para vender hace falta una base propia, sin datos del ICBF. Ya
+está hecha: 507 alimentos y platos, con la fuente de cada uno.
 
-| Fuente | ¿Sirve para vender? | ¿Se usa? |
+**Hoy la app usa la lista de Avocado**, de 113 alimentos, porque Alimentación es la misma app y
+solo la uso yo. La nuestra está guardada en [`alimentos/`](../alimentos/LEEME.md) y vuelve antes de
+vender.
+
+| Fuente | ¿Sirve para vender? | ¿Está en nuestra base? |
 |---|---|---|
-| **USDA FoodData Central** | Sí. Es de dominio público; piden citarla ✅ | Sí, y la app la cita |
+| **USDA FoodData Central** | Sí. Es de dominio público; piden citarla ✅ | Sí. La app tiene que citarla |
 | **Recetas propias** (platos de aquí) | Sí, son nuestras. Suman ingredientes del USDA | Sí |
 | **Tabla del ICBF** | **No, sin permiso escrito.** Sus condiciones prohíben el uso comercial ✅ | No |
 | **Lista de Avocado** | No: mezcla datos del USDA, del ICBF y estimaciones, sin decir cuál es cuál ✅ | No |

@@ -3,8 +3,7 @@ import { lista, numero, objeto, repartidorDeIds, texto, type Suelto } from '../.
 import { esFecha } from '../../base/fechas';
 import { limpiar } from '../../base/formato';
 import {
-  COMIDAS, dentro, LIMITES, type Alimento, type Cuerpo, type DatosAlimentacion, type Nutrientes, type Porcion, type PorDia, type Registro,
-  type Suplemento,
+  dentro, LIMITES, type Alimento, type Cuerpo, type DatosAlimentacion, type Nutrientes, type PorDia, type Registro, type Suplemento,
 } from './tipos';
 
 /*
@@ -21,6 +20,7 @@ export interface Leido {
   descartados: Descartados;
 }
 
+const COMIDAS = ['desayuno', 'almuerzo', 'cena', 'snacks'] as const;
 const ACTIVIDADES = ['sedentario', 'ligero', 'moderado', 'activo', 'muy_activo'] as const;
 const OBJETIVOS = ['bajar', 'mantener', 'subir'] as const;
 
@@ -40,7 +40,7 @@ function leerNutrientes(x: Suelto): Nutrientes | null {
 
 function leerRegistro(crudo: unknown, idDe: ReturnType<typeof repartidorDeIds>): Registro | null {
   const x = objeto(crudo);
-  const comida = unoDe(x.comida, COMIDAS.map((c) => c.id));
+  const comida = unoDe(x.comida, COMIDAS);
   const nombre = limpiar(texto(x.nombre));
   const n = leerNutrientes(x);
   const [cantidad, gramos] = [numero(x.cantidad), numero(x.gramos)];
@@ -52,17 +52,42 @@ function leerRegistro(crudo: unknown, idDe: ReturnType<typeof repartidorDeIds>):
   };
 }
 
-function leerPropio(crudo: unknown, idDe: ReturnType<typeof repartidorDeIds>, categoriaDe: (c: string) => string): Alimento | null {
+/**
+ * Entre la 0.2 y la 0.5 las categorías se llamaban de otra forma: aquí vuelven a su nombre en Avocado.
+ * Las que no están ya son de Avocado, o quedan ahí en «Creados por ti».
+ */
+const CATEGORIA_DE_ANTES: Record<string, string> = {
+  '': 'Creados por ti',
+  Platos: 'Platos típicos',
+  Sopas: 'Platos típicos',
+  'Arepas, amasijos y fritos': 'Cereales y panes',
+  'Arroz, pan y cereales': 'Cereales y panes',
+  'Papa, yuca y plátano': 'Tubérculos y plátano',
+  'Fríjoles y granos': 'Granos',
+  'Carnes y huevos': 'Carnes, huevos y pescado',
+  'Pescados y mariscos': 'Carnes, huevos y pescado',
+  'Leche y quesos': 'Lácteos',
+  'Jugos y bebidas': 'Bebidas',
+  'Proteína y batidos': 'Suplementos',
+  Mecato: 'Mecato y paquetes',
+  'Dulces y postres': 'Grasas, salsas y dulces',
+  'Maní y semillas': 'Maní y frutos secos',
+  'Aceites y salsas': 'Grasas, salsas y dulces',
+};
+
+function leerPropio(crudo: unknown, idDe: ReturnType<typeof repartidorDeIds>): Alimento | null {
   const x = objeto(crudo);
   const nombre = limpiar(texto(x.nombre));
   const n = leerNutrientes(x);
   if (!nombre || !n) return null;
-  const porciones: Porcion[] = [];
-  for (const p of lista(x.porciones)) {
+  const porciones = lista(x.porciones).flatMap((p) => {
     const { nombre: cual, gramos } = objeto(p);
-    if (numero(gramos) > 0) porciones.push({ nombre: limpiar(texto(cual)) || 'porción', gramos: numero(gramos) });
-  }
-  return { id: idDe(x.id, `sin-id-${nombre}`), nombre, categoria: categoriaDe(texto(x.categoria)), ...n, porciones, propio: true };
+    return numero(gramos) > 0 ? [{ nombre: limpiar(texto(cual)) || 'porción', gramos: numero(gramos) }] : [];
+  });
+  // Avocado cuenta con que haya al menos una.
+  if (!porciones.length) porciones.push({ nombre: 'porción', gramos: 100 });
+  const categoria = texto(x.categoria);
+  return { id: idDe(x.id, `sin-id-${nombre}`), nombre, categoria: Object.hasOwn(CATEGORIA_DE_ANTES, categoria) ? CATEGORIA_DE_ANTES[categoria] : categoria, ...n, porciones, propio: true };
 }
 
 /** Deja los días que sirven. `leer` devuelve el dato arreglado, o null para dejarlo por fuera. */
@@ -116,7 +141,7 @@ function leerCuerpo(crudo: unknown): Cuerpo | null {
 const enLimites = (x: unknown, limites: readonly [number, number]) => (typeof x === 'number' && dentro(x, limites) ? Math.round(x) : null);
 
 /** Lo que tienen igual los datos de esta app y las copias de Avocado. */
-function leerDiario(d: Suelto, propios: unknown, categoriaDe: (c: string) => string) {
+function leerDiario(d: Suelto, propios: unknown) {
   const descartados: Descartados = { registros: 0, propios: 0, agua: 0, pesos: 0, suplementos: 0 };
   const contar = (cual: keyof Descartados) => () => void descartados[cual]++;
   /** Lee uno por uno; lo que no sirve se cuenta. */
@@ -133,7 +158,7 @@ function leerDiario(d: Suelto, propios: unknown, categoriaDe: (c: string) => str
     descartados,
     diario: {
       registros: cada(d.registros, 'registros', (x) => leerRegistro(x, idRegistro)),
-      propios: cada(propios, 'propios', (x) => leerPropio(x, idPropio, categoriaDe)),
+      propios: cada(propios, 'propios', (x) => leerPropio(x, idPropio)),
       agua: porDia(d.agua, leerMl, contar('agua')),
       pesos: porDia(d.pesos, leerKg, contar('pesos')),
       suplementos: leerSuplementos(d.suplementos, contar('suplementos')),
@@ -145,7 +170,7 @@ function leerDiario(d: Suelto, propios: unknown, categoriaDe: (c: string) => str
 export function leerAlimentacion(crudo: unknown): Leido {
   const d = objeto(crudo);
   if (numero(d.version) > 1) throw new DatosMasNuevos();
-  const { diario, descartados } = leerDiario(d, d.propios, (c) => c);
+  const { diario, descartados } = leerDiario(d, d.propios);
   return {
     datos: {
       version: 1,
@@ -162,24 +187,6 @@ export function leerAlimentacion(crudo: unknown): Leido {
 
 // ---------- Copias de Avocado ----------
 
-/** Las categorías de Avocado y cómo se llaman aquí. Las que no están quedan sin categoría. */
-const CATEGORIA_AVOCADO: Record<string, string> = {
-  'Cereales y panes': 'Arroz, pan y cereales',
-  'Tubérculos y plátano': 'Papa, yuca y plátano',
-  Granos: 'Fríjoles y granos',
-  'Carnes, huevos y pescado': 'Carnes y huevos',
-  Lácteos: 'Leche y quesos',
-  Verduras: 'Verduras',
-  Frutas: 'Frutas',
-  Bebidas: 'Jugos y bebidas',
-  'Grasas, salsas y dulces': 'Aceites y salsas',
-  'Platos típicos': 'Platos',
-  Suplementos: 'Proteína y batidos',
-  'Maní y frutos secos': 'Maní y semillas',
-  'Comida rápida': 'Comida rápida',
-  'Mecato y paquetes': 'Mecato',
-};
-
 /** Las versiones de copia que hizo Avocado hasta hoy. */
 export const VERSION_AVOCADO = 4;
 
@@ -190,7 +197,7 @@ export const VERSION_AVOCADO = 4;
 export function leerAvocado(crudo: unknown): Leido {
   const d = objeto(crudo);
   const perfil = objeto(d.perfil);
-  const { diario, descartados } = leerDiario(d, d.alimentosPropios, (c) => (Object.hasOwn(CATEGORIA_AVOCADO, c) ? CATEGORIA_AVOCADO[c] : ''));
+  const { diario, descartados } = leerDiario(d, d.alimentosPropios);
   return {
     datos: {
       version: 1,

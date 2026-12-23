@@ -7,7 +7,7 @@ la [bitácora](bitacora.md).
 
 | N.º | Decisión | Recomendación |
 |---|---|---|
-| 20 | ¿Inicio, la Tienda y Finanzas toman la letra y las formas de Alimentación? ([12](12-recuperar-avocado.md)) | **Sí, después de probar la 0.5.0 en mi celular.** Serían la misma letra y las mismas formas, con un color para cada módulo. Si no, parecen dos apps distintas. Los movimientos ya son los mismos |
+| 20 | ¿Inicio, la Tienda y Finanzas toman la letra y las formas de Alimentación? ([12](12-recuperar-avocado.md)) | **Sí, después de probar la 0.6.0 en mi celular.** Serían la misma letra y las mismas formas, con un color para cada módulo. Si no, parecen dos apps distintas. Mientras no lo decida, no se tocan |
 
 ## Para empezar (etapa 0): ya decididas
 
@@ -19,15 +19,16 @@ la [bitácora](bitacora.md).
 | ~~4~~ | ~~¿Dónde viven los datos?~~ ([04](04-tecnologia.md)) | **Decidido:** primero en el celular. Copia en la nube, opcional, desde la etapa 3: con Supabase gratis, y de pago con unos 30 clientes |
 | ~~5~~ | ~~¿Dónde se publica?~~ ([04](04-tecnologia.md)) | **Decidido:** Cloudflare, con una cuenta que creo yo. Mientras solo la pruebo yo también cabe en GitHub Pages: ya está publicada ahí ([08](08-publicar.md)) |
 | ~~18~~ | ~~¿Cada módulo se descarga aparte, al agregarlo?~~ ([11](11-por-piezas.md)) | **Decidido:** sí. Quedó en la versión 0.3.0 |
-| ~~19~~ | ~~¿Qué recupera Alimentación de Avocado?~~ ([12](12-recuperar-avocado.md)) | **Decidido:** las ocho cosas de la lista, sin perder lo que la nueva hace mejor. Desde el 23 de diciembre se copian sus pantallas, con sus movimientos |
+| ~~19~~ | ~~¿Qué recupera Alimentación de Avocado?~~ | **Cambió:** eran ocho cosas de una lista. La reemplaza la 21 |
+| ~~21~~ | ~~¿Alimentación se parece a Avocado, o es Avocado?~~ ([12](12-recuperar-avocado.md)) | **Decidido:** es Avocado. El mismo código, sin funciones nuevas |
 
 ## Antes de que la use otra persona (etapa 3)
 
 | N.º | Decisión | Recomendación |
 |---|---|---|
 | 6 | ¿Qué nombre y qué dominio? (abajo). Decidí dejarlo para después | **Encarrila**, si pasa la revisión en la SIC |
-| 7 | ¿Qué datos de salud se piden? ([05](05-privacidad-y-seguridad.md)) | **Los mínimos:** peso opcional, permiso aparte y solo mayores de 18. Así estuvo hasta la 0.4.0. En la 0.5.0 se quitó la pantalla del permiso, porque solo la uso yo: vuelve antes de esta etapa |
-| ~~8~~ | ~~¿De dónde salen los alimentos?~~ ([02](02-modulos.md)) | **Decidido:** base propia, con datos del USDA y recetas nuestras. Nada del ICBF |
+| 7 | ¿Qué datos de salud se piden? ([05](05-privacidad-y-seguridad.md)) | **Los mínimos:** peso opcional, permiso aparte y solo mayores de 18. Así estuvo hasta la 0.4.0. Avocado pide todos los datos y no pide permiso, y así se queda mientras solo la uso yo: se arregla antes de esta etapa |
+| ~~8~~ | ~~¿De dónde salen los alimentos?~~ ([02](02-modulos.md)) | **Decidido:** base propia, con datos del USDA y recetas nuestras. Nada del ICBF. Desde la 0.6.0 Alimentación usa la lista de Avocado, porque es la misma app: la nuestra está guardada y vuelve antes de vender |
 
 ## Antes de vender (etapas 4 y 5)
 

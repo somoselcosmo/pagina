@@ -37,16 +37,6 @@ export const MAX_CIFRAS = 13;
 /** Lee lo que se escribió en un campo de plata: solo cuentan las cifras. */
 export const leerMonto = (texto: string): number => Number(texto.replace(/\D/g, '').slice(0, MAX_CIFRAS)) || 0;
 
-/** Lo que se escribe en un campo: solo cifras y una coma. */
-export const soloDecimal = (t: string) => {
-  const [entera, ...resto] = t.replace(/[^\d.,]/g, '').split(/[.,]/);
-  return resto.length ? `${entera},${resto.join('')}` : entera;
-};
-/** '1,5' → 1.5; '' → 0 */
-export const leerDecimal = (t: string) => Number(t.replace(',', '.')) || 0;
-/** 23.456 → '23,46', para poner en un campo */
-export const paraCampo = (n: number) => String(Math.round(n * 100) / 100).replace('.', ',');
-
 export const porciento = (fraccion: number) => `${Math.round(fraccion * 100)} %`;
 
 /** 1 movimiento, 2 movimientos */
@@ -58,9 +48,6 @@ export function enLista(partes: string[]): string {
   const ultima = partes[partes.length - 1];
   return `${partes.slice(0, -1).join(', ')} ${/^h?i(?![aeou])/.test(sinTildes(ultima)) ? 'e' : 'y'} ${ultima}`;
 }
-
-/** Para seguir una frase: 'Jugo de mora' → 'jugo de mora'. Las siglas se quedan igual. */
-export const minuscula = (t: string) => (/^\p{Lu}\p{Ll}/u.test(t) ? t[0].toLocaleLowerCase('es') + t.slice(1) : t);
 
 /** Para comparar textos sin fijarse en mayúsculas ni tildes. */
 export const sinTildes = (t: string) => t.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLocaleLowerCase('es').trim();

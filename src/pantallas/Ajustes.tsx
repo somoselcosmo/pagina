@@ -104,7 +104,7 @@ export default function Ajustes({ alTraer }: { alTraer: () => void }) {
         )}
 
         <p className="pie-pagina">
-          {NOMBRE}, versión {__VERSION__}. El nombre es provisional.
+          {NOMBRE}, versión {__VERSION_APP__}. El nombre es provisional.
         </p>
       </main>
       {devolviendo && foto && (
