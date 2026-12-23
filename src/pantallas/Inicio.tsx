@@ -1,21 +1,21 @@
-import { useState, type ComponentType } from 'react';
+import { useState } from 'react';
 import { ajustes } from '../base/ajustes';
 import { useCajon } from '../base/cajon';
 import { copiaAtrasada, ultimoCambio, useDatosDeAqui } from '../base/copia';
 import { nombreDia } from '../base/fechas';
 import { instalar, useInstalar } from '../base/instalar';
 import { useHoy } from '../base/useHoy';
-import TarjetaAlimentacion from '../modulos/alimentacion/TarjetaAlimentacion';
 import { MODULOS, type IdModulo } from '../modulos/catalogo';
-import TarjetaFinanzas from '../modulos/finanzas/TarjetaFinanzas';
+import { usePaquete } from '../modulos/paquetes';
+import FaltaBajar from '../piezas/FaltaBajar';
 import Icono from '../piezas/Icono';
 import { useCopia } from '../piezas/useCopia';
 
 /** Lo que se ve de cada módulo sin entrar. */
-const TARJETAS: Record<IdModulo, ComponentType<{ hoy: string; alAbrir: () => void; alAnotar: () => void }>> = {
-  finanzas: TarjetaFinanzas,
-  alimentacion: TarjetaAlimentacion,
-};
+function Tarjeta({ id, ...props }: { id: IdModulo; hoy: string; alAbrir: () => void; alAnotar: () => void }) {
+  const p = usePaquete(id);
+  return p ? <p.Tarjeta {...props} /> : <FaltaBajar id={id} />;
+}
 
 interface Props {
   alAbrir: (id: IdModulo) => void;
@@ -35,10 +35,9 @@ export default function Inicio({ alAbrir, alAnotar, alIrATienda }: Props) {
       <main className="contenido">
         <AvisoInstalar />
         <AvisoCopia hoy={hoy} />
-        {a.modulos.map((id) => {
-          const Tarjeta = TARJETAS[id];
-          return <Tarjeta key={id} hoy={hoy} alAbrir={() => alAbrir(id)} alAnotar={() => alAnotar(id)} />;
-        })}
+        {a.modulos.map((id) => (
+          <Tarjeta key={id} id={id} hoy={hoy} alAbrir={() => alAbrir(id)} alAnotar={() => alAnotar(id)} />
+        ))}
         {vacio && (
           <section className="panel bienvenida">
             <span className="baldosas baldosas-por-poner" aria-hidden="true" />

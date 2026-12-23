@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
+import { NoBajo } from '../base/bajar';
 import { DatosMasNuevos } from '../base/cajon';
 
 export interface Aviso {
@@ -69,6 +70,7 @@ export function vibrar() {
 }
 
 function motivoDelFallo(e: unknown): string {
+  if (e instanceof NoBajo) return e.message;
   if (e instanceof DatosMasNuevos) return 'No se guardó: actualiza la app y vuelve a intentarlo.';
   if (e instanceof DOMException && e.name === 'QuotaExceededError') return 'No se guardó: el celular no tiene espacio. Libera un poco y vuelve a intentarlo.';
   return 'No se guardó. Vuelve a intentarlo.';

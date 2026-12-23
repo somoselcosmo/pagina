@@ -1,15 +1,19 @@
 import { useState } from 'react';
 import { ajustes, ponerModulo } from './base/ajustes';
+import { pendiente } from './base/version';
 import { useCapa } from './base/useCapa';
-import Alimentacion, { type VistaAlimentacion } from './modulos/alimentacion/Alimentacion';
+import type { VistaAlimentacion } from './modulos/alimentacion/Alimentacion';
 import type { IdModulo } from './modulos/catalogo';
-import Finanzas, { type VistaFinanzas } from './modulos/finanzas/Finanzas';
+import type { VistaFinanzas } from './modulos/finanzas/Finanzas';
+import { usePaquete } from './modulos/paquetes';
 import Ajustes from './pantallas/Ajustes';
 import Inicio from './pantallas/Inicio';
 import Tienda from './pantallas/Tienda';
 import TraerDatos, { type Fuente } from './pantallas/TraerDatos';
 import AvisoVersion from './piezas/AvisoVersion';
 import BarraAbajo from './piezas/BarraAbajo';
+import FaltaBajar from './piezas/FaltaBajar';
+import Icono from './piezas/Icono';
 
 type Seccion = 'inicio' | 'tienda' | 'ajustes';
 type Lugar =
@@ -40,6 +44,7 @@ const ANOTAR: Record<IdModulo, Lugar> = {
 const ATAJOS: Record<string, IdModulo> = { anotar: 'finanzas', comida: 'alimentacion' };
 function lugarInicial(): Lugar {
   const pide = new URLSearchParams(location.search).get('abrir');
+  if (pendiente()) return { en: 'tienda' };
   if (!pide) return INICIO;
   history.replaceState(null, '', location.pathname);
   const id = Object.hasOwn(ATAJOS, pide) ? ATAJOS[pide] : null;
@@ -56,6 +61,8 @@ function anterior(l: Lugar): Lugar {
 
 export default function App() {
   const [lugar, setLugar] = useState<Lugar>(lugarInicial);
+  const finanzas = usePaquete('finanzas');
+  const alimentacion = usePaquete('alimentacion');
 
   useCapa(lugar.en !== 'inicio', 'pantalla', () => {
     const a = anterior(lugar);
@@ -69,8 +76,8 @@ export default function App() {
   return (
     <div className="app">
       <AvisoVersion />
-      {lugar.en === 'finanzas' && (
-        <Finanzas
+      {lugar.en === 'finanzas' && finanzas && (
+        <finanzas.Pantalla
           vista={lugar.vista}
           anotar={lugar.anotar}
           alCambiarVista={(vista) => setLugar({ en: 'finanzas', vista })}
@@ -78,13 +85,25 @@ export default function App() {
           alTraer={() => traer('mis-finanzas')}
         />
       )}
-      {lugar.en === 'alimentacion' && (
-        <Alimentacion
+      {lugar.en === 'alimentacion' && alimentacion && (
+        <alimentacion.Pantalla
           vista={lugar.vista}
           alCambiarVista={(vista) => setLugar({ en: 'alimentacion', vista })}
           alSalir={() => setLugar(INICIO)}
           alTraer={() => traer('avocado')}
         />
+      )}
+      {((lugar.en === 'finanzas' && !finanzas) || (lugar.en === 'alimentacion' && !alimentacion)) && (
+        <>
+          <header className="cabeza">
+            <button type="button" className="boton-icono" onClick={() => setLugar(INICIO)} aria-label="Volver">
+              <Icono nombre="atras" />
+            </button>
+          </header>
+          <main className="contenido">
+            <FaltaBajar id={lugar.en} />
+          </main>
+        </>
       )}
       {lugar.en === 'traer' && (
         <TraerDatos

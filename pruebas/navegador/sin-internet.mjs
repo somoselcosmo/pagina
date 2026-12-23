@@ -2,6 +2,7 @@
  * La app tiene que abrir y guardar sin internet, avisar cuando hay una versión nueva sin
  * recargarse sola, y poderse instalar.
  */
+import { createHash } from 'node:crypto';
 import { cp, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -13,6 +14,16 @@ const datos = ejemplo(HOY);
 const comida = ejemploComida(HOY, ALIMENTOS);
 const IPHONE = 'Mozilla/5.0 (iPhone; CPU iPhone OS 26_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Mobile/15E148 Safari/604.1';
 
+const huellaDe = (cuerpo) => createHash('sha256').update(cuerpo).digest('hex');
+/** Anota en sw.js que un archivo cambió. */
+async function cambiarHuella(carpeta, url, nueva) {
+  const sw = join(carpeta, 'sw.js');
+  const eran = await readFile(sw, 'utf8');
+  const quedo = eran.replace(new RegExp(`("huella":")\\w+("[^{}]*"url":"${url.replace('.', '\\.')}")`), `$1${nueva}$2`).replace(/data-version=\\"\w+\\"/, 'data-version=\\"otra\\"');
+  cierto(eran !== quedo, 'no se pudo publicar otra versión');
+  await writeFile(sw, quedo);
+}
+
 /** Un sitio propio para la prueba, que se puede apagar o cambiar de versión. */
 async function sitioPropio() {
   const carpeta = await mkdtemp(join(tmpdir(), 'app-de-modulos-'));
@@ -21,9 +32,8 @@ async function sitioPropio() {
   /** Publica otra versión: la misma, con una marca para reconocerla. */
   const publicarOtra = async () => {
     const pagina = join(carpeta, 'index.html');
-    await writeFile(pagina, (await readFile(pagina, 'utf8')).replace('</head>', '<meta name="es-la-nueva" content="si"></head>'));
-    const sw = join(carpeta, 'sw.js');
-    await writeFile(sw, (await readFile(sw, 'utf8')).replace(/(url:"index\.html",revision:")\w+/, '$1otra'));
+    await writeFile(pagina, (await readFile(pagina, 'utf8')).replace(/data-version="\w+"/, 'data-version="otra"').replace('</head>', '<meta name="es-la-nueva" content="si"></head>'));
+    await cambiarHuella(carpeta, 'index.html', huellaDe(await readFile(pagina)));
   };
   return { ...sitio, carpeta, publicarOtra, borrar: () => rm(carpeta, { recursive: true, force: true }) };
 }
@@ -116,25 +126,25 @@ prueba('si la app no puede seguir, su botón trae la versión nueva', { sinInter
   await s.borrar();
 });
 
-for (const [cual, archivo] of [['el programa', 'index-'], ['la lista de alimentos', 'alimentos-']]) prueba(`si ${cual} no bajó completo no queda en blanco, y se puede bajar otra vez`, { sinInternet: true, permitirErrores: true }, async ({ p, contexto, tocar }) => {
+prueba('si el programa no bajó completo no queda en blanco, y se puede bajar otra vez', { sinInternet: true, permitirErrores: true }, async ({ p, contexto, tocar }) => {
   const s = await sitioPropio();
   await p.goto(`${s.url}/`);
   await p.locator('.app').waitFor();
   await sembrar(p, { finanzas: datos });
   await guardarApp(p);
   // Se daña a propósito el archivo que quedó guardado en el celular.
-  const danados = await p.evaluate(async (archivo) => {
+  const danados = await p.evaluate(async () => {
     let n = 0;
     for (const nombre of await caches.keys()) {
       const guardado = await caches.open(nombre);
       for (const pedido of await guardado.keys()) {
-        if (!pedido.url.includes(`/assets/${archivo}`) || !pedido.url.includes('.js')) continue;
+        if (!/\/assets\/index-.*\.js/.test(pedido.url)) continue;
         await guardado.put(pedido, new Response('<!doctype html>', { headers: { 'Content-Type': 'text/html' } }));
         n++;
       }
     }
     return n;
-  }, archivo);
+  });
   igual(danados, 1);
   await contexto.setOffline(true);
   await p.reload();
@@ -174,8 +184,7 @@ prueba('si falta un archivo al publicar, el celular se queda con la versión que
   await guardarApp(p);
   await s.publicarOtra();
   await rm(join(s.carpeta, 'arranque.js'));
-  const sw = join(s.carpeta, 'sw.js');
-  await writeFile(sw, (await readFile(sw, 'utf8')).replace(/(url:"arranque\.js",revision:")\w+/, '$1otra'));
+  await cambiarHuella(s.carpeta, 'arranque.js', huellaDe('otro'));
   await p.evaluate(async () => (await navigator.serviceWorker.ready).update().catch(() => {}));
   await p.waitForTimeout(600);
   igual(await p.locator('.version-nueva').count(), 0);

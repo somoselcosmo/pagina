@@ -60,6 +60,10 @@ export async function sembrar(p, { finanzas, alimentacion, ajustes, antes }) {
       }
       await new Promise((bien) => (tx.oncomplete = bien));
       base.close();
+      // La app abierta se entera, como si se hubiera hecho en otra pestaña.
+      const canal = new BroadcastChannel('modulos');
+      canal.postMessage(Object.keys(cajones));
+      canal.close();
     },
     { finanzas, alimentacion, antes, ajustes: ajustes ?? { version: 1, modulos, desde: ahora, ultimaCopia: ahora } },
   );
@@ -98,12 +102,65 @@ export function dedos(p) {
   };
 }
 
-/** Espera a que la app quede guardada para abrirla sin internet. */
-export const guardarApp = (p) =>
+/** Los archivos que esta app guardó en el celular para abrir sin internet. */
+export const archivosGuardados = (p) =>
   p.evaluate(async () => {
+    const { scope } = await navigator.serviceWorker.ready;
+    const suyos = (await caches.keys()).filter((c) => c.endsWith(scope));
+    const listas = await Promise.all(suyos.map(async (c) => (await (await caches.open(c)).keys()).map((k) => k.url)));
+    return listas.flat();
+  });
+
+/** Cambia algunos de esos archivos por otra cosa, o los borra. Devuelve cuántos. */
+export const danar = (p, cuales, otraCosa = null) =>
+  p.evaluate(
+    async ([cuales, otraCosa]) => {
+      const { scope } = await navigator.serviceWorker.ready;
+      let n = 0;
+      for (const c of (await caches.keys()).filter((c) => c.endsWith(scope))) {
+        const guardado = await caches.open(c);
+        for (const k of await guardado.keys()) {
+          if (!new RegExp(cuales).test(k.url)) continue;
+          if (otraCosa) await guardado.put(k, new Response(otraCosa, { headers: { 'Content-Type': 'text/html' } }));
+          else await guardado.delete(k);
+          n++;
+        }
+      }
+      return n;
+    },
+    [cuales.source, otraCosa],
+  );
+
+/** Qué le falta al celular para abrir sin internet: nombres de archivos de la base y de los módulos agregados. */
+export const loQueFalta = (p) =>
+  p.evaluate(async () => {
+    const r = await navigator.serviceWorker.ready;
+    const lista = [...(await (await fetch(r.active.scriptURL)).text()).matchAll(/"huella":"(\w+)"[^{}]*"paquete":"([\w-]+)"[^{}]*"url":"([^"]+)"/g)];
+    if (!lista.length) return []; // es la app de al lado
+    const base = await new Promise((bien) => (indexedDB.open('modulos', 1).onsuccess = (e) => bien(e.target.result)));
+    const ajustes = await new Promise((bien) => (base.transaction('cajones').objectStore('cajones').get('ajustes').onsuccess = (e) => bien(e.target.result)));
+    base.close();
+    const falta = async ([, huella, paquete, url]) => {
+      if (url.startsWith('modulos/') && !ajustes?.valor.modulos.includes(url.split('/')[1])) return null;
+      const esta = caches.open(`${paquete}-${r.scope}`).then((g) => g.match(`${new URL(url, r.scope).href}?${huella}`));
+      // Un lugar trabado no contesta nunca: es como si faltara.
+      return (await Promise.race([esta, new Promise((b) => setTimeout(b, 1000))])) ? null : url;
+    };
+    return (await Promise.all(lista.map(falta))).filter(Boolean);
+  });
+
+/** Espera a que la app quede guardada para abrirla sin internet. */
+export async function guardarApp(p, limiteMs = 8000) {
+  await p.evaluate(async () => {
     const r = await navigator.serviceWorker.ready;
     if (r.active.state !== 'activated') await new Promise((bien) => (r.active.onstatechange = bien));
   });
+  const limite = Date.now() + limiteMs;
+  for (let falta = await loQueFalta(p); falta.length; falta = await loQueFalta(p)) {
+    if (Date.now() > limite) throw new Error(`no quedó guardada: falta ${falta.join(', ')}`);
+    await p.waitForTimeout(50);
+  }
+}
 
 /** Corre todas las pruebas del archivo, varias a la vez, y dice cómo salieron. */
 export async function correr({ carpeta = process.env.CARPETA ?? 'dist', aLaVez = 4 } = {}) {

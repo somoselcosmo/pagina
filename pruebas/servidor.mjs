@@ -7,6 +7,7 @@
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { extname, join, normalize, resolve } from 'node:path';
+import { gzipSync } from 'node:zlib';
 
 const TIPOS = {
   '.html': 'text/html; charset=utf-8',
@@ -38,13 +39,15 @@ async function leerReglas(carpeta) {
 
 const coincide = (donde, ruta) => (donde.endsWith('*') ? ruta.startsWith(donde.slice(0, -1)) : donde === ruta);
 
-/** Entrega un archivo de la carpeta, o un 404. */
+/** Entrega un archivo de la carpeta, o un 404. El texto va comprimido, como en los dos sitios. */
 async function entregar(respuesta, carpeta, ruta) {
   const archivo = join(carpeta, normalize(ruta === '/' ? '/index.html' : ruta));
   const cuerpo = archivo.startsWith(carpeta) ? await readFile(archivo).catch(() => null) : null;
   if (!cuerpo) return respuesta.writeHead(404).end();
   respuesta.setHeader('Content-Type', TIPOS[extname(archivo)] ?? 'application/octet-stream');
-  respuesta.end(cuerpo);
+  if (!/\.(html|js|css|svg|json|webmanifest)$/.test(archivo)) return respuesta.end(cuerpo);
+  respuesta.setHeader('Content-Encoding', 'gzip');
+  respuesta.end(gzipSync(cuerpo));
 }
 
 async function comoCloudflare(carpeta) {
@@ -69,12 +72,16 @@ function comoGitHub(carpetas) {
   };
 }
 
-/** `vecinas`: otras apps publicadas en la misma dirección. Solo pasa en GitHub Pages. */
-export async function servir(carpeta = 'dist', puerto = 0, vecinas = null) {
+/**
+ * `vecinas`: otras apps publicadas en la misma dirección. Solo pasa en GitHub Pages.
+ * `antes`: recibe cada pedido antes de responderlo; si devuelve true, ya respondió. Sirve para fingir fallas.
+ */
+export async function servir(carpeta = 'dist', puerto = 0, vecinas = null, antes = null) {
   const enGitHub = !!vecinas || process.env.SITIO === 'github';
   const responder = enGitHub ? comoGitHub({ pagina: carpeta, ...vecinas }) : await comoCloudflare(resolve(carpeta));
   const servidor = createServer((pedido, respuesta) => {
     const { pathname, search } = new URL(pedido.url, 'http://x');
+    if (antes?.(pathname, respuesta)) return;
     return responder(respuesta, decodeURIComponent(pathname), search);
   });
   await new Promise((listo) => servidor.listen(puerto, '127.0.0.1', listo));

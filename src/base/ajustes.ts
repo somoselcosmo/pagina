@@ -28,5 +28,5 @@ export const ajustes = crearCajon('ajustes', leerAjustes);
 export const ponerModulo = (a: Ajustes, id: IdModulo): Ajustes =>
   a.modulos.includes(id) ? a : { ...a, modulos: [...a.modulos, id], desde: a.desde || new Date().toISOString() };
 
-/** Quitar un módulo solo lo esconde: sus datos se quedan en su cajón. */
+/** Quitar un módulo no borra sus datos: se quedan en su cajón. */
 export const quitarModulo = (a: Ajustes, id: IdModulo): Ajustes => ({ ...a, modulos: a.modulos.filter((m) => m !== id) });

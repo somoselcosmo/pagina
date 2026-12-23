@@ -45,4 +45,6 @@ y `AVOCADO`. Si no están, se saltan. Con `SITIO=github` todo se prueba como en 
 | `pruebas/` | Las pruebas y los datos inventados que usan |
 
 **Para agregar un módulo:** ponerlo en `src/modulos/catalogo.ts`, dibujar su baldosa en
-`src/modulos/baldosas/` y conectarlo en `src/App.tsx`.
+`src/modulos/baldosas/`, decir qué se baja en su `paquete-….ts`, anotarlo en
+`src/modulos/paquetes.ts` y conectarlo en `src/App.tsx`. Lo que usen varios módulos va en la
+base: si uno usa algo de otro, la app no se arma y dice cuál.

@@ -7,7 +7,7 @@
 import { existsSync } from 'node:fs';
 import { ejemplo, ejemploComida } from '../ejemplo.mjs';
 import { servir } from '../servidor.mjs';
-import { ALIMENTOS, cierto, correr, guardado, guardarApp, HOY, igual, prueba, sembrar } from './ayuda.mjs';
+import { ALIMENTOS, cierto, correr, danar, guardado, guardarApp, HOY, igual, prueba, sembrar } from './ayuda.mjs';
 
 const dist = process.env.CARPETA ?? 'dist';
 const datos = ejemplo(HOY);
@@ -18,7 +18,7 @@ const vecinas = { 'app-financiera': vieja };
 /** Qué apps de esta dirección quedaron guardadas para abrir sin internet. */
 const guardadas = (p) =>
   p.evaluate(async () => ({
-    listas: (await caches.keys()).map((c) => c.replace(/^.*\/(\w+)\/$/, '$1')).sort(),
+    listas: [...new Set((await caches.keys()).map((c) => c.replace(/^.*\/(\w+)\/$/, '$1')))].sort(),
     registradas: (await navigator.serviceWorker.getRegistrations()).map((r) => new URL(r.scope).pathname).sort(),
   }));
 const LAS_DOS = { listas: ['mis-finanzas-v1', 'pagina'], registradas: ['/app-financiera/', '/pagina/'] };
@@ -78,11 +78,7 @@ if (existsSync(vieja)) {
     await guardarApp(p);
     igual(await guardadas(p), LAS_DOS);
     // Se daña a propósito el programa que quedó guardado en el celular.
-    await p.evaluate(async () => {
-      const mia = await caches.open((await caches.keys()).find((c) => c.endsWith('/pagina/')));
-      const programa = (await mia.keys()).find((k) => /assets\/index-.*\.js/.test(k.url));
-      await mia.put(programa, new Response('<!doctype html>', { headers: { 'Content-Type': 'text/html' } }));
-    });
+    igual(await danar(p, /assets\/index-.*\.js/, '<!doctype html>'), 1);
     await p.reload();
     await Promise.all([p.waitForEvent('load'), tocar('Bajar otra vez')]);
     await p.locator('#t-finanzas').waitFor();
@@ -103,13 +99,9 @@ if (existsSync(vieja)) {
     await p.goto(new URL('/app-financiera/', s.url).href);
     await guardarApp(p);
     igual((await guardadas(p)).listas, ['mis-finanzas-v1'], 'Mis Finanzas ya no borra lo de las demás');
-    // Al abrirla se da cuenta, y al volver a abrirla ya quedó guardada otra vez.
+    // Al abrirla se da cuenta y lo vuelve a guardar.
     await p.goto(`${s.url}/`);
     await p.locator('#t-finanzas').waitFor();
-    await p.evaluate(async () => {
-      while (await navigator.serviceWorker.getRegistration()) await new Promise((r) => setTimeout(r, 50));
-    });
-    await p.goto(`${s.url}/`);
     await guardarApp(p);
     igual(await guardadas(p), LAS_DOS);
     igual(await p.locator('.version-nueva').count(), 0);

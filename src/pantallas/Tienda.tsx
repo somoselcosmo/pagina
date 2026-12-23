@@ -1,12 +1,14 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ajustes, ponerModulo, quitarModulo } from '../base/ajustes';
 import { useCajon } from '../base/cajon';
 import { useDatosDeAqui } from '../base/copia';
+import { tomarPendiente } from '../base/version';
 import { MODULOS, modulo, type IdModulo, type Modulo } from '../modulos/catalogo';
 import BorrarAlimentacion from '../modulos/alimentacion/HojaBorrar';
 import { estaVacio } from '../modulos/alimentacion/leer';
 import BorrarFinanzas from '../modulos/finanzas/HojaBorrar';
 import { sinTocar } from '../modulos/finanzas/leer';
+import { agregarModulo, useAgregando } from '../modulos/paquetes';
 import { useGuardar } from '../piezas/avisos';
 import Hoja from '../piezas/Hoja';
 import Icono from '../piezas/Icono';
@@ -14,9 +16,24 @@ import Icono from '../piezas/Icono';
 export default function Tienda({ alAbrir }: { alAbrir: (id: IdModulo) => void }) {
   const a = useCajon(ajustes);
   const guardar = useGuardar();
+  const guardarNuevo = useGuardar(); // bajar un módulo puede demorarse, y mientras tanto lo demás sigue sirviendo
+  const bajando = useAgregando();
   const [viendo, setViendo] = useState<IdModulo | null>(null);
 
-  const agregar = (m: Modulo) => guardar(() => ajustes.cambiar((x) => ponerModulo(x, m.id)), { texto: `${m.nombre} ya está en Inicio` });
+  const aqui = useRef(true); // si la persona se va a otra pantalla, la app no se recarga sola
+
+  /** Primero baja completo y después se agrega: nunca queda puesto a medias. */
+  const agregar = (m: Modulo, primeraVez = true) =>
+    guardarNuevo(() => agregarModulo(m.id, primeraVez, () => aqui.current), { texto: `${m.nombre} ya está en Inicio` });
+  useEffect(() => {
+    aqui.current = true;
+    const id = tomarPendiente();
+    if (id) agregar(modulo(id), false);
+    return () => {
+      aqui.current = false;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const quitar = async (m: Modulo) => {
     const ok = await guardar(() => ajustes.cambiar((x) => quitarModulo(x, m.id)), {
       texto: `Quitaste ${m.nombre}. Sus datos siguen guardados`,
@@ -48,8 +65,8 @@ export default function Tienda({ alAbrir }: { alAbrir: (id: IdModulo) => void })
                       Abrir
                     </button>
                   ) : (
-                    <button type="button" className="boton" onClick={() => agregar(m)} aria-label={`Agregar ${m.nombre}`}>
-                      Agregar
+                    <button type="button" className="boton" disabled={!!bajando} onClick={() => agregar(m)} aria-label={`${bajando === m.id ? 'Bajando' : 'Agregar'} ${m.nombre}`}>
+                      {bajando === m.id ? 'Bajando…' : 'Agregar'}
                     </button>
                   )}
                   <button type="button" className="boton boton-suave" onClick={() => setViendo(m.id)} aria-label={`Ver qué trae ${m.nombre}`}>
@@ -65,6 +82,7 @@ export default function Tienda({ alAbrir }: { alAbrir: (id: IdModulo) => void })
         <Ficha
           m={modulo(viendo)}
           puesto={a.modulos.includes(viendo)}
+          bajando={bajando === viendo}
           alAgregar={() => agregar(modulo(viendo))}
           alAbrir={() => alAbrir(viendo)}
           alQuitar={() => quitar(modulo(viendo))}
@@ -78,6 +96,7 @@ export default function Tienda({ alAbrir }: { alAbrir: (id: IdModulo) => void })
 interface PropsFicha {
   m: Modulo;
   puesto: boolean;
+  bajando: boolean;
   alAgregar: () => void;
   alAbrir: () => void;
   alQuitar: () => void;
@@ -85,7 +104,7 @@ interface PropsFicha {
 }
 
 /** Todo lo que conviene saber de un módulo antes de agregarlo, y cómo quitarlo. */
-function Ficha({ m, puesto, alAgregar, alAbrir, alQuitar, alCerrar }: PropsFicha) {
+function Ficha({ m, puesto, bajando, alAgregar, alAbrir, alQuitar, alCerrar }: PropsFicha) {
   const [borrando, setBorrando] = useState(false);
   const datos = useDatosDeAqui();
   // Solo con el permiso de Alimentación ya hay algo que borrar.
@@ -98,8 +117,8 @@ function Ficha({ m, puesto, alAgregar, alAbrir, alQuitar, alCerrar }: PropsFicha
       alCerrar={alCerrar}
       pie={
         m.estado === 'listo' && (
-          <button type="button" className="boton" onClick={puesto ? alAbrir : alAgregar}>
-            {puesto ? 'Abrir' : 'Agregar'}
+          <button type="button" className="boton" disabled={bajando} onClick={puesto ? alAbrir : alAgregar}>
+            {puesto ? 'Abrir' : bajando ? 'Bajando…' : 'Agregar'}
           </button>
         )
       }
@@ -118,7 +137,7 @@ function Ficha({ m, puesto, alAgregar, alAbrir, alQuitar, alCerrar }: PropsFicha
         <h3>Qué guarda</h3>
         <p>{m.guarda}</p>
       </section>
-      <p className="ayuda">{m.estado === 'listo' ? 'Funciona sin internet.' : 'Todavía lo estamos haciendo.'}</p>
+      <p className="ayuda">{m.estado === 'listo' ? 'Se baja una sola vez. Después funciona sin internet.' : 'Todavía lo estamos haciendo.'}</p>
       {(puesto || conDatos) && (
         <div className="acciones-ficha">
           {puesto && (
@@ -131,7 +150,7 @@ function Ficha({ m, puesto, alAgregar, alAbrir, alQuitar, alCerrar }: PropsFicha
               Borrar sus datos
             </button>
           )}
-          <p className="ayuda">Quitarlo solo lo esconde: si lo agregas otra vez, tus datos siguen ahí.</p>
+          <p className="ayuda">Quitarlo no borra tus datos: si lo agregas otra vez, siguen ahí.</p>
         </div>
       )}
       {borrando && <HojaBorrar alCerrar={() => setBorrando(false)} />}

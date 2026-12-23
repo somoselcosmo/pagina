@@ -7,9 +7,10 @@ import { antes } from './base/copia';
 import { vigilarInstalacion } from './base/instalar';
 import { vigilarPantalla } from './base/pantalla';
 import { vigilarTema } from './base/tema';
-import { abrirLaMasNueva } from './base/version';
+import { abrirLaMasNueva, vigilarVersiones } from './base/version';
 import { alimentacion } from './modulos/alimentacion/datos';
 import { finanzas } from './modulos/finanzas/datos';
+import { cargar, vigilarModulos } from './modulos/paquetes';
 import { ProveedorAvisos } from './piezas/avisos';
 import Barrera from './piezas/Barrera';
 import './estilos/base.css';
@@ -17,8 +18,6 @@ import './estilos/piezas.css';
 import './estilos/pantallas.css';
 import './estilos/modulos.css';
 import './modulos/baldosas/baldosas.css';
-import './modulos/finanzas/finanzas.css';
-import './modulos/alimentacion/alimentacion.css';
 
 vigilarTema();
 vigilarPantalla();
@@ -33,8 +32,14 @@ const ESPERA_MS = 5000;
 async function arrancar() {
   // Aunque salga ese aviso se sigue esperando: apenas el celular responda, la app abre sola.
   const demora = setTimeout(() => noAbrio('demorado'), ESPERA_MS);
+  // Los módulos agregados se van abriendo mientras llegan los datos.
+  const deAjustes = ajustes.cargar();
+  const modulos = deAjustes.then(
+    () => Promise.allSettled(ajustes.valor().modulos.map(cargar)),
+    () => {},
+  );
   try {
-    await Promise.all([ajustes, finanzas, alimentacion, antes].map((c) => c.cargar()));
+    await Promise.all([deAjustes, ...[finanzas, alimentacion, antes].map((c) => c.cargar())]);
   } catch (e) {
     console.error(e);
     noAbrio(e instanceof DatosMasNuevos ? 'nueva' : 'error');
@@ -42,6 +47,10 @@ async function arrancar() {
   } finally {
     clearTimeout(demora);
   }
+  // Lo normal es que los módulos ya estén en el celular y abran de una. Si alguno falta, no se espera más.
+  await Promise.race([modulos, new Promise((r) => setTimeout(r, 1500))]);
+  vigilarModulos();
+  vigilarVersiones().catch((e) => console.warn('Sin modo sin internet:', e));
   raiz.render(
     <StrictMode>
       <Barrera>

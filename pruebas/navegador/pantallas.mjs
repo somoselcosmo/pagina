@@ -116,7 +116,8 @@ async function recorrer({ p, sinHoja }, letra) {
   };
   return {
     async mirar(donde) {
-      await p.waitForTimeout(260); // que termine de abrir
+      await p.waitForTimeout(60);
+      await p.evaluate(() => Promise.allSettled(document.getAnimations().map((a) => a.finished))); // que termine de abrir
       await revisarAqui(donde);
       // También lo que queda más abajo.
       const sigue = await p.evaluate(() => {

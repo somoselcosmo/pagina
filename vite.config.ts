@@ -1,4 +1,6 @@
-import { readFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { readFileSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
 import type { Plugin } from 'vite';
 import { defineConfig } from 'vitest/config';
 import react from '@vitejs/plugin-react';
@@ -24,6 +26,49 @@ const ponerReglas: Plugin = {
   },
 };
 
+const huellaDe = (archivo: string) => createHash('sha256').update(readFileSync(archivo)).digest('hex');
+/** La carpeta donde queda la app armada. */
+let salida = 'dist';
+const moduloDe = (archivo: string) => archivo.match(/^modulos\/([\w-]+)\//)?.[1];
+type Listado = { url: string; huella: string }[];
+/** Le pone a cada archivo el nombre de su paquete, con una marca del contenido: si algo cambia, es otro. */
+const enPaquete = (que: string, lista: Listado) => {
+  const paquete = `${que}-${createHash('sha256').update(JSON.stringify(lista)).digest('hex').slice(0, 12)}`;
+  return lista.map((a) => ({ ...a, paquete }));
+};
+
+/** Pone dentro de la página la lista de archivos de cada módulo, con la huella de cada uno y su paquete. */
+const anotarPaquetes: Plugin = {
+  name: 'anotar-paquetes',
+  apply: 'build',
+  configResolved: (c) => void (salida = c.build.outDir),
+  writeBundle({ dir }, archivos) {
+    const listas: Record<string, Listado> = {};
+    for (const [url, a] of Object.entries(archivos)) {
+      const id = moduloDe(url);
+      if (!id) continue;
+      (listas[id] ??= []).push({ url, huella: huellaDe(join(dir!, url)) });
+      const ajeno = a.type === 'chunk' && [...a.imports, ...a.dynamicImports].find((x) => moduloDe(x) && moduloDe(x) !== id);
+      if (ajeno) throw new Error(`El módulo «${id}» usa algo de otro módulo: ${ajeno}`);
+    }
+    const lista = Object.fromEntries(Object.entries(listas).map(([id, l]) => [id, enPaquete(id, l)]));
+    const pagina = join(dir!, 'index.html');
+    const html = readFileSync(pagina, 'utf8').replace('<body>', `<body>\n    <script type="application/json" id="paquetes">${JSON.stringify(lista)}</script>`);
+    // Con la marca se reconoce la página de esta versión aunque el servidor le agregue algo suyo.
+    writeFileSync(pagina, html.replace('<html ', `<html data-version="${createHash('sha256').update(html).digest('hex').slice(0, 16)}" `));
+  },
+};
+/** La lista que recibe src/sw.ts: todo lo que se guarda en el celular, con su huella y su paquete. */
+const conHuella = (urls: string[]) => {
+  const pagina = readFileSync(join(salida, 'index.html'), 'utf8');
+  const deModulos = Object.values(JSON.parse(pagina.match(/id="paquetes">(.+?)<\/script>/)![1]) as Record<string, ReturnType<typeof enPaquete>>).flat();
+  const falta = deModulos.find((a) => !urls.includes(a.url));
+  if (falta) throw new Error(`Sin internet haría falta ${falta.url}: no está en la lista de lo que se guarda`);
+  const base = urls.filter((url) => !moduloDe(url)).map((url) => ({ url, huella: huellaDe(join(salida, url)) }));
+  const marca = pagina.match(/data-version="\w+"/)![0];
+  return [...enPaquete('base', base), ...deModulos].map((a) => ({ ...a, revision: null, size: 0, ...(a.url === 'index.html' && { marca }) }));
+};
+
 export default defineConfig({
   // Los mismos archivos sirven en la raíz de una dirección (Cloudflare) o en una carpeta (GitHub Pages).
   base: './',
@@ -31,22 +76,34 @@ export default defineConfig({
   test: { include: ['pruebas/*.test.ts'], css: true },
   build: {
     // La base de alimentos va en su propio archivo: cambia poco, y así una versión nueva no la baja otra vez.
-    rolldownOptions: { output: { codeSplitting: { groups: [{ name: 'alimentos', test: /alimentos\.json$/ }] } } },
+    // Cada módulo queda en su carpeta. Lo que usan varios es de la base.
+    rolldownOptions: {
+      output: {
+        codeSplitting: { groups: [{ name: 'alimentos', test: /alimentos\.json$/ }] },
+        chunkFileNames: ({ name }) => {
+          if (name === 'alimentos') return 'modulos/alimentacion/alimentos-[hash].js';
+          return name.startsWith('paquete-') ? `modulos/${name.slice(8)}/[hash].js` : 'assets/[name]-[hash].js';
+        },
+        assetFileNames: ({ names: [nombre = ''] }) => (nombre.startsWith('paquete-') ? `modulos/${nombre.slice(8).replace(/\..*/, '')}/[hash][extname]` : 'assets/[name]-[hash][extname]'),
+      },
+    },
   },
   plugins: [
     react(),
     ponerNombre,
     ponerReglas,
+    anotarPaquetes,
     VitePWA({
-      // La app avisa cuando hay versión nueva y la persona decide cuándo ponerla:
-      // así no se recarga sola mientras alguien está anotando.
-      registerType: 'prompt',
-      injectRegister: null,
+      injectRegister: null, // de eso se encarga src/base/version.ts
       includeManifestIcons: false,
-      workbox: {
-        // Lo que se guarda en el celular para funcionar sin internet.
-        globPatterns: ['**/*.{js,css,html,svg,woff2}'],
-        cleanupOutdatedCaches: true,
+      strategies: 'injectManifest',
+      srcDir: 'src',
+      filename: 'sw.ts',
+      injectManifest: {
+        // Lo que se guarda en el celular para funcionar sin internet: la base, y de los módulos agregados, todo.
+        globPatterns: ['**/*.{js,css,html,svg,woff2}', 'modulos/**/*'],
+        maximumFileSizeToCacheInBytes: 50 * 1024 * 1024,
+        manifestTransforms: [(lista) => ({ manifest: conHuella([...lista.map((a) => a.url), 'manifest.webmanifest']), warnings: [] })],
       },
       manifest: {
         name: NOMBRE,
