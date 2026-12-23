@@ -43,7 +43,7 @@ export const MODULOS: readonly Modulo[] = [
       'Tus propios alimentos, con los datos de la etiqueta',
       'Tabla del diario para abrir en Excel',
     ],
-    guarda: 'Lo que comes, el agua, los suplementos y, si quieres, tu peso. Son datos de salud: se guardan solo si das permiso, y se quedan en tu celular.',
+    guarda: 'Lo que comes, el agua, los suplementos y, si quieres, tu peso. Son datos de salud: se quedan en tu celular y los puedes borrar cuando quieras.',
   },
 ];
 

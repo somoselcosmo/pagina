@@ -42,3 +42,11 @@ export function vigilarPantalla() {
   document.addEventListener('focusout', () => setTimeout(actualizar, 50));
   actualizar();
 }
+
+/** El foco vuelve al botón que abrió algo, pero no a un campo: eso abriría el teclado otra vez. */
+export function volverA(boton: Element | null) {
+  if (!(boton instanceof HTMLElement) || !boton.isConnected || boton instanceof HTMLInputElement || boton instanceof HTMLTextAreaElement) return;
+  // Con el dedo no hace falta dibujarle el marco: saldría después de escribir en un campo.
+  const conDedo = window.matchMedia('(pointer: coarse)').matches;
+  boton.focus({ preventScroll: true, ...(conDedo && { focusVisible: false }) });
+}

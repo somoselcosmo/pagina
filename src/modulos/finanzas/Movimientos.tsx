@@ -18,6 +18,8 @@ interface Props {
   busqueda: string;
   alBuscar: (t: string) => void;
   abrir: Abrir;
+  /** El movimiento que se acaba de guardar */
+  recien: string;
 }
 
 const FILTROS = [
@@ -26,7 +28,7 @@ const FILTROS = [
   { valor: 'ingreso', texto: 'Ingresos' },
 ] as const;
 
-export default function Movimientos({ datos, hoy, mes, alCambiarMes, filtro, alFiltrar, busqueda, alBuscar, abrir }: Props) {
+export default function Movimientos({ datos, hoy, mes, alCambiarMes, filtro, alFiltrar, busqueda, alBuscar, abrir, recien }: Props) {
   const todos = delMes(datos, mes);
   const vistos = filtrar(todos, filtro, busqueda);
   const ingresos = total(vistos, 'ingreso');
@@ -92,7 +94,7 @@ export default function Movimientos({ datos, hoy, mes, alCambiarMes, filtro, alF
               </h2>
               <ul className="filas">
                 {d.movimientos.map((m) => (
-                  <FilaMovimiento key={m.id} m={m} alTocar={() => abrir({ que: 'movimiento', id: m.id })} />
+                  <FilaMovimiento key={m.id} m={m} nueva={m.id === recien} alTocar={() => abrir({ que: 'movimiento', id: m.id })} />
                 ))}
               </ul>
             </div>

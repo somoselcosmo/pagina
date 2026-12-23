@@ -2669,8 +2669,44 @@ button.av-fila:active {
 
 /* ---- El movimiento ---- */
 
+/* Lo que sigue no estaba en Avocado: lo que se cierra también se ve salir, y lo que cambia se nota. */
+.av-pantalla-completa.av-saliendo {
+  animation: av-salir-pantalla 0.2s cubic-bezier(0.4, 0, 1, 1) forwards;
+}
+
+@keyframes av-salir-pantalla {
+  to {
+    opacity: 0;
+    transform: translateY(28px);
+  }
+}
+
+/* Un registro nuevo se acomoda en su comida. */
+.av-registros li {
+  transition: opacity 0.35s ease, transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+/* La línea del peso se dibuja de izquierda a derecha. */
+.av-peso-trazo {
+  animation: av-dibujar 0.7s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+@keyframes av-dibujar {
+  from {
+    clip-path: inset(-8px 100% -8px -8px);
+  }
+  to {
+    clip-path: inset(-8px);
+  }
+}
+
 /* Al abrir la pantalla también se ven llenarse. */
 @starting-style {
+  .av-registros li {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+
   .av-medidor-avance {
     stroke-dasharray: 0 100;
   }

@@ -18,6 +18,7 @@ import './estilos/piezas.css';
 import './estilos/pantallas.css';
 import './estilos/modulos.css';
 import './modulos/baldosas/baldosas.css';
+import './estilos/movimiento.css';
 
 vigilarTema();
 vigilarPantalla();

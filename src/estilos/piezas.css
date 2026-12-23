@@ -105,6 +105,7 @@
 /* ---- Escoger una opción: siempre se ve igual en toda la app ---- */
 
 .segmento {
+  position: relative;
   display: flex;
   gap: 4px;
   padding: 4px;
@@ -112,7 +113,20 @@
   background: var(--panel-suave);
 }
 
+/* El marco de la escogida es uno solo y se corre de una a otra. */
+.segmento::before {
+  content: '';
+  position: absolute;
+  inset: 4px auto 4px 4px;
+  width: calc((100% - 8px - (var(--de) - 1) * 4px) / var(--de));
+  border-radius: var(--redondo);
+  background: var(--panel);
+  box-shadow: inset 0 0 0 2px var(--anil-texto);
+  transform: translateX(calc(var(--cual) * (100% + 4px)));
+}
+
 .segmento label {
+  position: relative;
   flex: 1 1 0;
   min-width: 0;
   cursor: pointer;
@@ -137,26 +151,7 @@
   text-align: center;
 }
 
-/* Cuatro opciones van en un renglón con la letra más apretada; si no caben, de a dos. */
-.segmento:has(label:nth-child(4)) {
-  flex-wrap: wrap;
-}
-
-.segmento:has(label:nth-child(4)) label {
-  flex-basis: calc((16.5rem - 100%) * 999);
-  min-width: calc(25% - 4px);
-  max-width: calc(50% - 2px);
-}
-
-.segmento:has(label:nth-child(4)) span {
-  padding-inline: 2px;
-  font-size: 0.9375rem;
-  font-stretch: 78%;
-}
-
 .segmento input:checked + span {
-  background: var(--panel);
-  box-shadow: inset 0 0 0 2px var(--anil-texto);
   color: var(--anil-texto);
 }
 
@@ -635,7 +630,6 @@
   inset: 0 0 -60vh;
   z-index: -1;
   background: var(--velo);
-  animation: aparecer 0.2s ease;
 }
 
 .hoja {
@@ -648,19 +642,6 @@
   border-radius: 20px 20px 0 0;
   background: var(--panel);
   overflow: hidden;
-  animation: subir 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
-}
-
-@keyframes aparecer {
-  from {
-    opacity: 0;
-  }
-}
-
-@keyframes subir {
-  from {
-    transform: translateY(100%);
-  }
 }
 
 .hoja-cabeza {
@@ -781,7 +762,6 @@
   font-weight: 550;
   line-height: 1.3;
   pointer-events: auto;
-  animation: subir-poco 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
 .aviso span {
@@ -809,13 +789,6 @@
   color: #fff;
 }
 
-@keyframes subir-poco {
-  from {
-    transform: translateY(12px) scale(0.98);
-    opacity: 0;
-  }
-}
-
 /* ---- Tablas y detalles que se abren ---- */
 
 .tabla summary {
@@ -837,7 +810,6 @@
   border: solid currentColor;
   border-width: 0 2px 2px 0;
   transform: rotate(-45deg);
-  transition: transform 0.15s;
 }
 
 .tabla[open] summary::before {

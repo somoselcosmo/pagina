@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState, type CSSProperties } from 'react';
 import { ajustes, ponerModulo } from './base/ajustes';
 import { pendiente } from './base/version';
 import { useCapa } from './base/useCapa';
@@ -59,8 +59,20 @@ function anterior(l: Lugar): Lugar {
   return INICIO;
 }
 
+/** Qué tan adentro queda cada lugar. */
+const HONDO: Record<Lugar['en'], number> = { inicio: 0, tienda: 0, ajustes: 0, finanzas: 1, alimentacion: 1, traer: 2 };
+/** Cómo se llegó a una pantalla: con eso se mueve (src/estilos/movimiento.css). */
+type Paso = 'arranca' | 'entra' | 'vuelve' | 'cambia';
+
 export default function App() {
-  const [lugar, setLugar] = useState<Lugar>(lugarInicial);
+  const [{ lugar, paso }, setDonde] = useState<{ lugar: Lugar; paso: Paso }>(() => ({ lugar: lugarInicial(), paso: 'arranca' }));
+  /** El alto de la pantalla donde se tocó por última vez: de ahí sale lo que se abre. */
+  const toque = useRef<string>(undefined);
+  const setLugar = (a: Lugar) =>
+    setDonde(({ lugar: de }) => {
+      const cambio = HONDO[a.en] - HONDO[de.en];
+      return { lugar: a, paso: cambio > 0 ? 'entra' : cambio < 0 ? 'vuelve' : 'cambia' };
+    });
   const finanzas = usePaquete('finanzas');
   const alimentacion = usePaquete('alimentacion');
 
@@ -71,58 +83,60 @@ export default function App() {
   });
 
   const abrir = (id: IdModulo) => setLugar(ENTRADA[id]);
-  const traer = (fuente: Fuente) => setLugar((l) => ({ en: 'traer', fuente, desde: l }));
+  const traer = (fuente: Fuente) => setLugar({ en: 'traer', fuente, desde: lugar });
 
   return (
-    <div className="app">
+    <div className="app" onPointerDownCapture={(e) => (toque.current = `${Math.round(e.clientY)}px`)}>
       <AvisoVersion />
-      {lugar.en === 'finanzas' && finanzas && (
-        <finanzas.Pantalla
-          vista={lugar.vista}
-          anotar={lugar.anotar}
-          alCambiarVista={(vista) => setLugar({ en: 'finanzas', vista })}
-          alSalir={() => setLugar(INICIO)}
-          alTraer={() => traer('mis-finanzas')}
-        />
-      )}
-      {lugar.en === 'alimentacion' && alimentacion && (
-        <alimentacion.Pantalla
-          vista={lugar.vista}
-          alCambiarVista={(vista) => setLugar({ en: 'alimentacion', vista })}
-          alSalir={() => setLugar(INICIO)}
-          alTraer={() => traer('avocado')}
-        />
-      )}
-      {((lugar.en === 'finanzas' && !finanzas) || (lugar.en === 'alimentacion' && !alimentacion)) && (
-        <>
-          <header className="cabeza">
-            <button type="button" className="boton-icono" onClick={() => setLugar(INICIO)} aria-label="Volver">
-              <Icono nombre="atras" />
-            </button>
-          </header>
-          <main className="contenido">
-            <FaltaBajar id={lugar.en} />
-          </main>
-        </>
-      )}
-      {lugar.en === 'traer' && (
-        <TraerDatos
-          fuente={lugar.fuente}
-          alVolver={() => setLugar(lugar.desde)}
-          alVer={(id) => {
-            if (!id) return setLugar(INICIO);
-            // Si se devolvieron los datos, el módulo pudo haberse quitado: se vuelve a poner.
-            ajustes.cambiar((a) => ponerModulo(a, id)).catch(() => {});
-            abrir(id);
-          }}
-        />
-      )}
-      {lugar.en === 'inicio' && <Inicio alAbrir={abrir} alAnotar={(id) => setLugar(ANOTAR[id])} alIrATienda={() => setLugar({ en: 'tienda' })} />}
-      {lugar.en === 'tienda' && <Tienda alAbrir={abrir} />}
-      {lugar.en === 'ajustes' && <Ajustes alTraer={() => traer('copia')} />}
-      {(lugar.en === 'inicio' || lugar.en === 'tienda' || lugar.en === 'ajustes') && (
-        <BarraAbajo etiqueta="Secciones" botones={SECCIONES} actual={lugar.en} alIr={(en) => setLugar({ en })} />
-      )}
+      <div className="pantalla" key={HONDO[lugar.en] ? lugar.en : 'base'} data-paso={paso} style={{ '--toque': toque.current } as CSSProperties}>
+        {lugar.en === 'finanzas' && finanzas && (
+          <finanzas.Pantalla
+            vista={lugar.vista}
+            anotar={lugar.anotar}
+            alCambiarVista={(vista) => setLugar({ en: 'finanzas', vista })}
+            alSalir={() => setLugar(INICIO)}
+            alTraer={() => traer('mis-finanzas')}
+          />
+        )}
+        {lugar.en === 'alimentacion' && alimentacion && (
+          <alimentacion.Pantalla
+            vista={lugar.vista}
+            alCambiarVista={(vista) => setLugar({ en: 'alimentacion', vista })}
+            alSalir={() => setLugar(INICIO)}
+            alTraer={() => traer('avocado')}
+          />
+        )}
+        {((lugar.en === 'finanzas' && !finanzas) || (lugar.en === 'alimentacion' && !alimentacion)) && (
+          <>
+            <header className="cabeza">
+              <button type="button" className="boton-icono" onClick={() => setLugar(INICIO)} aria-label="Volver">
+                <Icono nombre="atras" />
+              </button>
+            </header>
+            <main className="contenido">
+              <FaltaBajar id={lugar.en} />
+            </main>
+          </>
+        )}
+        {lugar.en === 'traer' && (
+          <TraerDatos
+            fuente={lugar.fuente}
+            alVolver={() => setLugar(lugar.desde)}
+            alVer={(id) => {
+              if (!id) return setLugar(INICIO);
+              // Si se devolvieron los datos, el módulo pudo haberse quitado: se vuelve a poner.
+              ajustes.cambiar((a) => ponerModulo(a, id)).catch(() => {});
+              abrir(id);
+            }}
+          />
+        )}
+        {lugar.en === 'inicio' && <Inicio alAbrir={abrir} alAnotar={(id) => setLugar(ANOTAR[id])} alIrATienda={() => setLugar({ en: 'tienda' })} />}
+        {lugar.en === 'tienda' && <Tienda alAbrir={abrir} />}
+        {lugar.en === 'ajustes' && <Ajustes alTraer={() => traer('copia')} />}
+        {(lugar.en === 'inicio' || lugar.en === 'tienda' || lugar.en === 'ajustes') && (
+          <BarraAbajo etiqueta="Secciones" botones={SECCIONES} actual={lugar.en} alIr={(en) => setLugar({ en })} />
+        )}
+      </div>
     </div>
   );
 }

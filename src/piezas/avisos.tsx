@@ -2,6 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useRef, useState, ty
 import { createPortal } from 'react-dom';
 import { NoBajo } from '../base/bajar';
 import { DatosMasNuevos } from '../base/cajon';
+import { sinMovimiento } from '../base/movimiento';
 
 export interface Aviso {
   texto: string;
@@ -15,13 +16,15 @@ export const useAviso = () => useContext(Contexto);
 
 /** Mensajes cortos, encima de la barra de abajo. */
 export function ProveedorAvisos({ children }: { children: ReactNode }) {
-  const [aviso, setAviso] = useState<(Aviso & { id: number }) | null>(null);
+  const [aviso, setAviso] = useState<(Aviso & { id: number; saliendo?: boolean }) | null>(null);
   const contador = useRef(0);
   const avisar = useCallback((a: Aviso) => setAviso({ ...a, id: ++contador.current }), []);
+  /** Primero se desvanece; después se quita. */
+  const quitar = () => setAviso((a) => (sinMovimiento() || !a ? null : { ...a, saliendo: true }));
 
   useEffect(() => {
     if (!aviso) return;
-    const t = window.setTimeout(() => setAviso(null), aviso.error ? 8000 : aviso.deshacer ? 6000 : 2600);
+    const t = aviso.saliendo ? window.setTimeout(() => setAviso(null), 180) : window.setTimeout(quitar, aviso.error ? 8000 : aviso.deshacer ? 6000 : 2600);
     return () => window.clearTimeout(t);
   }, [aviso]);
 
@@ -44,7 +47,11 @@ export function ProveedorAvisos({ children }: { children: ReactNode }) {
         <div className="avisos" role="status">
           {aviso && (
             // Al tocarlo se quita. El que trae «Deshacer» no: un toque mal puesto haría perder esa salida.
-            <div className={`aviso${aviso.error ? ' aviso-error' : ''}`} key={aviso.id} onClick={aviso.deshacer ? undefined : () => setAviso(null)}>
+            <div
+              className={`aviso${aviso.error ? ' aviso-error' : ''}${aviso.saliendo ? ' aviso-saliendo' : ''}`}
+              key={aviso.id}
+              onClick={aviso.deshacer ? undefined : quitar}
+            >
               <span>{aviso.texto}</span>
               {aviso.deshacer && (
                 <button type="button" onClick={deshacer}>

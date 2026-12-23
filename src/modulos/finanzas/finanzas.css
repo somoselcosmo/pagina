@@ -317,3 +317,19 @@
 .panel > .lado + .avances {
   margin-top: 0;
 }
+
+/* ---- El movimiento: lo de toda la app está en src/estilos/movimiento.css ---- */
+
+.cuentas-mes .con-barra::after,
+.pc-barra i {
+  transition: width 0.6s var(--suave);
+  animation: llenarse 0.6s var(--suave);
+}
+
+.por-categoria button {
+  transition: background-color 0.3s ease;
+}
+
+.por-categoria button:active {
+  transition-duration: 0s;
+}

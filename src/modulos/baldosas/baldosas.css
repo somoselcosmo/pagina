@@ -51,9 +51,22 @@
 .muestra::after {
   background: var(--baldosa) 0 0 / 12.5% 50%;
   clip-path: inset(0 100% 0 0);
+  transition: clip-path 0.4s steps(8, jump-end);
 }
 
 .muestra.puesta::after {
   clip-path: inset(0);
-  transition: clip-path 0.72s steps(8, jump-end);
+  transition-duration: 0.72s;
+}
+
+/* Mientras baja, una columna pintada va pasando de un lado al otro. */
+.muestra.bajando::before {
+  background: linear-gradient(var(--anil-texto), var(--anil-texto)) 0 0 / 12.5% 100% no-repeat var(--borde);
+  animation: probar 1.2s steps(8, jump-none) infinite;
+}
+
+@keyframes probar {
+  to {
+    background-position: 100% 0;
+  }
 }

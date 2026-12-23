@@ -2,6 +2,7 @@ import type { CSSProperties } from 'react';
 import { fechaCercana, mesEnFrase } from '../../base/fechas';
 import { conSigno, dinero, porciento } from '../../base/formato';
 import Cifra from '../../piezas/Cifra';
+import Contando from '../../piezas/Contando';
 import Icono from '../../piezas/Icono';
 import SelectorMes from '../../piezas/SelectorMes';
 import { delMes, gastosPorCategoria, ordenar, presupuestosDelMes, resumenMes, saldo, ultimosMeses } from './cuentas';
@@ -21,22 +22,27 @@ interface Props {
   alVer: (vista: 'movimientos' | 'presupuestos') => void;
   alVerCategoria: (categoria: string) => void;
   alTraer: () => void;
+  /** El movimiento que se acaba de guardar */
+  recien: string;
 }
 
-export default function Resumen({ datos, hoy, mes, alCambiarMes, abrir, alVer, alVerCategoria, alTraer }: Props) {
+export default function Resumen({ datos, hoy, mes, alCambiarMes, abrir, alVer, alVerCategoria, alTraer, recien }: Props) {
   const movs = delMes(datos, mes);
   const r = resumenMes(datos, mes);
   const mayor = Math.max(r.ingresos, r.gastos, 1);
   const categorias = gastosPorCategoria(movs);
   const alertas = presupuestosDelMes(datos, mes).conLimite.filter((p) => p.estado !== 'bien');
   const nombre = mesEnFrase(mes, hoy);
+  const disponible = saldo(datos);
   const parte = (color: 'entro' | 'salio', monto: number) => ({ '--color': `var(--${color})`, '--parte': `${(monto / mayor) * 100}%` }) as CSSProperties;
 
   return (
     <>
       <section className="franja" aria-label="Saldo">
         <p>Saldo disponible</p>
-        <Cifra texto={dinero(saldo(datos))} />
+        <Cifra texto={dinero(disponible)}>
+          <Contando valor={disponible} formato={dinero} />
+        </Cifra>
       </section>
       <div className="cenefa" aria-hidden="true" />
 
@@ -141,7 +147,7 @@ export default function Resumen({ datos, hoy, mes, alCambiarMes, abrir, alVer, a
                 {ordenar(movs)
                   .slice(0, 5)
                   .map((m) => (
-                    <FilaMovimiento key={m.id} m={m} cuando={fechaCercana(m.fecha, hoy)} alTocar={() => abrir({ que: 'movimiento', id: m.id })} />
+                    <FilaMovimiento key={m.id} m={m} nueva={m.id === recien} cuando={fechaCercana(m.fecha, hoy)} alTocar={() => abrir({ que: 'movimiento', id: m.id })} />
                   ))}
               </ul>
             )}

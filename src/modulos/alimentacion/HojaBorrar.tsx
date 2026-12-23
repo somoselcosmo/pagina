@@ -31,7 +31,7 @@ export default function HojaBorrar({ alCerrar }: { alCerrar: () => void }) {
         {partes.length ? `Se borra de este celular: ${enLista(partes)}. También tus metas${nombre && ' y tu nombre'}.` : `No hay nada anotado. Se borran tus metas, si pusiste alguna${nombre && ', y tu nombre'}.`} Después
         no hay cómo recuperarlo, a menos que tengas una copia.
       </p>
-      <p>Con esto también quitas el permiso que diste para guardar datos de salud.</p>
+      <p>Cuando vuelvas a entrar, empiezas de nuevo con las preguntas.</p>
       {partes.length > 0 && (
         <button type="button" className="boton boton-suave" onClick={() => copiar()}>
           Guardar una copia antes

@@ -53,7 +53,7 @@ export default function Tienda({ alAbrir }: { alAbrir: (id: IdModulo) => void })
           const puesto = a.modulos.includes(m.id);
           return (
             <section key={m.id} className={`panel modulo-tienda modulo-${m.id}`} aria-labelledby={`m-${m.id}`}>
-              <div className={`muestra${puesto ? ' puesta' : ''}`} aria-hidden="true" />
+              <div className={`muestra${puesto ? ' puesta' : bajando === m.id ? ' bajando' : ''}`} aria-hidden="true" />
               <div className="modulo-datos">
                 <h2 id={`m-${m.id}`}>{m.nombre}</h2>
                 <p>{m.frase}</p>
@@ -61,11 +61,18 @@ export default function Tienda({ alAbrir }: { alAbrir: (id: IdModulo) => void })
                   {m.estado === 'pronto' ? (
                     <span className="pronto">Pronto</span>
                   ) : puesto ? (
-                    <button type="button" className="boton" onClick={() => alAbrir(m.id)} aria-label={`Abrir ${m.nombre}`}>
+                    <button type="button" className="boton aparece" key="abrir" onClick={() => alAbrir(m.id)} aria-label={`Abrir ${m.nombre}`}>
                       Abrir
                     </button>
                   ) : (
-                    <button type="button" className="boton" disabled={!!bajando} onClick={() => agregar(m)} aria-label={`${bajando === m.id ? 'Bajando' : 'Agregar'} ${m.nombre}`}>
+                    <button
+                      type="button"
+                      className="boton aparece"
+                      key="agregar"
+                      disabled={!!bajando}
+                      onClick={() => agregar(m)}
+                      aria-label={`${bajando === m.id ? 'Bajando' : 'Agregar'} ${m.nombre}`}
+                    >
                       {bajando === m.id ? 'Bajando…' : 'Agregar'}
                     </button>
                   )}

@@ -4,6 +4,7 @@ import {
 } from '../base/copia';
 import { momento } from '../base/fechas';
 import { cuantos, dinero, enLista } from '../base/formato';
+import { useGiro } from '../base/movimiento';
 import { useHoy } from '../base/useHoy';
 import * as traerA from '../modulos/alimentacion/paraTraer';
 import { AvisoSalud, FALTA_PERMISO, TextoPermisoPeso } from '../modulos/alimentacion/Permiso';
@@ -71,7 +72,8 @@ export default function TraerDatos({ fuente: inicial, alVolver, alVer }: Props) 
   const archivo = useRef<HTMLInputElement>(null);
   const casilla = useRef<HTMLInputElement>(null);
   const contenido = useRef<HTMLElement>(null);
-  const paso = hecho ? 'hecho' : leido ? 'revisar' : 'escoger';
+  const paso = hecho ? '3-hecho' : leido ? '2-revisar' : '1-escoger';
+  const giro = useGiro(paso);
   useEffect(() => {
     contenido.current?.scrollTo(0, 0);
   }, [paso]);
@@ -138,96 +140,98 @@ export default function TraerDatos({ fuente: inicial, alVolver, alVer }: Props) 
             e.target.value = '';
           }}
         />
-        {paso === 'escoger' && (
-          <section className="panel">
-            <h2>¿De dónde los traes?</h2>
-            <Segmento etiqueta="De dónde traer los datos" opciones={FUENTES} valor={fuente} alCambiar={setFuente} />
-            <ol className="pasos">
-              <li>{PASOS[fuente].abrir}</li>
-              <li>
-                Toca «{PASOS[fuente].boton}». El archivo queda en Descargas, con un nombre como{' '}
-                <b>
-                  {PASOS[fuente].archivo}-{hoy}.json
-                </b>
-                .
-              </li>
-              <li>Vuelve aquí y escógelo. Antes de guardar vas a ver lo que trae.</li>
-            </ol>
-            <p className="suave">{PASOS[fuente].queda}</p>
-            {error && (
-              <p className="error" role="alert">
-                {error}
-              </p>
-            )}
-          </section>
-        )}
-
-        {paso === 'revisar' && leido && listo && plan && (
-          <>
-            <LoQueTrae leido={leido} plan={plan} danado={danado} hoy={hoy} />
-            {plan.yaEstaTodo ? (
-              <section className="panel">
-                <h2>Ya tienes todo lo de este archivo</h2>
-                <p>No hay nada nuevo que traer.</p>
-              </section>
-            ) : (
-              <>
-                {falta.comida && <AvisoSalud />}
-                {(falta.comida || falta.peso) && (
-                  <section className="panel">
-                    <h2>Son datos de salud</h2>
-                    <p>Para guardarlos aquí hace falta tu permiso. No es obligatorio darlo, y los puedes borrar cuando quieras.</p>
-                    {falta.comida && (
-                      <Casilla
-                        campo={casilla}
-                        marcada={acepta.comida}
-                        alCambiar={(comida) => {
-                          setAcepta({ ...acepta, comida });
-                          setSinPermiso('');
-                        }}
-                        error={sinPermiso}
-                      >
-                        Acepto que la app guarde en este celular lo que como, el agua y los suplementos, para mostrarme mi diario y hacer mis cuentas. Soy mayor de 18
-                        años.
-                      </Casilla>
-                    )}
-                    {falta.peso && (
-                      <>
-                        <Casilla marcada={acepta.peso} alCambiar={(peso) => setAcepta({ ...acepta, peso })}>
-                          <TextoPermisoPeso />
-                        </Casilla>
-                        <p className="ayuda">Si no marcas la del peso, esos datos no se traen y tu meta queda con el mismo número.</p>
-                      </>
-                    )}
-                  </section>
-                )}
-                {!plan.deUna && <ComoTraerlo plan={plan} modo={modo} alCambiar={setModo} />}
-              </>
-            )}
-          </>
-        )}
-
-        {paso === 'hecho' && leido && (
-          <>
-            <section className="panel bienvenida">
-              <Icono nombre="listo" tamano={40} grosor={2.4} />
-              <h2>Tus datos ya están aquí</h2>
-              {leido.de !== 'copia' && (
-                <p>No borres {leido.de === 'avocado' ? 'Avocado' : 'Mis Finanzas'} todavía. Usa esta app unas semanas y compara de vez en cuando.</p>
+        <div key={paso} data-giro={giro}>
+          {paso === '1-escoger' && (
+            <section className="panel">
+              <h2>¿De dónde los traes?</h2>
+              <Segmento etiqueta="De dónde traer los datos" opciones={FUENTES} valor={fuente} alCambiar={setFuente} />
+              <ol className="pasos">
+                <li>{PASOS[fuente].abrir}</li>
+                <li>
+                  Toca «{PASOS[fuente].boton}». El archivo queda en Descargas, con un nombre como{' '}
+                  <b>
+                    {PASOS[fuente].archivo}-{hoy}.json
+                  </b>
+                  .
+                </li>
+                <li>Vuelve aquí y escógelo. Antes de guardar vas a ver lo que trae.</li>
+              </ol>
+              <p className="suave">{PASOS[fuente].queda}</p>
+              {error && (
+                <p className="error" role="alert">
+                  {error}
+                </p>
               )}
             </section>
-            <Totales aqui={aqui} modulos={trae} hoy={hoy} />
-          </>
-        )}
+          )}
+
+          {paso === '2-revisar' && leido && listo && plan && (
+            <>
+              <LoQueTrae leido={leido} plan={plan} danado={danado} hoy={hoy} />
+              {plan.yaEstaTodo ? (
+                <section className="panel">
+                  <h2>Ya tienes todo lo de este archivo</h2>
+                  <p>No hay nada nuevo que traer.</p>
+                </section>
+              ) : (
+                <>
+                  {falta.comida && <AvisoSalud />}
+                  {(falta.comida || falta.peso) && (
+                    <section className="panel">
+                      <h2>Son datos de salud</h2>
+                      <p>Para guardarlos aquí hace falta tu permiso. No es obligatorio darlo, y los puedes borrar cuando quieras.</p>
+                      {falta.comida && (
+                        <Casilla
+                          campo={casilla}
+                          marcada={acepta.comida}
+                          alCambiar={(comida) => {
+                            setAcepta({ ...acepta, comida });
+                            setSinPermiso('');
+                          }}
+                          error={sinPermiso}
+                        >
+                          Acepto que la app guarde en este celular lo que como, el agua y los suplementos, para mostrarme mi diario y hacer mis cuentas. Soy mayor de 18
+                          años.
+                        </Casilla>
+                      )}
+                      {falta.peso && (
+                        <>
+                          <Casilla marcada={acepta.peso} alCambiar={(peso) => setAcepta({ ...acepta, peso })}>
+                            <TextoPermisoPeso />
+                          </Casilla>
+                          <p className="ayuda">Si no marcas la del peso, esos datos no se traen y tu meta queda con el mismo número.</p>
+                        </>
+                      )}
+                    </section>
+                  )}
+                  {!plan.deUna && <ComoTraerlo plan={plan} modo={modo} alCambiar={setModo} />}
+                </>
+              )}
+            </>
+          )}
+
+          {paso === '3-hecho' && leido && (
+            <>
+              <section className="panel bienvenida">
+                <Icono nombre="listo" tamano={40} grosor={2.4} />
+                <h2>Tus datos ya están aquí</h2>
+                {leido.de !== 'copia' && (
+                  <p>No borres {leido.de === 'avocado' ? 'Avocado' : 'Mis Finanzas'} todavía. Usa esta app unas semanas y compara de vez en cuando.</p>
+                )}
+              </section>
+              <Totales aqui={aqui} modulos={trae} hoy={hoy} />
+            </>
+          )}
+        </div>
       </main>
 
       <footer className="pie-fijo">
-        {paso === 'escoger' && (
+        {paso === '1-escoger' && (
           <button type="button" className="boton" onClick={escoger}>
             Escoger el archivo
           </button>
         )}
-        {paso === 'revisar' && plan && (
+        {paso === '2-revisar' && plan && (
           <>
             {plan.yaEstaTodo ? (
               <button type="button" className="boton" onClick={() => alVer(destino)}>
@@ -243,7 +247,7 @@ export default function TraerDatos({ fuente: inicial, alVolver, alVer }: Props) 
             </button>
           </>
         )}
-        {paso === 'hecho' && (
+        {paso === '3-hecho' && (
           <>
             <button type="button" className="boton" onClick={() => alVer(destino)}>
               {ver}

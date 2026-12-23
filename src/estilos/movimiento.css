@@ -1,0 +1,375 @@
+/*
+ * El movimiento de toda la app. Es corto y siempre contesta a algo que hizo la persona: entrar, abrir, cerrar,
+ * escoger, guardar. Los tiempos son los de Avocado: 0,12 s al tocar, 0,15 s al escoger, 0,28 s al abrir y 0,6 s
+ * lo que se llena. El de cada módulo está en su hoja. Quien pide menos movimiento en su celular ve todo quieto:
+ * eso se apaga al final de este archivo y, en lo que mueve el código, en src/base/movimiento.ts.
+ */
+
+:root {
+  /* Arranca rápido y se acomoda despacio. */
+  --suave: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@keyframes aparecer {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes irse {
+  to {
+    opacity: 0;
+  }
+}
+
+/* ---- Cambiar de pantalla ---- */
+
+/* El módulo se abre desde donde se tocó, como una app; al volver, Inicio se aleja a su sitio. */
+.pantalla[data-paso='entra'] {
+  transform-origin: 50% var(--toque, 50%);
+  animation: acercarse 0.28s var(--suave);
+}
+
+.pantalla[data-paso='vuelve'] {
+  animation: alejarse 0.28s var(--suave);
+}
+
+@keyframes acercarse {
+  from {
+    opacity: 0;
+    transform: scale(0.92);
+  }
+}
+
+@keyframes alejarse {
+  from {
+    opacity: 0;
+    transform: scale(1.05);
+  }
+}
+
+.barra-raya {
+  transition: transform 0.28s var(--suave), opacity 0.15s ease;
+}
+
+/* Entre secciones, la barra de abajo se queda quieta y lo demás aparece. */
+.pantalla[data-paso='cambia'] > :is(.contenido, .cabeza:not(.cabeza-modulo)),
+.cabeza-modulo h1,
+.aparece {
+  animation: aparecer 0.18s ease-out;
+}
+
+/* Lo que va en orden, como un mes o los pasos de una pantalla, entra por el lado que toca. */
+[data-giro='adelante'] {
+  animation: desde-derecha 0.28s var(--suave);
+}
+
+[data-giro='atras'] {
+  animation: desde-izquierda 0.28s var(--suave);
+}
+
+@keyframes desde-derecha {
+  from {
+    opacity: 0;
+    transform: translateX(24px);
+  }
+}
+
+@keyframes desde-izquierda {
+  from {
+    opacity: 0;
+    transform: translateX(-24px);
+  }
+}
+
+/* ---- Las baldosas se van poniendo una por una ---- */
+
+/* Al abrir la app, las de cada módulo; al entrar a uno, las suyas. */
+.pantalla[data-paso='arranca'] {
+  animation: aparecer 0.2s ease-out;
+}
+
+.pantalla[data-paso='arranca'] .baldosas {
+  animation: poner 0.48s 0.08s steps(8, jump-end) both;
+}
+
+.pantalla[data-paso='arranca'] .panel + .panel .baldosas {
+  animation-delay: 0.24s;
+}
+
+.pantalla[data-paso='entra'] .cenefa {
+  animation: poner 0.48s 0.08s steps(16, jump-end) both;
+}
+
+@keyframes poner {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+
+/* ---- Tocar ---- */
+
+.boton,
+.boton-icono,
+.opcion,
+.teclas button,
+.hueco,
+.hueco-baldosa,
+.barra-central i,
+.tarjeta-modulo,
+.temas span,
+.escoger label {
+  transition:
+    transform 0.12s ease,
+    background-color 0.15s ease,
+    box-shadow 0.15s ease,
+    color 0.15s ease,
+    opacity 0.15s ease,
+    filter 0.15s ease;
+}
+
+.boton:active:not(:disabled),
+.escoger label:active,
+.tarjeta-modulo:has(.tarjeta-abrir button:active) {
+  transform: scale(0.98);
+}
+
+.temas label:active span,
+.opcion:active {
+  transform: scale(0.96);
+}
+
+.teclas button:active,
+.boton-icono:active,
+.hueco:active .hueco-baldosa,
+.barra-central:active i {
+  transform: scale(0.92);
+}
+
+/* Un renglón se marca de una al tocarlo y se despinta despacio. */
+.fila,
+.enlace,
+.barra-abajo button {
+  transition: background-color 0.3s ease, color 0.15s ease;
+}
+
+.fila:active {
+  transition-duration: 0s;
+}
+
+/* Lo que se acaba de guardar queda pintado un momento. */
+.fila-nueva {
+  animation: pintarse 1.8s ease-out;
+}
+
+@keyframes pintarse {
+  0%,
+  40% {
+    background-color: var(--anil-suave);
+  }
+}
+
+.segmento::before {
+  transition: transform 0.25s var(--suave);
+}
+
+.segmento span,
+.casilla input {
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.campo input,
+.nota,
+.buscador,
+.monto-grande label {
+  transition: border-color 0.15s ease;
+}
+
+/* La marca de lo que se escogió se pone; no sale de la nada. */
+.casilla input:checked::after,
+.escoger input:checked::after,
+.bienvenida > .icono {
+  animation: brotar 0.25s cubic-bezier(0.3, 1.4, 0.5, 1);
+}
+
+@keyframes brotar {
+  from {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+}
+
+/* Falta algo: el campo dice que no con la cabeza. */
+.monto-grande:has(.error) label,
+.campo:has([aria-invalid='true']) input {
+  animation: negar 0.32s ease-out;
+}
+
+@keyframes negar {
+  20% {
+    transform: translateX(-6px);
+  }
+  50% {
+    transform: translateX(5px);
+  }
+  80% {
+    transform: translateX(-2px);
+  }
+}
+
+/* ---- Hojas ---- */
+
+.hoja-fondo::before {
+  animation: aparecer 0.2s ease;
+}
+
+.hoja {
+  animation: subir 0.3s var(--suave);
+}
+
+/* La copia que se ve salir (`despedir`, en src/base/movimiento.ts): por dentro va quieta. */
+.saliendo {
+  pointer-events: none;
+}
+
+.saliendo > .hoja *,
+.saliendo > .hoja *::before,
+.saliendo > .hoja *::after {
+  animation: none !important;
+  transition: none !important;
+}
+
+.hoja-fondo.saliendo::before {
+  animation: irse 0.22s ease-out forwards;
+}
+
+.saliendo > .hoja {
+  animation: bajar 0.22s cubic-bezier(0.4, 0, 1, 1) forwards;
+}
+
+@keyframes subir {
+  from {
+    transform: translateY(100%);
+  }
+}
+
+@keyframes bajar {
+  to {
+    transform: translateY(100%);
+  }
+}
+
+/* ---- Avisos ---- */
+
+/* Entran por el lado donde quedan: por abajo o, si abajo hay botones, por arriba. */
+.avisos {
+  --desde: 16px;
+}
+
+.con-hoja .avisos,
+:root:has(.pie-fijo, .av-bienvenida-pie) .avisos {
+  --desde: -16px;
+}
+
+.aviso {
+  animation: asomarse 0.25s var(--suave);
+}
+
+.aviso-saliendo {
+  animation: irse 0.18s ease-out forwards;
+  pointer-events: none;
+}
+
+@keyframes asomarse {
+  from {
+    opacity: 0;
+    transform: translateY(var(--desde)) scale(0.98);
+  }
+}
+
+/* Empuja la pantalla poco a poco. Empieza con el alto de la cámara y el reloj, que ya estaba apartado. */
+.version-nueva {
+  overflow: hidden;
+  animation: abrirse 0.3s var(--suave);
+}
+
+@keyframes abrirse {
+  from {
+    max-height: var(--seguro-arriba);
+  }
+  to {
+    max-height: 8rem;
+  }
+}
+
+/* ---- Lo que se llena ---- */
+
+.medidor span {
+  transition: width 0.6s var(--suave), background-color 0.3s ease;
+  animation: llenarse 0.6s var(--suave);
+}
+
+@keyframes llenarse {
+  from {
+    width: 0;
+  }
+}
+
+/* Las barras de una gráfica suben desde la línea, una detrás de otra. */
+.tramo path {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: crecer 0.5s calc(var(--turno, 0) * 40ms) var(--suave) both;
+}
+
+@keyframes crecer {
+  from {
+    transform: scaleY(0);
+  }
+}
+
+.tramo .zona {
+  transition: fill 0.15s ease;
+}
+
+/* ---- Lo que se despliega ---- */
+
+.tabla summary::before {
+  transition: transform 0.15s ease;
+}
+
+.tabla {
+  interpolate-size: allow-keywords;
+}
+
+.tabla::details-content {
+  height: 0;
+  overflow: clip;
+  transition: height 0.25s var(--suave), content-visibility 0.25s allow-discrete;
+}
+
+.tabla[open]::details-content {
+  height: auto;
+}
+
+/* ---- Menos movimiento ---- */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
+  }
+
+  /* No es un movimiento: es la espera para que «Abriendo…» no parpadee. */
+  .abriendo {
+    animation-delay: 1.2s !important;
+  }
+}

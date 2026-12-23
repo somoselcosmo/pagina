@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { mesDe } from '../../base/fechas';
 import { useCajon } from '../../base/cajon';
 import { useColoresDe } from '../../base/tema';
@@ -59,13 +59,16 @@ export default function Finanzas({ vista, alCambiarVista, alSalir, alTraer, anot
   const [hoja, setHoja] = useState<HojaFinanzas | null>(anotar ? { que: 'anotar' } : null);
   /** Categoría nueva creada sin salir de la hoja de anotar: va encima de ella */
   const [creando, setCreando] = useState<{ tipo: TipoMovimiento; alCrear: (nombre: string) => void } | null>(null);
-  const contenido = useRef<HTMLElement>(null);
+
+  /** El movimiento que se acaba de guardar, mientras se ve pintado en la lista */
+  const [recien, setRecien] = useState('');
+  useEffect(() => {
+    if (!recien) return;
+    const t = window.setTimeout(() => setRecien(''), 2000);
+    return () => window.clearTimeout(t);
+  }, [recien]);
 
   useColoresDe('finanzas');
-  // Cada sección empieza desde arriba.
-  useEffect(() => {
-    contenido.current?.scrollTo(0, 0);
-  }, [vista]);
 
   const cerrar = () => setHoja(null);
   /** Guarda y, si quedó, cierra la hoja. */
@@ -83,7 +86,8 @@ export default function Finanzas({ vista, alCambiarVista, alSalir, alTraer, anot
       (d) => (anterior ? ponerMovimiento(d, anterior) : quitarMovimiento(d, nuevo.id)),
     );
     if (!ok) return;
-    // Que siempre se vea lo que se acaba de anotar: su mes, y sin un filtro que lo esconda.
+    // Que siempre se vea lo que se acaba de anotar: pintado, en su mes y sin un filtro que lo esconda.
+    setRecien(nuevo.id);
     setMes(mesDe(nuevo.fecha));
     if (!filtrar([nuevo], filtro, busqueda).length) {
       setFiltro('todos');
@@ -132,7 +136,7 @@ export default function Finanzas({ vista, alCambiarVista, alSalir, alTraer, anot
         >
           <Icono nombre="atras" />
         </button>
-        <h1>{TITULOS[vista]}</h1>
+        <h1 key={vista}>{TITULOS[vista]}</h1>
         {vista !== 'opciones' && (
           <button type="button" className="boton-icono" onClick={() => alCambiarVista('opciones')} aria-label="Opciones de Finanzas">
             <Icono nombre="ajustes" />
@@ -140,7 +144,8 @@ export default function Finanzas({ vista, alCambiarVista, alSalir, alTraer, anot
         )}
       </header>
 
-      <main className="contenido modulo-finanzas" ref={contenido}>
+      {/* Cada sección empieza desde arriba. */}
+      <main className="contenido modulo-finanzas" key={vista}>
         {vista !== 'resumen' && <div className="cenefa" aria-hidden="true" />}
         {vista === 'resumen' && (
           <Resumen
@@ -160,10 +165,22 @@ export default function Finanzas({ vista, alCambiarVista, alSalir, alTraer, anot
               alCambiarVista('movimientos');
             }}
             alTraer={alTraer}
+            recien={recien}
           />
         )}
         {vista === 'movimientos' && (
-          <Movimientos datos={datos} hoy={hoy} mes={mes} alCambiarMes={setMes} filtro={filtro} alFiltrar={setFiltro} busqueda={busqueda} alBuscar={setBusqueda} abrir={setHoja} />
+          <Movimientos
+            datos={datos}
+            hoy={hoy}
+            mes={mes}
+            alCambiarMes={setMes}
+            filtro={filtro}
+            alFiltrar={setFiltro}
+            busqueda={busqueda}
+            alBuscar={setBusqueda}
+            abrir={setHoja}
+            recien={recien}
+          />
         )}
         {vista === 'presupuestos' && <Presupuestos datos={datos} hoy={hoy} mes={mes} alCambiarMes={setMes} abrir={setHoja} />}
         {vista === 'metas' && <Metas datos={datos} hoy={hoy} abrir={setHoja} />}

@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useRef, useState, type CSSProperties } from 'react';
 import { mayuscula, mesCorto, mesDe, nombreMes } from '../../base/fechas';
 import { compacto, conSigno, dinero } from '../../base/formato';
 import { barra, escala } from '../../base/graficas';
@@ -52,6 +52,7 @@ export default function Grafica({ meses, hoy }: { meses: ResumenMes[]; hoy: stri
                 <g
                   key={m.mes}
                   className={`tramo${m === leido ? ' leido' : ''}`}
+                  style={{ '--turno': i } as CSSProperties}
                   role="button"
                   tabIndex={0}
                   aria-label={`${nombreMes(m.mes)}: ingresos ${dinero(m.ingresos)}, gastos ${dinero(m.gastos)}, balance ${conSigno(m.balance)}`}
@@ -71,7 +72,7 @@ export default function Grafica({ meses, hoy }: { meses: ResumenMes[]; hoy: stri
           </svg>
         )}
       </div>
-      <div className="lectura">
+      <div className="lectura aparece" key={leido.mes}>
         <p className="lectura-de">{nombreMes(leido.mes)}</p>
         <dl>
           <div>

@@ -1,5 +1,7 @@
-import { useEffect, useRef, type ReactNode, type RefObject } from 'react';
+import { useEffect, useLayoutEffect, useRef, type ReactNode, type RefObject } from 'react';
 import { createPortal } from 'react-dom';
+import { despedir } from '../base/movimiento';
+import { volverA } from '../base/pantalla';
 import { useCapa } from '../base/useCapa';
 import Icono from './Icono';
 
@@ -52,13 +54,15 @@ export default function Hoja({ titulo, subtitulo, alCerrar, children, pie, cabez
       window.removeEventListener('keydown', alTeclear);
       abiertas.splice(abiertas.indexOf(yo), 1);
       acomodar();
-      // El foco vuelve al botón que la abrió, pero no a un campo: eso abriría el teclado otra vez.
-      if (antes?.isConnected && !(antes instanceof HTMLInputElement) && !(antes instanceof HTMLTextAreaElement)) {
-        antes.focus({ preventScroll: true });
-      }
+      volverA(antes);
     };
     // Solo al abrir y al cerrar.
     // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  useLayoutEffect(() => {
+    const yo = fondo.current!;
+    return () => despedir(yo);
   }, []);
 
   return createPortal(

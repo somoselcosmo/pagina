@@ -1,4 +1,5 @@
 import type { CSSProperties } from 'react';
+import Contando from '../../piezas/Contando';
 import { redondo } from './porciones';
 
 /** La silueta del aguacate: la misma del logo de Avocado y del ícono de la barra. */
@@ -41,7 +42,7 @@ export default function MedidorAguacate({ consumido, meta }: Props) {
         {avance > 0 && <path d={RUTA_AGUACATE} className="av-medidor-avance" pathLength={100} style={{ '--lleno': avance } as CSSProperties} />}
         <circle cx="0" cy="52" r="76" className="av-medidor-semilla" />
         <text x="0" y="54" className="av-medidor-numero" textAnchor="middle" dominantBaseline="central">
-          {redondo(meta === null ? comidas : Math.abs(restan))}
+          <Contando valor={meta === null ? comidas : restan} formato={(n) => redondo(Math.abs(n))} />
         </text>
       </svg>
       <figcaption className="av-medidor-pie" aria-hidden="true">

@@ -119,7 +119,7 @@ export default function HojaAnotar({ datos, hoy, mes, movimiento: m, tipoInicial
             Escoge una categoría.
           </p>
         )}
-        <div className="opciones">
+        <div className="opciones aparece" key={tipo}>
           {categorias.map((c) => (
             <button
               type="button"

@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useCajon } from '../../base/cajon';
+import { useSaliendo } from '../../base/movimiento';
+import { volverA } from '../../base/pantalla';
 import { useColoresDe } from '../../base/tema';
 import { useHoy } from '../../base/useHoy';
 import Agregar from './Agregar';
@@ -47,16 +49,20 @@ export default function Alimentacion({ vista, alCambiarVista, alSalir, alTraer }
     if (fecha === hoyDeAntes && vista !== 'agregar') setFecha(hoy);
   }
 
-  // Mientras se agrega, el diario de atrás no cambia: al volver se ve cómo se llena el aguacate.
+  // Mientras se agrega, el diario de atrás no cambia: al volver, ya a la vista, se llena el aguacate.
+  const tapado = vista === 'agregar';
+  const destapando = useSaliendo(tapado);
   const quieto = useRef(datos);
-  if (vista !== 'agregar') quieto.current = datos;
+  if (!tapado && !destapando) quieto.current = datos;
 
   // Al volver, el foco queda en el botón con el que se abrió.
   const boton = useRef<Element | null>(null);
   useEffect(() => {
-    if (vista !== 'agregar' && boton.current instanceof HTMLElement) boton.current.focus({ preventScroll: true });
+    if (vista !== 'agregar') volverA(boton.current);
     boton.current = null;
   }, [vista]);
+  /** Cada vez que se abre «Agregar» empieza de nuevo, aunque la anterior todavía vaya de salida. */
+  const [vez, setVez] = useState(0);
 
   if (!datos.permiso || completando) {
     return (
@@ -75,9 +81,9 @@ export default function Alimentacion({ vista, alCambiarVista, alSalir, alTraer }
     boton.current = document.activeElement;
     setFecha(dia);
     setComida(c);
+    setVez(vez + 1);
     alCambiarVista('agregar');
   };
-  const tapado = vista === 'agregar';
   const pestana = vista === 'agregar' ? 'diario' : vista;
   const registro = datos.registros.find((r) => r.id === tocado);
   const cerrar = () => setTocado('');
@@ -110,7 +116,18 @@ export default function Alimentacion({ vista, alCambiarVista, alSalir, alTraer }
         }}
       />
 
-      {tapado && <Agregar datos={datos} hoy={hoy} fecha={fecha} comida={comida} alCambiarComida={setComida} alCerrar={() => alCambiarVista('diario')} />}
+      {(tapado || destapando) && (
+        <Agregar
+          key={vez}
+          datos={datos}
+          hoy={hoy}
+          fecha={fecha}
+          comida={comida}
+          saliendo={destapando}
+          alCambiarComida={setComida}
+          alCerrar={() => alCambiarVista('diario')}
+        />
+      )}
 
       {registro && (
         <DetalleAlimento

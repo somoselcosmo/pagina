@@ -1,4 +1,5 @@
 import { fechaDe, inicialDia, nombreDia, nombreMes, semanaDe, sumarDias } from '../../base/fechas';
+import { useGiro } from '../../base/movimiento';
 import Icono from './Icono';
 
 interface Props {
@@ -11,6 +12,8 @@ interface Props {
 
 /** La semana, de lunes a domingo, para escoger el día. */
 export default function TiraSemana({ fecha, hoy, alCambiar, conRegistros }: Props) {
+  const dias = semanaDe(fecha);
+  const giro = useGiro(dias[0]);
   return (
     <div className="av-semana">
       <div className="av-semana-cabeza">
@@ -29,8 +32,8 @@ export default function TiraSemana({ fecha, hoy, alCambiar, conRegistros }: Prop
           </button>
         </div>
       </div>
-      <div className="av-semana-dias" role="group" aria-label="Días de la semana">
-        {semanaDe(fecha).map((d) => (
+      <div className="av-semana-dias" role="group" aria-label="Días de la semana" key={dias[0]} data-giro={giro}>
+        {dias.map((d) => (
           <button
             type="button"
             key={d}

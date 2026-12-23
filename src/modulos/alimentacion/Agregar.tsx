@@ -16,6 +16,8 @@ interface Props {
   hoy: string;
   fecha: string;
   comida: Comida;
+  /** Ya se cerró: se ve mientras sale */
+  saliendo: boolean;
   alCambiarComida: (c: Comida) => void;
   alCerrar: () => void;
 }
@@ -25,7 +27,7 @@ const PROPIOS = 'propios';
 const PRIMEROS = 24;
 
 /** Anotar lo que se comió: escoger la comida, buscar y tocar «+». Entra encima del diario. */
-export default function Agregar({ datos, hoy, fecha, comida, alCambiarComida, alCerrar }: Props) {
+export default function Agregar({ datos, hoy, fecha, comida, saliendo, alCambiarComida, alCerrar }: Props) {
   const { agregar, guardarPropio, borrarPropio } = useCambios(datos, hoy);
   const { propios } = datos;
   const [texto, setTexto] = useState('');
@@ -104,7 +106,16 @@ export default function Agregar({ datos, hoy, fecha, comida, alCambiarComida, al
   const nombre = texto.trim();
 
   return (
-    <div className="av-pantalla-completa" ref={pantalla} tabIndex={-1} role="dialog" aria-modal="true" aria-label="Agregar alimento">
+    <div
+      className={`av-pantalla-completa ${saliendo ? 'av-saliendo' : ''}`}
+      ref={pantalla}
+      tabIndex={-1}
+      role="dialog"
+      aria-modal="true"
+      aria-label="Agregar alimento"
+      inert={saliendo}
+      aria-hidden={saliendo || undefined}
+    >
       <div className="av-agregar-cabeza">
         <div className="av-fila-cabeza">
           <button type="button" className="av-boton-icono" onClick={alCerrar} aria-label="Volver">

@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState, type RefObject } from 'react';
+import { useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
 import { ajustarCifra } from '../base/cifra';
 
 /** El ancho en píxeles de un elemento, al día cuando gira el celular o cambia el tamaño. */
@@ -20,13 +20,15 @@ const escalaLetra = () => parseFloat(getComputedStyle(document.documentElement).
 
 interface Props {
   texto: string;
+  /** Lo que se dibuja mientras el número cuenta hasta `texto`, que es el que se acomoda en el espacio */
+  children?: ReactNode;
   tamano?: number;
   /** Va después del número, en letra normal: «kcal», «kg» */
   unidad?: string;
 }
 
 /** Un número grande que se estira o se aprieta para llenar su espacio sin salirse. */
-export default function Cifra({ texto, tamano = 60, unidad }: Props) {
+export default function Cifra({ texto, children = texto, tamano = 60, unidad }: Props) {
   const ref = useRef<HTMLParagraphElement>(null);
   const ancho = useAncho(ref);
   const letra = escalaLetra();
@@ -35,7 +37,7 @@ export default function Cifra({ texto, tamano = 60, unidad }: Props) {
   const a = ajustarCifra(texto, ancho - apartado, tamano * letra);
   return (
     <p ref={ref} className="cifra" style={{ fontSize: a.tamano, fontStretch: `${a.estirado}%` }}>
-      {texto}
+      {children}
       {unidad && <span className="unidad"> {unidad}</span>}
     </p>
   );

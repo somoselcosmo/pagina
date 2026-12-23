@@ -5,6 +5,7 @@ import { sumarDias } from '../../base/fechas';
 import { enLista, minuscula } from '../../base/formato';
 import { useSaludo } from '../../base/useHoy';
 import { useGuardar } from '../../piezas/avisos';
+import Contando from '../../piezas/Contando';
 import Agua from './Agua';
 import BarraMacro from './BarraMacro';
 import { anotar, copiarA, quitarRegistros } from './cambios';
@@ -86,7 +87,9 @@ export default function Hoy({ datos, hoy, fecha, alCambiarFecha, alAgregar, alTo
 const Lado = ({ etiqueta, kcal }: { etiqueta: string; kcal: number }) => (
   <div className="av-resumen-lado">
     <span className="av-resumen-etiqueta">{etiqueta}</span>
-    <strong className="av-resumen-valor">{redondo(kcal)}</strong>
+    <strong className="av-resumen-valor">
+      <Contando valor={Math.round(kcal)} formato={redondo} />
+    </strong>
     <span className="av-resumen-unidad">kcal</span>
   </div>
 );
