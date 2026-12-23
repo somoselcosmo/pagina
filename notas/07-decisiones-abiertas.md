@@ -3,6 +3,13 @@
 Van de la más importante a la menos. Cuando se responda una, se tacha aquí y se anota en
 la [bitácora](bitacora.md).
 
+## Ahora (etapa 1)
+
+| N.º | Decisión | Recomendación |
+|---|---|---|
+| 19 | ¿Qué recupera Alimentación de Avocado? ([12](12-recuperar-avocado.md)) | **Las ocho cosas de la lista**, sin perder lo que la nueva hace mejor |
+| 20 | ¿Inicio, la Tienda y Finanzas también toman ese estilo? | **Sí, pero lo decido después de ver la pantalla del diario.** Serían la misma letra y las mismas formas, con un color para cada módulo. Si no, parecen dos apps distintas |
+
 ## Para empezar (etapa 0): ya decididas
 
 | N.º | Decisión | Recomendación |

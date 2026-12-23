@@ -33,3 +33,4 @@ las otras notas hasta que las apruebe.
 | 2026-12-22 | Pregunté si la app base puede ser liviana y descargar cada módulo adentro. **Sí se puede**: Claude lo probó en una copia aparte ([11](11-por-piezas.md)). |
 | 2026-12-22 | Todo sigue por un solo chat, para que no se crucen los cambios. |
 | 2026-12-22 | **Decidida la 18: la app va por piezas.** Quedó en la versión 0.3.0, en la rama. Falta que yo diga «pásalo a main». |
+| 2026-12-22 | Quiero que **Alimentación recupere el diseño y el trabajo de Avocado**. Claude comparó las dos ([12](12-recuperar-avocado.md)). Falta que yo escoja qué se recupera; antes de eso no se programa. |
