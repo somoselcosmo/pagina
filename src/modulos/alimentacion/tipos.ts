@@ -105,7 +105,7 @@ export const COMIDAS: readonly { id: Comida; nombre: string; frase: string }[] =
   { id: 'desayuno', nombre: 'Desayuno', frase: 'al desayuno' },
   { id: 'almuerzo', nombre: 'Almuerzo', frase: 'al almuerzo' },
   { id: 'cena', nombre: 'Cena', frase: 'a la cena' },
-  { id: 'snacks', nombre: 'Entre comidas', frase: 'entre comidas' },
+  { id: 'snacks', nombre: 'Snacks', frase: 'a los snacks' },
 ];
 
 export const nombreComida = (c: Comida) => COMIDAS.find((x) => x.id === c)!.nombre;

@@ -64,6 +64,14 @@ export function ponerCuerpo(d: D, cuerpo: Cuerpo, hoy: string): D {
   return pesoDe({ ...con, cuerpo: null }, hoy) === cuerpo.pesoKg ? con : ponerPeso(con, hoy, cuerpo.pesoKg);
 }
 export const ponerMetaAMano = (d: D, kcal: number): D => ({ ...d, metaKcal: Math.round(kcal) });
+/** Vuelve a la que sale de los datos del cuerpo. */
+export const usarMetaCalculada = (d: D): D => ({ ...d, metaKcal: null });
+/** Cambia algo del cuerpo sin tocar una meta puesta a mano. Un peso nuevo queda anotado hoy. */
+export function cambiarCuerpo(d: D, cambio: Partial<Cuerpo>, hoy: string): D {
+  if (!d.cuerpo) return d;
+  const con = { ...d, cuerpo: { ...d.cuerpo, ...cambio } };
+  return cambio.pesoKg === undefined ? con : ponerPeso(con, hoy, cambio.pesoKg);
+}
 /** Se sigue anotando igual, pero sin comparar con nada. Los pesos anotados no se tocan. */
 export const quitarMeta = (d: D): D => ({ ...d, cuerpo: null, metaKcal: null });
 /** null para volver a la calculada */

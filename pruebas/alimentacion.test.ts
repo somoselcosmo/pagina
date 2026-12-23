@@ -293,8 +293,8 @@ describe('lo que se propone y cómo se muestra', () => {
     ];
     const lineas = csvDiario(l).replace(/^\ufeff/, '').trim().split(/\r?\n/);
     expect(lineas[0]).toBe('Fecha;Comida;Alimento;Cantidad;Gramos;Calorías;Proteínas (g);Carbohidratos (g);Grasas (g)');
-    expect(lineas.slice(1).map((x) => x.split(';').slice(0, 2))).toEqual([['2026-12-20', 'Entre comidas'], [HOY, 'Desayuno'], [HOY, 'Cena']]);
-    expect(lineas[1]).toBe('2026-12-20;Entre comidas;Arepa;80 g;80,3;95;10;20;5');
+    expect(lineas.slice(1).map((x) => x.split(';').slice(0, 2))).toEqual([['2026-12-20', 'Snacks'], [HOY, 'Desayuno'], [HOY, 'Cena']]);
+    expect(lineas[1]).toBe('2026-12-20;Snacks;Arepa;80 g;80,3;95;10;20;5');
     expect(lineas[3]).toBe('2026-12-22;Cena;"Arroz; con pollo";1½ platos;525;300;10;20;5');
     expect(l.map((r) => r.id)).toEqual(['1', '2', '3']); // no desordena el diario
     expect(csvPesos({ [HOY]: 70.5, '2026-12-01': 71 })).toContain('2026-12-01;71');

@@ -3,7 +3,7 @@
  * y 'AAAA-MM' para un mes. Así se comparan y se ordenan sin enredos de zona horaria.
  */
 
-const MESES = [
+export const MESES = [
   'enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio',
   'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre',
 ];

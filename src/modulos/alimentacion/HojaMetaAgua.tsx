@@ -1,73 +1,48 @@
 import { useState } from 'react';
-import { paraCampo } from '../../base/formato';
-import Contador from '../../piezas/Contador';
-import Escoger from '../../piezas/Escoger';
 import Hoja from '../../piezas/Hoja';
-import { aguaDe, metaAgua, pesoDe, VASO, VASOS } from './cuentas';
-import { dentro, type DatosAlimentacion } from './tipos';
-
-const LIMITES_VASOS = [VASOS.min, VASOS.max] as const;
+import { aguaDe, metaAgua, pesoDe, VASO } from './cuentas';
+import { litros } from './porciones';
+import { ListaOpciones, SelectorVasos } from './selectores';
+import type { DatosAlimentacion } from './tipos';
 
 interface Props {
   datos: DatosAlimentacion;
   hoy: string;
-  /** null: la de siempre, la que calcula la app */
+  /** null: volver a la calculada */
   alGuardar: (ml: number | null) => void;
   alCerrar: () => void;
 }
 
+/** La meta de agua: la que sale del peso, o una puesta a mano. */
 export default function HojaMetaAgua({ datos, hoy, alGuardar, alCerrar }: Props) {
   const kg = pesoDe(datos, hoy);
-  const [forma, setForma] = useState<'app' | 'propia'>(datos.metaAguaMl === null ? 'app' : 'propia');
-  const [vasos, setVasos] = useState(() => paraCampo(Math.round(metaAgua(datos, hoy) / VASO)));
-  const [error, setError] = useState('');
-  const n = Number(vasos);
-
-  const guardar = () => {
-    if (forma === 'app') return alGuardar(null);
-    if (Number.isInteger(n) && dentro(n, LIMITES_VASOS)) return alGuardar(n * VASO);
-    setError(`Escribe un número entre ${VASOS.min} y ${VASOS.max}, sin decimales.`);
-  };
+  const [propia, setPropia] = useState(datos.metaAguaMl !== null);
+  const [ml, setMl] = useState(() => metaAgua(datos, hoy));
+  const calculada = `${aguaDe(kg) / VASO} vasos (${litros(aguaDe(kg))} L)`;
 
   return (
     <Hoja
-      titulo="Meta de agua"
-      subtitulo="Cada vaso es de 250 ml."
+      titulo="Tu meta de agua"
       alCerrar={alCerrar}
       pie={
-        <button type="button" className="boton" onClick={guardar}>
-          Guardar meta
+        <button type="button" className="av-boton-principal" onClick={() => alGuardar(propia ? ml : null)}>
+          Guardar
         </button>
       }
     >
-      <Escoger
+      <ListaOpciones
         etiqueta="Cómo poner la meta de agua"
         opciones={[
-          {
-            valor: 'app',
-            titulo: `${aguaDe(kg) / VASO} vasos al día`,
-            detalle: kg === null ? 'Una referencia para empezar.' : 'Según tu peso: unos 35 ml por kilo. Se ajusta sola cuando cambia.',
-          },
-          { valor: 'propia', titulo: 'Poner la mía', detalle: 'Por ejemplo, la que te dio tu médico o tu nutricionista.' },
+          kg === null
+            ? { valor: 'calculada', titulo: `La de siempre: ${calculada}`, detalle: 'Cuando anotes tu peso, se ajusta sola' }
+            : { valor: 'calculada', titulo: `Según tu peso: ${calculada}`, detalle: 'Unos 35 ml por kilo. Se ajusta sola si cambias tu peso' },
+          { valor: 'propia', titulo: 'Poner mi propia meta', detalle: 'Por ejemplo, la que te dio tu médico o tu nutricionista' },
         ]}
-        valor={forma}
-        alCambiar={setForma}
+        valor={propia ? 'propia' : 'calculada'}
+        alElegir={(v) => setPropia(v === 'propia')}
       />
-      {forma === 'propia' && (
-        <Contador
-          etiqueta="Vasos al día"
-          valor={vasos}
-          alCambiar={(v) => {
-            setVasos(v);
-            setError('');
-          }}
-          unidad="vasos al día"
-          paso={1}
-          limites={LIMITES_VASOS}
-          error={error}
-        />
-      )}
-      <p className="ayuda">Es una cuenta aproximada. Si entrenas o hace mucho calor, toma un poco más.</p>
+      {propia && <SelectorVasos valor={ml} alCambiar={setMl} />}
+      <p className="av-nota">Cada vaso es de 250 ml. Si entrenas o hace mucho calor, toma un poco más.</p>
     </Hoja>
   );
 }

@@ -635,7 +635,7 @@
   inset: 0 0 -60vh;
   z-index: -1;
   background: var(--velo);
-  animation: aparecer 0.18s ease-out;
+  animation: aparecer 0.2s ease;
 }
 
 .hoja {
@@ -648,7 +648,7 @@
   border-radius: 20px 20px 0 0;
   background: var(--panel);
   overflow: hidden;
-  animation: subir 0.22s cubic-bezier(0.2, 0.8, 0.3, 1);
+  animation: subir 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
 @keyframes aparecer {
@@ -659,8 +659,7 @@
 
 @keyframes subir {
   from {
-    transform: translateY(48px);
-    opacity: 0;
+    transform: translateY(100%);
   }
 }
 
@@ -747,7 +746,7 @@
 }
 
 /* Si abajo no hay nada, queda en la orilla: así no tapa lo último de la pantalla. */
-:root:not(:has(.barra-abajo, .pie-agregar)) .avisos {
+:root:not(:has(.barra-abajo, .av-navegacion)) .avisos {
   padding-bottom: calc(12px + var(--seguro-abajo));
 }
 
@@ -757,7 +756,7 @@
 
 /* Si abajo hay botones, el aviso sale arriba para no taparlos. */
 .con-hoja .avisos,
-:root:has(.pie-fijo) .avisos {
+:root:has(.pie-fijo, .av-bienvenida-pie) .avisos {
   align-items: flex-start;
 }
 
@@ -782,7 +781,7 @@
   font-weight: 550;
   line-height: 1.3;
   pointer-events: auto;
-  animation: subir-poco 0.2s ease-out;
+  animation: subir-poco 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
 .aviso span {
@@ -812,7 +811,7 @@
 
 @keyframes subir-poco {
   from {
-    transform: translateY(12px);
+    transform: translateY(12px) scale(0.98);
     opacity: 0;
   }
 }

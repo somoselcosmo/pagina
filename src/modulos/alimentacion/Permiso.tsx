@@ -1,59 +1,4 @@
-import Icono from '../../piezas/Icono';
-
-interface Props {
-  alAceptar: () => void;
-  alSalir: () => void;
-  alTraer: () => void;
-}
-
-/** Lo primero que se ve al abrir el módulo: qué guarda, para qué, y que no es obligatorio. */
-export default function Permiso({ alAceptar, alSalir, alTraer }: Props) {
-  return (
-    <>
-      <section className="panel bienvenida">
-        <h2>Primero, tu permiso</h2>
-        <p>
-          Lo que comes, el agua y los suplementos que anotes son <strong>datos de salud</strong>. La ley los llama sensibles, y por eso esta app no los guarda sin
-          preguntarte.
-        </p>
-        <ul className="lista-hace">
-          <li>
-            <Icono nombre="listo" tamano={20} />
-            <span>Se usan solo para mostrarte tu diario y hacer tus cuentas.</span>
-          </li>
-          <li>
-            <Icono nombre="listo" tamano={20} />
-            <span>Se quedan en este celular. Nadie más los recibe.</span>
-          </li>
-          <li>
-            <Icono nombre="listo" tamano={20} />
-            <span>No es obligatorio darlos. Si dices que no, el resto de la app sigue igual.</span>
-          </li>
-          <li>
-            <Icono nombre="listo" tamano={20} />
-            <span>El peso, la estatura, el sexo y la edad son opcionales y se piden aparte. Se puede usar todo sin ellos.</span>
-          </li>
-          <li>
-            <Icono nombre="listo" tamano={20} />
-            <span>Los descargas o los borras cuando quieras, en los ajustes de Alimentación.</span>
-          </li>
-        </ul>
-      </section>
-      <AvisoSalud />
-      <section className="panel" aria-label="Tu decisión">
-        <button type="button" className="boton" onClick={alAceptar}>
-          Acepto y soy mayor de 18
-        </button>
-        <button type="button" className="boton boton-suave" onClick={alSalir}>
-          Ahora no
-        </button>
-        <button type="button" className="enlace enlace-centro" onClick={alTraer}>
-          Ya uso Avocado: traer mis datos
-        </button>
-      </section>
-    </>
-  );
-}
+/* Lo que se dice antes de traer datos de salud de un archivo. */
 
 /** Lo que la app no es. Se lee antes de dar el permiso. */
 export const AvisoSalud = () => (
@@ -67,7 +12,6 @@ export const AvisoSalud = () => (
   </section>
 );
 
-/** El mismo texto en todas partes donde se pide el peso. */
 export const TextoPermisoPeso = () => (
   <>
     Acepto que la app guarde en este celular mi peso y, si los escribo, mi estatura, mi sexo y mi fecha de nacimiento. Son datos de salud: darlos es opcional, sirven
