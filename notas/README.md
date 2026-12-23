@@ -3,14 +3,12 @@
 Aquí pulimos cada idea **antes** de escribir código.
 
 **En qué vamos:** etapa 1 ([01-vision.md](01-vision.md)), con todo programado.
-- La [entrega 1](09-entrega-1.md), Finanzas, y la [entrega 2](10-entrega-2.md),
-  Alimentación, están en `main`.
-- Ya está [publicada en GitHub Pages](08-publicar.md) ✅. Me toca probarla en mi celular.
-- Cada módulo ya se [descarga aparte](11-por-piezas.md): es la versión 0.3.0, en la rama. Falta
-  que yo diga «pásalo a main».
+- La versión 0.4.0 está en `main` y [publicada en GitHub Pages](08-publicar.md). **Me toca
+  probarla en mi celular.** Trae Finanzas ([09](09-entrega-1.md)) y Alimentación
+  ([10](10-entrega-2.md)).
+- Cada módulo se [descarga aparte](11-por-piezas.md), cuando lo agrego.
 - Alimentación está [recuperando el diseño de Avocado](12-recuperar-avocado.md). El diario ya
-  está programado (0.4.0), también en la rama. **Me toca verlo** antes de seguir con las demás
-  pantallas.
+  quedó. Las demás pantallas siguen cuando yo diga «me gusta, sigue con las demás».
 
 > La idea: una app para el celular con una tienda de módulos adentro. Cada persona agrega
 > solo los que necesita. Primero la uso yo; después se vende. Todavía no tiene nombre.

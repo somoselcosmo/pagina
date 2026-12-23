@@ -1,7 +1,6 @@
 # La app por piezas
 
-Versión 0.3.0, del 22 de diciembre de 2026. Está en la rama de Claude y pasa a `main` cuando yo
-diga «pásalo a main».
+Versión 0.3.0, del 22 de diciembre de 2026. Está en `main` desde el 23, junto con la 0.4.0.
 
 **Qué cambió:** la app base es liviana, y cada módulo se descarga cuando lo agrego en la
 Tienda. Por lo demás se ve y se usa igual.
@@ -64,8 +63,8 @@ no borran datos:
 | El celular cierra la app a la fuerza mientras guarda una versión nueva, y después no abre | 4 de 158 | 0 de 254 |
 
 Esos números son buscando el instante a propósito: en el uso normal es muy raro. **Si me llega
-a pasar con la 0.2.0**, que es la publicada: reinicio el celular y la abro otra vez. No borro los
-datos ni la desinstalo.
+a pasar al dejar la 0.2.0**, que es la que tengo: reinicio el celular y la abro otra vez. No
+borro los datos ni la desinstalo.
 
 **Queda otra pequeña por arreglar:** el aviso «Hay una versión nueva» empuja la pantalla hacia
 abajo. Si justo estoy tocando un botón, puedo tocar otro.
@@ -93,7 +92,7 @@ abajo. Si justo estoy tocando un botón, puedo tocar otro.
 
 ## Qué reviso yo en el celular
 
-Cuando esté publicada, no reinstalo nada:
+No reinstalo nada:
 
 1. Sale **«Hay una versión nueva»** y toco **Actualizar**. ¿Mis datos siguen ahí?
 2. Pongo el celular en modo avión. ¿Abren los módulos que tengo?

@@ -36,3 +36,5 @@ las otras notas hasta que las apruebe.
 | 2026-12-22 | Quiero que **Alimentación recupere el diseño y el trabajo de Avocado**. Claude comparó las dos ([12](12-recuperar-avocado.md)). Falta que yo escoja qué se recupera; antes de eso no se programa. |
 | 2026-12-22 | **Decidida la 19: Alimentación recupera las ocho cosas de Avocado** que están en la lista. Va por partes: primero la pantalla del diario ([12](12-recuperar-avocado.md)). |
 | 2026-12-23 | El diario ya tiene el diseño de Avocado (versión 0.4.0), en la rama. Falta que yo lo vea y diga si siguen las demás pantallas. |
+| 2026-12-23 | Todo el código vive en `pagina`, con una carpeta por módulo. No se toma nada de los repositorios viejos ([04](04-tecnologia.md)). |
+| 2026-12-23 | **La app por piezas y el diario nuevo pasan a `main`** (versión 0.4.0). Las demás pantallas de Alimentación necesitan otra vez mi permiso. |

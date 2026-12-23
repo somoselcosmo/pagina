@@ -20,6 +20,16 @@
 | **B. Dejarlas como están, con un menú que las abra** | Rápido | Siguen separadas: dos copias, sin Inicio común y sin forma buena de cobrar por módulo |
 | **C. Empezar de cero** | Todo nuevo y ordenado | Se bota trabajo que ya funciona |
 
+## Dónde vive el código
+
+**Todo en este repositorio, `pagina`:** una carpeta por módulo, en `src/modulos/`. La app no toma
+nada de `fitness-` ni de `app-financiera`, que se quedan quietos.
+
+- Los módulos comparten cosas, como la copia y la forma de guardar, y se prueban juntos.
+- Que el código esté junto no hace pesada la app: el celular descarga solo los módulos que
+  agrego ([11](11-por-piezas.md)).
+- Un módulo nuevo es otra carpeta al lado.
+
 ## Cómo paso mis datos sin perderlos
 
 Cada app guarda los datos en su propio «cajón» del navegador, y la nueva no abre el de

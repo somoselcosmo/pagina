@@ -7,7 +7,7 @@ abajo. Va por partes: primero la pantalla del diario y, si me gusta, las demás.
 
 | Qué | Estado |
 |---|---|
-| **El diario:** el aguacate, los dibujos, la llama, el saludo y los tres botones de abajo | Programado (versión 0.4.0), en la rama. **Me toca verlo** |
+| **El diario:** el aguacate, los dibujos, la llama, el saludo y los tres botones de abajo | Programado (versión 0.4.0), en `main` desde el 23 de diciembre. **Me toca probarlo** |
 | Los verdes y la letra redonda, en todas las pantallas de Alimentación | Programado |
 | Mi nombre: llega de Avocado, y se escribe o se quita en Ajustes | Programado |
 | Agregar un alimento: el acomodo de Avocado, sin los recientes arriba | Falta |
@@ -97,12 +97,11 @@ recientes arriba. La nueva los pone.
 
 ## Qué sigue
 
-1. Veo el diario en la muestra, que tiene datos inventados. Digo qué cambio, o «me gusta, sigue
-   con las demás».
+1. Pruebo el diario en mi celular. Digo qué cambio, o «me gusta, sigue con las demás».
 2. Claude hace las que faltan y corrige el aviso «Hay una versión nueva», que hoy empuja la
    pantalla hacia abajo.
 3. Se repiten todas las pruebas.
-4. Pasa a `main` cuando yo lo diga.
+4. Pasan a `main` cuando yo lo diga.
 
 ## Fuentes
 - Avocado: su código y su [bitácora](https://github.com/somoselcosmo/fitness-/blob/main/notas/bitacora.md)

@@ -37,8 +37,8 @@ Se planeó en tres entregas. La 3 quedó hecha junto con la 2:
 
 | Entrega | Qué puedo hacer al terminarla |
 |---|---|
-| [1. Base, Tienda y Finanzas](09-entrega-1.md): en `main`, falta publicarla | Llevar mi plata en la app nueva, con mis datos de Mis Finanzas |
-| [2. Alimentación](10-entrega-2.md): programada, falta pasarla a `main` | Anotar mis comidas, con mis datos de Avocado |
+| [1. Base, Tienda y Finanzas](09-entrega-1.md): publicada | Llevar mi plata en la app nueva, con mis datos de Mis Finanzas |
+| [2. Alimentación](10-entrega-2.md): publicada | Anotar mis comidas, con mis datos de Avocado |
 | [3. Inicio y copia única](10-entrega-2.md): hecha con la 2 | Ver las dos cosas juntas y guardar una sola copia |
 
 **Está terminada cuando**
