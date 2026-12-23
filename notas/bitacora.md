@@ -30,4 +30,6 @@ las otras notas hasta que las apruebe.
 | 2026-12-22 | Pregunté si, mientras es de prueba, puede ir en **GitHub Pages**. Sí, mientras no se venda. Quedó lista en la rama y empieza cuando yo lo prenda y diga «pásalo a main» ([08](08-publicar.md)). Cloudflare sigue para cuando la use otra persona. |
 | 2026-12-22 | **La entrega 2 pasa a `main`**, con la publicación en GitHub Pages. |
 | 2026-12-22 | La app quedó publicada en <https://somoselcosmo.github.io/pagina/>. |
-| 2026-12-22 | Pregunté si la app base puede ser liviana y descargar cada módulo adentro. **Sí se puede**: Claude lo probó en una copia aparte ([11](11-por-piezas.md)). Falta que yo decida (la 18). |
+| 2026-12-22 | Pregunté si la app base puede ser liviana y descargar cada módulo adentro. **Sí se puede**: Claude lo probó en una copia aparte ([11](11-por-piezas.md)). |
+| 2026-12-22 | Todo sigue por un solo chat, para que no se crucen los cambios. |
+| 2026-12-22 | **Decidida la 18: la app va por piezas.** Quedó en la versión 0.3.0, en la rama. Falta que yo diga «pásalo a main». |

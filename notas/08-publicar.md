@@ -48,7 +48,7 @@ app instalada 🔎.
 
 1. En Mis Finanzas: Ajustes → **Descargar copia**. Guardo otra igual fuera del celular.
 2. En la app nueva: Tienda → **Agregar** Finanzas → **Abrir** → **Traer mis datos de Mis
-   Finanzas** → **Escoger el archivo**.
+   Finanzas** → **Escoger el archivo**. Para agregar un módulo hace falta internet, solo esa vez.
 3. Antes de guardar muestra lo que encontró. Lo comparo con Mis Finanzas: el saldo está en
    su Inicio y el número de movimientos, al final de sus Ajustes.
 4. Si coincide, toco **Traer estos datos**.

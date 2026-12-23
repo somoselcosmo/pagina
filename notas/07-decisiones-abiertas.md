@@ -3,12 +3,6 @@
 Van de la más importante a la menos. Cuando se responda una, se tacha aquí y se anota en
 la [bitácora](bitacora.md).
 
-## Para decidir ahora
-
-| N.º | Decisión | Recomendación |
-|---|---|---|
-| 18 | ¿Cada módulo se descarga aparte, al agregarlo? ([11](11-por-piezas.md)) | **Sí, antes de hacer el siguiente módulo.** Ya se probó en una copia. Hoy ahorra poco, pero deja lista la app para módulos pesados y de pago, y resuelve dos fallas raras. Se pide con «hazlo por piezas» |
-
 ## Para empezar (etapa 0): ya decididas
 
 | N.º | Decisión | Recomendación |
@@ -18,6 +12,7 @@ la [bitácora](bitacora.md).
 | ~~3~~ | ~~¿Qué pasa con Avocado y Mis Finanzas?~~ ([04](04-tecnologia.md)) | **Decidido:** juntarlas en la app nueva y dejar las viejas quietas hasta comprobar mis datos |
 | ~~4~~ | ~~¿Dónde viven los datos?~~ ([04](04-tecnologia.md)) | **Decidido:** primero en el celular. Copia en la nube, opcional, desde la etapa 3: con Supabase gratis, y de pago con unos 30 clientes |
 | ~~5~~ | ~~¿Dónde se publica?~~ ([04](04-tecnologia.md)) | **Decidido:** Cloudflare, con una cuenta que creo yo. Mientras solo la pruebo yo también cabe en GitHub Pages: ya está publicada ahí ([08](08-publicar.md)) |
+| ~~18~~ | ~~¿Cada módulo se descarga aparte, al agregarlo?~~ ([11](11-por-piezas.md)) | **Decidido:** sí. Quedó en la versión 0.3.0 |
 
 ## Antes de que la use otra persona (etapa 3)
 

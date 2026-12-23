@@ -5,7 +5,7 @@
 | Pieza | Recomendación | Desde |
 |---|---|---|
 | App | Una sola página web que se instala (PWA), con React, Vite y TypeScript: lo mismo de Avocado | Etapa 1 |
-| Módulos | Hoy vienen todos adentro. Recomendado: que cada uno se descargue al agregarlo ([11](11-por-piezas.md)) | Falta decidir |
+| Módulos | Cada uno se descarga al agregarlo, para que la base sea liviana ([11](11-por-piezas.md)) | Etapa 1 |
 | Datos | Primero en el celular | Etapa 1 |
 | Publicación | GitHub Pages mientras solo la pruebo yo | Etapa 1 |
 | | Cloudflare, con dominio propio | Etapa 3 |

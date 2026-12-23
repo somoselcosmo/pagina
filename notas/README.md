@@ -6,8 +6,8 @@ Aquí pulimos cada idea **antes** de escribir código.
 - La [entrega 1](09-entrega-1.md), Finanzas, y la [entrega 2](10-entrega-2.md),
   Alimentación, están en `main`.
 - Ya está [publicada en GitHub Pages](08-publicar.md) ✅. Me toca probarla en mi celular.
-- Me toca decidir si cada módulo se [descarga aparte](11-por-piezas.md): ya se comprobó que se
-  puede.
+- Cada módulo ya se [descarga aparte](11-por-piezas.md): es la versión 0.3.0, en la rama. Falta
+  que yo diga «pásalo a main».
 
 > La idea: una app para el celular con una tienda de módulos adentro. Cada persona agrega
 > solo los que necesita. Primero la uso yo; después se vende. Todavía no tiene nombre.
@@ -26,7 +26,7 @@ Aquí pulimos cada idea **antes** de escribir código.
 | [08-publicar.md](08-publicar.md) | Cómo publico la app (GitHub Pages por ahora, Cloudflare después) y paso mis datos |
 | [09-entrega-1.md](09-entrega-1.md) | Qué trae la primera entrega, cómo se probó y qué reviso yo |
 | [10-entrega-2.md](10-entrega-2.md) | Qué trae Alimentación, de dónde salen los alimentos y qué reviso yo |
-| [11-por-piezas.md](11-por-piezas.md) | Si la base puede ser liviana y cada módulo descargarse adentro: qué se probó |
+| [11-por-piezas.md](11-por-piezas.md) | La base liviana y los módulos que se descargan: cómo funciona, cómo se probó y qué reviso yo |
 | [bitacora.md](bitacora.md) | Lo que ya se decidió, con fecha |
 
 ## Cómo trabajamos

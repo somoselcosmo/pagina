@@ -9,9 +9,9 @@ compran y se agregan los módulos.
 2. Adentro hay una sección **Tienda**, con una tarjeta por módulo: ícono, qué hace, qué
    datos guarda, precio y un botón.
 3. Si es gratis, se agrega. Si es de pago, primero se paga.
-4. El módulo aparece de una vez en **Inicio**. Ya viene dentro de la app: no hay que
-   esperar una descarga y funciona sin internet.
-5. **Quitar** solo lo esconde: la compra y los datos se quedan. Borrar los datos es otro
+4. El módulo se descarga y aparece en **Inicio**. Necesita internet esa vez; después funciona
+   sin internet ([11](11-por-piezas.md)).
+5. **Quitar** libera lo que pesaba. La compra y los datos se quedan: borrar los datos es otro
    botón, con confirmación.
 
 | Tarjeta | Precio de ejemplo | Botón |
@@ -29,9 +29,8 @@ El botón de un módulo que ya tengo dice **Abrir**.
 - **Etapa 5:** «Comprar» abre la página de Wompi y el módulo se activa solo.
 
 **Lo que hay que cuidar**
-- Comprar un módulo necesita internet. Agregar los gratis y usar los que ya tengo, no.
-- **¿Y cuando los módulos pesen?** Cada uno se puede descargar aparte al agregarlo. Ya se
-  comprobó, y falta que yo decida ([11](11-por-piezas.md)).
+- Comprar o agregar un módulo necesita internet. Usar los que ya tengo, no.
+- Cada módulo pesa aparte, para que la base siga liviana aunque haya muchos.
 - Solo hay módulos míos: nadie más publica ahí ❓.
 - No se llama «App Store»: ese nombre es de Apple.
 - Hoy nadie cobra comisión por vender en mi tienda, aparte del medio de pago. Si algún día
