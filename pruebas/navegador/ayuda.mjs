@@ -26,8 +26,9 @@ export const ALIMENTOS = JSON.parse(readFileSync(new URL('../../src/modulos/alim
 const pruebas = [];
 /**
  * Anota una prueba. `opciones`: ancho, alto, tema, agente (qué celular dice ser), datos
- * (finanzas ya guardadas), comida (Alimentación ya guardada), ajustes, antes, ruta,
- * sinInternet (deja guardar la app para abrirla sin internet) y permitirErrores.
+ * (finanzas ya guardadas), comida (Alimentación ya guardada), ajustes, antes, ruta, quieto (el
+ * celular pide menos movimiento), sinInternet (deja guardar la app para abrirla sin internet) y
+ * permitirErrores.
  */
 export const prueba = (nombre, opciones, hacer) => pruebas.push({ nombre, opciones, hacer });
 
@@ -39,8 +40,20 @@ export function cierto(condicion, que) {
   if (!condicion) throw new Error(que);
 }
 
-/** Texto como se ve, con espacios normales. */
-export const texto = async (l) => (await l.innerText()).replace(/\s+/g, ' ').trim();
+/** Texto como se ve, con espacios normales. En un dibujo (SVG) no hay «innerText». */
+export const texto = async (l) => (await l.evaluate((e) => e.innerText ?? e.textContent)).replace(/\s+/g, ' ').trim();
+
+/** Espera a que algo diga esto. Los números pasan del anterior al nuevo contando: al principio dicen otra cosa. */
+export async function dice(l, esperado, que = '') {
+  const sirve = (t) => (esperado instanceof RegExp ? esperado.test(t) : t === String(esperado));
+  const limite = Date.now() + 3000;
+  let t = await texto(l);
+  while (!sirve(t)) {
+    if (Date.now() > limite) throw new Error(`${que ? que + ': ' : ''}esperaba «${esperado}» y dice «${t}»`);
+    await l.page().waitForTimeout(40);
+    t = await texto(l);
+  }
+}
 
 /** Guarda datos directamente en el celular simulado, como si ya se hubiera usado la app. */
 export async function sembrar(p, { finanzas, alimentacion, ajustes, antes }) {
@@ -84,6 +97,14 @@ export const guardado = (p, clave) =>
     return valor;
   }, clave);
 
+/** Gira una rueda hasta uno de sus valores, como lo dejaría el dedo, y espera a que quede escogido. */
+export async function girar(p, rueda, valor) {
+  const lista = p.getByRole('listbox', { name: rueda, exact: true });
+  const opcion = lista.getByRole('option', { name: String(valor), exact: true });
+  await opcion.evaluate((o) => o.parentElement.scrollTo({ top: [...o.parentElement.children].indexOf(o) * o.offsetHeight }));
+  await p.waitForFunction((o) => o.getAttribute('aria-selected') === 'true', await opcion.elementHandle());
+}
+
 /** Atajos para tocar cosas por su nombre, como las encuentra una persona. */
 export function dedos(p) {
   const boton = (n) => p.getByRole('button', { name: n, exact: typeof n === 'string' });
@@ -95,9 +116,12 @@ export function dedos(p) {
       for (const parte of cifras.match(/000|\d/g)) await boton(parte === '000' ? 'Tres ceros' : parte).tap();
     },
     escoger: (n) => p.getByRole('radio', { name: n, exact: true }).locator('xpath=following-sibling::span').tap(),
+    /** Lo mismo en Alimentación, donde cada opción es un botón. */
+    opcion: (n) => p.getByRole('radio', { name: n, exact: typeof n === 'string' }).tap(),
     aviso: (t) => p.locator('.aviso').filter({ hasText: t }).waitFor(),
+    /** Ni abierta ni saliendo. */
     async sinHoja() {
-      await p.locator('.hoja').waitFor({ state: 'detached' });
+      await p.waitForFunction(() => !document.querySelector('.hoja'));
     },
   };
 }
@@ -182,6 +206,7 @@ export async function correr({ carpeta = process.env.CARPETA ?? 'dist', aLaVez =
         hasTouch: true,
         acceptDownloads: true,
         serviceWorkers: o.sinInternet ? 'allow' : 'block',
+        reducedMotion: o.quieto ? 'reduce' : 'no-preference',
         ...(o.agente && { userAgent: o.agente }),
       });
       const p = await contexto.newPage();

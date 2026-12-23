@@ -1,4 +1,5 @@
 import { useRef, type CSSProperties } from 'react';
+import AvisoVersion from './AvisoVersion';
 import Icono, { type NombreIcono } from './Icono';
 
 interface Boton<T extends string> {
@@ -30,26 +31,29 @@ export default function BarraAbajo<T extends string>({ etiqueta, botones, actual
     </button>
   );
   return (
-    <nav className="barra-abajo" aria-label={etiqueta}>
-      <i
-        className={`barra-raya${donde < 0 ? ' sin-nada' : ''}`}
-        aria-hidden="true"
-        style={{ '--de': botones.length + (central ? 1 : 0), '--cual': raya.current } as CSSProperties}
-      />
-      {central ? (
-        <>
-          {botones.slice(0, mitad).map(boton)}
-          <button type="button" className="barra-central" onClick={central.accion}>
-            <i>
-              <Icono nombre={central.icono} tamano={26} grosor={2.6} />
-            </i>
-            <span>{central.texto}</span>
-          </button>
-          {botones.slice(mitad).map(boton)}
-        </>
-      ) : (
-        botones.map(boton)
-      )}
-    </nav>
+    <>
+      <AvisoVersion />
+      <nav className="barra-abajo" aria-label={etiqueta}>
+        <i
+          className={`barra-raya${donde < 0 ? ' sin-nada' : ''}`}
+          aria-hidden="true"
+          style={{ '--de': botones.length + (central ? 1 : 0), '--cual': raya.current } as CSSProperties}
+        />
+        {central ? (
+          <>
+            {botones.slice(0, mitad).map(boton)}
+            <button type="button" className="barra-central" onClick={central.accion}>
+              <i>
+                <Icono nombre={central.icono} tamano={26} grosor={2.6} />
+              </i>
+              <span>{central.texto}</span>
+            </button>
+            {botones.slice(mitad).map(boton)}
+          </>
+        ) : (
+          botones.map(boton)
+        )}
+      </nav>
+    </>
   );
 }

@@ -107,9 +107,10 @@
   margin-block: 4px -10px;
 }
 
+/* Como en las listas: si el nombre no cabe al lado de la cifra, la cifra baja al otro renglón. */
 .por-categoria button {
-  display: grid;
-  grid-template-columns: 1fr auto;
+  display: flex;
+  flex-wrap: wrap;
   gap: 6px 12px;
   width: 100%;
   padding: 10px var(--lado);
@@ -124,19 +125,25 @@
 }
 
 .pc-nombre {
-  min-width: 0;
+  flex: 1 1 0;
+  max-width: 100%;
   font-weight: 620;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
+}
+
+.pc-nombre .suave {
+  white-space: nowrap;
 }
 
 .pc-monto {
+  margin-left: auto;
+  white-space: nowrap;
   font-weight: 650;
   font-variant-numeric: tabular-nums;
 }
 
 .pc-barra {
-  display: block;
-  grid-column: 1 / -1;
+  flex: 0 0 100%;
   height: 10px;
 }
 
@@ -167,8 +174,9 @@
 
 .dia h2 {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
-  gap: 12px;
+  gap: 0 12px;
   padding: 10px 0 4px;
   border-top: 1px solid var(--linea);
   font-size: 1rem;
@@ -178,6 +186,8 @@
 }
 
 .dia h2 .suave {
+  margin-left: auto;
+  white-space: nowrap;
   font-variant-numeric: tabular-nums;
 }
 
@@ -217,8 +227,8 @@
 
 .limites button,
 .avance-datos {
-  display: grid;
-  grid-template-columns: 1fr auto;
+  display: flex;
+  flex-wrap: wrap;
   align-items: baseline;
   gap: 6px 12px;
   width: 100%;
@@ -229,13 +239,14 @@
 .avance-datos > .medidor,
 .avance-datos > .avance-detalle,
 .avance-datos > .estado {
-  grid-column: 1 / -1;
+  flex: 0 0 100%;
 }
 
 .limite-nombre {
-  min-width: 0;
+  flex: 1 1 0;
+  max-width: 100%;
   font-weight: 650;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
 }
 
 /* El lápiz dice que se puede tocar para cambiarlo. */
@@ -246,23 +257,26 @@
 
 /* En los límites va al final del renglón de abajo: arriba no cabe en pantallas pequeñas. */
 .limites button > .estado {
-  grid-area: 3 / 1 / auto / -1;
-  padding-right: 28px;
+  flex: 1 1 0;
 }
 
 .limites button > .icono {
-  grid-area: 3 / 2;
   align-self: center;
-  justify-self: end;
+}
+
+/* El lápiz no ocupa sitio en el renglón: así nunca baja solo al siguiente. */
+.avance-datos > .limite-nombre {
+  padding-right: 24px;
 }
 
 .limite-nombre .icono {
   display: inline-block;
-  margin-left: 3px;
+  margin: 0 -24px 0 8px;
   vertical-align: -2px;
 }
 
 .limite-cifras {
+  margin-left: auto;
   font-weight: 650;
   font-variant-numeric: tabular-nums;
 }
@@ -279,9 +293,19 @@
   margin-block: 6px -8px;
 }
 
-.sin-limite .fila-texto,
+.sin-limite li {
+  flex-wrap: wrap;
+  gap: 4px 12px;
+}
+
+.sin-limite .boton-corto {
+  margin-left: auto;
+  padding-inline: 10px; /* así «Entretenimiento» cabe entero en un celular angosto */
+}
+
 .categorias .fila-titulo {
   flex: 1;
+  overflow-wrap: anywhere;
 }
 
 .categorias li {
@@ -297,6 +321,7 @@
 
 .avances li {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   justify-items: start;
   padding-bottom: 14px;
 }
@@ -312,6 +337,10 @@
   gap: 0 12px;
   padding-bottom: 6px;
   border-bottom: 2px solid var(--texto);
+}
+
+.lado > :last-child {
+  margin-left: auto;
 }
 
 .panel > .lado + .avances {

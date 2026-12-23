@@ -22,7 +22,7 @@ export default function Metas({ datos, hoy, abrir }: { datos: DatosFinanzas; hoy
               <li key={m.id}>
                 <button type="button" className="avance-datos" onClick={() => abrir({ que: 'meta', id: m.id })}>
                   <span className="limite-nombre">
-                    {m.nombre} <Icono nombre="lapiz" tamano={16} />
+                    {m.nombre}<Icono nombre="lapiz" tamano={16} />
                   </span>
                   <span className="limite-cifras">{porciento(a.parte)}</span>
                   <Medidor parte={a.parte} tono={a.cumplida ? 'bien' : ''} />
@@ -86,7 +86,7 @@ function Lado({ datos, tipo, titulo, abrir }: { datos: DatosFinanzas; tipo: Tipo
           <li key={d.id}>
             <button type="button" className="avance-datos" onClick={() => abrir({ que: 'deuda', id: d.id })}>
               <span className="limite-nombre">
-                {d.nombre} <Icono nombre="lapiz" tamano={16} />
+                {d.nombre}<Icono nombre="lapiz" tamano={16} />
               </span>
               <span className="limite-cifras">{porciento(a.parte)}</span>
               <Medidor parte={a.parte} tono={a.pagada ? 'bien' : ''} />

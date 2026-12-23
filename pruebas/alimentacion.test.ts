@@ -7,7 +7,7 @@ import {
   quitarPeso, quitarPropio, quitarRegistros, quitarSuplemento, sinPeso, sumarAgua,
 } from '../src/modulos/alimentacion/cambios';
 import {
-  alimentoDe, aguaDe, calcular, comidaSugerida, diferenciaPeso, edad, enVasos, escalaPeso, kilosAlMes, listaPesos, loQueQueda, metaAgua, metaDe,
+  alimentoDe, aguaDe, calcular, comidaSugerida, edad, enVasos, escalaPeso, kilosAlMes, listaPesos, loQueQueda, metaAgua, metaDe,
   pesoDe, pesosRecientes, racha, repartir, resumenDia, sumar, totales, ultimosDias,
 } from '../src/modulos/alimentacion/cuentas';
 import { csvDiario, csvPesos } from '../src/modulos/alimentacion/excel';
@@ -272,13 +272,12 @@ describe('lo que se propone y cómo se muestra', () => {
     const lleno = con({ registros: (['desayuno', 'almuerzo', 'cena', 'snacks'] as const).map((c) => reg(c, ayer, c, 1)) });
     expect(comidaSugerida(lleno, ayer, HOY, 7)).toBe('snacks');
   });
-  it('lo que falta para la meta, el agua y el peso se dicen con palabras', () => {
+  it('lo que falta para la meta y el agua se dicen con palabras', () => {
     expect(loQueQueda(1143, 1829)).toBe('Te quedan 686 kcal');
     expect(loQueQueda(2000, 2000)).toBe('Justo en la meta');
     expect(loQueQueda(3150, 2000)).toBe('1.150 kcal por encima de la meta');
     expect(enVasos(con({ agua: { [HOY]: 625 } }), HOY, HOY)).toBe('2,5 de 8 vasos');
     expect(enVasos(con({ metaAguaMl: 3000 }), HOY, HOY)).toBe('0 de 12 vasos');
-    expect([-1.24, 0.3, 0.04, 0].map(diferenciaPeso)).toEqual(['1,2 kg menos', '0,3 kg más', 'Igual', 'Igual']);
   });
   it('dice todo lo que se borra', () => {
     expect(loQueHay(vacio())).toEqual([]);
@@ -335,6 +334,10 @@ describe('agua, peso y suplementos', () => {
     expect(escalaPeso([78.4, 79.9])).toEqual([78, 78.5, 79, 79.5, 80]);
     expect(escalaPeso([80])).toEqual([79.5, 80, 80.5]);
     expect(escalaPeso([70, 92])).toEqual([70, 80, 90, 100]);
+  });
+  it('si un peso quedó muy lejos de los demás, el eje sigue con pocas marcas', () => {
+    expect(escalaPeso([74, 174])).toEqual([50, 75, 100, 125, 150, 175]);
+    expect(escalaPeso([70, 399.9])).toEqual([0, 100, 200, 300, 400]);
   });
   it('marcar un suplemento, desmarcarlo y quitarlo de la lista', () => {
     let d = ponerSuplemento(vacio(), { id: 'c', nombre: 'Creatina', cantidad: '5 g' });

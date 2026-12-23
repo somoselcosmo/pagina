@@ -58,8 +58,8 @@ app instalada 🔎.
 ## 5. Traer mis datos de Avocado
 
 1. En Avocado: Ajustes → **Guardar una copia**. Guardo otra igual fuera del celular.
-2. En la app nueva: Tienda → **Agregar** Alimentación → **Abrir** → **Ya uso Avocado: traer
-   mis datos** → **Escoger el archivo**.
+2. En la app nueva: Tienda → **Agregar** Alimentación → **Abrir** → **Traer mis datos de
+   Avocado** → **Escoger el archivo**. Si ya la estoy usando, ese botón está en sus Ajustes.
 3. Marco los permisos que acepto. El del peso va aparte: si no lo marco, no llegan ni el peso
    ni los datos del cuerpo, y la meta queda con el mismo número.
 4. Comparo los números con Avocado. Si coinciden, toco **Traer estos datos**.
@@ -78,8 +78,8 @@ app instalada 🔎.
 
 ## Con cada cambio
 
-1. Claude me deja ver lo nuevo en una muestra privada, con datos inventados. Si me gusta,
-   digo «pásalo a main».
+1. Claude me muestra lo nuevo con datos inventados, en fotos, en video o en una muestra
+   privada. Si me gusta, digo «pásalo a main».
 2. Se publica solo.
 3. En el celular sale **«Hay una versión nueva»** y toco **Actualizar**. Lo anotado no se toca.
 

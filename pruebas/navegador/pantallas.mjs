@@ -7,7 +7,21 @@ import { comoAvocado, ejemplo, ejemploComida } from '../ejemplo.mjs';
 import { ALIMENTOS, correr, HOY, prueba } from './ayuda.mjs';
 
 const normal = ejemplo(HOY);
-const comida = ejemploComida(HOY, ALIMENTOS);
+const comida = conNombresLargos(ejemploComida(HOY, ALIMENTOS));
+
+/** De los que sí existen: un suplemento y un plato con una palabra larga. */
+function conNombresLargos(d) {
+  d.suplementos.push({ id: 'l-1', nombre: 'Multivitamínico', cantidad: '1 cápsula' });
+  for (const dia of Object.keys(d.tomas)) d.tomas[dia].push('l-1');
+  const plato = ALIMENTOS.find((a) => a.nombre === 'Mute santandereano');
+  const { nombre: porcion, gramos } = plato.porciones[0];
+  const de = (campo) => (plato[campo] * gramos) / 100;
+  d.registros.push({
+    id: 'l-2', fecha: HOY, comida: 'almuerzo', alimentoId: plato.id, nombre: plato.nombre, porcion, cantidad: 1, gramos,
+    kcal: de('kcal'), proteinas: de('proteinas'), carbohidratos: de('carbohidratos'), grasas: de('grasas'),
+  });
+  return d;
+}
 
 /** Lo más grande y largo que la app deja escribir. */
 function exagerado() {
@@ -41,22 +55,24 @@ function comidaExagerada() {
   return { ...d, metaKcal: 6000, metaAguaMl: 5000, agua: { ...d.agua, [HOY]: 9750 }, pesos: { ...d.pesos, [HOY]: 399.9 } };
 }
 
-/** Corre dentro de la página: devuelve la lista de problemas de lo que se está viendo. */
-function revisar() {
+/**
+ * Corre dentro de la página: devuelve la lista de problemas de lo que se está viendo.
+ * A mitad de una pantalla larga basta con soloEncimados: lo demás se mide aunque no se vea.
+ */
+function revisar([SE_DESLIZA, soloEncimados]) {
   const malas = new Set();
-  const hojas = document.querySelectorAll('.hoja');
-  const capa = hojas[hojas.length - 1] ?? document.querySelector('.app');
+  const capa = [...document.querySelectorAll('.hoja-fondo:not(.saliendo) .hoja')].at(-1) ?? document.querySelector('.app');
   const marco = capa.getBoundingClientRect();
   const nombre = (el) => `<${el.tagName.toLowerCase()} class="${el.className?.baseVal ?? el.className}"> «${(el.getAttribute('aria-label') || el.textContent || '').trim().slice(0, 50)}»`;
   const seVe = (el) => {
     const r = el.getBoundingClientRect();
-    return r.width > 0 && r.height > 0 && !el.closest('.oculto, [inert], .tabla-corre') && getComputedStyle(el).visibility !== 'hidden';
+    return r.width > 0 && r.height > 0 && !el.closest('.oculto, [inert], .tabla-corre') && el.checkVisibility({ visibilityProperty: true });
   };
   const todos = [...capa.querySelectorAll('*')].filter(seVe);
   if (document.scrollingElement.scrollWidth > innerWidth + 1) malas.add('la página se corre hacia los lados');
 
-  for (const el of todos) {
-    if (el.parentElement.closest('.filtros')) continue; // esos se corren hacia los lados
+  for (const el of soloEncimados ? [] : todos) {
+    if (el.parentElement.closest('.filtros, .av-filtros, .av-chips:not(.av-envolver)')) continue; // esos se corren hacia los lados
     const r = el.getBoundingClientRect();
     if (r.right > marco.right + 1 || r.left < marco.left - 1) malas.add(`se sale de la pantalla: ${nombre(el)}`);
     const textos = [...el.childNodes].filter((n) => n.nodeType === 3 && n.textContent.trim());
@@ -67,20 +83,81 @@ function revisar() {
       const rt = rango.getBoundingClientRect();
       if (rt.right > marco.right + 1 || rt.left < marco.left - 1) malas.add(`texto por fuera de la pantalla: ${nombre(el)} (${Math.round(rt.left)} a ${Math.round(rt.right)}, y la pantalla va de ${Math.round(marco.left)} a ${Math.round(marco.right)})`);
     }
+    // Una palabra de las que caben en un renglón no se parte en dos.
+    for (const t of textos) {
+      for (const { 0: palabra, index } of t.textContent.matchAll(/[\p{L}\p{N}]+/gu)) {
+        if (palabra.length > 20) continue; // esas no caben
+        const rango = document.createRange();
+        rango.setStart(t, index);
+        rango.setEnd(t, index + palabra.length);
+        if (new Set([...rango.getClientRects()].map((x) => Math.round(x.top))).size > 1) malas.add(`palabra partida: «${palabra}» en ${nombre(el)}`);
+      }
+    }
+    // Lo que dice un botón queda dentro del botón.
+    const boton = el.closest('button, .segmento span, .temas span')?.getBoundingClientRect();
+    if (boton) {
+      const rango = document.createRange();
+      rango.selectNodeContents(el);
+      const rt = rango.getBoundingClientRect();
+      if (rt.right > boton.right + 1 || rt.left < boton.left - 1) malas.add(`no cabe en su botón: ${nombre(el)}`);
+    }
     const s = getComputedStyle(el);
     if (s.overflowX !== 'visible' && el.scrollWidth > el.clientWidth + 1) malas.add(`texto cortado: ${nombre(el)} (${el.scrollWidth} en ${el.clientWidth})`);
   }
 
+  // Dos textos que quedaron uno encima del otro, o un texto y un botón.
+  const ENCIMA = '.av-grafica-globo, .av-rueda, svg'; // el globo y las ruedas van encima a propósito
+  /** Solo la parte que se ve de esos rectángulos: lo que se desliza por debajo de otra cosa no cuenta. */
+  const aLaVista = (el, rectangulos) => {
+    const ventana = { left: 0, top: 0, right: innerWidth, bottom: innerHeight };
+    for (let x = el; x && x !== document.body; x = x.parentElement) {
+      if (getComputedStyle(x).overflowY === 'visible') continue;
+      const r = x.getBoundingClientRect();
+      for (const lado of ['left', 'top']) ventana[lado] = Math.max(ventana[lado], r[lado]);
+      for (const lado of ['right', 'bottom']) ventana[lado] = Math.min(ventana[lado], r[lado]);
+    }
+    return [...rectangulos].map((r) => ({
+      el, alto: r.height, left: Math.max(r.left, ventana.left), right: Math.min(r.right, ventana.right), top: Math.max(r.top, ventana.top), bottom: Math.min(r.bottom, ventana.bottom),
+    })).filter((r) => r.right > r.left && r.bottom > r.top);
+  };
+  const seMontan = (a, b) => Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1
+    && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 0.4 * Math.min(a.alto, b.alto);
+  const letreros = todos.flatMap((el) => {
+    if (el.closest(ENCIMA)) return [];
+    const textos = [...el.childNodes].filter((n) => n.nodeType === 3 && n.textContent.trim());
+    return textos.flatMap((t) => {
+      const rango = document.createRange();
+      rango.selectNodeContents(t);
+      return aLaVista(el, rango.getClientRects());
+    });
+  });
+  letreros.forEach((a, i) => letreros.slice(i + 1).forEach((b) => {
+    if (a.el !== b.el && seMontan(a, b)) malas.add(`textos encimados: ${nombre(a.el)} y ${nombre(b.el)}`);
+  }));
+  const botones = todos.filter((el) => el.matches('button, .segmento label') && !el.closest(ENCIMA)).flatMap((el) => aLaVista(el, [el.getBoundingClientRect()]));
+  for (const t of letreros) {
+    for (const b of botones) {
+      if (!b.el.contains(t.el) && !t.el.contains(b.el) && seMontan(t, b)) malas.add(`un botón encima de un texto: ${nombre(b.el)} y ${nombre(t.el)}`);
+    }
+  }
+  // Y los números al lado del aguacate, que no lo rocen.
+  const aguacate = capa.querySelector('.av-resumen .av-medidor svg')?.getBoundingClientRect();
+  for (const { el, left, right } of letreros) {
+    if (el.matches('.av-resumen-valor') && left < aguacate.right - 1 && right > aguacate.left + 1) malas.add(`roza el aguacate: ${nombre(el)}`);
+  }
+  if (soloEncimados) return [...malas];
+
   // Los toques: 44 píxeles de lado, como piden Apple y las guías de accesibilidad.
-  const toques = capa.querySelectorAll('button, summary, a[href], input:not([type=radio]):not([type=checkbox]):not([type=file]), .segmento label, .temas label, .escoger label, .casilla, .marcar label');
+  const toques = capa.querySelectorAll('button, summary, a[href], input:not([type=radio]):not([type=checkbox]):not([type=file]), .segmento label, .temas label, .escoger label, .casilla, .av-suplemento');
   for (const toque of toques) {
     // Un campo dentro de su nombre se abre tocando cualquiera de los dos.
     const el = toque.closest('label') ?? toque;
     if (!seVe(el)) continue;
     const r = el.getBoundingClientRect();
-    if (r.height < 43.5 || r.width < 43.5) malas.add(`muy pequeño para el dedo: ${nombre(el)} (${Math.round(r.width)}×${Math.round(r.height)})`);
+    // Siete columnas de una gráfica no caben a ese ancho: son altas, y tocar la de al lado solo muestra otro día.
+    if (r.height < 43.5 || r.width < (el.matches('.av-grafica-columna') ? 24 : 43.5)) malas.add(`muy pequeño para el dedo: ${nombre(el)} (${Math.round(r.width)}×${Math.round(r.height)})`);
     // ¿Hay algo encima? Solo si su centro está dentro de la parte que se ve.
-    const caja = el.closest('.contenido, .hoja-cuerpo')?.getBoundingClientRect() ?? { top: 0, bottom: innerHeight };
+    const caja = el.closest(SE_DESLIZA)?.getBoundingClientRect() ?? { top: 0, bottom: innerHeight };
     const [x, y] = [r.left + r.width / 2, r.top + r.height / 2];
     if (y <= caja.top + 1 || y >= caja.bottom - 1) continue;
     const encima = document.elementFromPoint(x, y);
@@ -88,7 +165,8 @@ function revisar() {
   }
 
   // Lo de abajo siempre a la vista.
-  for (const el of capa.querySelectorAll(':scope > .hoja-pie .boton, :scope > .barra-abajo button, :scope > .pie-fijo .boton')) {
+  for (const el of capa.querySelectorAll('.hoja-pie button, .barra-abajo button, .pie-fijo button, .av-navegacion button, .av-agregar-pie button, .av-bienvenida-pie button')) {
+    if (el.closest('[inert]')) continue;
     const r = el.getBoundingClientRect();
     if (r.bottom > innerHeight + 1 || r.top < 0) malas.add(`no se ve completo: ${nombre(el)}`);
   }
@@ -101,32 +179,51 @@ const TAMANOS = [
   ['412×915', { ancho: 412, alto: 915 }],
   ['acostado, 740×360', { ancho: 740, alto: 360 }],
 ];
+const NOMBRE_LARGO = { version: 1, modulos: ['finanzas', 'alimentacion'], desde: `${HOY}T05:00:00.000Z`, ultimaCopia: `${HOY}T05:00:00.000Z`, nombre: 'Supercalifragilisticoespialido' };
 const VARIANTES = [
   ['', { datos: normal, comida }, 16],
-  [', datos exagerados', { datos: exagerado(), comida: comidaExagerada() }, 16],
+  [', datos exagerados', { datos: exagerado(), comida: comidaExagerada(), ajustes: NOMBRE_LARGO }, 16],
   [', letra grande', { datos: normal, comida }, 22],
 ];
+
+/** Lo que se desliza hacia abajo en cada pantalla. */
+const SE_DESLIZA = '.hoja-cuerpo, .contenido, .av-contenido, .av-agregar-lista, .av-bienvenida-cuerpo';
 
 /** Lo que comparten los recorridos: mirar cada pantalla, moverse y, al final, decir los problemas. */
 async function recorrer({ p, sinHoja }, letra) {
   const problemas = new Set();
-  await p.evaluate((l) => { document.documentElement.style.fontSize = `${l}px`; }, letra);
-  const revisarAqui = async (donde) => {
-    for (const m of await p.evaluate(revisar)) problemas.add(`${donde}: ${m}`);
+  const ponerLetra = () => p.evaluate((l) => { document.documentElement.style.fontSize = `${l}px`; }, letra);
+  await ponerLetra();
+  const revisarAqui = async (donde, soloEncimados = false) => {
+    for (const m of await p.evaluate(revisar, [SE_DESLIZA, soloEncimados])) problemas.add(`${donde}: ${m}`);
   };
+  /** Baja lo que se está viendo esas pantallas (0 es arriba; Infinity, el final). Dice si había hasta dónde. */
+  const deslizar = (pantallas) => p.evaluate(async ([cuales, pantallas]) => {
+    const c = [...document.querySelectorAll(cuales)].filter((e) => !e.closest('.saliendo, [inert]')).at(-1);
+    const [tope, hasta] = [c?.scrollHeight - c?.clientHeight, pantallas && pantallas * c?.clientHeight * 0.85];
+    if (!c || tope <= 4 || (hasta >= tope && pantallas !== null)) return false;
+    // Dos veces: en una lista larga, los renglones se miden cuando ya se van a ver.
+    for (let i = 0; i < 2; i++) {
+      c.scrollTo(0, pantallas === null ? c.scrollHeight : hasta);
+      await new Promise((bien) => requestAnimationFrame(() => requestAnimationFrame(bien)));
+    }
+    return true;
+  }, [SE_DESLIZA, Number.isFinite(pantallas) ? pantallas : null]);
   return {
     async mirar(donde) {
       await p.waitForTimeout(60);
       await p.evaluate(() => Promise.allSettled(document.getAnimations().map((a) => a.finished))); // que termine de abrir
       await revisarAqui(donde);
-      // También lo que queda más abajo.
-      const sigue = await p.evaluate(() => {
-        const c = [...document.querySelectorAll('.hoja-cuerpo')].at(-1) ?? document.querySelector('.contenido');
-        if (!c || c.scrollHeight <= c.clientHeight + 4) return false;
-        c.scrollTo(0, 99999);
-        return true;
-      });
-      if (sigue) await revisarAqui(`${donde}, abajo`);
+      // También lo que queda más abajo. En la lista de alimentos, que es larguísima, unas pantallas y el final.
+      for (let i = 1; i <= 4 && (await deslizar(i)); i++) await revisarAqui(`${donde}, más abajo`, true);
+      if (await deslizar(Infinity)) await revisarAqui(`${donde}, abajo`);
+    },
+    subir: () => deslizar(0),
+    /** Cierra la app y la vuelve a abrir. */
+    async otraVez() {
+      await p.reload();
+      await p.locator('.app').waitFor();
+      await ponerLetra();
     },
     ir: (n) => p.locator('nav').getByRole('button', { name: n, exact: true }).tap(),
     async cerrar() {
@@ -144,10 +241,12 @@ async function recorrer({ p, sinHoja }, letra) {
   };
 }
 
+const hojaDeEncima = (p) => p.locator('.hoja-fondo:not(.saliendo) .hoja').last();
+
 /** Lo que hay por fuera de los módulos, y Finanzas. */
 async function finanzas(t, letra) {
   const { p, tocar, boton } = t;
-  const { mirar, ir, cerrar, cerrarUna, terminar } = await recorrer(t, letra);
+  const { mirar, ir, subir, cerrar, cerrarUna, terminar } = await recorrer(t, letra);
   await mirar('Inicio');
   await tocar('Tienda');
   await mirar('Tienda');
@@ -166,7 +265,7 @@ async function finanzas(t, letra) {
   await mirar('Resumen');
   await ir('Movimientos');
   await mirar('Movimientos');
-  await p.evaluate(() => document.querySelector('.contenido').scrollTo(0, 0));
+  await subir();
   await p.locator('.fila').first().tap();
   await mirar('Cambiar movimiento');
   await cerrar();
@@ -202,118 +301,149 @@ async function finanzas(t, letra) {
 }
 
 async function alimentacion(t, letra) {
-  const { p, tocar, boton, escoger } = t;
+  const { p, tocar, boton, opcion } = t;
   const { mirar, ir, cerrar, cerrarUna, terminar } = await recorrer(t, letra);
-  const buscador = p.getByRole('textbox', { name: 'Buscar un alimento' });
+  const buscador = p.getByRole('searchbox', { name: 'Buscar un alimento' });
   await tocar('Abrir Alimentación');
-  await mirar('Diario');
-  await p.locator('#t-desayuno').locator('xpath=ancestor::section').locator('.registros button').last().tap();
+  await mirar('Hoy');
+  await p.getByRole('article', { name: 'Desayuno' }).locator('.av-registros button').last().tap();
   await mirar('Cambiar lo anotado');
-  await cerrar();
-  await boton(/^Meta: /).tap();
-  await escoger('Calcularla');
-  await mirar('Meta calculada');
-  await escoger('Escribirla yo');
-  await mirar('Meta a mano');
   await cerrar();
   await tocar('Semana anterior');
   await mirar('Otro día');
   await tocar('Agregar a la cena');
   await mirar('Agregar en otro día');
-  await tocar('Volver al diario');
+  await tocar('Volver');
   await ir('Hoy');
   await tocar('Agregar al almuerzo');
   await mirar('Agregar');
   await buscador.fill('arepa');
   await mirar('Buscar');
-  await p.locator('.fila-alimento .fila').first().tap();
+  await p.locator('.av-fila-alimento-info').first().tap();
+  await p.getByText('De dónde salen estos datos').tap();
   await mirar('Alimento');
   await cerrar();
   await buscador.fill('algo que no está en ninguna parte');
   await mirar('Buscar sin resultados');
   await boton(/^Crear «/).tap();
   await mirar('Crear alimento');
-  await tocar('Crear alimento');
+  await tocar('Guardar alimento');
   await mirar('Crear alimento, con errores');
-  await tocar('Escoger una');
+  await boton(/^Categoría/).tap();
   await mirar('Categorías');
   await cerrarUna();
   await cerrar();
+  await tocar('Borrar la búsqueda');
+  await opcion('Creados por ti');
+  await mirar('Creados por ti');
+  await p.locator('.av-fila-alimento-info').first().tap();
+  await mirar('Alimento propio');
+  await tocar('Cambiar datos o categoría');
+  await p.getByRole('dialog', { name: 'Cambiar alimento' }).waitFor();
+  await mirar('Cambiar alimento');
+  await p.keyboard.press('Escape'); // vuelve al alimento
+  await p.getByRole('dialog', { name: 'Cambiar alimento' }).waitFor({ state: 'detached' });
+  await cerrar();
   await tocar('Listo');
+
   await ir('Progreso');
-  await p.locator('.tramo').first().tap();
-  await p.getByText('Ver los siete días en una tabla').tap();
+  await p.locator('.av-grafica-columna').first().tap();
+  await tocar(/^Ver todos/);
+  await p.getByText('Ver los datos en una tabla').tap();
   await mirar('Progreso');
-  await tocar('Ver mi peso');
-  await boton(/^Ver los \d+$/).tap();
-  await mirar('Peso');
-  await p.evaluate(() => document.querySelector('.contenido').scrollTo(0, 0));
-  await tocar('Anotar mi peso');
+  await tocar('Anotar el peso');
   await mirar('Anotar el peso');
   await cerrar();
+
   await ir('Ajustes');
-  await tocar('Ver la lista de alimentos');
   await p.getByText(/^De dónde salen los /).tap();
-  await mirar('Alimentos');
-  await p.locator('.filtros').getByRole('button', { name: 'Creados por ti' }).tap();
-  await mirar('Alimentos propios');
-  await p.evaluate(() => document.querySelector('.contenido').scrollTo(0, 0));
-  await p.locator('.fila-alimento .fila').first().tap();
-  await p.getByText('De dónde salen estos datos').tap();
-  await mirar('Alimento propio');
-  await tocar('Cambiar sus datos');
-  await mirar('Cambiar alimento');
-  await cerrarUna();
-  await cerrar();
-  await ir('Ajustes');
   await mirar('Ajustes de Alimentación');
-  await boton(/^Tu nombre/).tap();
-  await mirar('Tu nombre');
-  await cerrar();
-  await boton(/^Agua /).tap();
-  await escoger(/^Poner la mía/);
-  await mirar('Meta de agua');
-  await cerrar();
-  await boton('Agregar un suplemento').tap();
+  for (const dato of ['Nombre', 'Sexo', 'Edad', 'Altura', 'Peso', 'Ejercicio', 'Objetivo']) {
+    await boton(new RegExp(`^${dato}`)).tap();
+    await mirar(dato);
+    await cerrar();
+  }
+  for (const que of ['Cambiar la meta', /^Meta de agua/]) {
+    await tocar(que);
+    await mirar(`${que}, la calculada`);
+    await opcion(/^Poner mi propia meta/);
+    await mirar(`${que}, a mano`);
+    await cerrar();
+  }
+  await tocar('Agregar un suplemento');
   await mirar('Agregar suplemento');
   await cerrar();
   await boton(/^(Vitamina D|Multivitamínicoconminerales)/).last().tap();
   await mirar('Cambiar suplemento');
   await cerrar();
-  await tocar('Borrar mi peso');
-  await mirar('Borrar el peso');
+  await tocar(/^Alimentos creados por ti/);
+  await mirar('Alimentos propios');
+  await hojaDeEncima(p).locator('.av-fila').first().tap();
+  await mirar('Cambiar un alimento desde la lista');
+  await cerrarUna();
   await cerrar();
-  await tocar('Borrar los datos de Alimentación');
+  await tocar('Borrar todo y empezar de nuevo');
   await mirar('Borrar');
   terminar();
 }
 
-/** Lo que se ve la primera vez: el permiso, todo vacío, y traer los datos de Avocado. */
+/** Lo que se ve la primera vez: las preguntas, todo vacío, y traer los datos de Avocado. */
 async function alimentacionNueva(t, letra, suyo) {
-  const { p, tocar } = t;
-  const { mirar, ir, cerrar, terminar } = await recorrer(t, letra);
+  const { p, tocar, opcion } = t;
+  const { mirar, ir, cerrar, otraVez, terminar } = await recorrer(t, letra);
   await mirar('Inicio sin nada');
   await tocar('Abrir Alimentación');
-  await mirar('Permiso');
-  await tocar('Acepto y soy mayor de 18');
-  await p.getByText('Anota lo primero que comiste hoy').waitFor();
-  await mirar('Diario vacío');
-  await tocar('Poner una meta de calorías');
-  await mirar('Primera meta');
-  await tocar('Guardar meta');
-  await mirar('Primera meta, con errores');
-  await cerrar();
-  await ir('Progreso');
-  await mirar('Progreso vacío');
-  await tocar('Llevar mi peso');
-  await mirar('Peso vacío');
-  await tocar('Anotar mi peso');
-  await tocar('Guardar peso');
-  await mirar('Primer peso, con errores');
-  await cerrar();
+  await mirar('Comienzo');
+  await tocar('Crear mi perfil');
+  for (const [pregunta, responder] of [
+    ['¿Cómo te llamas?', () => p.getByRole('textbox', { name: 'Tu nombre' }).fill('Maximiliano Bartolomé del Río').then(() => tocar('Siguiente'))],
+    ['¿Cuál es tu sexo?', () => opcion('Hombre')],
+    ['¿Cuándo naciste?', () => tocar('Siguiente')],
+    ['¿Cuánto mides?', () => tocar('Siguiente')],
+    ['¿Cuánto pesas hoy?', () => tocar('Siguiente')],
+    ['¿Cuánto ejercicio vas a hacer?', () => opcion(/^3 a 5 días/)],
+    ['¿Qué quieres lograr?', () => opcion(/^Subir de peso/)],
+    ['¿Qué tan rápido quieres subir?', () => opcion(/^Más rápido/)],
+  ]) {
+    await p.getByRole('heading', { name: pregunta }).waitFor();
+    await mirar(pregunta);
+    await responder();
+  }
+  await p.getByRole('heading', { name: /esta es tu meta diaria/ }).waitFor();
+  await mirar('La meta');
+
+  // Sin responder: poniendo la meta a mano y quitándola después.
+  await otraVez();
+  await tocar('Abrir Alimentación');
+  await tocar('Crear mi perfil');
+  await tocar('Siguiente');
+  await tocar('Prefiero poner mi meta a mano');
+  await tocar('Guardar');
+  await mirar('La meta a mano, con errores');
+  await p.getByLabel('Calorías al día').fill('1000');
+  await tocar('Guardar');
+  await p.locator('nav').waitFor();
+  await mirar('Hoy, vacío');
   await ir('Ajustes');
-  await mirar('Ajustes vacíos');
-  await tocar('Traer datos de Avocado');
+  await tocar('Cambiar la meta');
+  await mirar('Cambiar la meta puesta a mano');
+  await tocar('Quitar la meta');
+  await t.sinHoja();
+  await p.locator('.aviso').waitFor({ state: 'detached', timeout: 8000 }); // «Deshacer» se queda un rato encima
+  await mirar('Ajustes, sin nada');
+  await tocar(/^Alimentos creados por ti/);
+  await mirar('Sin alimentos propios');
+  await cerrar();
+  await ir('Hoy');
+  await mirar('Hoy, sin meta');
+  await ir('Progreso');
+  await mirar('Progreso, vacío');
+  await tocar('Anotar el peso');
+  await mirar('El primer peso');
+  await cerrar();
+
+  await ir('Ajustes');
+  await tocar(/^Traer mis datos de Avocado/);
   await p.locator('input[type=file]').setInputFiles({ name: 'avocado-copia.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(comoAvocado(suyo, `${HOY}T12:00:00.000Z`))) });
   await p.getByText('Esto trae tu copia de Avocado').waitFor();
   await mirar('Lo que trae Avocado');

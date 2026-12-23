@@ -4,10 +4,10 @@ import { ajustes, leerAjustes, leerNombre, ponerModulo, quitarModulo } from '../
 import { cambiarCajones, leerCajon } from '../src/base/almacen';
 import { cambiarVarios, DatosMasNuevos } from '../src/base/cajon';
 import {
-  antes, armarCopia, ArchivoNoSirve, borrarDatos, borrarPeso, conPermiso, copiaAtrasada, datosDeAqui, devolver, faltaPermiso, leerArchivo, nombreCopia, planear,
+  antes, armarCopia, ArchivoNoSirve, borrarDatos, conPermiso, copiaAtrasada, datosDeAqui, devolver, faltaPermiso, leerArchivo, nombreCopia, planear,
   traer, ultimoCambio,
 } from '../src/base/copia';
-import { aceptar, ponerAgua, ponerMetaAMano, ponerPeso, sinPeso } from '../src/modulos/alimentacion/cambios';
+import { aceptar, ponerAgua, ponerMetaAMano, ponerPeso } from '../src/modulos/alimentacion/cambios';
 import { metaDe } from '../src/modulos/alimentacion/cuentas';
 import { alimentacion } from '../src/modulos/alimentacion/datos';
 import { estaVacio, leerAlimentacion, tienePeso } from '../src/modulos/alimentacion/leer';
@@ -342,19 +342,6 @@ describe('borrar datos de salud', () => {
     expect(finanzas.valor().movimientos).toHaveLength(1);
     await borrarDatos('finanzas');
     expect(await leerCajon('antes')).toBeUndefined();
-  });
-  it('borrar el peso lo quita del diario y de la foto, y la meta no cambia', async () => {
-    await alimentacion.cambiar(comida);
-    const meta = metaDe(alimentacion.valor(), HOY)!.kcal;
-    await traer(leerArchivo(copiaDeAqui()), 'reemplazar');
-    await borrarPeso(HOY);
-    expect(alimentacion.valor()).toEqual(sinPeso(comida(), HOY));
-    expect(metaDe(alimentacion.valor(), HOY)).toMatchObject({ kcal: meta, aMano: true });
-    for (const cajon of ['alimentacion', 'antes'] as const) {
-      const guardado = JSON.stringify(await leerCajon(cajon));
-      for (const x of ['nacimiento', 'alturaCm', '1994-05-17', 'pesoKg']) expect(guardado).not.toContain(x);
-    }
-    expect(antes.valor()!.alimentacion!.pesos).toEqual({});
   });
 });
 

@@ -42,13 +42,18 @@ el principio.
   allá, y que el abogado revise la lista de hoy.
 
 ### Lo que la app ya hace ✅
-- Alimentación pide permiso **antes** de guardar nada. El peso tiene el suyo aparte.
-- Se puede decir que no, y el resto de la app sigue igual. La meta se escribe a mano.
-- Hay botones para descargar los datos, para borrar solo el peso y para borrar todo lo de
-  Alimentación. Al borrar también se retira el permiso.
-- Es solo para mayores de 18. El peso y las comidas se quedan en el celular.
+- El peso y las comidas se quedan en el celular.
+- Se puede usar sin dar el peso ni la edad: la meta se escribe a mano.
+- Calcular la meta es solo para mayores de 18.
+- Si empiezo trayendo mis datos de Avocado, el permiso sí se marca. El del peso va aparte.
+- Hay botones para descargar los datos, para borrar cada peso y para borrar todo lo de
+  Alimentación. Al borrar todo también se retira el permiso.
 - El nombre es opcional y solo sirve para el saludo. Se queda en el celular, se quita en Ajustes y
   se borra con los datos de Alimentación.
+
+**Lo que se quitó en la 0.5.0, mientras solo la uso yo:** la pantalla que pide permiso antes de
+guardar nada, y el botón para borrar de una vez solo el peso. **Las dos vuelven antes de que la
+use otra persona.** El código del permiso está en la versión 0.4.0.
 
 Los textos los escribió Claude: **los revisa el abogado antes de la etapa 3**.
 

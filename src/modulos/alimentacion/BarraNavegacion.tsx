@@ -1,3 +1,4 @@
+import AvisoVersion from '../../piezas/AvisoVersion';
 import Icono, { type NombreIcono } from './Icono';
 
 export type Pestana = 'diario' | 'progreso' | 'opciones';
@@ -17,21 +18,24 @@ interface Props {
 
 export default function BarraNavegacion({ actual, alCambiar, tapada }: Props) {
   return (
-    <nav className="av-navegacion" aria-label="Secciones de Alimentación" inert={tapada}>
-      {PESTANAS.map((p) => (
-        <button
-          type="button"
-          key={p.id}
-          className={`av-pestana ${actual === p.id ? 'av-activa' : ''}`}
-          onClick={() => alCambiar(p.id)}
-          aria-current={actual === p.id ? 'page' : undefined}
-        >
-          <span className="av-pestana-icono">
-            <Icono nombre={p.icono} />
-          </span>
-          {p.texto}
-        </button>
-      ))}
-    </nav>
+    <>
+      <AvisoVersion tapado={tapada} />
+      <nav className="av-navegacion" aria-label="Secciones de Alimentación" inert={tapada}>
+        {PESTANAS.map((p) => (
+          <button
+            type="button"
+            key={p.id}
+            className={`av-pestana ${actual === p.id ? 'av-activa' : ''}`}
+            onClick={() => alCambiar(p.id)}
+            aria-current={actual === p.id ? 'page' : undefined}
+          >
+            <span className="av-pestana-icono">
+              <Icono nombre={p.icono} />
+            </span>
+            {p.texto}
+          </button>
+        ))}
+      </nav>
+    </>
   );
 }

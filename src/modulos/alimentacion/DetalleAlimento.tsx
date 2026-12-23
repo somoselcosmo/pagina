@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { leerDecimal, paraCampo, porciento, soloDecimal } from '../../base/formato';
+import { useALaVista } from '../../base/movimiento';
 import Hoja from '../../piezas/Hoja';
 import { nutrientesDe } from './cuentas';
 import Fuente from './Fuente';
@@ -34,6 +35,7 @@ export default function DetalleAlimento({
   const [porcion, setPorcion] = useState(registro?.porcion ?? primera);
   const [texto, setTexto] = useState(paraCampo(registro?.cantidad ?? (primera === 'g' ? 100 : 1)));
   const [comida, setComida] = useState<Comida>(comidaInicial);
+  const filaComidas = useALaVista(comida);
 
   const enGramos = porcion === 'g';
   const pesoDe = (p: string) => a.porciones.find((x) => x.nombre === p)?.gramos ?? 100;
@@ -160,7 +162,7 @@ export default function DetalleAlimento({
       {registro && (
         <div className="av-mover">
           <p className="av-etiqueta">Comida</p>
-          <div className="av-chips" role="radiogroup" aria-label="Mover a otra comida">
+          <div className="av-chips" role="radiogroup" aria-label="Mover a otra comida" ref={filaComidas}>
             {COMIDAS.map((c) => (
               <Chip key={c.id} activa={comida === c.id} alTocar={() => setComida(c.id)}>
                 {c.nombre}

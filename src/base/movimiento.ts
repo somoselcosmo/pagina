@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 
 /*
  * Lo que el movimiento de la app necesita y el CSS no puede hacer solo. Todo lo demás, con sus
@@ -52,6 +52,20 @@ export function useSaliendo(abierto: boolean, ms = 200) {
     return () => window.clearTimeout(t);
   }, [saliendo, ms]);
   return saliendo;
+}
+
+/** Para una fila de opciones que se corre hacia los lados: la escogida queda siempre a la vista, en el centro si se puede. */
+export function useALaVista(escogida: string) {
+  const fila = useRef<HTMLDivElement>(null);
+  const antes = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const [f, b] = [fila.current, fila.current?.querySelector<HTMLElement>('[aria-checked="true"]')];
+    // Al abrir la pantalla ya está en su sitio: solo se ve correr cuando se escoge otra.
+    const seguida = f === antes.current && !sinMovimiento();
+    antes.current = f;
+    if (f && b) f.scrollTo({ left: b.offsetLeft - f.offsetLeft - (f.clientWidth - b.offsetWidth) / 2, behavior: seguida ? 'smooth' : 'instant' });
+  }, [escogida]);
+  return fila;
 }
 
 /** Hacia dónde se movió algo que va en orden, como un mes: así lo nuevo entra por el lado que toca. */

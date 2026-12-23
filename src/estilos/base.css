@@ -445,7 +445,7 @@ label {
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: calc(4px + var(--seguro-arriba)) var(--lado) 4px;
+  padding: 4px var(--lado);
   background: var(--aviso);
   color: var(--sobre-aviso);
   font-size: 0.9375rem;
@@ -460,9 +460,8 @@ label {
   text-underline-offset: 3px;
 }
 
-/* El aviso ya dejó el espacio de la cámara y el reloj. */
-.version-nueva ~ * {
-  --seguro-arriba: 0px;
+.teclado-abierto .version-nueva {
+  display: none;
 }
 
 /* Espera un momento antes de aparecer, para que no parpadee cada vez que se abre la app. */

@@ -1,6 +1,6 @@
 /* Usar Finanzas como lo haría una persona: anotar, corregir, deshacer, límites, metas y deudas. */
 import { ejemplo } from '../ejemplo.mjs';
-import { cierto, correr, guardado, igual, prueba, texto } from './ayuda.mjs';
+import { cierto, correr, dice, guardado, igual, prueba, texto } from './ayuda.mjs';
 
 const hoyAqui = (p) => p.evaluate(() => new Intl.DateTimeFormat('en-CA').format(new Date()));
 const HOY = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Bogota' }).format(new Date());
@@ -21,14 +21,14 @@ prueba('anotar un gasto con las teclas y deshacerlo', recien, async ({ p, tocar,
   await sinHoja();
   const [m] = (await guardado(p, 'finanzas')).movimientos;
   igual([m.tipo, m.monto, m.categoria, m.fecha, m.nota], ['gasto', 45000, 'Restaurantes', await hoyAqui(p), 'Almuerzo con Ana']);
-  igual(await texto(p.locator('.franja .cifra')), '−$ 45.000');
+  await dice(p.locator('.franja .cifra'), '−$ 45.000');
   await tocar('Deshacer');
   await aviso('quedó como estaba');
   igual((await guardado(p, 'finanzas')).movimientos, []);
   // Y sigue así al volver a abrir la app.
   await p.reload();
   await tocar('Abrir Finanzas');
-  igual(await texto(p.locator('.franja .cifra')), '$ 0');
+  await dice(p.locator('.franja .cifra'), '$ 0');
 });
 
 prueba('dos toques seguidos en «Anotar» guardan una sola vez', recien, async ({ p, tocar, teclear, sinHoja }) => {

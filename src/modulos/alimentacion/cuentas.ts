@@ -217,12 +217,6 @@ export const ultimoPeso = (l: PesoDia[], hoy: string): PesoDia | undefined => l.
 /** El peso con el que se hacen las cuentas, o null si no lo ha dado. */
 export const pesoDe = (d: DatosAlimentacion, hoy: string): number | null => ultimoPeso(listaPesos(d.pesos), hoy)?.kg ?? d.cuerpo?.pesoKg ?? null;
 
-/** «1,2 kg menos», «0,3 kg más» o «Igual», para comparar dos pesos. */
-export function diferenciaPeso(kg: number): string {
-  const n = Math.round(Math.abs(kg) * 10) / 10;
-  return n === 0 ? 'Igual' : `${decimal(n)} kg ${kg < 0 ? 'menos' : 'más'}`;
-}
-
 export const DIAS_GRAFICA = 90;
 
 /** Los de los últimos 3 meses, para la gráfica. */
@@ -231,10 +225,10 @@ export const pesosRecientes = (l: PesoDia[], hoy: string) => {
   return l.filter((p) => p.fecha >= desde && p.fecha <= hoy);
 };
 
-/** Marcas redondas para el eje del peso. No empieza en 0: lo que importa es cómo cambia. */
+/** Marcas redondas para el eje del peso, y pocas, aunque un día haya quedado con un número raro. No empieza en 0: lo que importa es cómo cambia. */
 export function escalaPeso(valores: number[]): number[] {
   const [min, max] = [Math.min(...valores), Math.max(...valores)];
-  const paso = [0.5, 1, 2, 5, 10].find((p) => Math.max(max - min, 1) / p <= 4) ?? 10;
+  const paso = [0.5, 1, 2, 5, 10, 25, 50].find((p) => Math.max(max - min, 1) / p <= 4) ?? 100;
   let desde = Math.floor(min / paso);
   let hasta = Math.ceil(max / paso);
   // Con un solo tramo la línea queda pegada a los bordes: se abre uno arriba y otro abajo.

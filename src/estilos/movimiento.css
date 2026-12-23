@@ -290,18 +290,22 @@
   }
 }
 
-/* Empuja la pantalla poco a poco. Empieza con el alto de la cámara y el reloj, que ya estaba apartado. */
-.version-nueva {
+/* Sale de detrás de la barra de abajo. Mientras se abre no recibe el dedo, que iba para lo que había ahí. */
+.version-nueva.llega {
   overflow: hidden;
   animation: abrirse 0.3s var(--suave);
 }
 
 @keyframes abrirse {
   from {
-    max-height: var(--seguro-arriba);
+    max-height: 0;
+    pointer-events: none;
+  }
+  99% {
+    pointer-events: none;
   }
   to {
-    max-height: 8rem;
+    max-height: 4rem;
   }
 }
 

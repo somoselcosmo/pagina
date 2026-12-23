@@ -69,9 +69,11 @@ Para escoger el siguiente: ¿lo usaría yo?, ¿aprovecha datos que ya están?,
 - **Ya existe** ✅: diario de comidas, meta de calorías, agua, peso, suplementos, progreso,
   alimentos propios y exportar a Excel ([10](10-entrega-2.md)).
 - **Ya cumple** ✅: sirve sin dar el peso, porque la meta se puede escribir a mano (la ley no
-  deja obligar a dar datos sensibles, ver [05](05-privacidad-y-seguridad.md)). Es solo para
-  mayores de 18, avisa que no reemplaza a un profesional, y anota suplementos sin
+  deja obligar a dar datos sensibles, ver [05](05-privacidad-y-seguridad.md)). Calcula la meta
+  solo desde los 18, avisa que no reemplaza a un profesional, y anota suplementos sin
   recomendarlos.
+- **Falta antes de que la use otra persona:** la pantalla del permiso, que se quitó en la 0.5.0
+  mientras solo la uso yo ([12](12-recuperar-avocado.md)).
 - **Antes de venderlo:** que un nutricionista revise los alimentos (abajo).
 
 ## De dónde salen los alimentos

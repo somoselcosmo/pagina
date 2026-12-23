@@ -67,9 +67,9 @@ prueba('sin internet abre, anota, agrega módulos y guarda la copia', { sinInter
   await tocar('Agregar Finanzas');
   // La lista de alimentos también quedó guardada.
   await p.goto(`${s.url}/?abrir=comida`);
-  await p.getByRole('textbox', { name: 'Buscar un alimento' }).fill('ajiaco');
-  await p.locator('.boton-mas').first().tap();
-  await aviso(/^Agregado .*: Ajiaco/);
+  await p.getByRole('searchbox', { name: 'Buscar un alimento' }).fill('ajiaco');
+  await p.locator('.av-boton-rapido').first().tap();
+  await aviso(/^Ajiaco.*: agregado /);
   await tocar('Listo');
   await tocar('Volver a Inicio');
   await tocar('Ajustes');
@@ -89,9 +89,15 @@ prueba('una versión nueva se avisa, no se recarga sola y no pierde nada', { sin
   await p.reload();
   await tocar('Anotar');
   await teclear('45000');
+  /** A qué altura va cada cosa de la pantalla, sin contar el aviso. */
+  const sitios = () => p.evaluate(() => [...document.querySelectorAll('.pantalla :is(h1, h2, p, button)')]
+    .filter((e) => !e.closest('.version-nueva')).map((e) => `${e.textContent} en ${Math.round(e.getBoundingClientRect().top)}`));
+  const antes = await sitios();
+  cierto(antes.length > 10);
   await s.publicarOtra(); // mientras la persona está anotando
   await p.evaluate(async () => (await navigator.serviceWorker.ready).update());
   await p.locator('.version-nueva').waitFor();
+  igual(await sitios(), antes, 'el aviso corrió la pantalla');
   igual(await p.getByLabel('Monto en pesos').inputValue(), '45.000', 'se perdió lo que se estaba escribiendo');
   await tocar('Ropa');
   await tocar('Anotar gasto');

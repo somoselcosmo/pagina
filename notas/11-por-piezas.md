@@ -30,6 +30,8 @@ cuidar es que nada quede a medias.
 | Agregar Alimentación | 0 | 179 KB |
 | **Con los dos módulos** | **655 KB** | **659 KB** |
 
+- **En la 0.5.0**, con las pantallas copiadas de Avocado: la base, 441 KB; Finanzas, 43; y
+  Alimentación, 275.
 - **Por ahora el ahorro es pequeño:** la app completa pesa menos que una foto del celular 🧮. El
   ahorro crece con cada módulo nuevo, sobre todo si trae fotos o sonidos.
 - **Abre casi igual:** 0,39 segundos antes y 0,42 por piezas, en un celular lento simulado.
@@ -66,8 +68,9 @@ Esos números son buscando el instante a propósito: en el uso normal es muy rar
 a pasar al dejar la 0.2.0**, que es la que tengo: reinicio el celular y la abro otra vez. No
 borro los datos ni la desinstalo.
 
-**Queda otra pequeña por arreglar:** el aviso «Hay una versión nueva» empuja la pantalla hacia
-abajo. Si justo estoy tocando un botón, puedo tocar otro.
+**Había otra pequeña, ya arreglada en la 0.5.0:** el aviso «Hay una versión nueva» empujaba la
+pantalla hacia abajo, y uno podía tocar otro botón. Ahora sale abajo, encima de los botones, y
+nada se corre.
 
 ## Qué cuesta
 

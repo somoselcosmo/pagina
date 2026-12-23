@@ -243,7 +243,7 @@
 }
 
 .hoja-cuerpo > .av-boton-texto + .av-boton-texto {
-  margin-top: -14px;
+  margin-top: -18px;
 }
 
 :where([data-modulo='alimentacion']) .aviso {
@@ -257,8 +257,7 @@
 }
 
 :where([data-modulo='alimentacion']) .aviso button {
-  min-height: 40px;
-  margin-right: 0;
+  margin: -6px 0;
   padding: 8px 14px;
   border-radius: 12px;
   font-weight: 900;
@@ -355,7 +354,7 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  min-height: 40px;
+  min-height: 44px;
   padding: 8px 12px;
   border-radius: 999px;
   font-weight: 800;
@@ -387,8 +386,7 @@
 }
 
 .av-boton-icono.av-chico {
-  width: 36px;
-  height: 36px;
+  margin-right: -4px;
   color: var(--texto-2);
 }
 
@@ -566,6 +564,12 @@
   padding: 0;
 }
 
+.av-envolver > .av-chip {
+  flex-shrink: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
 .av-chips.av-centrados {
   justify-content: center;
   margin: 0;
@@ -579,7 +583,7 @@
 
 .av-chip {
   flex: none;
-  min-height: 40px;
+  min-height: 44px;
   padding: 8px 16px;
   border-radius: 999px;
   font-size: 0.9375rem;
@@ -603,8 +607,9 @@
 }
 
 .av-segmentado {
+  container-type: inline-size;
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(3, minmax(max-content, 1fr));
   gap: 4px;
   padding: 4px;
   border-radius: 999px;
@@ -612,7 +617,9 @@
 }
 
 .av-segmentado button {
-  min-height: 42px;
+  min-height: 44px;
+  padding-inline: 10px;
+  font-size: min(1em, (100cqi - 68px) / 11.6); /* los tres nombres miden 11,6 veces su letra */
   border-radius: 999px;
   font-weight: 700;
   color: var(--texto);
@@ -747,10 +754,13 @@
   margin-right: -10px;
 }
 
+/* Cada día, de 44 px por lo menos: en pantallas angostas la semana se arrima a los bordes. */
 .av-semana-dias {
+  --hueco: clamp(0px, 10vw - 32px, 4px);
   display: grid;
-  grid-template-columns: repeat(7, 1fr);
-  gap: 4px;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: var(--hueco);
+  margin-inline: min(0px, (100% - 308px - 6 * var(--hueco)) / 2);
 }
 
 .av-dia {
@@ -835,6 +845,7 @@
 }
 
 .av-resumen-lado {
+  container-type: inline-size;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -848,8 +859,9 @@
   color: var(--texto-2);
 }
 
+/* Los dos números van del mismo tamaño y nunca rozan el aguacate, ni con la letra grande. */
 .av-resumen-valor {
-  font-size: 1.375rem;
+  font-size: min(1.375rem, 100cqi / var(--ancho));
   font-weight: 900;
   color: var(--texto);
   letter-spacing: -0.01em;
@@ -933,10 +945,12 @@
 }
 
 .av-resumen .av-macros {
+  --hueco: clamp(8px, 10vw - 24px, 12px);
+  container-type: inline-size;
   grid-column: 1 / -1;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 12px;
+  gap: 12px var(--hueco);
   margin-top: 18px;
   padding-top: 16px;
   border-top: 1px solid var(--linea);
@@ -951,9 +965,10 @@
 
 .av-macro-fila {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
   align-items: baseline;
-  gap: 8px;
+  gap: 0 8px;
 }
 
 .av-macro-nombre {
@@ -965,6 +980,7 @@
 }
 
 .av-macro-valor {
+  margin-left: auto;
   font-size: 0.875rem;
   color: var(--texto-2);
   white-space: nowrap;
@@ -984,12 +1000,11 @@
   display: contents;
 }
 
+/* «Carbohidratos» mide 6,6 veces su letra: así cabe entero en su columna, también con la letra grande. */
 .av-resumen .av-macro-nombre {
   order: 1;
-  font-size: clamp(0.75rem, 3.4vw, 0.875rem);
+  font-size: min(clamp(0.75rem, 3.4vw, 0.875rem), (100cqi - 2 * var(--hueco)) / 20);
   white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
   display: block;
 }
 
@@ -1003,7 +1018,8 @@
 
 .av-resumen .av-macro-valor {
   order: 3;
-  font-size: clamp(0.75rem, 3.2vw, 0.8125rem);
+  margin-left: 0;
+  font-size: min(clamp(0.75rem, 3.2vw, 0.8125rem), (100cqi - 2 * var(--hueco)) / 3 / var(--ancho-macro));
 }
 
 .av-barra {
@@ -1116,8 +1132,9 @@
   color: var(--agua-texto);
 }
 
+/* Cada parte baja entera al otro renglón; solo se parte si no cabe ni sola. */
 .av-agua .av-comida-titulo p > * {
-  white-space: nowrap;
+  display: inline-block;
 }
 
 .av-agua.av-cumplida .av-comida-titulo p strong {
@@ -1191,8 +1208,9 @@
 .av-suplemento {
   position: relative;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 12px;
+  gap: 2px 12px;
   min-height: 54px;
   padding: 6px 0;
   cursor: pointer;
@@ -1232,14 +1250,15 @@
 }
 
 .av-suplemento-texto {
-  flex: 1;
-  min-width: 0;
+  flex: 1 1 0;
+  max-width: calc(100% - 54px); /* lo de la casilla */
   display: flex;
   flex-direction: column;
 }
 
 .av-suplemento-texto strong {
   font-weight: 700;
+  overflow-wrap: break-word;
 }
 
 .av-suplemento-texto small {
@@ -1253,6 +1272,7 @@
   align-items: center;
   gap: 4px;
   flex: none;
+  margin-left: auto;
   padding: 4px 10px 4px 8px;
   border-radius: 999px;
   background: var(--suavecito);
@@ -1276,11 +1296,13 @@
   border-top: 1px dashed var(--linea);
 }
 
+/* Si el nombre no cabe al lado de las calorías sin partir una palabra, ellas bajan al otro renglón. */
 .av-registros button {
   width: 100%;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 12px;
+  gap: 0 12px;
   padding: 10px 2px;
   text-align: left;
   border-radius: 10px;
@@ -1291,17 +1313,15 @@
 }
 
 .av-registro-texto {
-  flex: 1;
-  min-width: 0;
+  flex: 1 1 0;
+  max-width: 100%;
   display: flex;
   flex-direction: column;
 }
 
 .av-registro-nombre {
   font-weight: 700;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: break-word;
 }
 
 .av-registro-cantidad {
@@ -1310,6 +1330,7 @@
 }
 
 .av-registro-kcal {
+  margin-left: auto;
   font-weight: 800;
   white-space: nowrap;
 }
@@ -1350,7 +1371,7 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  min-height: 40px;
+  min-height: 44px;
   margin-top: 12px;
   padding: 8px 16px 8px 14px;
   border-radius: 20px;
@@ -1382,6 +1403,7 @@
   display: flex;
   flex-direction: column;
   background: var(--fondo);
+  container: agregar / size;
   animation: av-entrar-pantalla 0.28s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
@@ -1453,6 +1475,13 @@
   -webkit-appearance: none;
   appearance: none;
   display: none;
+}
+
+/* Con el teclado abierto en una pantalla corta, el espacio es para lo que se encuentra. El título dice para qué comida es. */
+@container agregar (max-height: 420px) {
+  .teclado-abierto .av-agregar-cabeza .av-chips {
+    display: none;
+  }
 }
 
 /* Filtros debajo del buscador: pestañas con raya, para no confundirlas con las comidas. */
@@ -1548,11 +1577,13 @@
 
 .av-fila-alimento-nombre {
   font-weight: 700;
+  overflow-wrap: anywhere;
 }
 
 .av-fila-alimento-detalle {
   font-size: 0.8125rem;
   color: var(--texto-2);
+  overflow-wrap: anywhere;
 }
 
 .av-fila-alimento-kcal {
@@ -1562,8 +1593,8 @@
 }
 
 .av-boton-rapido {
-  width: 40px;
-  height: 40px;
+  width: 44px;
+  height: 44px;
   display: grid;
   place-items: center;
   flex: none;
@@ -1577,6 +1608,28 @@
   transform: scale(0.88);
   background: var(--anil);
   color: var(--sobre-anil);
+}
+
+/* Con la letra muy grande, las calorías van debajo del nombre: al lado, partirían las palabras. */
+@container agregar (max-width: 18.5em) {
+  .av-fila-alimento {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0 8px;
+  }
+
+  .av-fila-alimento-info {
+    padding-bottom: 0;
+  }
+
+  .av-fila-alimento-kcal {
+    grid-area: 2 / 1;
+    padding: 0 4px 12px 16px;
+  }
+
+  .av-boton-rapido {
+    grid-area: 1 / 2 / span 2;
+  }
 }
 
 .av-sin-resultados {
@@ -1631,7 +1684,9 @@
   min-width: 0;
 }
 
+/* Con el teclado abierto se alcanza a ver también lo que se cuenta, debajo del número. */
 .av-cantidad-campo input {
+  scroll-margin-block: 12px 3rem;
   width: 132px;
   padding: 0 0 2px;
   text-align: center;
@@ -1702,9 +1757,11 @@
   min-width: 4px;
 }
 
+/* Tres columnas iguales; en una pantalla angosta, cada una lo que mide su nombre. */
 .av-aporte-macros {
+  container-type: inline-size;
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(max-content, 1fr));
   gap: 8px;
   margin: 0;
 }
@@ -1713,7 +1770,8 @@
   display: flex;
   align-items: center;
   gap: 6px;
-  font-size: 0.8125rem;
+  /* Los tres nombres miden 14,2 veces su letra, más 61 px de puntos y espacios. */
+  font-size: min(0.8125rem, (100cqi - 62px) / 14.2);
   font-weight: 700;
   color: var(--texto-2);
   white-space: nowrap;
@@ -2171,12 +2229,14 @@ button.av-fila:active {
   color: var(--texto-2);
 }
 
+/* Si no caben juntos, se parte en dos renglones el valor, no el nombre. */
 .av-fila-etiqueta {
-  flex: 1;
+  flex: 1 1 auto;
   min-width: 0;
   display: flex;
   flex-direction: column;
   font-weight: 700;
+  overflow-wrap: anywhere;
 }
 
 .av-fila-etiqueta small {
@@ -2185,10 +2245,20 @@ button.av-fila:active {
   color: var(--texto-2);
 }
 
+.av-fila-etiqueta:has(+ .av-fila-valor) {
+  min-width: auto;
+  overflow-wrap: normal;
+}
+
 .av-fila-valor {
+  flex: 0 100 auto;
   font-weight: 600;
   color: var(--texto-2);
   text-align: right;
+}
+
+.av-fila-valor.av-escrito {
+  overflow-wrap: anywhere;
 }
 
 .av-tarjeta-meta {
@@ -2260,12 +2330,16 @@ button.av-fila:active {
 /* ---- Progreso ---- */
 
 .av-cifras {
+  container-type: inline-size;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 8px;
 }
 
+/* La letra de las tres se achica si hace falta, para que la palabra más larga quepa en su tarjeta:
+   un tercio del ancho, menos los márgenes. */
 .av-cifra {
+  --cabe: ((100cqi - 16px) / 3 - 26px);
   display: flex;
   flex-direction: column;
   gap: 2px;
@@ -2277,13 +2351,13 @@ button.av-fila:active {
 }
 
 .av-cifra-etiqueta {
-  font-size: 0.8125rem;
+  font-size: min(0.8125rem, var(--cabe) / 4.5); /* «Promedio» */
   font-weight: 700;
   color: var(--texto-2);
 }
 
 .av-cifra-valor {
-  font-size: 1.625rem;
+  font-size: min(1.625rem, var(--cabe) / var(--ancho));
   font-weight: 900;
   letter-spacing: -0.01em;
   line-height: 1.15;
@@ -2292,7 +2366,7 @@ button.av-fila:active {
 }
 
 .av-cifra-nota {
-  font-size: 0.75rem;
+  font-size: min(0.75rem, var(--cabe) / 4.1); /* «seguidos» */
   color: var(--texto-2);
 }
 
@@ -2444,7 +2518,7 @@ button.av-fila:active {
 .av-tabla-datos summary {
   display: inline-flex;
   align-items: center;
-  min-height: 40px;
+  min-height: 44px;
   font-size: 0.875rem;
   font-weight: 800;
   color: var(--anil-texto);
@@ -2483,15 +2557,21 @@ button.av-fila:active {
 
 /* Peso: la cifra de ahora, la línea en el tiempo y los registros. */
 
+/* Si la cifra no cabe al lado del botón, el botón baja. */
 .av-peso-cabeza {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
+  display: flex;
+  flex-wrap: wrap;
   align-items: start;
   column-gap: 12px;
 }
 
+.av-peso-cabeza > :first-child {
+  flex: 1;
+}
+
 .av-peso-actual {
   margin-top: 2px;
+  white-space: nowrap;
   font-weight: 800;
   color: var(--texto-2);
 }
@@ -2507,7 +2587,7 @@ button.av-fila:active {
 
 /* Ocupa todo el ancho, debajo de la cifra y del botón. */
 .av-peso-detalle {
-  grid-column: 1 / -1;
+  flex: 0 0 100%;
   font-size: 0.875rem;
   font-weight: 700;
   color: var(--texto-2);
@@ -2515,6 +2595,7 @@ button.av-fila:active {
 
 .av-peso-cabeza .av-boton-principal {
   flex: none;
+  margin-bottom: 4px; /* solo se nota si bajó */
   padding: 0 20px 0 14px;
 }
 
@@ -2604,8 +2685,9 @@ button.av-fila:active {
   width: calc(100% + 16px);
   min-height: 48px;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 12px;
+  gap: 0 8px;
   margin: 0 -8px;
   padding: 8px;
   border-radius: 10px;
@@ -2616,10 +2698,17 @@ button.av-fila:active {
   background: var(--suavecito);
 }
 
+/* Si las tres cosas no caben, el cambio y el peso bajan juntos al otro renglón. */
 .av-peso-registro-fecha {
-  flex: 1;
-  min-width: 0;
   font-weight: 700;
+}
+
+.av-peso-registro-cifras {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-left: auto;
+  white-space: nowrap;
 }
 
 .av-peso-registro-cambio {

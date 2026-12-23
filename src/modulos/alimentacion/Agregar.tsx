@@ -1,6 +1,7 @@
 import { memo, startTransition, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { fechaCorta, sumarDias } from '../../base/fechas';
 import { cuantos } from '../../base/formato';
+import { useALaVista } from '../../base/movimiento';
 import { ALIMENTOS, buscar, buscarId, CATEGORIAS, porCategoria, recientes as ultimos, type Grupo } from './base';
 import { nuevoRegistro } from './cambios';
 import CrearAlimento from './CrearAlimento';
@@ -63,10 +64,12 @@ export default function Agregar({ datos, hoy, fecha, comida, saliendo, alCambiar
   // Si el filtro ya no existe (por ejemplo, se borró el último alimento propio), vuelve a «Todos».
   const actual = filtros.some((f) => f.id === filtro) ? filtro : 'todos';
 
-  const elegirFiltro = (id: string, boton: HTMLElement) => {
+  const filaComidas = useALaVista(comida);
+  const filaFiltros = useALaVista(buscando ? '' : actual);
+
+  const elegirFiltro = (id: string) => {
     setFiltro(id);
     lista.current?.scrollTo({ top: 0 });
-    boton.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'nearest' });
   };
 
   /** El «+» de cada renglón: una porción de una vez. Se pueden tocar varios seguidos. */
@@ -126,7 +129,7 @@ export default function Agregar({ datos, hoy, fecha, comida, saliendo, alCambiar
             {fecha !== hoy && <small>{fecha === sumarDias(hoy, -1) ? 'De ayer' : `Del ${fechaCorta(fecha, hoy)}`}</small>}
           </h1>
         </div>
-        <div className="av-chips" role="radiogroup" aria-label="Comida">
+        <div className="av-chips" role="radiogroup" aria-label="Comida" ref={filaComidas}>
           {COMIDAS.map((c) => (
             <button
               type="button"
@@ -162,7 +165,7 @@ export default function Agregar({ datos, hoy, fecha, comida, saliendo, alCambiar
           )}
         </div>
         {!buscando && (
-          <div className="av-filtros" role="radiogroup" aria-label="Qué alimentos ver">
+          <div className="av-filtros" role="radiogroup" aria-label="Qué alimentos ver" ref={filaFiltros}>
             {filtros.map((f) => (
               <button
                 type="button"
@@ -170,7 +173,7 @@ export default function Agregar({ datos, hoy, fecha, comida, saliendo, alCambiar
                 role="radio"
                 aria-checked={actual === f.id}
                 className={`av-filtro ${actual === f.id ? 'av-activa' : ''}`}
-                onClick={(e) => elegirFiltro(f.id, e.currentTarget)}
+                onClick={() => elegirFiltro(f.id)}
               >
                 {f.nombre}
               </button>

@@ -2,6 +2,9 @@
 
 Versión 0.2.0, del 22 de diciembre de 2026. Está en `main` desde ese mismo día.
 
+**Esta nota cuenta cómo era la 0.2.0.** Desde la 0.5.0 las pantallas son las de Avocado, y la del
+permiso está quitada por ahora ([12](12-recuperar-avocado.md)).
+
 ## Qué trae
 
 | Parte | Qué hace |

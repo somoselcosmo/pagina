@@ -289,17 +289,6 @@ export async function borrarDatos(id: IdModulo): Promise<void> {
   });
 }
 
-/** Borra el peso y lo demás del cuerpo, sin tocar el diario. También de la foto. */
-export async function borrarPeso(hoy: string): Promise<void> {
-  await cambiarVarios(['alimentacion', 'antes'], (guardado) => {
-    const foto = antes.leer(guardado.antes);
-    return {
-      alimentacion: sinPeso(alimentacion.leer(guardado.alimentacion), hoy),
-      ...(foto?.alimentacion && { antes: { ...foto, alimentacion: sinPeso(foto.alimentacion, hoy) } }),
-    };
-  });
-}
-
 // ---------- Recordatorio ----------
 
 /** Cuándo cambió por última vez algo que valga la pena guardar, o ''. */

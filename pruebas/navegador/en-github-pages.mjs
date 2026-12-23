@@ -48,7 +48,7 @@ prueba('en /pagina/ abre, se puede instalar, y sin internet sirven los atajos', 
   await p.getByLabel('Monto en pesos').waitFor();
   igual(p.url(), `${s.url}/`);
   await p.goto(plato);
-  await p.getByRole('textbox', { name: 'Buscar un alimento' }).waitFor();
+  await p.getByRole('searchbox', { name: 'Buscar un alimento' }).waitFor();
 });
 
 prueba('las reglas de seguridad también valen allá', { sinInternet: true, permitirErrores: true }, async ({ p }) => {

@@ -74,9 +74,13 @@ function revisar({ alto, teclado, sistema }) {
   seVe(campo, 'el campo');
   const etiqueta = campo.labels?.[0];
   if (etiqueta && !etiqueta.contains(campo)) seVe(etiqueta, 'el nombre del campo');
-  for (const b of campo.closest('.contador')?.querySelectorAll('button, span') ?? []) seVe(b, `«${b.getAttribute('aria-label') ?? b.textContent}», al lado del campo,`);
-  const hoja = [...document.querySelectorAll('.hoja')].at(-1);
-  for (const b of hoja?.querySelectorAll('.hoja-pie .boton') ?? []) seVe(b, `el botón «${b.getAttribute('aria-label') ?? b.textContent}»`);
+  for (const b of campo.closest('.av-cantidad')?.querySelectorAll('button, span') ?? []) seVe(b, `«${b.getAttribute('aria-label') ?? b.textContent}», al lado del campo,`);
+  const hoja = [...document.querySelectorAll('.hoja-fondo:not(.saliendo) .hoja')].at(-1);
+  // Al escribir una nota se guardan los números de Finanzas: solo se revisan los botones que quedan.
+  const pie = [...(hoja ?? document).querySelectorAll('.hoja-pie button, .av-bienvenida-pie button')];
+  const botones = pie.filter((b) => b.checkVisibility());
+  if (pie.length && !botones.length) malas.push('no quedó ningún botón para guardar');
+  for (const b of botones) seVe(b, `el botón «${b.getAttribute('aria-label') ?? b.textContent}»`);
   if (hoja) seVe(hoja.querySelector('.hoja-cabeza .boton-icono'), 'la X para cerrar');
   return malas;
 }
@@ -94,7 +98,8 @@ async function recorrer({ p, tocar, sinHoja }, c) {
     /** Toca cada campo que abre el teclado en lo que se está viendo, y revisa. */
     async campos(donde) {
       await p.waitForTimeout(260);
-      const capa = (await p.locator('.hoja').count()) ? p.locator('.hoja').last() : p.locator('.app');
+      const hojas = p.locator('.hoja-fondo:not(.saliendo) .hoja');
+      const capa = (await hojas.count()) ? hojas.last() : p.locator('.app');
       const todos = capa.locator('input:not([type=date]):not([type=radio]):not([type=checkbox]):not([type=file]):not([inputmode=none]), textarea');
       for (let i = 0; i < (await todos.count()); i++) {
         const campo = todos.nth(i);
@@ -175,82 +180,90 @@ async function finanzas(t, c) {
 }
 
 async function alimentacion(t, c) {
-  const { p, tocar, boton, escoger } = t;
-  const { malas, campos, alFaltar, ir, cerrar, cerrarUna, terminar } = await recorrer(t, c);
-  const buscador = p.getByRole('textbox', { name: 'Buscar un alimento' });
+  const { p, tocar, boton, opcion } = t;
+  const { malas, campos, alFaltar, ir, cerrar, terminar } = await recorrer(t, c);
+  const buscador = p.getByRole('searchbox', { name: 'Buscar un alimento' });
   await tocar('Abrir Alimentación');
 
   // Buscar con el teclado abierto: tienen que caber por lo menos dos alimentos, con su «+».
-  for (const [seccion, conMas] of [['Agregar al almuerzo', true], ['Ver la lista de alimentos', false]]) {
-    if (!conMas) await ir('Ajustes');
-    await tocar(seccion);
-    await campos(seccion);
-    await buscador.tap();
-    await abrirTeclado(p, c);
-    await buscador.pressSequentially('arepa');
-    await p.waitForTimeout(60);
-    for (const m of await p.evaluate(revisar, c)) malas.push(`${seccion}, buscando: ${m}`);
-    const caben = await p.evaluate(({ alto, teclado, sistema }) => {
-      const hasta = sistema === 'android' ? innerHeight : visualViewport.offsetTop + alto - teclado;
-      return [...document.querySelectorAll('.fila-alimento')].filter((f) => {
-        const b = [...f.querySelectorAll('button')].at(-1).getBoundingClientRect();
-        const encima = document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2);
-        return b.bottom <= hasta && encima?.closest('.fila-alimento') === f;
-      }).length;
-    }, c);
-    if (caben < 2) malas.push(`${seccion}, buscando: solo se ven ${caben} alimentos encima del teclado`);
-    if (conMas) {
-      await p.locator('.fila-alimento .boton-mas').nth(1).tap();
-      await p.locator('.aviso').waitFor();
-    }
-    await cerrarTeclado(p, c);
-    if (conMas) await tocar('Volver al diario');
-  }
-
-  await p.locator('.fila-alimento .fila').first().tap();
+  await tocar('Agregar al almuerzo');
+  await campos('Agregar');
+  await buscador.tap();
+  await abrirTeclado(p, c);
+  await buscador.pressSequentially('arepa');
+  await p.waitForTimeout(60);
+  for (const m of await p.evaluate(revisar, c)) malas.push(`Buscando: ${m}`);
+  const caben = await p.evaluate(({ alto, teclado, sistema }) => {
+    const hasta = sistema === 'android' ? innerHeight : visualViewport.offsetTop + alto - teclado;
+    return [...document.querySelectorAll('.av-fila-alimento')].filter((f) => {
+      const b = f.querySelector('.av-boton-rapido').getBoundingClientRect();
+      const encima = document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2);
+      return b.bottom <= hasta && encima?.closest('.av-fila-alimento') === f;
+    }).length;
+  }, c);
+  if (caben < 2) malas.push(`Buscando: solo se ven ${caben} alimentos encima del teclado`);
+  await p.locator('.av-boton-rapido').nth(1).tap();
+  await p.locator('.aviso').waitFor();
+  await cerrarTeclado(p, c);
+  await p.locator('.av-fila-alimento-info').first().tap();
   await campos('Alimento');
+  await opcion('En gramos');
+  await campos('Alimento en gramos');
   await cerrar();
-  await buscador.fill('');
+  await tocar('Borrar la búsqueda');
   // Está al final de cientos de alimentos: como una persona, primero se baja y luego se toca.
   await boton('Crear un alimento').scrollIntoViewIfNeeded();
   await p.waitForTimeout(60);
   await tocar('Crear un alimento');
   await campos('Crear alimento');
-  await alFaltar(p.getByLabel('Grasas'), 'Crear alimento', 'Escribe el nombre del alimento.');
+  await alFaltar(p.getByRole('textbox', { name: /^Grasas/ }), 'Guardar alimento', 'Escribe el nombre del alimento.');
   await cerrar();
-  await ir('Hoy');
-  await p.locator('#t-desayuno').locator('xpath=ancestor::section').locator('.registros button').first().tap();
+  await opcion('Creados por ti');
+  await p.locator('.av-fila-alimento-info').first().tap();
+  await tocar('Cambiar datos o categoría');
+  await p.getByRole('dialog', { name: 'Cambiar alimento' }).waitFor();
+  await campos('Cambiar alimento');
+  await p.keyboard.press('Escape'); // vuelve al alimento
+  await p.getByRole('dialog', { name: 'Cambiar alimento' }).waitFor({ state: 'detached' });
+  await cerrar();
+  await tocar('Listo');
+
+  await p.getByRole('article', { name: 'Desayuno' }).locator('.av-registros button').first().tap();
   await campos('Cambiar lo anotado');
   await cerrar();
-  await boton(/^Meta: /).tap();
-  await campos('Meta calculada');
-  await p.getByLabel('Estatura').fill('');
-  await alFaltar(p.getByLabel('Peso', { exact: true }), 'Guardar meta', 'Entre 120 y 220 cm.');
-  await escoger('Escribirla yo');
-  await campos('Meta a mano');
-  await alFaltar(p.getByLabel('Calorías al día'), 'Guardar meta', 'Escribe un número entre 1.000 y 6.000.');
-  await cerrar();
-  await ir('Progreso');
-  await tocar('Ver mi peso');
-  await tocar('Anotar mi peso');
-  await campos('Peso');
-  await p.getByLabel('Peso en kilos').fill('');
-  await alFaltar(p.getByLabel('Peso en kilos'), 'Guardar peso', 'Escribe tu peso, entre 20 y 400 kg.');
-  await cerrar();
   await ir('Ajustes');
-  await boton(/^Tu nombre/).tap();
+  await tocar(/^Nombre/);
   await campos('Tu nombre');
   await cerrar();
-  await boton(/^Agua /).tap();
-  await escoger(/^Poner la mía/);
-  await campos('Meta de agua');
+  await tocar('Cambiar la meta');
+  await opcion(/^Poner mi propia meta/);
+  await campos('Meta a mano');
+  await p.getByLabel('Calorías al día').fill('');
+  await alFaltar(p.getByLabel('Calorías al día'), 'Guardar', 'Escribe un número entre 1.000 y 6.000.');
   await cerrar();
   await tocar('Agregar un suplemento');
   await campos('Suplemento');
-  await alFaltar(p.getByLabel('Cuánto tomas (opcional)'), 'Agregar suplemento', 'Escribe el nombre del suplemento.');
+  await alFaltar(p.getByLabel('Cuánto tomas (opcional)'), 'Agregar', 'Escribe el nombre del suplemento.');
   await cerrar();
-  cierto(await p.locator('.barra-abajo').isVisible(), 'la barra de abajo no volvió');
-  terminar(17);
+  cierto(await p.locator('.av-navegacion').isVisible(), 'la barra de abajo no volvió');
+  // Las ruedas nunca abren el teclado.
+  for (const dato of ['Edad', 'Altura', 'Peso']) {
+    await tocar(new RegExp(`^${dato}`));
+    cierto((await p.locator('.hoja input').count()) === 0, `«${dato}» abriría el teclado`);
+    await cerrar();
+  }
+
+  // La primera vez, el nombre queda listo para escribir: el teclado sale solo.
+  await tocar('Borrar todo y empezar de nuevo');
+  await tocar('Borrar los datos');
+  await tocar('Crear mi perfil');
+  await campos('El comienzo');
+  await abrirTeclado(p, c);
+  await p.getByRole('textbox', { name: 'Tu nombre' }).tap();
+  await tocar('Siguiente');
+  await p.getByRole('heading', { name: '¿Cuál es tu sexo?' }).waitFor();
+  await cerrarTeclado(p, c);
+  terminar(23);
 }
 
 for (const c of CELULARES) {

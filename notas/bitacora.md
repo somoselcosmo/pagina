@@ -38,3 +38,8 @@ las otras notas hasta que las apruebe.
 | 2026-12-23 | El diario ya tiene el diseño de Avocado (versión 0.4.0), en la rama. Falta que yo lo vea y diga si siguen las demás pantallas. |
 | 2026-12-23 | Todo el código vive en `pagina`, con una carpeta por módulo. No se toma nada de los repositorios viejos ([04](04-tecnologia.md)). |
 | 2026-12-23 | **La app por piezas y el diario nuevo pasan a `main`** (versión 0.4.0). Las demás pantallas de Alimentación necesitan otra vez mi permiso. |
+| 2026-12-23 | Vi la 0.4.0 y la sentí **muy diferente de Avocado y tosca**, con pocas animaciones. |
+| 2026-12-23 | **Por ahora no se piensa en vender:** falta demasiado. Nos dedicamos a pulir las apps que se vayan haciendo. |
+| 2026-12-23 | **Alimentación copia las pantallas de Avocado**, con sus movimientos. A Avocado no se le cambia nada ([12](12-recuperar-avocado.md)). |
+| 2026-12-23 | Programada la versión 0.5.0, en la rama: las pantallas de Avocado en Alimentación, y movimiento en toda la app. Falta que yo diga «pásalo a main». |
+| 2026-12-23 | Mientras solo la uso yo, se quita la pantalla que pide permiso para los datos de salud (propuesta de Claude). Vuelve antes de que la use otra persona ([05](05-privacidad-y-seguridad.md)). |

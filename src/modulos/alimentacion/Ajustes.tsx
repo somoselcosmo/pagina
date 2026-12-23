@@ -100,7 +100,7 @@ export default function Ajustes({ datos, hoy, alCompletar, alSalir, alTraer }: P
 
       <Grupo titulo="Tu perfil">
         <ul className="av-filas">
-          <Fila etiqueta="Nombre" valor={nombre || 'Sin nombre'} alTocar={abrir({ que: 'nombre' })} />
+          <Fila etiqueta="Nombre" valor={nombre || 'Sin nombre'} escrito alTocar={abrir({ que: 'nombre' })} />
           {delCuerpo.map(([campo, etiqueta, valor]) => (
             <Fila key={campo} etiqueta={etiqueta} valor={valor} alTocar={abrir({ que: 'cuerpo', campo })} />
           ))}
@@ -333,12 +333,14 @@ interface PropsFila {
   nota?: string;
   nota2?: string;
   valor?: string;
+  /** El valor lo escribió la persona: puede traer una palabra que no cabe */
+  escrito?: boolean;
   /** Hace algo de una vez, en lugar de abrir otra cosa */
   sinFlecha?: boolean;
   alTocar: () => void;
 }
 
-const Fila = ({ icono, etiqueta, nota, nota2, valor, sinFlecha, alTocar }: PropsFila) => (
+const Fila = ({ icono, etiqueta, nota, nota2, valor, escrito, sinFlecha, alTocar }: PropsFila) => (
   <li>
     <button type="button" className="av-fila" onClick={alTocar}>
       {icono && <Icono nombre={icono} tamano={20} />}
@@ -347,7 +349,7 @@ const Fila = ({ icono, etiqueta, nota, nota2, valor, sinFlecha, alTocar }: Props
         {nota && <small>{nota}</small>}
         {nota2 && <small>{nota2}</small>}
       </span>
-      {valor && <span className="av-fila-valor">{valor}</span>}
+      {valor && <span className={`av-fila-valor${escrito ? ' av-escrito' : ''}`}>{valor}</span>}
       {!sinFlecha && <Icono nombre="adelante" tamano={18} />}
     </button>
   </li>

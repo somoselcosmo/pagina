@@ -100,8 +100,10 @@ export default function Peso({ datos, hoy }: { datos: DatosAlimentacion; hoy: st
                     aria-label={`${fecha}: ${decimal(r.kg)} kg${cambio ? `, ${cambio} desde el anterior` : ''}. Cambiar o borrar`}
                   >
                     <span className="av-peso-registro-fecha">{fecha}</span>
-                    {cambio && <span className="av-peso-registro-cambio">{cambio}</span>}
-                    <span className="av-peso-registro-kg">{decimal(r.kg)} kg</span>
+                    <span className="av-peso-registro-cifras">
+                      {cambio && <span className="av-peso-registro-cambio">{cambio}</span>}
+                      <span className="av-peso-registro-kg">{decimal(r.kg)} kg</span>
+                    </span>
                   </button>
                 </li>
               );

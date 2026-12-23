@@ -6,8 +6,8 @@ definitivo.
 
 - Notas y decisiones del proyecto: [`notas/`](notas/README.md)
 - Estado: programados la Tienda, [Finanzas](notas/09-entrega-1.md) y
-  [Alimentación](notas/10-entrega-2.md), que está
-  [recuperando el diseño de Avocado](notas/12-recuperar-avocado.md).
+  [Alimentación](notas/10-entrega-2.md), con
+  [las pantallas de Avocado](notas/12-recuperar-avocado.md).
 - Cómo se publica: [`notas/08-publicar.md`](notas/08-publicar.md)
 
 ## Probarla en el computador

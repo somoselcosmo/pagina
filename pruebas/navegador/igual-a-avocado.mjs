@@ -25,47 +25,34 @@ symlinkSync(resolve('node_modules'), join(temporal, 'node_modules'));
 execFileSync(process.execPath, ['node_modules/vite/bin/vite.js', 'build', '--base', './', '--logLevel', 'error'], { cwd: temporal, stdio: 'inherit' });
 const vieja = await servir(join(temporal, 'dist'));
 
-/** Lo que sigue corre dentro de la página: recorre 21 días y lee lo que se ve en cada uno. */
-async function leerDias({ cual, hoy }) {
+/**
+ * Lo que sigue corre dentro de la página: recorre 21 días y lee lo que se ve en cada uno. Las dos tienen la
+ * misma forma; en esta app, los nombres de las clases empiezan por «av-».
+ */
+async function leerDias({ av, hoy }) {
   const texto = (s, donde = document) => donde.querySelector(s)?.innerText.replace(/\s+/g, ' ').trim() ?? '';
   const todos = (s, donde = document) => [...donde.querySelectorAll(s)];
   const numeros = (t) => (t.match(/\d[\d.]*(,\d+)?/g) ?? []).map((n) => Number(n.replace(/\./g, '').replace(',', '.')));
   const pintar = () => new Promise((listo) => requestAnimationFrame(() => setTimeout(listo)));
-  const leer = {
-    avocado: () => ({
-      comido: numeros(texto('.resumen-valor')),
-      meta: numeros(todos('.resumen-valor')[1].innerText),
-      macros: todos('.resumen .macro-valor').map((m) => numeros(m.innerText)),
-      agua: [/cumplida/.test(texto('.agua p')), ...numeros(texto('.agua p'))],
-      comidas: todos('.comidas .comida').map((c) => ({
-        cual: texto('h2', c).replace('Snacks', 'Entre comidas'),
-        total: numeros(texto('.comida-titulo p', c)),
-        registros: todos('.registros li', c).map((r) => [texto('.registro-nombre', r), ...numeros(texto('.registro-kcal', r))]),
-        macros: numeros(texto('.comida-macros', c)),
-      })),
-      suplementos: todos('.suplemento').map((s) => [texto('strong', s), s.querySelector('input').checked, numeros(texto('.suplemento-racha', s))[0] ?? 0]),
-    }),
-    nueva: () => ({
-      comido: numeros(texto('.resumen-lado strong')),
-      meta: numeros(todos('.resumen-lado strong')[1].innerText),
-      macros: todos('.tres-macros dd').map((m) => numeros(m.innerText)),
-      agua: [/cumplida/.test(texto('[aria-labelledby="t-agua"] p')), ...numeros(texto('[aria-labelledby="t-agua"] p'))],
-      comidas: ['desayuno', 'almuerzo', 'cena', 'snacks'].map((id) => {
-        const c = document.querySelector(`[aria-labelledby="t-${id}"]`);
-        return {
-          cual: texto('h2', c),
-          total: numeros(texto('.tarjeta-titulo p', c)),
-          registros: todos('.registros li', c).map((r) => [texto('.registro-texto strong', r), ...numeros(texto('.registro-kcal', r))]),
-          macros: todos('.comida-macros [aria-hidden]', c).flatMap((m) => numeros(m.innerText)),
-        };
-      }),
-      suplementos: todos('.marcar label').map((s) => [texto('strong', s), s.querySelector('input').checked, numeros(texto('.racha', s))[0] ?? 0]),
-    }),
-  }[cual];
+  const leer = () => ({
+    comido: numeros(texto(`.${av}resumen-valor`)),
+    meta: numeros(todos(`.${av}resumen-valor`)[1].innerText),
+    quedan: numeros(document.querySelector(`.${av}medidor svg`).getAttribute('aria-label')),
+    macros: todos(`.${av}resumen .${av}macro-valor`).map((m) => numeros(m.innerText)),
+    agua: [/cumplida/.test(texto(`.${av}agua p`)), ...numeros(texto(`.${av}agua p`))],
+    comidas: todos(`.${av}comidas .${av}comida`).map((c) => ({
+      cual: texto('h2', c),
+      total: numeros(texto(`.${av}comida-titulo p`, c)),
+      registros: todos(`.${av}registros li`, c).map((r) => [texto(`.${av}registro-nombre`, r), ...numeros(texto(`.${av}registro-kcal`, r))]),
+      // Aquí se leen en voz alta con su nombre completo: esos no se ven, y no se cuentan dos veces.
+      macros: (av ? todos(`.${av}comida-macros [aria-hidden]`, c) : todos(`.${av}comida-macros`, c)).flatMap((m) => numeros(m.innerText)),
+    })),
+    suplementos: todos(`.${av}suplemento`).map((s) => [texto('strong', s), s.querySelector('input').checked, numeros(texto(`.${av}suplemento-racha`, s))[0] ?? 0]),
+  });
   const hoyMismo = new Date(`${hoy}T12:00:00`);
   const puesto = (hoyMismo.getDay() + 6) % 7;
   const dias = [];
-  const boton = () => todos('.semana-dias button');
+  const boton = () => todos(`.${av}semana-dias button`);
   for (let semana = 0; semana < 4; semana++) {
     for (let i = 6; i >= 0 && dias.length < 21; i--) {
       if (semana === 0 && i > puesto) continue;
@@ -108,44 +95,22 @@ async function anotarEnAvocado(p, meta) {
   await p.getByRole('button', { name: 'Volver' }).tap();
 }
 
-async function restoDeAvocado(p) {
+/** Lo que dice Progreso: las calorías, los macros y el peso. */
+async function leerProgreso(p, av) {
   await p.locator('nav button', { hasText: 'Progreso' }).tap();
-  const [promedio, anotados, racha] = await textos(p.locator('.cifra-valor'));
+  const [promedio, anotados, racha] = await textos(p.locator(`.${av}cifra-valor`));
   await p.locator('details summary').tap();
   const progreso = {
     promedio: numeros(promedio), anotados: numeros(anotados)[0], racha: numeros(racha)[0],
-    dias: (await textos(p.locator('table tbody tr'))).map((t) => numeros(t.replace(/^.*? de \S+/, ''))),
-    macros: (await textos(p.locator('.macro-valor'))).map(numeros),
+    dias: (await p.locator('table tbody tr').evaluateAll((l) => l.map((f) => [...f.querySelectorAll('td')].map((c) => c.innerText).join(' ')))).map(numeros),
+    macros: (await textos(p.locator(`.${av}macro-valor`))).map(numeros),
   };
   await p.getByRole('button', { name: /^Ver todos/ }).tap();
-  const [kg] = numeros((await textos(p.locator('.peso-actual strong')))[0]);
+  const [kg] = numeros((await textos(p.locator(`.${av}peso-actual strong`)))[0]);
   const peso = {
-    kg, cambio: cambio((await textos(p.locator('.peso-detalle')))[0]),
-    lista: (await textos(p.locator('.peso-registro-kg'))).map((t) => numeros(t)[0]),
-    cambios: (await textos(p.locator('.peso-registro-cambio'))).map(cambio),
-  };
-  await p.locator('nav button', { hasText: 'Ajustes' }).tap();
-  const [bajada] = await Promise.all([p.waitForEvent('download'), p.getByRole('button', { name: /^Guardar una copia/ }).tap()]);
-  return { progreso, peso, nombre: bajada.suggestedFilename(), archivo: await bajada.path() };
-}
-
-async function restoDeLaNueva(p) {
-  const ir = (n) => p.locator('nav').getByRole('button', { name: n, exact: true }).tap();
-  await ir('Progreso');
-  const [frase] = await textos(p.locator('.franja p').last());
-  await p.locator('details summary').tap();
-  const progreso = {
-    promedio: numeros((await textos(p.locator('.franja .cifra')))[0]), anotados: numeros(frase)[0], racha: numeros(frase)[2] ?? 0,
-    dias: await p.locator('table tbody tr').evaluateAll((l) => l.map((f) => [...f.querySelectorAll('td')].map((c) => c.innerText).join(' '))).then((l) => l.map(numeros)),
-    macros: (await textos(p.locator('.macros dd'))).map(numeros),
-  };
-  await p.getByRole('button', { name: 'Ver mi peso' }).tap();
-  await p.getByRole('button', { name: /^Ver los/ }).tap();
-  const filas = p.locator('.filas');
-  const peso = {
-    kg: numeros((await textos(p.locator('.franja .cifra')))[0])[0], cambio: cambio((await textos(p.locator('.franja p').last()))[0]),
-    lista: (await textos(filas.locator('.fila-monto'))).map((t) => numeros(t)[0]),
-    cambios: (await textos(filas.locator('.fila-nota'))).map(cambio),
+    kg, cambio: cambio((await textos(p.locator(`.${av}peso-detalle`)))[0]),
+    lista: (await textos(p.locator(`.${av}peso-registro-kg`))).map((t) => numeros(t)[0]),
+    cambios: (await textos(p.locator(`.${av}peso-registro-cambio`))).map(cambio),
   };
   return { progreso, peso };
 }
@@ -156,25 +121,29 @@ for (const [quien, meta] of Object.entries({
   'subir de peso': { cuerpo: { ...base, sexo: 'mujer', nacimiento: '2001-12-23', alturaCm: 158, actividad: 'muy_activo', objetivo: 'subir', ritmo: 'rapido' } },
   'metas puestas a mano': { cuerpo: { ...base, actividad: 'sedentario', objetivo: 'mantener', ritmo: 'despacio' }, metaKcal: 2150, metaAguaMl: 1500 },
 })) {
-  prueba(`los mismos datos dan los mismos números que en Avocado: ${quien}`, {}, async ({ p, contexto, tocar }) => {
+  // Sin movimiento, para leer cada número de una vez: si no, al cambiar de día van contando.
+  prueba(`los mismos datos dan los mismos números que en Avocado: ${quien}`, { quieto: true }, async ({ p, contexto, tocar }) => {
     const q = await contexto.newPage();
     q.setDefaultTimeout(5000);
     await anotarEnAvocado(q, meta);
     const [saludo] = await textos(q.locator('h1'));
-    const antes = { dias: await q.evaluate(leerDias, { cual: 'avocado', hoy: HOY }), ...(await restoDeAvocado(q)) };
+    const antes = { dias: await q.evaluate(leerDias, { av: '', hoy: HOY }), ...(await leerProgreso(q, '')) };
+    await q.locator('nav button', { hasText: 'Ajustes' }).tap();
+    const [bajada] = await Promise.all([q.waitForEvent('download'), q.getByRole('button', { name: /^Guardar una copia/ }).tap()]);
+    const copia = await readFile(await bajada.path());
     await q.close();
 
     await tocar('Tienda');
     await tocar('Agregar Alimentación');
     await tocar('Abrir Alimentación');
-    await tocar('Ya uso Avocado: traer mis datos');
+    await tocar('Traer mis datos de Avocado');
     const [selector] = await Promise.all([p.waitForEvent('filechooser'), tocar('Escoger el archivo')]);
-    await selector.setFiles({ name: antes.nombre, mimeType: 'application/json', buffer: await readFile(antes.archivo) });
+    await selector.setFiles({ name: bajada.suggestedFilename(), mimeType: 'application/json', buffer: copia });
     for (const permiso of ['first', 'last']) await p.locator('.casilla')[permiso]().tap();
     await tocar('Traer estos datos');
     await tocar('Ver mi diario');
     igual(await textos(p.locator('h1')), [saludo]);
-    const ahora = { dias: await p.evaluate(leerDias, { cual: 'nueva', hoy: HOY }), ...(await restoDeLaNueva(p)) };
+    const ahora = { dias: await p.evaluate(leerDias, { av: 'av-', hoy: HOY }), ...(await leerProgreso(p, 'av-')) };
 
     igual(ahora.dias.length, 21);
     antes.dias.forEach((d, i) => {

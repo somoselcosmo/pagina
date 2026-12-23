@@ -6,7 +6,7 @@ import { diasAnotados, metaDe, racha, ultimosDias } from './cuentas';
 import Encabezado from './Encabezado';
 import Icono from './Icono';
 import Peso from './Peso';
-import { redondo } from './porciones';
+import { anchoDe, redondo } from './porciones';
 import type { DatosAlimentacion } from './tipos';
 
 interface Props {
@@ -18,7 +18,9 @@ interface Props {
 
 /** Marcas redondas para el eje: 0, 1.000, 2.000, 3.000… */
 function escala(maximo: number) {
-  const paso = maximo > 2500 ? 1000 : 500;
+  let paso = maximo > 2500 ? 1000 : 500;
+  // Si un día quedó con un número enorme por error, la gráfica no se llena de rayas.
+  while (maximo * 1.08 > paso * 7) paso *= 2;
   const tope = Math.max(paso, Math.ceil((maximo * 1.08) / paso) * paso);
   return { tope, marcas: Array.from({ length: tope / paso + 1 }, (_, i) => i * paso) };
 }
@@ -60,7 +62,11 @@ function LoQueComes({ datos, hoy }: { datos: DatosAlimentacion; hoy: string }) {
 
   return (
     <>
-      <section className="av-cifras" aria-label="Resumen de los últimos 7 días">
+      <section
+        className="av-cifras"
+        aria-label="Resumen de los últimos 7 días"
+        style={{ '--ancho': Math.max(SIETE_DE_SIETE, anchoDe(promedio?.kcal ?? 0)) } as CSSProperties}
+      >
         <Cifra etiqueta="Promedio" valor={redondo(promedio?.kcal ?? 0)} nota="kcal al día" />
         <Cifra etiqueta="Días anotados" valor={`${anotados} de 7`} nota="últimos 7 días" />
         <Cifra etiqueta="Racha" valor={redondo(seguidos)} nota={seguidos === 1 ? 'día seguido' : 'días seguidos'} />
@@ -160,6 +166,9 @@ function LoQueComes({ datos, hoy }: { datos: DatosAlimentacion; hoy: string }) {
     </>
   );
 }
+
+/** Lo que mide «7 de 7», en veces su letra. */
+const SIETE_DE_SIETE = 2.9;
 
 const Cifra = ({ etiqueta, valor, nota }: { etiqueta: string; valor: string; nota: string }) => (
   <div className="av-cifra">

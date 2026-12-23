@@ -1,7 +1,7 @@
 /* Agregar y quitar módulos, guardar una copia, traer datos y devolverse. */
 import { readFile } from 'node:fs/promises';
 import { comoAvocado, ejemplo, ejemploComida } from '../ejemplo.mjs';
-import { ALIMENTOS, cierto, correr, guardado, HOY, igual, prueba, texto } from './ayuda.mjs';
+import { ALIMENTOS, cierto, correr, dice, guardado, HOY, igual, prueba, texto } from './ayuda.mjs';
 
 const datos = ejemplo(HOY);
 const comida = ejemploComida(HOY, ALIMENTOS);
@@ -86,7 +86,7 @@ prueba('la copia baja al celular y al traerla en uno nuevo queda todo igual', { 
   // El permiso va en la copia: el diario abre de una vez.
   await tocarQ('Ir a Inicio');
   await tocarQ('Abrir Alimentación');
-  await q.locator('.diario').waitFor();
+  await q.locator('.av-resumen').waitFor();
   await otro.close();
   void contexto;
 });
@@ -131,9 +131,9 @@ prueba('un archivo que no sirve se explica y no cambia nada', lleno, async ({ p,
   const eran = await guardado(p, 'finanzas');
   await tocar('Ajustes');
   await tocar('Escoger un archivo');
-  for (const [contenido, dice] of [['', /vacío/], ['{"movimientos": [', /quedó incompleto/], ['{"app":"avocado","version":1}', /no tiene nada anotado/], ['{"app":"avocado","version":9}', /Actualiza la app/], ['%PDF-1.7', /no es una copia/]]) {
+  for (const [contenido, error] of [['', /vacío/], ['{"movimientos": [', /quedó incompleto/], ['{"app":"avocado","version":1}', /no tiene nada anotado/], ['{"app":"avocado","version":9}', /Actualiza la app/], ['%PDF-1.7', /no es una copia/]]) {
     await escogerArchivo(p, tocar, 'Escoger el archivo', contenido);
-    await p.locator('.error', { hasText: dice }).waitFor();
+    await p.locator('.error', { hasText: error }).waitFor();
   }
   igual(await guardado(p, 'finanzas'), eran);
 });
@@ -173,7 +173,7 @@ prueba('traer Avocado: pide permiso, trae todo y lleva al diario, que saluda por
   igual([quedo.pesos, quedo.cuerpo, quedo.agua, quedo.tomas], [comida.pesos, comida.cuerpo, comida.agua, comida.tomas]);
   cierto(quedo.permiso && quedo.permisoPeso, 'no quedó anotado el permiso');
   await tocar('Ver mi diario');
-  await p.locator('.diario').waitFor();
+  await p.locator('.av-resumen').waitFor();
   cierto(/^Buen(os días|as tardes|as noches), Persona Inventada$/.test(await texto(p.locator('h1'))), 'no saluda por el nombre');
 });
 
@@ -212,10 +212,11 @@ prueba('el atajo «Anotar un gasto» del ícono abre la hoja', { ...lleno, ruta:
 });
 
 prueba('el atajo «Anotar una comida» abre el buscador, y «atrás» vuelve al diario', { comida, ruta: '/?abrir=comida' }, async ({ p, tocar }) => {
-  await p.getByRole('textbox', { name: 'Buscar un alimento' }).waitFor();
+  await p.getByRole('searchbox', { name: 'Buscar un alimento' }).waitFor();
   igual(new URL(p.url()).search, '');
   await p.goBack();
-  await p.locator('.diario').waitFor();
+  await p.getByRole('searchbox').waitFor({ state: 'detached' });
+  await p.locator('.av-resumen').waitFor();
   await tocar('Volver a Inicio');
   await p.locator('#t-alimentacion').waitFor();
 });
@@ -223,7 +224,7 @@ prueba('el atajo «Anotar una comida» abre el buscador, y «atrás» vuelve al 
 for (const atajo of ['anotar', 'comida']) {
   prueba(`el atajo «${atajo}» no abre nada si el módulo no se ha agregado`, { ruta: `/?abrir=${atajo}` }, async ({ p }) => {
     await p.getByText('Aquí van tus módulos').waitFor();
-    igual(await p.locator('.hoja, .buscador').count(), 0);
+    igual(await p.locator('.hoja, .av-buscador').count(), 0);
   });
 }
 
@@ -306,7 +307,9 @@ prueba('dos pestañas abiertas se ponen de acuerdo', lleno, async ({ p, contexto
   await q.locator('.hoja').waitFor({ state: 'detached' });
   await p.bringToFront();
   await tocar('Abrir Finanzas');
-  igual(await texto(p.locator('.franja .cifra')), await texto(q.locator('.franja .cifra')));
+  const saldo = await texto(p.locator('.franja .cifra'));
+  await q.bringToFront(); // de fondo, un número a medio contar se queda esperando
+  await dice(q.locator('.franja .cifra'), saldo);
 });
 
 await correr();

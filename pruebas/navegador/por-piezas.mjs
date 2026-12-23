@@ -158,10 +158,10 @@ async function entrarALosDos(q) {
   cierto((await texto(q.locator('.franja .cifra'))) !== '$ 0', 'Finanzas abrió sin datos');
   await tocar('Volver a Inicio');
   await tocar('Abrir Alimentación');
-  await q.locator('.diario').waitFor();
+  await q.locator('.av-resumen').waitFor();
   await tocar('Agregar al almuerzo');
-  await q.getByRole('textbox', { name: 'Buscar un alimento' }).fill('arepa');
-  cierto((await q.locator('.fila-alimento .fila-titulo').allTextContents())[0].startsWith('Arepa'), 'no está la lista de alimentos');
+  await q.getByRole('searchbox', { name: 'Buscar un alimento' }).fill('arepa');
+  cierto((await q.locator('.av-fila-alimento-nombre').allTextContents())[0].startsWith('Arepa'), 'no está la lista de alimentos');
 }
 
 prueba('la primera vez baja solo la base, y cada módulo baja al agregarlo', { sinInternet: true }, async ({ p, contexto, tocar, aviso }) => {

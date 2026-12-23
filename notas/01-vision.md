@@ -48,6 +48,9 @@ Se planeó en tres entregas. La 3 quedó hecha junto con la 2:
 
 ## Etapas hasta poder venderla
 
+**Por ahora no se piensa en vender** (23 de diciembre): falta mucho para eso. Primero se pule cada
+app que se haga.
+
 | Etapa | Qué trae | Se pasa a la siguiente cuando… |
 |---|---|---|
 | **0. Preparar** ✔ | Cerrar las decisiones 1 a 5 | digo que el plan está listo: 22 de diciembre |

@@ -61,10 +61,10 @@ export default function Bienvenida({ datos, hoy, soloMeta = false, alTerminar, a
     setAtras(true);
     setPaso(paso - 1);
   };
-  // El gesto «atrás» del celular retrocede un paso en vez de salir.
-  useCapa(soloMeta || paso > 0, 'hoja', () => {
+  // El gesto «atrás» del celular retrocede un paso; desde el primero, sale.
+  useCapa(true, 'hoja', () => {
     retroceder();
-    return paso > (soloMeta ? 0 : 1);
+    return paso > 0;
   });
 
   const { nombre, sexo, actividad, objetivo, ritmo } = b;

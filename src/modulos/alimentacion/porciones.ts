@@ -6,6 +6,8 @@ const conDos = new Intl.NumberFormat('es-CO', { maximumFractionDigits: 2 });
 
 /** 1234,4 → '1.234' */
 export const redondo = (n: number) => entero.format(Math.round(n) || 0);
+/** Lo que mide un número así, en veces su letra: cada cifra 0,6 y el punto 0,27. Con eso se escoge una letra que quepa. */
+export const anchoDe = (n: number) => [...redondo(n)].reduce((suma, c) => suma + (c === '.' ? 0.27 : 0.6), 0);
 /** 78.5 → '78,5' */
 export const decimal = (n: number) => conUno.format(n);
 /** Mililitros en litros, sin redondear los cuartos: 1250 → '1,25' */

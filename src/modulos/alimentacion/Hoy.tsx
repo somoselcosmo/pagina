@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useMemo, type CSSProperties } from 'react';
 import { ajustes } from '../../base/ajustes';
 import { useCajon } from '../../base/cajon';
 import { sumarDias } from '../../base/fechas';
@@ -14,7 +14,7 @@ import { alimentacion } from './datos';
 import Encabezado from './Encabezado';
 import Icono, { type NombreIcono } from './Icono';
 import MedidorAguacate from './MedidorAguacate';
-import { cantidadConPeso, redondo } from './porciones';
+import { anchoDe, cantidadConPeso, redondo } from './porciones';
 import Suplementos from './Suplementos';
 import TiraSemana from './TiraSemana';
 import { fraseComida, nombreComida, type Comida, type DatosAlimentacion, type Nutrientes, type Registro } from './tipos';
@@ -38,6 +38,10 @@ export default function Hoy({ datos, hoy, fecha, alCambiarFecha, alAgregar, alTo
   const meta = metaDe(datos, hoy);
   const conRegistros = useMemo(() => diasAnotados(datos), [datos]);
   const anterior = delDia(datos, sumarDias(fecha, -1));
+  const anchos = {
+    '--ancho': Math.max(anchoDe(total.kcal), anchoDe(meta?.kcal ?? 0)),
+    '--ancho-macro': Math.max(...MACROS.map((m) => anchoDe(total[m]) + (meta ? anchoDe(meta[m]) : 0) + DE_GRAMOS)),
+  } as CSSProperties;
 
   return (
     <>
@@ -45,7 +49,7 @@ export default function Hoy({ datos, hoy, fecha, alCambiarFecha, alAgregar, alTo
 
       <TiraSemana fecha={fecha} hoy={hoy} alCambiar={alCambiarFecha} conRegistros={conRegistros} />
 
-      <section className={`av-resumen ${meta ? '' : 'av-sin-meta'}`} aria-label="Resumen del día">
+      <section className={`av-resumen ${meta ? '' : 'av-sin-meta'}`} aria-label="Resumen del día" style={anchos}>
         {meta && <Lado etiqueta="Comido" kcal={total.kcal} />}
         <MedidorAguacate consumido={total.kcal} meta={meta?.kcal ?? null} />
         {meta && <Lado etiqueta="Meta" kcal={meta.kcal} />}
@@ -83,6 +87,10 @@ export default function Hoy({ datos, hoy, fecha, alCambiarFecha, alAgregar, alTo
     </>
   );
 }
+
+/** Lo que mide «de» y «g» en «198 de 209 g», en veces su letra. */
+const DE_GRAMOS = 2.5;
+const MACROS = ['proteinas', 'carbohidratos', 'grasas'] as const;
 
 const Lado = ({ etiqueta, kcal }: { etiqueta: string; kcal: number }) => (
   <div className="av-resumen-lado">

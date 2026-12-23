@@ -10,7 +10,6 @@ import Ajustes from './pantallas/Ajustes';
 import Inicio from './pantallas/Inicio';
 import Tienda from './pantallas/Tienda';
 import TraerDatos, { type Fuente } from './pantallas/TraerDatos';
-import AvisoVersion from './piezas/AvisoVersion';
 import BarraAbajo from './piezas/BarraAbajo';
 import FaltaBajar from './piezas/FaltaBajar';
 import Icono from './piezas/Icono';
@@ -87,7 +86,6 @@ export default function App() {
 
   return (
     <div className="app" onPointerDownCapture={(e) => (toque.current = `${Math.round(e.clientY)}px`)}>
-      <AvisoVersion />
       <div className="pantalla" key={HONDO[lugar.en] ? lugar.en : 'base'} data-paso={paso} style={{ '--toque': toque.current } as CSSProperties}>
         {lugar.en === 'finanzas' && finanzas && (
           <finanzas.Pantalla

@@ -17,7 +17,7 @@ export default function FilaMovimiento({ m, cuando, nueva, alTocar }: Props) {
   const detalle = [cuando, m.nota].filter(Boolean).join(', ');
   return (
     <li>
-      <button type="button" className={`fila fila-con-icono${nueva ? ' fila-nueva' : ''}`} onClick={alTocar}>
+      <button type="button" className={`fila${nueva ? ' fila-nueva' : ''}`} onClick={alTocar}>
         <span className="ficha-icono">
           <IconoCategoria nombre={m.categoria} />
         </span>
