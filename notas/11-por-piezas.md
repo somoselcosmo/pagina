@@ -67,6 +67,9 @@ piezas quedaron resueltas:
 Esos números son buscando el instante a propósito: en el uso normal es muy raro. **Si me llega
 a pasar:** reinicio el celular y la abro otra vez. No borro los datos ni la desinstalo.
 
+Hay otra pequeña, que pasa hoy y también por piezas: el aviso «Hay una versión nueva» empuja la
+pantalla hacia abajo. Si justo estoy tocando un botón, puedo tocar otro. Queda por arreglar.
+
 ## Qué cuesta
 
 - **Agregar un módulo necesita internet, una sola vez.** Hoy no.
