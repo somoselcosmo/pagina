@@ -27,7 +27,7 @@ dice en «Si algo sale mal».
 
 ## 2. Pasar la app a `main`
 
-Le escribo a Claude: **«pásalo a main»**. Sin esa frase no lo hace. Van juntas Finanzas y
+Le escribo a Claude: **«pásalo a main»**. Sin mi permiso no lo hace. Van juntas Finanzas y
 Alimentación.
 
 Desde ahí, lo que llega a `main` se publica solo. Primero corren las pruebas de las cuentas:

@@ -9,8 +9,7 @@ movimientos.
 
 ## Cómo va
 
-**Las ocho están programadas (versión 0.5.0), en la rama.** Pasan a `main` cuando yo diga
-«pásalo a main».
+**Las ocho están programadas (versión 0.5.0).** Pasaron a `main` el 23 de diciembre.
 
 | Qué | Estado |
 |---|---|
@@ -140,7 +139,7 @@ recientes arriba. La nueva los pone.
 
 ## Qué sigue
 
-1. Digo «pásalo a main» y la pruebo en mi celular.
+1. La pruebo en mi celular.
 2. Digo qué cambio. Claude lo pule y se repiten todas las pruebas.
 3. Decido si Inicio, la Tienda y Finanzas toman también la letra y las formas (la 20 de
    [07](07-decisiones-abiertas.md)).
