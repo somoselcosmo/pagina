@@ -1,8 +1,9 @@
 import { useState } from 'react';
 import { ajustes } from '../base/ajustes';
+import { puedeCompartir } from '../base/archivos';
 import { useCajon } from '../base/cajon';
 import { copiaAtrasada, ultimoCambio, useDatosDeAqui } from '../base/copia';
-import { nombreDia } from '../base/fechas';
+import { nombreDia, sumarDias } from '../base/fechas';
 import { instalar, useInstalar } from '../base/instalar';
 import { useHoy } from '../base/useHoy';
 import { MODULOS, type IdModulo } from '../modulos/catalogo';
@@ -23,9 +24,11 @@ interface Props {
   alAbrir: (id: IdModulo) => void;
   alAnotar: (id: IdModulo) => void;
   alIrATienda: () => void;
+  /** En un celular nuevo: recuperar lo que hay en una copia */
+  alTraer: () => void;
 }
 
-export default function Inicio({ alAbrir, alAnotar, alIrATienda }: Props) {
+export default function Inicio({ alAbrir, alAnotar, alIrATienda, alTraer }: Props) {
   const a = useCajon(ajustes);
   const hoy = useHoy();
   const vacio = a.modulos.length === 0;
@@ -51,6 +54,9 @@ export default function Inicio({ alAbrir, alAnotar, alIrATienda }: Props) {
             <p>Cada módulo hace una cosa: llevar la plata, las comidas. En la Tienda escoges solo los que vas a usar.</p>
             <button type="button" className="boton" onClick={alIrATienda}>
               Abrir la Tienda
+            </button>
+            <button type="button" className="enlace" onClick={alTraer}>
+              Ya la usaba: traer mi copia
             </button>
           </section>
         )}
@@ -113,24 +119,54 @@ function AvisoInstalar() {
   );
 }
 
+/** Con «Ahora no», el recordatorio de la copia vuelve a los tres días. */
+const LUEGO = 'copia-luego';
+const DIAS_LUEGO = 3;
+
+/** Una copia que se queda en el mismo celular se pierde con él: por eso primero se ofrece mandarla. */
 function AvisoCopia({ hoy }: { hoy: string }) {
+  const [luego, setLuego] = useState(() => {
+    try {
+      return localStorage.getItem(LUEGO) ?? '';
+    } catch {
+      return '';
+    }
+  });
   const a = useCajon(ajustes);
   useDatosDeAqui(); // para que se vuelva a mirar cuando cambien
   const copiar = useCopia();
   const atraso = copiaAtrasada(a, ultimoCambio(), hoy);
-  if (atraso === null) return null;
+  // Si la fecha del celular se devolvió, el recordatorio no se queda escondido.
+  if (atraso === null || (hoy < luego && luego <= sumarDias(hoy, DIAS_LUEGO))) return null;
+  const mandar = puedeCompartir();
+  const dejar = () => {
+    const vuelve = sumarDias(hoy, DIAS_LUEGO);
+    setLuego(vuelve);
+    try {
+      localStorage.setItem(LUEGO, vuelve);
+    } catch {
+      /* la próxima vez vuelve a salir */
+    }
+  };
   return (
     <Recado
-      icono="descargar"
+      icono={mandar ? 'compartir' : 'descargar'}
       titulo={atraso === 'nunca' ? 'Todavía no tienes una copia' : `Hace ${atraso} días que no guardas una copia`}
       etiqueta="Copia de seguridad"
       botones={
-        <button type="button" className="boton boton-corto" onClick={() => copiar()}>
-          Guardar una copia
-        </button>
+        <>
+          <button type="button" className="boton boton-corto" onClick={() => copiar(mandar ? 'compartir' : 'descargar')}>
+            {mandar ? 'Mandarla a Drive' : 'Guardar una copia'}
+          </button>
+          <button type="button" className="boton boton-suave boton-corto" onClick={dejar}>
+            Ahora no
+          </button>
+        </>
       }
     >
-      <p>Tus datos están solo en este celular. Con una copia no los pierdes si se daña.</p>
+      <p>
+        Tus datos están solo en este celular. {mandar ? 'En tu Drive o en tu correo siguen ahí si se pierde o se daña.' : 'Con una copia no los pierdes si se daña.'}
+      </p>
     </Recado>
   );
 }

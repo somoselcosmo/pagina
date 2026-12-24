@@ -302,6 +302,9 @@ export const ultimoCambio = (): string => {
   return f > a ? f : a;
 };
 
+/** Cada cuántos días se recuerda la copia, si hay algo nuevo que perder. */
+const CADA = 7;
+
 /**
  * ¿Ya es hora de recordar la copia? Días que han pasado desde la última, 'nunca' si lleva
  * una semana sin hacer la primera, o null si todavía no hace falta.
@@ -311,6 +314,6 @@ export function copiaAtrasada(a: Ajustes, cambio: string, hoy: string): number |
   const desde = a.ultimaCopia || a.desde;
   if (!desde) return null;
   const dias = diasEntre(isoDe(new Date(desde)), hoy);
-  if (!a.ultimaCopia) return dias >= 7 ? 'nunca' : null;
-  return dias >= 30 ? dias : null;
+  if (dias < CADA) return null;
+  return a.ultimaCopia ? dias : 'nunca';
 }

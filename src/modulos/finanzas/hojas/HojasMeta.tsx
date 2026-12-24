@@ -30,7 +30,7 @@ export function FaltaMeta({ m }: { m: Meta }) {
   if (!a.esteMes) {
     return (
       <>
-        <Estado estado="bien">Ya apartaste lo de este mes</Estado>
+        <Estado estado="bien">Ya apartaste este mes</Estado>
         <span>Así llegas en {cuando}</span>
       </>
     );

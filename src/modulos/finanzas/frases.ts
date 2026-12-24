@@ -36,6 +36,6 @@ export function cuandoToca(fecha: string, hoy: string): string {
   if (d === 0) return 'Hoy';
   if (d === 1) return 'Mañana';
   if (d === -1) return 'Era ayer';
-  if (d < 0) return `Era hace ${-d} días`;
-  return d <= 10 ? `En ${d} días` : fechaCorta(fecha, hoy);
+  if (d < 0) return `Era hace ${-d}\u00a0días`;
+  return d <= 10 ? `En\u00a0${d}\u00a0días` : fechaCorta(fecha, hoy);
 }

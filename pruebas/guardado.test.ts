@@ -367,8 +367,9 @@ describe('recordar la copia', () => {
     expect(copiaAtrasada(a(el('2026-12-18')), el('2026-12-22'), '2026-12-22')).toBeNull();
     expect(copiaAtrasada(a(el('2026-12-10')), el('2026-12-22'), '2026-12-22')).toBe('nunca');
   });
-  it('después, cada 30 días y solo si hubo cambios', () => {
-    expect(copiaAtrasada(a(el('2026-01-01'), el('2026-12-01')), el('2026-12-22'), '2026-12-22')).toBeNull();
+  it('después, cada semana y solo si hubo cambios', () => {
+    expect(copiaAtrasada(a(el('2026-01-01'), el('2026-12-16')), el('2026-12-22'), '2026-12-22')).toBeNull();
+    expect(copiaAtrasada(a(el('2026-01-01'), el('2026-12-15')), el('2026-12-22'), '2026-12-22')).toBe(7);
     expect(copiaAtrasada(a(el('2026-01-01'), el('2026-11-01')), el('2026-12-22'), '2026-12-22')).toBe(51);
     expect(copiaAtrasada(a(el('2026-01-01'), el('2026-11-01')), el('2026-10-20'), '2026-12-22')).toBeNull();
   });

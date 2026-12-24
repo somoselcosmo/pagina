@@ -119,6 +119,48 @@ prueba('la copia baja al celular y al traerla en uno nuevo queda todo igual', { 
   void contexto;
 });
 
+const haceDias = (n) => new Date(new Date(`${HOY}T12:00:00`).getTime() - n * 86400000).toISOString();
+prueba('a la semana Inicio recuerda la copia, y se manda fuera del celular con un toque', {
+  ...lleno,
+  ajustes: { version: 1, nombre: '', modulos: ['finanzas'], desde: haceDias(60), ultimaCopia: haceDias(8) },
+  // El navegador de las pruebas no sabe compartir: se le enseña, como lo hace un celular.
+  antesDeAbrir: (_, contexto) =>
+    contexto.addInitScript(() => {
+      navigator.canShare = () => true;
+      navigator.share = async ({ files }) => {
+        if (window.arrepentirse) throw new DOMException('', 'AbortError');
+        window.mandado = { nombre: files[0].name, texto: await files[0].text() };
+      };
+    }),
+}, async ({ p, tocar, aviso }) => {
+  const recado = p.getByRole('region', { name: 'Copia de seguridad' });
+  await recado.getByText('Hace 8 días que no guardas una copia').waitFor();
+  // Si se arrepiente, no queda como hecha.
+  await p.evaluate(() => (window.arrepentirse = true));
+  await tocar('Mandarla a Drive');
+  await p.waitForTimeout(300);
+  cierto(await recado.isVisible(), 'se dio por hecha una copia que no salió');
+  await tocar('Ahora no');
+  await recado.waitFor({ state: 'detached' });
+  await p.reload();
+  await p.locator('#t-finanzas').waitFor();
+  igual(await recado.count(), 0, 'volvió a salir el mismo día');
+  await p.evaluate(() => localStorage.removeItem('copia-luego'));
+  await p.reload();
+  await tocar('Mandarla a Drive');
+  await aviso('Copia enviada');
+  await recado.waitFor({ state: 'detached' });
+  const { nombre, texto: contenido } = await p.evaluate(() => window.mandado);
+  igual(nombre, `copia-modulos-${HOY}.txt`);
+  igual(JSON.parse(contenido).datos.finanzas.movimientos.length, datos.movimientos.length);
+});
+
+prueba('en un celular nuevo, Inicio lleva directo a traer la copia', {}, async ({ p, tocar }) => {
+  await tocar('Ya la usaba: traer mi copia');
+  await p.getByRole('heading', { name: 'Traer datos' }).waitFor();
+  cierto(await p.getByRole('radio', { name: 'Esta app' }).isChecked(), 'no quedó escogida la copia de esta app');
+});
+
 prueba('una copia hecha con la versión anterior de la app se trae completa', {}, async ({ p, tocar }) => {
   const archivo = { formato: 'copia-de-modulos', version: 2, creada: `${HOY}T12:00:00.000Z`, nombre: 'Lucía', modulos: ['finanzas'], datos: { finanzas: datos, alimentacion: null } };
   await tocar('Ajustes');

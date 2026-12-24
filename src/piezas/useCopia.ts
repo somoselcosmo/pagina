@@ -9,7 +9,7 @@ export function useCopia() {
     async (via: Via = 'descargar') => {
       try {
         const nombre = await guardarCopia(via);
-        if (nombre) avisar({ texto: via === 'descargar' ? `Copia guardada en Descargas: ${nombre}` : 'Copia enviada' });
+        if (nombre) avisar({ texto: via === 'descargar' ? `Copia guardada en Descargas: ${nombre}` : 'Copia enviada. Mira que haya quedado allá' });
       } catch (e) {
         console.error(e);
         avisar({ texto: 'No se pudo guardar la copia. Vuelve a intentarlo.', error: true });

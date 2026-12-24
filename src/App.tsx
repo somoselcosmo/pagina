@@ -145,7 +145,7 @@ export default function App() {
             }}
           />
         )}
-        {lugar.en === 'inicio' && <Inicio alAbrir={abrir} alAnotar={(id) => setLugar(ANOTAR[id])} alIrATienda={() => setLugar({ en: 'tienda' })} />}
+        {lugar.en === 'inicio' && <Inicio alAbrir={abrir} alAnotar={(id) => setLugar(ANOTAR[id])} alIrATienda={() => setLugar({ en: 'tienda' })} alTraer={() => traer('copia')} />}
         {lugar.en === 'tienda' && <Tienda alAbrir={abrir} />}
         {lugar.en === 'ajustes' && <Ajustes alTraer={() => traer('copia')} />}
         {(lugar.en === 'inicio' || lugar.en === 'tienda' || lugar.en === 'ajustes') && (

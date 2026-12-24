@@ -40,6 +40,7 @@ export default function Ajustes({ alTraer }: { alTraer: () => void }) {
   const forma = useInstalar();
   const hoy = useHoy();
   const copiar = useCopia();
+  const mandar = puedeCompartir();
   const guardar = useGuardar();
   const [devolviendo, setDevolviendo] = useState(false);
 
@@ -52,14 +53,15 @@ export default function Ajustes({ alTraer }: { alTraer: () => void }) {
         <Seccion titulo="Copia de seguridad">
           <p>Tus datos están solo en este celular. Si se pierde, o si borras los datos del navegador, se van con él.</p>
           <p className="suave">{a.ultimaCopia ? `Última copia: ${momento(a.ultimaCopia, hoy)}` : 'Todavía no has guardado ninguna copia.'}</p>
-          <button type="button" className="boton" onClick={() => copiar('descargar')}>
-            <Icono nombre="descargar" tamano={20} /> Guardar una copia
-          </button>
-          {puedeCompartir() && (
-            <button type="button" className="boton boton-suave" onClick={() => copiar('compartir')}>
-              <Icono nombre="compartir" tamano={20} /> Mandar la copia a Drive o al correo
+          {mandar && (
+            <button type="button" className="boton" onClick={() => copiar('compartir')}>
+              <Icono nombre="compartir" tamano={20} /> Mandar a Drive o al correo
             </button>
           )}
+          <button type="button" className={mandar ? 'boton boton-suave' : 'boton'} onClick={() => copiar('descargar')}>
+            <Icono nombre="descargar" tamano={20} /> Guardar una copia
+          </button>
+          {mandar && <p className="ayuda">La que mandas queda fuera del celular. La que guardas queda aquí, en Descargas.</p>}
         </Seccion>
 
         <Seccion titulo="Traer datos">
