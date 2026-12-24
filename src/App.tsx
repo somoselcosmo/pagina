@@ -4,8 +4,8 @@ import { yaSeVioVolver } from './base/atras';
 import { pasarEncima } from './base/movimiento';
 import { pendiente } from './base/version';
 import { useCapa } from './base/useCapa';
-import type { IdModulo } from './modulos/catalogo';
-import type { VistaFinanzas } from './modulos/finanzas/contexto';
+import { ATAJOS } from './modulos/atajos';
+import { esModulo, modulo, type IdModulo, type Modulo } from './modulos/catalogo';
 import { usePaquete } from './modulos/paquetes';
 import Ajustes from './pantallas/Ajustes';
 import Inicio from './pantallas/Inicio';
@@ -18,8 +18,7 @@ import Icono from './piezas/Icono';
 type Seccion = 'inicio' | 'tienda' | 'ajustes';
 type Lugar =
   | { en: Seccion }
-  | { en: 'finanzas'; vista: VistaFinanzas; anotar?: boolean }
-  | { en: 'alimentacion'; anotar?: boolean }
+  | { en: IdModulo; vista: string; anotar?: boolean }
   | { en: 'traer'; fuente: Fuente; desde: Lugar };
 
 const SECCIONES = [
@@ -30,46 +29,36 @@ const SECCIONES = [
 
 const INICIO: Lugar = { en: 'inicio' };
 
-/** Por dónde se entra a cada módulo, y a dónde se va directo a anotar. */
-const ENTRADA: Record<IdModulo, Lugar> = {
-  finanzas: { en: 'finanzas', vista: 'resumen' },
-  alimentacion: { en: 'alimentacion' },
-};
-const ANOTAR: Record<IdModulo, Lugar> = {
-  finanzas: { en: 'finanzas', vista: 'resumen', anotar: true },
-  alimentacion: { en: 'alimentacion', anotar: true },
-};
+/** Por dónde se entra a cada módulo. Con `anotar`, directo a anotar. */
+const entrada = (id: IdModulo, anotar?: true): Lugar => ({ en: id, vista: modulo(id).entrada, anotar });
+const enModulo = (l: Lugar): l is Extract<Lugar, { vista: string }> => esModulo(l.en);
 
-const moduloDe = (l: Lugar): IdModulo | null => (l.en === 'finanzas' || l.en === 'alimentacion' ? l.en : null);
+/** El dibujo de cada módulo en Inicio o en la Tienda. */
+const dibujoAfuera = (m: Modulo) => `.modulo-${m.id} :is(.tarjeta-dibujo, .pintado) :is(${m.dibujoAfuera})`;
 
-/** El dibujo de cada módulo: en Inicio o en la Tienda, y adentro. */
-const DIBUJO_AFUERA = (id: IdModulo) => `.modulo-${id} :is(.tarjeta-dibujo, .pintado) :is(.marranito, .aguacate svg)`;
-const DIBUJO_ADENTRO: Record<IdModulo, string> = { finanzas: '.contenido .marranito', alimentacion: '.medidor svg, .inicio-aguacate' };
-
-/** Los atajos del ícono: «Anotar un gasto» abre la app con ?abrir=anotar, y «Anotar una comida», con ?abrir=comida. */
-const ATAJOS: Record<string, IdModulo> = { anotar: 'finanzas', comida: 'alimentacion' };
+/** Los atajos del ícono abren la app con ?abrir=… */
 function lugarInicial(): Lugar {
   const pide = new URLSearchParams(location.search).get('abrir');
   if (pendiente()) return { en: 'tienda' };
   if (!pide) return INICIO;
   history.replaceState(null, '', location.pathname);
-  const id = Object.hasOwn(ATAJOS, pide) ? ATAJOS[pide] : null;
-  return id && ajustes.valor().modulos.includes(id) ? ANOTAR[id] : INICIO;
+  const id = ATAJOS.find((x) => x.abrir === pide)?.modulo;
+  return id && ajustes.valor().modulos.includes(id) ? entrada(id, true) : INICIO;
 }
 
 /** A dónde lleva «atrás» desde cada lugar. */
 function anterior(l: Lugar): Lugar {
   if (l.en === 'traer') return l.desde;
-  if (l.en === 'finanzas' && l.vista !== 'resumen') return ENTRADA.finanzas;
+  if (enModulo(l) && l.vista !== modulo(l.en).entrada) return entrada(l.en);
   return INICIO;
 }
 
 /** Qué tan adentro queda cada lugar. */
-const HONDO: Record<Lugar['en'], number> = { inicio: 0, tienda: 0, ajustes: 0, finanzas: 1, alimentacion: 1, traer: 2 };
+const hondo = (l: Lugar) => (l.en === 'traer' ? 2 : enModulo(l) ? 1 : 0);
 /** Cómo se llegó a una pantalla: con eso se mueve (src/estilos/movimiento.css). Con «cambia» se queda quieta. */
 type Paso = 'arranca' | 'entra' | 'vuelve' | 'adelante' | 'atras' | 'cambia';
 function pasoDe(de: Lugar, a: Lugar): Paso {
-  const cambio = HONDO[a.en] - HONDO[de.en];
+  const cambio = hondo(a) - hondo(de);
   if (cambio) return cambio > 0 ? 'entra' : 'vuelve';
   // Entre Inicio, Tienda y Ajustes, por el lado de su botón.
   const [va, estaba] = [a, de].map((l) => SECCIONES.findIndex((s) => s.id === l.en));
@@ -82,20 +71,20 @@ export default function App() {
   const toque = useRef<string>(undefined);
   const setLugar = (a: Lugar) => {
     const ir = (yaSeMueve: boolean) => setDonde(({ lugar: de }) => ({ lugar: a, paso: yaSeMueve ? 'cambia' : pasoDe(de, a) }));
-    const [sale, entra] = [moduloDe(lugar), moduloDe(a)];
-    // Una hoja abierta, como la de la Tienda, se va bajando mientras tanto: debajo de ella, Finanzas entra sola.
-    // Alimentación no puede: es otra página completa.
+    const [sale, entra] = [lugar, a].map((l) => (enModulo(l) ? modulo(l.en) : null));
+    // Una hoja abierta, como la de la Tienda, se va bajando mientras tanto: debajo de ella, el módulo entra solo.
+    // Uno que va aparte no puede: es otra página completa.
     const conHoja = document.documentElement.classList.contains('con-hoja');
-    if (entra && !sale && (entra === 'alimentacion' || !(HONDO[lugar.en] || conHoja))) {
+    if (entra && !sale && (entra.aparte || !(hondo(lugar) || conHoja))) {
       // El dibujo va por delante de todo: si hay una hoja, o se va a abrir la de anotar, no viaja.
       const viaja = !conHoja && !('anotar' in a && a.anotar);
-      pasarEncima(ir, { va: 'entra', toque: toque.current, dibujo: viaja ? { antes: DIBUJO_AFUERA(entra), despues: DIBUJO_ADENTRO[entra] } : undefined });
-    } else if (sale && !HONDO[a.en]) {
-      pasarEncima(ir, { va: 'vuelve', dibujo: { antes: DIBUJO_ADENTRO[sale], despues: DIBUJO_AFUERA(sale) } });
+      pasarEncima(ir, { va: 'entra', toque: toque.current, dibujo: viaja ? { antes: dibujoAfuera(entra), despues: entra.dibujoAdentro } : undefined });
+    } else if (sale && !hondo(a)) {
+      pasarEncima(ir, { va: 'vuelve', dibujo: { antes: sale.dibujoAdentro, despues: dibujoAfuera(sale) } });
     } else ir(yaSeVioVolver());
   };
-  const finanzas = usePaquete('finanzas');
-  const alimentacion = usePaquete('alimentacion');
+  const aqui = enModulo(lugar) ? lugar : null;
+  const paquete = usePaquete(aqui && aqui.en);
 
   useCapa(lugar.en !== 'inicio', 'pantalla', () => {
     const a = anterior(lugar);
@@ -103,25 +92,22 @@ export default function App() {
     return a.en !== 'inicio'; // si todavía no llega a Inicio, «atrás» sigue sirviendo
   });
 
-  const abrir = (id: IdModulo) => setLugar(ENTRADA[id]);
+  const abrir = (id: IdModulo) => setLugar(entrada(id));
   const traer = (fuente: Fuente) => setLugar({ en: 'traer', fuente, desde: lugar });
 
   return (
     <div className="app" onPointerDownCapture={(e) => (toque.current = `${Math.round(e.clientY)}px`)}>
-      <div className="pantalla" key={HONDO[lugar.en] ? lugar.en : 'base'} data-paso={paso} style={{ '--toque': toque.current } as CSSProperties}>
-        {lugar.en === 'finanzas' && finanzas && (
-          <finanzas.Pantalla
-            vista={lugar.vista}
-            anotar={lugar.anotar}
-            alCambiarVista={(vista) => setLugar({ en: 'finanzas', vista })}
+      <div className="pantalla" key={hondo(lugar) ? lugar.en : 'base'} data-paso={paso} style={{ '--toque': toque.current } as CSSProperties}>
+        {aqui && paquete && (
+          <paquete.Pantalla
+            vista={aqui.vista}
+            anotar={aqui.anotar}
+            alCambiarVista={(vista) => setLugar({ en: aqui.en, vista })}
             alSalir={() => setLugar(INICIO)}
-            alTraer={() => traer('mis-finanzas')}
+            alTraer={() => traer(modulo(aqui.en).vieneDe ?? 'copia')}
           />
         )}
-        {lugar.en === 'alimentacion' && alimentacion && (
-          <alimentacion.Pantalla anotar={lugar.anotar} alSalir={() => setLugar(INICIO)} />
-        )}
-        {((lugar.en === 'finanzas' && !finanzas) || (lugar.en === 'alimentacion' && !alimentacion)) && (
+        {aqui && !paquete && (
           <>
             <header className="cabeza">
               <button type="button" className="boton-icono" onClick={() => setLugar(INICIO)} aria-label="Volver">
@@ -129,7 +115,7 @@ export default function App() {
               </button>
             </header>
             <main className="contenido">
-              <FaltaBajar id={lugar.en} />
+              <FaltaBajar id={aqui.en} />
             </main>
           </>
         )}
@@ -145,7 +131,7 @@ export default function App() {
             }}
           />
         )}
-        {lugar.en === 'inicio' && <Inicio alAbrir={abrir} alAnotar={(id) => setLugar(ANOTAR[id])} alIrATienda={() => setLugar({ en: 'tienda' })} alTraer={() => traer('copia')} />}
+        {lugar.en === 'inicio' && <Inicio alAbrir={abrir} alAnotar={(id) => setLugar(entrada(id, true))} alIrATienda={() => setLugar({ en: 'tienda' })} alTraer={() => traer('copia')} />}
         {lugar.en === 'tienda' && <Tienda alAbrir={abrir} />}
         {lugar.en === 'ajustes' && <Ajustes alTraer={() => traer('copia')} />}
         {(lugar.en === 'inicio' || lugar.en === 'tienda' || lugar.en === 'ajustes') && (

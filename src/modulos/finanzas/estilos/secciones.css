@@ -218,6 +218,11 @@
   color: var(--texto);
 }
 
+/* «de $ 5.000.000» pasa entero al otro renglón, y solo se parte si no cabe. */
+.avance-detalle span {
+  display: inline-block;
+}
+
 .avance-falta > span {
   display: flex;
 }

@@ -1,16 +1,13 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
 import {
-  ArchivoNoSirve, conPermiso, devolver, faltaPermiso, leerArchivo, MAX_ARCHIVO, planear, traer, useDatosDeAqui, type DatosModulos, type Leido, type Modo, type Plan,
+  ArchivoNoSirve, conPermiso, devolver, faltaPermiso, leerArchivo, loQueTrae, MAX_ARCHIVO, planear, traer, useDatosDeAqui, type DatosModulos, type Leido, type Modo, type Plan, type PlanModulo,
 } from '../base/copia';
 import { momento } from '../base/fechas';
-import { cuantos, dinero, enLista } from '../base/formato';
+import { cuantos, enLista } from '../base/formato';
 import { useGiro } from '../base/movimiento';
 import { useHoy } from '../base/useHoy';
-import * as traerA from '../modulos/alimentacion/paraTraer';
 import { AvisoSalud, FALTA_PERMISO, TextoPermisoPeso } from '../modulos/alimentacion/Permiso';
-import { modulo, type IdModulo } from '../modulos/catalogo';
-import { totales } from '../modulos/finanzas/cuentas';
-import * as traerF from '../modulos/finanzas/paraTraer';
+import type { IdModulo, Modulo } from '../modulos/catalogo';
 import { useGuardar } from '../piezas/avisos';
 import Casilla from '../piezas/Casilla';
 import Comparar from '../piezas/Comparar';
@@ -47,8 +44,6 @@ const PASOS: Record<Fuente, { abrir: string; boton: string; archivo: string; que
     queda: 'Si la copia está en otro celular, pásala a este por Drive o por correo.',
   },
 };
-
-const VER: Record<IdModulo, string> = { finanzas: 'Ver mis finanzas', alimentacion: 'Ver mi diario' };
 
 interface Props {
   /** Desde dónde se quiere traer, si ya se sabe */
@@ -100,13 +95,14 @@ export default function TraerDatos({ fuente: inicial, alVolver, alVer }: Props) 
   const conPeso = !falta.peso || acepta.peso;
   /** El archivo como quedaría guardado: sin el peso, si no se dio ese permiso. */
   const listo = useMemo(() => leido && conPermiso(leido, conPeso, new Date().toISOString()), [leido, conPeso]);
-  const { finanzas, alimentacion } = aqui;
-  const plan = useMemo(() => (listo && !hecho ? planear({ finanzas, alimentacion }, listo) : null), [listo, hecho, finanzas, alimentacion]);
+  // Los datos de cada módulo son los mismos mientras no cambien: con años de datos, el plan no se saca en cada toque.
+  const plan = useMemo(() => (listo && !hecho ? planear(aqui, listo) : null), [listo, hecho, ...Object.values(aqui)]);
 
-  const danado = leido ? [...(leido.finanzas ? traerF.loDanado(leido.finanzas.descartados) : []), ...(leido.alimentacion ? traerA.loDanado(leido.alimentacion.descartados) : [])] : [];
-  const trae = (['finanzas', 'alimentacion'] as const).filter((m) => leido?.[m]);
+  const trae = leido ? loQueTrae(leido) : [];
+  const danado = trae.flatMap((m) => m.loDanado(leido![m.id]!.descartados));
   const destino = trae.length === 1 ? trae[0] : null;
-  const ver = destino ? VER[destino] : 'Ir a Inicio';
+  const ver = destino ? destino.ver : 'Ir a Inicio';
+  const irAVer = () => alVer(destino && destino.id);
 
   const traerlo = async () => {
     if (!listo || !plan) return;
@@ -236,7 +232,7 @@ export default function TraerDatos({ fuente: inicial, alVolver, alVer }: Props) 
         {paso === '2-revisar' && plan && (
           <>
             {plan.yaEstaTodo ? (
-              <button type="button" className="boton" onClick={() => alVer(destino)}>
+              <button type="button" className="boton" onClick={irAVer}>
                 {ver}
               </button>
             ) : (
@@ -251,7 +247,7 @@ export default function TraerDatos({ fuente: inicial, alVolver, alVer }: Props) 
         )}
         {paso === '3-hecho' && (
           <>
-            <button type="button" className="boton" onClick={() => alVer(destino)}>
+            <button type="button" className="boton" onClick={irAVer}>
               {ver}
             </button>
             <button
@@ -279,23 +275,16 @@ const TITULO: Record<Fuente, string> = {
 };
 
 function LoQueTrae({ leido, plan, danado, hoy }: { leido: Leido; plan: Plan; danado: string[]; hoy: string }) {
-  const varios = plan.finanzas && leido.alimentacion;
   return (
     <section className="tarjeta">
       <h2>{TITULO[leido.de]}</h2>
       {leido.creada && <p className="suave">Hecha el {momento(leido.creada, hoy)}</p>}
-      {plan.finanzas && (
-        <>
-          {varios && <h3>Finanzas</h3>}
-          <Comparar filas={traerF.filasTotales(plan.finanzas.archivo, hoy)} />
-        </>
-      )}
-      {leido.alimentacion && (
-        <>
-          {varios && <h3>Alimentación</h3>}
-          <Comparar filas={[...(leido.nombre ? [['Nombre', leido.nombre] as [string, string]] : []), ...traerA.filasTotales(leido.alimentacion.datos, hoy)]} />
-        </>
-      )}
+      {plan.partes.map(({ m }) => (
+        <Fragment key={m.id}>
+          {plan.partes.length > 1 && <h3>{m.nombre}</h3>}
+          <Comparar filas={[...(m.conNombre && leido.nombre ? [['Nombre', leido.nombre] as [string, string]] : []), ...m.filas(leido[m.id]!.datos, hoy)]} />
+        </Fragment>
+      ))}
       {leido.de === 'mis-finanzas' && (
         <p className="ayuda">Compáralo con Mis Finanzas: el saldo está en Inicio, y el número de movimientos, al final de Ajustes.</p>
       )}
@@ -308,13 +297,12 @@ function LoQueTrae({ leido, plan, danado, hoy }: { leido: Leido; plan: Plan; dan
   );
 }
 
-/** Cuánto hay anotado en cada módulo, en pocas palabras. */
-const loAnotado = (f: number | undefined, a: number | undefined) =>
-  enLista([...(f === undefined ? [] : [cuantos(f, 'movimiento', 'movimientos')]), ...(a === undefined ? [] : [cuantos(a, 'alimento anotado', 'alimentos anotados')])]);
-
-function ComoTraerlo({ plan: { finanzas: f, alimentacion: a }, modo, alCambiar }: { plan: Plan; modo: Modo; alCambiar: (m: Modo) => void }) {
-  const nuevo = [...(f ? traerF.loNuevo(f.junta.nuevos) : []), ...(a ? traerA.loNuevo(a.junta.nuevos) : [])];
-  const distintos = (f?.junta.distintos ?? 0) + (a?.junta.distintos ?? 0);
+function ComoTraerlo({ plan: { partes }, modo, alCambiar }: { plan: Plan; modo: Modo; alCambiar: (m: Modo) => void }) {
+  const nuevo = partes.flatMap(({ m, junta }) => m.loNuevo(junta));
+  const distintos = partes.reduce((n, p) => n + p.junta.distintos, 0);
+  /** Cuánto hay anotado en cada módulo, en pocas palabras. */
+  const loAnotado = (de: 'aqui' | 'archivo') => enLista(partes.map((p) => p.m.cuanto(p[de])));
+  const comoQueda = (datos: (p: PlanModulo) => unknown) => partes.map((p) => p.m.comoQueda?.(datos(p)) ?? '').join('');
   return (
     <section className="tarjeta">
       <h2>Aquí ya hay datos. ¿Qué hacemos con ellos?</h2>
@@ -330,7 +318,7 @@ function ComoTraerlo({ plan: { finanzas: f, alimentacion: a }, modo, alCambiar }
               <>
                 {nuevo.length ? `El archivo agrega ${enLista(nuevo)}. ` : 'El archivo no trae nada nuevo. '}
                 Lo que ya tienes aquí no cambia.
-                {f && ` El saldo queda en ${dinero(f.juntos.saldo)}.`}
+                {comoQueda((p) => p.junta.datos)}
                 {distintos > 0 && (
                   <em>
                     {cuantos(distintos, 'cosa está distinta', 'cosas están distintas')} en los dos lados: se {distintos === 1 ? 'queda' : 'quedan'} como aquí.
@@ -342,9 +330,7 @@ function ComoTraerlo({ plan: { finanzas: f, alimentacion: a }, modo, alCambiar }
           {
             valor: 'reemplazar',
             titulo: 'Dejar solo lo del archivo',
-            detalle: `Quita lo que hay aquí (${loAnotado(f?.aqui.movimientos, a?.aqui.registros)}) y deja lo del archivo (${loAnotado(f?.archivo.movimientos, a?.archivo.registros)}).${
-              f ? ` El saldo queda en ${dinero(f.archivo.saldo)}.` : ''
-            }`,
+            detalle: `Quita lo que hay aquí (${loAnotado('aqui')}) y deja lo del archivo (${loAnotado('archivo')}).${comoQueda((p) => p.archivo)}`,
           },
         ]}
       />
@@ -352,11 +338,11 @@ function ComoTraerlo({ plan: { finanzas: f, alimentacion: a }, modo, alCambiar }
   );
 }
 
-function Totales({ aqui, modulos, hoy }: { aqui: DatosModulos; modulos: readonly IdModulo[]; hoy: string }) {
+function Totales({ aqui, modulos, hoy }: { aqui: DatosModulos; modulos: readonly Modulo[]; hoy: string }) {
   return modulos.map((m) => (
-    <section className="tarjeta" key={m}>
-      <h2>{modulo(m).nombre}</h2>
-      <Comparar filas={m === 'finanzas' ? traerF.filasTotales(totales(aqui.finanzas), hoy) : traerA.filasTotales(aqui.alimentacion, hoy)} />
+    <section className="tarjeta" key={m.id}>
+      <h2>{m.nombre}</h2>
+      <Comparar filas={m.filas(aqui[m.id], hoy)} />
     </section>
   ));
 }

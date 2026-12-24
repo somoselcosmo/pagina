@@ -6,6 +6,7 @@ import { useHoy } from '../../base/useHoy';
 import { useGuardar } from '../../piezas/avisos';
 import BarraAbajo from '../../piezas/BarraAbajo';
 import Icono from '../../piezas/Icono';
+import type { PropsPantalla } from '../ficha';
 import { Contexto, SIN_FILTRO, type EnFinanzas, type HojaFinanzas, type VistaFinanzas } from './contexto';
 import { filtrar, type Buscado } from './cuentas';
 import { finanzas } from './datos';
@@ -33,16 +34,8 @@ const SECCIONES = [
   { id: 'metas', texto: 'Metas', icono: 'metas' },
 ] as const;
 
-interface Props {
-  vista: VistaFinanzas;
-  alCambiarVista: (v: VistaFinanzas) => void;
-  alSalir: () => void;
-  alTraer: () => void;
-  /** Entrar con la hoja de anotar ya abierta */
-  anotar?: boolean;
-}
-
-export default function Finanzas({ vista, alCambiarVista, alSalir, alTraer, anotar }: Props) {
+export default function Finanzas({ vista: v, alCambiarVista, alSalir, alTraer, anotar }: PropsPantalla) {
+  const vista = v as VistaFinanzas;
   const datos = useCajon(finanzas);
   const hoy = useHoy();
   const guardar = useGuardar();

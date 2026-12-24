@@ -38,7 +38,7 @@ export default function Metas() {
                   {...aspecto(m.nombre, m)}
                   cifras={
                     <>
-                      <b>{p.plata(a.ahorrado)}</b> de&nbsp;{p.plata(m.objetivo)}
+                      <b>{p.plata(a.ahorrado)}</b> <span>de {p.plata(m.objetivo)}</span>
                     </>
                   }
                   alTocar={() => abrir({ que: 'meta', id: m.id })}
@@ -86,7 +86,7 @@ function Lado({ tipo, titulo, icono, color }: { tipo: TipoDeuda; titulo: string;
               color={color}
               cifras={
                 <>
-                  <b>{p.plata(a.pagado)}</b> de&nbsp;{p.plata(d.monto)}
+                  <b>{p.plata(a.pagado)}</b> <span>de {p.plata(d.monto)}</span>
                 </>
               }
               alTocar={() => abrir({ que: 'deuda', id: d.id })}

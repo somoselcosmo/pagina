@@ -2,14 +2,8 @@ import { useSyncExternalStore } from 'react';
 import { ajustes, ponerModulo } from '../base/ajustes';
 import { completar, conTurno, NoAbrio, NoBajo, NoEsElMismo, sePuedeGuardar, type Archivo } from '../base/bajar';
 import { actualizarYSeguir, completarLaNueva, hayOtraVersion } from '../base/version';
-import type { IdModulo } from './catalogo';
-
-/** El código de cada módulo. No se pide hasta que esté completo en el celular. */
-const CODIGO = {
-  finanzas: () => import('./finanzas/paquete-finanzas'),
-  alimentacion: () => import('./alimentacion/paquete-alimentacion'),
-};
-type Paquete<I extends IdModulo> = Awaited<ReturnType<(typeof CODIGO)[I]>>;
+import { modulo, type IdModulo } from './catalogo';
+import type { Paquete } from './ficha';
 
 /** La lista va dentro de la página: así siempre es la de esta versión. Con `npm run dev` no hay. */
 const LISTA = JSON.parse(document.getElementById('paquetes')?.textContent ?? 'null') as Record<IdModulo, Archivo[]> | null;
@@ -20,7 +14,7 @@ async function guardarlo(id: IdModulo, aFondo = false) {
 }
 
 export type Estado = 'sin-bajar' | 'bajando' | 'listo' | 'falta';
-const listos = new Map<IdModulo, unknown>();
+const listos = new Map<IdModulo, Paquete>();
 const estados = new Map<IdModulo, Estado>();
 const enCurso = new Map<IdModulo, Promise<void>>();
 const oyentes = new Set<() => void>();
@@ -46,7 +40,8 @@ export function cargar(id: IdModulo): Promise<void> {
         if (e instanceof NoBajo) throw e;
         sinGuardar = e; // no cupo, por ejemplo: se puede usar, pero hay que decirlo
       });
-      if (!listos.has(id)) listos.set(id, await CODIGO[id]().catch((e) => arreglar(id, e)));
+      // El código no se pide hasta que esté completo en el celular.
+      if (!listos.has(id)) listos.set(id, await modulo(id).codigo().catch((e) => arreglar(id, e)));
       poner(id, 'listo');
     } catch (e) {
       if (!listos.has(id)) poner(id, 'falta');
@@ -115,10 +110,10 @@ const suscribir = (f: () => void) => {
   oyentes.add(f);
   return () => oyentes.delete(f);
 };
-export const useEstado = (id: IdModulo): Estado => useSyncExternalStore(suscribir, () => estados.get(id) ?? 'sin-bajar');
+export const useEstado = (id: IdModulo | null): Estado => useSyncExternalStore(suscribir, () => (id && estados.get(id)) ?? 'sin-bajar');
 /** El módulo que se está agregando, si hay alguno. */
 export const useAgregando = () => useSyncExternalStore(suscribir, () => agregando);
 /** El módulo, solo si ya está listo. */
-export function usePaquete<I extends IdModulo>(id: I): Paquete<I> | null {
-  return useEstado(id) === 'listo' ? (listos.get(id) as Paquete<I>) : null;
+export function usePaquete(id: IdModulo | null): Paquete | null {
+  return useEstado(id) === 'listo' ? listos.get(id!)! : null;
 }

@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useColorDeBarra } from '../../base/tema';
 import { useGuardar } from '../../piezas/avisos';
+import type { PropsPantalla } from '../ficha';
 import App from './avocado/App';
 import { nombreComida } from './avocado/lib/nutricion';
 import { prestarPagina } from './pagina';
@@ -14,14 +15,8 @@ const BARRA = { claro: '#F3F6E6', oscuro: '#11170D' };
 /** La comida que toca a esta hora. */
 const comidaDe = (hora: number): Comida => (hora < 4 ? 'snacks' : hora < 11 ? 'desayuno' : hora < 16 ? 'almuerzo' : hora < 18 ? 'snacks' : 'cena');
 
-interface Props {
-  /** Entrar directo a agregar una comida */
-  anotar?: boolean;
-  alSalir: () => void;
-}
-
 /** Avocado, la misma aplicación, ocupando toda la página. Lo que lo une con la app está en puente.ts. */
-export default function Alimentacion({ anotar, alSalir }: Props) {
+export default function Alimentacion({ anotar, alSalir }: PropsPantalla) {
   const guardar = useGuardar({ seguidos: true });
   const [lugar] = useState(() => Object.assign(document.createElement('div'), { id: 'root' }));
   const [lista, setLista] = useState(false);

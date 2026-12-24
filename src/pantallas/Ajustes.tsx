@@ -1,16 +1,12 @@
-import { useState } from 'react';
+import { Fragment, useState } from 'react';
 import { ajustes } from '../base/ajustes';
 import { puedeCompartir } from '../base/archivos';
 import { useCajon } from '../base/cajon';
-import { antes, devolver, useDatosDeAqui, type DatosModulos } from '../base/copia';
-import { mayuscula, momento } from '../base/fechas';
-import { cuantos, dinero, enLista } from '../base/formato';
+import { antes, devolver, enLaFoto, useDatosDeAqui } from '../base/copia';
+import { momento } from '../base/fechas';
 import { instalar, useInstalar } from '../base/instalar';
 import { cambiarTema, useTema, type Tema } from '../base/tema';
 import { useHoy } from '../base/useHoy';
-import { loQueHay } from '../modulos/alimentacion/paraTraer';
-import { modulo } from '../modulos/catalogo';
-import { saldo } from '../modulos/finanzas/cuentas';
 import { NOMBRE } from '../nombre';
 import { useGuardar } from '../piezas/avisos';
 import Comparar from '../piezas/Comparar';
@@ -25,11 +21,6 @@ const TEMAS: readonly { valor: Tema; texto: string; icono: NombreIcono }[] = [
   { valor: 'oscuro', texto: 'Oscuro', icono: 'luna' },
 ];
 
-/** Lo que tiene un módulo, en una línea. */
-const loDe = {
-  finanzas: (d: DatosModulos['finanzas']) => `${cuantos(d.movimientos.length, 'movimiento', 'movimientos')}, saldo ${dinero(saldo(d))}`,
-  alimentacion: (d: DatosModulos['alimentacion']) => mayuscula(enLista(loQueHay(d))) || NADA,
-};
 const NADA = 'Nada anotado';
 
 export default function Ajustes({ alTraer }: { alTraer: () => void }) {
@@ -116,30 +107,18 @@ export default function Ajustes({ alTraer }: { alTraer: () => void }) {
           }}
         >
           <p>El {momento(foto.fecha, hoy)} trajiste datos de un archivo. Al devolverte, queda lo que había en ese momento:</p>
-          {foto.finanzas !== undefined && (
-            <>
-              <h3>{modulo('finanzas').nombre}</h3>
+          {enLaFoto(foto).map((m) => (
+            <Fragment key={m.id}>
+              <h3>{m.nombre}</h3>
               <Comparar
                 frases
                 filas={[
-                  ['Ahora', loDe.finanzas(aqui.finanzas)],
-                  ['Antes', foto.finanzas ? loDe.finanzas(foto.finanzas) : NADA],
+                  ['Ahora', m.enUnaLinea(aqui[m.id]) || NADA],
+                  ['Antes', (foto[m.id] && m.enUnaLinea(foto[m.id])) || NADA],
                 ]}
               />
-            </>
-          )}
-          {foto.alimentacion !== undefined && (
-            <>
-              <h3>{modulo('alimentacion').nombre}</h3>
-              <Comparar
-                frases
-                filas={[
-                  ['Ahora', loDe.alimentacion(aqui.alimentacion)],
-                  ['Antes', foto.alimentacion ? loDe.alimentacion(foto.alimentacion) : NADA],
-                ]}
-              />
-            </>
-          )}
+            </Fragment>
+          ))}
           <p>Lo que hayas anotado después de traer el archivo se pierde.</p>
         </Confirmar>
       )}

@@ -1,7 +1,6 @@
 /*
- * Cada módulo se ve con sus colores también por fuera: en su tarjeta de Inicio, en la Tienda y en su ficha.
- * Finanzas usa los de la app (src/estilos/base.css). Los de Alimentación son los de Avocado (avocado/estilos.css),
- * y pruebas/contraste.test.ts revisa que sigan siendo los mismos.
+ * Los colores del módulo por fuera: en su tarjeta de Inicio, en la Tienda y en su ficha. Son los de Avocado
+ * (avocado/estilos.css), y pruebas/contraste.test.ts revisa que sigan siendo los mismos.
  */
 
 .modulo-alimentacion {

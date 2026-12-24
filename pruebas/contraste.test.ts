@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import css from '../src/estilos/base.css?raw';
 import deAvocado from '../src/modulos/alimentacion/avocado/estilos.css?raw';
-import porFuera from '../src/modulos/colores.css?raw';
+import porFuera from '../src/modulos/alimentacion/porFuera.css?raw';
 import delAguacate from '../src/modulos/dibujos/aguacate.css?raw';
 import delMarranito from '../src/modulos/dibujos/marranito.css?raw';
 import deFinanzas from '../src/modulos/finanzas/estilos/colores.css?raw';

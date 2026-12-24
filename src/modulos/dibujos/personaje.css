@@ -11,14 +11,6 @@
   height: var(--alto, 124px);
 }
 
-.personaje.de-finanzas {
-  aspect-ratio: 320 / 236;
-}
-
-.personaje.de-alimentacion {
-  aspect-ratio: 264 / 364;
-}
-
 .personaje > div {
   grid-area: 1 / 1;
   min-width: 0;

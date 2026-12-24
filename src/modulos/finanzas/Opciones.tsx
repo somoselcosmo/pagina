@@ -3,13 +3,13 @@ import { descargar } from '../../base/archivos';
 import { mesEnFrase } from '../../base/fechas';
 import { enLista } from '../../base/formato';
 import { useAviso } from '../../piezas/avisos';
+import BorrarDatos from '../../piezas/BorrarDatos';
 import Icono from '../../piezas/Icono';
 import Seccion from '../../piezas/Seccion';
 import Segmento from '../../piezas/Segmento';
 import { Ficha, FichaCategoria } from './categorias';
 import { useFinanzas } from './contexto';
 import { csvMovimientos } from './excel';
-import HojaBorrar from './HojaBorrar';
 import { BotonNuevo, Fila } from './piezas/partes';
 import type { TipoMovimiento } from './tipos';
 
@@ -82,7 +82,7 @@ export default function Opciones({ alTraer }: { alTraer: () => void }) {
           Borrar los datos de Finanzas
         </BotonNuevo>
       </Seccion>
-      {borrando && <HojaBorrar alCerrar={() => setBorrando(false)} />}
+      {borrando && <BorrarDatos de="finanzas" alCerrar={() => setBorrando(false)} />}
     </>
   );
 }

@@ -1,12 +1,13 @@
 # Proteger mis datos
 
-**Está por decidir** ([decisión 23](07-decisiones-abiertas.md)). Pregunté si es fácil o difícil guardar
-los datos en Google Drive.
+**La opción A está hecha** en la versión 0.9.0, en la rama ([16](16-un-modulo-nuevo.md)). **La B está por
+decidir** ([decisión 23](07-decisiones-abiertas.md)). Pregunté si es fácil o difícil guardar los datos en
+Google Drive.
 
 **Respuesta corta:** ni muy fácil ni muy difícil. Guardar en Drive **con un toque** se puede hacer sin
 servidor. Que se guarde **solo, sin tocar nada**, necesita un servidor.
 
-## Cómo está hoy
+## Cómo estaba en la 0.8.2
 
 - Todo vive en mi celular. Si se pierde, se pierde lo que no esté en una copia.
 - En Ajustes ya hay un botón, **Mandar la copia a Drive o al correo**. Abre el menú de compartir del
@@ -20,11 +21,11 @@ Marcas: ✅ dicho por Google · 🧮 cálculo o conclusión de Claude.
 
 | Opción | Lo bueno | Lo malo | Qué tan difícil 🧮 |
 |---|---|---|---|
-| **A. Mejorar lo que ya hay** ⭐ primero | El aviso sale cada semana y su botón manda la copia a Drive. Sin cuentas ni permisos nuevos | Escojo Drive cada vez, y se van juntando archivos | Fácil |
+| **A. Mejorar lo que ya hay** ⭐ hecha | El aviso sale cada semana y su botón manda la copia a Drive. Sin cuentas ni permisos nuevos | Escojo Drive cada vez, y se van juntando archivos | Fácil |
 | **B. Conectar con Google Drive** ⭐ después | Un toque en «Guardar en Drive», y se actualiza el mismo archivo. En un celular nuevo, los datos se traen de ahí | Hay que tocar el botón: sin servidor, Google pide un toque para renovar el permiso ✅. Yo tengo que registrar la app en Google | Mediano |
 | **C. Que se guarde solo** | No hay que acordarse de nada | Necesita un servidor que cuide el permiso de cada persona ✅. Más código, más cuidado y más ley | Difícil. Va con las cuentas, en la etapa 3 |
 
-**Recomendación:** hacer la A ya, y la B después si escoger Drive cada vez me cansa.
+**Recomendación:** con la A basta por ahora. La B, después, si escoger Drive cada vez me cansa.
 
 ## Si hacemos la B
 

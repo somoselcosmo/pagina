@@ -55,3 +55,5 @@ las otras notas hasta que las apruebe.
 | 2026-12-24 | **La 0.8.0 pasa a `main`:** toda la app con el mismo estilo. Me toca probarla en mi celular. |
 | 2026-12-24 | Encontré que «atrás» me sacaba de la app en vez de llevarme a los módulos. Arreglado en la 0.8.1, en la rama ([14](14-mismo-estilo.md)). |
 | 2026-12-24 | Pedí quitar la franja clara de abajo en modo oscuro: hecho en la 0.8.2, en la rama ([14](14-mismo-estilo.md)). Pregunté por guardar los datos en Google Drive: las opciones están en la [15](15-proteger-mis-datos.md) y falta que yo decida (decisión 23). |
+| 2026-12-24 | **Todavía no se pasa nada a `main`.** Primero se arreglan detalles, y después se crean módulos nuevos. |
+| 2026-12-24 | Programada la versión 0.9.0, en la rama: el aviso de la copia sale cada semana y la manda a Drive, detalles arreglados, y cada módulo se conecta en un solo sitio ([16](16-un-modulo-nuevo.md)). |

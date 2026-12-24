@@ -1,6 +1,6 @@
 import { ajustes, leerNombre } from '../../base/ajustes';
 import { abrirCapa as abrirCapaDeLaApp } from '../../base/atras';
-import { borrarDatos, tomarFotoDeAlimentacion } from '../../base/copia';
+import { borrarDatos, tomarFoto } from '../../base/copia';
 import { cambiarTema, temaElegido, type Tema } from '../../base/tema';
 import { perfilDe } from './cuentas';
 import { alimentacion } from './datos';
@@ -115,7 +115,7 @@ async function guardar(de: Map<string, string | null>) {
       suyos = null;
       return borrarDatos('alimentacion');
     }
-    await tomarFotoDeAlimentacion();
+    await tomarFoto('alimentacion');
   }
   if (nombre !== null && nombre !== ajustes.valor().nombre) await ajustes.cambiar((a) => ({ ...a, nombre: nombre! }));
   const ahora = new Date().toISOString();

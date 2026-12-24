@@ -7,6 +7,7 @@ import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
 import paquete from './package.json' with { type: 'json' };
 import avocado from './src/modulos/alimentacion/copiado.json' with { type: 'json' };
+import { ATAJOS } from './src/modulos/atajos.ts';
 import { NOMBRE, NOMBRE_CORTO } from './src/nombre.ts';
 
 /** Pone el nombre de la app en index.html, para que viva en un solo sitio (src/nombre.ts). */
@@ -124,10 +125,7 @@ export default defineConfig({
           { src: 'iconos/icono-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
           { src: 'iconos/icono-recortable.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
         ],
-        shortcuts: [
-          { name: 'Anotar un gasto', url: './?abrir=anotar', icons: [{ src: 'iconos/icono-192.png', sizes: '192x192', type: 'image/png' }] },
-          { name: 'Anotar una comida', url: './?abrir=comida', icons: [{ src: 'iconos/icono-192.png', sizes: '192x192', type: 'image/png' }] },
-        ],
+        shortcuts: ATAJOS.map((a) => ({ name: a.nombre, url: `./?abrir=${a.abrir}`, icons: [{ src: 'iconos/icono-192.png', sizes: '192x192', type: 'image/png' }] })),
       },
     }),
   ],

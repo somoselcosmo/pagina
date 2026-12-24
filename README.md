@@ -46,7 +46,5 @@ y `AVOCADO`. Si no están, se saltan. Con `SITIO=github` todo se prueba como en 
 | `wrangler.jsonc` | Cómo se publicará en Cloudflare |
 | `pruebas/` | Las pruebas y los datos inventados que usan |
 
-**Para agregar un módulo:** ponerlo en `src/modulos/catalogo.ts`, hacer su dibujo en
-`src/modulos/dibujos/`, escoger sus colores en `src/modulos/colores.css`, decir qué se baja en
-su `paquete-….ts`, anotarlo en `src/modulos/paquetes.ts` y conectarlo en `src/App.tsx`. Lo que usen varios módulos va en la
-base: si uno usa algo de otro, la app no se arma y dice cuál.
+**Para agregar un módulo:** hacer su carpeta en `src/modulos/` con su ficha y ponerlo en la lista de
+`src/modulos/catalogo.ts`. Los pasos están en [la nota 16](notas/16-un-modulo-nuevo.md).

@@ -1,0 +1,60 @@
+import { mayuscula } from '../../base/fechas';
+import { cuantos, enLista } from '../../base/formato';
+import Aguacate from '../dibujos/Aguacate';
+import type { Ficha } from '../ficha';
+import { alimentacion } from './datos';
+import { juntar, type Junta } from './juntar';
+import { estaVacio, leerAlimentacion, type Descartados } from './leer';
+import { filasTotales, loDanado, loNuevo, loQueHay } from './paraTraer';
+import './porFuera.css';
+import type { DatosAlimentacion } from './tipos';
+
+export const ficha: Ficha<DatosAlimentacion, Descartados> = {
+  nombre: 'Alimentación',
+  frase: 'Anota lo que comes y mira cómo van tus calorías, el agua y el peso.',
+  estado: 'listo',
+  hace: [
+    'Diario de comidas, con más de 100 alimentos y platos colombianos',
+    'Tu meta de calorías, que sale de tu peso, tu altura, tu edad y tu ejercicio',
+    'Agua, peso y suplementos',
+    'Tus propios alimentos, con los datos de la etiqueta',
+    'Tu progreso de la semana',
+  ],
+  guarda: 'Lo que comes, el agua, los suplementos, tu peso y los datos con que se calcula tu meta. Son datos de salud: se quedan en tu celular y los puedes borrar cuando quieras.',
+
+  Dibujo: ({ aLapiz, parte }) => (aLapiz ? <Aguacate parte={parte} /> : <Aguacate parte={1} desde={1} />),
+  forma: '264 / 364',
+  dibujoAfuera: '.aguacate svg',
+  dibujoAdentro: '.medidor svg, .inicio-aguacate',
+
+  codigo: () => import('./paquete-alimentacion'),
+  entrada: 'avocado',
+  aparte: true,
+
+  cajon: alimentacion,
+  leer: leerAlimentacion,
+  vacio: estaVacio,
+  // Solo con el permiso ya hay algo que borrar.
+  sinNada: (d) => estaVacio(d) && !d.permiso,
+  conNombre: true,
+
+  vieneDe: 'avocado',
+  juntar,
+  // El permiso que ya se dio aquí sigue valiendo.
+  reemplazar: (aqui, archivo) => ({ ...archivo, permiso: archivo.permiso || aqui.permiso, permisoPeso: archivo.permisoPeso || aqui.permisoPeso }),
+  loNuevo: (j) => loNuevo((j as Junta).nuevos),
+  loDanado,
+  filas: filasTotales,
+  cuanto: (d) => cuantos(d.registros.length, 'alimento anotado', 'alimentos anotados'),
+  enUnaLinea: (d) => mayuscula(enLista(loQueHay(d))),
+  ver: 'Ver mi diario',
+
+  alBorrar: (d, nombre) => {
+    const hay = loQueHay(d);
+    return {
+      hay,
+      dice: hay.length ? `Se borra de este celular: ${enLista(hay)}. También tus metas${nombre && ' y tu nombre'}.` : `No hay nada anotado. Se borran tus metas, si pusiste alguna${nombre && ', y tu nombre'}.`,
+      luego: 'Cuando vuelvas a entrar, empiezas de nuevo con las preguntas.',
+    };
+  },
+};

@@ -1,5 +1,13 @@
 import { StrictMode, useState } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
+// Primero los estilos de la app, y después los que trae cada módulo.
+import './estilos/base.css';
+import './estilos/piezas.css';
+import './estilos/pantallas.css';
+import './modulos/dibujos/marranito.css';
+import './modulos/dibujos/aguacate.css';
+import './modulos/dibujos/personaje.css';
+import './estilos/movimiento.css';
 import App from './App';
 import { ajustes } from './base/ajustes';
 import { DatosMasNuevos } from './base/cajon';
@@ -8,19 +16,10 @@ import { vigilarInstalacion } from './base/instalar';
 import { vigilarPantalla } from './base/pantalla';
 import { vigilarTema } from './base/tema';
 import { abrirLaMasNueva, vigilarVersiones } from './base/version';
-import { alimentacion } from './modulos/alimentacion/datos';
-import { finanzas } from './modulos/finanzas/datos';
+import { MODULOS } from './modulos/catalogo';
 import { cargar, vigilarModulos } from './modulos/paquetes';
 import { ProveedorAvisos } from './piezas/avisos';
 import Barrera from './piezas/Barrera';
-import './estilos/base.css';
-import './estilos/piezas.css';
-import './estilos/pantallas.css';
-import './modulos/colores.css';
-import './modulos/dibujos/marranito.css';
-import './modulos/dibujos/aguacate.css';
-import './modulos/dibujos/personaje.css';
-import './estilos/movimiento.css';
 
 vigilarTema();
 vigilarPantalla();
@@ -42,7 +41,7 @@ async function arrancar() {
     () => {},
   );
   try {
-    await Promise.all([deAjustes, ...[finanzas, alimentacion, antes].map((c) => c.cargar())]);
+    await Promise.all([deAjustes, ...MODULOS.map((m) => m.cajon.cargar()), antes.cargar()]);
   } catch (e) {
     console.error(e);
     noAbrio(e instanceof DatosMasNuevos ? 'nueva' : 'error');

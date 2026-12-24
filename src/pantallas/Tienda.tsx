@@ -1,16 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
 import { ajustes, ponerModulo, quitarModulo } from '../base/ajustes';
 import { useCajon } from '../base/cajon';
-import { useDatosDeAqui } from '../base/copia';
 import { tomarPendiente } from '../base/version';
-import { MODULOS, modulo, type IdModulo, type Modulo } from '../modulos/catalogo';
-import BorrarAlimentacion from '../modulos/alimentacion/HojaBorrar';
-import { estaVacio } from '../modulos/alimentacion/leer';
+import { MODULOS, modulo, sinNada, type IdModulo, type Modulo } from '../modulos/catalogo';
 import Personaje from '../modulos/dibujos/Personaje';
-import BorrarFinanzas from '../modulos/finanzas/HojaBorrar';
-import { sinTocar } from '../modulos/finanzas/leer';
 import { agregarModulo, useAgregando } from '../modulos/paquetes';
 import { useGuardar } from '../piezas/avisos';
+import BorrarDatos from '../piezas/BorrarDatos';
 import Hoja from '../piezas/Hoja';
 import Icono from '../piezas/Icono';
 
@@ -116,10 +112,7 @@ interface PropsFicha {
 /** Todo lo que conviene saber de un módulo antes de agregarlo, y cómo quitarlo. */
 function Ficha({ m, puesto, bajando, alAgregar, alAbrir, alQuitar, alCerrar }: PropsFicha) {
   const [borrando, setBorrando] = useState(false);
-  const datos = useDatosDeAqui();
-  // Solo con el permiso de Alimentación ya hay algo que borrar.
-  const conDatos = { finanzas: !sinTocar(datos.finanzas), alimentacion: !estaVacio(datos.alimentacion) || !!datos.alimentacion.permiso }[m.id];
-  const HojaBorrar = m.id === 'finanzas' ? BorrarFinanzas : BorrarAlimentacion;
+  const conDatos = !sinNada(m, useCajon(m.cajon));
   return (
     <Hoja
       titulo={m.nombre}
@@ -172,7 +165,7 @@ function Ficha({ m, puesto, bajando, alAgregar, alAbrir, alQuitar, alCerrar }: P
           <p className="ayuda">Quitarlo no borra tus datos: si lo agregas otra vez, siguen ahí.</p>
         </div>
       )}
-      {borrando && <HojaBorrar alCerrar={() => setBorrando(false)} />}
+      {borrando && <BorrarDatos de={m.id} alCerrar={() => setBorrando(false)} />}
     </Hoja>
   );
 }

@@ -146,7 +146,7 @@ describe('traer datos de Mis Finanzas', () => {
     await traer(leido, 'juntar');
     expect(ajustes.valor().modulos).toEqual(['finanzas']);
     expect(finanzas.valor().movimientos).toHaveLength(ejemplo(HOY).movimientos.length);
-    expect(planear(datosDeAqui(), leido)).toMatchObject({ yaEstaTodo: true, deUna: false, alimentacion: null });
+    expect(planear(datosDeAqui(), leido)).toMatchObject({ yaEstaTodo: true, deUna: false, partes: [{ m: { id: 'finanzas' } }] });
   });
   it('se puede devolver a como estaba antes', async () => {
     await ajustes.cambiar((a) => ponerModulo(a, 'finanzas'));
@@ -197,13 +197,23 @@ describe('traer datos de Mis Finanzas', () => {
   });
 });
 
+describe('una copia con un módulo que esta versión no conoce', () => {
+  const copia = (otro: unknown) => JSON.stringify({ ...JSON.parse(copiaDeAqui()), datos: { finanzas: JSON.parse(archivoViejo), alimentacion: null, otro } });
+  it('no se abre a medias: pide actualizar la app', () => {
+    expect(() => leerArchivo(copia({ algo: 1 }))).toThrow(/Actualiza la app/);
+  });
+  it('si de ese módulo no trae nada, se abre', () => {
+    expect(leerArchivo(copia(null)).finanzas?.datos.movimientos.length).toBeGreaterThan(0);
+  });
+});
+
 describe('traer datos de Avocado', () => {
   it('trae todo y agrega el módulo', async () => {
     const leido = leerArchivo(deAvocado());
     expect(leido).toMatchObject({ de: 'avocado', creada: '2026-12-20T10:00:00.000Z', modulos: ['alimentacion'], finanzas: null });
     expect(faltaPermiso(alimentacion.valor(), leido)).toEqual({ comida: true, peso: true });
     const listo = conPermiso(leido, true, AHORA);
-    expect(planear(datosDeAqui(), listo)).toMatchObject({ deUna: true, finanzas: null });
+    expect(planear(datosDeAqui(), listo)).toMatchObject({ deUna: true, partes: [{ m: { id: 'alimentacion' } }] });
     await traer(listo, 'reemplazar');
     expect(ajustes.valor()).toMatchObject({ modulos: ['alimentacion'], nombre: 'Persona Inventada' });
     // Lo mismo que había, con el permiso de ahora.
