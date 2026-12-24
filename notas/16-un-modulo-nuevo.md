@@ -34,10 +34,13 @@ traer datos, devolverse y borrar.
      Lo que hay que llenar está explicado en `src/modulos/ficha.ts`. Si falta algo, la app no se arma.
    - `paquete-<módulo>.ts`: su pantalla y su tarjeta de Inicio. Es lo que se descarga al agregarlo.
    - Sus colores por fuera, si no usa los de la app. Alimentación los tiene en `porFuera.css`.
+   - `comparte.ts`: lo que deja ver a los demás módulos, si algo les sirve.
 2. **Ponerlo en la lista** de `src/modulos/catalogo.ts`. Es el único sitio donde se conecta.
 3. Si quiero abrirlo a anotar desde el ícono de la app, ponerlo también en `src/modulos/atajos.ts`.
 
-Lo que usen varios módulos va en `src/base/` o en `src/piezas/`: si uno usa algo de otro, la app no se arma.
+El código que usen varios módulos va en `src/base/` o en `src/piezas/`: si uno usa el de otro, la app no se arma.
+Los **datos** de otro se miran en la cartelera ([17](17-la-cartelera.md)), y el módulo tiene que servir aunque
+el otro no esté.
 
 **Antes de programar uno,** Claude me muestra cómo se vería y yo digo si sigue.
 

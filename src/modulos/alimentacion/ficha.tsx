@@ -2,6 +2,7 @@ import { mayuscula } from '../../base/fechas';
 import { cuantos, enLista } from '../../base/formato';
 import Aguacate from '../dibujos/Aguacate';
 import type { Ficha } from '../ficha';
+import { comparte } from './comparte';
 import { alimentacion } from './datos';
 import { juntar, type Junta } from './juntar';
 import { estaVacio, leerAlimentacion, type Descartados } from './leer';
@@ -37,6 +38,8 @@ export const ficha: Ficha<DatosAlimentacion, Descartados> = {
   // Solo con el permiso ya hay algo que borrar.
   sinNada: (d) => estaVacio(d) && !d.permiso,
   conNombre: true,
+
+  comparte,
 
   vieneDe: 'avocado',
   juntar,

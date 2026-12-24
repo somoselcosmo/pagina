@@ -37,7 +37,7 @@ y `AVOCADO`. Si no están, se saltan. Con `SITIO=github` todo se prueba como en 
 | `src/base/` | Lo que usan todos los módulos: guardado, copia, fechas, tema, teclado |
 | `src/piezas/` | Botones, hojas, avisos y otras piezas de pantalla |
 | `src/pantallas/` | Inicio, Tienda, Ajustes y Traer datos |
-| `src/modulos/` | El catálogo de la Tienda y una carpeta por módulo |
+| `src/modulos/` | El catálogo de la Tienda, la cartelera y una carpeta por módulo |
 | `src/modulos/alimentacion/avocado/` | El código de Avocado, copiado. **No se edita aquí:** se cambia en Avocado y se copia otra vez |
 | `alimentos/` | La base propia de alimentos y [cómo se hizo](alimentos/LEEME.md). Hoy la app no la usa |
 | `src/nombre.ts` | El nombre de la app: se cambia solo ahí |
@@ -47,4 +47,5 @@ y `AVOCADO`. Si no están, se saltan. Con `SITIO=github` todo se prueba como en 
 | `pruebas/` | Las pruebas y los datos inventados que usan |
 
 **Para agregar un módulo:** hacer su carpeta en `src/modulos/` con su ficha y ponerlo en la lista de
-`src/modulos/catalogo.ts`. Los pasos están en [la nota 16](notas/16-un-modulo-nuevo.md).
+`src/modulos/catalogo.ts`. Los pasos están en [la nota 16](notas/16-un-modulo-nuevo.md). Lo que un módulo
+necesite saber de otro lo mira en [la cartelera](notas/17-la-cartelera.md).

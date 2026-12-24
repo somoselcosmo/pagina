@@ -26,7 +26,8 @@
 guarda aquí una copia del código de Avocado, así que la app funciona sin `fitness-` y sin
 `app-financiera`, que se quedan quietos.
 
-- Los módulos comparten cosas, como la copia y la forma de guardar, y se prueban juntos.
+- Los módulos comparten cosas, como la copia y la forma de guardar, y se prueban juntos. Los datos se los
+  cuentan por una cartelera interna ([17](17-la-cartelera.md)).
 - Que el código esté junto no hace pesada la app: el celular descarga solo los módulos que
   agrego ([11](11-por-piezas.md)).
 - Un módulo nuevo es otra carpeta al lado.

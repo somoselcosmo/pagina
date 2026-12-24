@@ -8,8 +8,11 @@ piensa en vender.
   [es Avocado](12-recuperar-avocado.md), Finanzas [revisada completa](13-finanzas-completa.md), y
   Inicio y la Tienda con [el mismo estilo](14-mismo-estilo.md).
 - **Me toca probarla en mi celular:** qué mirar está al final de esas tres notas.
-- **En la rama está la 0.9.0:** el aviso de la copia sale cada semana y la manda a Drive, hay detalles
-  arreglados, y un [módulo nuevo ya se conecta en un solo sitio](16-un-modulo-nuevo.md). Trae también la 0.8.2:
+- **En la rama está la 0.10.0.** Lo último es [la cartelera](17-la-cartelera.md): una herramienta que no se ve,
+  con la que los módulos comparten datos y se enteran de lo que cambia en otro. Está lista, y la va a usar el
+  próximo módulo.
+- **La rama trae también la 0.9.0:** el aviso de la copia sale cada semana y la manda a Drive, hay detalles
+  arreglados, y un [módulo nuevo ya se conecta en un solo sitio](16-un-modulo-nuevo.md). Y la 0.8.2:
   en modo oscuro, [la barra de abajo del celular ya no sale clara](14-mismo-estilo.md#arreglo-la-franja-clara-de-abajo-082),
   y arregla que [«atrás» me sacaba de la app](14-mismo-estilo.md#arreglo-atrás-me-sacaba-de-la-app-081)
   en vez de llevarme a los módulos. **Todavía no pasa a `main`:** primero seguimos con los detalles.
@@ -39,6 +42,7 @@ piensa en vender.
 | [14-mismo-estilo.md](14-mismo-estilo.md) | Inicio y la Tienda con el estilo de Finanzas y Alimentación: qué cambió, cómo se probó y qué reviso yo |
 | [15-proteger-mis-datos.md](15-proteger-mis-datos.md) | Las opciones para no perder mis datos, y qué tan difícil es conectar Google Drive |
 | [16-un-modulo-nuevo.md](16-un-modulo-nuevo.md) | La 0.9.0: el aviso de la copia, los detalles y cómo se agrega un módulo |
+| [17-la-cartelera.md](17-la-cartelera.md) | La herramienta invisible con la que los módulos comparten datos y se enteran de los cambios |
 | [bitacora.md](bitacora.md) | Lo que ya se decidió, con fecha |
 
 ## Cómo trabajamos

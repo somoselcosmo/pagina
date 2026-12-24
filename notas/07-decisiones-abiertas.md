@@ -8,7 +8,7 @@ la [bitácora](bitacora.md).
 | N.º | Decisión | Recomendación |
 |---|---|---|
 | 23 | ¿Conectamos la app con Google Drive? ([15](15-proteger-mis-datos.md)) | Todavía no. El aviso ya sale cada semana y manda la copia a Drive. Conectarla, si escoger Drive cada vez me cansa |
-| 24 | ¿Cuál es el próximo módulo? ([16](16-un-modulo-nuevo.md)) | La lista de mercado: es pequeña y sirve para estrenar la forma nueva de agregar módulos. Primero veo cómo quedaría |
+| 24 | ¿Cuál es el próximo módulo? ([16](16-un-modulo-nuevo.md)) | La lista de mercado: es pequeña y estrena la [cartelera](17-la-cartelera.md), porque puede decirme cuánto me queda para mercado. Primero veo cómo quedaría |
 
 Lo demás es probar en mi celular y decir qué cambia.
 

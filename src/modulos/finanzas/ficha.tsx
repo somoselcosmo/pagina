@@ -1,6 +1,7 @@
 import { cuantos, dinero, enLista } from '../../base/formato';
 import Marranito from '../dibujos/Marranito';
 import type { Ficha } from '../ficha';
+import { comparte } from './comparte';
 import { saldo, totales } from './cuentas';
 import { finanzas } from './datos';
 import { juntar, type Junta } from './juntar';
@@ -35,6 +36,8 @@ export const ficha: Ficha<DatosFinanzas, Descartados> = {
   cajon: finanzas,
   leer: leerFinanzas,
   vacio: sinTocar,
+
+  comparte,
 
   vieneDe: 'mis-finanzas',
   juntar,

@@ -83,7 +83,7 @@ nada se corre.
 
 ## Reglas para los módulos que vengan (propuesta de Claude)
 
-- Un módulo no usa código de otro. Lo que compartan va en la base.
+- Un módulo no usa código de otro. Lo que compartan va en la base, y los datos, por la [cartelera](17-la-cartelera.md).
 - Las fotos y los sonidos van en archivos de máximo 1 MB: si se corta la señal, sigue donde
   iba.
 - Si un módulo pesa más de 5 MB, la Tienda lo dice antes de bajarlo.

@@ -57,3 +57,4 @@ las otras notas hasta que las apruebe.
 | 2026-12-24 | Pedí quitar la franja clara de abajo en modo oscuro: hecho en la 0.8.2, en la rama ([14](14-mismo-estilo.md)). Pregunté por guardar los datos en Google Drive: las opciones están en la [15](15-proteger-mis-datos.md) y falta que yo decida (decisión 23). |
 | 2026-12-24 | **Todavía no se pasa nada a `main`.** Primero se arreglan detalles, y después se crean módulos nuevos. |
 | 2026-12-24 | Programada la versión 0.9.0, en la rama: el aviso de la copia sale cada semana y la manda a Drive, detalles arreglados, y cada módulo se conecta en un solo sitio ([16](16-un-modulo-nuevo.md)). |
+| 2026-12-24 | Pedí una herramienta invisible para que los módulos convivan: que compartan datos y sepan que algo cambió en otro. Programada en la versión 0.10.0, en la rama: la cartelera ([17](17-la-cartelera.md)). Un módulo puede mirar lo de otro, no cambiarlo. |

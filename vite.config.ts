@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { Plugin } from 'vite';
 import { defineConfig } from 'vitest/config';
@@ -25,6 +25,25 @@ const ponerReglas: Plugin = {
     // Escrita en la página, «frame-ancestors» no vale.
     const content = regla.replace(/; frame-ancestors [^;]+/, '');
     return [{ tag: 'meta', attrs: { 'http-equiv': 'Content-Security-Policy', content }, injectTo: 'head-prepend' }];
+  },
+};
+
+/** El módulo al que pertenece un archivo de src/. Los que no tienen ficha, como los dibujos, son de todos. */
+const duenoDe = (archivo: string) => {
+  const [carpeta, id] = archivo.match(/^.+\/src\/modulos\/([\w-]+)\//) ?? [];
+  return carpeta && existsSync(`${carpeta}ficha.tsx`) ? id : undefined;
+};
+/** Un módulo no puede usar el código de otro: así, un error en uno no llega a los datos de los demás. */
+const cadaUnoEnLoSuyo: Plugin = {
+  name: 'cada-uno-en-lo-suyo',
+  apply: 'build',
+  buildEnd() {
+    for (const archivo of this.getModuleIds()) {
+      const [id, info] = [duenoDe(archivo), this.getModuleInfo(archivo)];
+      if (!id || !info) continue;
+      const ajeno = [...info.importedIds, ...info.dynamicallyImportedIds].find((x) => duenoDe(x) && duenoDe(x) !== id);
+      if (ajeno) throw new Error(`El módulo «${id}» usa el código de «${duenoDe(ajeno)}»: ${archivo} trae ${ajeno}. Lo que se cuentan los módulos va por src/modulos/cartelera.ts`);
+    }
   },
 };
 
@@ -94,6 +113,7 @@ export default defineConfig({
     react(),
     ponerNombre,
     ponerReglas,
+    cadaUnoEnLoSuyo,
     anotarPaquetes,
     VitePWA({
       injectRegister: null, // de eso se encarga src/base/version.ts
