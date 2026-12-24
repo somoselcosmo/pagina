@@ -4,11 +4,11 @@ Aquí pulimos cada idea **antes** de escribir código.
 
 **En qué vamos:** etapa 1 ([01-vision.md](01-vision.md)), **puliendo las apps**. Por ahora no se
 piensa en vender.
-- La versión 0.5.0 está en `main` y [publicada en GitHub Pages](08-publicar.md). Trae Finanzas y
-  Alimentación, y cada módulo se [descarga aparte](11-por-piezas.md).
-- La 0.7.0 está lista en la rama, con dos cambios grandes: **Alimentación [es
-  Avocado](12-recuperar-avocado.md)**, el mismo código, y **Finanzas está [revisada
-  completa](13-finanzas-completa.md)**. Llega a mi celular cuando yo diga «pásalo a main».
+- La versión 0.7.0 está en `main` y [publicada en GitHub Pages](08-publicar.md). Cada módulo se
+  [descarga aparte](11-por-piezas.md).
+- Trae dos cambios grandes: **Alimentación [es Avocado](12-recuperar-avocado.md)**, el mismo código,
+  y **Finanzas está [revisada completa](13-finanzas-completa.md)**.
+- Me toca probarla en mi celular. Qué mirar está al final de esas dos notas.
 
 > La idea: una app para el celular con una tienda de módulos adentro. Cada persona agrega
 > solo los que necesita. Primero la uso yo; después se vende. Todavía no tiene nombre.

@@ -3,12 +3,12 @@
 **Pedido el 23 de diciembre de 2026:** antes de pasar nada más a `main`, revisar toda Finanzas y
 mejorar todo lo que haga falta, hasta que sea una app completa.
 
-**Está lista en la rama (versión 0.7.0).** Llega a mi celular cuando yo diga «pásalo a main»,
-junto con [Alimentación, que es Avocado](12-recuperar-avocado.md).
+**Está en `main` desde ese mismo día (versión 0.7.0)**, junto con [Alimentación, que es
+Avocado](12-recuperar-avocado.md).
 
 ## Lo que estaba mal
 
-Claude encontró estas fallas en la versión que tengo en el celular. Ya están arregladas:
+Claude encontró estas fallas en la 0.5.0, la que tenía en el celular. Ya están arregladas:
 
 | Qué pasaba | Cómo queda |
 |---|---|
@@ -73,7 +73,7 @@ Es una propuesta de Claude: se cambia si no me gusta.
 |---|---|
 | Las cuentas y el guardado de toda la app | 427 pruebas, todas bien |
 | La app en un celular simulado: pantallas pequeñas, letra grande, claro y oscuro, teclado, sin internet y «atrás» | 177 pruebas, todas bien. Se corrieron dos veces: como queda en GitHub Pages y como quedaría en Cloudflare |
-| Pasar de la versión que tengo (0.5.0) a esta | Los datos quedan iguales, y abre sin internet |
+| Pasar de la 0.5.0 a esta | Los datos quedan iguales, y abre sin internet |
 | Los mismos datos en Mis Finanzas y aquí | Dan las mismas cifras |
 | Tocar al azar en 24 celulares simulados | 17.609 toques, ningún error |
 | Tres años de datos (5.641 movimientos) en un celular seis veces más lento | Cada toque responde en menos de medio segundo |

@@ -49,3 +49,4 @@ las otras notas hasta que las apruebe.
 | 2026-12-23 | Programada la versión 0.6.0, en la rama: el mismo código de Avocado en Alimentación. Nuestra lista de 507 alimentos queda guardada aparte. Falta que yo diga «pásalo a main». |
 | 2026-12-23 | **Decidida la 22:** antes de pasar nada más a `main`, se revisa toda Finanzas y se mejora todo lo que haga falta, hasta que sea una app completa. |
 | 2026-12-23 | Programada la versión 0.7.0, en la rama: Finanzas revisada completa, con cuentas, pagos fijos, tope del mes y otro diseño ([13](13-finanzas-completa.md)). Trae también lo de la 0.6.0. Falta que yo diga «pásalo a main». |
+| 2026-12-23 | **La 0.7.0 pasa a `main`:** Alimentación es Avocado y Finanzas quedó revisada completa. Me toca probarla en mi celular. |
