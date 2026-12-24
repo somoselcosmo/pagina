@@ -38,6 +38,8 @@ prueba('en /pagina/ abre, se puede instalar, y sin internet sirven los atajos', 
   // La prueba corre en una ventana de incógnito, que nunca deja instalar.
   igual(installabilityErrors.map((e) => e.errorId).filter((e) => e !== 'in-incognito'), []);
   const m = JSON.parse(data);
+  // Con un color fijo, la barra de abajo del celular sale clara en modo oscuro.
+  igual(m.theme_color, undefined);
   const completa = (url) => new URL(url, donde).href;
   igual([completa(m.start_url), completa(m.scope)], [`${s.url}/`, `${s.url}/`]);
   for (const i of m.icons) igual((await contexto.request.get(completa(i.src))).status(), 200, i.src);

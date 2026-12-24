@@ -63,6 +63,19 @@ Los datos de prueba son inventados. **No se ha probado** en un celular de verdad
   seguidos, rápido, después de esperar sin tocar, en la bienvenida y desde los accesos directos del
   ícono. Falta probarlo en un celular de verdad.
 
+## Arreglo: la franja clara de abajo (0.8.2)
+
+**Está en la rama.** Pasa a `main` cuando yo lo diga.
+
+- **Qué pasaba:** en modo oscuro, la barra del celular que queda debajo de la app salía casi blanca.
+- **Por qué:** la app le daba al celular un solo color al instalarse, el claro. Chrome y Brave pintan esa
+  barra con él, también de noche.
+- **Cómo quedó:** la app ya no da ese color, y la barra sigue al celular: clara de día y oscura de noche.
+- **Dos cosas para saber:** el celular puede tardar un día o más en tomar el cambio, porque es de la
+  instalación. Y si pongo la app en oscuro con el celular en claro, la barra sigue al celular.
+- **Cómo se probó:** se comprobó que la app sale sin ese color y se puede instalar, y se leyó en el
+  código del navegador qué hace entonces. La barra solo se ve en un celular de verdad: falta mirarla ahí.
+
 ## Qué reviso yo
 
 1. ¿Se siente como una sola app?

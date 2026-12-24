@@ -8,8 +8,10 @@ piensa en vender.
   [es Avocado](12-recuperar-avocado.md), Finanzas [revisada completa](13-finanzas-completa.md), y
   Inicio y la Tienda con [el mismo estilo](14-mismo-estilo.md).
 - **Me toca probarla en mi celular:** qué mirar está al final de esas tres notas.
-- **En la rama está la 0.8.1:** arregla que [«atrás» me sacaba de la app](14-mismo-estilo.md#arreglo-atrás-me-sacaba-de-la-app-081)
+- **En la rama está la 0.8.2:** en modo oscuro, [la barra de abajo del celular ya no sale clara](14-mismo-estilo.md#arreglo-la-franja-clara-de-abajo-082),
+  y arregla que [«atrás» me sacaba de la app](14-mismo-estilo.md#arreglo-atrás-me-sacaba-de-la-app-081)
   en vez de llevarme a los módulos. Pasa a `main` cuando yo lo diga.
+- **Por decidir:** [cómo se protegen mis datos](15-proteger-mis-datos.md) si se pierde el celular.
 
 > La idea: una app para el celular con una tienda de módulos adentro. Cada persona agrega
 > solo los que necesita. Primero la uso yo; después se vende. Todavía no tiene nombre.
@@ -32,6 +34,7 @@ piensa en vender.
 | [12-recuperar-avocado.md](12-recuperar-avocado.md) | Alimentación es Avocado: qué es igual, lo poco que cambia, mis datos y qué reviso yo |
 | [13-finanzas-completa.md](13-finanzas-completa.md) | La revisión de Finanzas: qué estaba mal, qué es nuevo, cómo se probó y qué reviso yo |
 | [14-mismo-estilo.md](14-mismo-estilo.md) | Inicio y la Tienda con el estilo de Finanzas y Alimentación: qué cambió, cómo se probó y qué reviso yo |
+| [15-proteger-mis-datos.md](15-proteger-mis-datos.md) | Las opciones para no perder mis datos, y qué tan difícil es conectar Google Drive |
 | [bitacora.md](bitacora.md) | Lo que ya se decidió, con fecha |
 
 ## Cómo trabajamos

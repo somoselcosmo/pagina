@@ -5,7 +5,11 @@ la [bitácora](bitacora.md).
 
 ## Ahora (etapa 1)
 
-No hay ninguna pendiente. Lo que sigue es probar en mi celular y decir qué cambia.
+| N.º | Decisión | Recomendación |
+|---|---|---|
+| 23 | ¿Cómo se protegen mis datos si se pierde el celular? ([15](15-proteger-mis-datos.md)) | Ya: que el aviso salga cada semana y mande la copia a Drive. Después, si hace falta: conectar la app con Drive |
+
+Lo demás es probar en mi celular y decir qué cambia.
 
 ## Para empezar (etapa 0): ya decididas
 

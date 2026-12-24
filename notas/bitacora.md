@@ -54,3 +54,4 @@ las otras notas hasta que las apruebe.
 | 2026-12-24 | Programada la versión 0.8.0, en la rama: el mismo estilo en toda la app, y los dibujos que van de la tarjeta al módulo. Falta que yo diga «pásalo a main». |
 | 2026-12-24 | **La 0.8.0 pasa a `main`:** toda la app con el mismo estilo. Me toca probarla en mi celular. |
 | 2026-12-24 | Encontré que «atrás» me sacaba de la app en vez de llevarme a los módulos. Arreglado en la 0.8.1, en la rama ([14](14-mismo-estilo.md)). |
+| 2026-12-24 | Pedí quitar la franja clara de abajo en modo oscuro: hecho en la 0.8.2, en la rama ([14](14-mismo-estilo.md)). Pregunté por guardar los datos en Google Drive: las opciones están en la [15](15-proteger-mis-datos.md) y falta que yo decida (decisión 23). |

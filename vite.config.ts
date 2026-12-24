@@ -115,7 +115,9 @@ export default defineConfig({
         scope: './',
         display: 'standalone',
         orientation: 'portrait',
-        theme_color: '#EEF2FB',
+        // Sin color a propósito: aquí solo cabe uno, y Chrome y Brave pintan con él la barra de abajo del celular
+        // también en modo oscuro. Sin él, esa barra sigue al celular. La de arriba la pone src/base/tema.ts.
+        theme_color: undefined,
         background_color: '#EEF2FB',
         icons: [
           { src: 'iconos/icono-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
