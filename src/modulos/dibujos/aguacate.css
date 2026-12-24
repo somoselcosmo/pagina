@@ -1,0 +1,50 @@
+/*
+ * El aguacate de Alimentación, como se ve en Inicio y en la Tienda. Los colores son los del medidor de Avocado
+ * (avocado/estilos.css), y pruebas/contraste.test.ts revisa que sigan siendo los mismos.
+ */
+
+.aguacate {
+  --a-pista: #cfdaae;
+  --a-vivo: #6fa03a;
+  --a-exceso: #b8460b;
+  --a-centro: #f8fadf;
+  --a-orilla: #dceaae;
+  --a-semilla: #8b5a2b;
+}
+
+:root[data-tema='oscuro'] :where(.aguacate) {
+  --a-pista: #2e3d24;
+  --a-vivo: #8dbf4e;
+  --a-exceso: #f59e5b;
+  --a-centro: #4a5c2a;
+  --a-orilla: #33441f;
+  --a-semilla: #c8925c;
+}
+
+.aguacate svg {
+  display: block;
+  width: 100%;
+  overflow: visible;
+}
+
+.aguacate :is(.a-pista, .a-avance) {
+  fill: none;
+  stroke: var(--a-pista);
+  stroke-width: 20;
+  stroke-linejoin: round;
+}
+
+.aguacate .a-avance {
+  stroke: var(--a-vivo);
+  stroke-linecap: round;
+  transition: stroke-dasharray 0.7s var(--suave), stroke 0.3s ease;
+  animation: contornear 0.7s var(--espera, 0s) var(--suave) backwards;
+}
+
+.aguacate.pasado .a-avance {
+  stroke: var(--a-exceso);
+}
+
+.aguacate .a-semilla {
+  fill: var(--a-semilla);
+}

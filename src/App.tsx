@@ -60,18 +60,21 @@ function anterior(l: Lugar): Lugar {
 /** Qué tan adentro queda cada lugar. */
 const HONDO: Record<Lugar['en'], number> = { inicio: 0, tienda: 0, ajustes: 0, finanzas: 1, alimentacion: 1, traer: 2 };
 /** Cómo se llegó a una pantalla: con eso se mueve (src/estilos/movimiento.css). */
-type Paso = 'arranca' | 'entra' | 'vuelve' | 'cambia';
+type Paso = 'arranca' | 'entra' | 'vuelve' | 'adelante' | 'atras' | 'cambia';
+function pasoDe(de: Lugar, a: Lugar): Paso {
+  const cambio = HONDO[a.en] - HONDO[de.en];
+  if (cambio) return cambio > 0 ? 'entra' : 'vuelve';
+  // Entre Inicio, Tienda y Ajustes, por el lado de su botón.
+  const [va, estaba] = [a, de].map((l) => SECCIONES.findIndex((s) => s.id === l.en));
+  return va === estaba ? 'cambia' : va > estaba ? 'adelante' : 'atras';
+}
 
 export default function App() {
   const [{ lugar, paso }, setDonde] = useState<{ lugar: Lugar; paso: Paso }>(() => ({ lugar: lugarInicial(), paso: 'arranca' }));
   /** El alto de la pantalla donde se tocó por última vez: de ahí sale lo que se abre. */
   const toque = useRef<string>(undefined);
   const setLugar = (a: Lugar) => {
-    const ir = () =>
-      setDonde(({ lugar: de }) => {
-        const cambio = HONDO[a.en] - HONDO[de.en];
-        return { lugar: a, paso: cambio > 0 ? 'entra' : cambio < 0 ? 'vuelve' : 'cambia' };
-      });
+    const ir = () => setDonde(({ lugar: de }) => ({ lugar: a, paso: pasoDe(de, a) }));
     if (a.en === 'alimentacion') crecerEncima(ir, toque.current);
     else ir();
   };

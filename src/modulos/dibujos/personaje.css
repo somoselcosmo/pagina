@@ -1,0 +1,97 @@
+/*
+ * El dibujo de cada módulo, como sale en la Tienda: a lápiz si no se ha agregado, y pintado si ya está. Son dos
+ * dibujos, uno encima del otro, y el pintado se destapa desde abajo. Así sirve para cualquier módulo nuevo.
+ */
+
+.personaje {
+  --lapiz: var(--borde);
+
+  flex: none;
+  display: grid;
+  height: var(--alto, 124px);
+}
+
+.personaje.de-finanzas {
+  aspect-ratio: 320 / 236;
+}
+
+.personaje.de-alimentacion {
+  aspect-ratio: 264 / 364;
+}
+
+.personaje > div {
+  grid-area: 1 / 1;
+  min-width: 0;
+}
+
+/* ---- A lápiz: solo el contorno, en rayitas del mismo grueso en todos ---- */
+
+.a-lapiz .marranito {
+  --m-pista: var(--lapiz);
+  --m-tinta: var(--lapiz);
+  --m-ranura: var(--lapiz);
+  --m-claro: transparent;
+  --m-hondo: transparent;
+}
+
+.a-lapiz .aguacate {
+  --a-pista: var(--lapiz);
+  --a-centro: transparent;
+  --a-orilla: transparent;
+  --a-semilla: transparent;
+}
+
+.a-lapiz :is(.m-pista, .m-tinta, .m-ranura, .a-pista, .a-semilla) {
+  stroke-width: 2px;
+  vector-effect: non-scaling-stroke;
+}
+
+/* La cola y la oreja del marranito, como la cara, van en línea seguida: en rayitas no se entienden. */
+.a-lapiz :is(.m-pista ~ .m-pista, .a-pista, .a-semilla) {
+  stroke-dasharray: 5 6;
+  stroke-linecap: round;
+}
+
+.a-lapiz .a-semilla {
+  stroke: var(--lapiz);
+}
+
+/* Mientras baja, un trazo le va dando la vuelta. */
+.personaje :is(.m-avance, .a-avance) {
+  --vivo-lapiz: var(--principal-texto);
+}
+
+.a-lapiz :is(.m-avance, .a-avance) {
+  stroke: var(--vivo-lapiz);
+  stroke-dasharray: 22 78;
+  animation: rodear 1.3s linear infinite;
+}
+
+@keyframes rodear {
+  to {
+    stroke-dashoffset: -100;
+  }
+}
+
+/* ---- Pintado ---- */
+
+/* Por los lados y por arriba queda sitio para la moneda y para el brinco. */
+.pintado {
+  --espera: 0.6s;
+
+  clip-path: inset(100% -20% -6%);
+  transition: clip-path 0.8s cubic-bezier(0.45, 0, 0.25, 1);
+}
+
+.puesto > .pintado {
+  clip-path: inset(-50% -20% -6%);
+}
+
+.a-lapiz {
+  transition: opacity 0.2s ease;
+}
+
+.puesto > .a-lapiz {
+  opacity: 0;
+  transition-delay: 0.7s;
+}

@@ -4,12 +4,13 @@ import { mesEnFrase } from '../../base/fechas';
 import { enLista } from '../../base/formato';
 import { useAviso } from '../../piezas/avisos';
 import Icono from '../../piezas/Icono';
+import Seccion from '../../piezas/Seccion';
 import Segmento from '../../piezas/Segmento';
 import { Ficha, FichaCategoria } from './categorias';
 import { useFinanzas } from './contexto';
 import { csvMovimientos } from './excel';
 import HojaBorrar from './HojaBorrar';
-import { BotonNuevo, Fila, Seccion } from './piezas/partes';
+import { BotonNuevo, Fila } from './piezas/partes';
 import type { TipoMovimiento } from './tipos';
 
 const TIPOS = [

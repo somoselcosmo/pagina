@@ -50,15 +50,15 @@
 
 .opcion[aria-pressed='true'],
 .opcion.escogida {
-  border-color: var(--anil);
-  background: var(--anil-suave);
-  color: var(--anil-texto);
+  border-color: var(--principal);
+  background: var(--principal-suave);
+  color: var(--principal-texto);
 }
 
 .opcion:is([aria-pressed='true'], .escogida) > .icono,
 .opcion-nueva,
 .opcion-nueva > .icono {
-  color: var(--anil-texto);
+  color: var(--principal-texto);
 }
 
 .opcion-nueva {
@@ -72,7 +72,7 @@
 }
 
 .opcion:has(:focus-visible) {
-  outline: 3px solid var(--anil-texto);
+  outline: 3px solid var(--principal-texto);
   outline-offset: 2px;
 }
 
@@ -194,8 +194,8 @@
 .campo :is(input, select):focus,
 .nota:focus,
 .buscador:focus-within {
-  border-color: var(--anil-texto);
-  outline: 2px solid var(--anil-texto);
+  border-color: var(--principal-texto);
+  outline: 2px solid var(--principal-texto);
   outline-offset: -1px;
 }
 
@@ -338,7 +338,7 @@ select option {
 }
 
 .interruptor input:checked {
-  background: var(--anil);
+  background: var(--principal);
 }
 
 .interruptor input:checked::before {
@@ -349,7 +349,7 @@ select option {
 .nota-aparte {
   padding: 12px 14px;
   border-radius: 16px;
-  background: var(--anil-suave);
+  background: var(--principal-suave);
   line-height: 1.4;
 }
 
@@ -386,13 +386,13 @@ select option {
   outline: 0;
   background: none;
   font: inherit;
-  caret-color: var(--anil-texto);
+  caret-color: var(--principal-texto);
 }
 
 /* La cifra que ya estaba se ve marcada: la primera tecla la reemplaza. */
 .monto-grande.intacto input {
-  background: var(--anil-suave);
-  color: var(--anil-texto);
+  background: var(--principal-suave);
+  color: var(--principal-texto);
 }
 
 .cuenta-escrita {
@@ -419,13 +419,13 @@ select option {
 }
 
 .teclas .tecla-signo {
-  background: var(--anil-suave);
-  color: var(--anil-texto);
+  background: var(--principal-suave);
+  color: var(--principal-texto);
 }
 
 .teclas button:active {
-  background: var(--anil);
-  color: var(--sobre-anil);
+  background: var(--principal);
+  color: var(--sobre-principal);
 }
 
 .teclado-abierto .teclas {
@@ -460,30 +460,6 @@ select option {
 /* El monto y el botón de guardar casi no dejan espacio: lo de siempre va en un solo renglón. */
 .hoja-anotar .filtros .opcion b {
   color: var(--texto-2);
-}
-
-.cabeza-detalle {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.cabeza-detalle > div {
-  flex: 1;
-  min-width: 0;
-}
-
-.hoja .cabeza-detalle :is(h2, p) {
-  margin: 0;
-  padding: 0;
-}
-
-.hoja .cabeza-detalle h2 {
-  font-size: min(1.25rem, 6vw); /* «Restaurantes» en un renglón, también en pantallas angostas */
-}
-
-.cabeza-detalle + .boton-icono {
-  margin-top: 0;
 }
 
 /* Poco alto: que quede sitio para ver lo que se escoge. */

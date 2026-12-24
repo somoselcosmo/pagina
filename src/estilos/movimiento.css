@@ -52,17 +52,20 @@
   transition: transform 0.28s var(--suave), opacity 0.15s ease;
 }
 
-/* Entre secciones, la barra de abajo se queda quieta y lo demás aparece. */
-.aparece {
+/* Entre secciones, la barra de abajo se queda quieta y lo demás entra por el lado de su botón. */
+.aparece,
+.pantalla:is([data-paso='adelante'], [data-paso='atras']) > .cabeza h1 {
   animation: aparecer 0.18s ease-out;
 }
 
 /* Lo que va en orden, como un mes o los pasos de una pantalla, entra por el lado que toca. */
-[data-giro='adelante'] {
+[data-giro='adelante'],
+.pantalla[data-paso='adelante'] > .contenido {
   animation: desde-derecha 0.28s var(--suave);
 }
 
-[data-giro='atras'] {
+[data-giro='atras'],
+.pantalla[data-paso='atras'] > .contenido {
   animation: desde-izquierda 0.28s var(--suave);
 }
 
@@ -80,27 +83,15 @@
   }
 }
 
-/* ---- Las baldosas se van poniendo una por una ---- */
-
-/* Al abrir la app, las de cada módulo; al entrar a uno, las suyas. */
+/* Al abrir la app. */
 .pantalla[data-paso='arranca'] {
   animation: aparecer 0.2s ease-out;
 }
 
-.pantalla[data-paso='arranca'] .baldosas {
-  animation: poner 0.48s 0.08s steps(8, jump-end) both;
-}
-
-.pantalla[data-paso='arranca'] .panel + .panel .baldosas {
-  animation-delay: 0.24s;
-}
-
-@keyframes poner {
+/* El contorno de un dibujo que mide algo: se pinta desde donde se había visto (`useLoVisto`, en src/base/movimiento.ts). */
+@keyframes contornear {
   from {
-    clip-path: inset(0 100% 0 0);
-  }
-  to {
-    clip-path: inset(0);
+    stroke-dasharray: var(--desde, 0) 100;
   }
 }
 
@@ -109,7 +100,6 @@
 .boton,
 .boton-icono,
 .hueco,
-.hueco-baldosa,
 .barra-central i,
 .tarjeta-modulo,
 .temas span,
@@ -125,7 +115,8 @@
 
 .boton:active:not(:disabled),
 .escoger label:active,
-.tarjeta-modulo:has(.tarjeta-abrir button:active) {
+.hueco:active,
+.tarjeta-modulo:has(.tarjeta-abrir:active) {
   transform: scale(0.98);
 }
 
@@ -134,7 +125,6 @@
 }
 
 .boton-icono:active,
-.hueco:active .hueco-baldosa,
 .barra-central:active i {
   transform: scale(0.92);
 }
@@ -147,7 +137,7 @@
 @keyframes pintarse {
   0%,
   40% {
-    background-color: var(--anil-suave);
+    background-color: var(--principal-suave);
   }
 }
 
@@ -163,7 +153,7 @@
 /* La marca de lo que se escogió se pone; no sale de la nada. */
 .casilla input:checked::after,
 .escoger input:checked::after,
-.bienvenida > .icono {
+.comienzo > .ficha .icono {
   animation: brotar 0.25s cubic-bezier(0.3, 1.4, 0.5, 1);
 }
 

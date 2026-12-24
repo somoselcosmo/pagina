@@ -82,8 +82,8 @@ export default defineConfig({
         chunkFileNames: ({ name }) => (name.startsWith('paquete-') ? `modulos/${name.slice(8)}/[hash].js` : 'assets/[name]-[hash].js'),
         assetFileNames: ({ names: [nombre = ''], originalFileNames: [de = ''] }) => {
           if (nombre.startsWith('paquete-')) return `modulos/${nombre.slice(8).replace(/\..*/, '')}/[hash][extname]`;
-          // La letra de un módulo va en su carpeta. Las baldosas de todos son de la base: salen en la Tienda.
-          const suyo = de.match(/^src\/modulos\/(?!baldosas\/)([\w-]+)\//)?.[1];
+          // La letra y las imágenes de un módulo van en su carpeta.
+          const suyo = de.match(/^src\/modulos\/([\w-]+)\//)?.[1];
           return suyo ? `modulos/${suyo}/[name]-[hash][extname]` : 'assets/[name]-[hash][extname]';
         },
       },
@@ -115,8 +115,8 @@ export default defineConfig({
         scope: './',
         display: 'standalone',
         orientation: 'portrait',
-        theme_color: '#F1F4F8',
-        background_color: '#F1F4F8',
+        theme_color: '#EEF2FB',
+        background_color: '#EEF2FB',
         icons: [
           { src: 'iconos/icono-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
           { src: 'iconos/icono-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },

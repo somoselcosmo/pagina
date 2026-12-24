@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import Icono from '../../piezas/Icono';
+import Seccion from '../../piezas/Seccion';
 import { aspecto, type Color } from './categorias';
 import { useFinanzas } from './contexto';
 import { avanceMeta, deudasDe } from './cuentas';
@@ -8,7 +9,7 @@ import { cuandoToca } from './frases';
 import { FaltaMeta } from './hojas/HojasMeta';
 import Anillo from './piezas/Anillo';
 import Dibujo, { type NombreDibujo } from './piezas/Dibujo';
-import { BotonNuevo, Estado, Seccion, Vacio } from './piezas/partes';
+import { BotonNuevo, Estado, Vacio } from './piezas/partes';
 import { usePlata } from './piezas/plata';
 import type { TipoDeuda } from './tipos';
 

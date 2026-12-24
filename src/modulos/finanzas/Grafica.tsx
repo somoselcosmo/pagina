@@ -2,9 +2,9 @@ import { useRef, useState, type CSSProperties } from 'react';
 import { mayuscula, mesCorto, mesDe, nombreMes } from '../../base/fechas';
 import { compacto } from '../../base/formato';
 import { barra, escala } from '../../base/graficas';
-import { useAncho } from '../../piezas/Cifra';
 import type { ResumenMes } from './cuentas';
 import { usePlata } from './piezas/plata';
+import { useAncho } from './piezas/useAncho';
 
 const ALTO = 190;
 const MARGEN = { arriba: 10, derecha: 2, abajo: 26 };

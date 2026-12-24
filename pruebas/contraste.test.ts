@@ -1,16 +1,19 @@
 import { describe, expect, it } from 'vitest';
 import css from '../src/estilos/base.css?raw';
+import deAvocado from '../src/modulos/alimentacion/avocado/estilos.css?raw';
+import porFuera from '../src/modulos/colores.css?raw';
+import delAguacate from '../src/modulos/dibujos/aguacate.css?raw';
+import delMarranito from '../src/modulos/dibujos/marranito.css?raw';
 import deFinanzas from '../src/modulos/finanzas/estilos/colores.css?raw';
-import delMarranito from '../src/modulos/finanzas/estilos/marranito.css?raw';
 
 /*
  * Que todo se pueda leer, en claro y en oscuro: 4,5 a 1 para textos y 3 a 1 para barras y bordes (WCAG AA).
- * Alimentación no está aquí: sus colores son los de Avocado, sin cambios.
+ * De Alimentación solo se mira lo que sale en Inicio y en la Tienda: por dentro es Avocado, sin cambios.
  */
 
 type Colores = Record<string, string>;
 type Pares = [string, string][];
-const leer = (bloque: string): Colores => Object.fromEntries([...bloque.matchAll(/--([\w-]+):\s*(#[0-9a-f]{6})/g)].map((m) => [m[1], m[2]]));
+const leer = (bloque: string): Colores => Object.fromEntries([...bloque.matchAll(/--([\w-]+):\s*(#[0-9a-f]{6})/gi)].map((m) => [m[1], m[2].toLowerCase()]));
 /** Los colores que hay desde un texto hasta el siguiente `}`. */
 const bloque = (hoja: string, desde: string) => leer(hoja.slice(hoja.indexOf(desde), hoja.indexOf('}', hoja.indexOf(desde))));
 
@@ -33,45 +36,37 @@ function medir(donde: string, c: Colores, textos: Pares, formas: Pares) {
   });
 }
 
-// ---------- Inicio, la Tienda y los Ajustes ----------
+// ---------- Toda la app ----------
 
 const TEXTOS: Pares = [
-  ['texto', 'fondo'], ['texto', 'panel'], ['texto', 'panel-suave'],
+  ['texto', 'fondo'], ['texto', 'panel'], ['texto', 'panel-suave'], ['texto', 'principal-suave'], ['texto', 'segmento'],
   ['texto-2', 'fondo'], ['texto-2', 'panel'], ['texto-2', 'panel-suave'],
-  ['sobre-anil', 'anil'], ['anil-texto', 'panel'], ['anil-texto', 'fondo'], ['anil-texto', 'anil-suave'],
-  ['sobre-franja', 'franja'], ['sobre-franja-2', 'franja'], ['sobre-mango', 'mango'],
-  ['entro-texto', 'panel'], ['bien', 'panel'], ['alerta', 'panel'], ['peligro', 'panel'], ['peligro', 'anil-suave'],
-  ['sobre-anil', 'boton-peligro'], ['sobre-aviso', 'aviso'], ['sobre-aviso-2', 'aviso'],
+  ['sobre-principal', 'principal'], ['principal-texto', 'panel'], ['principal-texto', 'fondo'], ['principal-texto', 'principal-suave'],
+  ['blanco', 'boton-peligro'], ['sobre-mango', 'mango'], ['sobre-aviso', 'aviso'], ['sobre-aviso-2', 'aviso'],
+  ['bien', 'panel'], ['alerta', 'panel'], ['peligro', 'panel'], ['peligro', 'fondo'], ['peligro', 'principal-suave'],
 ];
-const FORMAS: Pares = [
-  ['entro', 'panel'], ['salio', 'panel'], ['entro', 'panel-suave'], ['salio', 'panel-suave'],
-  ['borde', 'panel'], ['anil-texto', 'panel-suave'], ['bien', 'panel-suave'], ['alerta', 'panel-suave'], ['peligro', 'panel-suave'],
-];
-const claro = leer(css.slice(css.indexOf(':root {'), css.indexOf(":root[data-tema='oscuro']")));
-const oscuro = { ...claro, ...leer(css.slice(css.indexOf(":root[data-tema='oscuro']"), css.indexOf('*,'))) };
+const FORMAS: Pares = [['borde', 'panel'], ['principal-texto', 'panel-suave'], ['peligro', 'panel']];
+const claro: Colores = { ...bloque(css, ':root {'), blanco: '#ffffff' };
+const oscuro: Colores = { ...claro, ...bloque(css, ":root[data-tema='oscuro'] {") };
 medir('claro', claro, TEXTOS, FORMAS);
 medir('oscuro', oscuro, TEXTOS, FORMAS);
 
 // ---------- Finanzas ----------
 
 const TEXTOS_FINANZAS: Pares = [
-  ['texto', 'fondo'], ['texto', 'panel'], ['texto', 'panel-suave'], ['texto', 'anil-suave'], ['texto', 'm-claro'], ['texto', 'm-hondo'], ['texto', 'segmento'],
-  ['texto-2', 'fondo'], ['texto-2', 'panel'], ['texto-2', 'panel-suave'], ['texto-2', 'm-claro'], ['texto-2', 'm-hondo'],
-  ['sobre-anil', 'anil'], ['blanco', 'boton-peligro'], ['sobre-mango', 'mango'], ['sobre-aviso', 'aviso'], ['sobre-aviso-2', 'aviso'],
-  ['anil-texto', 'panel'], ['anil-texto', 'fondo'], ['anil-texto', 'anil-suave'],
-  ['entro-texto', 'panel'], ['entro-texto', 'anil-suave'], ['bien', 'panel'], ['alerta', 'panel'], ['peligro', 'panel'], ['peligro', 'fondo'], ['peligro', 'anil-suave'],
+  ['texto', 'm-claro'], ['texto', 'm-hondo'], ['texto-2', 'm-claro'], ['texto-2', 'm-hondo'], ['entro-texto', 'panel'], ['entro-texto', 'principal-suave'],
 ];
 const FORMAS_FINANZAS: Pares = [
-  ['entro', 'panel'], ['salio', 'panel'], ['vivo', 'panel'], ['anterior', 'panel'], ['borde', 'panel'], ['peligro', 'panel'], ['alerta-viva', 'panel'],
+  ['entro', 'panel'], ['salio', 'panel'], ['vivo', 'panel'], ['anterior', 'panel'], ['alerta-viva', 'panel'],
   // Lo lleno de una barra frente a lo vacío.
   ['vivo', 'panel-suave'], ['peligro', 'panel-suave'], ['alerta-viva', 'panel-suave'], ['m-vivo', 'm-pista'], ['m-exceso', 'm-pista'],
 ];
 const CATEGORIAS = ['verde', 'naranja', 'azul', 'morado', 'dorado', 'rojo', 'magenta', 'rosado', 'turquesa', 'cafe', 'oliva', 'gris'];
 const [enClaro, enOscuro] = [deFinanzas.slice(0, deFinanzas.lastIndexOf(":root[data-tema='oscuro'] {")), deFinanzas.slice(deFinanzas.lastIndexOf(":root[data-tema='oscuro'] {"))];
 
-const suClaro: Colores = { ...claro, ...bloque(deFinanzas, ":root[data-modulo='finanzas'] {"), ...bloque(delMarranito, '.marranito {'), blanco: '#ffffff', segmento: '#ffffff' };
+const suClaro: Colores = { ...claro, ...bloque(deFinanzas, ':root {'), ...bloque(delMarranito, '.marranito {') };
 const suOscuro: Colores = {
-  ...suClaro, ...bloque(deFinanzas, ":root[data-modulo='finanzas'][data-tema='oscuro'] {"), ...bloque(delMarranito, ":root[data-tema='oscuro'] .marranito {"), segmento: '#3d4c78',
+  ...suClaro, ...oscuro, ...bloque(deFinanzas, ":root[data-tema='oscuro'] {"), ...bloque(delMarranito, ":root[data-tema='oscuro'] :where(.marranito) {"),
 };
 medir('Finanzas, claro', suClaro, TEXTOS_FINANZAS, FORMAS_FINANZAS);
 medir('Finanzas, oscuro', suOscuro, TEXTOS_FINANZAS, FORMAS_FINANZAS);
@@ -83,4 +78,25 @@ for (const [tema, hoja, base] of [['claro', enClaro, suClaro], ['oscuro', enOscu
       for (const fondo of ['panel', 'panel-suave'] as const) expect(contraste(c.c, base[fondo]), `la barra sobre ${fondo}`).toBeGreaterThanOrEqual(3);
     });
   });
+}
+
+// ---------- Alimentación, vista desde Inicio y la Tienda ----------
+
+/** Cómo se llama en Avocado cada color que se usa por fuera. */
+const EN_AVOCADO = {
+  fondo: 'fondo', panel: 'tarjeta', 'panel-suave': 'pulpa', texto: 'texto', 'texto-2': 'suave', linea: 'linea', 'linea-fuerte': 'linea-fuerte',
+  principal: 'principal', 'sobre-principal': 'sobre-principal', 'principal-texto': 'principal-texto', 'principal-suave': 'pulpa',
+  'a-pista': 'pista', 'a-vivo': 'principal-vivo', 'a-exceso': 'exceso', 'a-centro': 'pulpa-centro', 'a-orilla': 'pulpa-borde', 'a-semilla': 'semilla',
+};
+const FORMAS_AGUACATE: Pares = [['borde', 'panel'], ['principal-texto', 'panel-suave']];
+const suyoClaro = { ...claro, ...bloque(porFuera, '.modulo-alimentacion {'), ...bloque(delAguacate, '.aguacate {') };
+const suyoOscuro = {
+  ...suyoClaro, ...oscuro, ...bloque(porFuera, ":root[data-tema='oscuro'] .modulo-alimentacion {"), ...bloque(delAguacate, ":root[data-tema='oscuro'] :where(.aguacate) {"),
+};
+for (const [tema, aqui, alla] of [
+  ['claro', suyoClaro, bloque(deAvocado, ':root {')],
+  ['oscuro', suyoOscuro, bloque(deAvocado, ":root:not([data-tema='claro']) {")],
+] as const) {
+  it.each(Object.entries(EN_AVOCADO))(`en ${tema}, %s es el mismo color que en Avocado`, (color, suyo) => expect(aqui[color]).toBe(alla[suyo]));
+  medir(`Alimentación por fuera, ${tema}`, aqui, TEXTOS.filter(([, sobre]) => !['segmento', 'mango', 'aviso', 'boton-peligro'].includes(sobre)), FORMAS_AGUACATE);
 }

@@ -110,7 +110,7 @@ if (existsSync(vieja)) {
     await p.goto(`${s.url}/`);
     await p.locator('#t-alimentacion').waitFor();
     igual([(await guardado(p, 'finanzas')).movimientos.length, (await guardado(p, 'alimentacion')).registros.length], [datos.movimientos.length, comida.registros.length]);
-    cierto(await p.evaluate(() => document.fonts.check('700 16px Archivo')), 'falta la letra');
+    cierto(await p.evaluate(() => document.fonts.check('700 16px "Nunito App"')), 'falta la letra');
   });
 } else {
   console.log(`No está ${vieja}: las pruebas con Mis Finanzas se saltan.`);

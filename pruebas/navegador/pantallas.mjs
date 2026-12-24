@@ -213,7 +213,8 @@ async function recorrer({ p, sinHoja }, letra) {
   return {
     async mirar(donde) {
       await p.waitForTimeout(60);
-      await p.evaluate(() => Promise.allSettled(document.getAnimations().map((a) => a.finished))); // que termine de abrir
+      // Que termine de abrir, y que lo que se acaba de tocar vuelva a su tamaño.
+      await p.waitForFunction(() => !document.querySelector('button:active') && !document.getAnimations().some((a) => a.playState === 'running'));
       await revisarAqui(donde);
       // También lo que queda más abajo. En una lista larguísima, unas pantallas y el final.
       for (let i = 1; i <= 4 && (await deslizar(i)); i++) await revisarAqui(`${donde}, más abajo`, true);

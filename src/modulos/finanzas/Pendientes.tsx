@@ -2,13 +2,14 @@ import { useRef } from 'react';
 import { mesDe, sumarDias } from '../../base/fechas';
 import { nuevoId } from '../../base/formato';
 import Icono from '../../piezas/Icono';
+import Seccion from '../../piezas/Seccion';
 import { ponerMovimiento } from './cambios';
 import { Ficha, FichaCategoria } from './categorias';
 import { useFinanzas } from './contexto';
 import { pendientes, type Pendiente } from './fijos';
 import { cuandoToca } from './frases';
 import { useDespedir } from './piezas/pasar';
-import { Corta, Seccion } from './piezas/partes';
+import { Corta } from './piezas/partes';
 import { usePlata } from './piezas/plata';
 import type { Movimiento } from './tipos';
 

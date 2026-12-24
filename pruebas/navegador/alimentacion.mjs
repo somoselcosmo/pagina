@@ -5,7 +5,7 @@
  */
 import { readFile } from 'node:fs/promises';
 import { comoAvocado, ejemplo, ejemploComida } from '../ejemplo.mjs';
-import { abierta, ALIMENTOS, cierto, correr, girar, guardado, HOY, igual, prueba as probar, texto } from './ayuda.mjs';
+import { abierta, ALIMENTOS, cierto, correr, girar, guardado, HOY, igual, prueba as probar, sembrar, texto } from './ayuda.mjs';
 
 const comida = ejemploComida(HOY, ALIMENTOS);
 const lleno = { comida };
@@ -136,6 +136,23 @@ prueba('la primera vez empieza por la bienvenida, y salirse antes de terminar no
   await p.goBack();
   await enInicio(p);
   cierto((await texto(p.locator('.modulo-alimentacion'))).includes(`Te quedan ${redondo(META)} kcal. Agua: 1 de 8 vasos.`), 'la tarjeta de Inicio no dice lo mismo');
+});
+
+prueba('la tarjeta de Inicio dice las mismas calorías que el aguacate de adentro', lleno, async (t) => {
+  const { p } = t;
+  const [uno] = comida.registros;
+  // Con décimas, que es donde el redondeo puede dar uno más o uno menos. Y pasado de la meta.
+  for (const kcal of [700.4, 700.5, 700.6, 3000.4]) {
+    await sembrar(p, { alimentacion: { ...comida, registros: [{ ...uno, fecha: HOY, kcal }] } });
+    await p.locator('.modulo-alimentacion .cifra', { hasText: Math.round(kcal).toLocaleString('es-CO') }).waitFor();
+    const [, dice] = (await texto(p.locator('.modulo-alimentacion'))).match(/(Te quedan [\d.]+|[\d.]+ kcal por encima)/);
+    await abrir(t);
+    const adentro = await p.locator('.medidor svg').getAttribute('aria-label');
+    igual(dice.match(/[\d.]+/)[0], adentro.match(/[\d.]+/)[0], `con ${kcal} kcal`);
+    igual(dice.startsWith('Te quedan'), adentro.startsWith('Te quedan'));
+    await p.goBack();
+    await enInicio(p);
+  }
 });
 
 prueba('todo lo que se toca queda guardado, y sigue igual al volver a abrir', lleno, async (t) => {

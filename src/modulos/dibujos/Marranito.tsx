@@ -1,4 +1,4 @@
-import { useId, useState, type ReactNode } from 'react';
+import { useId, useState, type CSSProperties, type ReactNode } from 'react';
 
 const CONTORNO =
   'M170 42C186 44 199 48 210 54C214 41 226 30 241 27C246 41 247 55 243 69C254 77 263 88 269 100C278 98 288 98 296 100C302 101 305 106 305 112L305 131C305 139 301 144 294 145C287 146 280 146 273 145C266 163 254 178 238 189L238 211C238 219 233 223 226 223L208 223C201 223 196 219 196 211L196 204C170 208 140 208 114 204L114 211C114 219 109 223 102 223L84 223C77 223 72 219 72 211L72 187C46 171 32 148 32 122C32 80 70 47 118 42.5';
@@ -8,6 +8,8 @@ export type Cara = 'bien' | 'mal' | 'dormido';
 interface Props {
   /** Qué parte del contorno va pintada, de 0 a 1 */
   parte: number;
+  /** Desde dónde se empieza a pintar al aparecer. Si no se dice, desde cero. */
+  desde?: number;
   cara: Cara;
   /** Cambia cuando se anota algo: la moneda entra o sale por la ranura */
   moneda?: { id: string; va: 'entra' | 'sale' };
@@ -16,7 +18,7 @@ interface Props {
 }
 
 /** Una alcancía cuyo contorno es un medidor. Al tocarla da un brinco. */
-export default function Marranito({ parte, cara, moneda, children }: Props) {
+export default function Marranito({ parte, desde = 0, cara, moneda, children }: Props) {
   const id = useId();
   /** Lo último que le pasó. Cada moneda cuenta una sola vez, y cada toque es un brinco. */
   const [paso, setPaso] = useState<{ n: number; va?: 'entra' | 'sale' | 'toque'; moneda?: string }>({ n: 0 });
@@ -62,7 +64,16 @@ export default function Marranito({ parte, cara, moneda, children }: Props) {
           <ellipse cx="287" cy="116" rx="2.6" ry="5" fill="var(--m-tinta)" opacity="0.55" />
         </g>
         {/* Fuera del cuerpo, que se vuelve a dibujar con cada brinco: el contorno tiene que correrse, no empezar de cero. */}
-        {parte > 0 && <path className="m-avance" d={CONTORNO} strokeWidth="14" pathLength="100" strokeDasharray={`${Math.min(1, parte) * 100} 100`} />}
+        {parte > 0 && (
+          <path
+            className="m-avance"
+            d={CONTORNO}
+            strokeWidth="14"
+            pathLength="100"
+            strokeDasharray={`${Math.min(1, parte) * 100} 100`}
+            style={{ '--desde': Math.min(1, desde) * 100 } as CSSProperties}
+          />
+        )}
         <path className="m-pista" d="M213 60C222 68 233 71 243 69" strokeWidth="6" />
       </svg>
       {children && <div className="m-texto">{children}</div>}

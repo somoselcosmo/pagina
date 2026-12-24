@@ -2,7 +2,6 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useCajon } from '../../base/cajon';
 import { mesDe } from '../../base/fechas';
 import { useGiro } from '../../base/movimiento';
-import { useColoresDe } from '../../base/tema';
 import { useHoy } from '../../base/useHoy';
 import { useGuardar } from '../../piezas/avisos';
 import BarraAbajo from '../../piezas/BarraAbajo';
@@ -34,9 +33,6 @@ const SECCIONES = [
   { id: 'metas', texto: 'Metas', icono: 'metas' },
 ] as const;
 
-/** La barra de arriba del celular va del color del fondo (estilos/colores.css). */
-const BARRA = { claro: '#EEF2FB', oscuro: '#0E1424' };
-
 interface Props {
   vista: VistaFinanzas;
   alCambiarVista: (v: VistaFinanzas) => void;
@@ -53,7 +49,6 @@ export default function Finanzas({ vista, alCambiarVista, alSalir, alTraer, anot
   const [mes, setMes] = useState(mesDe(hoy));
   const [buscado, setBuscado] = useState<Buscado>(SIN_FILTRO);
   const [recien, setRecien] = useState<EnFinanzas['recien']>(null);
-  useColoresDe('finanzas', BARRA);
   // Cada sección entra por el lado de su botón. Opciones, que no tiene, por la derecha.
   const giro = useGiro(String(SECCIONES.findIndex((s) => s.id === vista) + 1 || 9));
 

@@ -1,116 +1,186 @@
 /* Inicio, Tienda, Ajustes y Traer datos. */
 
-.bienvenida {
-  display: grid;
-  justify-items: start;
-  padding-block: 24px;
-}
-
-.bienvenida .baldosas {
-  width: calc(100% + 2 * var(--lado));
-  margin: -24px calc(-1 * var(--lado)) 10px;
-}
-
-.bienvenida h2 {
-  font-size: 1.375rem;
-}
-
-.bienvenida > .icono {
-  color: var(--bien);
-}
-
-.bienvenida > dl {
-  width: 100%;
+/* Tarjetas una debajo de otra. */
+.pila > * + * {
+  margin-top: 14px;
 }
 
 /* ---- Inicio ---- */
 
-.tarjeta-abrir button {
-  display: block;
-  width: calc(100% + 2 * var(--lado));
-  margin: -18px calc(-1 * var(--lado)) 0;
-  padding: 0 var(--lado);
+/* La tarjeta de un módulo se abre tocándola en cualquier parte: el botón del nombre la cubre toda, menos los de abajo. */
+.tarjeta-modulo {
+  position: relative;
+  isolation: isolate;
 }
 
-.tarjeta-abrir .baldosas {
-  margin: 0 calc(-1 * var(--lado)) 16px;
+.tarjeta-frente {
+  display: flex;
+  align-items: center;
+  gap: 12px;
 }
 
-.tarjeta-abrir button:focus-visible {
-  outline-offset: -3px;
+.tarjeta-frente > div:first-child {
+  flex: 1;
+  min-width: 0;
 }
 
-.tarjeta-modulo > .cifra {
-  margin-top: 2px;
+.tarjeta-modulo h2 {
+  font-size: min(1.25rem, 6.25vw); /* que «Alimentación» no se monte en su dibujo */
+}
+
+.tarjeta-abrir {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  min-height: 44px;
+  margin-block: -8px -4px;
+  font-weight: inherit;
+}
+
+.tarjeta-abrir::after {
+  content: '';
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+}
+
+.tarjeta-abrir .icono {
+  color: var(--texto-2);
+}
+
+.tarjeta-abrir:focus-visible {
+  outline: none;
+}
+
+.tarjeta-modulo:has(.tarjeta-abrir:focus-visible) {
+  outline: 3px solid var(--principal-texto);
+  outline-offset: 2px;
+}
+
+/* El mismo espacio en todas, para que lo de la izquierda quede alineado. */
+.tarjeta-dibujo {
+  --espera: 0.25s; /* primero se acomoda la pantalla */
+
+  flex: none;
+  display: grid;
+  justify-items: center;
+  width: clamp(104px, 36%, 148px);
+}
+
+.tarjeta-dibujo .marranito {
+  width: 100%;
+}
+
+.tarjeta-dibujo .aguacate {
+  width: 66%;
+}
+
+.tarjeta-modulo > p {
+  margin-top: 12px;
+}
+
+.tarjeta-modulo > .estado {
+  margin-top: 8px;
+}
+
+/* Una frase corta que va junta, si cabe en un renglón. */
+.junto {
+  display: inline-block;
 }
 
 .tarjeta-modulo > .fila-botones {
-  margin-top: 18px;
+  position: relative;
+  z-index: 2;
 }
 
+/* Las palabras son cortas: caben las dos juntas hasta en el celular más angosto. */
+.tarjeta-modulo > .fila-botones > .boton {
+  flex-basis: 110px;
+}
+
+/* Un sitio libre. */
 .hueco {
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: 12px;
   width: 100%;
-  min-height: 76px;
-  padding: 14px var(--lado);
-  color: var(--anil-texto);
-  font-weight: 680;
+  padding: 14px 16px;
+  border: 2px dashed var(--linea-fuerte);
+  border-radius: 26px;
+  color: var(--principal-texto);
+  font-weight: 800;
 }
 
-.hueco:focus-visible {
-  outline-offset: -4px;
-}
-
-.hueco-baldosa {
-  display: grid;
-  place-items: center;
-  width: 48px;
-  height: 48px;
-  border: 2px dashed var(--borde);
-}
-
-.nota-panel {
+/* Algo que la app dice, con su dibujo al lado. */
+.recado {
   display: flex;
-  gap: 14px;
+  gap: 12px;
 }
 
-.nota-panel > .icono {
-  color: var(--anil-texto);
-}
-
-.nota-panel > div {
+.recado > div {
   flex: 1;
   min-width: 0;
   margin-top: 0;
 }
 
-.nota-panel p {
-  margin-top: 6px;
+.recado h2 {
+  padding-top: 2px;
 }
 
-.nota-panel .fila-botones {
+.recado p {
+  margin-top: 4px;
+}
+
+.recado .fila-botones {
   margin-top: 12px;
+}
+
+/* La primera vez: los módulos, todavía sin pintar. */
+.comienzo-dibujos {
+  --alto: 112px;
+
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 22px;
+}
+
+/* Al final de «Traer datos». */
+.comienzo > .ficha {
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--bien), var(--panel) 84%);
+  color: var(--bien);
 }
 
 /* ---- Tienda ---- */
 
 .entrada {
-  padding: 0 var(--lado) 14px;
+  padding-inline: 4px;
   color: var(--texto-2);
 }
 
-.modulo-tienda {
-  padding: 0 0 18px;
+.en-tienda {
+  padding: 0;
+}
+
+.escena {
+  --alto: 124px;
+
+  display: grid;
+  place-items: center;
+  padding: 18px 16px 16px;
+  background: var(--principal-suave);
 }
 
 .modulo-datos {
-  padding-inline: var(--lado);
+  margin-top: 0;
+  padding: 14px 16px 16px;
 }
 
 .modulo-datos h2 {
-  font-size: 1.375rem;
+  font-size: 1.25rem;
 }
 
 .modulo-datos p {
@@ -118,16 +188,22 @@
 }
 
 .modulo-datos .fila-botones {
-  margin-top: 16px;
+  margin-top: 14px;
 }
 
 .pronto {
   flex: 1 1 130px;
   display: grid;
   place-items: center;
-  min-height: 50px;
+  min-height: 52px;
   color: var(--texto-2);
-  font-weight: 650;
+  font-weight: 700;
+}
+
+.cabeza-detalle > .personaje {
+  --alto: min(62px, 17vw);
+
+  flex: none;
 }
 
 .lista-hace {
@@ -170,24 +246,26 @@
   justify-items: center;
   align-content: center;
   gap: 6px;
-  min-height: 78px;
+  min-height: 80px;
   padding: 8px 4px;
-  border-radius: var(--redondo);
-  box-shadow: inset 0 0 0 1px var(--borde);
+  border-radius: 20px;
+  box-shadow: inset 0 0 0 1.5px var(--linea-fuerte);
   font-size: 0.9375rem;
-  font-weight: 620;
+  font-weight: 700;
   text-align: center;
   cursor: pointer;
 }
 
 .temas input:checked + span {
-  background: var(--anil-suave);
-  box-shadow: inset 0 0 0 2px var(--anil-texto);
-  color: var(--anil-texto);
+  background: var(--principal-suave);
+  box-shadow: inset 0 0 0 2px var(--principal-texto);
+  color: var(--principal-texto);
+  font-weight: 800;
 }
 
 .pie-pagina {
-  padding: 18px var(--lado) 4px;
+  margin-top: 20px;
+  padding-inline: 4px;
   color: var(--texto-2);
   font-size: 0.875rem;
 }
@@ -204,7 +282,7 @@
   counter-increment: paso;
   position: relative;
   min-height: 30px;
-  padding: 3px 0 0 44px;
+  padding: 3px 0 0 42px;
 }
 
 .pasos li::before {
@@ -216,9 +294,10 @@
   place-items: center;
   width: 30px;
   height: 30px;
-  background: var(--anil-suave);
-  color: var(--anil-texto);
-  font-weight: 760;
+  border-radius: 50%;
+  background: var(--principal-suave);
+  color: var(--principal-texto);
+  font-weight: 800;
 }
 
 .pasos b {

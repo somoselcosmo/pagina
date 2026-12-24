@@ -1,86 +1,22 @@
 /*
- * Los colores y la letra de Finanzas. Es hermana de Alimentación (Avocado): la misma letra, tarjetas redondas y
- * botones en forma de pastilla, pero en azul y con una moneda de color mango. Solo valen mientras se ve el módulo.
+ * Los colores que solo usa Finanzas. Los demás son los de toda la app (src/estilos/base.css).
  * Los contrastes están medidos en pruebas/contraste.test.ts: si cambias un color, corre `npm test`.
  */
 
-@font-face {
-  font-family: 'Nunito Finanzas';
-  src: url('../letra/nunito-finanzas.woff2') format('woff2');
-  font-weight: 500 900;
-  font-display: block;
-}
-
-:root[data-modulo='finanzas'] {
-  --fondo: #eef2fb;
-  --panel: #ffffff;
-  --panel-suave: #e3e9f7;
-  --texto: #17233f;
-  --texto-2: #55627e;
-  --linea: #dae2f3;
-  --linea-fuerte: #afbddd;
-  --borde: #7d8aa8;
-
-  --anil: #3158bc;
-  --sobre-anil: #ffffff;
-  --anil-texto: #2a4fb0;
-  --anil-suave: #dfe7f9;
-  --vivo: #3a64cc;
+:root {
   --anterior: #7d8aa8;
-
-  --mango: #ffb91f;
-  --mango-borde: #d98e00;
-  --sobre-mango: #17233f;
-
   --entro: #0e8f6e;
   --entro-texto: #0b6b55;
   --salio: #d0661b;
-  --bien: #1f7a4d;
-  --alerta: #8a5200;
   --alerta-viva: #b86e00;
-  --peligro: #b3301f;
-  --boton-peligro: #b3301f;
-
-  --aviso: #17233f;
-  --sobre-aviso: #ffffff;
-  --sobre-aviso-2: #ffcf66;
-  --velo: rgb(14 20 36 / 0.5);
-  --redondo: 14px;
 }
 
-:root[data-modulo='finanzas'][data-tema='oscuro'] {
-  --fondo: #0e1424;
-  --panel: #182037;
-  --panel-suave: #26314f;
-  --texto: #e9eefa;
-  --texto-2: #a9b5d1;
-  --linea: #283352;
-  --linea-fuerte: #4a5a88;
-  --borde: #7686b0;
-
-  --anil: #8fb0ff;
-  --sobre-anil: #101a33;
-  --anil-texto: #a9c1ff;
-  --anil-suave: #25304f;
-  --vivo: #8fb0ff;
+:root[data-tema='oscuro'] {
   --anterior: #7686b0;
-
-  --mango: #ffc44a;
-  --mango-borde: #c98a0c;
-
   --entro: #35b48f;
   --entro-texto: #6fd6a6;
   --salio: #e6894b;
-  --bien: #7fdba8;
-  --alerta: #ffcb66;
   --alerta-viva: #f2b84b;
-  --peligro: #ff9a85;
-  --boton-peligro: #c23a2b;
-
-  --aviso: #e9eefa;
-  --sobre-aviso: #17233f;
-  --sobre-aviso-2: #2a4fb0;
-  --velo: rgb(4 7 15 / 0.66);
 }
 
 /* ---- Las categorías: --c pinta barras, y el dibujo va con --ct sobre una ficha --cs ---- */

@@ -1,21 +1,7 @@
 /*
  * El movimiento de Finanzas. Contesta a lo que hizo la persona, con los tiempos de toda la app
- * (src/estilos/movimiento.css). El del marranito está en marranito.css.
+ * (src/estilos/movimiento.css). El del marranito está en src/modulos/dibujos/marranito.css.
  */
-
-/* ---- Cambiar de sección ---- */
-
-[data-modulo='finanzas'] .pantalla > .cabeza {
-  animation: none;
-}
-
-[data-modulo='finanzas'] .pantalla[data-paso] > .contenido[data-giro='adelante'] {
-  animation: desde-derecha 0.28s var(--suave);
-}
-
-[data-modulo='finanzas'] .pantalla[data-paso] > .contenido[data-giro='atras'] {
-  animation: desde-izquierda 0.28s var(--suave);
-}
 
 /* ---- Tocar ---- */
 
@@ -115,7 +101,7 @@
 @keyframes pintarse {
   0%,
   40% {
-    background-color: var(--anil-suave);
+    background-color: var(--principal-suave);
   }
 }
 
@@ -141,9 +127,9 @@
 
 /* Lo que se marcó como pagado se alcanza a ver con su chulo. */
 .filas > .saliendo .boton-hecho {
-  border-color: var(--anil);
-  background: var(--anil);
-  color: var(--sobre-anil);
+  border-color: var(--principal);
+  background: var(--principal);
+  color: var(--sobre-principal);
   animation: brotar 0.25s cubic-bezier(0.3, 1.4, 0.5, 1);
 }
 

@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { useColoresDe } from '../../base/tema';
+import { useColorDeBarra } from '../../base/tema';
 import { useGuardar } from '../../piezas/avisos';
 import App from './avocado/App';
 import { nombreComida } from './avocado/lib/nutricion';
@@ -27,7 +27,7 @@ export default function Alimentacion({ anotar, alSalir }: Props) {
   const [lista, setLista] = useState(false);
   /** Si los datos cambian por fuera, Avocado se abre otra vez para leerlos */
   const [vez, setVez] = useState(0);
-  useColoresDe('alimentacion', BARRA);
+  useColorDeBarra(BARRA);
 
   // Avocado se dibuja cuando la página ya es suya: así mide bien desde el comienzo.
   useLayoutEffect(() => {

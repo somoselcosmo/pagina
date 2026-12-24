@@ -1,6 +1,6 @@
 /*
- * El catálogo de la Tienda. Para agregar un módulo nuevo: ponerlo aquí, dibujar su baldosa
- * en src/modulos/baldosas y conectarlo en src/App.tsx.
+ * El catálogo de la Tienda. Para agregar un módulo nuevo: ponerlo aquí, hacer su dibujo en src/modulos/dibujos,
+ * escoger sus colores en src/modulos/colores.css y conectarlo en src/App.tsx.
  */
 
 export type IdModulo = 'finanzas' | 'alimentacion';

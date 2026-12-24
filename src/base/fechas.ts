@@ -100,5 +100,6 @@ export function momento(instante: string, hoy: string): string {
   const d = new Date(instante);
   if (Number.isNaN(d.getTime())) return '';
   const h = d.getHours();
-  return `${fechaCorta(isoDe(d), hoy)}, ${h % 12 || 12}:${p2(d.getMinutes())} ${h < 12 ? 'a. m.' : 'p. m.'}`;
+  // Con espacios que no se parten: la hora queda en un solo renglón.
+  return `${fechaCorta(isoDe(d), hoy)}, ${h % 12 || 12}:${p2(d.getMinutes())}\u00a0${h < 12 ? 'a' : 'p'}.\u00a0m.`;
 }

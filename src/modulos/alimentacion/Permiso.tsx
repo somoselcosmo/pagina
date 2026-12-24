@@ -2,7 +2,7 @@
 
 /** Lo que la app no es. Se lee antes de dar el permiso. */
 export const AvisoSalud = () => (
-  <section className="panel">
+  <section className="tarjeta">
     <h2>No reemplaza a un profesional</h2>
     <p>Las calorías son aproximadas y las metas son estimaciones, no un diagnóstico. Es solo para mayores de 18 años.</p>
     <p>

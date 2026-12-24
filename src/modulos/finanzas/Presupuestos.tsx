@@ -1,6 +1,7 @@
 import { diasDelMes, mesDe } from '../../base/fechas';
 import { porciento } from '../../base/formato';
 import Icono from '../../piezas/Icono';
+import Seccion from '../../piezas/Seccion';
 import { FichaCategoria } from './categorias';
 import { useFinanzas } from './contexto';
 import { estadoPresupuesto, presupuestosDelMes } from './cuentas';
@@ -8,7 +9,7 @@ import { alMes, nombreFijo, proxima } from './fijos';
 import { cuandoToca, delMesSeDice, nombreCada } from './frases';
 import Barra from './piezas/Barra';
 import Grande from './piezas/Grande';
-import { BotonNuevo, Corta, Estado, Fila, Seccion, Vacio } from './piezas/partes';
+import { BotonNuevo, Corta, Estado, Fila, Vacio } from './piezas/partes';
 import { usePlata } from './piezas/plata';
 import SelectorMes from './piezas/SelectorMes';
 import { marcha, paraDecir, promedio } from './ritmo';

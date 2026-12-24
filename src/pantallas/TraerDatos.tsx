@@ -140,9 +140,9 @@ export default function TraerDatos({ fuente: inicial, alVolver, alVer }: Props) 
             e.target.value = '';
           }}
         />
-        <div key={paso} data-giro={giro}>
+        <div className="pila" key={paso} data-giro={giro}>
           {paso === '1-escoger' && (
-            <section className="panel">
+            <section className="tarjeta">
               <h2>¿De dónde los traes?</h2>
               <Segmento etiqueta="De dónde traer los datos" opciones={FUENTES} valor={fuente} alCambiar={setFuente} />
               <ol className="pasos">
@@ -169,7 +169,7 @@ export default function TraerDatos({ fuente: inicial, alVolver, alVer }: Props) 
             <>
               <LoQueTrae leido={leido} plan={plan} danado={danado} hoy={hoy} />
               {plan.yaEstaTodo ? (
-                <section className="panel">
+                <section className="tarjeta">
                   <h2>Ya tienes todo lo de este archivo</h2>
                   <p>No hay nada nuevo que traer.</p>
                 </section>
@@ -177,7 +177,7 @@ export default function TraerDatos({ fuente: inicial, alVolver, alVer }: Props) 
                 <>
                   {falta.comida && <AvisoSalud />}
                   {(falta.comida || falta.peso) && (
-                    <section className="panel">
+                    <section className="tarjeta">
                       <h2>Son datos de salud</h2>
                       <p>Para guardarlos aquí hace falta tu permiso. No es obligatorio darlo, y los puedes borrar cuando quieras.</p>
                       {falta.comida && (
@@ -212,8 +212,10 @@ export default function TraerDatos({ fuente: inicial, alVolver, alVer }: Props) 
 
           {paso === '3-hecho' && leido && (
             <>
-              <section className="panel bienvenida">
-                <Icono nombre="listo" tamano={40} grosor={2.4} />
+              <section className="tarjeta comienzo">
+                <span className="ficha">
+                  <Icono nombre="listo" tamano={34} grosor={2.8} />
+                </span>
                 <h2>Tus datos ya están aquí</h2>
                 {leido.de !== 'copia' && (
                   <p>No borres {leido.de === 'avocado' ? 'Avocado' : 'Mis Finanzas'} todavía. Usa esta app unas semanas y compara de vez en cuando.</p>
@@ -279,7 +281,7 @@ const TITULO: Record<Fuente, string> = {
 function LoQueTrae({ leido, plan, danado, hoy }: { leido: Leido; plan: Plan; danado: string[]; hoy: string }) {
   const varios = plan.finanzas && leido.alimentacion;
   return (
-    <section className="panel">
+    <section className="tarjeta">
       <h2>{TITULO[leido.de]}</h2>
       {leido.creada && <p className="suave">Hecha el {momento(leido.creada, hoy)}</p>}
       {plan.finanzas && (
@@ -314,7 +316,7 @@ function ComoTraerlo({ plan: { finanzas: f, alimentacion: a }, modo, alCambiar }
   const nuevo = [...(f ? traerF.loNuevo(f.junta.nuevos) : []), ...(a ? traerA.loNuevo(a.junta.nuevos) : [])];
   const distintos = (f?.junta.distintos ?? 0) + (a?.junta.distintos ?? 0);
   return (
-    <section className="panel">
+    <section className="tarjeta">
       <h2>Aquí ya hay datos. ¿Qué hacemos con ellos?</h2>
       <Escoger
         etiqueta="Qué hacer con los datos de aquí"
@@ -352,7 +354,7 @@ function ComoTraerlo({ plan: { finanzas: f, alimentacion: a }, modo, alCambiar }
 
 function Totales({ aqui, modulos, hoy }: { aqui: DatosModulos; modulos: readonly IdModulo[]; hoy: string }) {
   return modulos.map((m) => (
-    <section className="panel" key={m}>
+    <section className="tarjeta" key={m}>
       <h2>{modulo(m).nombre}</h2>
       <Comparar filas={m === 'finanzas' ? traerF.filasTotales(totales(aqui.finanzas), hoy) : traerA.filasTotales(aqui.alimentacion, hoy)} />
     </section>

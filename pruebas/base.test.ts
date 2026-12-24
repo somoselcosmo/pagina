@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ajustarCifra } from '../src/base/cifra';
+import { emes } from '../src/base/cifra';
 import {
   deFechaAFecha, diaCercano, diasEntre, esFecha, fechaCercana, fechaCorta, mesDe, mesEnFrase, mesesEntre, momento, nombreDia, nombreMes, sumarDias, sumarMeses,
 } from '../src/base/fechas';
@@ -42,9 +42,9 @@ describe('fechas', () => {
   });
   it('escribe la hora de una copia', () => {
     const tarde = new Date(2026, 11, 22, 15, 5).toISOString();
-    expect(momento(tarde, '2026-12-22')).toBe('22 de diciembre, 3:05 p. m.');
+    expect(momento(tarde, '2026-12-22')).toBe('22 de diciembre, 3:05\u00a0p.\u00a0m.');
     const medianoche = new Date(2026, 11, 22, 0, 9).toISOString();
-    expect(momento(medianoche, '2026-12-22')).toBe('22 de diciembre, 12:09 a. m.');
+    expect(momento(medianoche, '2026-12-22')).toBe('22 de diciembre, 12:09\u00a0a.\u00a0m.');
     expect(momento('no es fecha', '2026-12-22')).toBe('');
   });
   it('reconoce una fecha bien escrita', () => {
@@ -89,25 +89,11 @@ describe('plata y textos', () => {
   });
 });
 
-describe('el saldo grande siempre cabe', () => {
-  it('se estira cuando es corto y se aprieta cuando es largo', () => {
-    const corto = ajustarCifra('$ 45.000', 328, 60);
-    const largo = ajustarCifra('$ 1.234.567.890', 328, 60);
-    expect(corto).toEqual({ tamano: 60, estirado: 125 });
-    expect(largo.estirado).toBeLessThan(corto.estirado);
-  });
-  it('si ni apretado cabe, se achica en vez de salirse', () => {
-    const enorme = ajustarCifra('−$ 9.999.999.999.999', 288, 60);
-    expect(enorme.estirado).toBe(62);
-    expect(enorme.tamano).toBeLessThan(60);
-    expect(enorme.tamano).toBeGreaterThan(24);
-  });
-  it('nunca se queda sin tamaño, ni siquiera sin saber el ancho', () => {
-    expect(ajustarCifra('$ 0', 0, 60).tamano).toBe(60);
-    for (let ancho = 200; ancho < 560; ancho += 7) {
-      const a = ajustarCifra('−$ 12.345.678', ancho, 60);
-      expect(a.estirado).toBeGreaterThanOrEqual(62);
-      expect(a.estirado).toBeLessThanOrEqual(125);
-    }
+describe('lo que mide una cifra', () => {
+  it('las cifras y los signos miden igual, y los puntos y espacios menos', () => {
+    expect(emes('$ 45.000')).toBeCloseTo(6 * 0.605 + 2 * 0.29);
+    expect(emes(dinero(45_000))).toBe(emes('$ 45.000')); // también con el espacio que no se parte
+    expect(emes(conSigno(-45_000))).toBeCloseTo(emes('$ 45.000') + 0.605);
+    expect(emes('')).toBe(0);
   });
 });

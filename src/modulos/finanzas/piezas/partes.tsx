@@ -4,16 +4,6 @@ import Icono from '../../../piezas/Icono';
 import type { EstadoPresupuesto } from '../cuentas';
 import Dibujo, { type NombreDibujo } from './Dibujo';
 
-interface PropsSeccion {
-  titulo: string;
-  /** Un botón al lado del título */
-  accion?: { texto: string; alTocar: () => void };
-  /** Sin tarjeta: lo de adentro trae la suya */
-  suelta?: boolean;
-  clase?: string;
-  children: ReactNode;
-}
-
 /** Lo que se dice debajo de un campo: el error o, si no hay, la ayuda. */
 export const Debajo = ({ id, error, ayuda }: { id?: string; error?: string; ayuda?: ReactNode }) =>
   (error || ayuda) && (
@@ -21,23 +11,6 @@ export const Debajo = ({ id, error, ayuda }: { id?: string; error?: string; ayud
       {error || ayuda}
     </p>
   );
-
-/** Un título y, debajo, su tarjeta. */
-export function Seccion({ titulo, accion, suelta, clase = '', children }: PropsSeccion) {
-  return (
-    <section className={`seccion ${clase}`}>
-      <div className="seccion-cabeza">
-        <h2>{titulo}</h2>
-        {accion && (
-          <button type="button" className="enlace" onClick={accion.alTocar}>
-            {accion.texto}
-          </button>
-        )}
-      </div>
-      {suelta ? children : <div className="tarjeta">{children}</div>}
-    </section>
-  );
-}
 
 interface PropsFila {
   ficha?: ReactNode;

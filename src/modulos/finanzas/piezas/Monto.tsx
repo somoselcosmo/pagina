@@ -1,8 +1,8 @@
 import { useId, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode, type RefObject } from 'react';
+import { emes } from '../../../base/cifra';
 import { conPuntos, leerMonto } from '../../../base/formato';
 import Icono from '../../../piezas/Icono';
 import { conSignos, escrita, pulsar, SIGNOS, valorDe, type Signo } from '../calculadora';
-import { emes } from './Grande';
 import { Debajo } from './partes';
 
 /** Lo que se va escribiendo como monto, que puede ser una suma: '12000+3500' (calculadora.ts). */

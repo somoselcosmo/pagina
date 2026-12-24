@@ -16,6 +16,7 @@ import { useGuardar } from '../piezas/avisos';
 import Comparar from '../piezas/Comparar';
 import Confirmar from '../piezas/Confirmar';
 import Icono, { type NombreIcono } from '../piezas/Icono';
+import Seccion from '../piezas/Seccion';
 import { useCopia } from '../piezas/useCopia';
 
 const TEMAS: readonly { valor: Tema; texto: string; icono: NombreIcono }[] = [
@@ -48,35 +49,32 @@ export default function Ajustes({ alTraer }: { alTraer: () => void }) {
         <h1>Ajustes</h1>
       </header>
       <main className="contenido">
-        <section className="panel">
-          <h2>Copia de seguridad</h2>
+        <Seccion titulo="Copia de seguridad">
           <p>Tus datos están solo en este celular. Si se pierde, o si borras los datos del navegador, se van con él.</p>
           <p className="suave">{a.ultimaCopia ? `Última copia: ${momento(a.ultimaCopia, hoy)}` : 'Todavía no has guardado ninguna copia.'}</p>
-          <button type="button" className="boton boton-con-icono" onClick={() => copiar('descargar')}>
+          <button type="button" className="boton" onClick={() => copiar('descargar')}>
             <Icono nombre="descargar" tamano={20} /> Guardar una copia
           </button>
           {puedeCompartir() && (
-            <button type="button" className="boton boton-suave boton-con-icono" onClick={() => copiar('compartir')}>
+            <button type="button" className="boton boton-suave" onClick={() => copiar('compartir')}>
               <Icono nombre="compartir" tamano={20} /> Mandar la copia a Drive o al correo
             </button>
           )}
-        </section>
+        </Seccion>
 
-        <section className="panel">
-          <h2>Traer datos</h2>
+        <Seccion titulo="Traer datos">
           <p>Desde Mis Finanzas, desde Avocado o desde una copia de esta app.</p>
-          <button type="button" className="boton boton-suave boton-con-icono" onClick={alTraer}>
+          <button type="button" className="boton boton-suave" onClick={alTraer}>
             <Icono nombre="traer" tamano={20} /> Escoger un archivo
           </button>
           {foto && (
-            <button type="button" className="boton boton-suave boton-con-icono" onClick={() => setDevolviendo(true)}>
+            <button type="button" className="boton boton-suave" onClick={() => setDevolviendo(true)}>
               <Icono nombre="deshacer" tamano={20} /> Volver a como estaba antes
             </button>
           )}
-        </section>
+        </Seccion>
 
-        <section className="panel">
-          <h2>Apariencia</h2>
+        <Seccion titulo="Apariencia">
           <div className="temas" role="radiogroup" aria-label="Apariencia">
             {TEMAS.map((t) => (
               <label key={t.valor}>
@@ -88,19 +86,18 @@ export default function Ajustes({ alTraer }: { alTraer: () => void }) {
               </label>
             ))}
           </div>
-        </section>
+        </Seccion>
 
         {(forma === 'boton' || forma === 'iphone') && (
-          <section className="panel">
-            <h2>En tu celular</h2>
+          <Seccion titulo="En tu celular">
             {forma === 'boton' ? (
-              <button type="button" className="boton boton-suave boton-con-icono" onClick={instalar}>
+              <button type="button" className="boton boton-suave" onClick={instalar}>
                 <Icono nombre="instalar" tamano={20} /> Instalar la app
               </button>
             ) : (
               <p>Para instalarla, abre esta página en Safari, toca Compartir y luego «Agregar a inicio».</p>
             )}
-          </section>
+          </Seccion>
         )}
 
         <p className="pie-pagina">

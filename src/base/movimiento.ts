@@ -62,23 +62,39 @@ export function useGiro(valor: string): 'adelante' | 'atras' | undefined {
   return giro;
 }
 
-/** El número que se ve mientras pasa de uno a otro. Al abrir la pantalla sale completo: solo cuenta lo que cambia. */
-export function useContando(meta: number, ms = 600) {
-  const [cuenta, setCuenta] = useState({ meta, desde: meta, visto: meta });
+/** Lo último que se vio de cada cosa, mientras la app esté abierta. */
+const vistos = new Map<string, number>();
+
+/** Lo último que se vio de algo. Al volver a una pantalla se sigue desde ahí: así se nota lo que cambió en otra parte. */
+export function useLoVisto(que: string, valor: number, primera = valor) {
+  const [antes] = useState(() => vistos.get(que) ?? primera);
+  useEffect(() => void vistos.set(que, valor), [que, valor]);
+  return antes;
+}
+
+/** Lo que dura una cuenta, y lo que espera si empieza con la pantalla: que primero se acomode. */
+const [CUENTA_MS, ESPERA_MS] = [600, 250];
+
+/** El número que se ve mientras pasa de uno a otro. Al aparecer sale completo, a no ser que se diga desde cuál empieza. */
+export function useContando(meta: number, empieza = meta) {
+  const [cuenta, setCuenta] = useState(() => {
+    const desde = sinMovimiento() ? meta : empieza;
+    return { meta, desde, visto: desde, espera: ESPERA_MS };
+  });
   if (cuenta.meta !== meta) {
     const desde = sinMovimiento() ? meta : cuenta.visto;
-    setCuenta({ meta, desde, visto: desde });
+    setCuenta({ meta, desde, visto: desde, espera: 0 });
   }
   useEffect(() => {
     if (cuenta.desde === meta) return;
-    const inicio = performance.now();
+    const inicio = performance.now() + cuenta.espera;
     let cuadro = requestAnimationFrame(function paso(ahora) {
-      const parte = Math.min(1, Math.max(0, ahora - inicio) / ms);
+      const parte = Math.min(1, Math.max(0, ahora - inicio) / CUENTA_MS);
       const visto = parte < 1 ? Math.round(meta + (cuenta.desde - meta) * (1 - parte) ** 3) : meta;
       setCuenta((c) => (c.meta === meta ? { ...c, visto } : c));
       if (parte < 1) cuadro = requestAnimationFrame(paso);
     });
     return () => cancelAnimationFrame(cuadro);
-  }, [meta, cuenta.desde, ms]);
+  }, [meta, cuenta.desde, cuenta.espera]);
   return cuenta.visto;
 }

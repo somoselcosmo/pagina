@@ -1,86 +1,85 @@
 /*
- * Colores, letra y reglas generales. Los contrastes están medidos en claro y en oscuro
- * (pruebas/contraste.test.ts): si cambias un color, corre `npm test`.
+ * Colores, letra y marco de toda la app. Es el estilo que comparten Inicio, la Tienda y los módulos: letra Nunito,
+ * tarjetas redondas y botones de pastilla, con los tamaños de Avocado. Los contrastes están medidos en claro y en
+ * oscuro (pruebas/contraste.test.ts): si cambias un color, corre `npm test`.
  */
 
+/* Avocado trae su propia Nunito: esta lleva otro nombre para no cruzarse con ella. */
 @font-face {
-  font-family: Archivo;
-  src: url('/letra/archivo-latin.woff2') format('woff2');
-  font-weight: 100 900;
-  font-stretch: 62% 125%;
+  font-family: 'Nunito App';
+  src: url('/letra/nunito.woff2') format('woff2');
+  font-weight: 500 900;
   font-display: swap;
 }
 
 :root {
   color-scheme: light;
-  --fondo: #f1f4f8;
+  --fondo: #eef2fb;
   --panel: #ffffff;
-  --panel-suave: #e6ebf3;
-  --texto: #14213d;
-  --texto-2: #53607a;
-  --linea: #d9e0eb;
-  --borde: #8792a8;
+  --panel-suave: #e3e9f7;
+  --texto: #17233f;
+  --texto-2: #55627e;
+  --linea: #dae2f3;
+  --linea-fuerte: #afbddd;
+  --borde: #7d8aa8;
 
-  --anil: #24489e;
-  --sobre-anil: #ffffff;
-  --anil-texto: #24489e;
-  --anil-suave: #e3eaf9;
-  --franja: #24489e;
-  --sobre-franja: #ffffff;
-  --sobre-franja-2: #d3daec;
+  --principal: #3158bc;
+  --sobre-principal: #ffffff;
+  --principal-texto: #2a4fb0;
+  --principal-suave: #dfe7f9;
+  --vivo: #3a64cc;
+  --segmento: #ffffff;
 
   --mango: #ffb91f;
-  --sobre-mango: #14213d;
+  --mango-borde: #d98e00;
+  --sobre-mango: #17233f;
 
-  --entro: #138a78;
-  --entro-texto: #0a6b5d;
-  --salio: #d06a00;
-  --bien: #2b7a4b;
-  --peligro: #b3261e;
-  --boton-peligro: #b3261e;
+  --bien: #1f7a4d;
   --alerta: #8a5200;
+  --peligro: #b3301f;
+  --boton-peligro: #b3301f;
 
-  --aviso: #14213d;
+  --aviso: #17233f;
   --sobre-aviso: #ffffff;
   --sobre-aviso-2: #ffcf66;
-  --velo: rgb(14 22 41 / 0.55);
+  --velo: rgb(14 20 36 / 0.5);
 
-  /* Lo que se toca va redondeado; las baldosas y lo que solo se lee, recto. */
-  --redondo: 12px;
   --lado: 16px;
-  --junta: 8px;
-  --alto-barra: 62px;
+  --alto-barra: 66px;
   --seguro-arriba: env(safe-area-inset-top, 0px);
   --seguro-abajo: env(safe-area-inset-bottom, 0px);
 }
 
 :root[data-tema='oscuro'] {
   color-scheme: dark;
-  --fondo: #0e1629;
-  --panel: #172136;
-  --panel-suave: #223050;
-  --texto: #e8edf7;
-  --texto-2: #a5b1c8;
-  --linea: #2b3855;
-  --borde: #64738f;
+  --fondo: #0e1424;
+  --panel: #182037;
+  --panel-suave: #26314f;
+  --texto: #e9eefa;
+  --texto-2: #a9b5d1;
+  --linea: #283352;
+  --linea-fuerte: #4a5a88;
+  --borde: #7686b0;
 
-  --anil: #3359b8;
-  --anil-texto: #9db7f5;
-  --anil-suave: #22345f;
-  --franja: #1d3a80;
+  --principal: #8fb0ff;
+  --sobre-principal: #101a33;
+  --principal-texto: #a9c1ff;
+  --principal-suave: #25304f;
+  --vivo: #8fb0ff;
+  --segmento: #3d4c78;
 
-  --entro: #22a693;
-  --entro-texto: #5ccfbc;
-  --salio: #db7420;
-  --bien: #7fd3a0;
-  --peligro: #ffb4ab;
-  --boton-peligro: #c4332a;
-  --alerta: #ffc95c;
+  --mango: #ffc44a;
+  --mango-borde: #c98a0c;
 
-  --aviso: #e8edf7;
-  --sobre-aviso: #14213d;
-  --sobre-aviso-2: #24489e;
-  --velo: rgb(4 8 18 / 0.66);
+  --bien: #7fdba8;
+  --alerta: #ffcb66;
+  --peligro: #ff9a85;
+  --boton-peligro: #c23a2b;
+
+  --aviso: #e9eefa;
+  --sobre-aviso: #17233f;
+  --sobre-aviso-2: #2a4fb0;
+  --velo: rgb(4 7 15 / 0.66);
 }
 
 *,
@@ -104,7 +103,7 @@ body {
   overscroll-behavior: none;
   background: var(--fondo);
   color: var(--texto);
-  font: 450 1rem / 1.45 Archivo, system-ui, sans-serif;
+  font: 500 1rem / 1.45 'Nunito App', system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
   -webkit-tap-highlight-color: transparent;
 }
@@ -128,25 +127,29 @@ ol {
 }
 
 h1,
+h2,
+h3 {
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  line-height: 1.25;
+}
+
+h1,
 h2 {
-  font-stretch: 112%;
-  font-weight: 760;
-  line-height: 1.15;
   text-wrap: balance;
 }
 
 h1 {
   font-size: 1.5rem;
+  line-height: 1.15;
 }
 
 h2 {
-  font-size: 1.125rem;
+  font-size: 1.0625rem;
 }
 
 h3 {
   font-size: 1rem;
-  font-weight: 700;
-  line-height: 1.25;
 }
 
 p {
@@ -155,7 +158,7 @@ p {
 
 b,
 strong {
-  font-weight: 700;
+  font-weight: 800;
 }
 
 button,
@@ -190,7 +193,7 @@ label {
 }
 
 :focus-visible {
-  outline: 3px solid var(--anil-texto);
+  outline: 3px solid var(--principal-texto);
   outline-offset: 2px;
 }
 
@@ -206,13 +209,13 @@ label {
 
 .suave {
   color: var(--texto-2);
-  font-weight: 450;
+  font-weight: 500;
 }
 
 .error {
   color: var(--peligro);
   font-size: 0.9375rem;
-  font-weight: 600;
+  font-weight: 700;
 }
 
 .ayuda {
@@ -263,15 +266,14 @@ label {
   align-items: center;
   gap: 4px;
   min-height: calc(60px + var(--seguro-arriba));
-  padding: calc(8px + var(--seguro-arriba)) var(--lado) 8px;
+  padding: calc(8px + var(--seguro-arriba)) var(--lado) 6px;
 }
 
 .cabeza h1 {
   flex: 1;
   min-width: 0;
   /* «Miércoles, 23 de septiembre» cabe en un renglón también en pantallas angostas. */
-  font-size: min(1.5rem, 6.2vw);
-  font-stretch: 104%;
+  font-size: min(1.5rem, 6.4vw);
 }
 
 /* Con flecha de volver: el dibujo queda alineado con el borde del texto. */
@@ -285,8 +287,10 @@ label {
 
 .contenido {
   position: relative;
+  isolation: isolate; /* lo que se queda pegado arriba pasa por debajo de la moneda */
   flex: 1;
   min-height: 0;
+  padding-inline: var(--lado);
   overflow-x: hidden;
   overflow-y: auto;
   overscroll-behavior: contain;
@@ -303,25 +307,7 @@ label {
   height: 20px;
 }
 
-/* Los paneles van de lado a lado; entre uno y otro se ve el fondo, como la junta de un piso. */
-.panel {
-  padding: 18px var(--lado);
-  background: var(--panel);
-}
-
-.panel + .panel,
-.panel + .hueco {
-  margin-top: var(--junta);
-}
-
-.panel > * + * {
-  margin-top: 14px;
-}
-
-.panel > h2 + .suave,
-.panel > h2 + p {
-  margin-top: 6px;
-}
+/* ---- La barra de abajo: detrás del ícono va una pastilla, que se corre de una sección a otra ---- */
 
 .barra-abajo {
   position: relative;
@@ -340,15 +326,18 @@ label {
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: flex-end;
-  gap: 4px;
-  padding: 6px 1px 9px;
+  gap: 3px;
+  padding: 6px 0 8px;
   color: var(--texto-2);
-  font-size: min(0.75rem, 3.6vw);
-  font-stretch: 73%;
-  font-weight: 600;
+  font-size: min(0.75rem, 3.05vw);
+  font-weight: 700;
+  letter-spacing: -0.01em;
   line-height: 1.1;
   text-align: center;
+}
+
+.barra-abajo button > .icono {
+  height: 32px;
 }
 
 .barra-abajo button span {
@@ -358,25 +347,27 @@ label {
 }
 
 .barra-abajo [aria-current] {
-  color: var(--anil-texto);
-  font-weight: 760;
+  color: var(--principal-texto);
+  font-weight: 800;
 }
 
-/* La raya de la sección donde se está: es una sola y se corre de un botón a otro. */
 .barra-raya {
   position: absolute;
-  top: -1px;
+  top: 6px;
   left: 4px;
   width: calc((100% - 8px) / var(--de));
-  height: 4px;
+  height: 32px;
   transform: translateX(calc(var(--cual) * 100%));
 }
 
 .barra-raya::before {
   content: '';
   position: absolute;
-  inset: 0 22%;
-  background: var(--anil-texto);
+  inset: 0 auto 0 50%;
+  width: min(56px, 92%);
+  border-radius: 999px;
+  background: var(--principal-suave);
+  transform: translateX(-50%);
 }
 
 .barra-raya.sin-nada {
@@ -385,20 +376,24 @@ label {
 
 .barra-abajo button:focus-visible {
   outline-offset: -4px;
-  border-radius: var(--redondo);
+  border-radius: 14px;
 }
 
 .barra-abajo .barra-central {
   color: var(--texto);
 }
 
+/* La moneda: lo que más se toca. Se asoma por encima de la barra. */
 .barra-central i {
   display: grid;
   place-items: center;
-  width: min(56px, 94%);
-  height: 34px;
-  border-radius: var(--redondo);
+  width: 52px;
+  height: 52px;
+  margin-top: -20px;
+  border: 3px solid var(--mango-borde);
+  border-radius: 50%;
   background: var(--mango);
+  box-shadow: 0 0 0 4px var(--panel), inset 0 0 0 3px color-mix(in srgb, var(--mango), #fff 45%);
   color: var(--sobre-mango);
 }
 
@@ -427,13 +422,14 @@ label {
   background: var(--aviso);
   color: var(--sobre-aviso);
   font-size: 0.9375rem;
+  font-weight: 600;
 }
 
 .version-nueva button {
   min-height: 44px;
   padding-inline: 8px;
   color: var(--sobre-aviso-2);
-  font-weight: 700;
+  font-weight: 800;
   text-decoration: underline;
   text-underline-offset: 3px;
 }

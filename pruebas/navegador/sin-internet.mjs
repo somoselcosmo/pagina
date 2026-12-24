@@ -59,7 +59,7 @@ prueba('sin internet abre, anota, agrega módulos y guarda la copia', { sinInter
   await tocar('Abrir Finanzas');
   await p.locator('.fila').first().waitFor();
   igual((await guardado(p, 'finanzas')).movimientos.length, datos.movimientos.length + 1);
-  cierto(await p.evaluate(() => document.fonts.check('700 16px Archivo') && [...document.fonts].some((f) => f.status === 'loaded')), 'la letra no quedó guardada');
+  cierto(await p.evaluate(() => document.fonts.check('700 16px "Nunito App"') && [...document.fonts].some((f) => f.status === 'loaded')), 'la letra no quedó guardada');
   await tocar('Volver a Inicio');
   await tocar('Tienda');
   await tocar('Ver qué trae Finanzas');

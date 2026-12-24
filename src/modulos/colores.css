@@ -1,0 +1,37 @@
+/*
+ * Cada módulo se ve con sus colores también por fuera: en su tarjeta de Inicio, en la Tienda y en su ficha.
+ * Finanzas usa los de la app (src/estilos/base.css). Los de Alimentación son los de Avocado (avocado/estilos.css),
+ * y pruebas/contraste.test.ts revisa que sigan siendo los mismos.
+ */
+
+.modulo-alimentacion {
+  --fondo: #f3f6e6;
+  --panel: #ffffff;
+  --panel-suave: #e3edc2;
+  --texto: #1d2a15;
+  --texto-2: #5f6b52;
+  --linea: #e1e8ce;
+  --linea-fuerte: #c5d0aa;
+  --borde: #7c8a68;
+  --principal: #4f7a27;
+  --sobre-principal: #ffffff;
+  --principal-texto: #3f6620;
+  --principal-suave: #e3edc2;
+
+  color: var(--texto);
+}
+
+:root[data-tema='oscuro'] .modulo-alimentacion {
+  --fondo: #11170d;
+  --panel: #1a2414;
+  --panel-suave: #26341c;
+  --texto: #eef2e2;
+  --texto-2: #a4ae96;
+  --linea: #2a3820;
+  --linea-fuerte: #3c4d2f;
+  --borde: #74855f;
+  --principal: #8dbf4e;
+  --sobre-principal: #11170d;
+  --principal-texto: #a6d06a;
+  --principal-suave: #26341c;
+}

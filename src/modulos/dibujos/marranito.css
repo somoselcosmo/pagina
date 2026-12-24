@@ -1,6 +1,6 @@
 /*
- * El marranito: su contorno es la plata que queda en el mes y se va vaciando de la cola a la cabeza. Trae sus
- * propios colores porque también sale en Inicio. El dibujo está en piezas/Marranito.tsx.
+ * El marranito de Finanzas: su contorno es la plata que queda en el mes y se va vaciando de la cola a la cabeza.
+ * También sale en Inicio y en la Tienda. El dibujo está en Marranito.tsx.
  */
 
 .marranito {
@@ -18,7 +18,7 @@
   container-type: inline-size;
 }
 
-:root[data-tema='oscuro'] .marranito {
+:root[data-tema='oscuro'] :where(.marranito) {
   --m-pista: #34436c;
   --m-vivo: #8fb0ff;
   --m-exceso: #ff9a85;
@@ -96,13 +96,7 @@
 
 .marranito .m-avance {
   transition: stroke-dasharray 0.7s var(--suave), stroke 0.3s ease;
-  animation: m-llenarse 0.7s var(--suave);
-}
-
-@keyframes m-llenarse {
-  from {
-    stroke-dasharray: 0 100;
-  }
+  animation: contornear 0.7s var(--espera, 0s) var(--suave) backwards;
 }
 
 .marranito .m-cuerpo {
@@ -110,7 +104,7 @@
 }
 
 .marranito .m-moneda g[data-va='entra'] {
-  animation: m-cae 0.6s cubic-bezier(0.5, 0, 0.75, 0.6);
+  animation: m-cae 0.6s var(--espera, 0s) cubic-bezier(0.5, 0, 0.75, 0.6) backwards;
 }
 
 .marranito .m-moneda g[data-va='sale'] {
@@ -156,7 +150,7 @@
 }
 
 .marranito .m-cuerpo[data-va] {
-  animation: m-salta 0.5s 0.12s ease-out;
+  animation: m-salta 0.5s calc(var(--espera, 0s) + 0.12s) ease-out;
 }
 
 @keyframes m-salta {
@@ -173,7 +167,7 @@
 }
 
 .marranito .m-cuerpo[data-va] .m-ojos {
-  animation: m-parpadea 0.4s 0.2s ease-in-out;
+  animation: m-parpadea 0.4s calc(var(--espera, 0s) + 0.2s) ease-in-out;
 }
 
 @keyframes m-parpadea {

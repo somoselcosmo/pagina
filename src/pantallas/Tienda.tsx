@@ -6,6 +6,7 @@ import { tomarPendiente } from '../base/version';
 import { MODULOS, modulo, type IdModulo, type Modulo } from '../modulos/catalogo';
 import BorrarAlimentacion from '../modulos/alimentacion/HojaBorrar';
 import { estaVacio } from '../modulos/alimentacion/leer';
+import Personaje from '../modulos/dibujos/Personaje';
 import BorrarFinanzas from '../modulos/finanzas/HojaBorrar';
 import { sinTocar } from '../modulos/finanzas/leer';
 import { agregarModulo, useAgregando } from '../modulos/paquetes';
@@ -47,13 +48,15 @@ export default function Tienda({ alAbrir }: { alAbrir: (id: IdModulo) => void })
       <header className="cabeza">
         <h1>Tienda</h1>
       </header>
-      <main className="contenido">
+      <main className="contenido pila">
         <p className="entrada">Agrega solo los módulos que vayas a usar. Los puedes quitar cuando quieras.</p>
         {MODULOS.map((m) => {
           const puesto = a.modulos.includes(m.id);
           return (
-            <section key={m.id} className={`panel modulo-tienda modulo-${m.id}`} aria-labelledby={`m-${m.id}`}>
-              <div className={`muestra${puesto ? ' puesta' : bajando === m.id ? ' bajando' : ''}`} aria-hidden="true" />
+            <section key={m.id} className={`tarjeta en-tienda modulo-${m.id}`} aria-labelledby={`m-${m.id}`}>
+              <div className="escena">
+                <Personaje de={m.id} estado={puesto ? 'puesto' : bajando === m.id ? 'bajando' : 'boceto'} />
+              </div>
               <div className="modulo-datos">
                 <h2 id={`m-${m.id}`}>{m.nombre}</h2>
                 <p>{m.frase}</p>
@@ -120,7 +123,16 @@ function Ficha({ m, puesto, bajando, alAgregar, alAbrir, alQuitar, alCerrar }: P
   return (
     <Hoja
       titulo={m.nombre}
-      subtitulo={m.frase}
+      clase={`modulo-${m.id}`}
+      cabeza={
+        <div className="cabeza-detalle">
+          <Personaje de={m.id} estado={puesto ? 'puesto' : bajando ? 'bajando' : 'boceto'} />
+          <div>
+            <h2>{m.nombre}</h2>
+            <p className="suave">{m.frase}</p>
+          </div>
+        </div>
+      }
       alCerrar={alCerrar}
       pie={
         m.estado === 'listo' && (

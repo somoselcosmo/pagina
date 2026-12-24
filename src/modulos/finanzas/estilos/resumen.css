@@ -307,7 +307,7 @@
 }
 
 .grafica:has(input:focus-visible) {
-  outline: 3px solid var(--anil-texto);
+  outline: 3px solid var(--principal-texto);
   outline-offset: 4px;
   border-radius: 8px;
 }
@@ -335,7 +335,7 @@
 }
 
 .tramo:focus-visible .zona {
-  stroke: var(--anil-texto);
+  stroke: var(--principal-texto);
   stroke-width: 3;
 }
 
@@ -343,7 +343,7 @@
   display: flex;
   align-items: center;
   min-height: 44px;
-  color: var(--anil-texto);
+  color: var(--principal-texto);
   font-size: 0.9375rem;
   font-weight: 800;
   cursor: pointer;
@@ -395,28 +395,4 @@
 .tabla th:first-child {
   padding-left: 0;
   text-align: left;
-}
-
-/* ---- La primera vez ---- */
-
-.comienzo {
-  display: grid;
-  justify-items: center;
-  margin-top: 8px;
-  padding-top: 28px;
-  text-align: center;
-}
-
-.comienzo .marranito {
-  width: min(78%, 250px);
-}
-
-.comienzo h2 {
-  font-size: 1.375rem;
-}
-
-.comienzo p {
-  margin-top: 6px;
-  color: var(--texto-2);
-  text-wrap: balance;
 }

@@ -1,10 +1,11 @@
-import { useInsertionEffect, useSyncExternalStore } from 'react';
+import { useLayoutEffect, useSyncExternalStore } from 'react';
 
 /** Claro, oscuro o lo que diga el celular. public/arranque.js lo aplica antes de dibujar. */
 export type Tema = 'sistema' | 'claro' | 'oscuro';
 
 const CLAVE = 'tema';
-const COLOR_BARRA = { claro: '#F1F4F8', oscuro: '#0E1629' };
+/** La barra de arriba del celular va del color del fondo (src/estilos/base.css). */
+const COLOR_BARRA = { claro: '#EEF2FB', oscuro: '#0E1424' };
 
 const oyentes = new Set<() => void>();
 const prefiereOscuro = () => window.matchMedia('(prefers-color-scheme: dark)');
@@ -20,16 +21,12 @@ function leer(): Tema {
 }
 
 let elegido: Tema = typeof window === 'undefined' ? 'sistema' : leer();
-/** El módulo que se está viendo, si hay alguno. */
-let enModulo: { id: string; barra: typeof COLOR_BARRA } | null = null;
+let barra = COLOR_BARRA;
 
 function aplicar() {
   const visto = elegido === 'sistema' ? (prefiereOscuro().matches ? 'oscuro' : 'claro') : elegido;
-  const { dataset } = document.documentElement;
-  dataset.tema = visto;
-  if (enModulo) dataset.modulo = enModulo.id;
-  else delete dataset.modulo;
-  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', (enModulo?.barra ?? COLOR_BARRA)[visto]);
+  document.documentElement.dataset.tema = visto;
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', barra[visto]);
 }
 
 export function vigilarTema() {
@@ -57,20 +54,16 @@ export function cambiarTema(t: Tema) {
   for (const avisar of oyentes) avisar();
 }
 
-/**
- * Mientras se ve un módulo, la página lleva su nombre: así puede traer sus propios colores y su letra.
- * La barra de arriba del celular sigue al encabezado, y por eso cambia con él.
- */
-export function useColoresDe(id: string, barra: typeof COLOR_BARRA) {
-  // Antes de que cualquier pantalla se mida: si no, el celular la acomoda dos veces y el módulo abre más despacio.
-  useInsertionEffect(() => {
-    enModulo = { id, barra };
+/** Mientras se ve un módulo con otro fondo, la barra de arriba del celular va de ese color. */
+export function useColorDeBarra(suya: typeof COLOR_BARRA) {
+  useLayoutEffect(() => {
+    barra = suya;
     aplicar();
     return () => {
-      enModulo = null;
+      barra = COLOR_BARRA;
       aplicar();
     };
-  }, [id, barra]);
+  }, [suya]);
 }
 
 export const useTema = () =>

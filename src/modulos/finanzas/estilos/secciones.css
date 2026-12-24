@@ -28,14 +28,14 @@
 
 .boton-mas {
   border-color: transparent;
-  background: var(--anil-suave);
-  color: var(--anil-texto);
+  background: var(--principal-suave);
+  color: var(--principal-texto);
 }
 
 :is(.boton-hecho, .boton-mas):active {
-  border-color: var(--anil);
-  background: var(--anil);
-  color: var(--sobre-anil);
+  border-color: var(--principal);
+  background: var(--principal);
+  color: var(--sobre-principal);
 }
 
 /* ---- Movimientos ---- */
@@ -334,26 +334,4 @@
 
 .recuadro .enlace {
   min-height: 0;
-}
-
-/* ---- En Inicio ---- */
-
-.tarjeta-mes {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.tarjeta-mes > div:first-child {
-  flex: 1;
-  min-width: 0;
-}
-
-.tarjeta-mes .marranito {
-  flex: none;
-  width: clamp(84px, 28vw, 124px);
-}
-
-.tarjeta-mes p + p {
-  margin-top: 6px;
 }

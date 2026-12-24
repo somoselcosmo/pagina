@@ -17,22 +17,48 @@ async function escogerArchivo(p, tocar, nombreBoton, contenido, nombre = `mis-fi
 prueba('la primera vez: Inicio invita a la Tienda, se agrega Finanzas y queda en Inicio', {}, async ({ p, tocar, aviso, boton }) => {
   await p.getByText('Aquí van tus módulos').waitFor();
   await tocar('Abrir la Tienda');
-  igual(await p.locator('.muestra.puesta').count(), 0);
+  igual(await p.locator('.personaje.puesto').count(), 0);
   igual(await boton(/^Agregar /).allInnerTexts(), ['Agregar', 'Agregar']);
   await tocar('Agregar Finanzas');
   await aviso('Finanzas ya está en Inicio');
-  igual(await p.locator('.modulo-finanzas .muestra.puesta').count(), 1);
+  igual(await p.locator('.modulo-finanzas .personaje.puesto').count(), 1);
   await p.reload();
   await p.locator('#t-finanzas').waitFor();
   igual((await guardado(p, 'ajustes')).modulos, ['finanzas']);
   // Lo que falta por agregar se ve, y lleva a la Tienda.
   await tocar('Agregar otro módulo');
-  igual(await p.locator('.modulo-alimentacion .muestra.puesta').count(), 0);
+  igual(await p.locator('.modulo-alimentacion .personaje.puesto').count(), 0);
   await tocar('Agregar Alimentación');
   await aviso('Alimentación ya está en Inicio');
   await tocar('Inicio');
   await p.locator('#t-alimentacion').waitFor();
   igual((await guardado(p, 'ajustes')).modulos, ['finanzas', 'alimentacion']);
+});
+
+prueba('la tarjeta de un módulo se abre tocándola en cualquier parte, y «Anotar» va directo a anotar', { ...lleno, comida }, async ({ p, tocar, sinHoja }) => {
+  /** Toca en la mitad de algo de la tarjeta, ya quieta. */
+  const tocarEn = async (m, que) => {
+    await p.waitForFunction(() => !document.getAnimations().some((a) => a.playState === 'running'));
+    const c = await p.locator(`.tarjeta-modulo.modulo-${m} ${que}`).boundingBox();
+    await p.touchscreen.tap(c.x + c.width / 2, c.y + c.height / 2);
+  };
+  for (const que of ['h2', '.cifra', '.tarjeta-dibujo', '> p']) {
+    await tocarEn('finanzas', que);
+    await p.locator('.franja').waitFor();
+    await p.goBack();
+    await p.locator('#t-finanzas').waitFor();
+    await tocarEn('alimentacion', que);
+    await p.locator('#root .resumen').waitFor();
+    await p.goBack();
+    await p.locator('#t-alimentacion').waitFor();
+  }
+  await p.locator('.modulo-finanzas').getByRole('button', { name: 'Anotar' }).tap();
+  await p.locator('.hoja').getByRole('button', { name: 'Anotar gasto' }).waitFor();
+  await p.goBack();
+  await sinHoja();
+  await tocar('Volver a Inicio');
+  await p.locator('.modulo-alimentacion').getByRole('button', { name: 'Anotar' }).tap();
+  await p.getByRole('searchbox', { name: 'Buscar alimento' }).waitFor();
 });
 
 prueba('quitar un módulo no borra sus datos', lleno, async ({ p, tocar, aviso }) => {
@@ -246,7 +272,7 @@ prueba('la apariencia escogida se queda al volver a abrir', { tema: 'light' }, a
   igual(await p.evaluate(() => document.documentElement.dataset.tema), 'oscuro');
   await p.reload();
   await p.locator('.app').waitFor();
-  igual(await p.evaluate(() => [document.documentElement.dataset.tema, document.querySelector('meta[name=theme-color]').content]), ['oscuro', '#0E1629']);
+  igual(await p.evaluate(() => [document.documentElement.dataset.tema, document.querySelector('meta[name=theme-color]').content]), ['oscuro', '#0E1424']);
 });
 
 prueba('si los datos son de una versión más nueva, no se abren ni se tocan', { permitirErrores: true }, async ({ p }) => {

@@ -6,9 +6,11 @@ import { nombreDia } from '../base/fechas';
 import { instalar, useInstalar } from '../base/instalar';
 import { useHoy } from '../base/useHoy';
 import { MODULOS, type IdModulo } from '../modulos/catalogo';
+import Personaje from '../modulos/dibujos/Personaje';
 import { usePaquete } from '../modulos/paquetes';
 import FaltaBajar from '../piezas/FaltaBajar';
 import Icono from '../piezas/Icono';
+import Recado from '../piezas/Recado';
 import { useCopia } from '../piezas/useCopia';
 
 /** Lo que se ve de cada módulo sin entrar. */
@@ -32,15 +34,19 @@ export default function Inicio({ alAbrir, alAnotar, alIrATienda }: Props) {
       <header className="cabeza">
         <h1>{nombreDia(hoy)}</h1>
       </header>
-      <main className="contenido">
+      <main className="contenido pila">
         <AvisoInstalar />
         <AvisoCopia hoy={hoy} />
         {a.modulos.map((id) => (
           <Tarjeta key={id} id={id} hoy={hoy} alAbrir={() => alAbrir(id)} alAnotar={() => alAnotar(id)} />
         ))}
         {vacio && (
-          <section className="panel bienvenida">
-            <span className="baldosas baldosas-por-poner" aria-hidden="true" />
+          <section className="tarjeta comienzo">
+            <div className="comienzo-dibujos">
+              {MODULOS.map((m) => (
+                <Personaje key={m.id} de={m.id} />
+              ))}
+            </div>
             <h2>Aquí van tus módulos</h2>
             <p>Cada módulo hace una cosa: llevar la plata, las comidas. En la Tienda escoges solo los que vas a usar.</p>
             <button type="button" className="boton" onClick={alIrATienda}>
@@ -50,8 +56,8 @@ export default function Inicio({ alAbrir, alAnotar, alIrATienda }: Props) {
         )}
         {!vacio && a.modulos.length < MODULOS.length && (
           <button type="button" className="hueco" onClick={alIrATienda}>
-            <span className="hueco-baldosa" aria-hidden="true">
-              <Icono nombre="mas" />
+            <span className="ficha">
+              <Icono nombre="mas" tamano={22} grosor={2.4} />
             </span>
             Agregar otro módulo
           </button>
@@ -81,18 +87,12 @@ function AvisoInstalar() {
     }
   };
   return (
-    <section className="panel nota-panel" aria-label="Instalar la app">
-      <Icono nombre="instalar" />
-      <div>
-        <h2>Instálala antes de anotar</h2>
-        {forma === 'boton' ? (
-          <p>Queda con su ícono en el celular y abre sin internet.</p>
-        ) : (
-          <p>
-            En Safari toca Compartir y luego «Agregar a inicio». Hazlo primero: en iPhone, lo que anotes aquí no pasa solo a la app instalada.
-          </p>
-        )}
-        <div className="fila-botones">
+    <Recado
+      icono="instalar"
+      titulo="Instálala antes de anotar"
+      etiqueta="Instalar la app"
+      botones={
+        <>
           {forma === 'boton' && (
             <button type="button" className="boton boton-corto" onClick={instalar}>
               Instalar
@@ -101,9 +101,15 @@ function AvisoInstalar() {
           <button type="button" className="boton boton-suave boton-corto" onClick={cerrar}>
             Ahora no
           </button>
-        </div>
-      </div>
-    </section>
+        </>
+      }
+    >
+      {forma === 'boton' ? (
+        <p>Queda con su ícono en el celular y abre sin internet.</p>
+      ) : (
+        <p>En Safari toca Compartir y luego «Agregar a inicio». Hazlo primero: en iPhone, lo que anotes aquí no pasa solo a la app instalada.</p>
+      )}
+    </Recado>
   );
 }
 
@@ -114,17 +120,17 @@ function AvisoCopia({ hoy }: { hoy: string }) {
   const atraso = copiaAtrasada(a, ultimoCambio(), hoy);
   if (atraso === null) return null;
   return (
-    <section className="panel nota-panel" aria-label="Copia de seguridad">
-      <Icono nombre="descargar" />
-      <div>
-        <h2>{atraso === 'nunca' ? 'Todavía no tienes una copia' : `Hace ${atraso} días que no guardas una copia`}</h2>
-        <p>Tus datos están solo en este celular. Con una copia no los pierdes si se daña.</p>
-        <div className="fila-botones">
-          <button type="button" className="boton boton-corto" onClick={() => copiar()}>
-            Guardar una copia
-          </button>
-        </div>
-      </div>
-    </section>
+    <Recado
+      icono="descargar"
+      titulo={atraso === 'nunca' ? 'Todavía no tienes una copia' : `Hace ${atraso} días que no guardas una copia`}
+      etiqueta="Copia de seguridad"
+      botones={
+        <button type="button" className="boton boton-corto" onClick={() => copiar()}>
+          Guardar una copia
+        </button>
+      }
+    >
+      <p>Tus datos están solo en este celular. Con una copia no los pierdes si se daña.</p>
+    </Recado>
   );
 }
