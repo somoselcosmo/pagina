@@ -141,6 +141,26 @@ prueba('abrir y cerrar muy seguido no deja nada pegado', lleno, async ({ p, toca
   await p.locator('#t-alimentacion').waitFor();
 });
 
+prueba('un toque doble abre la hoja y no la cierra de una vez', lleno, async ({ p, tocar, sinHoja }) => {
+  await tocar('Abrir Finanzas');
+  await ir(p, 'Metas');
+  // El segundo toque cae donde la hoja todavía no ha llegado.
+  const afuera = async () => {
+    await p.waitForFunction(() => document.querySelector('.hoja'));
+    return p.evaluate(async () => {
+      document.querySelector('.hoja-fondo').dispatchEvent(new MouseEvent('click', { bubbles: true }));
+      await new Promise((bien) => requestAnimationFrame(() => setTimeout(bien)));
+      return document.querySelectorAll('.hoja-fondo:not(.saliendo)').length;
+    });
+  };
+  await p.getByRole('button', { name: 'Nueva meta' }).tap();
+  igual(await afuera(), 1);
+  // Ya arriba, un toque por fuera sí la cierra.
+  await p.waitForTimeout(400);
+  igual(await afuera(), 0);
+  await sinHoja();
+});
+
 prueba('dos hojas que se cierran seguidas salen las dos, y la de abajo sigue sirviendo', lleno, async ({ p, tocar }) => {
   await preparar(p);
   await tocar('Abrir Finanzas');
@@ -251,7 +271,6 @@ prueba('al marranito le entra una moneda con un ingreso, y le sale con un gasto'
   });
   const anotar = async (tipo, categoria) => {
     await ir(p, 'Anotar');
-    await quieta(p); // la hoja sube: tocar en el camino es tocar otra cosa
     await escoger(tipo);
     await teclear('20000');
     await tocar(categoria);

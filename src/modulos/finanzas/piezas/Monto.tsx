@@ -3,6 +3,7 @@ import { conPuntos, leerMonto } from '../../../base/formato';
 import Icono from '../../../piezas/Icono';
 import { conSignos, escrita, pulsar, SIGNOS, valorDe, type Signo } from '../calculadora';
 import { emes } from './Grande';
+import { Debajo } from './partes';
 
 /** Lo que se va escribiendo como monto, que puede ser una suma: '12000+3500' (calculadora.ts). */
 export interface Escrito {
@@ -78,13 +79,8 @@ export function MontoGrande({ etiqueta, escrito, alEnter, campo, error }: PropsG
           onKeyDown={teclear}
         />
       </label>
-      {error ? (
-        <p className="error" id={idError} role="alert">
-          {error}
-        </p>
-      ) : (
-        suma && <p className="cuenta-escrita">{escrita(cuenta)}</p>
-      )}
+      <Debajo id={idError} error={error} />
+      {!error && suma && <p className="cuenta-escrita">{escrita(cuenta)}</p>}
     </div>
   );
 }
@@ -162,7 +158,7 @@ export function CampoMonto({ etiqueta, valor, alCambiar, ayuda, error, campo }: 
           placeholder="0"
           value={conPuntos(valor)}
           aria-invalid={!!error}
-          aria-describedby={error || ayuda ? `${id}-a` : undefined}
+          aria-describedby={error || ayuda ? `${id}-e` : undefined}
           onChange={(e) => {
             const desde = e.target.selectionStart ?? e.target.value.length;
             cursor.current = e.target.value.slice(desde).replace(/\D/g, '').length;
@@ -171,11 +167,7 @@ export function CampoMonto({ etiqueta, valor, alCambiar, ayuda, error, campo }: 
           onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()}
         />
       </div>
-      {(error || ayuda) && (
-        <p id={`${id}-a`} className={error ? 'error' : 'ayuda'} role={error ? 'alert' : undefined}>
-          {error || ayuda}
-        </p>
-      )}
+      <Debajo id={`${id}-e`} error={error} ayuda={ayuda} />
     </div>
   );
 }

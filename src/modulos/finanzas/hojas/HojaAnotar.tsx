@@ -15,7 +15,7 @@ import Dibujo from '../piezas/Dibujo';
 import { EscogerCuenta } from '../piezas/Escoger';
 import EscogerFecha from '../piezas/EscogerFecha';
 import { MontoGrande, TeclasMonto, useMonto } from '../piezas/Monto';
-import { Pie } from '../piezas/partes';
+import { Debajo, Pie } from '../piezas/partes';
 import { usePlata } from '../piezas/plata';
 import { loDeSiempre, notasPara, porUso } from '../sugerencias';
 import { FUERA, LARGO, PRINCIPAL, type Cada, type Movimiento, type TipoMovimiento, type Traslado } from '../tipos';
@@ -67,7 +67,6 @@ export default function HojaAnotar({ renglon, tipo, como, alCerrar }: Props) {
   const [aparte, setAparte] = useState(false);
   const [falta, setFalta] = useState<'monto' | 'categoria' | null>(null);
   const campo = useRef<HTMLInputElement>(null);
-  const grupo = useRef<HTMLDivElement>(null);
   const { monto } = escrito;
 
   const enCategorias = modo === 'traslado' ? 'gasto' : modo;
@@ -107,10 +106,7 @@ export default function HojaAnotar({ renglon, tipo, como, alCerrar }: Props) {
       }
       return;
     }
-    if (!categoria) {
-      setFalta('categoria');
-      return grupo.current?.scrollIntoView({ block: 'nearest' });
-    }
+    if (!categoria) return setFalta('categoria');
     const nuevo: Movimiento = {
       id, tipo: modo, monto, categoria, fecha, nota: limpiar(nota), ...(cuenta !== PRINCIPAL && { cuenta }),
       ...(esEse ? { fijo: { id: igualA.id, fecha: igualA.fecha } } : era?.fijo && { fijo: era.fijo }),
@@ -211,12 +207,8 @@ export default function HojaAnotar({ renglon, tipo, como, alCerrar }: Props) {
           </>
         )
       ) : (
-        <div role="group" aria-label="Categoría" ref={grupo} className="grupo">
-          {falta === 'categoria' && (
-            <p className="error" role="alert">
-              Escoge una categoría.
-            </p>
-          )}
+        <div role="group" aria-label="Categoría" className="grupo">
+          <Debajo error={falta === 'categoria' ? 'Escoge una categoría.' : undefined} />
           <div className="opciones aparece" key={modo}>
             {categorias.map((c) => (
               <button type="button" key={c} className="opcion con-ficha" aria-pressed={c === categoria} onClick={() => escogerCategoria(c)}>

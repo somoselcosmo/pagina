@@ -234,6 +234,8 @@ prueba('las fechas: un pago fijo no termina antes de empezar, y el próximo pago
   await p.getByLabel('Hasta cuándo (opcional)').fill(dia(-1));
   await tocar('Guardar pago fijo');
   await p.getByText('Terminaría antes de empezar.').waitFor();
+  // El error se alcanza a leer completo, encima del botón.
+  await p.waitForFunction(() => document.querySelector('.hoja .error').getBoundingClientRect().bottom <= document.querySelector('.hoja-pie').getBoundingClientRect().top);
   await p.getByLabel('Hasta cuándo (opcional)').fill(dia(90));
   await tocar('Guardar pago fijo');
   await aviso('Pago fijo guardado');

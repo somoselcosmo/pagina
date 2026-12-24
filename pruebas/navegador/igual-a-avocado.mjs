@@ -309,6 +309,7 @@ async function escribiendo(t, medidas) {
     }
   };
   await lasDos(restaurar);
+  await mirar('restaurar'); // y espera a que la hoja acabe de subir
   await tocar('Restaurar');
   await lasDos((x) => x.locator('.aviso').waitFor());
   await lasDos((x) => x.locator('.aviso').waitFor({ state: 'detached', timeout: 8000 }));

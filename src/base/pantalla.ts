@@ -11,6 +11,9 @@ const abreTeclado = (el: Element | null) =>
     el.inputMode !== 'none' &&
     !['checkbox', 'radio', 'button', 'submit', 'file', 'range', 'date', 'month'].includes(el.type));
 
+/** Trae a la vista un campo, con su nombre y lo que dice debajo. Si no cabe todo, el campo va primero. */
+export const mostrar = (x: Element) => [x.closest('.campo'), x].forEach((y) => y?.scrollIntoView({ block: 'nearest' }));
+
 export function vigilarPantalla() {
   const vv = window.visualViewport;
   const raiz = document.documentElement;
@@ -30,7 +33,7 @@ export function vigilarPantalla() {
     // Al encogerse la pantalla, el campo donde se escribe puede quedar tapado: se trae a la vista.
     // En Avocado (`#root`) lo hace solo el navegador, como en la app de donde viene.
     const campo = document.activeElement;
-    if (escribiendo && alto < altoAnterior && !campo!.closest('#root')) requestAnimationFrame(() => campo!.scrollIntoView({ block: 'nearest' }));
+    if (escribiendo && alto < altoAnterior && !campo!.closest('#root')) requestAnimationFrame(() => mostrar(campo!));
     altoAnterior = alto;
   };
 

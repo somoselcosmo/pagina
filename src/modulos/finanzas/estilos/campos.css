@@ -152,6 +152,12 @@
 
 /* ---- Campos ---- */
 
+/* Lo que se trae a la vista no queda pegado al borde. */
+.campo,
+.error {
+  scroll-margin-block: 12px;
+}
+
 .campo label,
 .etiqueta {
   display: block;

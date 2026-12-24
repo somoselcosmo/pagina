@@ -76,6 +76,10 @@ function revisar({ alto, teclado, sistema }) {
     seVe(campo, 'el campo');
     const etiqueta = campo.labels?.[0];
     if (etiqueta && !etiqueta.contains(campo)) seVe(etiqueta, 'el nombre del campo');
+    // Con la letra muy grande puede no caber todo encima del teclado: ahí el campo va primero.
+    const grupo = campo.closest('.campo');
+    const error = grupo?.querySelector('.error');
+    if (error && grupo.offsetHeight + 24 <= grupo.closest('.hoja-cuerpo').clientHeight) seVe(error, 'lo que dice que falta');
   }
   const hoja = [...document.querySelectorAll('.hoja-fondo:not(.saliendo) .hoja')].at(-1);
   // Al escribir una nota se guardan los números de Finanzas: solo se revisan los botones que quedan.

@@ -129,16 +129,21 @@ export async function arrastrar(p, [x, y], [x2, y2], { ms = 160, alFinal } = {})
 /** Atajos para tocar cosas por su nombre, como las encuentra una persona. */
 export function dedos(p) {
   const boton = (n) => p.getByRole('button', { name: n, exact: typeof n === 'string' });
+  /** Como una persona, espera a que la hoja acabe de subir o de irse: tocar en el camino es tocar otra cosa. */
+  const tocar = async (que) => {
+    await p.waitForFunction(() => [...document.querySelectorAll('.hoja')].every((h) => h.getAnimations().every((a) => a.playState !== 'running')));
+    await que.tap();
+  };
   return {
     boton,
-    tocar: (n) => boton(n).tap(),
+    tocar: (n) => tocar(boton(n)),
     /** Escribe un monto con las teclas de la app: '45' + 'Tres ceros' */
     async teclear(cifras) {
-      for (const parte of cifras.match(/000|\d/g)) await boton(parte === '000' ? 'Tres ceros' : parte).tap();
+      for (const parte of cifras.match(/000|\d/g)) await tocar(boton(parte === '000' ? 'Tres ceros' : parte));
     },
-    escoger: (n) => p.getByRole('radio', { name: n, exact: true }).locator('xpath=following-sibling::span').tap(),
+    escoger: (n) => tocar(p.getByRole('radio', { name: n, exact: true }).locator('xpath=following-sibling::span')),
     /** Lo mismo en Alimentación (Avocado), donde cada opción es un botón. */
-    opcion: (n) => p.getByRole('radio', { name: n, exact: typeof n === 'string' }).tap(),
+    opcion: (n) => tocar(p.getByRole('radio', { name: n, exact: typeof n === 'string' })),
     /** El «atrás» del celular. Entre dos seguidos deja lo que tarda un dedo: sin ese momento, la herramienta va más rápido que el navegador y se sale de la app. */
     async atras() {
       await p.goBack();

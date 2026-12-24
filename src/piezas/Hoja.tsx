@@ -22,6 +22,8 @@ interface Props {
 }
 
 const abiertas: HTMLElement[] = [];
+/** Lo que tarda en subir. Un toque por fuera mientras tanto es el segundo de un toque doble: no la cierra. */
+const SUBE = 350;
 
 /** Lo que queda debajo de una hoja no se puede tocar ni leer hasta que se cierre. */
 function acomodar() {
@@ -38,6 +40,7 @@ export default function Hoja({ titulo, subtitulo, alCerrar, children, pie, cabez
   const hoja = useRef<HTMLDivElement>(null);
   const cerrar = useRef(alCerrar);
   cerrar.current = alCerrar;
+  const desde = useRef(0);
   useCapa(true, 'hoja', alCerrar);
 
   useEffect(() => {
@@ -45,6 +48,7 @@ export default function Hoja({ titulo, subtitulo, alCerrar, children, pie, cabez
     const antes = document.activeElement as HTMLElement | null;
     abiertas.push(yo);
     acomodar();
+    desde.current = performance.now();
     (foco?.current ?? hoja.current)?.focus({ preventScroll: true });
     const alTeclear = (e: KeyboardEvent) => {
       if (e.key === 'Escape' && abiertas[abiertas.length - 1] === yo) cerrar.current();
@@ -87,7 +91,7 @@ export default function Hoja({ titulo, subtitulo, alCerrar, children, pie, cabez
       className="hoja-fondo"
       ref={fondo}
       onClick={(e) => {
-        if (e.target === e.currentTarget && !aMedias) alCerrar();
+        if (e.target === e.currentTarget && !aMedias && e.timeStamp - desde.current > SUBE) alCerrar();
       }}
     >
       <div className={`hoja ${clase}`} ref={hoja} tabIndex={-1} role="dialog" aria-modal="true" aria-label={titulo}>

@@ -1,6 +1,7 @@
 import { useId, type ReactNode, type RefObject } from 'react';
 import Icono from '../../../piezas/Icono';
 import Dibujo, { type NombreDibujo } from './Dibujo';
+import { Debajo } from './partes';
 
 interface PropsTexto {
   etiqueta: string;
@@ -32,11 +33,7 @@ export function CampoTexto({ etiqueta, valor, alCambiar, maximo, ejemplo, error,
         onChange={(e) => alCambiar(e.target.value)}
         onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()}
       />
-      {error && (
-        <p className="error" id={`${id}-e`} role="alert">
-          {error}
-        </p>
-      )}
+      <Debajo id={`${id}-e`} error={error} />
     </div>
   );
 }
@@ -62,7 +59,7 @@ export function CampoFecha({ etiqueta, valor, alCambiar, ayuda, error, obligator
           type="date"
           value={valor}
           aria-invalid={!!error}
-          aria-describedby={error || ayuda ? `${id}-a` : undefined}
+          aria-describedby={error || ayuda ? `${id}-e` : undefined}
           onChange={(e) => (e.target.value || !obligatoria) && alCambiar(e.target.value)}
         />
         {valor && !obligatoria && (
@@ -71,11 +68,7 @@ export function CampoFecha({ etiqueta, valor, alCambiar, ayuda, error, obligator
           </button>
         )}
       </div>
-      {(error || ayuda) && (
-        <p id={`${id}-a`} className={error ? 'error' : 'ayuda'} role={error ? 'alert' : undefined}>
-          {error || ayuda}
-        </p>
-      )}
+      <Debajo id={`${id}-e`} error={error} ayuda={ayuda} />
     </div>
   );
 }
@@ -98,11 +91,7 @@ export function CampoLista<T extends string>({ etiqueta, opciones, valor, alCamb
         <Lista id={id} opciones={opciones} valor={valor} alCambiar={alCambiar} error={error} />
         <Dibujo nombre="abrir" tamano={20} />
       </div>
-      {error && (
-        <p className="error" id={`${id}-e`} role="alert">
-          {error}
-        </p>
-      )}
+      <Debajo id={`${id}-e`} error={error} />
     </div>
   );
 }
