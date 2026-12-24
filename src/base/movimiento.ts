@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react';
 import { flushSync } from 'react-dom';
+import encima from '../estilos/encima.css?inline';
+import { yaSeVioVolver } from './atras';
 
 /*
  * Lo que el movimiento de la app necesita y el CSS no puede hacer solo. Todo lo demás, con sus
@@ -9,16 +11,71 @@ import { flushSync } from 'react-dom';
 /** La persona pidió en su celular que las cosas no se muevan. */
 export const sinMovimiento = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+/** Si el celular sabe pasar de una pantalla a otra mostrando las dos a la vez. */
+const sabePasar = () => 'startViewTransition' in document;
+if (sabePasar()) {
+  const estilos = new CSSStyleSheet();
+  estilos.replaceSync(encima);
+  document.adoptedStyleSheets.push(estilos);
+}
+
+interface Paso {
+  va: 'entra' | 'vuelve';
+  /** El alto de la pantalla donde se tocó: de ahí sale lo que se abre. Al volver se sabe solo. */
+  toque?: string;
+  /** Dónde está el dibujo del módulo antes y después del cambio. Si falta en uno de los dos, no viaja. */
+  dibujo?: { antes: string; despues: string };
+}
+
+const buscar = (cual: string | undefined) => (cual ? document.querySelector<HTMLElement>(cual) : null);
+
+/** El dibujo que viaja, uno a la vez. Se llama igual antes y después: así el navegador sabe que es el mismo. */
+let viajero: HTMLElement | null = null;
+function nombrar(e: HTMLElement | null) {
+  viajero?.style.removeProperty('view-transition-name');
+  viajero = e;
+  viajero?.style.setProperty('view-transition-name', 'dibujo');
+}
+
+/** Un toque tan seguido es un toque doble: no toca lo que se acaba de abrir. */
+const TOQUE_DOBLE_MS = 200;
+let ultimo: ViewTransition | undefined;
+
 /**
- * Para abrir un módulo que ocupa toda la página: crece desde donde se tocó, encima de lo que estaba. Cómo crece
- * lo dicen los estilos de esa página. Si el celular no sabe hacerlo, cambia de una vez.
+ * Entra a un módulo encima de lo que estaba, o vuelve a lo de abajo. `cambiar` hace el cambio de pantalla, y recibe
+ * si ya se ve moverse por acá: si el celular no sabe hacerlo, la pantalla se mueve con sus propios estilos.
  */
-export function crecerEncima(cambiar: () => void, toque = '50%') {
-  if (sinMovimiento() || !('startViewTransition' in document)) return cambiar();
-  document.documentElement.style.setProperty('--toque', toque);
-  const paso = document.startViewTransition(() => flushSync(cambiar));
+export function pasarEncima(cambiar: (yaSeMueve: boolean) => void, { va, toque = '50%', dibujo }: Paso) {
+  if (sinMovimiento() || yaSeVioVolver() || !sabePasar()) return cambiar(yaSeVioVolver());
+  const raiz = document.documentElement;
+  raiz.dataset.pasa = va;
+  raiz.style.setProperty('--toque', toque);
+  const sale = buscar(dibujo?.antes);
+  nombrar(sale);
+  const paso = document.startViewTransition(() => {
+    flushSync(() => cambiar(true));
+    const llega = buscar(dibujo?.despues);
+    nombrar(sale && llega);
+    // Llega como estaba: su contorno no se vuelve a pintar.
+    for (const a of viajero?.getAnimations({ subtree: true }) ?? []) a.finish();
+    const tarjeta = va === 'vuelve' && llega?.closest('.tarjeta')?.getBoundingClientRect();
+    if (tarjeta) raiz.style.setProperty('--toque', `${Math.round(tarjeta.top + tarjeta.height / 2)}px`);
+  });
+  ultimo = paso;
+  // Mientras pasa, el navegador no deja tocar la pantalla. Quien ya sabe a dónde va no espera: su toque la acaba de pasar.
+  let desde = Infinity;
+  const apurar = (e: PointerEvent) => {
+    if (e.timeStamp - desde > TOQUE_DOBLE_MS) paso.skipTransition();
+  };
+  document.addEventListener('pointerdown', apurar);
   // Si no se alcanza a ver (otra empezó encima, o la app no está a la vista), el cambio se hace igual.
-  for (const parte of [paso.ready, paso.finished]) parte.catch(() => {});
+  paso.ready.then(() => (desde = performance.now())).catch(() => {});
+  paso.finished.catch(() => {}).finally(() => {
+    document.removeEventListener('pointerdown', apurar);
+    if (ultimo !== paso) return;
+    nombrar(null);
+    delete raiz.dataset.pasa;
+  });
 }
 
 /** De cada cosa que va de salida, su copia: si se cierran dos a la vez, cada una sale en su lugar. */
@@ -33,10 +90,12 @@ export function despedir(el: HTMLElement) {
   const debajo = el.previousElementSibling;
   const sitio = el.parentElement!;
   const copia = el.cloneNode(true) as HTMLElement;
+  copia.style.setProperty('--alto-entero', `${el.offsetHeight}px`);
   // Una copia empieza desde arriba: se corre a donde iba.
   const corridos = [...el.querySelectorAll('*')].flatMap((x, i) => (x.scrollTop || x.scrollLeft ? [[i, x.scrollTop, x.scrollLeft]] : []));
   queueMicrotask(() => {
     if (el.isConnected) return; // con `npm run dev`, React la quita y la vuelve a poner para probarla
+    if (!sitio.isConnected) return; // también se fue el lugar donde estaba
     copias.set(el, copia);
     copia.classList.add('saliendo');
     copia.inert = true;

@@ -21,7 +21,8 @@
 
 ## Cómo se ve
 
-Es una propuesta de Claude: se cambia si no me gusta.
+**Así se veía en la primera entrega.** Desde la 0.8.0 toda la app usa el estilo de Finanzas y
+Alimentación ([14](14-mismo-estilo.md)).
 
 - **Baldosas**, como las de los pisos de las casas viejas. Cada módulo tiene la suya. En la
   Tienda está solo dibujada; al agregar el módulo, se pinta.

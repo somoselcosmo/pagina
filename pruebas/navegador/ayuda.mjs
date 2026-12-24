@@ -129,10 +129,14 @@ export async function arrastrar(p, [x, y], [x2, y2], { ms = 160, alFinal } = {})
 /** Atajos para tocar cosas por su nombre, como las encuentra una persona. */
 export function dedos(p) {
   const boton = (n) => p.getByRole('button', { name: n, exact: typeof n === 'string' });
+  /** Espera a que un módulo acabe de abrirse, o de cerrarse. */
+  const yaPaso = () => p.waitForFunction(() => !document.documentElement.dataset.pasa);
   /** Como una persona, espera a que la hoja acabe de subir o de irse: tocar en el camino es tocar otra cosa. */
   const tocar = async (que) => {
+    await yaPaso();
     await p.waitForFunction(() => [...document.querySelectorAll('.hoja')].every((h) => h.getAnimations().every((a) => a.playState !== 'running')));
     await que.tap();
+    await yaPaso();
   };
   return {
     boton,
@@ -148,6 +152,7 @@ export function dedos(p) {
     async atras() {
       await p.goBack();
       await p.waitForTimeout(100);
+      await yaPaso();
     },
     aviso: (t) => p.locator('.aviso').filter({ hasText: t }).waitFor(),
     /** Ni abierta ni saliendo. */

@@ -1,6 +1,7 @@
 /* Cómo se mueve la app: lo que entra, lo que sale y lo que se llena. Que se vea, que no estorbe y que se pueda apagar. */
+import { mesDe, sumarMeses } from '../../src/base/fechas.ts';
 import { ejemplo, ejemploComida } from '../ejemplo.mjs';
-import { ALIMENTOS, arrastrar, cierto, correr, guardado, HOY, igual, prueba, sembrar } from './ayuda.mjs';
+import { ALIMENTOS, arrastrar, cierto, correr, guardado, HOY, igual, prueba, sembrar, texto } from './ayuda.mjs';
 
 const comida = ejemploComida(HOY, ALIMENTOS);
 const lleno = { datos: ejemplo(HOY), comida };
@@ -23,27 +24,167 @@ const preparar = (p) => p.evaluate(() => { window.seMueven = () => document.getA
 const sinRastro = (p) =>
   p.waitForFunction(() => !document.getElementById('hojas').children.length && !document.getElementById('raiz').inert && !document.documentElement.classList.contains('con-hoja'));
 
-prueba('cada pantalla entra y sale por su lado', lleno, async ({ p, tocar }) => {
-  await preparar(p);
-  /** Toca y dice cómo se movió la pantalla. Mientras se mueve, nada se sale hacia los lados. */
-  const mover = async (n) => {
-    await tocar(n);
-    const [paso, anima, ancho] = await p.evaluate(() => {
-      const e = document.querySelector('.pantalla');
-      const suyas = [e, e.querySelector('.contenido')].flatMap((x) => x.getAnimations());
-      return [e.dataset.paso, suyas.map((a) => a.animationName), document.scrollingElement.scrollWidth - innerWidth];
-    });
-    cierto(ancho <= 0, `al tocar «${n}», la página se corre hacia los lados`);
-    await quieta(p);
-    return [paso, ...anima];
-  };
-  igual(await p.locator('.pantalla').getAttribute('data-paso'), 'arranca');
-  igual(await mover('Abrir Finanzas'), ['entra', 'acercarse']);
-  igual(await mover('Volver a Inicio'), ['vuelve', 'alejarse']);
+/** Toca y dice cómo se movió la pantalla. Mientras se mueve, nada se sale hacia los lados. */
+const comoSeMueve = ({ p, tocar }) => async (n) => {
+  await tocar(n);
+  const [paso, anima, ancho] = await p.evaluate(() => {
+    const e = document.querySelector('.pantalla');
+    const suyas = [e, e.querySelector('.contenido')].flatMap((x) => x.getAnimations());
+    return [e.dataset.paso, suyas.map((a) => a.animationName), document.scrollingElement.scrollWidth - innerWidth];
+  });
+  cierto(ancho <= 0, `al tocar «${n}», la página se corre hacia los lados`);
+  await quieta(p);
+  return [paso, ...anima];
+};
+
+prueba('cada sección entra por el lado de su botón', lleno, async (t) => {
+  await preparar(t.p);
+  const mover = comoSeMueve(t);
+  igual(await t.p.locator('.pantalla').getAttribute('data-paso'), 'arranca');
   igual(await mover('Tienda'), ['adelante', 'desde-derecha']);
   igual(await mover('Ajustes'), ['adelante', 'desde-derecha']);
   igual(await mover('Tienda'), ['atras', 'desde-izquierda']);
   igual(await mover('Inicio'), ['atras', 'desde-izquierda']);
+});
+
+const ADENTRO = { finanzas: '.contenido .marranito', alimentacion: '.medidor svg' };
+/** Dónde está algo en la pantalla, y de qué tamaño: izquierda, arriba, ancho y alto. */
+const donde = (p, que) => p.locator(que).first().evaluate((e) => { const r = e.getBoundingClientRect(); return [r.left, r.top, r.width, r.height].map(Math.round); });
+const cerca = (a, b, que) => cierto(a?.every((x, i) => Math.abs(x - b[i]) <= 1), `${que}: ${a} y no ${b}`);
+
+/** Toca un botón, o va atrás, y mira cómo pasa de una pantalla a la otra y qué hace el dibujo del módulo. */
+const pasar = (p, boton) =>
+  p.evaluate(async (boton) => {
+    const raiz = document.documentElement;
+    let y;
+    if (boton) {
+      const b = document.querySelector(boton);
+      const r = b.getBoundingClientRect();
+      y = Math.round(r.top + r.height / 2);
+      b.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, clientX: r.left + r.width / 2, clientY: r.top + r.height / 2 }));
+      b.click();
+    } else history.back();
+    const son = () => document.getAnimations().filter((a) => a.effect.pseudoElement?.startsWith('::view-transition'));
+    const limite = performance.now() + 2000;
+    while (!son().length && performance.now() < limite) await new Promise((bien) => requestAnimationFrame(bien));
+    const de = (parte) => son().filter((a) => a.effect.pseudoElement === `::view-transition-${parte}`);
+    const [viaje] = de('group(dibujo)');
+    /** Dónde va el dibujo en ese momento del viaje. */
+    const en = (parte) => {
+      viaje.currentTime = parte * viaje.effect.getComputedTiming().duration;
+      const { transform, width, height } = getComputedStyle(raiz, '::view-transition-group(dibujo)');
+      const m = new DOMMatrix(transform);
+      return [m.m41, m.m42, Number.parseFloat(width), Number.parseFloat(height)].map(Math.round);
+    };
+    let sale, llega;
+    if (viaje) {
+      viaje.pause();
+      [llega, sale] = [en(0.9999), en(0)];
+      viaje.play();
+    }
+    const nombres = (parte) => de(parte).map((a) => a.animationName);
+    return {
+      toque: [getComputedStyle(raiz).getPropertyValue('--toque'), `${y}px`],
+      nueva: nombres('new(root)'), vieja: nombres('old(root)'), sale, llega,
+      paso: document.querySelector('.pantalla').dataset.paso, ancho: document.scrollingElement.scrollWidth - innerWidth,
+    };
+  }, boton);
+const sinNombres = (p) => p.evaluate(() => [...document.querySelectorAll('[style]')].filter((e) => e.style.viewTransitionName).length);
+
+for (const [id, nombre] of [['finanzas', 'Finanzas'], ['alimentacion', 'Alimentación']]) {
+  prueba(`${nombre} crece desde donde se tocó, con su dibujo, y al volver se encoge hacia su tarjeta`, lleno, async ({ p }) => {
+    await preparar(p);
+    const afuera = `.tarjeta-modulo.modulo-${id} :is(.marranito, .aguacate svg)`;
+    const enTarjeta = await donde(p, afuera);
+    const entra = await pasar(p, `[aria-label="Abrir ${nombre}"]`);
+    igual([entra.nueva, entra.vieja, entra.paso, entra.ancho], [['encima-aparece', 'encima-crece'], [], 'cambia', 0]);
+    igual(...entra.toque, 'de dónde sale');
+    await quieta(p);
+    const enModulo = await donde(p, ADENTRO[id]);
+    cerca(entra.sale, enTarjeta, 'el dibujo no sale de su tarjeta');
+    cerca(entra.llega, enModulo, 'el dibujo no llega a su sitio');
+    igual(await sinNombres(p), 0);
+    // Ya abierto, se puede tocar de una vez.
+    await p.getByRole('button', { name: id === 'finanzas' ? 'Mes anterior' : 'Agregar un vaso de agua de 250 ml' }).tap();
+    await quieta(p);
+    const alSalir = await donde(p, ADENTRO[id]);
+    const sale = await pasar(p);
+    igual([sale.nueva, sale.vieja, sale.paso, sale.ancho], [[], ['encima-se-va', 'encima-se-encoge'], 'cambia', 0]);
+    cerca(sale.sale, alSalir, 'el dibujo no sale de donde estaba');
+    cerca(sale.llega, enTarjeta, 'el dibujo no vuelve a su tarjeta');
+    await quieta(p);
+    igual(await sinNombres(p), 0);
+  });
+}
+
+prueba('desde la Tienda el dibujo también viaja, y con una hoja encima no', lleno, async ({ p, tocar, atras }) => {
+  await preparar(p);
+  await tocar('Tienda');
+  await quieta(p);
+  const pintado = await donde(p, '.en-tienda.modulo-alimentacion .pintado .aguacate svg');
+  cerca((await pasar(p, '.en-tienda.modulo-alimentacion [aria-label="Abrir Alimentación"]')).sale, pintado, 'el dibujo no sale de la Tienda');
+  await quieta(p);
+  await atras();
+  await tocar('Tienda');
+  await tocar('Ver qué trae Alimentación');
+  await quieta(p);
+  const conHoja = await pasar(p, '.hoja-pie .boton');
+  igual([conHoja.nueva, conHoja.sale], [['encima-aparece', 'encima-crece'], undefined]);
+  await quieta(p);
+  await atras();
+  await tocar('Tienda');
+  await tocar('Ver qué trae Finanzas');
+  await quieta(p);
+  // Debajo de la hoja, que se va bajando, Finanzas entra como las demás pantallas.
+  await p.locator('.hoja-pie .boton').tap();
+  igual(await p.evaluate(() => [document.querySelector('.pantalla').dataset.paso, document.querySelector('.hoja-fondo').className]), ['entra', 'hoja-fondo saliendo']);
+  await sinRastro(p);
+});
+
+prueba('mientras se abre un módulo, un toque doble no toca nada, y quien ya sabe a dónde va no espera', lleno, async ({ p, tocar, atras }) => {
+  const mes = p.locator('.mes-nombre strong');
+  await tocar('Abrir Finanzas');
+  const era = await texto(mes);
+  const [x, y, ancho, alto] = await donde(p, '[aria-label="Mes anterior"]');
+  await atras();
+  // Se abre, se queda a medio camino, y ahí mismo llega el segundo toque.
+  const sigue = await p.evaluate(async () => {
+    document.querySelector('[aria-label="Abrir Finanzas"]').click();
+    const pasan = () => document.getAnimations().filter((a) => a.effect.pseudoElement?.startsWith('::view-transition'));
+    while (!pasan().length) await new Promise((bien) => requestAnimationFrame(bien));
+    for (const a of pasan()) a.pause();
+    document.documentElement.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
+    await new Promise((bien) => setTimeout(bien, 220));
+    return pasan().length > 0;
+  });
+  cierto(sigue, 'un toque doble la cortó');
+  await p.touchscreen.tap(x + ancho / 2, y + alto / 2);
+  await p.waitForFunction((era) => document.querySelector('.mes-nombre strong').innerText.trim() !== era, era);
+  igual(await sinNombres(p), 0);
+});
+
+prueba('si el celular no sabe pasar así, los módulos entran y salen como las demás pantallas', lleno, async (t) => {
+  await t.p.evaluate(() => { delete Document.prototype.startViewTransition; });
+  await preparar(t.p);
+  const mover = comoSeMueve(t);
+  igual(await mover('Abrir Finanzas'), ['entra', 'acercarse']);
+  igual(await mover('Volver a Inicio'), ['vuelve', 'alejarse']);
+  await t.tocar('Abrir Alimentación');
+  await t.p.locator('#root .resumen').waitFor();
+});
+
+prueba('si el celular ya mostró cómo se vuelve, la app no lo muestra otra vez', lleno, async ({ p, tocar }) => {
+  await preparar(p);
+  await tocar('Abrir Finanzas');
+  await quieta(p);
+  // Así avisa el navegador cuando la pantalla de antes se fue viendo mientras se deslizaba el dedo.
+  const vio = await p.evaluate(async () => {
+    dispatchEvent(new PopStateEvent('popstate', { hasUAVisualTransition: true }));
+    await new Promise((bien) => requestAnimationFrame(() => requestAnimationFrame(bien)));
+    // El contorno de un dibujo «se pinta» desde donde iba: si nada cambió, no se nota.
+    return [!!document.getElementById('t-finanzas'), document.querySelector('.pantalla').dataset.paso, window.seMueven().map((a) => a.animationName).filter((n) => n !== 'contornear')];
+  });
+  igual(vio, [true, 'cambia', []]);
 });
 
 prueba('al agregar un módulo su dibujo se pinta y al marranito le cae una moneda; al quitarlo queda otra vez a lápiz', {}, async ({ p, tocar }) => {
@@ -92,6 +233,7 @@ prueba('al volver a Inicio, lo que cambió adentro se ve cambiar', lleno, async 
   await tocar('Mercado');
   await tocar('Anotar gasto');
   await quieta(p);
+  const adentro = await p.locator('.mes .m-avance').evaluate((e) => Number.parseFloat(getComputedStyle(e).strokeDasharray));
   // Desde que aparece la tarjeta, todo lo que va diciendo la cifra y cómo va el contorno del marranito.
   await p.evaluate(() => {
     window.dijo = [];
@@ -112,9 +254,9 @@ prueba('al volver a Inicio, lo que cambió adentro se ve cambiar', lleno, async 
   igual([dijo[0], dijo.at(-1)], [saldo, saldo - 250_000]);
   cierto(new Set(dijo).size > 5, `no contó: ${dijo}`);
   igual(dijo, dijo.toSorted((a, b) => b - a), 'se devuelve al contar');
+  // El marranito viene de adentro, donde ya se vio cambiar: llega como estaba allá.
   const contorno = await p.evaluate(() => window.contorno);
-  cierto(contorno[0] > contorno.at(-1), `el contorno no siguió desde donde estaba: ${contorno[0]} a ${contorno.at(-1)}`);
-  igual(contorno, contorno.toSorted((a, b) => b - a), 'el contorno se devuelve');
+  igual([new Set(contorno).size, contorno[0]], [1, adentro], 'el contorno');
   // Si nada cambió, no se mueve otra vez.
   await tocar('Tienda');
   await quieta(p);
@@ -124,50 +266,35 @@ prueba('al volver a Inicio, lo que cambió adentro se ve cambiar', lleno, async 
   ]);
 });
 
-prueba('Alimentación crece desde donde se tocó, encima de Inicio, y al volver Inicio se acomoda', lleno, async ({ p }) => {
-  await preparar(p);
-  const entra = await p.getByRole('button', { name: 'Abrir Alimentación' }).evaluate(async (b) => {
-    const { left, top, width, height } = b.getBoundingClientRect();
-    const en = { bubbles: true, clientX: left + width / 2, clientY: top + height / 2 };
-    b.dispatchEvent(new PointerEvent('pointerdown', en));
-    b.click();
-    const limite = performance.now() + 2000;
-    let a;
-    while (!(a = document.getAnimations().find((x) => x.animationName === 'avocado-crece')) && performance.now() < limite) await new Promise((bien) => requestAnimationFrame(bien));
-    return [a?.effect.pseudoElement, getComputedStyle(document.documentElement).getPropertyValue('--toque'), `${Math.round(en.clientY)}px`, a?.effect.getComputedTiming().duration];
+for (const [id, nombre, seña] of [['finanzas', 'Finanzas', '.franja'], ['alimentacion', 'Alimentación', '#root']]) {
+  prueba(`entrar y salir de ${nombre} muy seguido no deja nada pegado`, lleno, async ({ p, tocar }) => {
+    const estilos = () => p.evaluate(() => [document.adoptedStyleSheets.length, [...document.styleSheets].filter((h) => h.disabled).length]);
+    const antes = await estilos();
+    await p.evaluate(async ([nombre, seña]) => {
+      const un = (n) => new Promise((bien) => setTimeout(bien, n));
+      const hasta = async (cumple) => {
+        while (!cumple()) await un(5);
+      };
+      // Doce veces, saliendo cuando todavía va creciendo y volviendo a entrar cuando todavía se encoge.
+      for (let i = 0; i < 12; i++) {
+        document.querySelector(`#raiz [aria-label="Abrir ${nombre}"]`).click();
+        await hasta(() => document.querySelector(seña));
+        await un((i * 47) % 260);
+        history.back();
+        await hasta(() => !document.querySelector(seña));
+        await un((i * 31) % 160);
+      }
+    }, [nombre, seña]);
+    await p.locator(`#t-${id}`).waitFor();
+    await sinRastro(p);
+    igual(await p.locator(seña).count(), 0);
+    igual(await estilos(), antes);
+    await tocar(`Abrir ${nombre}`);
+    await p.locator(seña).waitFor();
+    await p.waitForFunction(() => !document.getAnimations().some((a) => a.playState === 'running'));
+    igual(await sinNombres(p), 0);
   });
-  igual(entra, ['::view-transition-new(root)', entra[2], entra[2], 280]);
-  await quieta(p);
-  // Ya abierta, se puede tocar de una vez.
-  await p.getByRole('button', { name: 'Agregar un vaso de agua de 250 ml' }).tap();
-  await p.goBack();
-  const e = p.locator('.pantalla');
-  igual([await e.getAttribute('data-paso'), await e.evaluate((x) => x.getAnimations().map((a) => a.animationName))], ['vuelve', ['alejarse']]);
-  await quieta(p);
-});
-
-prueba('entrar y salir de Alimentación muy seguido no deja nada pegado', lleno, async ({ p, tocar }) => {
-  await p.evaluate(async () => {
-    const un = (n) => new Promise((bien) => setTimeout(bien, n));
-    const hasta = async (cumple) => {
-      while (!cumple()) await un(5);
-    };
-    // Doce veces, saliendo cuando todavía va creciendo y volviendo a entrar cuando Inicio todavía se acomoda.
-    for (let i = 0; i < 12; i++) {
-      document.querySelector('#raiz [aria-label="Abrir Alimentación"]').click();
-      await hasta(() => document.getElementById('root'));
-      await un((i * 47) % 260);
-      history.back();
-      await hasta(() => !document.getElementById('root'));
-      await un((i * 31) % 160);
-    }
-  });
-  await p.locator('#t-alimentacion').waitFor();
-  await sinRastro(p);
-  igual(await p.evaluate(() => [document.querySelectorAll('#root').length, document.adoptedStyleSheets.length, [...document.styleSheets].filter((h) => h.disabled).length]), [0, 1, 0]);
-  await tocar('Abrir Alimentación');
-  await p.locator('.resumen').waitFor();
-});
+}
 
 prueba('una hoja que se cierra se ve salir, y no estorba', lleno, async ({ p, tocar }) => {
   await tocar('Abrir Finanzas');
@@ -318,28 +445,43 @@ prueba('una hoja se cierra bajándola con el dedo, y con algo a medio escribir n
   igual((await guardado(p, 'finanzas')).metas.length, lleno.datos.metas.length);
 });
 
-prueba('lo que se elimina se ve salir de la lista, y lo que solo se deja de ver no', lleno, async ({ p, tocar }) => {
+// El mes pasado, para que alcancen los días: dos gastos el 12 y uno solo el 10.
+const elMesPasado = sumarMeses(mesDe(HOY), -1);
+const gasto = (id, monto, dia) => ({ id, tipo: 'gasto', monto, categoria: 'Mercado', fecha: `${elMesPasado}-${dia}`, nota: `Compra ${id}` });
+const tresGastos = { datos: { ...ejemplo(HOY), movimientos: [gasto('a', 50000, '12'), gasto('b', 20000, '12'), gasto('c', 30000, '10')] } };
+
+prueba('lo que se elimina se ve salir de la lista, con su día si era lo único, y lo que solo se deja de ver no', tresGastos, async ({ p, tocar }) => {
   await tocar('Abrir Finanzas');
   await ir(p, 'Movimientos');
+  await tocar('Mes anterior');
   await p.evaluate(() => {
     window.salieron = [];
-    new MutationObserver((l) => l.forEach((m) => m.addedNodes.forEach((n) => n.matches?.('.filas > .saliendo') && window.salieron.push([n.textContent, n.inert, n.getAnimations().map((a) => a.animationName).join()])))).observe(document, { childList: true, subtree: true });
+    new MutationObserver((l) => l.forEach((m) => m.addedNodes.forEach((n) => n.classList?.contains('saliendo') && !n.classList.contains('hoja-fondo') && window.salieron.push([n.parentElement.className, n.querySelector('.fila-monto').textContent, n.inert, n.offsetHeight, n.getAnimations().map((a) => a.animationName).join()])))).observe(document, { childList: true, subtree: true });
   });
-  await p.locator('.dia .fila', { hasText: 'Mercado' }).first().tap();
-  const [monto, nota] = [await p.getByLabel('Monto en pesos').inputValue(), await p.getByLabel('Nota (opcional)').inputValue()];
-  await tocar('Eliminar este movimiento');
-  await p.waitForFunction(() => window.salieron.length);
-  await sinRastro(p);
-  igual(await p.evaluate(() => window.salieron.map(([, ...x]) => x)), [[true, 'recogerse']]);
-  const dice = await p.evaluate(() => window.salieron[0][0]);
-  cierto(dice.includes(monto) && dice.includes(nota), `salió otro: ${dice}`);
-  await p.locator('.filas > .saliendo').waitFor({ state: 'detached' });
+  const eliminar = async (nota, de) => {
+    const alto = await p.locator('.dia').filter({ hasText: nota }).locator(de).first().evaluate((e) => e.offsetHeight);
+    await p.locator('.dia .fila', { hasText: nota }).tap();
+    await tocar('Eliminar este movimiento');
+    await p.waitForFunction(() => window.salieron.length);
+    await sinRastro(p);
+    await p.locator('.lista-dias .saliendo').waitFor({ state: 'detached' });
+    const [[donde, monto, quieto, altura, como], ...mas] = await p.evaluate(() => window.salieron.splice(0));
+    cierto(Math.abs(altura - alto) <= 1, `empieza a salir de otro alto: ${altura} y no ${alto}`);
+    igual(mas, [], 'salió algo más');
+    return [donde, monto.replace(/\s/g, ''), quieto, como];
+  };
+  igual(await eliminar('Compra a', 'li'), ['filas', '−$50.000', true, 'recogerse']);
+  igual(await eliminar('Compra c', 'xpath=.'), ['lista-dias', '−$30.000', true, 'recogerse']);
+  igual(await p.locator('.dia').count(), 1);
   // Cambiar de mes, filtrar o buscar no elimina nada.
-  await tocar('Mes anterior');
   await tocar('Ingresos');
+  await tocar('Quitar los filtros');
   await p.getByLabel('Buscar en tus movimientos').fill('nada que ver');
   await p.getByText('No hay nada con').waitFor();
-  igual(await p.evaluate(() => window.salieron.length), 1);
+  await tocar('Borrar la búsqueda');
+  await tocar('Mes siguiente');
+  await p.getByText('No hay movimientos en').waitFor();
+  igual(await p.evaluate(() => window.salieron.length), 0);
 });
 
 prueba('al marranito le entra una moneda con un ingreso, y le sale con un gasto', lleno, async ({ p, tocar, teclear, escoger }) => {

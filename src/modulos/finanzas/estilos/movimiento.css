@@ -105,15 +105,16 @@
   }
 }
 
-/* Lo que se quita se recoge, y lo de abajo sube a ocupar su lugar. */
-.filas > .saliendo {
+/* Lo que se quita se recoge, y lo de abajo sube a ocupar su lugar. Si era lo único de un día, se va el día. */
+.filas > .saliendo,
+.lista-dias > .saliendo {
   overflow: clip;
   animation: recogerse 0.32s var(--suave) forwards;
 }
 
 @keyframes recogerse {
   from {
-    max-height: 90px;
+    max-height: var(--alto-entero);
   }
   60% {
     opacity: 0;

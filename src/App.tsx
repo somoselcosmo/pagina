@@ -1,6 +1,7 @@
 import { useRef, useState, type CSSProperties } from 'react';
 import { ajustes, ponerModulo } from './base/ajustes';
-import { crecerEncima } from './base/movimiento';
+import { yaSeVioVolver } from './base/atras';
+import { pasarEncima } from './base/movimiento';
 import { pendiente } from './base/version';
 import { useCapa } from './base/useCapa';
 import type { IdModulo } from './modulos/catalogo';
@@ -39,6 +40,12 @@ const ANOTAR: Record<IdModulo, Lugar> = {
   alimentacion: { en: 'alimentacion', anotar: true },
 };
 
+const moduloDe = (l: Lugar): IdModulo | null => (l.en === 'finanzas' || l.en === 'alimentacion' ? l.en : null);
+
+/** El dibujo de cada módulo: en Inicio o en la Tienda, y adentro. */
+const DIBUJO_AFUERA = (id: IdModulo) => `.modulo-${id} :is(.tarjeta-dibujo, .pintado) :is(.marranito, .aguacate svg)`;
+const DIBUJO_ADENTRO: Record<IdModulo, string> = { finanzas: '.contenido .marranito', alimentacion: '.medidor svg, .inicio-aguacate' };
+
 /** Los atajos del ícono: «Anotar un gasto» abre la app con ?abrir=anotar, y «Anotar una comida», con ?abrir=comida. */
 const ATAJOS: Record<string, IdModulo> = { anotar: 'finanzas', comida: 'alimentacion' };
 function lugarInicial(): Lugar {
@@ -59,7 +66,7 @@ function anterior(l: Lugar): Lugar {
 
 /** Qué tan adentro queda cada lugar. */
 const HONDO: Record<Lugar['en'], number> = { inicio: 0, tienda: 0, ajustes: 0, finanzas: 1, alimentacion: 1, traer: 2 };
-/** Cómo se llegó a una pantalla: con eso se mueve (src/estilos/movimiento.css). */
+/** Cómo se llegó a una pantalla: con eso se mueve (src/estilos/movimiento.css). Con «cambia» se queda quieta. */
 type Paso = 'arranca' | 'entra' | 'vuelve' | 'adelante' | 'atras' | 'cambia';
 function pasoDe(de: Lugar, a: Lugar): Paso {
   const cambio = HONDO[a.en] - HONDO[de.en];
@@ -74,9 +81,18 @@ export default function App() {
   /** El alto de la pantalla donde se tocó por última vez: de ahí sale lo que se abre. */
   const toque = useRef<string>(undefined);
   const setLugar = (a: Lugar) => {
-    const ir = () => setDonde(({ lugar: de }) => ({ lugar: a, paso: pasoDe(de, a) }));
-    if (a.en === 'alimentacion') crecerEncima(ir, toque.current);
-    else ir();
+    const ir = (yaSeMueve: boolean) => setDonde(({ lugar: de }) => ({ lugar: a, paso: yaSeMueve ? 'cambia' : pasoDe(de, a) }));
+    const [sale, entra] = [moduloDe(lugar), moduloDe(a)];
+    // Una hoja abierta, como la de la Tienda, se va bajando mientras tanto: debajo de ella, Finanzas entra sola.
+    // Alimentación no puede: es otra página completa.
+    const conHoja = document.documentElement.classList.contains('con-hoja');
+    if (entra && !sale && (entra === 'alimentacion' || !(HONDO[lugar.en] || conHoja))) {
+      // El dibujo va por delante de todo: si hay una hoja, o se va a abrir la de anotar, no viaja.
+      const viaja = !conHoja && !('anotar' in a && a.anotar);
+      pasarEncima(ir, { va: 'entra', toque: toque.current, dibujo: viaja ? { antes: DIBUJO_AFUERA(entra), despues: DIBUJO_ADENTRO[entra] } : undefined });
+    } else if (sale && !HONDO[a.en]) {
+      pasarEncima(ir, { va: 'vuelve', dibujo: { antes: DIBUJO_ADENTRO[sale], despues: DIBUJO_AFUERA(sale) } });
+    } else ir(yaSeVioVolver());
   };
   const finanzas = usePaquete('finanzas');
   const alimentacion = usePaquete('alimentacion');

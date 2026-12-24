@@ -1,5 +1,4 @@
 import css from './avocado/estilos.css?inline';
-import entrada from './entrada.css?inline';
 
 /*
  * Avocado fue hecho para ser toda la página: pone sus reglas en `body`, corre la ventana completa y usa los
@@ -13,7 +12,7 @@ estilos.replaceSync(css);
 // Su letra se abre desde ya, con la app: así, al entrar, las palabras no cambian de forma un momento después.
 const siempre = new CSSStyleSheet();
 const i = [...estilos.cssRules].findIndex((regla) => regla instanceof CSSFontFaceRule);
-siempre.replaceSync(entrada + estilos.cssRules[i].cssText);
+siempre.replaceSync(estilos.cssRules[i].cssText);
 estilos.deleteRule(i);
 document.adoptedStyleSheets.push(siempre);
 document.fonts.load('500 1rem Nunito').catch(() => {});

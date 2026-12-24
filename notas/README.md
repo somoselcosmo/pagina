@@ -4,11 +4,11 @@ Aquí pulimos cada idea **antes** de escribir código.
 
 **En qué vamos:** etapa 1 ([01-vision.md](01-vision.md)), **puliendo las apps**. Por ahora no se
 piensa en vender.
-- La versión 0.7.0 está en `main` y [publicada en GitHub Pages](08-publicar.md). Cada módulo se
-  [descarga aparte](11-por-piezas.md).
-- Trae dos cambios grandes: **Alimentación [es Avocado](12-recuperar-avocado.md)**, el mismo código,
-  y **Finanzas está [revisada completa](13-finanzas-completa.md)**.
-- Me toca probarla en mi celular. Qué mirar está al final de esas dos notas.
+- **En mi celular está la 0.7.0**, [publicada en GitHub Pages](08-publicar.md). Trae Alimentación,
+  que [es Avocado](12-recuperar-avocado.md), y Finanzas [revisada completa](13-finanzas-completa.md).
+  Me toca probarla: qué mirar está al final de esas dos notas.
+- **En la rama está la 0.8.0:** Inicio y la Tienda con [el mismo estilo](14-mismo-estilo.md). Pasa a
+  `main` cuando yo lo diga.
 
 > La idea: una app para el celular con una tienda de módulos adentro. Cada persona agrega
 > solo los que necesita. Primero la uso yo; después se vende. Todavía no tiene nombre.
@@ -30,6 +30,7 @@ piensa en vender.
 | [11-por-piezas.md](11-por-piezas.md) | La base liviana y los módulos que se descargan: cómo funciona, cómo se probó y qué reviso yo |
 | [12-recuperar-avocado.md](12-recuperar-avocado.md) | Alimentación es Avocado: qué es igual, lo poco que cambia, mis datos y qué reviso yo |
 | [13-finanzas-completa.md](13-finanzas-completa.md) | La revisión de Finanzas: qué estaba mal, qué es nuevo, cómo se probó y qué reviso yo |
+| [14-mismo-estilo.md](14-mismo-estilo.md) | Inicio y la Tienda con el estilo de Finanzas y Alimentación: qué cambió, cómo se probó y qué reviso yo |
 | [bitacora.md](bitacora.md) | Lo que ya se decidió, con fecha |
 
 ## Cómo trabajamos

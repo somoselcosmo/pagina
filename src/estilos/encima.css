@@ -1,0 +1,58 @@
+/*
+ * Abrir un módulo y volver. La pantalla del módulo crece desde donde se tocó, encima de Inicio, y al volver se
+ * encoge hacia su tarjeta. Su dibujo va de un lado al otro: es el mismo afuera y adentro. Lo empieza
+ * `pasarEncima`, en src/base/movimiento.ts.
+ *
+ * No va con los demás estilos porque también vale con Avocado abierto, y entonces los demás se apagan.
+ */
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  transform-origin: 50% var(--toque);
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+/* Se transparentan poquito tiempo: dos pantallas encimadas no se leen. */
+:root[data-pasa='entra']::view-transition-new(root) {
+  animation: encima-aparece 0.12s linear, encima-crece 0.28s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+:root[data-pasa='vuelve']::view-transition-old(root) {
+  z-index: 1;
+  animation: encima-se-va 0.14s linear forwards, encima-se-encoge 0.28s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+}
+
+@keyframes encima-aparece {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes encima-se-va {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes encima-crece {
+  from {
+    transform: scale(0.92);
+  }
+}
+
+@keyframes encima-se-encoge {
+  to {
+    transform: scale(0.92);
+  }
+}
+
+::view-transition-group(dibujo) {
+  animation-duration: 0.36s;
+  animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+::view-transition-old(dibujo),
+::view-transition-new(dibujo) {
+  animation-duration: 0.2s;
+}

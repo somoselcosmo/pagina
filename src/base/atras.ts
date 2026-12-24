@@ -20,6 +20,10 @@ const pila: Capa[] = [];
 let guardia = false; // hay una entrada de guardia encima del historial
 let pendientes = 0; // «atrás» silenciosos en camino, al cerrar capas desde la app
 let rearmar = false; // poner la guardia apenas terminen los silenciosos
+let seVio = false; // el celular mostró la pantalla de antes mientras se deslizaba el dedo
+
+/** Mientras se atiende un «atrás»: si el celular ya mostró cómo se vuelve, la app no lo muestra otra vez. */
+export const yaSeVioVolver = () => seVio;
 
 function ponerGuardia() {
   history.pushState({ guardia: true }, '');
@@ -29,7 +33,7 @@ function ponerGuardia() {
 if (typeof window !== 'undefined') {
   // Al ir «atrás», el navegador no corre la página por su cuenta a donde estaba antes.
   history.scrollRestoration = 'manual';
-  window.addEventListener('popstate', () => {
+  window.addEventListener('popstate', (e) => {
     if (pendientes > 0) {
       pendientes--;
       if (pendientes === 0 && rearmar) {
@@ -41,7 +45,10 @@ if (typeof window !== 'undefined') {
     guardia = false;
     const tope = pila[pila.length - 1];
     if (!tope) return;
-    if (!tope.alAtras()) {
+    seVio = e.hasUAVisualTransition;
+    const sigue = tope.alAtras();
+    seVio = false;
+    if (!sigue) {
       const i = pila.indexOf(tope);
       if (i !== -1) pila.splice(i, 1);
     }

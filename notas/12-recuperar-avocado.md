@@ -32,7 +32,7 @@ copia y se pega, sin agregarle funciones. Si no es lo mismo, no quiero nada.
 | Mis datos | Se guardan con los de Finanzas, y van en la misma copia de seguridad |
 | El botón «atrás» del celular | Desde Hoy vuelve a Inicio. En Avocado, sale de la app |
 | Claro u oscuro | Es uno solo para toda la app |
-| Al abrirla | Crece desde la tarjeta de Inicio |
+| Al abrirla | Crece desde la tarjeta de Inicio, y su aguacate sale del de la tarjeta. Al volver, regresa ([14](14-mismo-estilo.md)) |
 
 **Lo que se fue, porque Avocado no lo tiene:** la lista de 507 alimentos (vuelve la de Avocado,
 de 113), las tablas de comidas para Excel, empezar sin dar el peso, anotar el peso de otro día y
@@ -98,8 +98,6 @@ Avocado se hizo solo para mí. Le falta esto, que ya estuvo programado en versio
 
 1. La pruebo en mi celular.
 2. Digo si algo no es igual.
-3. Decido si Inicio y la Tienda toman también la letra y las formas (la 20 de
-   [07](07-decisiones-abiertas.md)). Mientras no lo diga, no se tocan.
 
 ## Fuentes
 - Avocado: su [código](https://github.com/somoselcosmo/fitness-) y su [bitácora](https://github.com/somoselcosmo/fitness-/blob/main/notas/bitacora.md)

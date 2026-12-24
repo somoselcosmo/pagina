@@ -6,7 +6,7 @@ definitivo.
 
 - Notas y decisiones del proyecto: [`notas/`](notas/README.md)
 - Estado: programados la Tienda, [Finanzas](notas/13-finanzas-completa.md) y Alimentación, que
-  [es Avocado tal cual](notas/12-recuperar-avocado.md).
+  [es Avocado tal cual](notas/12-recuperar-avocado.md), con [un mismo estilo](notas/14-mismo-estilo.md).
 - Cómo se publica: [`notas/08-publicar.md`](notas/08-publicar.md)
 
 ## Probarla en el computador

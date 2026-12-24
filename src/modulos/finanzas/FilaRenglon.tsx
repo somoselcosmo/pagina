@@ -2,7 +2,7 @@ import { useRef } from 'react';
 import { Ficha, FichaCategoria } from './categorias';
 import { useFinanzas } from './contexto';
 import { cuentaDe, efecto, esTraslado, type Renglon } from './cuentas';
-import { finanzas } from './datos';
+import { seElimino } from './datos';
 import { useDespedir } from './piezas/pasar';
 import { Fila } from './piezas/partes';
 import { usePlata } from './piezas/plata';
@@ -25,7 +25,7 @@ export default function FilaRenglon({ r, cuando, sinCategoria, cuenta }: Props) 
   const { datos, abrir, recien } = useFinanzas();
   const p = usePlata();
   const li = useRef<HTMLLIElement>(null);
-  useDespedir(li, () => ![finanzas.valor().movimientos, finanzas.valor().traslados].some((l) => l.some((x) => x.id === r.id)));
+  useDespedir(li, () => seElimino(r.id));
   const nombrar = datos.cuentas.length > 1 && !cuenta;
   const nombre = (id: string) => datos.cuentas.find((c) => c.id === id)?.nombre ?? '';
   const comunes = {

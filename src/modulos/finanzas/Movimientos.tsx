@@ -1,4 +1,4 @@
-import { useDeferredValue, useMemo, useState } from 'react';
+import { useDeferredValue, useMemo, useRef, useState } from 'react';
 import { diaCercano, mesEnFrase, sumarMeses } from '../../base/fechas';
 import { cuantos, enLista } from '../../base/formato';
 import { useGiro } from '../../base/movimiento';
@@ -6,10 +6,11 @@ import Icono from '../../piezas/Icono';
 import Marranito from '../dibujos/Marranito';
 import { SIN_FILTRO, useFinanzas } from './contexto';
 import { filtrar, porDia, total, esTraslado, type Dia } from './cuentas';
+import { seElimino } from './datos';
 import FilaRenglon from './FilaRenglon';
 import { OpcionLista } from './piezas/Campo';
 import { Vacio } from './piezas/partes';
-import { usePasar } from './piezas/pasar';
+import { useDespedir, usePasar } from './piezas/pasar';
 import { usePlata } from './piezas/plata';
 import SelectorMes from './piezas/SelectorMes';
 import { porUso } from './sugerencias';
@@ -83,11 +84,18 @@ export default function Movimientos() {
 }
 
 function Dias({ dias, caben }: { dias: Dia[]; caben: number }) {
+  const hasta = useDeferredValue(caben, PRIMEROS);
+  return hastaCaber(dias, hasta).map((d) => <UnDia key={d.fecha} d={d} />);
+}
+
+function UnDia({ d }: { d: Dia }) {
   const { hoy } = useFinanzas();
   const p = usePlata();
-  const hasta = useDeferredValue(caben, PRIMEROS);
-  return hastaCaber(dias, hasta).map((d) => (
-    <section key={d.fecha} className="dia">
+  const yo = useRef<HTMLElement>(null);
+  // Si se elimina lo único que tenía, se va el día completo.
+  useDespedir(yo, () => d.renglones.every((r) => seElimino(r.id)));
+  return (
+    <section ref={yo} className="dia">
       <h2>
         <span>
           {diaCercano(d.fecha, hoy)}
@@ -103,7 +111,7 @@ function Dias({ dias, caben }: { dias: Dia[]; caben: number }) {
         </ul>
       </div>
     </section>
-  ));
+  );
 }
 
 /** Los primeros días, completos, hasta pasar de `n` renglones. */
