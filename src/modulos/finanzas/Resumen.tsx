@@ -176,7 +176,7 @@ function Consejo({ m }: { m: Marcha }) {
   if (m.estado === 'pasado') {
     return (
       <p className="consejo">
-        {m.conTope ? 'Ya gastaste más que tu tope del mes.' : 'Este mes ha salido más de lo que entró. Si tu plata llega al final del mes, ponle un tope y mira cuánto te queda.'}
+        {m.conTope ? 'Ya gastaste más que tu tope del mes.' : 'Este mes ha salido más de lo que entró. Si te pagan a fin de mes, ponle un tope y mira cuánto te queda.'}
       </p>
     );
   }
@@ -304,7 +304,7 @@ function Comienzo({ alTraer }: { alTraer: () => void }) {
       <button type="button" className="boton" onClick={() => abrir({ que: 'anotar' })}>
         Anotar
       </button>
-      <button type="button" className="boton boton-suave" onClick={() => abrir({ que: 'saldo', cuenta: 'principal' })}>
+      <button type="button" className="boton boton-suave" onClick={() => abrir({ que: 'saldo', cuenta: PRINCIPAL })}>
         Decir cuánta plata tengo hoy
       </button>
       <button type="button" className="enlace" onClick={alTraer}>

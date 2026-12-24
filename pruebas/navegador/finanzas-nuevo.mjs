@@ -579,6 +579,15 @@ prueba('ver lo de una cuenta, buscar un traslado y cambiarlo', completo, async (
   igual((await finanzas(p)).traslados.find((x) => x.id === 'tr-3').monto, 250_000);
   await ir(p, 'Resumen');
   await dice(p.locator('.en-cuentas button').nth(1), `Nequi ${plata(462_500)}`);
+  // Desde una cuenta se pasa a los suyos, y el mes que se abre siempre tiene algo.
+  await tocar('Mes siguiente');
+  await p.locator('.en-cuentas button').nth(1).tap();
+  await tocar(`Ver los de ${new Date(`${HOY}T12:00:00Z`).toLocaleDateString('es-CO', { month: 'long', timeZone: 'UTC' })}`);
+  await sinHoja();
+  await p.waitForFunction(() => {
+    const filas = [...document.querySelectorAll('.dia .fila')];
+    return filas.length > 6 && filas.every((f) => /Nequi/.test(f.textContent));
+  });
 });
 
 prueba('corriendo el dedo se pasa de un mes a otro, y hacia abajo no', lleno, async ({ p, tocar }) => {

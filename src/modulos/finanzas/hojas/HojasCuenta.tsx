@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { fechaCercana } from '../../../base/fechas';
+import { fechaCercana, mesDe, mesEnFrase } from '../../../base/fechas';
 import { limpiar, nuevoId } from '../../../base/formato';
 import Confirmar from '../../../piezas/Confirmar';
 import Hoja from '../../../piezas/Hoja';
@@ -65,8 +65,10 @@ export function HojaCuentas({ alCerrar }: { alCerrar: () => void }) {
 
 /** Una cuenta: lo que hay y lo último que se movió. */
 export function HojaCuenta({ cuenta: c, alCerrar }: { cuenta: Cuenta; alCerrar: () => void }) {
-  const { datos, hoy, abrir, ver } = useFinanzas();
+  const { datos, hoy, mes, alCambiarMes, abrir, ver } = useFinanzas();
   const suyos = ordenar(filtrar(datos, { ...SIN_FILTRO, cuenta: c.id }));
+  // Los demás se ven en Movimientos, que va por meses: en el que se está viendo o, si ahí no hay, en el último que tuvo.
+  const conAlgo = suyos.some((r) => r.fecha.startsWith(mes)) ? mes : mesDe(suyos[0]?.fecha ?? hoy);
   const hay = saldo(datos, hoy, c.id);
   const otras = datos.cuentas.filter((x) => x.id !== c.id);
   const debe = c.clase === 'tarjeta' && hay < 0;
@@ -113,10 +115,11 @@ export function HojaCuenta({ cuenta: c, alCerrar }: { cuenta: Cuenta; alCerrar: 
             className="enlace"
             onClick={() => {
               alCerrar();
+              alCambiarMes(conAlgo);
               ver({ cuenta: c.id });
             }}
           >
-            Ver los de este mes
+            Ver los de {mesEnFrase(conAlgo, hoy)}
           </button>
         )}
       </div>
