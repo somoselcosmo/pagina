@@ -117,11 +117,14 @@ export function unirCuentas(d: DatosFinanzas, id: string, destino: string): Dato
 export const ponerTraslado = (d: DatosFinanzas, t: Traslado): DatosFinanzas => ({ ...d, traslados: poner(d.traslados, t) });
 export const quitarTraslado = (d: DatosFinanzas, id: string): DatosFinanzas => ({ ...d, traslados: quitar(d.traslados, id) });
 
-/** Hace que el saldo de hoy sea el de verdad. La diferencia queda anotada como un ajuste, que no es gasto ni ingreso. */
-export function ajustarSaldo(d: DatosFinanzas, cuenta: string, real: number, hoy: string): DatosFinanzas {
+/**
+ * Hace que el saldo de hoy sea el de verdad. La diferencia queda anotada como un ajuste, que no es gasto ni ingreso.
+ * Si esa plata ya estaba contada en otra cuenta, sale de ella, y entre todas suman lo mismo.
+ */
+export function ajustarSaldo(d: DatosFinanzas, cuenta: string, real: number, hoy: string, otra = FUERA): DatosFinanzas {
   const falta = real - saldo(d, hoy, cuenta);
   if (!falta) return d;
-  const [de, a] = falta > 0 ? [FUERA, cuenta] : [cuenta, FUERA];
+  const [de, a] = falta > 0 ? [otra, cuenta] : [cuenta, otra];
   return ponerTraslado(d, { id: nuevoId(), fecha: hoy, monto: Math.abs(falta), de, a, nota: '' });
 }
 

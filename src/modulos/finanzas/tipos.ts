@@ -29,6 +29,8 @@ export interface Abono {
   mov?: string;
   /** Lo que ya se tenía al crear la meta: no es lo que se apartó ese mes */
   inicial?: true;
+  /** Se pagó antes de decir cuándo es el próximo pago de la deuda: no es de esa cuota */
+  previo?: true;
 }
 
 export interface Meta {

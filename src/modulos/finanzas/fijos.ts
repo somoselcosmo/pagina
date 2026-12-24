@@ -1,4 +1,5 @@
 import { diasDelMes, diasEntre, mesDe, mesesEntre, sumarDias, sumarMeses } from '../../base/fechas';
+import { sinTildes } from '../../base/formato';
 import { avanceDeuda } from './cuentas';
 import type { Cada, DatosFinanzas, Deuda, Fijo, Movimiento, TipoMovimiento } from './tipos';
 
@@ -56,13 +57,26 @@ const resueltas = (d: DatosFinanzas) =>
     ...d.fijos.flatMap((f) => f.saltos.map((x) => clave(f.id, x))),
   ]);
 
-/** Las cuotas de una deuda que faltan entre dos días. Un pago cuenta para la cuota que le quede más cerca. */
-const cuotasDe = (x: Deuda, desde: string, hasta: string) =>
-  x.pago && !avanceDeuda(x).pagada
-    ? fechasDe({ cada: 'mes', desde: x.pago, hasta: '' }, desde, hasta).filter(
-        (f) => !x.abonos.some((a) => a.monto > 0 && Math.abs(diasEntre(a.fecha, f)) <= 15),
-      )
-    : [];
+/**
+ * Las cuotas de una deuda que faltan entre dos días. Cada pago cubre una: la más vieja que esté atrasada o, si no hay,
+ * la que toque en los 15 días que siguen. Si tampoco hay, es un abono extra.
+ */
+function cuotasDe(x: Deuda, desde: string, hasta: string): string[] {
+  if (!x.pago || avanceDeuda(x).pagada) return [];
+  const suyas = { cada: 'mes', desde: x.pago, hasta: '' } as const;
+  const cubiertas = new Set<string>();
+  const pagos = x.abonos.filter((a) => a.monto > 0 && !a.previo).map((a) => a.fecha).sort();
+  for (const f of pagos) {
+    const cual = fechasDe(suyas, sumarDias(f, -SE_RECUERDA), sumarDias(f, 15)).find((c) => !cubiertas.has(c));
+    if (cual) cubiertas.add(cual);
+  }
+  return fechasDe(suyas, desde, hasta).filter((c) => !cubiertas.has(c));
+}
+/** La deuda con otra fecha para el próximo pago. Si esa fecha no ha pasado, nada de lo que ya se pagó es de esa cuota. */
+export function conPago({ pago: _, ...x }: Deuda, pago: string, hoy: string): Deuda {
+  if (!pago) return x;
+  return { ...x, pago, abonos: x.abonos.map(({ previo: _previo, ...a }) => (pago < hoy ? a : { ...a, previo: true })) };
+}
 const valorCuota = (x: Deuda) => Math.min(avanceDeuda(x).falta, x.cuota ?? Infinity);
 /** Cuándo toca el próximo pago de una deuda, o '' si no tiene fecha. Puede estar atrasado. */
 export const proximoPago = (x: Deuda, hoy: string) => cuotasDe(x, sumarDias(hoy, -SE_RECUERDA), mayor(x.pago ?? '', sumarDias(hoy, SE_RECUERDA)))[0] ?? '';
@@ -117,6 +131,17 @@ export function pendientes(d: DatosFinanzas, hoy: string, hasta: string): Pendie
   }
   return l.sort((a, b) => (a.fecha < b.fecha ? -1 : a.fecha > b.fecha ? 1 : b.monto - a.monto));
 }
+
+/**
+ * El pago fijo que falta y es el mismo que se está anotando a mano: de la misma categoría, con el mismo nombre o el
+ * mismo monto. Así no se sigue recordando algo que ya se anotó.
+ */
+export const parecido = (d: DatosFinanzas, m: Pick<Movimiento, 'tipo' | 'categoria' | 'monto' | 'nota' | 'fecha'>, hoy: string): Pendiente | undefined =>
+  pendientes(d, hoy, sumarDias(hoy, 10)).find(
+    (x) =>
+      x.de === 'fijo' && x.tipo === m.tipo && x.categoria === m.categoria && x.fecha <= sumarDias(m.fecha, 10) &&
+      (x.monto === m.monto || (m.nota !== '' && sinTildes(m.nota) === sinTildes(x.nombre))),
+  );
 
 /** Las fechas atrasadas de un pago fijo, para dejarlas pasar todas de una vez. */
 export function atrasadas(d: DatosFinanzas, f: Fijo, hoy: string): string[] {

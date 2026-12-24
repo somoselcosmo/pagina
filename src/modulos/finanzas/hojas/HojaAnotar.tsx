@@ -1,4 +1,5 @@
 import { useMemo, useRef, useState } from 'react';
+import { mesDe } from '../../../base/fechas';
 import { limpiar, nuevoId } from '../../../base/formato';
 import Hoja from '../../../piezas/Hoja';
 import Icono from '../../../piezas/Icono';
@@ -7,7 +8,7 @@ import { ponerFijo, ponerMovimiento, ponerTraslado, quitarMovimiento, quitarTras
 import { FichaCategoria } from '../categorias';
 import { useFinanzas, type Borrador } from '../contexto';
 import { cuentaDe, esTraslado, type Renglon } from '../cuentas';
-import { atrasadas, nombreFijo, volverFijo } from '../fijos';
+import { atrasadas, nombreFijo, parecido, volverFijo } from '../fijos';
 import { CADA } from '../frases';
 import { OpcionLista } from '../piezas/Campo';
 import Dibujo from '../piezas/Dibujo';
@@ -41,7 +42,7 @@ interface Props {
 
 /** Anotar un gasto, un ingreso o un traslado, o cambiar uno. */
 export default function HojaAnotar({ renglon, tipo, como, alCerrar }: Props) {
-  const { datos, hoy, abrir, cambiar, anotado } = useFinanzas();
+  const { datos, hoy, mes, abrir, cambiar, anotado } = useFinanzas();
   const p = usePlata();
   const t = renglon && esTraslado(renglon) ? renglon : undefined;
   const m = renglon && !esTraslado(renglon) ? renglon : undefined;
@@ -57,11 +58,13 @@ export default function HojaAnotar({ renglon, tipo, como, alCerrar }: Props) {
   // Lo nuevo empieza en la cuenta que se usó de última.
   const [cuenta, setCuenta] = useState(() => enLista(cuentaDe((era?.monto || era?.cuenta ? era : datos.movimientos.at(-1)) ?? {})));
   const [de, setDe] = useState(t?.de ?? cuenta);
-  const [a, setA] = useState(t?.a ?? datos.cuentas.find((c) => c.id !== cuenta)?.id ?? FUERA);
+  const [a, setA] = useState(t?.a ?? como?.a ?? datos.cuentas.find((c) => c.id !== cuenta)?.id ?? FUERA);
   const [fecha, setFecha] = useState(renglon?.fecha ?? como?.fecha ?? hoy);
   const notaInicial = renglon?.nota ?? como?.nota ?? '';
   const [nota, setNota] = useState(notaInicial);
   const [cada, setCada] = useState<Cada | ''>('');
+  /** Se parece a un pago fijo, pero la persona dijo que no es ese */
+  const [aparte, setAparte] = useState(false);
   const [falta, setFalta] = useState<'monto' | 'categoria' | null>(null);
   const campo = useRef<HTMLInputElement>(null);
   const grupo = useRef<HTMLDivElement>(null);
@@ -78,6 +81,9 @@ export default function HojaAnotar({ renglon, tipo, como, alCerrar }: Props) {
   const notas = modo !== 'traslado' && categoria ? notasPara(datos, modo, categoria, nota, hoy) : [];
   const fijo = datos.fijos.find((f) => f.id === era?.fijo?.id);
   const debe = m && datos.deudas.find((x) => x.abonos.some((y) => y.mov === m.id));
+  // Anotado a mano, un pago fijo que falta ya no se sigue recordando.
+  const igualA = !renglon && !era?.fijo && modo !== 'traslado' && monto > 0 && categoria ? parecido(datos, { tipo: modo, categoria, monto, nota: limpiar(nota), fecha }, hoy) : undefined;
+  const esEse = !!igualA && !aparte;
 
   const cambiarModo = (nuevo: Modo) => {
     setModo(nuevo);
@@ -106,16 +112,18 @@ export default function HojaAnotar({ renglon, tipo, como, alCerrar }: Props) {
       return grupo.current?.scrollIntoView({ block: 'nearest' });
     }
     const nuevo: Movimiento = {
-      id, tipo: modo, monto, categoria, fecha, nota: limpiar(nota), ...(cuenta !== PRINCIPAL && { cuenta }), ...(era?.fijo && { fijo: era.fijo }),
+      id, tipo: modo, monto, categoria, fecha, nota: limpiar(nota), ...(cuenta !== PRINCIPAL && { cuenta }),
+      ...(esEse ? { fijo: { id: igualA.id, fecha: igualA.fecha } } : era?.fijo && { fijo: era.fijo }),
     };
-    const repite = cada && volverFijo(nuevo, cada, nuevoId());
+    const repite = cada && !esEse && volverFijo(nuevo, cada, nuevoId());
     const aviso = m ? 'Cambios guardados' : modo === 'gasto' ? 'Gasto anotado' : 'Ingreso anotado';
     const ok = await cambiar(
       (d) => (repite ? ponerFijo(ponerMovimiento(d, repite.movimiento), repite.fijo) : ponerMovimiento(d, nuevo)),
-      repite ? `${aviso}. Quedó entre tus pagos fijos` : aviso,
+      repite ? `${aviso}. Quedó entre tus pagos fijos` : esEse ? `${aviso}: es tu pago fijo ${igualA.nombre}` : aviso,
     );
     if (!ok) return;
-    anotado(id, fecha, m ? undefined : modo === 'gasto' ? 'sale' : 'entra');
+    // Un pago fijo atrasado puede ser del mes pasado: la persona sigue viendo «Lo que viene».
+    if (!como?.fijo || mesDe(fecha) === mes) anotado(id, fecha, m ? undefined : modo === 'gasto' ? 'sale' : 'entra');
     alCerrar();
   };
   const hacerYCerrar = async (hacer: Parameters<typeof cambiar>[0], aviso: string) => (await cambiar(hacer, aviso)) && alCerrar();
@@ -145,6 +153,14 @@ export default function HojaAnotar({ renglon, tipo, como, alCerrar }: Props) {
       }
     >
       <MontoGrande etiqueta="Monto en pesos" campo={campo} escrito={escrito} alEnter={guardar} error={falta === 'monto' && !monto ? 'Escribe cuánto fue.' : undefined} />
+      {igualA && (
+        <div className="opciones es-fijo aparece">
+          <button type="button" className="opcion" aria-pressed={esEse} onClick={() => setAparte(!aparte)}>
+            <Icono nombre={esEse ? 'listo' : 'calendario'} tamano={18} />
+            Es mi pago fijo {igualA.nombre}
+          </button>
+        </div>
+      )}
 
       {siempre.length > 0 && (
         <div className="filtros" role="group" aria-label="Lo de siempre">
@@ -258,7 +274,7 @@ export default function HojaAnotar({ renglon, tipo, como, alCerrar }: Props) {
               Pago fijo: {nombreFijo(fijo)}
             </button>
           ) : (
-            !debe && <OpcionLista etiqueta="Se repite" icono="repetir" sinEscoger="Se repite" opciones={REPETIR} valor={cada} alCambiar={setCada} />
+            !debe && !esEse && <OpcionLista etiqueta="Se repite" icono="repetir" sinEscoger="Se repite" opciones={REPETIR} valor={cada} alCambiar={setCada} />
           )}
           {m && (
             <button

@@ -93,8 +93,10 @@ async function numerosDeLaNueva(p, { boton, tocar, sinHoja }) {
     const categorias = [];
     for (let k = 0; k < (await filas.count()); k++) categorias.push([(await texto(filas.nth(k).locator('.pc-nombre'))).replace(/ \d+ %$/, ''), plata(await texto(filas.nth(k).locator('.pc-monto')))]);
     await ir('Movimientos');
-    const montos = (await p.locator('.dia .fila-monto').allInnerTexts()).map(plata);
     const cuantos = parseInt(await texto(p.locator('.resumen-lista')));
+    // Los primeros se dibujan de una vez y los demás, un instante después.
+    await p.waitForFunction((n) => document.querySelectorAll('.dia .fila-monto').length === n, cuantos);
+    const montos = (await p.locator('.dia .fila-monto').allInnerTexts()).map(plata);
     await ir('Presupuesto');
     const limites = [];
     const items = p.locator('.limites li');

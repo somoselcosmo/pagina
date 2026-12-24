@@ -5,7 +5,10 @@ import type { DatosFinanzas, Fijo, Movimiento, TipoMovimiento } from './tipos';
 export type VistaFinanzas = 'resumen' | 'movimientos' | 'presupuestos' | 'metas' | 'opciones';
 
 /** Con qué se abre la hoja de anotar, además de vacía. */
-export type Borrador = Partial<Pick<Movimiento, 'monto' | 'categoria' | 'nota' | 'cuenta' | 'fecha' | 'fijo'>>;
+export type Borrador = Partial<Pick<Movimiento, 'monto' | 'categoria' | 'nota' | 'cuenta' | 'fecha' | 'fijo'>> & {
+  /** En un traslado, a qué cuenta llega */
+  a?: string;
+};
 
 /** Las hojas que se pueden abrir en Finanzas. Van por id: así siempre muestran lo último guardado. */
 export type HojaFinanzas =

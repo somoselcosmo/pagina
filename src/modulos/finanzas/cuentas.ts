@@ -82,7 +82,7 @@ function estan(palabras: string[], ...textos: string[]) {
 }
 
 export function filtrar(d: DatosFinanzas, { filtro, categoria, cuenta, busqueda }: Buscado, mes = ''): Renglon[] {
-  const palabras = sinTildes(busqueda).split(/\s+/).filter(Boolean);
+  const palabras = sinTildes(busqueda).split(/[\s$]+/).filter(Boolean);
   const movimientos = d.movimientos.filter(
     (m) =>
       m.fecha.startsWith(mes) &&

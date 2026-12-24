@@ -40,7 +40,8 @@ export function marcha(d: DatosFinanzas, mes: string, hoy: string): Marcha {
   return {
     ingresos, gastos, balance, base, conTope: d.tope > 0, queda,
     parte: base ? Math.max(0, Math.min(1, queda / base)) : 0,
-    estado: !ingresos && !gastos && !d.tope ? 'vacio' : !base ? 'sinbase' : queda < 0 ? 'pasado' : 'bien',
+    // El tope solo dice algo del mes que va corriendo: en uno sin nada anotado no quedó ni quedará esa plata.
+    estado: !ingresos && !gastos && !(d.tope && esteMes) ? 'vacio' : !base ? 'sinbase' : queda < 0 ? 'pasado' : 'bien',
     dias, porPagar,
     alDia: base && dias && libre > 0 ? paraDecir(libre / dias) : null,
   };

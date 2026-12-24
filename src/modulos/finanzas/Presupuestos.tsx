@@ -5,7 +5,7 @@ import { FichaCategoria } from './categorias';
 import { useFinanzas } from './contexto';
 import { estadoPresupuesto, presupuestosDelMes } from './cuentas';
 import { alMes, nombreFijo, proxima } from './fijos';
-import { cuandoToca, nombreCada } from './frases';
+import { cuandoToca, delMesSeDice, nombreCada } from './frases';
 import Barra from './piezas/Barra';
 import Grande from './piezas/Grande';
 import { BotonNuevo, Corta, Estado, Fila, Seccion, Vacio } from './piezas/partes';
@@ -57,6 +57,7 @@ function Tope() {
     );
   }
   const { gastos, queda } = marcha(datos, mes, hoy);
+  const seDice = delMesSeDice(mes, hoy);
   const estado = estadoPresupuesto(gastos, tope);
   const va = gastos / tope;
   const rapido = pasado !== undefined && va > pasado + 0.05;
@@ -69,12 +70,12 @@ function Tope() {
         </button>
       </div>
       <div>
-        <p className="suave">{queda < 0 ? 'Te pasaste por' : pasado === undefined ? 'Te quedaron' : 'Te quedan'}</p>
+        <p className="suave">{queda < 0 ? seDice.pasado : seDice.quedan}</p>
         <Grande valor={Math.abs(queda)} tope="2.25rem" />
       </div>
       <Barra parte={va} tono={estado} marca={pasado} />
       <p className="suave">
-        Llevas <b>{p.plata(gastos)}</b> de {p.plata(tope)}.
+        {seDice.gastado} <b>{p.plata(gastos)}</b> de {p.plata(tope)}.
       </p>
       {estado !== 'pasado' && pasado !== undefined && (
         <Estado estado={rapido || estado === 'cerca' ? 'cerca' : 'bien'}>
@@ -88,9 +89,10 @@ function Tope() {
 }
 
 function Limites() {
-  const { datos, mes, abrir } = useFinanzas();
+  const { datos, hoy, mes, abrir } = useFinanzas();
   const p = usePlata();
   const pasado = usePasado();
+  const seDice = delMesSeDice(mes, hoy);
   const { total, conLimite, sinLimite } = presupuestosDelMes(datos, mes);
   const detalle = (nombre: string) => abrir({ que: 'categoria', tipo: 'gasto', nombre });
   const sueltas = sinLimite.sort((a, b) => b.gastado - a.gastado);
@@ -112,7 +114,7 @@ function Limites() {
                   <span className="fila-monto">{p.plata(x.gastado)}</span>
                   <Barra parte={x.gastado / x.limite} tono={x.estado} marca={pasado} />
                   <span className="limite-pie">
-                    <Estado estado={x.estado}>{x.queda >= 0 ? `Quedan ${p.plata(x.queda)}` : `Te pasaste por ${p.plata(-x.queda)}`}</Estado>
+                    <Estado estado={x.estado}>{x.queda >= 0 ? `${seDice.sobran} ${p.plata(x.queda)}` : `${seDice.pasado} ${p.plata(-x.queda)}`}</Estado>
                     <span className="suave">de {p.plata(x.limite)}</span>
                   </span>
                 </button>

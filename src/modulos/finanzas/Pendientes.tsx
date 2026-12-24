@@ -1,5 +1,5 @@
 import { useRef } from 'react';
-import { sumarDias } from '../../base/fechas';
+import { mesDe, sumarDias } from '../../base/fechas';
 import { nuevoId } from '../../base/formato';
 import Icono from '../../piezas/Icono';
 import { ponerMovimiento } from './cambios';
@@ -35,7 +35,7 @@ export default function Pendientes({ dias, maximo }: { dias: number; maximo: num
 }
 
 function FilaPendiente({ x }: { x: Pendiente }) {
-  const { datos, hoy, abrir, cambiar, anotado } = useFinanzas();
+  const { datos, hoy, mes, abrir, cambiar, anotado } = useFinanzas();
   const p = usePlata();
   const li = useRef<HTMLLIElement>(null);
   useDespedir(li, () => true);
@@ -48,7 +48,8 @@ function FilaPendiente({ x }: { x: Pendiente }) {
     if (x.de === 'deuda') return alistar();
     const m = anotarFijo(x, hoy, cuenta);
     const ok = await cambiar((d) => ponerMovimiento(d, m), m.tipo === 'gasto' ? `Pagaste ${x.nombre}` : `Te llegó ${x.nombre}`);
-    if (ok) anotado(m.id, m.fecha, m.tipo === 'gasto' ? 'sale' : 'entra');
+    // Uno atrasado puede quedar en el mes pasado: el aviso ya lo dice, y la persona sigue donde estaba.
+    if (ok && mesDe(m.fecha) === mes) anotado(m.id, m.fecha, m.tipo === 'gasto' ? 'sale' : 'entra');
   };
   return (
     <li ref={li} className="con-boton">
@@ -58,7 +59,7 @@ function FilaPendiente({ x }: { x: Pendiente }) {
           <span className="fila-titulo">{x.nombre}</span>
           <span className={`fila-nota${x.fecha < hoy ? ' atrasado' : ''}`}>
             {cuandoToca(x.fecha, hoy)}
-            {x.mas > 0 && ` y ${x.mas} más`}
+            {x.mas > 0 && (x.mas === 1 ? ' y falta otro' : ` y faltan ${x.mas} más`)}
           </span>
         </span>
         <span className={`fila-monto${x.tipo === 'ingreso' ? ' entro' : ''}`}>{p.conSigno(x.tipo === 'ingreso' ? x.monto : -x.monto)}</span>

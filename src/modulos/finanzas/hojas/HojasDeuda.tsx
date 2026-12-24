@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react';
+import { mesDe } from '../../../base/fechas';
 import { limpiar, nuevoId, porciento } from '../../../base/formato';
 import Hoja from '../../../piezas/Hoja';
 import Icono from '../../../piezas/Icono';
@@ -7,7 +8,7 @@ import { abonar, ponerDeuda, quitarDeuda } from '../cambios';
 import { Ficha } from '../categorias';
 import { useFinanzas } from '../contexto';
 import { avanceDeuda, cuentaDe } from '../cuentas';
-import { proximoPago } from '../fijos';
+import { conPago, proximoPago } from '../fijos';
 import { cuandoToca } from '../frases';
 import Anillo from '../piezas/Anillo';
 import { CampoFecha, CampoLista, CampoTexto } from '../piezas/Campo';
@@ -74,13 +75,15 @@ const LADOS = [
 ] as const;
 
 export function HojaEditarDeuda({ deuda: d, alCerrar }: { deuda?: Deuda; alCerrar: () => void }) {
-  const { cambiar } = useFinanzas();
+  const { hoy, cambiar } = useFinanzas();
+  // La que sigue, no la primera que se puso hace meses.
+  const siguiente = d ? proximoPago(d, hoy) || (d.pago ?? '') : '';
   const [id] = useState(() => d?.id ?? nuevoId());
   const [tipo, setTipo] = useState<TipoDeuda>(d?.tipo ?? 'debo');
   const [nombre, setNombre] = useState(d?.nombre ?? '');
   const [monto, setMonto] = useState(Math.round(d?.monto ?? 0));
   const [cuota, setCuota] = useState(Math.round(d?.cuota ?? 0));
-  const [pago, setPago] = useState(d?.pago ?? '');
+  const [pago, setPago] = useState(siguiente);
   const [nota, setNota] = useState(d?.nota ?? '');
   const [errores, setErrores] = useState<{ nombre?: string; monto?: string }>({});
   const campoNombre = useRef<HTMLInputElement>(null);
@@ -98,9 +101,10 @@ export function HojaEditarDeuda({ deuda: d, alCerrar }: { deuda?: Deuda; alCerra
     const nueva: Deuda = {
       id, tipo, nombre: n, nota: limpiar(nota), abonos: d?.abonos ?? [],
       monto: d && monto === Math.round(d.monto) ? d.monto : monto,
-      ...(cuota > 0 && { cuota }), ...(pago && { pago }),
+      ...(cuota > 0 && { cuota }), ...(d?.pago && { pago: d.pago }),
     };
-    if (await cambiar((x) => ponerDeuda(x, nueva), d ? 'Cambios guardados' : 'Deuda creada')) alCerrar();
+    const conFecha = pago === siguiente ? nueva : conPago(nueva, pago, hoy);
+    if (await cambiar((x) => ponerDeuda(x, conFecha), d ? 'Cambios guardados' : 'Deuda creada')) alCerrar();
   };
 
   return (
@@ -137,7 +141,7 @@ export function HojaEditarDeuda({ deuda: d, alCerrar }: { deuda?: Deuda; alCerra
 
 /** Anotar un pago, o corregir uno. Si se quiere, queda también como gasto, o como ingreso si es plata que me debían. */
 export function HojaPago({ deuda: x, cual, alCerrar }: { deuda: Deuda; cual?: number; alCerrar: () => void }) {
-  const { datos, hoy, cambiar, anotado } = useFinanzas();
+  const { datos, hoy, mes, cambiar, anotado } = useFinanzas();
   const p = usePlata();
   const era = cual === undefined ? undefined : x.abonos[cual];
   const { falta: queda } = avanceDeuda(x);
@@ -163,7 +167,8 @@ export function HojaPago({ deuda: x, cual, alCerrar }: { deuda: Deuda; cual?: nu
       era ? 'Cambios guardados' : nuevo ? `Pago anotado, también como ${tipo}` : 'Pago anotado',
     );
     if (!ok) return;
-    if (nuevo) anotado(nuevo.id, fecha, tipo === 'gasto' ? 'sale' : 'entra');
+    // Con una fecha de otro mes, la persona sigue en el que estaba viendo.
+    if (nuevo && mesDe(fecha) === mes) anotado(nuevo.id, fecha, tipo === 'gasto' ? 'sale' : 'entra');
     alCerrar();
   };
 

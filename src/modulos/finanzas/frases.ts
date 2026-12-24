@@ -1,4 +1,4 @@
-import { diasEntre, fechaCorta } from '../../base/fechas';
+import { diasEntre, fechaCorta, mesDe } from '../../base/fechas';
 import type { Cada, ClaseCuenta } from './tipos';
 
 /** Las palabras que se repiten en varias pantallas. */
@@ -24,7 +24,13 @@ export const CLASES: readonly { valor: ClaseCuenta; texto: string }[] = [
 export const DIBUJO_CUENTA = { efectivo: 'billete', banco: 'banco', ahorro: 'ahorro', tarjeta: 'tarjeta' } as const;
 export const COLOR_CUENTA = { efectivo: 'verde', banco: 'azul', ahorro: 'dorado', tarjeta: 'morado' } as const;
 
-/** 'Hoy', 'Mañana', 'En 5 días', 'Hace 3 días' o '20 de enero' */
+const DEL_QUE_CORRE = { gastado: 'Llevas gastado', quedan: 'Te quedan', sobran: 'Quedan', pasado: 'Te pasaste por' };
+const DEL_QUE_PASO = { gastado: 'Gastaste', quedan: 'Te quedaron', sobran: 'Quedaron', pasado: 'Te pasaste por' };
+const DEL_QUE_VIENE = { gastado: 'Vas a gastar', quedan: 'Te quedarían', sobran: 'Quedarían', pasado: 'Te pasarías por' };
+/** Cómo se habla de un mes: del que va corriendo, de uno que ya pasó o de uno que no ha llegado. */
+export const delMesSeDice = (mes: string, hoy: string) => (mes === mesDe(hoy) ? DEL_QUE_CORRE : mes < hoy ? DEL_QUE_PASO : DEL_QUE_VIENE);
+
+/** 'Hoy', 'Mañana', 'En 5 días', 'Era hace 3 días' o '20 de enero' */
 export function cuandoToca(fecha: string, hoy: string): string {
   const d = diasEntre(hoy, fecha);
   if (d === 0) return 'Hoy';

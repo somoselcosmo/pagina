@@ -15,7 +15,7 @@ import HojaMonto from '../piezas/HojaMonto';
 import { CampoMonto } from '../piezas/Monto';
 import { BotonNuevo, CabezaDetalle, Fila, Pie, Vacio } from '../piezas/partes';
 import { usePlata } from '../piezas/plata';
-import { LARGO, PRINCIPAL, type ClaseCuenta, type Cuenta } from '../tipos';
+import { FUERA, LARGO, PRINCIPAL, type ClaseCuenta, type Cuenta } from '../tipos';
 
 const FichaCuenta = ({ c }: { c: Cuenta }) => <Ficha nombre={c.nombre} icono={DIBUJO_CUENTA[c.clase]} color={COLOR_CUENTA[c.clase]} />;
 /** Qué clase de cuenta es, si su nombre no lo dice ya. */
@@ -32,7 +32,7 @@ export function HojaCuentas({ alCerrar }: { alCerrar: () => void }) {
   return (
     <Hoja
       titulo="Cuentas"
-      subtitulo={varias ? undefined : 'Por ahora, toda tu plata está junta.'}
+      subtitulo={varias ? `Entre todas hay ${p.plata(saldo(datos, hoy))} hoy.` : 'Por ahora, toda tu plata está junta.'}
       alCerrar={alCerrar}
       pie={
         varias && (
@@ -68,6 +68,12 @@ export function HojaCuenta({ cuenta: c, alCerrar }: { cuenta: Cuenta; alCerrar: 
   const { datos, hoy, abrir, ver } = useFinanzas();
   const suyos = ordenar(filtrar(datos, { ...SIN_FILTRO, cuenta: c.id }));
   const hay = saldo(datos, hoy, c.id);
+  const otras = datos.cuentas.filter((x) => x.id !== c.id);
+  const debe = c.clase === 'tarjeta' && hay < 0;
+  /** Una tarjeta se paga con la plata de otra cuenta. A las demás se les saca. */
+  const pasar = debe
+    ? { texto: 'Pagar la tarjeta', como: { cuenta: (otras.find((x) => x.clase !== 'tarjeta') ?? otras[0])?.id, a: c.id, monto: -hay } }
+    : { texto: 'Pasar plata', como: { cuenta: c.id } };
   return (
     <Hoja
       titulo={c.nombre}
@@ -78,17 +84,17 @@ export function HojaCuenta({ cuenta: c, alCerrar }: { cuenta: Cuenta; alCerrar: 
           <button type="button" className="boton boton-suave" onClick={() => abrir({ que: 'saldo', cuenta: c.id })}>
             Corregir saldo
           </button>
-          {datos.cuentas.length > 1 && (
-            <button type="button" className="boton boton-suave" onClick={() => abrir({ que: 'anotar', tipo: 'traslado', como: { cuenta: c.id } })}>
-              Pasar plata
+          {otras.length > 0 && (
+            <button type="button" className={debe ? 'boton' : 'boton boton-suave'} onClick={() => abrir({ que: 'anotar', tipo: 'traslado', como: pasar.como })}>
+              {pasar.texto}
             </button>
           )}
         </div>
       }
     >
       <div>
-        <p className="suave">{c.clase === 'tarjeta' && hay < 0 ? 'Debes hoy' : 'Hay hoy'}</p>
-        <Grande valor={c.clase === 'tarjeta' && hay < 0 ? -hay : hay} tope="2.25rem" />
+        <p className="suave">{debe ? 'Debes hoy' : 'Hay hoy'}</p>
+        <Grande valor={debe ? -hay : hay} tope="2.25rem" />
       </div>
       <div>
         <h3>Últimos movimientos</h3>
@@ -121,6 +127,7 @@ export function HojaCuenta({ cuenta: c, alCerrar }: { cuenta: Cuenta; alCerrar: 
 /** Crear una cuenta, o cambiarle el nombre y la clase. */
 export function HojaEditarCuenta({ cuenta: c, alCerrar }: { cuenta?: Cuenta; alCerrar: () => void }) {
   const { datos, hoy, cambiar } = useFinanzas();
+  const p = usePlata();
   const [id] = useState(() => c?.id ?? nuevoId());
   const [nombre, setNombre] = useState(c?.nombre ?? '');
   const [clase, setClase] = useState<ClaseCuenta>(c?.clase ?? 'banco');
@@ -131,6 +138,18 @@ export function HojaEditarCuenta({ cuenta: c, alCerrar }: { cuenta?: Cuenta; alC
   const otras = datos.cuentas.filter((x) => x.id !== id);
   const [destino, setDestino] = useState(otras[0]?.id ?? '');
 
+  const debe = clase === 'tarjeta';
+  const preguntar = !c && hay > 0 && datos.movimientos.length + datos.traslados.length > 0;
+  const tiene = saldo(datos, hoy);
+  const hayEn = (x: string) => saldo(datos, hoy, x);
+  /** Las cuentas de donde pudo salir esa plata: la principal y, si no le alcanza, la que más tenga */
+  const deDonde = datos.cuentas.length ? otras.filter((x) => x.clase !== 'tarjeta' || x.id === PRINCIPAL) : [{ id: PRINCIPAL, nombre: 'Principal' }];
+  const [escogida, setEscogida] = useState('');
+  const origen = escogida || (hayEn(PRINCIPAL) >= hay ? PRINCIPAL : deDonde.toSorted((a, b) => hayEn(b.id) - hayEn(a.id))[0].id);
+  // Si no lo ha dicho: lo que se separa ya era parte de lo que tiene, si alcanza. Lo que debe en una tarjeta, no.
+  const [dijo, setDijo] = useState<boolean>();
+  const yaEstaba = preguntar && (dijo ?? (!debe && hay <= hayEn(origen)));
+
   const guardar = async () => {
     const n = limpiar(nombre);
     if (!n || existeCuenta(datos, n, id)) {
@@ -140,7 +159,7 @@ export function HojaEditarCuenta({ cuenta: c, alCerrar }: { cuenta?: Cuenta; alC
     const ok = await cambiar(
       (d) => {
         const con = ponerCuenta(d, { id, nombre: n, clase });
-        return c || !hay ? con : ajustarSaldo(con, id, clase === 'tarjeta' ? -hay : hay, hoy);
+        return c || !hay ? con : ajustarSaldo(con, id, debe ? -hay : hay, hoy, yaEstaba ? origen : FUERA);
       },
       c ? 'Cambios guardados' : 'Cuenta creada',
     );
@@ -170,10 +189,31 @@ export function HojaEditarCuenta({ cuenta: c, alCerrar }: { cuenta?: Cuenta; alC
       <CampoLista etiqueta="Qué es" opciones={CLASES} valor={clase} alCambiar={setClase} />
       {!c && (
         <CampoMonto
-          etiqueta={clase === 'tarjeta' ? 'Cuánto debes hoy (opcional)' : 'Cuánto hay hoy (opcional)'}
+          etiqueta={debe ? 'Cuánto debes hoy (opcional)' : 'Cuánto hay hoy (opcional)'}
           valor={hay}
           alCambiar={setHay}
           ayuda="No cuenta como ingreso ni como gasto: es solo de dónde se empieza."
+        />
+      )}
+      {preguntar && (
+        <label className="interruptor aparece">
+          <span>
+            {debe ? 'Ya anoté esas compras' : 'Ya está en lo que tengo hoy'}
+            <small>
+              {!yaEstaba
+                ? `Lo que tienes hoy pasa de ${p.plata(tiene)} a ${p.plata(debe ? tiene - hay : tiene + hay)}.`
+                : `Lo que tienes hoy no cambia: en ${deDonde.find((x) => x.id === origen)!.nombre} quedan ${p.plata(hayEn(origen) + (debe ? hay : -hay))}.`}
+            </small>
+          </span>
+          <input type="checkbox" role="switch" checked={yaEstaba} onChange={(e) => setDijo(e.target.checked)} />
+        </label>
+      )}
+      {yaEstaba && deDonde.length > 1 && (
+        <CampoLista
+          etiqueta={debe ? 'En qué cuenta las anotaste' : 'De qué cuenta sale'}
+          opciones={deDonde.map((x) => ({ valor: x.id, texto: x.nombre }))}
+          valor={origen}
+          alCambiar={setEscogida}
         />
       )}
       {quitando && c && (

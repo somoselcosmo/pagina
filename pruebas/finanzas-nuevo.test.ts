@@ -7,7 +7,7 @@ import {
 import { filtrar, porCategoria, porDia, resumenMes, saldo, totales } from '../src/modulos/finanzas/cuentas';
 import { sinCambio } from '../src/modulos/finanzas/deshacer';
 import { csvMovimientos } from '../src/modulos/finanzas/excel';
-import { alMes, atrasadas, fechasDe, pendientes, porPagarEsteMes, proxima, proximoPago, volverFijo } from '../src/modulos/finanzas/fijos';
+import { alMes, atrasadas, conPago, fechasDe, parecido, pendientes, porPagarEsteMes, proxima, proximoPago, volverFijo } from '../src/modulos/finanzas/fijos';
 import { hayNuevo, juntar } from '../src/modulos/finanzas/juntar';
 import { leerFinanzas, sinTocar } from '../src/modulos/finanzas/leer';
 import { acumulado, contraElAnterior, historia, marcha, promedio, redondo } from '../src/modulos/finanzas/ritmo';
@@ -67,6 +67,14 @@ describe('leer y juntar lo nuevo', () => {
     // Uno con cuentas sí dice en cuál está: en la principal.
     expect(juntar(aqui, { ...archivo, cuentas: conCuentas.cuentas }).distintos).toBe(1);
   });
+  it('los pagos de una deuda se juntan aunque en la copia digan algo más', () => {
+    const banco = (abonos: Deuda['abonos']): Deuda => ({ id: 'd', nombre: 'Banco', tipo: 'debo', monto: 500, nota: '', abonos });
+    const aqui = con({ deudas: [banco([{ fecha: '2026-11-01', monto: 100 }])] });
+    const copia = con({ deudas: [banco([{ fecha: '2026-11-01', monto: 100, previo: true }, { fecha: '2026-12-01', monto: 50 }])] });
+    const j = juntar(aqui, copia);
+    expect([j.nuevos.abonos, j.distintos, j.datos.deudas[0].abonos.length]).toEqual([1, 0, 2]);
+    expect(juntar(copia, aqui)).toMatchObject({ distintos: 0, datos: { deudas: copia.deudas } });
+  });
   it('si falta una cuenta, su plata pasa a la principal y el saldo no cambia', () => {
     const crudo = { ...structuredClone(conCuentas), cuentas: [{ id: 'otra', nombre: 'Banco', clase: 'nada' }] };
     const { datos } = leerFinanzas(crudo);
@@ -90,6 +98,12 @@ describe('cuentas y traslados', () => {
   it('cada cuenta tiene su saldo, y entre todas suman el total', () => {
     expect([saldo(conCuentas, HOY, PRINCIPAL), saldo(conCuentas, HOY, 'nequi'), saldo(conCuentas)]).toEqual([500, 200, 700]);
   });
+  it('se puede buscar un monto como se ve escrito', () => {
+    const d = con({ movimientos: [mov('gasto', 45_000, 'Mercado', HOY), mov('gasto', 4_500, 'Mercado', HOY)] });
+    const montos = (busqueda: string) => filtrar(d, { filtro: 'todos', categoria: '', cuenta: '', busqueda }).map((r) => r.monto);
+    for (const b of ['$ 45.000', '$45.000', '45000', 'mercado $45.000']) expect(montos(b)).toEqual([45_000]);
+    expect(montos('$')).toEqual([45_000, 4_500]);
+  });
   it('un traslado no es gasto ni ingreso', () => {
     expect(resumenMes(conCuentas, '2026-12')).toMatchObject({ ingresos: 1000, gastos: 300 });
     expect(porDia(filtrar(conCuentas, { filtro: 'todos', categoria: '', cuenta: '', busqueda: '' })).map((d) => [d.fecha, d.renglones.length, d.neto])).toEqual([['2026-12-02', 1, -300], ['2026-12-01', 2, 1000]]);
@@ -103,6 +117,14 @@ describe('cuentas y traslados', () => {
     }
     expect(ajustarSaldo(conCuentas, 'nequi', 200, HOY)).toBe(conCuentas);
     expect(saldo(ajustarSaldo(con(), PRINCIPAL, 80, HOY))).toBe(80);
+  });
+  it('si la plata de una cuenta nueva ya estaba contada, sale de la principal y el total no cambia', () => {
+    const d = con({ movimientos: [mov('ingreso', 1000, 'Salario', HOY)] });
+    const banco = ajustarSaldo(ponerCuenta(d, { id: 'b', nombre: 'Banco', clase: 'banco' }), 'b', 300, HOY, PRINCIPAL);
+    expect([saldo(banco, HOY, PRINCIPAL), saldo(banco, HOY, 'b'), saldo(banco, HOY)]).toEqual([700, 300, 1000]);
+    // Lo que se debe en la tarjeta por compras ya anotadas sigue en la principal hasta que se pague.
+    const tarjeta = ajustarSaldo(ponerCuenta(d, { id: 't', nombre: 'Tarjeta', clase: 'tarjeta' }), 't', -300, HOY, PRINCIPAL);
+    expect([saldo(tarjeta, HOY, PRINCIPAL), saldo(tarjeta, HOY, 't'), saldo(tarjeta, HOY)]).toEqual([1300, -300, 1000]);
   });
   it('lo anotado para después no cuenta en el saldo de hoy', () => {
     const d = ponerMovimiento(conCuentas, mov('gasto', 100, 'Ropa', '2026-12-30'));
@@ -181,13 +203,35 @@ describe('pagos fijos', () => {
   it('dice cuánto pesa al mes cada uno', () => {
     expect((['semana', 'catorcena', 'quincena', 'mes', 'bimestre', 'trimestre', 'semestre', 'anio'] as const).map((cada) => alMes(fijo({ cada, monto: 12_000 })))).toEqual([52143, 26071, 24000, 12000, 6000, 4000, 2000, 1000]);
   });
-  it('la cuota de una deuda se da por paga con el pago que le quede más cerca', () => {
+  it('cada pago de una deuda cubre la cuota más vieja que falte', () => {
     const deuda = { id: 'd', nombre: 'Banco', tipo: 'debo' as const, monto: 300, nota: '', abonos: [], cuota: 100, pago: '2026-12-05' };
     const de = (abonos: { fecha: string; monto: number }[], hoy = HOY) => pendientes(con({ deudas: [{ ...deuda, abonos }] }), hoy, '2027-01-31').map((p) => [p.fecha, p.monto]);
     expect(de([])).toEqual([['2026-12-05', 100]]);
     expect(de([{ fecha: '2026-12-03', monto: 100 }])).toEqual([['2027-01-05', 100]]);
     expect(de([{ fecha: '2026-12-03', monto: 250 }])).toEqual([['2027-01-05', 50]]);
     expect(de([{ fecha: '2026-12-03', monto: 300 }])).toEqual([]);
+    // Con muchos días de atraso también cubre la atrasada, aunque la que sigue quede más cerca.
+    expect(de([{ fecha: '2026-12-22', monto: 100 }])).toEqual([['2027-01-05', 100]]);
+    // Con todo al día, un abono extra no tapa la próxima.
+    expect(de([{ fecha: '2026-12-05', monto: 100 }, { fecha: '2026-12-12', monto: 50 }])).toEqual([['2027-01-05', 100]]);
+    // En febrero, un pago queda a 14 días de dos cuotas: cubre solo una.
+    const enFebrero = { ...deuda, pago: '2027-01-31', abonos: [{ fecha: '2027-02-14', monto: 100 }] };
+    expect(pendientes(con({ deudas: [enFebrero] }), '2027-02-20', '2027-03-31').map((p) => p.fecha)).toEqual(['2027-02-28']);
+  });
+  it('reconoce un pago fijo que se anota a mano', () => {
+    const d = con({ fijos: [fijo(), fijo({ id: 'luz', nota: 'Luz', categoria: 'Servicios', monto: 90_000, desde: '2026-12-28' })] });
+    const cual = (m: Partial<Movimiento>, hoy = HOY) => {
+      const p = parecido(d, { tipo: 'gasto', categoria: 'Servicios', monto: 1, nota: '', fecha: hoy, ...m }, hoy);
+      return p && [p.id, p.fecha];
+    };
+    expect(cual({ monto: 90_000 })).toEqual(['luz', '2026-12-28']);
+    expect(cual({ monto: 97_300, nota: 'luz' })).toEqual(['luz', '2026-12-28']);
+    expect(cual({ categoria: 'Vivienda', monto: 1_200_000 })).toEqual(['f', '2026-12-05']);
+    // Otra categoría, otro monto sin decir qué es, un ingreso o algo de hace meses no son ese pago.
+    for (const m of [{ categoria: 'Mercado', monto: 90_000 }, { monto: 97_300 }, { tipo: 'ingreso' as const, monto: 90_000 }, { monto: 90_000, fecha: '2026-09-28' }]) expect(cual(m)).toBeUndefined();
+    // Si falta mucho para que toque, tampoco. Y uno que ya se anotó no vuelve a salir.
+    expect(cual({ monto: 90_000 }, '2026-12-10')).toBeUndefined();
+    expect(parecido(ponerMovimiento(d, mov('gasto', 90_000, 'Servicios', HOY, { fijo: { id: 'luz', fecha: '2026-12-28' } })), { tipo: 'gasto', categoria: 'Servicios', monto: 90_000, nota: '', fecha: HOY }, HOY)).toBeUndefined();
   });
   it('dice cuándo toca el próximo pago de una deuda, aunque sea uno atrasado o falte mucho', () => {
     const deuda = { id: 'd', nombre: 'Banco', tipo: 'debo' as const, monto: 300, nota: '', abonos: [], pago: '2026-12-05' };
@@ -196,6 +240,19 @@ describe('pagos fijos', () => {
     expect(proximoPago({ ...deuda, abonos: [{ fecha: '2026-12-08', monto: 300 }] }, HOY)).toBe('');
     expect(proximoPago({ ...deuda, pago: '2027-06-30' }, HOY)).toBe('2027-06-30');
     expect(proximoPago({ ...deuda, pago: undefined }, HOY)).toBe('');
+  });
+  it('al decir cuándo es el próximo pago, lo que ya se pagó no es de esa cuota', () => {
+    const deuda: Deuda = { id: 'd', nombre: 'Banco', tipo: 'debo', monto: 300, nota: '', abonos: [{ fecha: '2026-12-22', monto: 50 }] };
+    const proxima5 = conPago(deuda, '2027-01-05', HOY);
+    expect(proximoPago(proxima5, HOY)).toBe('2027-01-05');
+    // Lo que se paga después sí es de esa cuota, aunque sea el mismo día.
+    expect(proximoPago({ ...proxima5, abonos: [...proxima5.abonos, { fecha: HOY, monto: 50 }] }, HOY)).toBe('2027-02-05');
+    // Con una fecha que ya pasó, se mira si alguno de los pagos la cubre.
+    expect(proximoPago(conPago(proxima5, '2026-12-20', HOY), HOY)).toBe('2027-01-20');
+    expect(conPago(proxima5, '2026-12-20', HOY).abonos).toEqual(deuda.abonos);
+    expect(conPago(proxima5, '', HOY)).not.toHaveProperty('pago');
+    // Se guarda y se vuelve a leer igual.
+    expect(leerFinanzas(con({ deudas: [proxima5] })).datos.deudas).toEqual([proxima5]);
   });
   it('un gasto se vuelve pago fijo y cuenta como el primero', () => {
     const m = mov('gasto', 40_000, 'Servicios', '2026-12-17', { nota: 'Internet', cuenta: 'nequi' });
@@ -225,6 +282,9 @@ describe('cómo va el mes', () => {
   it('con un tope, se mide contra el tope y no contra lo que entró', () => {
     expect(marcha(ponerTope(d, 1_500_000), '2026-12', HOY)).toMatchObject({ base: 1_500_000, queda: 300_000, conTope: true, alDia: 33_300, balance: 1_800_000 });
     expect(marcha(ponerTope(d, 1_000_000), '2026-12', HOY)).toMatchObject({ queda: -200_000, parte: 0, estado: 'pasado', alDia: null });
+    // El mes que empieza tiene el tope completo. Uno sin nada anotado, de antes o de después, no.
+    expect(marcha(ponerTope(con(), 500), '2026-12', HOY)).toMatchObject({ queda: 500, parte: 1, estado: 'bien' });
+    expect(['2026-03', '2027-01'].map((mes) => marcha(ponerTope(d, 500), mes, HOY).estado)).toEqual(['vacio', 'vacio']);
   });
   it('dice de dónde sale y a dónde llega la plata, cada cosa por su lado', () => {
     const l = ponerMovimiento(d, mov('ingreso', 1_000_000, 'Vivienda', '2026-12-10')).movimientos.filter((m) => m.fecha.startsWith('2026-12'));

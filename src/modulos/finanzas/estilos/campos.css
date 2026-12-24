@@ -8,6 +8,10 @@
   gap: 8px;
 }
 
+.es-fijo {
+  justify-content: center;
+}
+
 .opcion {
   position: relative;
   display: inline-flex;

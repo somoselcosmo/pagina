@@ -251,6 +251,7 @@ prueba('al marranito le entra una moneda con un ingreso, y le sale con un gasto'
   });
   const anotar = async (tipo, categoria) => {
     await ir(p, 'Anotar');
+    await quieta(p); // la hoja sube: tocar en el camino es tocar otra cosa
     await escoger(tipo);
     await teclear('20000');
     await tocar(categoria);

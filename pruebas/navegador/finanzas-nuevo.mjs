@@ -16,7 +16,7 @@ const finanzas = (p) => guardado(p, 'finanzas');
 const hoja = (p) => p.locator('.hoja-fondo:not([inert]) .hoja');
 const saldo = (p) => p.locator('.franja .cifra');
 
-prueba('separar la plata en cuentas, pasarla de una a otra y corregir el saldo', con({ movimientos: [mov('a', 'ingreso', 1_000_000, 'Salario', HOY), mov('b', 'gasto', 200_000, 'Mercado', HOY)] }), async ({ p, tocar, teclear, aviso }) => {
+prueba('separar la plata en cuentas, pasarla de una a otra y corregir el saldo', con({ movimientos: [mov('a', 'ingreso', 1_000_000, 'Salario', HOY), mov('b', 'gasto', 200_000, 'Mercado', HOY)] }), async ({ p, tocar, teclear, aviso, atras }) => {
   await tocar('Abrir Finanzas');
   await dice(saldo(p), plata(800_000));
   await tocar('Cuentas');
@@ -25,6 +25,9 @@ prueba('separar la plata en cuentas, pasarla de una a otra y corregir el saldo',
   await p.getByText('Ponle un nombre.').waitFor();
   await p.getByLabel('Nombre').fill('Nequi');
   await p.getByLabel('Cuánto hay hoy (opcional)').fill('50000');
+  await p.getByText(`Lo que tienes hoy no cambia: en Principal quedan ${plata(750_000)}.`).waitFor();
+  await p.getByRole('switch', { name: /Ya está en lo que tengo hoy/ }).tap();
+  await p.getByText(`Lo que tienes hoy pasa de ${plata(800_000)} a ${plata(850_000)}.`).waitFor();
   await tocar('Crear cuenta');
   await aviso('Cuenta creada');
   await hoja(p).getByRole('button', { name: /^Principal.*800\.000$/ }).waitFor();
@@ -34,7 +37,7 @@ prueba('separar la plata en cuentas, pasarla de una a otra y corregir el saldo',
   await p.getByLabel('Nombre').fill('nequi');
   await tocar('Crear cuenta');
   await p.getByText('Ya tienes una cuenta con ese nombre.').waitFor();
-  await p.goBack();
+  await atras();
   await p.waitForFunction(() => document.querySelectorAll('.hoja').length === 1);
 
   await tocar('Pasar plata de una a otra');
@@ -74,7 +77,7 @@ prueba('separar la plata en cuentas, pasarla de una a otra y corregir el saldo',
   igual([otra.cuentas, otra.traslados.toSorted((a, b) => (a.id < b.id ? -1 : 1))], [eran.cuentas, eran.traslados.toSorted((a, b) => (a.id < b.id ? -1 : 1))]);
 });
 
-prueba('una tarjeta de crédito se lleva por lo que se debe', con({ movimientos: [mov('a', 'ingreso', 500_000, 'Salario', HOY)] }), async ({ p, tocar, teclear, aviso, sinHoja }) => {
+prueba('una tarjeta de crédito se lleva por lo que se debe', con({ movimientos: [mov('a', 'ingreso', 500_000, 'Salario', HOY)] }), async ({ p, tocar, teclear, aviso, atras, sinHoja }) => {
   await tocar('Abrir Finanzas');
   await tocar('Cuentas');
   await tocar('Nueva cuenta');
@@ -91,8 +94,8 @@ prueba('una tarjeta de crédito se lleva por lo que se debe', con({ movimientos:
   await teclear('90000');
   await tocar('Guardar saldo');
   await aviso('Saldo corregido');
-  await p.goBack();
-  await p.goBack();
+  await atras();
+  await atras();
   await sinHoja();
   await dice(saldo(p), plata(410_000));
   // Un gasto con la tarjeta aumenta lo que se debe.
@@ -104,6 +107,179 @@ prueba('una tarjeta de crédito se lleva por lo que se debe', con({ movimientos:
   await sinHoja();
   await p.locator('.en-cuentas button', { hasText: /Tarjeta\s*−\$\s100\.000/ }).waitFor();
   await dice(saldo(p), plata(400_000));
+});
+
+prueba('una cuenta nueva con plata que ya estaba contada sale de otra, y el total no cambia', con({ movimientos: [mov('a', 'ingreso', 1_000_000, 'Salario', HOY)] }), async ({ p, tocar, aviso, sinHoja, atras }) => {
+  const cuentas = async () => (await p.locator('.en-cuentas button').allInnerTexts()).map((t) => t.replace(/\s+/g, ' ').trim());
+  const crear = async (nombre, hay) => {
+    await tocar('Nueva cuenta');
+    await p.getByLabel('Nombre').fill(nombre);
+    await p.getByLabel('Cuánto hay hoy (opcional)').fill(hay);
+  };
+  await tocar('Abrir Finanzas');
+  await tocar('Cuentas');
+  await crear('Banco', '300000');
+  igual(await p.getByLabel('De qué cuenta sale').count(), 0); // solo hay una
+  await tocar('Crear cuenta');
+  await aviso('Cuenta creada');
+  await p.getByText(`Entre todas hay ${plata(1_000_000)} hoy.`).waitFor();
+  // Con varias, se dice de cuál. Si ninguna alcanza, es plata que faltaba por contar.
+  await crear('Ahorros', '5000000');
+  igual(await p.getByRole('switch').isChecked(), false);
+  await p.getByLabel('Cuánto hay hoy (opcional)').fill('200000');
+  igual([await p.getByRole('switch').isChecked(), await p.getByLabel('De qué cuenta sale').inputValue()], [true, 'principal']);
+  await p.getByLabel('De qué cuenta sale').selectOption({ label: 'Banco' });
+  await p.getByText(`Lo que tienes hoy no cambia: en Banco quedan ${plata(100_000)}.`).waitFor();
+  await tocar('Crear cuenta');
+  await hoja(p).getByRole('button', { name: /^Ahorros.*200\.000$/ }).waitFor();
+  await atras();
+  await sinHoja();
+  await dice(saldo(p), plata(1_000_000));
+  igual(await cuentas(), [`Principal ${plata(700_000)}`, `Banco ${plata(100_000)}`, `Ahorros ${plata(200_000)}`]);
+});
+
+prueba('pagar la tarjeta: la plata sale de otra cuenta y no se cuenta dos veces', con({ movimientos: [mov('a', 'ingreso', 500_000, 'Salario', HOY), mov('b', 'gasto', 120_000, 'Ropa', HOY)] }), async ({ p, tocar, aviso, sinHoja, atras }) => {
+  await tocar('Abrir Finanzas');
+  await tocar('Cuentas');
+  await tocar('Nueva cuenta');
+  await p.getByLabel('Nombre').fill('Tarjeta');
+  await p.getByLabel('Qué es').selectOption('tarjeta');
+  await p.getByLabel('Cuánto debes hoy (opcional)').fill('120000');
+  await p.getByText(`Lo que tienes hoy pasa de ${plata(380_000)} a ${plata(260_000)}.`).waitFor();
+  // Pero esa ropa ya está entre los gastos.
+  await p.getByRole('switch', { name: /Ya anoté esas compras/ }).tap();
+  await p.getByText(`Lo que tienes hoy no cambia: en Principal quedan ${plata(500_000)}.`).waitFor();
+  await tocar('Crear cuenta');
+  await aviso('Cuenta creada');
+  await hoja(p).getByRole('button', { name: /^Tarjeta.*−\$\s120\.000$/ }).tap();
+  await tocar('Pagar la tarjeta');
+  igual(await p.getByLabel('Monto en pesos').inputValue(), '120.000');
+  igual(await p.locator('.hoja-anotar [aria-pressed="true"]').allInnerTexts().then((l) => l.map((t) => t.trim())), ['Principal', 'Tarjeta', 'Hoy']);
+  await tocar('Anotar traslado');
+  await aviso('Traslado anotado');
+  await dice(hoja(p).locator('.cifra'), plata(0));
+  await atras();
+  await atras();
+  await sinHoja();
+  await dice(saldo(p), plata(380_000));
+  igual(await p.locator('.cuentas-mes dd').allTextContents().then((l) => l.map((x) => x.replace(/\s/g, ' '))), [plata(500_000), plata(120_000)]);
+});
+
+prueba('quien solo anota gastos puede decir cuánta plata tiene', con({ movimientos: [mov('a', 'gasto', 80_000, 'Mercado', HOY)] }), async ({ p, tocar, teclear, aviso, sinHoja }) => {
+  await tocar('Abrir Finanzas');
+  await dice(saldo(p), '−$ 80.000');
+  await p.getByRole('button', { name: 'Poner un tope al mes' }).waitFor();
+  await tocar('Decir cuánta plata tengo hoy');
+  await teclear('200000');
+  await tocar('Guardar saldo');
+  await aviso('Saldo corregido');
+  await sinHoja();
+  await dice(saldo(p), plata(200_000));
+  igual(await p.getByRole('button', { name: 'Decir cuánta plata tengo hoy' }).count(), 0);
+});
+
+const arriendo = { id: 'f', tipo: 'gasto', monto: 950_000, categoria: 'Vivienda', nota: 'Arriendo', cada: 'mes', desde: dia(2), hasta: '', saltos: [] };
+prueba('un pago fijo que se anota a mano se reconoce, y no se sigue recordando', con({ movimientos: [mov('a', 'ingreso', 2_000_000, 'Salario', HOY)], fijos: [arriendo] }), async ({ p, tocar, teclear, aviso, sinHoja }) => {
+  const anotar = async () => {
+    await ir(p, 'Anotar');
+    await teclear('950000');
+    await tocar('Vivienda');
+  };
+  const ese = p.getByRole('button', { name: 'Es mi pago fijo Arriendo' });
+  await tocar('Abrir Finanzas');
+  await p.locator('.pendientes .fila', { hasText: 'Arriendo' }).waitFor();
+  await anotar();
+  igual([await ese.getAttribute('aria-pressed'), await p.getByLabel('Se repite').count()], ['true', 0]);
+  await tocar('Anotar gasto');
+  await aviso('Gasto anotado: es tu pago fijo Arriendo');
+  await sinHoja();
+  await p.locator('.pendientes').waitFor({ state: 'detached' });
+  igual((await finanzas(p)).movimientos[1].fijo, { id: 'f', fecha: dia(2) });
+  await tocar('Deshacer');
+  await p.locator('.pendientes .fila', { hasText: 'Arriendo' }).waitFor();
+  // Si es otra cosa, basta con decirlo.
+  await anotar();
+  await ese.tap();
+  await tocar('Anotar gasto');
+  await aviso('Gasto anotado');
+  await sinHoja();
+  igual([(await finanzas(p)).movimientos[1].fijo, await p.locator('.pendientes .fila').count()], [undefined, 1]);
+});
+
+/** El último día del mes pasado. */
+const mesPasado = dia(-Number(HOY.slice(8)));
+prueba('confirmar algo atrasado del mes pasado no cambia el mes que se está viendo', con({ movimientos: [mov('a', 'ingreso', 900_000, 'Salario', HOY)], fijos: [{ ...arriendo, cada: 'anio', desde: mesPasado }, { ...arriendo, id: 'g', nota: 'Parqueadero', cada: 'anio', desde: mesPasado }] }), async ({ p, tocar, aviso, sinHoja }) => {
+  const mes = p.locator('.mes-nombre strong');
+  await tocar('Abrir Finanzas');
+  const era = await texto(mes);
+  await tocar('Ya pagué Arriendo');
+  await aviso('Pagaste Arriendo');
+  await p.waitForFunction(() => document.querySelectorAll('.pendientes .fila').length === 1);
+  await dice(mes, era);
+  // Igual si primero se mira.
+  await p.locator('.pendientes .fila', { hasText: 'Parqueadero' }).tap();
+  await tocar('Anotar gasto');
+  await sinHoja();
+  await dice(mes, era);
+  igual((await finanzas(p)).movimientos.map((m) => m.fecha), [HOY, mesPasado, mesPasado]);
+});
+
+prueba('las fechas: un pago fijo no termina antes de empezar, y el próximo pago de una deuda es el que se dice', con({ deudas: [{ id: 'd', nombre: 'Banco', tipo: 'debo', monto: 500_000, nota: '', abonos: [{ fecha: HOY, monto: 100_000 }] }] }), async ({ p, tocar, teclear, aviso, sinHoja, atras }) => {
+  await tocar('Abrir Finanzas');
+  await ir(p, 'Presupuesto');
+  await tocar('Nuevo pago fijo');
+  await p.getByLabel('Nombre').fill('Gimnasio');
+  await p.getByLabel('Monto').fill('90000');
+  await p.getByLabel('Categoría').selectOption('Salud');
+  await p.getByLabel('Hasta cuándo (opcional)').fill(dia(-1));
+  await tocar('Guardar pago fijo');
+  await p.getByText('Terminaría antes de empezar.').waitFor();
+  await p.getByLabel('Hasta cuándo (opcional)').fill(dia(90));
+  await tocar('Guardar pago fijo');
+  await aviso('Pago fijo guardado');
+  await sinHoja();
+
+  // Lo que se pagó hoy no es la cuota de la otra semana.
+  await ir(p, 'Metas');
+  await p.locator('.avance-datos').tap();
+  await tocar('Cambiar la deuda');
+  await p.getByLabel('Próximo pago (opcional)').fill(dia(6));
+  await tocar('Guardar cambios');
+  await hoja(p).getByText('Próximo pago: en 6 días').waitFor();
+  await atras();
+  await sinHoja();
+  await tocar('Anotar un pago de Banco');
+  await teclear('50000');
+  await tocar('Anotar pago');
+  await sinHoja();
+  // El que se anota después sí: sigue la del otro mes, y es la que sale al cambiar la deuda.
+  await p.locator('.avance-datos').tap();
+  igual(await hoja(p).getByText('en 6 días').count(), 0);
+  await tocar('Cambiar la deuda');
+  const sigue = await p.getByLabel('Próximo pago (opcional)').inputValue();
+  cierto(sigue > dia(27) && sigue < dia(40), `el próximo quedó para el ${sigue}`);
+  const [era] = (await finanzas(p)).deudas;
+  await tocar('Guardar cambios');
+  await p.waitForFunction(() => document.querySelectorAll('.hoja').length === 1);
+  const [es] = (await finanzas(p)).deudas;
+  igual([es.pago, es.abonos], [era.pago, era.abonos]);
+});
+
+/** El día 10 del mes que viene. */
+const elQueViene = `${dia(32 - Number(HOY.slice(8))).slice(0, 7)}-10`;
+prueba('de un mes que no ha llegado se habla de lo que viene', con({ movimientos: [mov('a', 'ingreso', 900_000, 'Salario', HOY), mov('b', 'gasto', 60_000, 'Salud', elQueViene)], presupuestos: { Salud: 70_000 }, tope: 400_000 }), async ({ p, tocar }) => {
+  await tocar('Abrir Finanzas');
+  await p.getByRole('heading', { name: 'Cómo vas' }).waitFor();
+  await tocar('Mes siguiente');
+  await dice(p.locator('.mes .marranito'), `Te quedarían ${plata(340_000)} de ${plata(400_000)}`);
+  await p.getByText(`Quedarían ${plata(10_000)}`).waitFor();
+  igual(await p.getByRole('heading', { name: 'Cómo vas' }).count(), 0);
+  await ir(p, 'Presupuesto');
+  await p.getByText(`Vas a gastar ${plata(60_000)} de ${plata(400_000)}.`).waitFor();
+  // Uno sin nada anotado no tiene de dónde quedar.
+  await ir(p, 'Resumen');
+  await tocar('Mes siguiente');
+  await dice(p.locator('.mes .marranito'), 'Sin movimientos');
 });
 
 prueba('un pago fijo: crearlo, anotarlo con un toque, dejarlo pasar y eliminarlo', recien, async ({ p, tocar, aviso, sinHoja }) => {
@@ -172,7 +348,7 @@ prueba('un gasto que se repite queda entre los pagos fijos', recien, async ({ p,
 
 prueba('varias veces atrasadas se dejan pasar todas juntas', con({ fijos: [{ id: 'f', tipo: 'gasto', monto: 20_000, categoria: 'Mascotas', nota: 'Paseo del perro', cada: 'semana', desde: dia(-15), hasta: '', saltos: [] }] }), async ({ p, tocar, aviso }) => {
   await tocar('Abrir Finanzas');
-  await p.locator('.pendientes .fila', { hasText: 'Era hace 15 días y 2 más' }).tap();
+  await p.locator('.pendientes .fila', { hasText: 'Era hace 15 días y faltan 2 más' }).tap();
   await tocar('Dejar pasar las 3 atrasadas');
   await aviso('Listo, no se anotan');
   igual((await finanzas(p)).fijos[0].saltos, [dia(-15), dia(-8), dia(-1)]);
@@ -208,7 +384,7 @@ prueba('con un tope, el marranito mide contra él y avisa si se pasa', lleno, as
   igual((await finanzas(p)).tope, 0);
 });
 
-prueba('esconder las cifras: en todas partes, y también al volver a abrir', completo, async ({ p, tocar, sinHoja }) => {
+prueba('esconder las cifras: en todas partes, y también al volver a abrir', completo, async ({ p, tocar, atras, sinHoja }) => {
   /** Las cifras que se alcanzan a leer: en los textos, y en lo que se lee en voz alta. */
   const seVen = () =>
     p.evaluate(() => {
@@ -225,7 +401,7 @@ prueba('esconder las cifras: en todas partes, y también al volver a abrir', com
   }
   await p.locator('.avance-datos').first().tap();
   igual(await seVen(), [], 'una meta');
-  await p.goBack();
+  await atras();
   await sinHoja();
   await p.reload();
   await p.locator('#t-finanzas').waitFor();
@@ -263,7 +439,7 @@ prueba('una categoría cambia de nombre y de color en todas partes, y dos se pue
   igual(cuantos(await finanzas(p), 'Restaurantes'), cuantos(eran, 'Restaurantes'));
 });
 
-prueba('un aporte y un pago se pueden corregir y eliminar después', lleno, async ({ p, tocar, teclear, aviso, sinHoja }) => {
+prueba('un aporte y un pago se pueden corregir y eliminar después', lleno, async ({ p, tocar, teclear, aviso, atras, sinHoja }) => {
   const lista = async (que, i) => (await finanzas(p))[que][i].abonos ?? (await finanzas(p))[que][i].aportes;
   await tocar('Abrir Finanzas');
   await ir(p, 'Metas');
@@ -282,7 +458,7 @@ prueba('un aporte y un pago se pueden corregir y eliminar después', lleno, asyn
   await tocar('Deshacer');
   await aviso('quedó como estaba');
   igual((await lista('metas', 0)).length, 2);
-  await p.goBack();
+  await atras();
   await sinHoja();
   // Sin fechas que no han llegado: un aporte es algo que ya pasó.
   await p.locator('.avance-datos', { hasText: 'Tarjeta de crédito' }).tap();

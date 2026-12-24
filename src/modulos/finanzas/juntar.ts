@@ -41,13 +41,15 @@ export function juntar(aqui: DatosFinanzas, archivo: DatosFinanzas): Junta {
   // Si aquí la plata no está por cuentas, las del archivo entran completas.
   const cuentas = sumar('cuentas', aqui.cuentas, archivo.cuentas);
 
+  // Los abonos no tienen id: son el mismo si dicen el mismo día y el mismo monto.
+  const elMismo = (a: Abono | undefined, b: Abono) => a?.fecha === b.fecha && a.monto === b.monto;
   /** Si el archivo trae los mismos abonos y algunos más, se agregan los que faltan. */
   const juntarAbonos = (mios: Abono[], suyos: Abono[]): Abono[] => {
-    if (suyos.length > mios.length && mios.every((a, i) => coincide(a, suyos[i]))) {
+    if (suyos.length > mios.length && mios.every((a, i) => elMismo(a, suyos[i]))) {
       nuevos.abonos += suyos.length - mios.length;
       return [...mios, ...suyos.slice(mios.length)];
     }
-    if (!suyos.every((a, i) => coincide(mios[i], a))) distintos++;
+    if (!suyos.every((a, i) => elMismo(mios[i], a))) distintos++;
     return mios;
   };
 

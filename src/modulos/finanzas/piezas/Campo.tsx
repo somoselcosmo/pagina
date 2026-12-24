@@ -46,26 +46,34 @@ interface PropsFecha {
   valor: string;
   alCambiar: (v: string) => void;
   ayuda?: ReactNode;
+  error?: string;
   /** Sin el botón de quitarla */
   obligatoria?: boolean;
 }
 
-export function CampoFecha({ etiqueta, valor, alCambiar, ayuda, obligatoria }: PropsFecha) {
+export function CampoFecha({ etiqueta, valor, alCambiar, ayuda, error, obligatoria }: PropsFecha) {
   const id = useId();
   return (
     <div className="campo">
       <label htmlFor={id}>{etiqueta}</label>
       <div className="campo-fecha">
-        <input id={id} type="date" value={valor} aria-describedby={ayuda ? `${id}-a` : undefined} onChange={(e) => (e.target.value || !obligatoria) && alCambiar(e.target.value)} />
+        <input
+          id={id}
+          type="date"
+          value={valor}
+          aria-invalid={!!error}
+          aria-describedby={error || ayuda ? `${id}-a` : undefined}
+          onChange={(e) => (e.target.value || !obligatoria) && alCambiar(e.target.value)}
+        />
         {valor && !obligatoria && (
           <button type="button" className="boton-icono" onClick={() => alCambiar('')} aria-label="Quitar la fecha">
             <Icono nombre="cerrar" tamano={20} />
           </button>
         )}
       </div>
-      {ayuda && (
-        <p className="ayuda" id={`${id}-a`}>
-          {ayuda}
+      {(error || ayuda) && (
+        <p id={`${id}-a`} className={error ? 'error' : 'ayuda'} role={error ? 'alert' : undefined}>
+          {error || ayuda}
         </p>
       )}
     </div>

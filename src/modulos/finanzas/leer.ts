@@ -31,9 +31,9 @@ function leerApariencia(crudo: unknown): Apariencia {
 function leerAbonos(crudo: unknown, malos: Descartados): Abono[] {
   const buenos: Abono[] = [];
   for (const a of lista(crudo)) {
-    const { fecha, monto, mov, inicial } = objeto(a);
+    const { fecha, monto, mov, inicial, previo } = objeto(a);
     if (!esFecha(fecha) || !Number.isFinite(Number(monto))) malos.abonos++;
-    else buenos.push({ fecha, monto: Number(monto), ...(texto(mov) && { mov: texto(mov) }), ...(inicial === true && { inicial }) });
+    else buenos.push({ fecha, monto: Number(monto), ...(texto(mov) && { mov: texto(mov) }), ...(inicial === true && { inicial }), ...(previo === true && { previo }) });
   }
   return buenos;
 }

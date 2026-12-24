@@ -7,6 +7,7 @@ import { aspecto, aspectoDe, Ficha, FichaCategoria } from '../categorias';
 import { useFinanzas } from '../contexto';
 import { delMes, estadoPresupuesto, ordenar, total } from '../cuentas';
 import FilaRenglon from '../FilaRenglon';
+import { delMesSeDice } from '../frases';
 import Barra from '../piezas/Barra';
 import { CampoTexto } from '../piezas/Campo';
 import { EscogerAspecto } from '../piezas/Escoger';
@@ -44,6 +45,7 @@ export function HojaCategoria({ tipo, nombre: pedida, alCerrar }: { tipo: TipoMo
   const suele = promedio(datos, mes, nombre, tipo);
   const limite = tipo === 'gasto' && Object.hasOwn(datos.presupuestos, nombre) ? datos.presupuestos[nombre] : 0;
   const queda = limite - va;
+  const seDice = delMesSeDice(mes, hoy);
 
   return (
     <Hoja
@@ -99,7 +101,7 @@ export function HojaCategoria({ tipo, nombre: pedida, alCerrar }: { tipo: TipoMo
               Límite de {p.plata(limite)} al mes <span className="enlace">Cambiar</span>
             </span>
             <Barra parte={va / limite} tono={estadoPresupuesto(va, limite)} />
-            <Estado estado={estadoPresupuesto(va, limite)}>{queda < 0 ? `Te pasaste por ${p.plata(-queda)}` : `Quedan ${p.plata(queda)}`}</Estado>
+            <Estado estado={estadoPresupuesto(va, limite)}>{queda < 0 ? `${seDice.pasado} ${p.plata(-queda)}` : `${seDice.sobran} ${p.plata(queda)}`}</Estado>
           </button>
         ) : (
           <BotonNuevo icono="presupuestos" alTocar={() => abrir({ que: 'limite', categoria: nombre })}>

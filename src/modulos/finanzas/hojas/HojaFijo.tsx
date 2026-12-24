@@ -31,7 +31,7 @@ export default function HojaFijo({ fijo: f, como, alCerrar }: { fijo?: Fijo; com
   const [cuando, setCuando] = useState(siguiente);
   const [hasta, setHasta] = useState(era?.hasta ?? '');
   const [cuenta, setCuenta] = useState(era?.cuenta ?? PRINCIPAL);
-  const [errores, setErrores] = useState<{ monto?: string; categoria?: string }>({});
+  const [errores, setErrores] = useState<{ monto?: string; categoria?: string; hasta?: string }>({});
   const campoNombre = useRef<HTMLInputElement>(null);
   const campoMonto = useRef<HTMLInputElement>(null);
 
@@ -42,10 +42,15 @@ export default function HojaFijo({ fijo: f, como, alCerrar }: { fijo?: Fijo; com
   ];
 
   const guardar = async () => {
-    const e = { ...(monto <= 0 && { monto: 'Escribe de cuánto es.' }), ...(!categoria && { categoria: 'Escoge una categoría.' }) };
+    const e = {
+      ...(monto <= 0 && { monto: 'Escribe de cuánto es.' }),
+      ...(!categoria && { categoria: 'Escoge una categoría.' }),
+      // A uno que ya está sí se le puede poner una fecha de antes: así se termina.
+      ...(!f && hasta && hasta < cuando && { hasta: 'Terminaría antes de empezar. Escoge una fecha después de la próxima vez.' }),
+    };
     setErrores(e);
     if (e.monto) return campoMonto.current?.focus();
-    if (e.categoria) return;
+    if (e.categoria || e.hasta) return;
     const nuevo: Fijo = {
       id, tipo, categoria, cada, hasta, nota: limpiar(nombre), saltos: f?.saltos ?? [],
       monto: f && monto === Math.round(f.monto) ? f.monto : monto,
@@ -85,7 +90,7 @@ export default function HojaFijo({ fijo: f, como, alCerrar }: { fijo?: Fijo; com
       <CampoLista etiqueta="Categoría" opciones={categorias} valor={categoria} alCambiar={setCategoria} error={categoria ? undefined : errores.categoria} />
       <CampoLista etiqueta="Cada cuánto" opciones={CADA} valor={cada} alCambiar={setCada} />
       <CampoFecha etiqueta={cada === 'quincena' ? 'A partir de' : 'La próxima vez'} valor={cuando} alCambiar={setCuando} obligatoria />
-      <CampoFecha etiqueta="Hasta cuándo (opcional)" valor={hasta} alCambiar={setHasta} />
+      <CampoFecha etiqueta="Hasta cuándo (opcional)" valor={hasta} alCambiar={setHasta} error={hasta && hasta < cuando ? errores.hasta : undefined} />
       {datos.cuentas.length > 1 && (
         <CampoLista etiqueta="Cuenta" opciones={datos.cuentas.map((c) => ({ valor: c.id, texto: c.nombre }))} valor={cuenta} alCambiar={setCuenta} />
       )}

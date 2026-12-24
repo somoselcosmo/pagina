@@ -6,7 +6,7 @@ import { aspectoDe, Ficha, FichaCategoria } from './categorias';
 import { useFinanzas } from './contexto';
 import { avanceMeta, delMes, ordenar, porCategoria, presupuestosDelMes, saldo, ultimosMeses } from './cuentas';
 import FilaRenglon from './FilaRenglon';
-import { COLOR_CUENTA, DIBUJO_CUENTA } from './frases';
+import { COLOR_CUENTA, delMesSeDice, DIBUJO_CUENTA } from './frases';
 import Grafica from './Grafica';
 import { estaVacio } from './leer';
 import Linea from './Linea';
@@ -20,7 +20,7 @@ import { usePasar } from './piezas/pasar';
 import { taparCifras, usePlata } from './piezas/plata';
 import SelectorMes from './piezas/SelectorMes';
 import { marcha, paraDecir, type Marcha } from './ritmo';
-import type { TipoMovimiento } from './tipos';
+import { PRINCIPAL, type TipoMovimiento } from './tipos';
 
 export default function Resumen({ alTraer }: { alTraer: () => void }) {
   const { datos, hoy, mes } = useFinanzas();
@@ -67,6 +67,12 @@ function Tengo() {
       <p className="franja">
         <Grande valor={hay} tope="2.75rem" />
       </p>
+      {/* Quien empieza anotando solo gastos queda en menos de cero: falta decir de cuánto empezó. */}
+      {hay < 0 && datos.cuentas.length < 2 && (
+        <button type="button" className="enlace" onClick={() => abrir({ que: 'saldo', cuenta: PRINCIPAL })}>
+          Decir cuánta plata tengo hoy
+        </button>
+      )}
       {datos.cuentas.length > 1 && (
         <ul className="filtros en-cuentas">
           {datos.cuentas.map((c) => (
@@ -102,7 +108,7 @@ function ElMes() {
   const m = marcha(datos, mes, hoy);
   const pasar = usePasar((hacia) => alCambiarMes(sumarMeses(mes, hacia)));
   const corre = mes === mesDe(hoy);
-  const { etiqueta, valor } = enLaBarriga(m, corre);
+  const { etiqueta, valor } = enLaBarriga(m, delMesSeDice(mes, hoy));
   return (
     <section className="tarjeta mes" aria-label="El mes" {...pasar}>
       <Marranito
@@ -112,7 +118,7 @@ function ElMes() {
       >
         <span className="m-etiqueta">{etiqueta}</span>
         {valor !== null && <Grande valor={valor} tope="2.25rem" />}
-        {m.base > 0 && <span className="m-de">de {p.plata(m.base)}</span>}
+        {valor !== null && m.base > 0 && <span className="m-de">de {p.plata(m.base)}</span>}
       </Marranito>
       {m.estado !== 'vacio' && (
         <dl className="cuentas-mes">
@@ -137,7 +143,7 @@ function ElMes() {
         </dl>
       )}
       <Consejo m={m} />
-      {m.estado === 'sinbase' && corre && (
+      {corre && !m.conTope && (m.estado === 'sinbase' || m.estado === 'pasado') && (
         <button type="button" className="boton boton-suave" onClick={() => abrir({ que: 'tope' })}>
           Poner un tope al mes
         </button>
@@ -146,11 +152,11 @@ function ElMes() {
   );
 }
 
-function enLaBarriga(m: Marcha, corre: boolean): { etiqueta: string; valor: number | null } {
+function enLaBarriga(m: Marcha, seDice: ReturnType<typeof delMesSeDice>): { etiqueta: string; valor: number | null } {
   if (m.estado === 'vacio') return { etiqueta: 'Sin movimientos', valor: null };
-  if (m.estado === 'sinbase') return { etiqueta: corre ? 'Llevas gastado' : 'Gastaste', valor: m.gastos };
-  if (m.estado === 'pasado') return { etiqueta: 'Te pasaste por', valor: -m.queda };
-  return { etiqueta: corre ? 'Te quedan' : 'Te quedaron', valor: m.queda };
+  if (m.estado === 'sinbase') return { etiqueta: seDice.gastado, valor: m.gastos };
+  if (m.estado === 'pasado') return { etiqueta: seDice.pasado, valor: -m.queda };
+  return { etiqueta: seDice.quedan, valor: m.queda };
 }
 
 /** Una frase con lo que sirve saber de ese mes. */
@@ -167,7 +173,13 @@ function Consejo({ m }: { m: Marcha }) {
     ) : null;
   }
   if (m.estado === 'sinbase') return <p className="consejo">Di cuánto quieres gastar en el mes y aquí verás cuánto te queda.</p>;
-  if (m.estado === 'pasado') return <p className="consejo">{m.conTope ? 'Ya gastaste más que tu tope del mes.' : 'Este mes ha salido más de lo que entró.'}</p>;
+  if (m.estado === 'pasado') {
+    return (
+      <p className="consejo">
+        {m.conTope ? 'Ya gastaste más que tu tope del mes.' : 'Este mes ha salido más de lo que entró. Si tu plata llega al final del mes, ponle un tope y mira cuánto te queda.'}
+      </p>
+    );
+  }
   if (m.alDia === null) {
     return m.porPagar > 0 ? (
       <p className="consejo">
@@ -190,8 +202,9 @@ function Consejo({ m }: { m: Marcha }) {
 
 /** Los límites que ya se pasaron o están por pasarse. */
 function Apretados() {
-  const { datos, mes, abrir, ir } = useFinanzas();
+  const { datos, hoy, mes, abrir, ir } = useFinanzas();
   const p = usePlata();
+  const seDice = delMesSeDice(mes, hoy);
   const l = presupuestosDelMes(datos, mes).conLimite.filter((x) => x.estado !== 'bien');
   if (!l.length) return null;
   return (
@@ -202,7 +215,7 @@ function Apretados() {
             <Fila
               ficha={<FichaCategoria tipo="gasto" nombre={x.categoria} />}
               titulo={x.categoria}
-              nota={<Estado estado={x.estado}>{x.queda < 0 ? `Te pasaste por ${p.plata(-x.queda)}` : `Quedan ${p.plata(x.queda)}`}</Estado>}
+              nota={<Estado estado={x.estado}>{x.queda < 0 ? `${seDice.pasado} ${p.plata(-x.queda)}` : `${seDice.sobran} ${p.plata(x.queda)}`}</Estado>}
               monto={porciento(x.gastado / x.limite)}
               alTocar={() => abrir({ que: 'categoria', tipo: 'gasto', nombre: x.categoria })}
             />
@@ -250,13 +263,16 @@ const MIRADAS = [
 function ComoVas() {
   const { datos, hoy, mes } = useFinanzas();
   const [mirada, setMirada] = useState<'mes' | 'meses'>('mes');
+  const meses = ultimosMeses(datos, mes);
+  // De un mes que no ha llegado, o si no hay nada en los seis, no hay qué comparar.
+  if (mes > mesDe(hoy) || meses.every((m) => !m.ingresos && !m.gastos)) return null;
   const hayGastos = [mes, sumarMeses(mes, -1)].some((x) => delMes(datos, x).some((m) => m.tipo === 'gasto'));
   const opciones = mes === mesDe(hoy) ? MIRADAS : ([{ valor: 'mes', texto: 'Ese mes' }, MIRADAS[1]] as const);
   return (
     <Seccion titulo="Cómo vas" clase="como-vas">
       {hayGastos && <Segmento etiqueta="Qué mirar" opciones={opciones} valor={mirada} alCambiar={setMirada} />}
       <div className="aparece" key={mirada}>
-        {hayGastos && mirada === 'mes' ? <Linea /> : <Grafica meses={ultimosMeses(datos, mes)} hoy={hoy} />}
+        {hayGastos && mirada === 'mes' ? <Linea /> : <Grafica meses={meses} hoy={hoy} />}
       </div>
     </Seccion>
   );
