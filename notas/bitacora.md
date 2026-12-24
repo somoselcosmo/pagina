@@ -52,3 +52,4 @@ las otras notas hasta que las apruebe.
 | 2026-12-23 | **La 0.7.0 pasa a `main`:** Alimentación es Avocado y Finanzas quedó revisada completa. Me toca probarla en mi celular. |
 | 2026-12-23 | **Decidida la 20: Inicio y la Tienda toman el estilo de Finanzas y Alimentación** ([14](14-mismo-estilo.md)). |
 | 2026-12-24 | Programada la versión 0.8.0, en la rama: el mismo estilo en toda la app, y los dibujos que van de la tarjeta al módulo. Falta que yo diga «pásalo a main». |
+| 2026-12-24 | **La 0.8.0 pasa a `main`:** toda la app con el mismo estilo. Me toca probarla en mi celular. |

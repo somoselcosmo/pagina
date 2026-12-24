@@ -3,7 +3,7 @@
 **Decidido el 23 de diciembre de 2026:** Inicio y la Tienda toman el estilo de Finanzas y
 Alimentación. Es solo el estilo: no hay funciones nuevas.
 
-**Está en la rama (versión 0.8.0).** Pasa a `main` cuando yo lo diga.
+**Está en `main` desde el 24 de diciembre de 2026 (versión 0.8.0).**
 
 ## Qué cambió
 

@@ -18,7 +18,7 @@ No hay ninguna pendiente. Lo que sigue es probar en mi celular y decir qué camb
 | ~~5~~ | ~~¿Dónde se publica?~~ ([04](04-tecnologia.md)) | **Decidido:** Cloudflare, con una cuenta que creo yo. Mientras solo la pruebo yo también cabe en GitHub Pages: ya está publicada ahí ([08](08-publicar.md)) |
 | ~~18~~ | ~~¿Cada módulo se descarga aparte, al agregarlo?~~ ([11](11-por-piezas.md)) | **Decidido:** sí. Quedó en la versión 0.3.0 |
 | ~~19~~ | ~~¿Qué recupera Alimentación de Avocado?~~ | **Cambió:** eran ocho cosas de una lista. La reemplaza la 21 |
-| ~~20~~ | ~~¿Inicio y la Tienda toman el estilo de Finanzas y Alimentación?~~ ([14](14-mismo-estilo.md)) | **Decidido:** sí. Quedó en la versión 0.8.0, en la rama |
+| ~~20~~ | ~~¿Inicio y la Tienda toman el estilo de Finanzas y Alimentación?~~ ([14](14-mismo-estilo.md)) | **Decidido:** sí. Quedó en la versión 0.8.0 |
 | ~~21~~ | ~~¿Alimentación se parece a Avocado, o es Avocado?~~ ([12](12-recuperar-avocado.md)) | **Decidido:** es Avocado. El mismo código, sin funciones nuevas |
 | ~~22~~ | ~~¿Se pasa todo a `main` ya, o primero se mejora Finanzas?~~ ([13](13-finanzas-completa.md)) | **Decidido:** primero se revisa completa y se mejora todo lo que haga falta. Aquí sí caben funciones nuevas |
 
