@@ -6,10 +6,10 @@
  * Se prueba cada campo de cada hoja. En Alimentación, que es Avocado tal cual, se cuidan los botones;
  * que el campo quede donde lo deja Avocado lo revisa igual-a-avocado.mjs.
  */
-import { ejemplo, ejemploComida } from '../ejemplo.mjs';
+import { ejemploComida, ejemploCompleto } from '../ejemplo.mjs';
 import { ALIMENTOS, cierto, correr, HOY, prueba } from './ayuda.mjs';
 
-const datos = ejemplo(HOY);
+const datos = ejemploCompleto(HOY);
 const comida = ejemploComida(HOY, ALIMENTOS);
 
 const CELULARES = [
@@ -102,7 +102,7 @@ async function recorrer({ p, tocar, sinHoja }, c) {
       await p.waitForTimeout(260);
       const hojas = p.locator('.hoja-fondo:not(.saliendo) .hoja');
       const capa = (await hojas.count()) ? hojas.last() : p.locator('#root, .app');
-      const todos = capa.locator('input:not([type=date]):not([type=radio]):not([type=checkbox]):not([type=file]):not([inputmode=none]), textarea');
+      const todos = capa.locator('input:not([type=date]):not([type=month]):not([type=radio]):not([type=checkbox]):not([type=file]):not([inputmode=none]), textarea');
       for (let i = 0; i < (await todos.count()); i++) {
         const campo = todos.nth(i);
         const nombre = (await campo.getAttribute('aria-label')) ?? (await campo.evaluate((e) => e.labels[0].textContent));
@@ -130,8 +130,9 @@ async function recorrer({ p, tocar, sinHoja }, c) {
     },
     /** Cierra la hoja de encima y deja la otra. */
     async cerrarUna() {
+      const habia = await p.locator('.hoja-fondo:not(.saliendo)').count();
       await p.keyboard.press('Escape');
-      await p.waitForFunction(() => document.querySelectorAll('.hoja').length === 1);
+      await p.waitForFunction((n) => document.querySelectorAll('.hoja').length === n, habia - 1);
     },
     terminar(menos) {
       cierto(probados >= menos, `solo se probaron ${probados} campos`);
@@ -146,14 +147,28 @@ async function finanzas(t, c) {
   await tocar('Abrir Finanzas');
   await ir('Anotar');
   await campos('Anotar');
+  await tocar('Más categorías');
+  await campos('Anotar, con todas las categorías');
   await tocar('Otra categoría');
   await campos('Categoría nueva');
+  await alFaltar(p.getByLabel('Nombre'), 'Crear categoría', 'Escribe el nombre de la categoría.');
+  await cerrarUna();
+  await cerrar();
+  await tocar('Cuentas');
+  await tocar('Nueva cuenta');
+  await campos('Cuenta nueva');
+  await alFaltar(p.getByLabel('Cuánto hay hoy (opcional)'), 'Crear cuenta', 'Ponle un nombre.');
   await cerrarUna();
   await cerrar();
   await ir('Movimientos');
   await campos('Movimientos');
-  await p.locator('.fila').first().tap();
+  await p.locator('.dia .fila').first().tap();
   await campos('Cambiar movimiento');
+  await cerrar();
+  await ir('Presupuesto');
+  await tocar('Nuevo pago fijo');
+  await campos('Pago fijo nuevo');
+  await alFaltar(p.getByLabel('Nombre'), 'Guardar pago fijo', 'Escribe de cuánto es.');
   await cerrar();
   await ir('Metas');
   await tocar('Nueva meta');
@@ -164,12 +179,13 @@ async function finanzas(t, c) {
   await tocar('Nueva deuda');
   await campos('Nueva deuda');
   await cerrar();
-  await p.locator('.avance-datos').first().tap();
-  await campos('Cambiar meta');
-  await cerrar();
-  await p.locator('.avance-datos').last().tap();
-  await campos('Cambiar deuda');
-  await cerrar();
+  for (const [cual, que] of [['first', 'meta'], ['last', 'deuda']]) {
+    await p.locator('.avance-datos')[cual]().tap();
+    await tocar(`Cambiar la ${que}`);
+    await campos(`Cambiar ${que}`);
+    await cerrarUna();
+    await cerrar();
+  }
   cierto(await p.locator('.barra-abajo').isVisible(), 'la barra de abajo no volvió');
   // Las hojas de solo montos usan las teclas de la app: nunca abren el teclado del celular.
   for (const n of [/^Aportar a /, /^Anotar un pago de /]) {
@@ -178,7 +194,7 @@ async function finanzas(t, c) {
     cierto(await p.locator('.teclas').isVisible(), 'no salen las teclas de la app');
     await cerrar();
   }
-  terminar(14);
+  terminar(22);
 }
 
 async function alimentacion(t, c) {

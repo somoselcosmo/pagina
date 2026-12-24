@@ -1,11 +1,10 @@
-import { useLayoutEffect, useSyncExternalStore } from 'react';
+import { useInsertionEffect, useSyncExternalStore } from 'react';
 
 /** Claro, oscuro o lo que diga el celular. public/arranque.js lo aplica antes de dibujar. */
 export type Tema = 'sistema' | 'claro' | 'oscuro';
 
 const CLAVE = 'tema';
 const COLOR_BARRA = { claro: '#F1F4F8', oscuro: '#0E1629' };
-const COLOR_MODULO = { claro: '#24489E', oscuro: '#1D3A80' };
 
 const oyentes = new Set<() => void>();
 const prefiereOscuro = () => window.matchMedia('(prefers-color-scheme: dark)');
@@ -62,8 +61,9 @@ export function cambiarTema(t: Tema) {
  * Mientras se ve un módulo, la página lleva su nombre: así puede traer sus propios colores y su letra.
  * La barra de arriba del celular sigue al encabezado, y por eso cambia con él.
  */
-export function useColoresDe(id: string, barra = COLOR_MODULO) {
-  useLayoutEffect(() => {
+export function useColoresDe(id: string, barra: typeof COLOR_BARRA) {
+  // Antes de que cualquier pantalla se mida: si no, el celular la acomoda dos veces y el módulo abre más despacio.
+  useInsertionEffect(() => {
     enModulo = { id, barra };
     aplicar();
     return () => {

@@ -101,7 +101,7 @@ prueba('una versión nueva se avisa, no se recarga sola y no pierde nada', { sin
   await p.locator('.version-nueva').waitFor();
   igual(await sitios(), antes, 'el aviso corrió la pantalla');
   igual(await p.getByLabel('Monto en pesos').inputValue(), '45.000', 'se perdió lo que se estaba escribiendo');
-  await tocar('Ropa');
+  await tocar('Mercado');
   await tocar('Anotar gasto');
   await sinHoja();
   igual(await p.locator('meta[name=es-la-nueva]').count(), 0);

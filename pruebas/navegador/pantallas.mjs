@@ -4,15 +4,16 @@
  * para el dedo y botones tapados. Las de Alimentación no van aquí: son las de Avocado, y
  * igual-a-avocado.mjs revisa que salgan iguales.
  */
-import { comoAvocado, ejemplo, ejemploComida } from '../ejemplo.mjs';
+import { comoAvocado, ejemplo, ejemploComida, ejemploCompleto } from '../ejemplo.mjs';
 import { ALIMENTOS, correr, HOY, prueba } from './ayuda.mjs';
 
-const normal = ejemplo(HOY);
+const sencillo = ejemplo(HOY);
+const completo = ejemploCompleto(HOY, 2_600_000);
 const comida = ejemploComida(HOY, ALIMENTOS);
 
 /** Lo más grande y largo que la app deja escribir. */
 function exagerado() {
-  const d = structuredClone(normal);
+  const d = ejemploCompleto(HOY, 9999999999999);
   const largo = 'Otorrinolaringólogos y más so';
   d.categorias.gasto.push(largo, 'Supercalifragilisticoespialido');
   d.movimientos.push(
@@ -22,7 +23,15 @@ function exagerado() {
   );
   d.presupuestos = { ...d.presupuestos, Supercalifragilisticoespialido: 7777777777777, [largo]: 1777777777778 };
   d.metas.push({ id: 'g4', nombre: 'Apartamentofrentealmarconvistabonitayalt', objetivo: 9999999999999, fechaLimite: '2039-12-31', aportes: [{ fecha: HOY, monto: 1234567890123 }] });
-  d.deudas.push({ id: 'g5', nombre: 'Cooperativa de ahorro y crédito del llano', tipo: 'debo', monto: 9999999999999, nota: 'Nota larguísima de la deuda para ver que no se salga de la pantalla nunca', abonos: [] });
+  d.deudas.push({ id: 'g5', nombre: 'Cooperativa de ahorro y crédito del llano', tipo: 'debo', monto: 9999999999999, nota: 'Nota larguísima de la deuda para ver que no se salga de la pantalla nunca', abonos: [], cuota: 8888888888888, pago: HOY });
+  d.cuentas.push({ id: 'g6', nombre: 'Cooperativadelosllanosor', clase: 'tarjeta' }, { id: 'g7', nombre: 'Cuenta de ahorros común', clase: 'ahorro' });
+  d.traslados.push(
+    { id: 'g8', fecha: HOY, monto: 7777777777777, de: 'cu-2', a: 'g6', nota: 'Una nota larga que explica para qué se pasó tanta plata de una cuenta a la otra' },
+    { id: 'g9', fecha: HOY, monto: 7777777777777, de: 'g7', a: '', nota: '' },
+  );
+  d.fijos.push({ id: 'g10', tipo: 'gasto', monto: 9999999999999, categoria: largo, nota: 'Administración del apartamento de la playa', cuenta: 'g6', cada: 'semana', desde: d.fijos[1].desde, hasta: '', saltos: [] });
+  // Para que salga entre «lo de siempre».
+  for (const id of ['g11', 'g12', 'g13']) d.movimientos.push({ id, tipo: 'gasto', monto: 5555555555, categoria: largo, fecha: HOY, nota: 'Un gasto con una nota larga que se repite' });
   return d;
 }
 
@@ -106,8 +115,17 @@ function revisar([SE_DESLIZA, soloEncimados]) {
       el, alto: r.height, left: Math.max(r.left, ventana.left), right: Math.min(r.right, ventana.right), top: Math.max(r.top, ventana.top), bottom: Math.min(r.bottom, ventana.bottom),
     })).filter((r) => r.right > r.left && r.bottom > r.top);
   };
+  /** El título de un día se queda pegado arriba y su lista pasa por debajo: está bien si es él el que se ve. */
+  const pegado = new Map(todos.filter((el) => getComputedStyle(el).position === 'sticky').flatMap((el) => [el, ...el.querySelectorAll('*')].map((x) => [x, el])));
+  const loTapa = (a, b) => {
+    const de = pegado.get(a.el);
+    if (!de || de === pegado.get(b.el) || !/^rgb\(/.test(getComputedStyle(de).backgroundColor)) return false;
+    const [x, y] = [(Math.max(a.left, b.left) + Math.min(a.right, b.right)) / 2, (Math.max(a.top, b.top) + Math.min(a.bottom, b.bottom)) / 2];
+    return de.contains(document.elementFromPoint(x, y));
+  };
   const seMontan = (a, b) => Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1
-    && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 0.4 * Math.min(a.alto, b.alto);
+    && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 0.4 * Math.min(a.alto, b.alto)
+    && !loTapa(a, b) && !loTapa(b, a);
   const letreros = todos.flatMap((el) => {
     if (el.closest('svg')) return [];
     const textos = [...el.childNodes].filter((n) => n.nodeType === 3 && n.textContent.trim());
@@ -129,6 +147,9 @@ function revisar([SE_DESLIZA, soloEncimados]) {
   if (soloEncimados) return [...malas];
 
   // Los toques: 44 píxeles de lado, como piden Apple y las guías de accesibilidad.
+  // La moneda de «Anotar» se asoma sobre la lista: solo estorba si ya no se puede bajar más.
+  const lista = capa.querySelector('.contenido');
+  const moneda = lista && lista.scrollTop + lista.clientHeight < lista.scrollHeight - 4 ? capa.querySelector('.barra-central i')?.getBoundingClientRect().top : undefined;
   const toques = capa.querySelectorAll('button, summary, a[href], input:not([type=radio]):not([type=checkbox]):not([type=file]), .segmento label, .temas label, .escoger label, .casilla');
   for (const toque of toques) {
     // Un campo dentro de su nombre se abre tocando cualquiera de los dos.
@@ -139,8 +160,9 @@ function revisar([SE_DESLIZA, soloEncimados]) {
     // ¿Hay algo encima? Solo si su centro está dentro de la parte que se ve.
     const caja = el.closest(SE_DESLIZA)?.getBoundingClientRect() ?? { top: 0, bottom: innerHeight };
     const [x, y] = [r.left + r.width / 2, r.top + r.height / 2];
-    if (y <= caja.top + 1 || y >= caja.bottom - 1) continue;
+    if (y <= caja.top + 1 || y >= Math.min(caja.bottom, moneda ?? caja.bottom) - 1) continue;
     const encima = document.elementFromPoint(x, y);
+    if (pegado.has(encima) && lista?.scrollTop > 4) continue; // va pasando por debajo del título de su día
     if (encima && !el.contains(encima) && !encima.contains(el)) malas.add(`tapado: ${nombre(el)} por ${nombre(encima)}`);
   }
 
@@ -161,9 +183,9 @@ const TAMANOS = [
 ];
 const NOMBRE_LARGO = { version: 1, modulos: ['finanzas', 'alimentacion'], desde: `${HOY}T05:00:00.000Z`, ultimaCopia: `${HOY}T05:00:00.000Z`, nombre: 'Supercalifragilisticoespialido' };
 const VARIANTES = [
-  ['', { datos: normal, comida }, 16],
+  ['', { datos: sencillo, comida }, 16],
   [', datos exagerados', { datos: exagerado(), comida: comidaExagerada(), ajustes: NOMBRE_LARGO }, 16],
-  [', letra grande', { datos: normal, comida }, 22],
+  [', letra grande', { datos: completo, comida }, 22],
 ];
 
 /** Lo que se desliza hacia abajo en cada pantalla. */
@@ -205,8 +227,9 @@ async function recorrer({ p, sinHoja }, letra) {
     },
     /** Cierra la hoja de encima y deja la otra. */
     async cerrarUna() {
+      const habia = await p.locator('.hoja-fondo:not(.saliendo)').count();
       await p.keyboard.press('Escape');
-      await p.waitForFunction(() => document.querySelectorAll('.hoja').length === 1);
+      await p.waitForFunction((n) => document.querySelectorAll('.hoja').length === n, habia - 1);
     },
     terminar() {
       if (problemas.size) throw new Error([...problemas].slice(0, 14).join('\n'));
@@ -222,7 +245,7 @@ async function escogerCopia(p, suyo) {
 
 /** Lo que hay por fuera de los módulos, y Finanzas. */
 async function finanzas(t, letra) {
-  const { p, tocar, boton } = t;
+  const { p, tocar, boton, escoger } = t;
   const { mirar, ir, subir, cerrar, cerrarUna, terminar } = await recorrer(t, letra);
   await mirar('Inicio');
   await tocar('Tienda');
@@ -242,32 +265,102 @@ async function finanzas(t, letra) {
   await tocar('Inicio');
   await tocar('Abrir Finanzas');
   await mirar('Resumen');
+  await escoger('Seis meses');
+  await p.getByText('Ver los seis meses en una tabla').tap();
+  await mirar('Resumen, seis meses');
+  await subir();
+  await boton('Mes anterior').tap();
+  await mirar('Resumen, otro mes');
+  await subir();
+  const varias = (await p.locator('.en-cuentas').count()) > 0;
+  await tocar('Cuentas');
+  await mirar('Cuentas');
+  await tocar('Nueva cuenta');
+  await mirar('Cuenta nueva');
+  await cerrarUna();
+  if (varias) {
+    await tocar('Pasar plata de una a otra');
+    await mirar('Traslado');
+    await cerrarUna();
+    await p.locator('.hoja .fila').last().tap();
+    await mirar('Una cuenta');
+    await tocar('Corregir saldo');
+    await mirar('Corregir el saldo');
+    await cerrarUna();
+    await tocar(/^Cambiar /);
+    await mirar('Cambiar cuenta');
+    await tocar('Quitar esta cuenta');
+    await mirar('Quitar una cuenta');
+    await cerrarUna();
+    await cerrarUna();
+    await cerrarUna();
+    await cerrar();
+  } else await cerrar();
+
   await ir('Movimientos');
   await mirar('Movimientos');
   await subir();
-  await p.locator('.fila').first().tap();
+  await p.locator('.dia .fila').first().tap();
   await mirar('Cambiar movimiento');
   await cerrar();
-  await ir('Presupuestos');
-  await mirar('Presupuestos');
-  await p.locator('.limites button').first().tap();
-  await mirar('Límite');
+  await p.getByLabel('Buscar en tus movimientos').fill('nada que ver');
+  await mirar('Buscar sin suerte');
+  await tocar('Ver todos');
+  await tocar('Volver a este mes');
+  await tocar('Mes siguiente');
+  await tocar('Mes siguiente');
+  await mirar('Un mes sin nada');
+  await tocar('Volver a este mes');
+  await mirar('Movimientos de este mes');
+
+  await ir('Presupuesto');
+  await mirar('Presupuesto');
+  await subir();
+  await tocar(varias ? 'Cambiar' : 'Poner un tope');
+  await mirar('Tope');
   await cerrar();
+  await p.locator('.limites button').first().tap();
+  await mirar('Una categoría');
+  await p.locator('.recuadro').tap();
+  await mirar('Límite');
+  await cerrarUna();
+  await tocar(/^Cambiar /);
+  await mirar('Cambiar categoría');
+  await cerrarUna();
+  await cerrar();
+  await tocar('Nuevo pago fijo');
+  await mirar('Pago fijo nuevo');
+  await cerrar();
+  if (varias) {
+    await p.locator('.fila', { hasText: 'Cada mes' }).first().tap();
+    await mirar('Cambiar pago fijo');
+    await cerrar();
+  }
+
   await ir('Metas');
   await mirar('Metas');
-  for (const [n, que] of [[/^Aportar a /, 'Aporte'], [/^Anotar un pago de /, 'Pago'], ['Nueva deuda', 'Deuda nueva']]) {
+  for (const [n, que] of [[/^Aportar a /, 'Aporte'], [/^Anotar un pago de /, 'Pago'], ['Nueva meta', 'Meta nueva'], ['Nueva deuda', 'Deuda nueva']]) {
     await boton(n).last().tap();
+    if (que === 'Pago') await p.getByRole('switch').tap();
     await mirar(que);
     await cerrar();
   }
-  await p.locator('.avance-datos').last().tap();
-  await mirar('Cambiar deuda');
-  await cerrar();
-  await p.locator('.avance-datos').first().tap();
-  await mirar('Cambiar meta');
-  await cerrar();
+  for (const [cual, que] of [['first', 'meta'], ['last', 'deuda']]) {
+    await p.locator('.avance-datos')[cual]().tap();
+    await mirar(`Una ${que}`);
+    await tocar(`Cambiar la ${que}`);
+    await mirar(`Cambiar ${que}`);
+    await cerrarUna();
+    await cerrar();
+  }
+
   await ir('Anotar');
   await mirar('Anotar');
+  await p.getByRole('group', { name: 'Categoría' }).getByRole('button').first().tap();
+  await tocar('Más categorías');
+  await tocar('Más');
+  await tocar('7');
+  await mirar('Anotar, con todo abierto');
   await tocar('Otra categoría');
   await mirar('Categoría nueva');
   await cerrarUna();
@@ -282,7 +375,7 @@ async function finanzas(t, letra) {
 /** Lo que se ve la primera vez, y traer los datos de Avocado desde los Ajustes. */
 async function primeraVez(t, letra, suyo) {
   const { p, tocar } = t;
-  const { mirar, terminar } = await recorrer(t, letra);
+  const { mirar, ir, terminar } = await recorrer(t, letra);
   await mirar('Inicio sin nada');
   await tocar('Tienda');
   await mirar('Tienda, sin agregar nada');
@@ -299,6 +392,16 @@ async function primeraVez(t, letra, suyo) {
   await tocar('Volver');
   await tocar('Inicio');
   await mirar('Inicio, después de traer');
+  await tocar('Tienda');
+  await tocar('Agregar Finanzas');
+  await p.locator('.aviso', { hasText: 'Finanzas ya está en Inicio' }).waitFor();
+  await p.reload();
+  await p.evaluate((l) => { document.documentElement.style.fontSize = `${l}px`; }, letra);
+  await tocar('Abrir Finanzas');
+  for (const n of ['Resumen', 'Movimientos', 'Presupuesto', 'Metas']) {
+    await ir(n);
+    await mirar(`Finanzas sin nada, ${n}`);
+  }
   terminar();
 }
 

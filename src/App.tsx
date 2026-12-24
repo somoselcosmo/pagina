@@ -4,7 +4,7 @@ import { crecerEncima } from './base/movimiento';
 import { pendiente } from './base/version';
 import { useCapa } from './base/useCapa';
 import type { IdModulo } from './modulos/catalogo';
-import type { VistaFinanzas } from './modulos/finanzas/Finanzas';
+import type { VistaFinanzas } from './modulos/finanzas/contexto';
 import { usePaquete } from './modulos/paquetes';
 import Ajustes from './pantallas/Ajustes';
 import Inicio from './pantallas/Inicio';

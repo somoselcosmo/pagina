@@ -1,6 +1,6 @@
 /* Cómo se mueve la app: lo que entra, lo que sale y lo que se llena. Que se vea, que no estorbe y que se pueda apagar. */
 import { ejemplo, ejemploComida } from '../ejemplo.mjs';
-import { ALIMENTOS, cierto, correr, guardado, HOY, igual, prueba, sembrar } from './ayuda.mjs';
+import { ALIMENTOS, arrastrar, cierto, correr, guardado, HOY, igual, prueba, sembrar } from './ayuda.mjs';
 
 const comida = ejemploComida(HOY, ALIMENTOS);
 const lleno = { datos: ejemplo(HOY), comida };
@@ -145,6 +145,7 @@ prueba('dos hojas que se cierran seguidas salen las dos, y la de abajo sigue sir
   await preparar(p);
   await tocar('Abrir Finanzas');
   await ir(p, 'Anotar');
+  await tocar('Más categorías');
   /** Abre las dos y cierra la de encima; `despues` corre un momento más tarde, cuando esa todavía va saliendo. */
   const conDos = async (despues) => {
     await tocar('Otra categoría');
@@ -163,6 +164,107 @@ prueba('dos hojas que se cierran seguidas salen las dos, y la de abajo sigue sir
   await p.waitForFunction(() => document.querySelectorAll('.hoja').length === 1);
   igual(await conDos('cerrar'), [[true, true], [true, true]]);
   await sinRastro(p);
+});
+
+prueba('las secciones de Finanzas y los meses entran por su lado', lleno, async ({ p, tocar }) => {
+  await tocar('Abrir Finanzas');
+  await p.waitForFunction(() => !document.querySelector('.pantalla').getAnimations().length);
+  const mover = async (toque, donde) => {
+    await toque();
+    const [anima, ancho] = await p.evaluate((donde) => [
+      document.querySelector(donde).getAnimations().map((a) => a.animationName),
+      document.scrollingElement.scrollWidth - innerWidth,
+    ], donde);
+    cierto(ancho <= 0, 'la página se corre hacia los lados');
+    await p.waitForFunction((donde) => !document.querySelector(donde).getAnimations().length, donde);
+    return anima;
+  };
+  const seccion = (n) => mover(() => ir(p, n), 'main.contenido');
+  igual(await seccion('Movimientos'), ['desde-derecha']);
+  igual(await seccion('Metas'), ['desde-derecha']);
+  igual(await seccion('Presupuesto'), ['desde-izquierda']);
+  igual(await mover(() => tocar('Opciones de Finanzas'), 'main.contenido'), ['desde-derecha']);
+  igual(await mover(() => tocar('Volver al resumen'), 'main.contenido'), ['desde-izquierda']);
+  igual(await mover(() => tocar('Mes anterior'), '.mes-nombre span'), ['desde-izquierda']);
+  igual(await mover(() => tocar('Mes siguiente'), '.mes-nombre span'), ['desde-derecha']);
+  await ir(p, 'Movimientos');
+  igual(await mover(() => tocar('Mes anterior'), '.lista-dias'), ['desde-izquierda']);
+});
+
+prueba('una hoja se cierra bajándola con el dedo, y con algo a medio escribir no', lleno, async ({ p, tocar }) => {
+  await preparar(p);
+  await tocar('Abrir Finanzas');
+  await ir(p, 'Metas');
+  await tocar('Nueva meta');
+  await quieta(p);
+  const cabeza = await p.locator('.hoja-cabeza').boundingBox();
+  const [x, y] = [cabeza.x + 60, cabeza.y + 20];
+  const dondeVa = () => p.locator('.hoja').evaluate((h) => Math.round(new DOMMatrix(getComputedStyle(h).transform).m42));
+  // Sigue al dedo. Si bajó poquito y despacio, se devuelve.
+  const poco = await arrastrar(p, [x, y], [x, y + 70], { ms: 500, alFinal: dondeVa });
+  cierto(Math.abs(poco - 70) < 6, `con el dedo 70 más abajo, la hoja bajó ${poco}`);
+  await p.waitForFunction(() => !document.querySelector('.hoja').getAnimations().length);
+  igual([await p.locator('.hoja').count(), await dondeVa()], [1, 0]);
+  // Con algo escrito baja menos que el dedo y siempre se devuelve.
+  await p.getByLabel('Nombre').fill('Viaje al mar');
+  const pesa = await arrastrar(p, [x, y], [x, y + 300], { alFinal: dondeVa });
+  cierto(pesa > 40 && pesa < 100, `a medio escribir, la hoja bajó ${pesa}`);
+  await p.waitForFunction(() => !document.querySelector('.hoja').getAnimations().length);
+  igual([await p.locator('.hoja').count(), await dondeVa(), await p.getByLabel('Nombre').inputValue()], [1, 0, 'Viaje al mar']);
+  await p.getByLabel('Nombre').fill('');
+  await arrastrar(p, [x, y], [x, y + 220]);
+  await sinRastro(p);
+  igual((await guardado(p, 'finanzas')).metas.length, lleno.datos.metas.length);
+});
+
+prueba('lo que se elimina se ve salir de la lista, y lo que solo se deja de ver no', lleno, async ({ p, tocar }) => {
+  await tocar('Abrir Finanzas');
+  await ir(p, 'Movimientos');
+  await p.evaluate(() => {
+    window.salieron = [];
+    new MutationObserver((l) => l.forEach((m) => m.addedNodes.forEach((n) => n.matches?.('.filas > .saliendo') && window.salieron.push([n.textContent, n.inert, n.getAnimations().map((a) => a.animationName).join()])))).observe(document, { childList: true, subtree: true });
+  });
+  await p.locator('.dia .fila', { hasText: 'Mercado' }).first().tap();
+  const [monto, nota] = [await p.getByLabel('Monto en pesos').inputValue(), await p.getByLabel('Nota (opcional)').inputValue()];
+  await tocar('Eliminar este movimiento');
+  await p.waitForFunction(() => window.salieron.length);
+  await sinRastro(p);
+  igual(await p.evaluate(() => window.salieron.map(([, ...x]) => x)), [[true, 'recogerse']]);
+  const dice = await p.evaluate(() => window.salieron[0][0]);
+  cierto(dice.includes(monto) && dice.includes(nota), `salió otro: ${dice}`);
+  await p.locator('.filas > .saliendo').waitFor({ state: 'detached' });
+  // Cambiar de mes, filtrar o buscar no elimina nada.
+  await tocar('Mes anterior');
+  await tocar('Ingresos');
+  await p.getByLabel('Buscar en tus movimientos').fill('nada que ver');
+  await p.getByText('No hay nada con').waitFor();
+  igual(await p.evaluate(() => window.salieron.length), 1);
+});
+
+prueba('al marranito le entra una moneda con un ingreso, y le sale con un gasto', lleno, async ({ p, tocar, teclear, escoger }) => {
+  await preparar(p);
+  await tocar('Abrir Finanzas');
+  await quieta(p);
+  await p.evaluate(() => {
+    window.vio = [];
+    addEventListener('animationstart', (e) => /^m-(cae|sale|salta)$/.test(e.animationName) && window.vio.push(e.animationName));
+  });
+  const anotar = async (tipo, categoria) => {
+    await ir(p, 'Anotar');
+    await escoger(tipo);
+    await teclear('20000');
+    await tocar(categoria);
+    await tocar(`Anotar ${tipo.toLowerCase()}`);
+    await p.waitForFunction(() => window.vio.includes('m-salta'));
+    await quieta(p);
+    return p.evaluate(() => window.vio.splice(0));
+  };
+  igual(await anotar('Ingreso', 'Salario'), ['m-cae', 'm-salta']);
+  igual(await anotar('Gasto', 'Mercado'), ['m-sale', 'm-salta']);
+  // Un toque también le hace gracia.
+  await p.locator('.marranito').tap();
+  await p.waitForFunction(() => window.vio.includes('m-salta'));
+  igual(await p.evaluate(() => window.vio), ['m-salta']);
 });
 
 prueba('al anotar una comida, el aguacate se va llenando', lleno, async ({ p, tocar }) => {
@@ -216,7 +318,7 @@ prueba('un aviso sale, se va solo y el nuevo reemplaza al anterior', lleno, asyn
 });
 
 /** Un paseo por casi todo, tocando lo que abre, cierra, llena o cuenta. `mirar` se llama en cada parada. */
-async function pasear({ p, tocar, opcion, atras }, mirar) {
+async function pasear({ p, tocar, opcion, escoger, atras }, mirar) {
   const hoja = async (n) => {
     await tocar(n);
     await mirar(`la hoja de «${n}»`);
@@ -230,8 +332,24 @@ async function pasear({ p, tocar, opcion, atras }, mirar) {
   await tocar('Inicio');
   await tocar('Abrir Finanzas');
   await mirar('Resumen');
+  await tocar('Esconder las cifras');
+  await mirar('Resumen, con las cifras escondidas');
+  await tocar('Esconder las cifras');
   await tocar('Mes anterior');
   await mirar('Otro mes');
+  await escoger('Seis meses');
+  await mirar('Seis meses');
+  await p.getByText('Ver los seis meses en una tabla').tap();
+  await mirar('La tabla de los seis meses');
+  await ir(p, 'Movimientos');
+  await mirar('Movimientos');
+  await tocar('Gastos');
+  await mirar('Solo los gastos');
+  await ir(p, 'Presupuesto');
+  await mirar('Presupuesto');
+  await p.locator('.limites button').first().tap();
+  await mirar('Una categoría');
+  await p.keyboard.press('Escape');
   await ir(p, 'Metas');
   await mirar('Metas');
   await hoja('Nueva meta');

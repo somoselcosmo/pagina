@@ -1,0 +1,114 @@
+/*
+ * Los colores y la letra de Finanzas. Es hermana de Alimentación (Avocado): la misma letra, tarjetas redondas y
+ * botones en forma de pastilla, pero en azul y con una moneda de color mango. Solo valen mientras se ve el módulo.
+ * Los contrastes están medidos en pruebas/contraste.test.ts: si cambias un color, corre `npm test`.
+ */
+
+@font-face {
+  font-family: 'Nunito Finanzas';
+  src: url('../letra/nunito-finanzas.woff2') format('woff2');
+  font-weight: 500 900;
+  font-display: block;
+}
+
+:root[data-modulo='finanzas'] {
+  --fondo: #eef2fb;
+  --panel: #ffffff;
+  --panel-suave: #e3e9f7;
+  --texto: #17233f;
+  --texto-2: #55627e;
+  --linea: #dae2f3;
+  --linea-fuerte: #afbddd;
+  --borde: #7d8aa8;
+
+  --anil: #3158bc;
+  --sobre-anil: #ffffff;
+  --anil-texto: #2a4fb0;
+  --anil-suave: #dfe7f9;
+  --vivo: #3a64cc;
+  --anterior: #7d8aa8;
+
+  --mango: #ffb91f;
+  --mango-borde: #d98e00;
+  --sobre-mango: #17233f;
+
+  --entro: #0e8f6e;
+  --entro-texto: #0b6b55;
+  --salio: #d0661b;
+  --bien: #1f7a4d;
+  --alerta: #8a5200;
+  --alerta-viva: #b86e00;
+  --peligro: #b3301f;
+  --boton-peligro: #b3301f;
+
+  --aviso: #17233f;
+  --sobre-aviso: #ffffff;
+  --sobre-aviso-2: #ffcf66;
+  --velo: rgb(14 20 36 / 0.5);
+  --redondo: 14px;
+}
+
+:root[data-modulo='finanzas'][data-tema='oscuro'] {
+  --fondo: #0e1424;
+  --panel: #182037;
+  --panel-suave: #26314f;
+  --texto: #e9eefa;
+  --texto-2: #a9b5d1;
+  --linea: #283352;
+  --linea-fuerte: #4a5a88;
+  --borde: #7686b0;
+
+  --anil: #8fb0ff;
+  --sobre-anil: #101a33;
+  --anil-texto: #a9c1ff;
+  --anil-suave: #25304f;
+  --vivo: #8fb0ff;
+  --anterior: #7686b0;
+
+  --mango: #ffc44a;
+  --mango-borde: #c98a0c;
+
+  --entro: #35b48f;
+  --entro-texto: #6fd6a6;
+  --salio: #e6894b;
+  --bien: #7fdba8;
+  --alerta: #ffcb66;
+  --alerta-viva: #f2b84b;
+  --peligro: #ff9a85;
+  --boton-peligro: #c23a2b;
+
+  --aviso: #e9eefa;
+  --sobre-aviso: #17233f;
+  --sobre-aviso-2: #2a4fb0;
+  --velo: rgb(4 7 15 / 0.66);
+}
+
+/* ---- Las categorías: --c pinta barras, y el dibujo va con --ct sobre una ficha --cs ---- */
+
+[data-color='verde'] { --c: #0c994f; --cs: #daf5e0; --ct: #006e35; }
+[data-color='naranja'] { --c: #c56004; --cs: #fee8db; --ct: #8d4302; }
+[data-color='azul'] { --c: #407fdb; --cs: #e2eeff; --ct: #2759a2; }
+[data-color='morado'] { --c: #8a69d1; --cs: #eee9fe; --ct: #63489a; }
+[data-color='dorado'] { --c: #a87f00; --cs: #f9eccf; --ct: #735601; }
+[data-color='rojo'] { --c: #cc5355; --cs: #fee6e5; --ct: #963538; }
+[data-color='magenta'] { --c: #ae5bb1; --cs: #fce4fc; --ct: #7f3c81; }
+[data-color='rosado'] { --c: #c45579; --cs: #fee6eb; --ct: #903755; }
+[data-color='turquesa'] { --c: #079298; --cs: #cff6f7; --ct: #00686c; }
+[data-color='cafe'] { --c: #a67356; --cs: #f9e9e1; --ct: #785039; }
+[data-color='oliva'] { --c: #778a28; --cs: #eaf0d9; --ct: #546310; }
+[data-color='gris'] { --c: #758195; --cs: #eaedf3; --ct: #525b6b; }
+
+:root[data-tema='oscuro'] {
+  [data-color='verde'] { --c: #5abc7a; --cs: #1c3c26; --ct: #a1dfb1; }
+  [data-color='naranja'] { --c: #e68a4e; --cs: #4a2b18; --ct: #febe97; }
+  [data-color='azul'] { --c: #6da5f8; --cs: #223550; --ct: #b0d0ff; }
+  [data-color='morado'] { --c: #ac92ef; --cs: #372e4d; --ct: #d2c3fe; }
+  [data-color='dorado'] { --c: #ca9d2a; --cs: #41320e; --ct: #e8ca89; }
+  [data-color='rojo'] { --c: #ed807e; --cs: #4d2827; --ct: #febab6; }
+  [data-color='magenta'] { --c: #d085d2; --cs: #432a43; --ct: #edbaee; }
+  [data-color='rosado'] { --c: #e6809e; --cs: #4a2832; --ct: #feb7c9; }
+  [data-color='turquesa'] { --c: #0dbbc2; --cs: #003c3f; --ct: #82e0e5; }
+  [data-color='cafe'] { --c: #c8997f; --cs: #403028; --ct: #e7c6b4; }
+  [data-color='oliva'] { --c: #9caf5e; --cs: #31371d; --ct: #c7d5a0; }
+  [data-color='gris'] { --c: #9ba5b8; --cs: #31343a; --ct: #c7cedb; }
+}

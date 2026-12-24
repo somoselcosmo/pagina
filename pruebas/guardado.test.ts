@@ -335,7 +335,7 @@ describe('borrar datos de salud', () => {
     await alimentacion.cambiar((d) => ponerAgua(aceptar(d), HOY, 500));
     const texto = copiaDeAqui();
     await traer(leerArchivo(texto), 'reemplazar');
-    expect(antes.valor()).toMatchObject({ finanzas: { version: 1 }, alimentacion: { version: 1 } });
+    expect(antes.valor()).toMatchObject({ finanzas: { version: 2 }, alimentacion: { version: 1 } });
     await borrarDatos('alimentacion');
     expect(await leerCajon('alimentacion')).toBeUndefined();
     expect(antes.valor()).not.toHaveProperty('alimentacion');

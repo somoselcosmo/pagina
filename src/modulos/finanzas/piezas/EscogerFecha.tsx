@@ -1,5 +1,15 @@
-import { diaCercano, fechaCorta, sumarDias } from '../base/fechas';
-import Icono from './Icono';
+import type { MouseEvent } from 'react';
+import { diaCercano, fechaCorta, sumarDias } from '../../../base/fechas';
+import Icono from '../../../piezas/Icono';
+
+/** Al tocar en cualquier parte del campo se abre el calendario del celular. */
+export function abrirCalendario(e: MouseEvent<HTMLInputElement>) {
+  try {
+    e.currentTarget.showPicker();
+  } catch {
+    /* este navegador lo abre a su manera */
+  }
+}
 
 interface Props {
   fecha: string;
@@ -33,13 +43,7 @@ export default function EscogerFecha({ fecha, hoy, alCambiar, hasta }: Props) {
             const f = e.target.value;
             if (f && !(hasta && f > hasta)) alCambiar(f);
           }}
-          onClick={(e) => {
-            try {
-              e.currentTarget.showPicker();
-            } catch {
-              /* este navegador abre el calendario a su manera */
-            }
-          }}
+          onClick={abrirCalendario}
         />
       </label>
     </div>

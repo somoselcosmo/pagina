@@ -1,18 +1,25 @@
 import { useCajon } from '../../base/cajon';
-import { mesDe, mesEnFrase } from '../../base/fechas';
-import { dinero, porciento } from '../../base/formato';
+import { mesDe, mesEnFrase, sumarDias } from '../../base/fechas';
+import { porciento } from '../../base/formato';
 import Cifra from '../../piezas/Cifra';
-import { presupuestosDelMes, resumenMes, saldo } from './cuentas';
+import { presupuestosDelMes, saldo } from './cuentas';
 import { finanzas } from './datos';
-import Estado from './Estado';
+import { pendientes } from './fijos';
+import { cuandoToca } from './frases';
 import { estaVacio } from './leer';
+import Marranito from './piezas/Marranito';
+import { Estado } from './piezas/partes';
+import { usePlata } from './piezas/plata';
+import { marcha } from './ritmo';
 
 /** Lo de Finanzas que se ve en Inicio, sin entrar al módulo. */
 export default function TarjetaFinanzas({ hoy, alAbrir, alAnotar }: { hoy: string; alAbrir: () => void; alAnotar: () => void }) {
   const datos = useCajon(finanzas);
+  const p = usePlata();
   const mes = mesDe(hoy);
-  const r = resumenMes(datos, mes);
-  const apretado = presupuestosDelMes(datos, mes).conLimite.find((p) => p.estado !== 'bien');
+  const m = marcha(datos, mes, hoy);
+  const apretado = presupuestosDelMes(datos, mes).conLimite.find((x) => x.estado !== 'bien');
+  const [viene] = pendientes(datos, hoy, sumarDias(hoy, 3));
   return (
     <section className="panel tarjeta-modulo modulo-finanzas" aria-labelledby="t-finanzas">
       <h2 id="t-finanzas" className="tarjeta-abrir">
@@ -25,10 +32,21 @@ export default function TarjetaFinanzas({ hoy, alAbrir, alAnotar }: { hoy: strin
         <p>Todavía no has anotado nada.</p>
       ) : (
         <>
-          <p className="suave">Saldo disponible</p>
-          <Cifra texto={dinero(saldo(datos))} tamano={46} />
+          <div className="tarjeta-mes">
+            <div>
+              <p className="suave">Tienes hoy</p>
+              <Cifra texto={p.plata(saldo(datos, hoy))} tamano={46} />
+            </div>
+            <Marranito parte={m.estado === 'pasado' ? 1 : m.parte} cara={m.estado === 'vacio' ? 'dormido' : m.estado === 'pasado' ? 'mal' : 'bien'} />
+          </div>
           <p>
-            Gastos de {mesEnFrase(mes, hoy)}: <strong>{dinero(r.gastos)}</strong>
+            En {mesEnFrase(mes, hoy)} has gastado <strong>{p.plata(m.gastos)}</strong>.
+            {viene && (
+              <>
+                {' '}
+                {viene.fecha < hoy ? 'Falta anotar' : cuandoToca(viene.fecha, hoy)} {viene.nombre}: <strong>{p.plata(viene.monto)}</strong>.
+              </>
+            )}
           </p>
           {apretado && (
             <Estado estado={apretado.estado}>

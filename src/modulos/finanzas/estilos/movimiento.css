@@ -1,0 +1,227 @@
+/*
+ * El movimiento de Finanzas. Contesta a lo que hizo la persona, con los tiempos de toda la app
+ * (src/estilos/movimiento.css). El del marranito está en marranito.css.
+ */
+
+/* ---- Cambiar de sección ---- */
+
+[data-modulo='finanzas'] .pantalla > .cabeza {
+  animation: none;
+}
+
+[data-modulo='finanzas'] .pantalla[data-paso] > .contenido[data-giro='adelante'] {
+  animation: desde-derecha 0.28s var(--suave);
+}
+
+[data-modulo='finanzas'] .pantalla[data-paso] > .contenido[data-giro='atras'] {
+  animation: desde-izquierda 0.28s var(--suave);
+}
+
+/* ---- Tocar ---- */
+
+.opcion,
+.teclas button,
+.boton-hecho,
+.boton-mas,
+.colores button,
+.dibujos button,
+.recuadro,
+.en-cuentas button,
+.interruptor input,
+.interruptor input::before {
+  transition:
+    transform 0.12s ease,
+    background-color 0.15s ease,
+    border-color 0.15s ease,
+    box-shadow 0.15s ease,
+    color 0.15s ease;
+}
+
+.interruptor input::before {
+  transition-duration: 0.22s;
+  transition-timing-function: var(--suave);
+}
+
+:is(.opcion, .en-cuentas button):active {
+  transform: scale(0.96);
+}
+
+.teclas button:active {
+  transform: scale(0.94);
+  transition-duration: 0s;
+}
+
+:is(.boton-hecho, .boton-mas, .colores button, .dibujos button):active {
+  transform: scale(0.88);
+}
+
+.recuadro:active {
+  transform: scale(0.98);
+}
+
+/* Un renglón se marca de una al tocarlo y se despinta despacio. */
+.fila,
+.enlace {
+  transition: background-color 0.3s ease, color 0.15s ease;
+}
+
+.fila:active {
+  transition-duration: 0s;
+}
+
+/* El dibujo que se escoge da un brinquito, y el de la muestra cambia de color. */
+.opcion[aria-pressed='true'] .ficha,
+.dibujos [aria-pressed='true'] > *,
+.con-muestra .ficha .icono {
+  animation: brotar 0.25s cubic-bezier(0.3, 1.4, 0.5, 1);
+}
+
+.con-muestra .ficha {
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.campo :is(input, select),
+.nota,
+.buscador {
+  transition: border-color 0.15s ease;
+}
+
+/* Falta algo: el campo dice que no con la cabeza. */
+.monto-grande:has(.error) label,
+.campo [aria-invalid='true'],
+.grupo:has(.error) .opciones {
+  animation: negar 0.32s ease-out;
+}
+
+@keyframes negar {
+  20% {
+    transform: translateX(-6px);
+  }
+  50% {
+    transform: translateX(5px);
+  }
+  80% {
+    transform: translateX(-2px);
+  }
+}
+
+/* ---- Lo que entra y sale de una lista ---- */
+
+/* Lo que se acaba de guardar queda pintado un momento. */
+.fila-nueva {
+  animation: pintarse 1.8s ease-out;
+}
+
+@keyframes pintarse {
+  0%,
+  40% {
+    background-color: var(--anil-suave);
+  }
+}
+
+/* Lo que se quita se recoge, y lo de abajo sube a ocupar su lugar. */
+.filas > .saliendo {
+  overflow: clip;
+  animation: recogerse 0.32s var(--suave) forwards;
+}
+
+@keyframes recogerse {
+  from {
+    max-height: 90px;
+  }
+  60% {
+    opacity: 0;
+  }
+  to {
+    max-height: 0;
+    opacity: 0;
+    transform: translateX(28px);
+  }
+}
+
+/* Lo que se marcó como pagado se alcanza a ver con su chulo. */
+.filas > .saliendo .boton-hecho {
+  border-color: var(--anil);
+  background: var(--anil);
+  color: var(--sobre-anil);
+  animation: brotar 0.25s cubic-bezier(0.3, 1.4, 0.5, 1);
+}
+
+/* ---- Lo que se llena ---- */
+
+.medidor span {
+  transition: width 0.6s var(--suave), background-color 0.3s ease;
+  animation: llenarse 0.6s var(--suave);
+}
+
+@keyframes llenarse {
+  from {
+    width: 0;
+  }
+}
+
+.anillo .anillo-avance {
+  transition: stroke-dasharray 0.7s var(--suave), stroke 0.3s ease;
+  animation: cerrarse 0.7s var(--suave);
+}
+
+@keyframes cerrarse {
+  from {
+    stroke-dasharray: 0 100;
+  }
+}
+
+.meses i {
+  transform-origin: 50% 100%;
+  transition: height 0.4s var(--suave);
+  animation: crecer 0.45s var(--suave) both;
+}
+
+/* Las barras suben desde la línea, una detrás de otra, y las líneas se van dibujando. */
+.tramo path {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: crecer 0.5s calc(var(--turno, 0) * 40ms) var(--suave) both;
+}
+
+@keyframes crecer {
+  from {
+    transform: scaleY(0);
+  }
+}
+
+.tramo .zona {
+  transition: fill 0.15s ease;
+}
+
+.grafica .linea-ahora,
+.grafica .linea-antes {
+  stroke-dasharray: 1;
+  animation: trazarse 0.9s var(--suave);
+}
+
+@keyframes trazarse {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+
+/* ---- Lo que se despliega ---- */
+
+.tabla summary::before {
+  transition: transform 0.15s ease;
+}
+
+.tabla {
+  interpolate-size: allow-keywords;
+}
+
+.tabla::details-content {
+  height: 0;
+  overflow: clip;
+  transition: height 0.25s var(--suave), content-visibility 0.25s allow-discrete;
+}
+
+.tabla[open]::details-content {
+  height: auto;
+}

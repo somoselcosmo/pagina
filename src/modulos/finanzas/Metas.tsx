@@ -1,110 +1,138 @@
-import { mesDe, nombreMes } from '../../base/fechas';
-import { dinero, porciento } from '../../base/formato';
+import type { ReactNode } from 'react';
 import Icono from '../../piezas/Icono';
-import Medidor from '../../piezas/Medidor';
+import { aspecto, type Color } from './categorias';
+import { useFinanzas } from './contexto';
 import { avanceMeta, deudasDe } from './cuentas';
-import Estado from './Estado';
-import type { Abrir } from './hojas';
-import type { DatosFinanzas, TipoDeuda } from './tipos';
+import { proximoPago } from './fijos';
+import { cuandoToca } from './frases';
+import { FaltaMeta } from './hojas/HojasMeta';
+import Anillo from './piezas/Anillo';
+import Dibujo, { type NombreDibujo } from './piezas/Dibujo';
+import { BotonNuevo, Estado, Seccion, Vacio } from './piezas/partes';
+import { usePlata } from './piezas/plata';
+import type { TipoDeuda } from './tipos';
 
-export default function Metas({ datos, hoy, abrir }: { datos: DatosFinanzas; hoy: string; abrir: Abrir }) {
+export default function Metas() {
+  const { datos, hoy, abrir } = useFinanzas();
+  const p = usePlata();
+  const ahorrado = datos.metas.reduce((t, m) => t + avanceMeta(m, hoy).ahorrado, 0);
   return (
     <>
-      <section className="panel">
-        <h2>Metas de ahorro</h2>
-        {datos.metas.length === 0 && (
-          <p className="vacio">Pon una meta, como un viaje o un fondo para emergencias, y ve anotando lo que apartas.</p>
+      <Seccion titulo="Metas de ahorro">
+        {datos.metas.length === 0 && <Vacio>Pon una meta, como un viaje o un fondo para emergencias, y ve anotando lo que apartas.</Vacio>}
+        {datos.metas.length > 1 && (
+          <p className="total-limites">
+            Entre todas llevas <b>{p.plata(ahorrado)}</b>.
+          </p>
         )}
-        <ul className="avances">
-          {datos.metas.map((m) => {
-            const a = avanceMeta(m, hoy);
-            return (
-              <li key={m.id}>
-                <button type="button" className="avance-datos" onClick={() => abrir({ que: 'meta', id: m.id })}>
-                  <span className="limite-nombre">
-                    {m.nombre}<Icono nombre="lapiz" tamano={16} />
-                  </span>
-                  <span className="limite-cifras">{porciento(a.parte)}</span>
-                  <Medidor parte={a.parte} tono={a.cumplida ? 'bien' : ''} />
-                  <span className="avance-detalle">
-                    {dinero(a.ahorrado)} de {dinero(m.objetivo)}
-                  </span>
-                  {a.cumplida ? (
-                    <Estado estado="bien">Meta cumplida</Estado>
-                  ) : (
-                    <span className="avance-detalle">
-                      {a.porMes !== null
-                        ? `Aparta ${dinero(a.porMes)} al mes y llegas en ${nombreMes(mesDe(m.fechaLimite)).toLowerCase()}`
-                        : a.vencida
-                          ? `Faltan ${dinero(a.falta)} y la fecha ya pasó`
-                          : `Faltan ${dinero(a.falta)}`}
-                    </span>
-                  )}
-                  <span className="oculto">Ver o cambiar la meta</span>
-                </button>
-                <button
-                  type="button"
-                  className="boton boton-suave boton-corto"
-                  onClick={() => abrir({ que: 'aporte', id: m.id, retirar: a.cumplida })}
-                  aria-label={a.cumplida ? `Retirar de ${m.nombre}` : `Aportar a ${m.nombre}`}
+        {datos.metas.length > 0 && (
+          <ul className="filas avances">
+            {datos.metas.map((m) => {
+              const a = avanceMeta(m, hoy);
+              return (
+                <Avance
+                  key={m.id}
+                  nombre={m.nombre}
+                  parte={a.parte}
+                  {...aspecto(m.nombre, m)}
+                  cifras={
+                    <>
+                      <b>{p.plata(a.ahorrado)}</b> de {p.plata(m.objetivo)}
+                    </>
+                  }
+                  alTocar={() => abrir({ que: 'meta', id: m.id })}
+                  boton={!a.cumplida && { etiqueta: `Aportar a ${m.nombre}`, accion: () => abrir({ que: 'aporte', id: m.id }) }}
                 >
-                  {a.cumplida ? 'Retirar' : 'Aportar'}
-                </button>
-              </li>
-            );
-          })}
-        </ul>
-        <button type="button" className="boton boton-suave boton-con-icono" onClick={() => abrir({ que: 'meta' })}>
-          <Icono nombre="mas" tamano={20} /> Nueva meta
-        </button>
-      </section>
+                  <FaltaMeta m={m} />
+                </Avance>
+              );
+            })}
+          </ul>
+        )}
+        <BotonNuevo alTocar={() => abrir({ que: 'editar-meta' })}>Nueva meta</BotonNuevo>
+      </Seccion>
 
-      <section className="panel">
-        <h2>Deudas y préstamos</h2>
-        {datos.deudas.length === 0 && <p className="vacio">Lleva la cuenta de lo que debes, de lo que te deben y de cada pago.</p>}
-        <Lado datos={datos} tipo="debo" titulo="Lo que debo" abrir={abrir} />
-        <Lado datos={datos} tipo="medeben" titulo="Lo que me deben" abrir={abrir} />
-        <button type="button" className="boton boton-suave boton-con-icono" onClick={() => abrir({ que: 'deuda' })}>
-          <Icono nombre="mas" tamano={20} /> Nueva deuda
-        </button>
-      </section>
+      <Seccion titulo="Deudas y préstamos">
+        {datos.deudas.length === 0 && <Vacio>Lleva la cuenta de lo que debes, de lo que te deben y de cada pago.</Vacio>}
+        <Lado tipo="debo" titulo="Lo que debo" icono="tarjeta" color="rojo" />
+        <Lado tipo="medeben" titulo="Lo que me deben" icono="persona" color="turquesa" />
+        <BotonNuevo alTocar={() => abrir({ que: 'editar-deuda' })}>Nueva deuda</BotonNuevo>
+      </Seccion>
     </>
   );
 }
 
-function Lado({ datos, tipo, titulo, abrir }: { datos: DatosFinanzas; tipo: TipoDeuda; titulo: string; abrir: Abrir }) {
+function Lado({ tipo, titulo, icono, color }: { tipo: TipoDeuda; titulo: string; icono: NombreDibujo; color: Color }) {
+  const { datos, hoy, abrir } = useFinanzas();
+  const p = usePlata();
   const { lista, pendiente } = deudasDe(datos, tipo);
   if (!lista.length) return null;
   return (
-    <>
+    <div>
       <h3 className="lado">
         <span>{titulo}</span>
-        <span>{pendiente > 0 ? `Pendiente ${dinero(pendiente)}` : 'Todo pagado'}</span>
+        {lista.length > 1 && <span>{pendiente > 0 ? `Faltan ${p.plata(pendiente)}` : 'Todo pagado'}</span>}
       </h3>
-      <ul className="avances">
-        {lista.map(({ deuda: d, avance: a }) => (
-          <li key={d.id}>
-            <button type="button" className="avance-datos" onClick={() => abrir({ que: 'deuda', id: d.id })}>
-              <span className="limite-nombre">
-                {d.nombre}<Icono nombre="lapiz" tamano={16} />
-              </span>
-              <span className="limite-cifras">{porciento(a.parte)}</span>
-              <Medidor parte={a.parte} tono={a.pagada ? 'bien' : ''} />
-              <span className="avance-detalle">
-                {dinero(a.pagado)} de {dinero(d.monto)}
-              </span>
-              {a.pagada ? <Estado estado="bien">Pagada</Estado> : <span className="avance-detalle">Faltan {dinero(a.falta)}</span>}
-              {d.nota && <span className="avance-detalle suave">{d.nota}</span>}
-              <span className="oculto">Ver o cambiar la deuda</span>
-            </button>
-            {!a.pagada && (
-              <button type="button" className="boton boton-suave boton-corto" onClick={() => abrir({ que: 'pago', id: d.id })} aria-label={`Anotar un pago de ${d.nombre}`}>
-                Anotar pago
-              </button>
-            )}
-          </li>
-        ))}
+      <ul className="filas avances">
+        {lista.map(({ deuda: d, avance: a }) => {
+          const pago = proximoPago(d, hoy);
+          return (
+            <Avance
+              key={d.id}
+              nombre={d.nombre}
+              parte={a.parte}
+              icono={icono}
+              color={color}
+              cifras={
+                <>
+                  <b>{p.plata(a.pagado)}</b> de {p.plata(d.monto)}
+                </>
+              }
+              alTocar={() => abrir({ que: 'deuda', id: d.id })}
+              boton={!a.pagada && { etiqueta: `Anotar un pago de ${d.nombre}`, accion: () => abrir({ que: 'pago', id: d.id }) }}
+            >
+              {a.pagada ? <Estado estado="bien">Pagada</Estado> : `Faltan ${p.plata(a.falta)}`}
+              {pago && (
+                <span className={pago < hoy ? 'atrasado' : undefined}>
+                  {d.cuota ? `Cuota de ${p.plata(Math.min(d.cuota, a.falta))}` : 'Próximo pago'}: {cuandoToca(pago, hoy).toLocaleLowerCase('es')}
+                </span>
+              )}
+            </Avance>
+          );
+        })}
       </ul>
-    </>
+    </div>
+  );
+}
+
+interface PropsAvance {
+  nombre: string;
+  parte: number;
+  icono: NombreDibujo | '';
+  color: Color;
+  cifras: ReactNode;
+  children: ReactNode;
+  alTocar: () => void;
+  boton: { etiqueta: string; accion: () => void } | false;
+}
+
+/** Una meta o una deuda: su anillo se va cerrando, y el botón de al lado es lo que más se hace con ella. */
+function Avance({ nombre, parte, icono, color, cifras, children, alTocar, boton }: PropsAvance) {
+  return (
+    <li className="con-boton" data-color={color}>
+      <button type="button" className="fila avance-datos" onClick={alTocar}>
+        <Anillo parte={parte}>{icono ? <Dibujo nombre={icono} tamano={24} /> : <b>{[...nombre][0]?.toLocaleUpperCase('es')}</b>}</Anillo>
+        <span className="fila-texto">
+          <span className="fila-titulo">{nombre}</span>
+          <span className="avance-detalle">{cifras}</span>
+          <span className="avance-detalle avance-falta">{children}</span>
+        </span>
+      </button>
+      {boton && (
+        <button type="button" className="boton-mas" onClick={boton.accion} aria-label={boton.etiqueta}>
+          <Icono nombre="mas" tamano={22} grosor={2.4} />
+        </button>
+      )}
+    </li>
   );
 }

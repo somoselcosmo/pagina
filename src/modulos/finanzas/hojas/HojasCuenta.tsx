@@ -1,0 +1,220 @@
+import { useRef, useState } from 'react';
+import { fechaCercana } from '../../../base/fechas';
+import { limpiar, nuevoId } from '../../../base/formato';
+import Confirmar from '../../../piezas/Confirmar';
+import Hoja from '../../../piezas/Hoja';
+import { ajustarSaldo, existeCuenta, ponerCuenta, unirCuentas } from '../cambios';
+import { Ficha } from '../categorias';
+import { SIN_FILTRO, useFinanzas } from '../contexto';
+import { filtrar, ordenar, saldo } from '../cuentas';
+import FilaRenglon from '../FilaRenglon';
+import { CLASES, COLOR_CUENTA, DIBUJO_CUENTA } from '../frases';
+import { CampoLista, CampoTexto } from '../piezas/Campo';
+import Grande from '../piezas/Grande';
+import HojaMonto from '../piezas/HojaMonto';
+import { CampoMonto } from '../piezas/Monto';
+import { BotonNuevo, CabezaDetalle, Fila, Pie, Vacio } from '../piezas/partes';
+import { usePlata } from '../piezas/plata';
+import { LARGO, PRINCIPAL, type ClaseCuenta, type Cuenta } from '../tipos';
+
+const FichaCuenta = ({ c }: { c: Cuenta }) => <Ficha nombre={c.nombre} icono={DIBUJO_CUENTA[c.clase]} color={COLOR_CUENTA[c.clase]} />;
+/** Qué clase de cuenta es, si su nombre no lo dice ya. */
+const queEs = (c: Cuenta) => {
+  const clase = CLASES.find((x) => x.valor === c.clase)!.texto;
+  return clase === c.nombre ? undefined : clase;
+};
+
+/** Todas las cuentas, con lo que hay hoy en cada una. */
+export function HojaCuentas({ alCerrar }: { alCerrar: () => void }) {
+  const { datos, hoy, abrir } = useFinanzas();
+  const p = usePlata();
+  const varias = datos.cuentas.length > 1;
+  return (
+    <Hoja
+      titulo="Cuentas"
+      subtitulo={varias ? undefined : 'Por ahora, toda tu plata está junta.'}
+      alCerrar={alCerrar}
+      pie={
+        varias && (
+          <button type="button" className="boton" onClick={() => abrir({ que: 'anotar', tipo: 'traslado' })}>
+            Pasar plata de una a otra
+          </button>
+        )
+      }
+    >
+      {varias ? (
+        <ul className="filas">
+          {datos.cuentas.map((c) => (
+            <li key={c.id}>
+              <Fila ficha={<FichaCuenta c={c} />} titulo={c.nombre} nota={queEs(c)} monto={p.plata(saldo(datos, hoy, c.id))} alTocar={() => abrir({ que: 'cuenta', id: c.id })} />
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p>Si la separas en efectivo, Nequi, el banco o una tarjeta, sabrás cuánto hay en cada parte. Lo que ya anotaste queda en una cuenta que se llama Principal.</p>
+      )}
+      <BotonNuevo alTocar={() => abrir({ que: 'editar-cuenta' })}>Nueva cuenta</BotonNuevo>
+      {!varias && (
+        <BotonNuevo icono="lapiz" alTocar={() => abrir({ que: 'saldo', cuenta: PRINCIPAL })}>
+          Corregir cuánto tengo hoy
+        </BotonNuevo>
+      )}
+    </Hoja>
+  );
+}
+
+/** Una cuenta: lo que hay y lo último que se movió. */
+export function HojaCuenta({ cuenta: c, alCerrar }: { cuenta: Cuenta; alCerrar: () => void }) {
+  const { datos, hoy, abrir, ver } = useFinanzas();
+  const suyos = ordenar(filtrar(datos, { ...SIN_FILTRO, cuenta: c.id }));
+  const hay = saldo(datos, hoy, c.id);
+  return (
+    <Hoja
+      titulo={c.nombre}
+      alCerrar={alCerrar}
+      cabeza={<CabezaDetalle ficha={<FichaCuenta c={c} />} titulo={c.nombre} nota={queEs(c)} etiqueta={`Cambiar ${c.nombre}`} alCambiar={() => abrir({ que: 'editar-cuenta', id: c.id })} />}
+      pie={
+        <div className="pie-fila">
+          <button type="button" className="boton boton-suave" onClick={() => abrir({ que: 'saldo', cuenta: c.id })}>
+            Corregir saldo
+          </button>
+          {datos.cuentas.length > 1 && (
+            <button type="button" className="boton boton-suave" onClick={() => abrir({ que: 'anotar', tipo: 'traslado', como: { cuenta: c.id } })}>
+              Pasar plata
+            </button>
+          )}
+        </div>
+      }
+    >
+      <div>
+        <p className="suave">{c.clase === 'tarjeta' && hay < 0 ? 'Debes hoy' : 'Hay hoy'}</p>
+        <Grande valor={c.clase === 'tarjeta' && hay < 0 ? -hay : hay} tope="2.25rem" />
+      </div>
+      <div>
+        <h3>Últimos movimientos</h3>
+        {suyos.length === 0 ? (
+          <Vacio>Todavía no hay nada en esta cuenta.</Vacio>
+        ) : (
+          <ul className="filas">
+            {suyos.slice(0, 6).map((r) => (
+              <FilaRenglon key={r.id} r={r} cuando={fechaCercana(r.fecha, hoy)} cuenta={c.id} />
+            ))}
+          </ul>
+        )}
+        {suyos.length > 6 && (
+          <button
+            type="button"
+            className="enlace"
+            onClick={() => {
+              alCerrar();
+              ver({ cuenta: c.id });
+            }}
+          >
+            Ver los de este mes
+          </button>
+        )}
+      </div>
+    </Hoja>
+  );
+}
+
+/** Crear una cuenta, o cambiarle el nombre y la clase. */
+export function HojaEditarCuenta({ cuenta: c, alCerrar }: { cuenta?: Cuenta; alCerrar: () => void }) {
+  const { datos, hoy, cambiar } = useFinanzas();
+  const [id] = useState(() => c?.id ?? nuevoId());
+  const [nombre, setNombre] = useState(c?.nombre ?? '');
+  const [clase, setClase] = useState<ClaseCuenta>(c?.clase ?? 'banco');
+  const [hay, setHay] = useState(0);
+  const [error, setError] = useState('');
+  const [quitando, setQuitando] = useState(false);
+  const campo = useRef<HTMLInputElement>(null);
+  const otras = datos.cuentas.filter((x) => x.id !== id);
+  const [destino, setDestino] = useState(otras[0]?.id ?? '');
+
+  const guardar = async () => {
+    const n = limpiar(nombre);
+    if (!n || existeCuenta(datos, n, id)) {
+      setError(n ? 'Ya tienes una cuenta con ese nombre.' : 'Ponle un nombre.');
+      return campo.current?.focus();
+    }
+    const ok = await cambiar(
+      (d) => {
+        const con = ponerCuenta(d, { id, nombre: n, clase });
+        return c || !hay ? con : ajustarSaldo(con, id, clase === 'tarjeta' ? -hay : hay, hoy);
+      },
+      c ? 'Cambios guardados' : 'Cuenta creada',
+    );
+    if (ok) alCerrar();
+  };
+
+  return (
+    <Hoja
+      titulo={c ? 'Cambiar cuenta' : 'Nueva cuenta'}
+      alCerrar={alCerrar}
+      foco={c ? undefined : campo}
+      aMedias={nombre !== (c?.nombre ?? '') || hay > 0}
+      pie={<Pie texto={c ? 'Guardar cambios' : 'Crear cuenta'} alGuardar={guardar} eliminar={c && otras.length ? { etiqueta: 'Quitar esta cuenta', accion: () => setQuitando(true) } : undefined} />}
+    >
+      <CampoTexto
+        etiqueta="Nombre"
+        campo={campo}
+        valor={nombre}
+        alCambiar={(v) => {
+          setNombre(v);
+          setError('');
+        }}
+        maximo={LARGO.cuenta}
+        ejemplo="Nequi"
+        error={error}
+      />
+      <CampoLista etiqueta="Qué es" opciones={CLASES} valor={clase} alCambiar={setClase} />
+      {!c && (
+        <CampoMonto
+          etiqueta={clase === 'tarjeta' ? 'Cuánto debes hoy (opcional)' : 'Cuánto hay hoy (opcional)'}
+          valor={hay}
+          alCambiar={setHay}
+          ayuda="No cuenta como ingreso ni como gasto: es solo de dónde se empieza."
+        />
+      )}
+      {quitando && c && (
+        <Confirmar
+          titulo={`Quitar ${c.nombre}`}
+          accion="Quitar la cuenta"
+          peligro
+          alAceptar={async () => (await cambiar((d) => unirCuentas(d, c.id, destino), `Quitaste ${c.nombre}`)) && setQuitando(false)}
+          alCerrar={() => setQuitando(false)}
+        >
+          <p>Todo lo suyo, con lo que hay en ella, pasa a otra cuenta. No se pierde nada.</p>
+          <CampoLista etiqueta="Pasarlo a" opciones={otras.map((x) => ({ valor: x.id, texto: x.nombre }))} valor={destino} alCambiar={setDestino} />
+        </Confirmar>
+      )}
+    </Hoja>
+  );
+}
+
+/** Poner el saldo de verdad. La diferencia queda como un ajuste. */
+export function HojaSaldo({ cuenta, alCerrar }: { cuenta: string; alCerrar: () => void }) {
+  const { datos, hoy, cambiar } = useFinanzas();
+  const p = usePlata();
+  const c = datos.cuentas.length > 1 ? datos.cuentas.find((x) => x.id === cuenta) : undefined;
+  const debe = c?.clase === 'tarjeta';
+  const dice = saldo(datos, hoy, cuenta);
+  return (
+    <HojaMonto
+      titulo={debe ? '¿Cuánto debes hoy?' : '¿Cuánta plata tienes hoy?'}
+      subtitulo={
+        <>
+          {c ? `En ${c.nombre}, según` : 'Según'} lo que has anotado, {debe ? 'debes' : 'hay'} {p.plata(debe ? -dice : dice)}.
+        </>
+      }
+      etiqueta="Lo que hay, en pesos"
+      inicial={Math.max(0, debe ? -dice : dice)}
+      accion="Guardar saldo"
+      revisar={() => ''}
+      alGuardar={async (monto) => (await cambiar((d) => ajustarSaldo(d, cuenta, debe ? -monto : monto, hoy), 'Saldo corregido')) && alCerrar()}
+      alCerrar={alCerrar}
+    >
+      <p className="ayuda">La diferencia queda anotada como un ajuste. No cuenta como gasto ni como ingreso.</p>
+    </HojaMonto>
+  );
+}

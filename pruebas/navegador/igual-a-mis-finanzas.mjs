@@ -65,7 +65,7 @@ async function numerosDeLaVieja(p, hoy) {
   salida.metas = [];
   for (let k = 0; k < (await metas.count()); k++) {
     const t = await texto(metas.nth(k));
-    salida.metas.push([await texto(metas.nth(k).locator('strong')), ...numeros(await texto(metas.nth(k).locator('.cifras'))), Number(t.match(/ahorra \$ ([\d.]+)/)?.[1].replace(/\./g, '') ?? 0)]);
+    salida.metas.push([await texto(metas.nth(k).locator('strong')), ...numeros(await texto(metas.nth(k).locator('.cifras'))), /ahorra \$ /.test(t) ? 1 : 0]);
   }
   salida.pendientes = numeros((await p.locator('h3').allInnerTexts()).join(' '));
   await ir('ajustes');
@@ -74,25 +74,33 @@ async function numerosDeLaVieja(p, hoy) {
   return { salida, archivo: await bajada.path(), nombre: bajada.suggestedFilename(), tabla: await tabla.path() };
 }
 
-async function numerosDeLaNueva(p, { boton, tocar }) {
+async function numerosDeLaNueva(p, { boton, tocar, sinHoja }) {
   const ir = (n) => p.locator('nav').getByRole('button', { name: n, exact: true }).tap();
   const main = p.locator('main');
   const salida = { meses: [] };
+  // El balance del mes sale aparte cuando hay un tope.
+  await ir('Presupuesto');
+  await tocar('Poner un tope');
+  for (const c of '9000000') await tocar(c);
+  await tocar('Guardar tope');
+  await sinHoja();
   for (let i = 0; i < 6; i++) {
     await ir('Resumen');
     const saldo = plata(await texto(p.locator('.franja .cifra')));
     const [ingresos, gastos, balance] = numeros(await texto(p.locator('.cuentas-mes')));
-    const filas = p.locator('.por-categoria li');
+    if (await boton(/^Ver las \d+ categorías$/).count()) await tocar(/^Ver las \d+ categorías$/);
+    const filas = p.locator('.de-gasto li');
     const categorias = [];
     for (let k = 0; k < (await filas.count()); k++) categorias.push([(await texto(filas.nth(k).locator('.pc-nombre'))).replace(/ \d+ %$/, ''), plata(await texto(filas.nth(k).locator('.pc-monto')))]);
     await ir('Movimientos');
-    const montos = (await p.locator('.fila-monto').allInnerTexts()).map(plata);
+    const montos = (await p.locator('.dia .fila-monto').allInnerTexts()).map(plata);
     const cuantos = parseInt(await texto(p.locator('.resumen-lista')));
-    await ir('Presupuestos');
+    await ir('Presupuesto');
     const limites = [];
     const items = p.locator('.limites li');
     for (let k = 0; k < (await items.count()); k++) {
-      const [gastado, limite] = numeros(await texto(items.nth(k).locator('.limite-cifras')));
+      const gastado = plata(await texto(items.nth(k).locator('.fila-monto')));
+      const limite = plata(await texto(items.nth(k).locator('.limite-pie .suave')));
       const clase = await items.nth(k).locator('.estado').getAttribute('class');
       limites.push([await texto(items.nth(k).locator('.limite-nombre')), gastado, limite, { 'estado-bien': 'Vas bien', 'estado-cerca': 'Cerca del límite', 'estado-pasado': 'Excedido' }[clase.split(' ')[1]]]);
     }
@@ -105,16 +113,22 @@ async function numerosDeLaNueva(p, { boton, tocar }) {
   for (let k = 0; k < (await metas.count()); k++) {
     const detalles = await metas.nth(k).locator('.avance-detalle').allInnerTexts();
     const [ahorrado, objetivo] = numeros(detalles[0].replace(/\s+/g, ' '));
-    const porMes = Number(detalles.join(' ').replace(/\s+/g, ' ').match(/Aparta \$ ([\d.]+)/)?.[1].replace(/\./g, '') ?? 0);
-    salida.metas.push([await texto(metas.nth(k).locator('.limite-nombre')), ahorrado, objetivo, porMes]);
+    // La nueva cuenta lo que ya se apartó este mes, y Mis Finanzas no: aquí solo se ve que las dos digan cuánto apartar.
+    const porMes = /[Aa]parta(ste)? /.test(detalles.join(' ')) ? 1 : 0;
+    salida.metas.push([await texto(metas.nth(k).locator('.fila-titulo')), ahorrado, objetivo, porMes]);
   }
-  salida.pendientes = numeros((await main.locator('.lado').allInnerTexts()).join(' ').replace(/\s+/g, ' '));
+  // Lo que falta de cada lado sale en el título si hay varias deudas; si hay una sola, en ella.
+  salida.pendientes = [];
+  for (const lado of await main.locator('.lado').all()) {
+    const enTitulo = numeros(await texto(lado));
+    salida.pendientes.push(...(enTitulo.length ? enTitulo : numeros(await texto(lado.locator('xpath=..').locator('.avance-falta')))));
+  }
   await tocar('Opciones de Finanzas');
   const [tabla] = await Promise.all([p.waitForEvent('download'), tocar('Descargar tabla')]);
   return { salida, tabla: await tabla.path() };
 }
 
-prueba('los mismos datos dan los mismos números que en Mis Finanzas', { ancho: 390, alto: 844 }, async ({ p, contexto, boton, tocar }) => {
+prueba('los mismos datos dan los mismos números que en Mis Finanzas', { ancho: 390, alto: 844 }, async ({ p, contexto, boton, tocar, sinHoja }) => {
   const { readFile } = await import('node:fs/promises');
   const hoy = await p.evaluate(() => new Intl.DateTimeFormat('en-CA').format(new Date()));
   const q = await contexto.newPage();
@@ -128,7 +142,7 @@ prueba('los mismos datos dan los mismos números que en Mis Finanzas', { ancho: 
   await selector.setFiles({ name: antes.nombre, mimeType: 'application/json', buffer: await readFile(antes.archivo) });
   await tocar('Traer estos datos');
   await tocar('Ver mis finanzas');
-  const ahora = await numerosDeLaNueva(p, { boton, tocar });
+  const ahora = await numerosDeLaNueva(p, { boton, tocar, sinHoja });
 
   antes.salida.meses.forEach((m, i) => {
     // En un mismo día, la nueva pone primero lo último anotado: aquí se comparan sin importar el orden.

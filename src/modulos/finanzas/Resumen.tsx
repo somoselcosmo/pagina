@@ -1,159 +1,299 @@
-import type { CSSProperties } from 'react';
-import { fechaCercana, mesEnFrase } from '../../base/fechas';
-import { conSigno, dinero, porciento } from '../../base/formato';
-import Cifra from '../../piezas/Cifra';
-import Contando from '../../piezas/Contando';
-import Icono from '../../piezas/Icono';
-import SelectorMes from '../../piezas/SelectorMes';
-import { delMes, gastosPorCategoria, ordenar, presupuestosDelMes, resumenMes, saldo, ultimosMeses } from './cuentas';
-import Estado from './Estado';
+import { useDeferredValue, useState } from 'react';
+import { diasDelMes, fechaCercana, mesDe, mesEnFrase, sumarMeses } from '../../base/fechas';
+import { porciento } from '../../base/formato';
+import Segmento from '../../piezas/Segmento';
+import { aspectoDe, Ficha, FichaCategoria } from './categorias';
+import { useFinanzas } from './contexto';
+import { avanceMeta, delMes, ordenar, porCategoria, presupuestosDelMes, saldo, ultimosMeses } from './cuentas';
+import FilaRenglon from './FilaRenglon';
+import { COLOR_CUENTA, DIBUJO_CUENTA } from './frases';
 import Grafica from './Grafica';
-import type { Abrir } from './hojas';
 import { estaVacio } from './leer';
-import FilaMovimiento from './Movimiento';
-import type { DatosFinanzas } from './tipos';
+import Linea from './Linea';
+import Pendientes from './Pendientes';
+import Barra from './piezas/Barra';
+import Dibujo from './piezas/Dibujo';
+import Grande from './piezas/Grande';
+import Marranito from './piezas/Marranito';
+import { Corta, Estado, Fila, Seccion } from './piezas/partes';
+import { usePasar } from './piezas/pasar';
+import { taparCifras, usePlata } from './piezas/plata';
+import SelectorMes from './piezas/SelectorMes';
+import { marcha, paraDecir, type Marcha } from './ritmo';
+import type { TipoMovimiento } from './tipos';
 
-interface Props {
-  datos: DatosFinanzas;
-  hoy: string;
-  mes: string;
-  alCambiarMes: (mes: string) => void;
-  abrir: Abrir;
-  alVer: (vista: 'movimientos' | 'presupuestos') => void;
-  alVerCategoria: (categoria: string) => void;
-  alTraer: () => void;
-  /** El movimiento que se acaba de guardar */
-  recien: string;
-}
-
-export default function Resumen({ datos, hoy, mes, alCambiarMes, abrir, alVer, alVerCategoria, alTraer, recien }: Props) {
-  const movs = delMes(datos, mes);
-  const r = resumenMes(datos, mes);
-  const mayor = Math.max(r.ingresos, r.gastos, 1);
-  const categorias = gastosPorCategoria(movs);
-  const alertas = presupuestosDelMes(datos, mes).conLimite.filter((p) => p.estado !== 'bien');
-  const nombre = mesEnFrase(mes, hoy);
-  const disponible = saldo(datos);
-  const parte = (color: 'entro' | 'salio', monto: number) => ({ '--color': `var(--${color})`, '--parte': `${(monto / mayor) * 100}%` }) as CSSProperties;
-
+export default function Resumen({ alTraer }: { alTraer: () => void }) {
+  const { datos, hoy, mes } = useFinanzas();
+  // Lo de más abajo se dibuja apenas se ve lo de arriba: así abre rápido también en un celular lento.
+  const completa = useDeferredValue(true, false);
+  if (estaVacio(datos)) return <Comienzo alTraer={alTraer} />;
   return (
     <>
-      <section className="franja" aria-label="Saldo">
-        <p>Saldo disponible</p>
-        <Cifra texto={dinero(disponible)}>
-          <Contando valor={disponible} formato={dinero} />
-        </Cifra>
-      </section>
-      <div className="cenefa" aria-hidden="true" />
-
-      {estaVacio(datos) ? (
-        <section className="panel bienvenida">
-          <h2>Anota tu primer gasto o ingreso</h2>
-          <p>Con el primero ya se empieza a mover tu saldo. Lo que escribas se queda en este celular.</p>
-          <button type="button" className="boton" onClick={() => abrir({ que: 'anotar' })}>
-            Anotar
-          </button>
-          <button type="button" className="boton boton-suave" onClick={alTraer}>
-            Traer mis datos de Mis Finanzas
-          </button>
-        </section>
-      ) : (
+      <Tengo />
+      <SelectorMes />
+      <ElMes />
+      {mes === mesDe(hoy) && <Pendientes dias={10} maximo={4} />}
+      {completa && (
         <>
-          <section className="panel" aria-label="Cuentas del mes">
-            <SelectorMes mes={mes} hoy={hoy} alCambiar={alCambiarMes} />
-            <dl className="cuentas-mes">
-              <div className="con-barra" style={parte('entro', r.ingresos)}>
-                <dt>Ingresos del mes</dt>
-                <dd>{dinero(r.ingresos)}</dd>
-              </div>
-              <div className="con-barra" style={parte('salio', r.gastos)}>
-                <dt>Gastos del mes</dt>
-                <dd>{dinero(r.gastos)}</dd>
-              </div>
-              <div className="balance">
-                <dt>Balance del mes</dt>
-                <dd>{conSigno(r.balance)}</dd>
-              </div>
-            </dl>
-          </section>
-
-          {alertas.length > 0 && (
-            <section className="panel">
-              <div className="panel-cabeza">
-                <h2>Ojo con estos límites</h2>
-                <button type="button" className="enlace" onClick={() => alVer('presupuestos')}>
-                  Ver presupuestos
-                </button>
-              </div>
-              <ul className="alertas">
-                {alertas.map((p) => (
-                  <li key={p.categoria}>
-                    <span>
-                      <strong>{p.categoria}</strong> <span className="suave">{porciento(p.gastado / p.limite)}</span>
-                    </span>
-                    <Estado estado={p.estado} />
-                  </li>
-                ))}
-              </ul>
-            </section>
-          )}
-
-          <section className="panel">
-            <h2>Gastos por categoría</h2>
-            {categorias.length === 0 ? (
-              <p className="vacio">No hay gastos en {nombre}.</p>
-            ) : (
-              <>
-                <p className="suave">Toca una para ver sus movimientos.</p>
-                <ul className="por-categoria">
-                  {categorias.map((c) => (
-                    <li key={c.categoria}>
-                      <button type="button" onClick={() => alVerCategoria(c.categoria)}>
-                        <span className="pc-nombre">
-                          {c.categoria} <span className="suave">{porciento(c.parte)}</span>
-                        </span>
-                        <span className="pc-monto">{dinero(c.monto)}</span>
-                        <span className="pc-barra" aria-hidden="true">
-                          <i className="muestra-salio" style={{ width: `${(c.monto / categorias[0].monto) * 100}%` }} />
-                        </span>
-                      </button>
-                    </li>
-                  ))}
-                </ul>
-              </>
-            )}
-          </section>
-
-          <section className="panel">
-            <h2>Últimos seis meses</h2>
-            <Grafica meses={ultimosMeses(datos, mes)} hoy={hoy} />
-          </section>
-
-          <section className="panel">
-            <div className="panel-cabeza">
-              <h2>Últimos movimientos</h2>
-              {movs.length > 0 && (
-                <button type="button" className="enlace" onClick={() => alVer('movimientos')}>
-                  Ver todos
-                </button>
-              )}
-            </div>
-            {movs.length === 0 ? (
-              <p className="vacio">
-                <Icono nombre="movimientos" tamano={20} /> No hay movimientos en {nombre}.
-              </p>
-            ) : (
-              <ul className="filas">
-                {ordenar(movs)
-                  .slice(0, 5)
-                  .map((m) => (
-                    <FilaMovimiento key={m.id} m={m} nueva={m.id === recien} cuando={fechaCercana(m.fecha, hoy)} alTocar={() => abrir({ que: 'movimiento', id: m.id })} />
-                  ))}
-              </ul>
-            )}
-          </section>
+          <Apretados />
+          <PorCategoria tipo="gasto" titulo="En qué se va" />
+          <PorCategoria tipo="ingreso" titulo="De dónde llega" />
+          <ComoVas />
+          <Ultimos />
         </>
       )}
     </>
+  );
+}
+
+/** Lo que hay hoy, en todas las cuentas y en cada una. */
+function Tengo() {
+  const { datos, hoy, abrir } = useFinanzas();
+  const p = usePlata();
+  const hay = saldo(datos, hoy);
+  const despues = saldo(datos) - hay;
+  const enMetas = datos.metas.reduce((t, m) => t + avanceMeta(m, hoy).ahorrado, 0);
+  return (
+    <section className="tengo" aria-label="Lo que tienes hoy">
+      <div className="tengo-cabeza">
+        <p>Tienes hoy</p>
+        <button type="button" className="boton-icono" aria-pressed={p.tapada} aria-label="Esconder las cifras" onClick={() => taparCifras(!p.tapada)}>
+          <Dibujo nombre={p.tapada ? 'ojo-cerrado' : 'ojo'} tamano={22} />
+        </button>
+        <button type="button" className="boton boton-suave boton-corto" onClick={() => abrir({ que: 'cuentas' })}>
+          Cuentas
+        </button>
+      </div>
+      <p className="franja">
+        <Grande valor={hay} tope="2.75rem" />
+      </p>
+      {datos.cuentas.length > 1 && (
+        <ul className="filtros en-cuentas">
+          {datos.cuentas.map((c) => (
+            <li key={c.id}>
+              <button type="button" onClick={() => abrir({ que: 'cuenta', id: c.id })}>
+                <Ficha nombre={c.nombre} icono={DIBUJO_CUENTA[c.clase]} color={COLOR_CUENTA[c.clase]} tamano={18} />
+                <span>
+                  {c.nombre} <strong>{p.plata(saldo(datos, hoy, c.id))}</strong>
+                </span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+      {enMetas > 0 && (
+        <p className="suave">
+          Llevas <b>{p.plata(enMetas)}</b> en tus metas.
+        </p>
+      )}
+      {despues !== 0 && (
+        <p className="suave">
+          Con lo anotado para después de hoy quedarían <b>{p.plata(hay + despues)}</b>.
+        </p>
+      )}
+    </section>
+  );
+}
+
+/** El mes en un marranito: su contorno es la plata que queda. */
+function ElMes() {
+  const { datos, hoy, mes, alCambiarMes, abrir, recien } = useFinanzas();
+  const p = usePlata();
+  const m = marcha(datos, mes, hoy);
+  const pasar = usePasar((hacia) => alCambiarMes(sumarMeses(mes, hacia)));
+  const corre = mes === mesDe(hoy);
+  const { etiqueta, valor } = enLaBarriga(m, corre);
+  return (
+    <section className="tarjeta mes" aria-label="El mes" {...pasar}>
+      <Marranito
+        parte={m.estado === 'pasado' ? 1 : m.parte}
+        cara={m.estado === 'vacio' ? 'dormido' : m.estado === 'pasado' ? 'mal' : 'bien'}
+        moneda={recien?.va && { id: recien.id, va: recien.va }}
+      >
+        <span className="m-etiqueta">{etiqueta}</span>
+        {valor !== null && <Grande valor={valor} tope="2.25rem" />}
+        {m.base > 0 && <span className="m-de">de {p.plata(m.base)}</span>}
+      </Marranito>
+      {m.estado !== 'vacio' && (
+        <dl className="cuentas-mes">
+          <div>
+            <dt>
+              <Ficha nombre="" icono="entra" color="verde" tamano={18} /> Entró
+            </dt>
+            <dd>{p.plata(m.ingresos)}</dd>
+          </div>
+          <div>
+            <dt>
+              <Ficha nombre="" icono="sale" color="naranja" tamano={18} /> Salió
+            </dt>
+            <dd>{p.plata(m.gastos)}</dd>
+          </div>
+          {m.conTope && (
+            <div className="cuenta-final">
+              <dt>Balance</dt>
+              <dd>{p.conSigno(m.balance)}</dd>
+            </div>
+          )}
+        </dl>
+      )}
+      <Consejo m={m} />
+      {m.estado === 'sinbase' && corre && (
+        <button type="button" className="boton boton-suave" onClick={() => abrir({ que: 'tope' })}>
+          Poner un tope al mes
+        </button>
+      )}
+    </section>
+  );
+}
+
+function enLaBarriga(m: Marcha, corre: boolean): { etiqueta: string; valor: number | null } {
+  if (m.estado === 'vacio') return { etiqueta: 'Sin movimientos', valor: null };
+  if (m.estado === 'sinbase') return { etiqueta: corre ? 'Llevas gastado' : 'Gastaste', valor: m.gastos };
+  if (m.estado === 'pasado') return { etiqueta: 'Te pasaste por', valor: -m.queda };
+  return { etiqueta: corre ? 'Te quedan' : 'Te quedaron', valor: m.queda };
+}
+
+/** Una frase con lo que sirve saber de ese mes. */
+function Consejo({ m }: { m: Marcha }) {
+  const { hoy, mes } = useFinanzas();
+  const p = usePlata();
+  const corre = mes === mesDe(hoy);
+  if (m.estado === 'vacio') return <p className="consejo">No hay nada anotado en {mesEnFrase(mes, hoy)}.</p>;
+  if (!corre) {
+    return m.gastos > 0 && mes < mesDe(hoy) ? (
+      <p className="consejo">
+        En promedio gastaste <b>{p.plata(paraDecir(m.gastos / diasDelMes(mes)))}</b> al día.
+      </p>
+    ) : null;
+  }
+  if (m.estado === 'sinbase') return <p className="consejo">Di cuánto quieres gastar en el mes y aquí verás cuánto te queda.</p>;
+  if (m.estado === 'pasado') return <p className="consejo">{m.conTope ? 'Ya gastaste más que tu tope del mes.' : 'Este mes ha salido más de lo que entró.'}</p>;
+  if (m.alDia === null) {
+    return m.porPagar > 0 ? (
+      <p className="consejo">
+        Todavía faltan <b>{p.plata(m.porPagar)}</b> de pagos fijos este mes.
+      </p>
+    ) : null;
+  }
+  return (
+    <p className="consejo">
+      Puedes gastar <b>{p.plata(m.alDia)}</b> {m.dias > 1 ? `al día hasta el ${diasDelMes(mes)}` : 'hoy, el último día del mes'}
+      {m.porPagar > 0 && (
+        <>
+          , dejando aparte <b>{p.plata(m.porPagar)}</b> para tus pagos fijos
+        </>
+      )}
+      .
+    </p>
+  );
+}
+
+/** Los límites que ya se pasaron o están por pasarse. */
+function Apretados() {
+  const { datos, mes, abrir, ir } = useFinanzas();
+  const p = usePlata();
+  const l = presupuestosDelMes(datos, mes).conLimite.filter((x) => x.estado !== 'bien');
+  if (!l.length) return null;
+  return (
+    <Seccion titulo="Ojo con estos límites" accion={{ texto: 'Ver presupuesto', alTocar: () => ir('presupuestos') }}>
+      <ul className="filas alertas">
+        {l.map((x) => (
+          <li key={x.categoria}>
+            <Fila
+              ficha={<FichaCategoria tipo="gasto" nombre={x.categoria} />}
+              titulo={x.categoria}
+              nota={<Estado estado={x.estado}>{x.queda < 0 ? `Te pasaste por ${p.plata(-x.queda)}` : `Quedan ${p.plata(x.queda)}`}</Estado>}
+              monto={porciento(x.gastado / x.limite)}
+              alTocar={() => abrir({ que: 'categoria', tipo: 'gasto', nombre: x.categoria })}
+            />
+          </li>
+        ))}
+      </ul>
+    </Seccion>
+  );
+}
+
+/** Las categorías del mes, de la que más pesa a la que menos. Los ingresos salen solo si llegan de varias partes. */
+function PorCategoria({ tipo, titulo }: { tipo: TipoMovimiento; titulo: string }) {
+  const { datos, mes, abrir } = useFinanzas();
+  const p = usePlata();
+  const l = porCategoria(delMes(datos, mes), tipo);
+  if (l.length < (tipo === 'gasto' ? 1 : 2)) return null;
+  return (
+    <Seccion titulo={titulo}>
+      <Corta lista={l} maximo={5} verMas={`Ver las ${l.length} categorías`} clase={`por-categoria de-${tipo}`}>
+        {(c) => (
+          <li key={c.categoria} data-color={aspectoDe(datos, tipo, c.categoria).color}>
+            <Fila
+              ficha={<FichaCategoria tipo={tipo} nombre={c.categoria} />}
+              titulo={
+                <>
+                  <span className="pc-nombre">{c.categoria}</span> <span className="suave">{porciento(c.parte)}</span>
+                </>
+              }
+              monto={<span className="pc-monto">{p.plata(c.monto)}</span>}
+              abajo={<Barra parte={c.monto / l[0].monto} />}
+              alTocar={() => abrir({ que: 'categoria', tipo, nombre: c.categoria })}
+            />
+          </li>
+        )}
+      </Corta>
+    </Seccion>
+  );
+}
+
+const MIRADAS = [
+  { valor: 'mes', texto: 'Este mes' },
+  { valor: 'meses', texto: 'Seis meses' },
+] as const;
+
+function ComoVas() {
+  const { datos, hoy, mes } = useFinanzas();
+  const [mirada, setMirada] = useState<'mes' | 'meses'>('mes');
+  const hayGastos = [mes, sumarMeses(mes, -1)].some((x) => delMes(datos, x).some((m) => m.tipo === 'gasto'));
+  const opciones = mes === mesDe(hoy) ? MIRADAS : ([{ valor: 'mes', texto: 'Ese mes' }, MIRADAS[1]] as const);
+  return (
+    <Seccion titulo="Cómo vas" clase="como-vas">
+      {hayGastos && <Segmento etiqueta="Qué mirar" opciones={opciones} valor={mirada} alCambiar={setMirada} />}
+      <div className="aparece" key={mirada}>
+        {hayGastos && mirada === 'mes' ? <Linea /> : <Grafica meses={ultimosMeses(datos, mes)} hoy={hoy} />}
+      </div>
+    </Seccion>
+  );
+}
+
+function Ultimos() {
+  const { datos, hoy, mes, ver } = useFinanzas();
+  const l = ordenar([...delMes(datos, mes), ...datos.traslados.filter((t) => t.fecha.startsWith(mes))]);
+  if (!l.length) return null;
+  return (
+    <Seccion titulo="Últimos movimientos" accion={{ texto: 'Ver todos', alTocar: () => ver({}) }}>
+      <ul className="filas">
+        {l.slice(0, 5).map((r) => (
+          <FilaRenglon key={r.id} r={r} cuando={fechaCercana(r.fecha, hoy)} />
+        ))}
+      </ul>
+    </Seccion>
+  );
+}
+
+/** La primera vez: el marranito duerme hasta que se anota algo. */
+function Comienzo({ alTraer }: { alTraer: () => void }) {
+  const { abrir } = useFinanzas();
+  return (
+    <section className="tarjeta comienzo">
+      <Marranito parte={0} cara="dormido" />
+      <h2>Despierta al marranito</h2>
+      <p>Anota tu primer gasto o ingreso y aquí verás cuánto te queda en el mes. Todo se queda en este celular.</p>
+      <button type="button" className="boton" onClick={() => abrir({ que: 'anotar' })}>
+        Anotar
+      </button>
+      <button type="button" className="boton boton-suave" onClick={() => abrir({ que: 'saldo', cuenta: 'principal' })}>
+        Decir cuánta plata tengo hoy
+      </button>
+      <button type="button" className="enlace" onClick={alTraer}>
+        Traer mis datos de Mis Finanzas
+      </button>
+    </section>
   );
 }

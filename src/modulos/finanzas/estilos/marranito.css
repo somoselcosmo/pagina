@@ -1,0 +1,183 @@
+/*
+ * El marranito: su contorno es la plata que queda en el mes y se va vaciando de la cola a la cabeza. Trae sus
+ * propios colores porque también sale en Inicio. El dibujo está en piezas/Marranito.tsx.
+ */
+
+.marranito {
+  --m-pista: #c8d5f3;
+  --m-vivo: #3a64cc;
+  --m-exceso: #c2412d;
+  --m-claro: #ffffff;
+  --m-hondo: #e6edfc;
+  --m-ranura: #8fa5d8;
+  --m-moneda: #ffb91f;
+  --m-canto: #d98e00;
+  --m-tinta: #17233f;
+
+  position: relative;
+  container-type: inline-size;
+}
+
+:root[data-tema='oscuro'] .marranito {
+  --m-pista: #34436c;
+  --m-vivo: #8fb0ff;
+  --m-exceso: #ff9a85;
+  --m-claro: #22305a;
+  --m-hondo: #1c2746;
+  --m-ranura: #0e1424;
+  --m-moneda: #ffc44a;
+  --m-canto: #c98a0c;
+  --m-tinta: #e9eefa;
+}
+
+.marranito svg {
+  display: block;
+  width: 100%;
+  overflow: visible;
+}
+
+.marranito :is(path, circle) {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.marranito .m-pista {
+  stroke: var(--m-pista);
+}
+
+.marranito .m-tinta {
+  stroke: var(--m-tinta);
+}
+
+.marranito .m-ojo {
+  fill: var(--m-tinta);
+}
+
+.marranito .m-brillo {
+  fill: var(--m-claro);
+}
+
+.marranito .m-ranura {
+  stroke: var(--m-ranura);
+}
+
+.marranito .m-moneda circle {
+  stroke: var(--m-canto);
+}
+
+.marranito .m-moneda circle:first-child {
+  fill: var(--m-moneda);
+}
+
+.marranito .m-avance {
+  stroke: var(--m-vivo);
+}
+
+.marranito[data-cara='mal'] .m-avance {
+  stroke: var(--m-exceso);
+}
+
+/* El texto va sobre la barriga, y la cifra se encoge hasta que quepa. */
+.m-texto {
+  position: absolute;
+  left: 14%;
+  top: 25%;
+  width: 58%;
+  height: 53%;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  text-align: center;
+  line-height: 1.1;
+}
+
+/* ---- Su movimiento ---- */
+
+.marranito .m-avance {
+  transition: stroke-dasharray 0.7s var(--suave), stroke 0.3s ease;
+  animation: m-llenarse 0.7s var(--suave);
+}
+
+@keyframes m-llenarse {
+  from {
+    stroke-dasharray: 0 100;
+  }
+}
+
+.marranito .m-cuerpo {
+  transform-origin: 50% 94%;
+}
+
+.marranito .m-moneda g[data-va='entra'] {
+  animation: m-cae 0.6s cubic-bezier(0.5, 0, 0.75, 0.6);
+}
+
+.marranito .m-moneda g[data-va='sale'] {
+  animation: m-sale 0.75s ease-out;
+}
+
+/* La moneda cae hasta adentro y otra se asoma en la ranura. */
+@keyframes m-cae {
+  0% {
+    transform: translateY(-46px);
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  55% {
+    transform: translateY(28px);
+  }
+  100% {
+    transform: none;
+  }
+}
+
+@keyframes m-sale {
+  0% {
+    transform: none;
+    opacity: 1;
+  }
+  45% {
+    transform: translateY(-40px);
+    opacity: 0;
+  }
+  46% {
+    transform: translateY(28px);
+    opacity: 0;
+  }
+  60% {
+    opacity: 1;
+  }
+  100% {
+    transform: none;
+  }
+}
+
+.marranito .m-cuerpo[data-va] {
+  animation: m-salta 0.5s 0.12s ease-out;
+}
+
+@keyframes m-salta {
+  30% {
+    transform: scale(1.025, 0.965);
+  }
+  65% {
+    transform: scale(0.99, 1.02);
+  }
+}
+
+.marranito .m-ojos {
+  transform-origin: 249px 104px;
+}
+
+.marranito .m-cuerpo[data-va] .m-ojos {
+  animation: m-parpadea 0.4s 0.2s ease-in-out;
+}
+
+@keyframes m-parpadea {
+  50% {
+    transform: scaleY(0.1);
+  }
+}

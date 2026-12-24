@@ -323,19 +323,6 @@ label {
   margin-top: 6px;
 }
 
-.panel-cabeza {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  column-gap: 12px;
-  margin-block: -8px;
-}
-
-.panel > .panel-cabeza + * {
-  margin-top: 6px;
-}
-
 .barra-abajo {
   position: relative;
   flex: none;

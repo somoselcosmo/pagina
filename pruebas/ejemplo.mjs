@@ -68,6 +68,41 @@ export function ejemplo(hoy) {
   };
 }
 
+/** Los mismos seis meses, con lo que Mis Finanzas no tenía: cuentas, traslados, pagos fijos, tope y una deuda con cuota. */
+export function ejemploCompleto(hoy, tope = 0) {
+  const d = ejemplo(hoy);
+  const dia = (n) => correr(hoy, n);
+  d.version = 2;
+  d.cuentas = [{ id: 'principal', nombre: 'Efectivo', clase: 'efectivo' }, { id: 'cu-1', nombre: 'Nequi', clase: 'banco' }, { id: 'cu-2', nombre: 'Banco', clase: 'banco' }];
+  d.movimientos.forEach((m, i) => {
+    if (m.tipo === 'ingreso' || m.monto > 300000) m.cuenta = 'cu-2';
+    else if (i % 3) m.cuenta = 'cu-1';
+  });
+  d.traslados = [
+    { id: 'tr-1', fecha: dia(-60), monto: 0, de: 'cu-2', a: 'cu-1', nota: '' },
+    { id: 'tr-2', fecha: dia(-9), monto: 0, de: 'cu-2', a: 'principal', nota: 'Cajero' },
+    { id: 'tr-3', fecha: dia(-3), monto: 200000, de: 'cu-2', a: 'cu-1', nota: '' },
+    { id: 'tr-4', fecha: dia(-1), monto: 23000, de: '', a: 'principal', nota: '' },
+  ];
+  // Que Nequi quede en 412.500 y el efectivo en 184.000.
+  const hay = (c) =>
+    d.movimientos.reduce((t, m) => ((m.cuenta ?? 'principal') === c ? t + (m.tipo === 'ingreso' ? 1 : -1) * m.monto : t), 0) +
+    d.traslados.reduce((t, x) => t + (x.a === c ? x.monto : 0) - (x.de === c ? x.monto : 0), 0);
+  d.traslados[0].monto = 412500 - hay('cu-1');
+  d.traslados[1].monto = 184000 - hay('principal');
+  const fijo = (id, tipo, monto, categoria, nota, cada, desde, cuenta) => ({ id, tipo, monto, categoria, nota, ...(cuenta && { cuenta }), cada, desde, hasta: '', saltos: [] });
+  d.fijos = [
+    fijo('fi-1', 'gasto', 950000, 'Vivienda', 'Arriendo', 'mes', dia(2)),
+    fijo('fi-2', 'gasto', 44900, 'Entretenimiento', 'Suscripción de cine', 'mes', dia(-4)),
+    fijo('fi-3', 'gasto', 78000, 'Servicios', 'Internet', 'mes', dia(1)),
+    fijo('fi-4', 'ingreso', 1900000, 'Salario', '', 'mes', dia(3), 'cu-2'),
+  ];
+  Object.assign(d.deudas[0], { cuota: 150000, pago: dia(5) });
+  d.tope = tope;
+  d.apariencia = { gasto: { Mascotas: { icono: 'mascota', color: 'morado' } }, ingreso: {} };
+  return d;
+}
+
 // ---------- Alimentación ----------
 
 /** Lo que se come: [alimento, cantidad], y el nombre de la porción si no es la primera. */

@@ -1,11 +1,13 @@
 /* Agregar y quitar módulos, guardar una copia, traer datos y devolverse. */
 import { readFile } from 'node:fs/promises';
-import { comoAvocado, ejemplo, ejemploComida } from '../ejemplo.mjs';
+import { comoAvocado, ejemplo, ejemploComida, ejemploCompleto } from '../ejemplo.mjs';
 import { ALIMENTOS, cierto, correr, dice, guardado, HOY, igual, prueba, texto } from './ayuda.mjs';
 
+/** Como lo guarda Mis Finanzas, y como lo guardaba esta app hasta la versión 0.6.0. */
 const datos = ejemplo(HOY);
 const comida = ejemploComida(HOY, ALIMENTOS);
-const lleno = { datos };
+/** Los mismos movimientos, con todo lo que Finanzas sabe guardar. */
+const lleno = { datos: ejemploCompleto(HOY, 2_600_000) };
 
 async function escogerArchivo(p, tocar, nombreBoton, contenido, nombre = `mis-finanzas-${HOY}.json`) {
   const [selector] = await Promise.all([p.waitForEvent('filechooser'), tocar(nombreBoton)]);
@@ -50,7 +52,7 @@ prueba('borrar los datos pregunta, borra de verdad y se puede deshacer en el mom
   await tocar('Abrir Finanzas');
   await tocar('Opciones de Finanzas');
   await tocar('Borrar los datos de Finanzas');
-  await p.getByText(`Se borra de este celular: ${datos.movimientos.length} movimientos, 4 límites, 2 metas y 2 deudas.`).waitFor();
+  await p.getByText(`Se borra de este celular: ${datos.movimientos.length} movimientos, 4 límites, 4 pagos fijos, 2 metas, 2 deudas y 3 cuentas.`).waitFor();
   await tocar('Cancelar');
   igual(await guardado(p, 'finanzas'), eran);
   await tocar('Borrar los datos de Finanzas');
@@ -62,7 +64,7 @@ prueba('borrar los datos pregunta, borra de verdad y se puede deshacer en el mom
   igual(await guardado(p, 'finanzas'), eran);
 });
 
-prueba('la copia baja al celular y al traerla en uno nuevo queda todo igual', { datos, comida }, async ({ p, contexto, navegador, url, tocar, aviso }) => {
+prueba('la copia baja al celular y al traerla en uno nuevo queda todo igual', { ...lleno, comida }, async ({ p, contexto, navegador, url, tocar, aviso }) => {
   const eran = [await guardado(p, 'finanzas'), await guardado(p, 'alimentacion')];
   await tocar('Ajustes');
   const [bajada] = await Promise.all([p.waitForEvent('download'), tocar('Guardar una copia')]);
@@ -89,6 +91,16 @@ prueba('la copia baja al celular y al traerla en uno nuevo queda todo igual', { 
   await q.locator('.resumen').waitFor();
   await otro.close();
   void contexto;
+});
+
+prueba('una copia hecha con la versión anterior de la app se trae completa', {}, async ({ p, tocar }) => {
+  const archivo = { formato: 'copia-de-modulos', version: 2, creada: `${HOY}T12:00:00.000Z`, nombre: 'Lucía', modulos: ['finanzas'], datos: { finanzas: datos, alimentacion: null } };
+  await tocar('Ajustes');
+  await tocar('Escoger un archivo');
+  await escogerArchivo(p, tocar, 'Escoger el archivo', JSON.stringify(archivo), 'copia.json');
+  await tocar('Traer estos datos');
+  await p.getByText('Tus datos ya están aquí').waitFor();
+  igual(await guardado(p, 'finanzas'), { ...datos, version: 2, cuentas: [], traslados: [], fijos: [], tope: 0, apariencia: { gasto: {}, ingreso: {} } });
 });
 
 prueba('traer otra vez el mismo archivo no duplica nada', lleno, async ({ p, tocar }) => {
@@ -302,7 +314,7 @@ prueba('dos pestañas abiertas se ponen de acuerdo', lleno, async ({ p, contexto
   q.setDefaultTimeout(5000);
   await q.goto(url + '/?abrir=anotar');
   for (const t of ['7', 'Tres ceros']) await q.getByRole('button', { name: t, exact: true }).tap();
-  await q.getByRole('button', { name: 'Ropa', exact: true }).tap();
+  await q.getByRole('button', { name: 'Mercado', exact: true }).tap();
   await q.getByRole('button', { name: 'Anotar gasto' }).tap();
   await q.locator('.hoja').waitFor({ state: 'detached' });
   await p.bringToFront();

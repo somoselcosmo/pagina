@@ -1,9 +1,7 @@
 /* Usar Finanzas como lo haría una persona: anotar, corregir, deshacer, límites, metas y deudas. */
 import { ejemplo } from '../ejemplo.mjs';
-import { cierto, correr, dice, guardado, igual, prueba, texto } from './ayuda.mjs';
+import { cierto, correr, dice, guardado, HOY, igual, prueba, texto } from './ayuda.mjs';
 
-const hoyAqui = (p) => p.evaluate(() => new Intl.DateTimeFormat('en-CA').format(new Date()));
-const HOY = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Bogota' }).format(new Date());
 const lleno = { datos: ejemplo(HOY) };
 const recien = { ajustes: { version: 1, modulos: ['finanzas'], desde: '', ultimaCopia: '' } };
 const seccion = (p, n) => p.locator('nav').getByRole('button', { name: n, exact: true }).tap();
@@ -20,15 +18,16 @@ prueba('anotar un gasto con las teclas y deshacerlo', recien, async ({ p, tocar,
   await aviso('Gasto anotado');
   await sinHoja();
   const [m] = (await guardado(p, 'finanzas')).movimientos;
-  igual([m.tipo, m.monto, m.categoria, m.fecha, m.nota], ['gasto', 45000, 'Restaurantes', await hoyAqui(p), 'Almuerzo con Ana']);
+  igual([m.tipo, m.monto, m.categoria, m.fecha, m.nota, 'cuenta' in m], ['gasto', 45000, 'Restaurantes', HOY, 'Almuerzo con Ana', false]);
   await dice(p.locator('.franja .cifra'), '−$ 45.000');
   await tocar('Deshacer');
   await aviso('quedó como estaba');
   igual((await guardado(p, 'finanzas')).movimientos, []);
-  // Y sigue así al volver a abrir la app.
+  // Y sigue así al volver a abrir la app: el marranito duerme.
   await p.reload();
   await tocar('Abrir Finanzas');
-  await dice(p.locator('.franja .cifra'), '$ 0');
+  await p.getByRole('heading', { name: 'Despierta al marranito' }).waitFor();
+  igual(await p.locator('.marranito').getAttribute('data-cara'), 'dormido');
 });
 
 prueba('dos toques seguidos en «Anotar» guardan una sola vez', recien, async ({ p, tocar, teclear, sinHoja }) => {
@@ -61,6 +60,7 @@ prueba('si falta el monto o la categoría, lo dice y no guarda', recien, async (
 prueba('la primera categoría propia se crea sin perder lo que se estaba anotando', recien, async ({ p, tocar, boton, teclear, sinHoja }) => {
   await tocar('Anotar');
   await teclear('60000');
+  await tocar('Más categorías');
   await tocar('Otra categoría');
   await p.getByLabel('Nombre').fill('mercado');
   await tocar('Crear categoría');
@@ -78,23 +78,24 @@ prueba('cambiar y eliminar un movimiento, y deshacerlo', lleno, async ({ p, toca
   const eran = await guardado(p, 'finanzas');
   await tocar('Abrir Finanzas');
   await seccion(p, 'Movimientos');
-  await p.locator('.fila').first().tap();
+  await p.locator('.dia .fila').first().tap();
   await tocar('Borrar la última cifra');
   await teclear('5');
   await tocar('Guardar cambios');
   await aviso('Cambios guardados');
   await sinHoja();
-  igual((await guardado(p, 'finanzas')).movimientos.length, eran.movimientos.length);
+  const cambiados = (await guardado(p, 'finanzas')).movimientos;
+  igual([cambiados.length, cambiados.filter((m, i) => m.monto !== eran.movimientos[i].monto).length], [eran.movimientos.length, 1]);
   await tocar('Deshacer');
   await aviso('quedó como estaba');
-  igual(await guardado(p, 'finanzas'), eran);
-  await p.locator('.fila').nth(2).tap();
+  igual((await guardado(p, 'finanzas')).movimientos, eran.movimientos);
+  await p.locator('.dia .fila').nth(2).tap();
   await tocar('Eliminar este movimiento');
   await aviso('Movimiento eliminado');
   igual((await guardado(p, 'finanzas')).movimientos.length, eran.movimientos.length - 1);
   await tocar('Deshacer');
   await aviso('quedó como estaba');
-  igual(await guardado(p, 'finanzas'), eran);
+  igual((await guardado(p, 'finanzas')).movimientos, eran.movimientos);
 });
 
 prueba('al anotar en otro mes, la pantalla se va a ese mes', recien, async ({ p, tocar, teclear, sinHoja }) => {
@@ -105,45 +106,70 @@ prueba('al anotar en otro mes, la pantalla se va a ese mes', recien, async ({ p,
   await tocar('Anotar gasto');
   await sinHoja();
   igual(await texto(p.locator('.mes-nombre strong')), 'Marzo de 2026');
+  // Mirar otro mes no cambia la fecha de lo que se anote: sigue siendo hoy.
+  await seccion(p, 'Anotar');
+  igual(await p.getByRole('group', { name: 'Fecha' }).locator('[aria-pressed="true"]').allInnerTexts(), ['Hoy']);
+  await tocar('Cerrar');
+  await sinHoja();
   await p.getByRole('button', { name: 'Volver a este mes' }).tap();
   cierto((await texto(p.locator('.mes-nombre strong'))) !== 'Marzo de 2026', 'no volvió a este mes');
-  await p.locator('nav').getByRole('button', { name: 'Anotar' }).tap();
-  igual(await p.locator('.opcion[aria-pressed="true"]').allInnerTexts(), ['Hoy']);
 });
 
-prueba('buscar, filtrar y entrar desde una categoría', lleno, async ({ p, tocar, boton, escoger }) => {
+prueba('de una categoría a sus movimientos, y buscar en ellos', lleno, async ({ p, tocar, boton }) => {
   await tocar('Abrir Finanzas');
-  await boton(/^Mercado \d+ %/).tap(); // la categoría, y no un movimiento de mercado de hoy
-  igual(await p.getByLabel('Buscar en este mes').inputValue(), 'Mercado');
-  cierto((await p.locator('.fila-titulo').allInnerTexts()).every((t) => t === 'Mercado'), 'salieron otras categorías');
-  await tocar('Borrar la búsqueda');
-  await escoger('Ingresos');
-  cierto((await p.locator('.fila-monto').allInnerTexts()).every((t) => t.startsWith('+')), 'salieron gastos');
-  await p.getByLabel('Buscar en este mes').fill('nada que ver');
-  await p.getByText('Ningún movimiento de este mes coincide').waitFor();
+  await tocar('Mes anterior'); // que esté completo, sea el día que sea
+  await tocar(/^Ver las \d+ categorías/);
+  await p.locator('.de-gasto').getByRole('button', { name: /^Transporte \d+ %/ }).tap();
+  await p.locator('.hoja h2', { hasText: 'Transporte' }).waitFor();
+  await tocar(/^Ver los \d+/);
+  igual(await texto(p.locator('h1')), 'Movimientos');
+  cierto((await p.locator('.dia .fila-titulo').allInnerTexts()).every((t) => t === 'Transporte'), 'salieron otras categorías');
+  await tocar('Quitar los filtros');
+  await tocar('Ingresos');
+  cierto((await p.locator('.dia .fila-monto').allInnerTexts()).every((t) => t.startsWith('+')), 'salieron gastos');
+  await tocar('Mes siguiente');
+  await tocar('Mes siguiente'); // uno que todavía no llega
+  await p.getByText('Ningún movimiento de este mes coincide.').waitFor();
+  await tocar('Volver a este mes');
+  const buscar = p.getByLabel('Buscar en tus movimientos');
+  await buscar.fill('nada que ver');
+  await p.getByText('No hay nada con «nada que ver».').waitFor();
   await tocar('Ver todos');
-  cierto((await p.locator('.fila').count()) > 10, 'no volvieron todos');
+  await tocar('Mes anterior');
+  cierto((await p.locator('.dia .fila').count()) > 10, 'no volvieron todos');
+  // En todos los meses, sin fijarse en mayúsculas ni tildes, por la nota o por el monto.
+  await buscar.fill('ARRÍENDO');
+  await p.getByText('En todos los meses').waitFor();
+  await p.waitForFunction(() => document.querySelectorAll('.dia .fila').length >= 5);
+  await buscar.fill('38.500 almuerzo');
+  await p.waitForFunction(() => [...document.querySelectorAll('.dia .fila-monto')].some((f) => f.textContent.includes('38.500')));
+  await tocar('Borrar la búsqueda');
+  igual(await buscar.inputValue(), '');
+  igual(await boton('Quitar los filtros').count(), 0);
 });
 
 prueba('poner, cambiar y quitar un límite', recien, async ({ p, tocar, teclear, aviso, sinHoja }) => {
+  const limites = async () => (await guardado(p, 'finanzas')).presupuestos;
   await tocar('Abrir Finanzas');
-  await seccion(p, 'Presupuestos');
+  await seccion(p, 'Presupuesto');
   await tocar('Poner límite a Mercado');
   await teclear('300000');
   await tocar('Guardar límite');
   await aviso('Límite guardado');
   await sinHoja();
-  igual((await guardado(p, 'finanzas')).presupuestos, { Mercado: 300000 });
-  await p.getByRole('button', { name: /^Mercado / }).tap();
+  igual(await limites(), { Mercado: 300000 });
+  await p.locator('.limites').getByRole('button', { name: /^Mercado / }).tap();
+  await p.locator('.recuadro').tap();
   await tocar('Quitar límite');
   await aviso('Límite quitado');
-  igual((await guardado(p, 'finanzas')).presupuestos, {});
+  igual(await limites(), {});
   await tocar('Deshacer');
   await aviso('quedó como estaba');
-  igual((await guardado(p, 'finanzas')).presupuestos, { Mercado: 300000 });
+  igual(await limites(), { Mercado: 300000 });
 });
 
 prueba('una meta: crearla, aportar, retirar y no dejar sacar de más', recien, async ({ p, tocar, teclear, escoger, aviso, sinHoja }) => {
+  const aportes = async () => (await guardado(p, 'finanzas')).metas[0].aportes.map((a) => a.monto);
   await tocar('Abrir Finanzas');
   await seccion(p, 'Metas');
   await tocar('Nueva meta');
@@ -169,10 +195,10 @@ prueba('una meta: crearla, aportar, retirar y no dejar sacar de más', recien, a
   await tocar('Borrar la última cifra');
   await tocar('Anotar retiro');
   await aviso('Retiro anotado');
-  igual((await guardado(p, 'finanzas')).metas[0].aportes.map((a) => a.monto), [100000, 50000, -15000]);
+  igual(await aportes(), [100000, 50000, -15000]);
   await tocar('Deshacer');
   await aviso('quedó como estaba');
-  igual((await guardado(p, 'finanzas')).metas[0].aportes.length, 2);
+  igual(await aportes(), [100000, 50000]);
 });
 
 prueba('una deuda: crearla, pagarla toda y eliminarla', recien, async ({ p, tocar, teclear, boton, aviso, sinHoja }) => {
@@ -194,23 +220,26 @@ prueba('una deuda: crearla, pagarla toda y eliminarla', recien, async ({ p, toca
   await p.getByText('Pagada', { exact: true }).waitFor();
   igual(await boton('Anotar un pago de Banco').count(), 0);
   await p.getByRole('button', { name: /^Banco / }).tap();
+  await tocar('Cambiar la deuda');
   await tocar('Eliminar esta deuda');
   await aviso('Deuda eliminada');
+  await sinHoja();
   igual((await guardado(p, 'finanzas')).deudas, []);
 });
 
 prueba('«atrás» cierra la hoja, después la sección, después el módulo', lleno, async ({ p, tocar, sinHoja }) => {
   await tocar('Abrir Finanzas');
-  await seccion(p, 'Presupuestos');
+  await seccion(p, 'Presupuesto');
   await p.locator('nav').getByRole('button', { name: 'Anotar' }).tap();
   await p.locator('.hoja').waitFor();
+  await tocar('Más categorías');
   await tocar('Otra categoría');
   igual(await p.locator('.hoja').count(), 2);
   await p.goBack();
   await p.waitForFunction(() => document.querySelectorAll('.hoja').length === 1);
   await p.goBack();
   await sinHoja();
-  igual(await texto(p.locator('h1')), 'Presupuestos');
+  igual(await texto(p.locator('h1')), 'Presupuesto');
   await p.goBack();
   await p.locator('h1', { hasText: 'Finanzas' }).waitFor();
   await p.goBack();
@@ -223,24 +252,32 @@ prueba('«atrás» cierra la hoja, después la sección, después el módulo', l
   await p.locator('.tarjeta-modulo').waitFor();
 });
 
-prueba('la gráfica dice las cifras del mes que se toca', lleno, async ({ p, tocar }) => {
+prueba('las gráficas dicen las cifras de lo que se toca', lleno, async ({ p, tocar, escoger }) => {
   await tocar('Abrir Finanzas');
+  await escoger('Seis meses');
   const barra = p.locator('.tramo').nth(2);
   await barra.scrollIntoViewIfNeeded();
-  const dice = await barra.getAttribute('aria-label');
+  const nombre = await barra.getAttribute('aria-label');
   await barra.tap();
   const lectura = await texto(p.locator('.lectura'));
-  cierto(lectura.startsWith(dice.split(':')[0]), `la lectura dice «${lectura}» y la barra «${dice}»`);
+  cierto(lectura.startsWith(nombre.split(':')[0]), `la lectura dice «${lectura}» y la barra «${nombre}»`);
   await p.getByText('Ver los seis meses en una tabla').tap();
   igual(await p.locator('.tabla tbody tr').count(), 6);
+  // La otra dice cuánto se llevaba gastado el día que se escoja.
+  await tocar('Mes anterior');
+  await escoger('Ese mes');
+  await p.getByRole('slider', { name: 'Día del mes' }).fill('12');
+  await p.locator('.leyenda', { hasText: 'Hasta el 12' }).waitFor();
 });
 
-prueba('quitar una categoría deja sus movimientos, y se puede deshacer', lleno, async ({ p, tocar, aviso }) => {
+prueba('quitar una categoría deja sus movimientos, y se puede deshacer', lleno, async ({ p, tocar, aviso, sinHoja }) => {
   const eran = await guardado(p, 'finanzas');
   await tocar('Abrir Finanzas');
   await tocar('Opciones de Finanzas');
+  await tocar('Mercado');
   await tocar('Quitar Mercado');
   await aviso('Quitaste Mercado');
+  await sinHoja();
   const sin = await guardado(p, 'finanzas');
   cierto(!sin.categorias.gasto.includes('Mercado') && !('Mercado' in sin.presupuestos), 'no se quitó');
   igual(sin.movimientos.length, eran.movimientos.length);

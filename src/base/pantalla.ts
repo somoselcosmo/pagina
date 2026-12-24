@@ -9,7 +9,7 @@ const abreTeclado = (el: Element | null) =>
   (el instanceof HTMLTextAreaElement && el.inputMode !== 'none') ||
   (el instanceof HTMLInputElement &&
     el.inputMode !== 'none' &&
-    !['checkbox', 'radio', 'button', 'submit', 'file', 'range', 'date'].includes(el.type));
+    !['checkbox', 'radio', 'button', 'submit', 'file', 'range', 'date', 'month'].includes(el.type));
 
 export function vigilarPantalla() {
   const vv = window.visualViewport;

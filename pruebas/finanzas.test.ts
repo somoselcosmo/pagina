@@ -2,13 +2,13 @@ import { describe, expect, it } from 'vitest';
 import { DatosMasNuevos } from '../src/base/cajon';
 import { escala } from '../src/base/graficas';
 import {
-  abonar, aportar, deshacerAbono, deshacerAporte, existeCategoria, ponerCategoria, ponerDeuda, ponerLimite, ponerMeta, ponerMovimiento,
-  quitarCategoria, quitarMovimiento,
+  abonar, aportar, categoriaIgual, ponerCategoria, ponerDeuda, ponerLimite, ponerMeta, ponerMovimiento, quitarCategoria, quitarMovimiento,
 } from '../src/modulos/finanzas/cambios';
 import {
-  avanceDeuda, avanceMeta, delMes, deudasDe, estadoPresupuesto, filtrar, gastosPorCategoria, ordenar, porDia, presupuestosDelMes,
+  avanceDeuda, avanceMeta, delMes, deudasDe, estadoPresupuesto, filtrar, ordenar, porCategoria, porDia, presupuestosDelMes,
   resumenMes, saldo, totales, ultimosMeses,
 } from '../src/modulos/finanzas/cuentas';
+import { sinCambio } from '../src/modulos/finanzas/deshacer';
 import { csvMovimientos } from '../src/modulos/finanzas/excel';
 import { hayNuevo, juntar } from '../src/modulos/finanzas/juntar';
 import { estaVacio, leerFinanzas, sinTocar } from '../src/modulos/finanzas/leer';
@@ -54,7 +54,7 @@ describe('leer lo guardado', () => {
       presupuestos: { Mercado: 100, Ropa: 0, Otros: 'nada' },
     });
     expect(datos.movimientos.map((m) => m.id)).toEqual(['1']);
-    expect(descartados).toEqual({ movimientos: 4, metas: 1, deudas: 1, abonos: 1 });
+    expect(descartados).toEqual({ movimientos: 4, metas: 1, deudas: 1, abonos: 1, traslados: 0, fijos: 0 });
     expect(datos.presupuestos).toEqual({ Mercado: 100 });
     expect(datos.metas[0].aportes).toEqual([{ fecha: '2026-12-01', monto: 50 }]);
   });
@@ -70,7 +70,7 @@ describe('leer lo guardado', () => {
     expect(hayNuevo(juntar(uno, leerFinanzas(crudo).datos))).toBe(false);
   });
   it('no abre datos de una versión más nueva', () => {
-    expect(() => leerFinanzas({ version: 2 })).toThrow(DatosMasNuevos);
+    expect(() => leerFinanzas({ version: 3 })).toThrow(DatosMasNuevos);
   });
   it('leer lo ya leído no cambia nada', () => {
     expect(leerFinanzas(algunos).datos).toEqual(algunos);
@@ -88,7 +88,7 @@ describe('cuentas', () => {
     expect(ultimosMeses(algunos, '2026-12').map((m) => m.mes)).toEqual(['2026-07', '2026-08', '2026-09', '2026-10', '2026-11', '2026-12']);
   });
   it('reparte los gastos por categoría, de mayor a menor', () => {
-    const l = gastosPorCategoria(delMes(algunos, '2026-12'));
+    const l = porCategoria(delMes(algunos, '2026-12'));
     expect(l.map((g) => [g.categoria, g.monto])).toEqual([['Vivienda', 1200000], ['Mercado', 200000]]);
     expect(l.reduce((t, g) => t + g.parte, 0)).toBeCloseTo(1);
   });
@@ -97,10 +97,16 @@ describe('cuentas', () => {
     expect(porDia(delMes(algunos, '2026-12')).map((d) => [d.fecha, d.neto])).toEqual([['2026-12-20', -120000], ['2026-12-05', -1280000], ['2026-12-01', 3000000]]);
   });
   it('busca por categoría y nota, sin fijarse en tildes ni mayúsculas', () => {
-    expect(filtrar(algunos.movimientos, 'todos', 'educacion').map((m) => m.id)).toEqual(['6']);
-    expect(filtrar(algunos.movimientos, 'todos', ' PLAZA ').map((m) => m.id)).toEqual(['3']);
-    expect(filtrar(algunos.movimientos, 'ingreso', '').length).toBe(2);
-    expect(filtrar(algunos.movimientos, 'ingreso', 'mercado')).toEqual([]);
+    const buscar = (busqueda: string, mas: object = {}, mes?: string) =>
+      filtrar(algunos, { filtro: 'todos', categoria: '', cuenta: '', busqueda, ...mas }, mes).map((m) => m.id);
+    expect(buscar('educacion')).toEqual(['6']);
+    expect(buscar(' PLAZA ')).toEqual(['3']);
+    expect(buscar('mercado plaza')).toEqual(['3']);
+    expect(buscar('80.000')).toEqual(['3']);
+    expect(buscar('', { filtro: 'ingreso' })).toHaveLength(2);
+    expect(buscar('mercado', { filtro: 'ingreso' })).toEqual([]);
+    expect(buscar('', { categoria: 'Mercado' })).toEqual(['3', '5']);
+    expect(buscar('', {}, '2026-10')).toEqual(['6']);
   });
   it('avisa desde el 80 % del límite y cuando se pasa', () => {
     expect(estadoPresupuesto(79, 100)).toBe('bien');
@@ -119,10 +125,25 @@ describe('cuentas', () => {
   it('dice cuánto apartar al mes para llegar a una meta', () => {
     const m = meta({ fechaLimite: '2027-02-15', aportes: [{ fecha: '2026-12-01', monto: 400000 }] });
     // Diciembre, enero y febrero: tres meses.
-    expect(avanceMeta(m, '2026-12-22')).toMatchObject({ ahorrado: 400000, falta: 600000, porMes: 200000, cumplida: false, vencida: false });
-    expect(avanceMeta(m, '2027-03-01')).toMatchObject({ porMes: null, vencida: true });
+    expect(avanceMeta(m, '2026-12-22')).toMatchObject({ ahorrado: 400000, falta: 600000, cumplida: false, vencida: false });
+    expect(avanceMeta(m, '2027-01-02')).toMatchObject({ porMes: 300000, esteMes: 300000 });
+    expect(avanceMeta(m, '2027-02-02')).toMatchObject({ porMes: 600000, esteMes: 600000, ultimoMes: true });
+    expect(avanceMeta(m, '2027-03-01')).toMatchObject({ porMes: null, esteMes: 0, vencida: true });
     expect(avanceMeta(meta({ aportes: [{ fecha: '2026-12-01', monto: 1200000 }] }), '2026-12-22')).toMatchObject({ cumplida: true, parte: 1, falta: 0 });
     expect(avanceMeta(meta({ aportes: [{ fecha: '2026-12-01', monto: 500 }, { fecha: '2026-12-02', monto: -500 }] }), '2026-12-22').ahorrado).toBe(0);
+  });
+  it('lo que ya se apartó este mes no se pide otra vez', () => {
+    const con = (...montos: number[]) =>
+      avanceMeta(meta({ objetivo: 1000000, fechaLimite: '2027-02-15', aportes: [{ fecha: '2026-11-30', monto: 400000 }, ...montos.map((monto) => ({ fecha: '2026-12-05', monto }))] }), '2026-12-22');
+    expect(con()).toMatchObject({ falta: 600000, porMes: 200000, esteMes: 200000 });
+    expect(con(50000)).toMatchObject({ falta: 550000, porMes: 200000, esteMes: 150000 });
+    expect(con(200000)).toMatchObject({ falta: 400000, porMes: 200000, esteMes: 0 });
+    // Si este mes se sacó más de lo que se puso, se reparte lo que falta.
+    expect(con(50000, -110000)).toMatchObject({ falta: 660000, porMes: 220000, esteMes: 220000 });
+    // Lo que ya se tenía al crearla no es lo de este mes, y la cifra se redondea para que alcance.
+    const nueva = meta({ objetivo: 1000000, fechaLimite: '2027-02-15', aportes: [{ fecha: '2026-12-22', monto: 300000, inicial: true }] });
+    expect(avanceMeta(nueva, '2026-12-22')).toMatchObject({ falta: 700000, porMes: 233400, esteMes: 233400 });
+    expect(avanceMeta(meta({ objetivo: 500, fechaLimite: '2027-02-15' }), '2026-12-22')).toMatchObject({ porMes: 167, esteMes: 167 });
   });
   it('lleva lo que falta de cada deuda y pone las pagadas de últimas', () => {
     const pagada = deuda({ id: 'x', abonos: [{ fecha: '2026-12-01', monto: 500000 }] });
@@ -161,12 +182,15 @@ describe('cambios y cómo se deshacen', () => {
     ponerLimite(algunos, 'Mercado', 10);
     expect(algunos).toEqual(copia);
   });
-  it('aportar, retirar y pagar se pueden deshacer sin tocar lo demás', () => {
+  it('aportar, retirar y pagar, y corregir o quitar lo que ya se había anotado', () => {
     const a = { fecha: '2026-12-22', monto: 100 };
     const d = con({ metas: [meta({ aportes: [a] })], deudas: [deuda({ abonos: [a] })] });
-    expect(deshacerAporte(aportar(d, 'm', a), 'm', a)).toEqual(d);
-    expect(deshacerAporte(aportar(d, 'm', { ...a, monto: -50 }), 'm', { ...a, monto: -50 })).toEqual(d);
-    expect(deshacerAbono(abonar(d, 'd', a), 'd', a)).toEqual(d);
+    const montos = (x: DatosFinanzas) => [x.metas[0].aportes.map((y) => y.monto), x.deudas[0].abonos.map((y) => y.monto)];
+    const mas = abonar(aportar(d, 'm', { ...a, monto: -50 }), 'd', { ...a, monto: 30 });
+    expect(montos(mas)).toEqual([[100, -50], [100, 30]]);
+    expect(montos(abonar(aportar(mas, 'm', { ...a, monto: 7 }, 0), 'd', { ...a, monto: 8 }, 1))).toEqual([[7, -50], [100, 8]]);
+    expect(abonar(aportar(mas, 'm', null, 1), 'd', null, 1)).toEqual(d);
+    expect(sinCambio(mas, d, mas)).toEqual(d);
     expect(ponerMeta(d, meta({ nombre: 'Otra' })).metas).toHaveLength(1);
     expect(ponerDeuda(d, deuda({ id: 'z' })).deudas).toHaveLength(2);
   });
@@ -181,10 +205,11 @@ describe('cambios y cómo se deshacen', () => {
     expect(sin.categorias.gasto).not.toContain('Mercado');
     expect(sin.presupuestos).toEqual({});
     expect(sin.movimientos).toEqual(d.movimientos);
-    expect(ponerCategoria(sin, 'gasto', 'Mercado', 0).categorias).toEqual(d.categorias);
+    expect(sinCambio(sin, d, sin)).toEqual(d);
+    expect(Object.keys(sinCambio(sin, d, sin).presupuestos)).toEqual(Object.keys(d.presupuestos));
   });
   it('no repite categorías ni deja la lista vacía', () => {
-    expect(existeCategoria(algunos, 'gasto', 'educacion')).toBe(true);
+    expect(categoriaIgual(algunos, 'gasto', 'educacion')).toBe('Educación');
     expect(ponerCategoria(algunos, 'gasto', 'Mercado')).toBe(algunos);
     const una = con({ categorias: { gasto: ['Solo esta'], ingreso: ['Salario'] } });
     expect(quitarCategoria(una, 'gasto', 'Solo esta')).toBe(una);
@@ -208,7 +233,7 @@ describe('juntar lo de aquí con lo de un archivo', () => {
     const j = juntar(aqui, archivo);
     expect(j.datos.movimientos.map((m) => [m.id, m.monto])).toEqual([['1', 999], ['mio', 1], ['suyo', 7]]);
     expect(j.datos.presupuestos).toEqual({ Mercado: 5, Ropa: 9 });
-    expect(j.nuevos).toEqual({ movimientos: 1, metas: 0, deudas: 0, abonos: 0, presupuestos: 1, categorias: 1 });
+    expect(j.nuevos).toEqual({ movimientos: 1, metas: 0, deudas: 0, abonos: 0, presupuestos: 1, categorias: 1, cuentas: 0, traslados: 0, fijos: 0 });
     expect(j.distintos).toBe(2); // el movimiento 1 y el límite de Mercado
   });
   it('suma los aportes y pagos nuevos sin repetir los que ya están', () => {
@@ -225,7 +250,7 @@ describe('juntar lo de aquí con lo de un archivo', () => {
 
 describe('tabla para Excel', () => {
   it('separa con punto y coma, protege comillas y fórmulas', () => {
-    const csv = csvMovimientos([mov('1', 'gasto', 1500.5, 'Mercado; plaza', '2026-12-01', 'dijo "hola"'), mov('2', 'ingreso', 20, '=SUMA(A1)', '2026-12-02', '-5')]);
+    const csv = csvMovimientos(con({ movimientos: [mov('1', 'gasto', 1500.5, 'Mercado; plaza', '2026-12-01', 'dijo "hola"'), mov('2', 'ingreso', 20, '=SUMA(A1)', '2026-12-02', '-5')] }));
     expect(csv.startsWith('\ufeff')).toBe(true);
     expect(csv.slice(1).split('\r\n')).toEqual([
       'Fecha;Tipo;Categoría;Monto;Nota',

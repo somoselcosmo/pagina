@@ -1,0 +1,422 @@
+/* La pantalla principal: lo que hay, el marranito del mes y las gráficas. */
+
+.tengo {
+  padding-inline: 4px;
+}
+
+.tengo-cabeza {
+  display: flex;
+  align-items: center;
+  color: var(--texto-2);
+  font-weight: 700;
+}
+
+.tengo-cabeza .boton-corto {
+  margin-left: auto;
+}
+
+.tengo .suave {
+  margin-top: 4px;
+  font-size: 0.9375rem;
+}
+
+.tengo .suave b {
+  color: var(--texto);
+}
+
+/* Lo que se corre de lado, de orilla a orilla de la pantalla. */
+.filtros {
+  display: flex;
+  gap: 8px;
+  margin-inline: calc(-1 * var(--lado));
+  padding: 2px var(--lado);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+
+.filtros > * {
+  flex: none;
+}
+
+.en-cuentas {
+  margin: 8px calc(-1 * var(--lado) - 4px) 0;
+  padding-inline: calc(var(--lado) + 4px);
+}
+
+.en-cuentas button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 6px 14px 6px 7px;
+  border: 1px solid var(--linea);
+  border-radius: 999px;
+  background: var(--panel);
+  font-size: 0.875rem;
+  line-height: 1.2;
+}
+
+.en-cuentas .ficha {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+}
+
+.en-cuentas strong {
+  display: block;
+  font-size: 0.9375rem;
+}
+
+/* ---- El mes ---- */
+
+.mes {
+  padding: 26px 16px 18px;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.mes .marranito {
+  width: min(100%, 300px);
+  margin-inline: auto;
+}
+
+.m-etiqueta,
+.m-de {
+  color: var(--texto-2);
+  font-size: clamp(0.8rem, 5cqi, 1rem);
+  font-weight: 700;
+}
+
+.m-etiqueta {
+  color: var(--texto);
+}
+
+.cuentas-mes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 12px;
+}
+
+.cuentas-mes div {
+  flex: 1 1 124px;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  column-gap: 10px;
+}
+
+.cuentas-mes dt {
+  display: contents;
+  color: var(--texto-2);
+  font-size: 0.875rem;
+}
+
+.cuentas-mes dd {
+  grid-column: 2;
+  font-size: 1.0625rem;
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+/* Lo que da la resta, como en una cuenta hecha a mano. */
+.cuentas-mes .cuenta-final {
+  flex-basis: 100%;
+  padding-top: 10px;
+  border-top: 1px solid var(--linea);
+}
+
+.cuenta-final dd {
+  text-align: right;
+}
+
+.cuentas-mes .ficha {
+  grid-row: 1 / 3;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+}
+
+.consejo {
+  color: var(--texto-2);
+  text-align: center;
+  text-wrap: balance;
+}
+
+.consejo b {
+  color: var(--texto);
+}
+
+.pc-nombre + .suave {
+  white-space: nowrap;
+  font-size: 0.875rem;
+}
+
+/* ---- Gráficas ---- */
+
+.como-vas .tarjeta > .segmento {
+  margin: -2px -2px 0;
+}
+
+.comparacion {
+  margin-bottom: 14px;
+  font-size: 1.0625rem;
+  line-height: 1.35;
+}
+
+.leyenda p {
+  color: var(--texto-2);
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+
+/* Las cifras van lado a lado; si una no cabe completa, baja al otro renglón. */
+.leyenda dl {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 20px;
+  margin-top: 2px;
+}
+
+.leyenda dt {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--texto-2);
+  font-size: 0.875rem;
+}
+
+.leyenda dd {
+  font-weight: 800;
+}
+
+.leyenda i {
+  flex: none;
+  width: 11px;
+  height: 11px;
+  border-radius: 4px;
+}
+
+.leyenda :is(.raya-ahora, .raya-antes) {
+  width: 16px;
+  height: 4px;
+  background: var(--vivo);
+}
+
+.leyenda .raya-antes {
+  background: var(--anterior);
+}
+
+.muestra-entro {
+  background: var(--entro);
+}
+
+.muestra-salio {
+  background: var(--salio);
+}
+
+.grafica {
+  position: relative;
+  margin-top: 10px;
+}
+
+.grafica svg {
+  display: block;
+  overflow: visible;
+}
+
+.grafica .rejilla {
+  stroke: var(--linea);
+}
+
+.grafica .base {
+  stroke: var(--linea-fuerte);
+}
+
+.grafica .eje {
+  fill: var(--texto-2);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.grafica .eje-hoy {
+  fill: var(--texto);
+  font-weight: 900;
+}
+
+.grafica path[class^='linea'] {
+  fill: none;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.grafica .linea-antes {
+  stroke: var(--anterior);
+}
+
+.grafica .linea-ahora {
+  stroke: var(--vivo);
+  stroke-width: 3;
+}
+
+.linea-tope {
+  stroke: var(--peligro);
+  stroke-width: 1.5;
+  stroke-dasharray: 5 5;
+}
+
+.grafica .eje-tope {
+  fill: var(--peligro);
+}
+
+.guia {
+  stroke: var(--linea-fuerte);
+  stroke-dasharray: 3 4;
+}
+
+.punto-ahora,
+.punto-antes {
+  fill: var(--vivo);
+  stroke: var(--panel);
+  stroke-width: 2;
+}
+
+.punto-antes {
+  fill: var(--anterior);
+}
+
+.grafica input[type='range'] {
+  position: absolute;
+  top: 0;
+  height: 100%;
+  margin: 0;
+  appearance: none;
+  -webkit-appearance: none;
+  background: none;
+  opacity: 0;
+  touch-action: pan-y;
+  cursor: pointer;
+}
+
+.grafica input[type='range']::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 24px;
+  height: 176px;
+}
+
+.grafica:has(input:focus-visible) {
+  outline: 3px solid var(--anil-texto);
+  outline-offset: 4px;
+  border-radius: 8px;
+}
+
+.grafica .entro {
+  fill: var(--entro);
+}
+
+.grafica .salio {
+  fill: var(--salio);
+}
+
+/* Un mes de la gráfica: se toca para leer sus cifras. */
+.tramo {
+  cursor: pointer;
+  outline: none;
+}
+
+.tramo .zona {
+  fill: transparent;
+}
+
+.tramo.leido .zona {
+  fill: var(--fondo);
+}
+
+.tramo:focus-visible .zona {
+  stroke: var(--anil-texto);
+  stroke-width: 3;
+}
+
+.tabla summary {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--anil-texto);
+  font-size: 0.9375rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.tabla summary::before {
+  content: '';
+  flex: none;
+  width: 8px;
+  height: 8px;
+  margin: 0 10px 0 3px;
+  border: solid currentColor;
+  border-width: 0 2.5px 2.5px 0;
+  border-radius: 1px;
+  transform: rotate(-45deg);
+}
+
+.tabla[open] summary::before {
+  transform: rotate(45deg);
+}
+
+.tabla summary::-webkit-details-marker {
+  display: none;
+}
+
+.tabla-corre {
+  overflow-x: auto;
+}
+
+.tabla table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+}
+
+.tabla :is(th, td) {
+  padding: 8px 0 8px 12px;
+  border-top: 1px solid var(--linea);
+  text-align: right;
+  white-space: nowrap;
+}
+
+.tabla thead th {
+  border-top: 0;
+  color: var(--texto-2);
+  font-weight: 700;
+}
+
+.tabla th:first-child {
+  padding-left: 0;
+  text-align: left;
+}
+
+/* ---- La primera vez ---- */
+
+.comienzo {
+  display: grid;
+  justify-items: center;
+  margin-top: 8px;
+  padding-top: 28px;
+  text-align: center;
+}
+
+.comienzo .marranito {
+  width: min(78%, 250px);
+}
+
+.comienzo h2 {
+  font-size: 1.375rem;
+}
+
+.comienzo p {
+  margin-top: 6px;
+  color: var(--texto-2);
+  text-wrap: balance;
+}

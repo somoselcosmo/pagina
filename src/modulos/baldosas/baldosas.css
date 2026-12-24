@@ -20,11 +20,6 @@
   background: var(--baldosa) 0 0 / 12.5% 100%;
 }
 
-.cenefa {
-  aspect-ratio: 16 / 1;
-  background: var(--baldosa) 0 0 / 6.25% 100%;
-}
-
 .baldosas-por-poner {
   --boceto: url('./finanzas-boceto.svg');
   background: var(--borde);

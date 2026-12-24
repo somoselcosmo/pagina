@@ -109,6 +109,23 @@ export async function girar(p, rueda, valor) {
   await p.waitForFunction((o) => o.getAttribute('aria-selected') === 'true', await opcion.elementHandle());
 }
 
+/** Corre el dedo por la pantalla, de un punto a otro. `alFinal` mira cómo va antes de levantarlo. */
+export async function arrastrar(p, [x, y], [x2, y2], { ms = 160, alFinal } = {}) {
+  const cdp = await p.context().newCDPSession(p);
+  const dedo = (type, ...touchPoints) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints });
+  const pasos = 8;
+  await dedo('touchStart', { x, y });
+  for (let i = 1; i <= pasos; i++) {
+    await p.waitForTimeout(ms / pasos);
+    await dedo('touchMove', { x: x + ((x2 - x) * i) / pasos, y: y + ((y2 - y) * i) / pasos });
+  }
+  if (alFinal) await p.waitForTimeout(50); // que se alcance a pintar lo último
+  const vio = await alFinal?.();
+  await dedo('touchEnd');
+  await cdp.detach();
+  return vio;
+}
+
 /** Atajos para tocar cosas por su nombre, como las encuentra una persona. */
 export function dedos(p) {
   const boton = (n) => p.getByRole('button', { name: n, exact: typeof n === 'string' });

@@ -1,0 +1,359 @@
+/* Movimientos, Presupuesto, Metas, y las hojas que muestran una sola cosa. */
+
+/* ---- Una fila con su botón redondo al lado: lo que más se hace con ella ---- */
+
+.con-boton {
+  display: flex;
+  align-items: center;
+}
+
+.con-boton .fila {
+  flex: 1;
+  min-width: 0;
+  padding-right: 8px;
+}
+
+.boton-hecho,
+.boton-mas {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-right: 14px;
+  border: 2px solid var(--linea-fuerte);
+  border-radius: 50%;
+  color: var(--borde);
+}
+
+.boton-mas {
+  border-color: transparent;
+  background: var(--anil-suave);
+  color: var(--anil-texto);
+}
+
+:is(.boton-hecho, .boton-mas):active {
+  border-color: var(--anil);
+  background: var(--anil);
+  color: var(--sobre-anil);
+}
+
+/* ---- Movimientos ---- */
+
+.en-todos {
+  display: grid;
+  place-items: center;
+  min-height: 44px;
+  margin: 14px 0 6px;
+  color: var(--texto-2);
+  font-weight: 700;
+}
+
+.contenido > .filtros {
+  margin-block: 4px 12px;
+}
+
+.lista-dias {
+  touch-action: pan-y;
+}
+
+.resumen-lista {
+  padding-inline: 4px;
+  color: var(--texto-2);
+  font-size: 0.9375rem;
+}
+
+/* El día se queda arriba mientras pasan sus movimientos. */
+.dia > h2 {
+  position: sticky;
+  z-index: 2;
+  top: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 12px;
+  margin: 6px calc(-1 * var(--lado)) 0;
+  padding: 8px calc(var(--lado) + 4px) 7px;
+  background: var(--fondo);
+}
+
+.dia > h2 .suave {
+  font-size: 0.9375rem;
+  font-weight: 700;
+}
+
+.ver-mas {
+  margin-top: 16px;
+}
+
+.nada {
+  display: grid;
+  justify-items: center;
+  padding-block: 26px;
+  text-align: center;
+}
+
+.nada .marranito {
+  width: 150px;
+}
+
+/* ---- Presupuesto ---- */
+
+.contenido > .tope {
+  margin-top: 8px;
+}
+
+.tope .seccion-cabeza {
+  min-height: 0;
+  padding: 0;
+}
+
+.tope .enlace {
+  margin-block: -12px;
+}
+
+.tarjeta.tope > * + * {
+  margin-top: 10px;
+}
+
+.tope > div + .medidor {
+  height: 10px;
+}
+
+.tope > .medidor i {
+  height: 18px;
+}
+
+.total-limites {
+  color: var(--texto-2);
+  font-size: 0.9375rem;
+}
+
+.total-limites b,
+.tope p b {
+  color: var(--texto);
+}
+
+.limite-pie {
+  flex: 1 0 calc(100% - 54px);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 12px;
+  margin-left: 54px;
+  font-size: 0.875rem;
+}
+
+.limites .fila {
+  padding-block: 11px;
+}
+
+.sin-limite .fila {
+  min-height: 58px;
+}
+
+/* ---- Metas y deudas ---- */
+
+.lado {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 12px;
+}
+
+.lado span + span {
+  color: var(--texto-2);
+  font-size: 0.9375rem;
+  font-weight: 700;
+}
+
+.lado + .filas {
+  margin-top: 2px;
+}
+
+.anillo {
+  position: relative;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  color: var(--ct);
+}
+
+.anillo > svg:first-child {
+  position: absolute;
+  inset: 0;
+  transform: rotate(-90deg);
+}
+
+.anillo > svg:first-child circle {
+  fill: none;
+  stroke: var(--panel-suave);
+  stroke-width: 6.5;
+}
+
+.anillo > svg:first-child .anillo-avance {
+  stroke: var(--c, var(--vivo));
+  stroke-linecap: round;
+}
+
+.avances > li + li::before {
+  left: 84px;
+}
+
+.avances .fila-texto {
+  max-width: calc(100% - 68px);
+}
+
+.avance-detalle {
+  display: block;
+  color: var(--texto-2);
+  font-size: 0.875rem;
+  line-height: 1.4;
+}
+
+.avance-detalle b {
+  color: var(--texto);
+}
+
+.avance-falta > span {
+  display: flex;
+}
+
+.avance-falta .atrasado {
+  color: var(--peligro);
+  font-weight: 700;
+}
+
+/* ---- Una meta, una deuda o una categoría en su hoja ---- */
+
+.avance-grande {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  text-align: center;
+}
+
+.avance-grande .avance-falta > span {
+  justify-content: center;
+}
+
+.avance-grande .anillo {
+  width: 132px;
+  height: 132px;
+  margin-bottom: 8px;
+}
+
+.avance-grande .anillo b {
+  color: var(--texto);
+  font-size: 1.75rem;
+  font-weight: 900;
+}
+
+.avance-grande strong {
+  font-size: 1.25rem;
+}
+
+.hoja-cuerpo h3 {
+  margin-bottom: 4px;
+}
+
+.hoja-cuerpo .filas {
+  margin-inline: calc(-1 * var(--lado));
+}
+
+.historial .fila {
+  min-height: 48px;
+}
+
+.historial .fila-texto {
+  max-width: none;
+}
+
+.historial > li + li::before {
+  left: 16px;
+}
+
+/* Los últimos meses: al tocar uno, la hoja y la pantalla se van a ese mes. */
+.meses {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 4px;
+}
+
+.meses button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+  height: 128px;
+  padding: 8px 0 7px;
+  border-radius: 14px;
+  color: var(--texto-2);
+  font-size: 0.875rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.meses i {
+  width: 24px;
+  height: calc(3px + var(--alto) * 80px);
+  border-radius: 6px 6px 3px 3px;
+  background: var(--c);
+}
+
+.meses [aria-pressed='true'] {
+  background: var(--fondo);
+  color: var(--texto);
+  font-weight: 900;
+}
+
+.recuadro {
+  display: grid;
+  gap: 9px;
+  width: 100%;
+  padding: 14px;
+  border: 1px solid var(--linea);
+  border-radius: 20px;
+}
+
+.recuadro:active {
+  background: var(--fondo);
+}
+
+.recuadro-titulo {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 12px;
+  font-weight: 700;
+}
+
+.recuadro .enlace {
+  min-height: 0;
+}
+
+/* ---- En Inicio ---- */
+
+.tarjeta-mes {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.tarjeta-mes > div:first-child {
+  flex: 1;
+  min-width: 0;
+}
+
+.tarjeta-mes .marranito {
+  flex: none;
+  width: clamp(84px, 28vw, 124px);
+}
+
+.tarjeta-mes p + p {
+  margin-top: 6px;
+}

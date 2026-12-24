@@ -38,6 +38,9 @@ export function sumarMeses(mes: string, delta: number): string {
   return mesDe(isoDe(d));
 }
 
+/** Cuántos días tiene un mes: '2026-02' → 28 */
+export const diasDelMes = (mes: string) => Number(sumarDias(`${sumarMeses(mes, 1)}-01`, -1).slice(8));
+
 /** Meses de calendario entre dos meses: de '2026-11' a '2027-01' son 2. */
 export function mesesEntre(desde: string, hasta: string): number {
   const a = fechaDe(desde);

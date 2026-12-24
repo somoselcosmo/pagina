@@ -24,12 +24,14 @@ export const MODULOS: readonly Modulo[] = [
     frase: 'Anota lo que entra y lo que sale, y mira en qué se va la plata.',
     estado: 'listo',
     hace: [
-      'Gastos e ingresos, mes por mes',
-      'Un límite para cada categoría, con aviso cuando te acercas',
+      'Gastos e ingresos, mes por mes, y cuánto te queda para cada día',
+      'Un tope para el mes y un límite para cada categoría, con aviso cuando te acercas',
+      'Pagos fijos: te recuerda cuándo tocan y los anotas con un toque',
+      'Cuentas separadas: efectivo, banco, ahorros o tarjeta',
       'Metas de ahorro y deudas, con lo que falta',
       'Tabla de movimientos para abrir en Excel',
     ],
-    guarda: 'Lo que tú escribes: montos, categorías, fechas y notas. No se conecta con tu banco ni pide claves.',
+    guarda: 'Lo que tú escribes: montos, categorías, fechas, notas y los nombres de tus cuentas, metas y deudas. No se conecta con tu banco ni pide claves.',
   },
   {
     id: 'alimentacion',

@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 
 /** Íconos propios de la app: líneas simples sobre un cuadro de 24. */
 
-const punto = (x: number, y: number) => <circle key={`${x}-${y}`} cx={x} cy={y} r="1.2" fill="currentColor" stroke="none" />;
+export const punto = (x: number, y: number) => <circle key={`${x}-${y}`} cx={x} cy={y} r="1.2" fill="currentColor" stroke="none" />;
 
 const casa = (
   <>
@@ -274,7 +274,15 @@ const DIBUJOS = {
 
 export type NombreIcono = keyof typeof DIBUJOS;
 
-export default function Icono({ nombre, tamano = 24, grosor = 2 }: { nombre: NombreIcono; tamano?: number; grosor?: number }) {
+interface Props {
+  nombre?: NombreIcono;
+  tamano?: number;
+  grosor?: number;
+  /** Un dibujo propio de un módulo, sobre el mismo cuadro de 24 */
+  children?: ReactNode;
+}
+
+export default function Icono({ nombre, tamano = 24, grosor = 2, children }: Props) {
   return (
     <svg
       className="icono"
@@ -289,7 +297,7 @@ export default function Icono({ nombre, tamano = 24, grosor = 2 }: { nombre: Nom
       aria-hidden="true"
       focusable="false"
     >
-      {DIBUJOS[nombre]}
+      {children ?? (nombre && DIBUJOS[nombre])}
     </svg>
   );
 }

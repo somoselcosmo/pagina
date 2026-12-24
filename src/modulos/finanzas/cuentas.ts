@@ -1,14 +1,27 @@
 import { mesDe, mesesEntre, sumarMeses } from '../../base/fechas';
 import { sinTildes } from '../../base/formato';
-import type { Abono, DatosFinanzas, Deuda, Meta, Movimiento, TipoDeuda, TipoMovimiento } from './tipos';
+import { FUERA, PRINCIPAL, type Abono, type DatosFinanzas, type Deuda, type Meta, type Movimiento, type TipoDeuda, type TipoMovimiento, type Traslado } from './tipos';
 
 /** Todas las cuentas de Finanzas. No guardan ni cambian nada: solo suman. */
 
 const sumar = (l: { monto: number }[]) => l.reduce((t, x) => t + x.monto, 0);
 export const total = (l: Movimiento[], tipo: TipoMovimiento) => sumar(l.filter((m) => m.tipo === tipo));
 
-/** Todo lo que ha entrado menos todo lo que ha salido, en cualquier fecha. */
-export const saldo = (d: DatosFinanzas) => total(d.movimientos, 'ingreso') - total(d.movimientos, 'gasto');
+/** Un renglón de la lista: algo que se gastó o entró, o plata que pasó de un lado a otro. */
+export type Renglon = Movimiento | Traslado;
+export const esTraslado = (r: Renglon): r is Traslado => 'de' in r;
+export const cuentaDe = (m: { cuenta?: string }) => m.cuenta ?? PRINCIPAL;
+
+/** Cuánto cambia el saldo con esto: el de una cuenta o, sin decir cuál, el de todas. */
+export function efecto(r: Renglon, cuenta?: string): number {
+  if (!esTraslado(r)) return cuenta && cuentaDe(r) !== cuenta ? 0 : r.tipo === 'ingreso' ? r.monto : -r.monto;
+  const toca = (lado: string) => (cuenta ? lado === cuenta : lado !== FUERA);
+  return (toca(r.a) ? r.monto : 0) - (toca(r.de) ? r.monto : 0);
+}
+
+/** Lo que hay: todo lo que ha entrado menos todo lo que ha salido, con los ajustes, hasta una fecha o en cualquiera. */
+export const saldo = (d: DatosFinanzas, hasta = '9999', cuenta?: string) =>
+  [...d.movimientos, ...d.traslados].reduce((t, r) => (r.fecha <= hasta ? t + efecto(r, cuenta) : t), 0);
 
 export const delMes = (d: DatosFinanzas, mes: string) => d.movimientos.filter((m) => m.fecha.startsWith(mes));
 
@@ -31,46 +44,79 @@ export const ultimosMeses = (d: DatosFinanzas, hasta: string, n = 6): ResumenMes
   Array.from({ length: n }, (_, i) => resumenMes(d, sumarMeses(hasta, i - n + 1)));
 
 /** Los más nuevos primero; el mismo día, primero lo último que se anotó. */
-export const ordenar = (l: Movimiento[]): Movimiento[] =>
+export const ordenar = <R extends Renglon>(l: R[]): R[] =>
   l.map((m, i) => ({ m, i })).sort((a, b) => (a.m.fecha < b.m.fecha ? 1 : a.m.fecha > b.m.fecha ? -1 : b.i - a.i)).map((x) => x.m);
 
-export interface GastoCategoria {
+export interface DeCategoria {
   categoria: string;
   monto: number;
-  /** Qué parte es de los gastos del mes, de 0 a 1 */
+  /** Qué parte es de todos los gastos, o de todos los ingresos, de 0 a 1 */
   parte: number;
 }
 
-export function gastosPorCategoria(l: Movimiento[]): GastoCategoria[] {
+/** Cuánto suma cada categoría, de la que más a la que menos. */
+export function porCategoria(l: Movimiento[], tipo: TipoMovimiento = 'gasto'): DeCategoria[] {
   const mapa = new Map<string, number>();
-  for (const m of l) if (m.tipo === 'gasto') mapa.set(m.categoria, (mapa.get(m.categoria) ?? 0) + m.monto);
+  for (const m of l) if (m.tipo === tipo) mapa.set(m.categoria, (mapa.get(m.categoria) ?? 0) + m.monto);
   const todo = [...mapa.values()].reduce((t, v) => t + v, 0);
   return [...mapa].map(([categoria, monto]) => ({ categoria, monto, parte: monto / todo })).sort((a, b) => b.monto - a.monto);
 }
 
 export type Filtro = 'todos' | TipoMovimiento;
 
-/** Busca por categoría o nota, sin fijarse en mayúsculas ni tildes. */
-export function filtrar(l: Movimiento[], filtro: Filtro, busqueda: string): Movimiento[] {
-  const q = sinTildes(busqueda);
-  return l.filter(
-    (m) => (filtro === 'todos' || m.tipo === filtro) && (!q || sinTildes(m.categoria).includes(q) || sinTildes(m.nota).includes(q)),
+/** Lo que se quiere ver en la lista de movimientos. */
+export interface Buscado {
+  filtro: Filtro;
+  /** Una sola categoría, o '' */
+  categoria: string;
+  /** Una sola cuenta, o '' */
+  cuenta: string;
+  /** En la categoría, en la nota o en el monto, sin fijarse en mayúsculas, tildes ni puntos */
+  busqueda: string;
+}
+
+/** ¿Todas las palabras que se escribieron están en alguno de estos textos? */
+function estan(palabras: string[], ...textos: string[]) {
+  const todo = sinTildes(textos.join(' '));
+  return palabras.every((p) => todo.includes(p) || (/^[\d.]+$/.test(p) && todo.includes(p.replaceAll('.', ''))));
+}
+
+export function filtrar(d: DatosFinanzas, { filtro, categoria, cuenta, busqueda }: Buscado, mes = ''): Renglon[] {
+  const palabras = sinTildes(busqueda).split(/\s+/).filter(Boolean);
+  const movimientos = d.movimientos.filter(
+    (m) =>
+      m.fecha.startsWith(mes) &&
+      (filtro === 'todos' || m.tipo === filtro) &&
+      (!categoria || m.categoria === categoria) &&
+      (!cuenta || cuentaDe(m) === cuenta) &&
+      estan(palabras, m.categoria, m.nota, String(m.monto)),
   );
+  // Un traslado no es gasto ni ingreso, ni tiene categoría: solo sale al ver todo.
+  if (filtro !== 'todos' || categoria) return movimientos;
+  const nombre = (id: string) => d.cuentas.find((c) => c.id === id)?.nombre ?? '';
+  const traslados = d.traslados.filter(
+    (t) =>
+      t.fecha.startsWith(mes) &&
+      (!cuenta || t.de === cuenta || t.a === cuenta) &&
+      estan(palabras, t.de === FUERA || t.a === FUERA ? 'ajuste saldo' : 'traslado', nombre(t.de), nombre(t.a), t.nota, String(t.monto)),
+  );
+  return [...traslados, ...movimientos];
 }
 
 export interface Dia {
   fecha: string;
-  movimientos: Movimiento[];
+  renglones: Renglon[];
+  /** Lo que entró menos lo que se gastó: los traslados no cuentan */
   neto: number;
 }
 
-export function porDia(l: Movimiento[]): Dia[] {
-  const mapa = new Map<string, Movimiento[]>();
-  for (const m of ordenar(l)) mapa.set(m.fecha, [...(mapa.get(m.fecha) ?? []), m]);
-  return [...mapa].map(([fecha, movimientos]) => ({
-    fecha, movimientos, neto: total(movimientos, 'ingreso') - total(movimientos, 'gasto'),
-  }));
+export function porDia(l: Renglon[]): Dia[] {
+  const mapa = new Map<string, Renglon[]>();
+  for (const r of ordenar(l)) mapa.get(r.fecha)?.push(r) ?? mapa.set(r.fecha, [r]);
+  return [...mapa].map(([fecha, renglones]) => ({ fecha, renglones, neto: netoDe(renglones) }));
 }
+
+export const netoDe = (l: Renglon[]) => l.reduce((t, r) => (esTraslado(r) ? t : t + efecto(r)), 0);
 
 // ---------- Presupuestos ----------
 
@@ -103,7 +149,7 @@ const armar = (categoria: string, limite: number, gastado: number): Presupuesto 
 });
 
 export function presupuestosDelMes(d: DatosFinanzas, mes: string): PresupuestosMes {
-  const gastado = new Map(gastosPorCategoria(delMes(d, mes)).map((g) => [g.categoria, g.monto]));
+  const gastado = new Map(porCategoria(delMes(d, mes)).map((g) => [g.categoria, g.monto]));
   const conLimite = Object.entries(d.presupuestos)
     .map(([c, limite]) => armar(c, limite, gastado.get(c) ?? 0))
     .sort((a, b) => b.gastado / b.limite - a.gastado / a.limite);
@@ -131,20 +177,33 @@ export interface AvanceMeta {
   cumplida: boolean;
   /** Cuánto apartar cada mes para llegar a tiempo, si tiene fecha y no ha pasado */
   porMes: number | null;
+  /** De eso, lo que falta por apartar este mes */
+  esteMes: number;
+  /** Es el mes en que se cumple el plazo */
+  ultimoMes: boolean;
   vencida: boolean;
 }
+
+/** Redondeado hacia arriba, para que alcance: 492.858 se dice «492.900». */
+const haciaArriba = (n: number) => (n >= 1000 ? Math.ceil(n / 100) * 100 : Math.ceil(n));
 
 export function avanceMeta(m: Meta, hoy: string): AvanceMeta {
   const ahorrado = totalAbonos(m.aportes);
   const falta = Math.max(0, m.objetivo - ahorrado);
+  const mes = mesDe(hoy);
   // El mes en que vence también cuenta para ahorrar.
-  const meses = m.fechaLimite ? mesesEntre(mesDe(hoy), mesDe(m.fechaLimite)) + 1 : 0;
+  const meses = m.fechaLimite ? mesesEntre(mes, mesDe(m.fechaLimite)) + 1 : 0;
+  // Lo que ya se apartó este mes es parte de lo de este mes: no se pide otra vez.
+  const ya = Math.max(0, totalAbonos(m.aportes.filter((x) => !x.inicial && x.fecha.startsWith(mes))));
+  const porMes = falta > 0 && meses > 0 ? Math.min(falta + ya, haciaArriba((falta + ya) / meses)) : null;
   return {
     ahorrado,
     falta,
     parte: m.objetivo ? Math.min(1, Math.max(0, ahorrado / m.objetivo)) : 0,
     cumplida: falta === 0,
-    porMes: falta > 0 && m.fechaLimite && meses > 0 ? Math.ceil(falta / meses) : null,
+    porMes,
+    esteMes: porMes === null ? 0 : Math.min(falta, Math.max(0, porMes - ya)),
+    ultimoMes: meses === 1,
     vencida: falta > 0 && !!m.fechaLimite && meses <= 0,
   };
 }
@@ -186,6 +245,8 @@ export interface Totales {
   deudas: number;
   debo: number;
   meDeben: number;
+  cuentas: number;
+  fijos: number;
 }
 
 export function totales(d: DatosFinanzas): Totales {
@@ -204,5 +265,7 @@ export function totales(d: DatosFinanzas): Totales {
     deudas: d.deudas.length,
     debo: deudasDe(d, 'debo').pendiente,
     meDeben: deudasDe(d, 'medeben').pendiente,
+    cuentas: d.cuentas.length,
+    fijos: d.fijos.length,
   };
 }
