@@ -48,6 +48,21 @@ Los colores sí cambian: azul en Finanzas y en lo que es de toda la app, y verde
 
 Los datos de prueba son inventados. **No se ha probado** en un celular de verdad ni en Safari.
 
+## Arreglo: «atrás» me sacaba de la app (0.8.1)
+
+**Está en la rama.** Pasa a `main` cuando yo lo diga.
+
+- **Qué pasaba:** desde Avocado, al ir «atrás» para volver a los módulos, la app se cerraba. El primer
+  «atrás» servía; el segundo seguido, sin tocar nada en medio, se salía. En Finanzas pasaba igual.
+- **Por qué:** la app agregaba el siguiente paso de regreso justo cuando yo iba «atrás». Chrome y Brave
+  se saltan los pasos que una página agrega sin que la toquen.
+- **Cómo quedó:** los pasos se dejan listos cuando toco. Así «atrás» cierra lo que esté abierto, después
+  vuelve a la primera pantalla del módulo, después a los módulos, y solo desde Inicio sale de la app.
+- **No se agregó un botón** en Avocado: tiene que ser la misma aplicación.
+- **Cómo se probó:** con la flecha de «atrás» de un navegador de verdad, en 12 recorridos: dos y tres
+  seguidos, rápido, después de esperar sin tocar, en la bienvenida y desde los accesos directos del
+  ícono. Falta probarlo en un celular de verdad.
+
 ## Qué reviso yo
 
 1. ¿Se siente como una sola app?

@@ -8,6 +8,8 @@ piensa en vender.
   [es Avocado](12-recuperar-avocado.md), Finanzas [revisada completa](13-finanzas-completa.md), y
   Inicio y la Tienda con [el mismo estilo](14-mismo-estilo.md).
 - **Me toca probarla en mi celular:** qué mirar está al final de esas tres notas.
+- **En la rama está la 0.8.1:** arregla que [«atrás» me sacaba de la app](14-mismo-estilo.md#arreglo-atrás-me-sacaba-de-la-app-081)
+  en vez de llevarme a los módulos. Pasa a `main` cuando yo lo diga.
 
 > La idea: una app para el celular con una tienda de módulos adentro. Cada persona agrega
 > solo los que necesita. Primero la uso yo; después se vende. Todavía no tiene nombre.

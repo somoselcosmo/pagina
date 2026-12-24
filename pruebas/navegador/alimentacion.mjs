@@ -247,6 +247,38 @@ prueba('«atrás» cierra una cosa a la vez, y desde Hoy vuelve a Inicio', lleno
   await p.locator('#t-alimentacion').waitFor();
 });
 
+// El «atrás» de Playwright no se salta nada; el de Chrome y Brave se salta lo que la app agrega sin un toque, y se sale.
+prueba('varios «atrás» seguidos, sin tocar nada, llegan hasta Inicio: la app no necesita agregar pasos mientras tanto', { ...lleno, datos: ejemplo(HOY) }, async (t) => {
+  const { p, tocar } = t;
+  await p.evaluate(() => {
+    const poner = history.pushState;
+    window.agregados = 0;
+    history.pushState = function (...x) {
+      window.agregados++;
+      return poner.apply(this, x);
+    };
+  });
+  const atras = async (veces) => {
+    await p.evaluate(() => (window.agregados = 0));
+    for (let i = 0; i < veces; i++) {
+      await p.goBack();
+      await p.waitForTimeout(300);
+    }
+    igual(await p.evaluate(() => window.agregados), 0, 'pasos agregados sin un toque');
+  };
+  await abrir(t);
+  await ir(p, 'Progreso');
+  await atras(2);
+  await enInicio(p);
+  await tocar('Abrir Finanzas');
+  await tocar('Movimientos');
+  await tocar('Anotar');
+  await atras(3);
+  await p.locator('#t-finanzas').waitFor();
+  // En Inicio ya no queda ninguno: el siguiente «atrás» sale de la app, sin toques perdidos.
+  igual(await p.evaluate(() => history.state?.guardia ?? 0), 0);
+});
+
 prueba('«Anotar», en Inicio, abre de una vez la comida de esta hora', lleno, async ({ p, tocar }) => {
   await tocar('Anotar');
   await p.getByRole('heading', { name: /^Agregar (al desayuno|al almuerzo|a la cena|a los snacks)$/ }).waitFor();
