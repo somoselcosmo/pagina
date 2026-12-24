@@ -5,7 +5,7 @@ que necesita. Funciona sin internet y guarda los datos en el celular. Todavía n
 definitivo.
 
 - Notas y decisiones del proyecto: [`notas/`](notas/README.md)
-- Estado: programados la Tienda, [Finanzas](notas/09-entrega-1.md) y Alimentación, que
+- Estado: programados la Tienda, [Finanzas](notas/13-finanzas-completa.md) y Alimentación, que
   [es Avocado tal cual](notas/12-recuperar-avocado.md).
 - Cómo se publica: [`notas/08-publicar.md`](notas/08-publicar.md)
 

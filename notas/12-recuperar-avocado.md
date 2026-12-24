@@ -14,7 +14,8 @@ copia y se pega, sin agregarle funciones. Si no es lo mismo, no quiero nada.
 
 ## Cómo va
 
-**Está lista en la rama (versión 0.6.0).** Llega a mi celular cuando yo diga «pásalo a main».
+**Está lista en la rama desde la versión 0.6.0.** La 0.7.0 le suma [Finanzas revisada
+completa](13-finanzas-completa.md). Las dos llegan a mi celular cuando yo diga «pásalo a main».
 
 - **La meta sale sola** al terminar la bienvenida: con mi peso, mi altura, mi edad, el ejercicio
   que hago y lo que quiero lograr.
@@ -97,7 +98,7 @@ Avocado se hizo solo para mí. Le falta esto, que ya estuvo programado en versio
 
 1. Digo «pásalo a main», y la pruebo en mi celular.
 2. Digo si algo no es igual.
-3. Decido si Inicio, la Tienda y Finanzas toman también la letra y las formas (la 20 de
+3. Decido si Inicio y la Tienda toman también la letra y las formas (la 20 de
    [07](07-decisiones-abiertas.md)). Mientras no lo diga, no se tocan.
 
 ## Fuentes

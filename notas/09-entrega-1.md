@@ -1,7 +1,7 @@
 # Entrega 1: base, Tienda y Finanzas ✅ programada
 
-Versión 0.1.0, del 22 de diciembre de 2026. Ya está en `main`. Falta publicarla
-([08](08-publicar.md)) y que yo la pruebe en mi celular.
+**Esta nota cuenta cómo era la 0.1.0**, del 22 de diciembre de 2026. Finanzas cambió mucho en la
+0.7.0: lo de ahora está en [13](13-finanzas-completa.md).
 
 ## Qué trae
 

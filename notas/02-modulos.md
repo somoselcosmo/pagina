@@ -50,7 +50,7 @@ El botón de un módulo que ya tengo dice **Abrir**.
 | Módulo | Precio | Estado |
 |---|---|---|
 | **Inicio** y **Tienda** | Siempre vienen | Etapa 1 |
-| **Finanzas** | **Gratis, de cortesía** | [Programado](09-entrega-1.md). Viene de Mis Finanzas |
+| **Finanzas** | **Gratis, de cortesía** | [Programado](13-finanzas-completa.md). Viene de Mis Finanzas |
 | **Alimentación** | De pago | [Programado](12-recuperar-avocado.md). Es Avocado, el mismo código |
 | **Mercado** (lista de compras y precios) | De pago | Idea ❓ |
 | **Carro y moto** (SOAT, tecnomecánica, gasolina) | De pago | Idea ❓ |
@@ -60,9 +60,9 @@ Para escoger el siguiente: ¿lo usaría yo?, ¿aprovecha datos que ya están?,
 ¿alguien pagaría? **Recomendación: Mercado**, porque une Alimentación con Finanzas.
 
 ### Finanzas
-- **Ya existe** ✅: gastos e ingresos, presupuestos, metas, deudas, categorías
-  propias y exportar a Excel.
-- **Se agrega en la etapa 2:** «Tu ahorro» (abajo) y una lista de suscripciones.
+- **Ya existe** ✅ ([13](13-finanzas-completa.md)): gastos e ingresos, cuentas, pagos fijos (ahí van
+  las suscripciones), tope del mes, límites, metas, deudas, categorías propias y tabla para Excel.
+- **Se agrega en la etapa 2:** «Tu ahorro» (abajo).
 - No pide claves del banco.
 
 ### Alimentación
