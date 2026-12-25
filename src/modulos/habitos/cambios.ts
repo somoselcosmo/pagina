@@ -59,10 +59,14 @@ export const marcar = (d: DatosHabitos, id: string, fecha: string, veces: number
     vistos: h.solo || !(fecha in h.vistos) ? h.vistos : sinEse(h.vistos, fecha),
   }));
 
+/** Una vez más, o una menos. Cuenta desde lo que hay guardado: así ningún toque se pierde, por seguidos que vayan. */
+export function sumar(d: DatosHabitos, id: string, fecha: string, cuanto: 1 | -1): DatosHabitos {
+  const h = d.habitos.find((x) => x.id === id);
+  return h ? marcar(d, id, fecha, cuantoLleva(h, fecha) + cuanto) : d;
+}
+
 /** Un toque: suma una vez. Si ya estaba completo, devuelve la última. */
 export function tocar(d: DatosHabitos, id: string, fecha: string): DatosHabitos {
   const h = d.habitos.find((x) => x.id === id);
-  if (!h) return d;
-  const lleva = cuantoLleva(h, fecha);
-  return marcar(d, id, fecha, cumplido(h, fecha) ? lleva - 1 : lleva + 1);
+  return h ? sumar(d, id, fecha, cumplido(h, fecha) ? -1 : 1) : d;
 }

@@ -6,7 +6,7 @@ import { useAviso, vibrar } from '../../../piezas/avisos';
 import Hoja from '../../../piezas/Hoja';
 import Icono from '../../../piezas/Icono';
 import Flor, { Petalos } from '../../dibujos/Flor';
-import { marcar, pausar } from '../cambios';
+import { marcar, pausar, sumar } from '../cambios';
 import { useHabitos } from '../contexto';
 import { cuantoLleva, cumplido, diaDeLaSemana, estadoEn, planActual, planEn, rachaDe, seMarcoSolo } from '../cuentas';
 import { cuando, deCuantas, LETRAS } from '../textos';
@@ -23,8 +23,12 @@ export default function HojaHabito({ h, alCerrar }: { h: Habito; alCerrar: () =>
   const enSemanas = racha.en === 'semanas';
   /** A mano no se puede bajar de lo que ya vio en el otro módulo. */
   const deAlla = h.solo ? (h.vistos[hoy] ?? 0) : 0;
-  const poner = (veces: number) => {
-    cambiar((d) => marcar(d, h.id, hoy, veces));
+  const contar = (cuanto: 1 | -1) => {
+    cambiar((d) => sumar(d, h.id, hoy, cuanto));
+    vibrar();
+  };
+  const alternar = () => {
+    cambiar((d) => marcar(d, h.id, hoy, hecho ? 0 : 1));
     vibrar();
   };
   return (
@@ -49,18 +53,18 @@ export default function HojaHabito({ h, alCerrar }: { h: Habito; alCerrar: () =>
             </button>
           ) : meta > 1 ? (
             <div className="h-contar">
-              <button type="button" onClick={() => poner(lleva - 1)} disabled={lleva <= deAlla} aria-label="Quitar uno">
+              <button type="button" onClick={() => contar(-1)} disabled={lleva <= deAlla} aria-label="Quitar uno">
                 <Icono nombre="menos" grosor={2.6} />
               </button>
               <p aria-live="polite">
                 <strong key={lleva}>{lleva}</strong> de {deCuantas(h, meta)} hoy
               </p>
-              <button type="button" onClick={() => poner(lleva + 1)} aria-label="Sumar uno">
+              <button type="button" onClick={() => contar(1)} aria-label="Sumar uno">
                 <Icono nombre="mas" grosor={2.6} />
               </button>
             </div>
           ) : (
-            <button type="button" className={`boton${hecho ? ' boton-suave h-ya' : ''}`} aria-pressed={hecho} disabled={seMarcoSolo(h, hoy)} onClick={() => poner(hecho ? 0 : 1)}>
+            <button type="button" className={`boton${hecho ? ' boton-suave h-ya' : ''}`} aria-pressed={hecho} disabled={seMarcoSolo(h, hoy)} onClick={alternar}>
               {hecho && <Icono nombre="listo" tamano={22} grosor={2.8} />}
               {hecho ? 'Hecho hoy' : 'Ya lo hice hoy'}
             </button>

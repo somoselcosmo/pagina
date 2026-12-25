@@ -8,12 +8,12 @@ import type { DatosHabitos, Habito } from './tipos';
 
 const esLaMisma = (a: CualFlor, b: CualFlor) => a.forma === b.forma && a.color === b.color;
 
-/** Las que se pueden escoger, con las que nadie tiene primero: la primera es la que se propone. */
+/** Las que nadie tiene, con una de cada color nuevo primero: la primera es la que se propone. */
 export function floresLibres(d: DatosHabitos, suya?: CualFlor): CualFlor[] {
   const otras = d.habitos.filter((h) => !h.hasta && !(suya && esLaMisma(h, suya)));
-  const color = (f: CualFlor) => otras.some((h) => h.color === f.color);
   const libres = FLORES.filter((f) => !otras.some((h) => esLaMisma(h, f)));
-  const l = [...libres.filter((f) => !color(f)), ...libres.filter(color)];
+  const deOtroColor = libres.filter((f, i) => !otras.some((h) => h.color === f.color) && libres.findIndex((x) => x.color === f.color) === i);
+  const l = [...deOtroColor, ...libres.filter((f) => !deOtroColor.includes(f))];
   return (suya ? [{ forma: suya.forma, color: suya.color }, ...l.filter((f) => !esLaMisma(f, suya))] : l).slice(0, 14);
 }
 

@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useMemo, useState } from 'react';
+import { createContext, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useCajon } from '../../base/cajon';
 import { cadaMinuto } from '../../base/useHoy';
 import { useCartelera } from '../cartelera';
@@ -50,6 +50,23 @@ export function useDatos(hoy: string): DatosHabitos {
 export function useSolos(): readonly Solo[] {
   const [agua, movimientos] = [useCartelera('agua') !== null, useCartelera('movimientos') !== null];
   return useMemo(() => [...(agua ? (['agua'] as const) : []), ...(movimientos ? (['gastos'] as const) : [])], [agua, movimientos]);
+}
+
+/** Al marcar uno, el texto se acorta. Su sitio no se encoge con él: nada se corre debajo del dedo. */
+export function useSinEncoger() {
+  const sitio = useRef<HTMLDivElement>(null);
+  const mayor = useRef({ ancho: 0, alto: 0 });
+  useLayoutEffect(() => {
+    const el = sitio.current;
+    if (!el) return;
+    if (mayor.current.ancho !== el.offsetWidth) {
+      el.style.minHeight = '';
+      mayor.current = { ancho: el.offsetWidth, alto: 0 };
+    }
+    mayor.current.alto = Math.max(mayor.current.alto, el.offsetHeight);
+    el.style.minHeight = `${mayor.current.alto}px`;
+  });
+  return sitio;
 }
 
 /** En la ventana amanece a las seis y anochece a las seis. */

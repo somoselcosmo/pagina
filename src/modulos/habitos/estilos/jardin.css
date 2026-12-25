@@ -15,6 +15,7 @@
   color: var(--texto-2);
   font-size: 0.9375rem;
   line-height: 1.35;
+  overflow-wrap: break-word;
 }
 
 .h-alta b {
@@ -45,7 +46,7 @@
   justify-items: center;
   align-content: start;
   min-width: 0;
-  font-size: 0.875rem;
+  font-size: min(0.875rem, 4.4vw); /* «Septiembre» en un renglón */
   font-weight: 800;
   line-height: 1.25;
   text-align: center;
@@ -86,8 +87,6 @@
 
 .h-repisa > button > span {
   order: 2;
-  max-width: 100%;
-  overflow-wrap: anywhere;
 }
 
 .h-repisa em {

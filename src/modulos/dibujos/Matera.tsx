@@ -136,7 +136,7 @@ const Luciernagas = () =>
   ));
 
 const Colibri = () => (
-  <g transform="translate(218 26) scale(.86)">
+  <g transform="translate(214 40) scale(.84)">
     <g className="f-colibri" strokeLinejoin="round" strokeLinecap="round" stroke="#125a57" strokeWidth="4">
       <path className="f-ala" d="M27 6C12-12 9-42 22-64C40-50 49-22 43 6Z" fill="#c4eeea" opacity=".95" />
       <path d="M60 40C70 44 84 58 92 74L78 70L78 82C68 74 58 62 54 48Z" fill="#1f8f8a" />

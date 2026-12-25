@@ -6,12 +6,13 @@
  * Se prueba cada campo de cada hoja. En Alimentación, que es Avocado tal cual, se cuidan los botones;
  * que el campo quede donde lo deja Avocado lo revisa igual-a-avocado.mjs.
  */
-import { ejemploComida, ejemploCompleto, ejemploMercado } from '../ejemplo.mjs';
+import { ejemploComida, ejemploCompleto, ejemploHabitos, ejemploMercado } from '../ejemplo.mjs';
 import { ALIMENTOS, cierto, correr, HOY, igual, prueba } from './ayuda.mjs';
 
 const datos = ejemploCompleto(HOY);
 const comida = ejemploComida(HOY, ALIMENTOS);
 const conMercado = { datos, mercado: ejemploMercado(HOY, { lista: 'tienda' }) };
+const conHabitos = { datos, habitos: ejemploHabitos(HOY) };
 
 const CELULARES = [
   { nombre: 'Android de 360×640', ancho: 360, alto: 640, teclado: 280, sistema: 'android' },
@@ -337,11 +338,44 @@ async function mercado(t, c) {
   terminar(5);
 }
 
+async function habitos(t, c) {
+  const { p, tocar } = t;
+  const { malas, campos, ir, cerrar, cerrarUna, terminar } = await recorrer(t, c);
+  await tocar('Abrir Hábitos');
+  await ir('Nuevo');
+  await campos('Nuevo');
+  // Mientras se escribe, cómo va a quedar se ve completo encima del teclado.
+  const campo = p.getByRole('textbox', { name: 'Qué quieres hacer' });
+  await campo.tap();
+  await abrirTeclado(p, c);
+  for (const que of ['meditar', ' 10 minutos de noche', ' 3 veces por semana']) {
+    await campo.pressSequentially(que);
+    await p.waitForTimeout(120);
+    for (const m of await p.evaluate(revisar, c)) malas.push(`Nuevo, al escribir «${que}»: ${m}`);
+    const seVe = await p.evaluate(() => {
+      const [queda, cuerpo, pie] = ['.h-queda', '.hoja-cuerpo', '.hoja-pie'].map((x) => document.querySelector(`.hoja ${x}`).getBoundingClientRect());
+      return queda.top >= cuerpo.top - 1 && queda.bottom <= pie.top + 1;
+    });
+    cierto(seVe, `al escribir «${que}» no se ve cómo va a quedar`);
+  }
+  await tocar('Sembrar');
+  await t.sinHoja();
+  await cerrarTeclado(p, c);
+  await tocar('Ver Meditar 10 minutos');
+  await tocar('Cambiar');
+  await campos('Cambiar');
+  await cerrarUna();
+  await cerrar();
+  cierto(await p.locator('.barra-abajo').isVisible(), 'la barra de abajo no volvió');
+  terminar(2);
+}
+
 for (const c of CELULARES) {
   const opciones = { ancho: c.ancho, alto: c.alto, tema: c.sistema === 'iphone' ? 'dark' : 'light' };
   prueba(`Finanzas en ${c.nombre}`, { ...opciones, datos }, (t) => finanzas(t, c));
   prueba(`Alimentación en ${c.nombre}`, { ...opciones, comida }, (t) => alimentacion(t, c));
   prueba(`Mercado en ${c.nombre}`, { ...opciones, ...conMercado }, (t) => mercado(t, c));
+  prueba(`Hábitos en ${c.nombre}`, { ...opciones, ...conHabitos }, (t) => habitos(t, c));
 }
 
 await correr({ aLaVez: 5 });

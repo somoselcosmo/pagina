@@ -1,0 +1,418 @@
+/* Hábitos en un celular simulado: sembrar, marcar, las rachas, el jardín, y lo que mira en Alimentación y en Finanzas. */
+import { readFile } from 'node:fs/promises';
+import { sumarDias } from '../../src/base/fechas.ts';
+import { ejemplo, ejemploComida, ejemploHabitos } from '../ejemplo.mjs';
+import { ALIMENTOS, cierto, correr, dice, guardado, HOY, igual, prueba, sembrar, texto } from './ayuda.mjs';
+
+const habitos = (como) => ejemploHabitos(HOY, { como });
+const comida = ejemploComida(HOY, ALIMENTOS);
+const lista = async (p) => (await guardado(p, 'habitos')).habitos;
+const suyo = async (p, nombre) => (await lista(p)).find((h) => h.nombre === nombre);
+const campo = (p) => p.getByRole('textbox', { name: 'Qué quieres hacer' });
+const renglon = (p, nombre) => p.locator('.h-renglon').filter({ hasText: nombre });
+const marca = (p, nombre) => renglon(p, nombre).locator('.h-marca');
+const frente = (p) => p.locator('.h-frente-texto');
+const flor = (p, id) => p.locator(`.contenido .f-flor[data-flor="${id}"]`);
+const TODOS = [0, 1, 2, 3, 4, 5, 6];
+
+/** Un día fijo, con sus datos: un viernes, para que en la semana haya días de antes. */
+const VIERNES = '2026-12-25';
+const enFecha = (fecha, hora = '15:40') => ({
+  antesDeAbrir: (p) =>
+    p.addInitScript((ahora) => {
+      const De = Date;
+      const corrido = De.parse(ahora) - De.now();
+      window.Date = class extends De {
+        constructor(...a) {
+          super(...(a.length ? a : [De.now() + corrido]));
+        }
+        static now() {
+          return De.now() + corrido;
+        }
+      };
+    }, `${fecha}T${hora}:00-05:00`),
+});
+
+prueba('la primera vez: se agrega en la Tienda, se siembra uno con un toque y se marca', {}, async ({ p, tocar, aviso, sinHoja, boton }) => {
+  await tocar('Abrir la Tienda');
+  await tocar('Agregar Hábitos');
+  await aviso('Hábitos ya está en Inicio');
+  await tocar('Inicio');
+  const tarjeta = p.locator('.tarjeta-modulo.modulo-habitos');
+  await dice(tarjeta, /^Hábitos Todavía no has sembrado nada\. Sembrar Abrir$/);
+  await tocar('Abrir Hábitos');
+  await p.getByRole('heading', { name: 'Siembra tu primer hábito' }).waitFor();
+  // Sin Finanzas agregada, no propone lo de Finanzas.
+  igual(await boton('Anotar mis gastos').count(), 0);
+  await tocar('Tender la cama');
+  // Ya va escrito: no se abre el teclado.
+  igual(await campo(p).inputValue(), 'Tender la cama');
+  cierto(!(await campo(p).evaluate((e) => e === document.activeElement)), 'abrió el teclado sin que se necesite');
+  await dice(p.locator('.h-queda'), 'Tender la cama Todos los días, por la mañana');
+  await tocar('Sembrar');
+  await sinHoja();
+  await dice(frente(p), 'Hoy llevas 0 de 1 Falta Tender la cama.');
+  igual(await marca(p, 'Tender la cama').getAttribute('aria-checked'), 'false');
+  await marca(p, 'Tender la cama').tap();
+  await dice(frente(p), /^¡Todo listo por hoy! Tu matera está florecida y /);
+  igual(await marca(p, 'Tender la cama').getAttribute('aria-checked'), 'true');
+  await p.locator('.matera[data-cara=feliz] :is(.f-colibri, .f-luz)').first().waitFor();
+  const [h] = await lista(p);
+  igual([h.nombre, h.rato, h.planes, h.hechos], ['Tender la cama', 'manana', [{ desde: HOY, dias: TODOS, veces: 0, meta: 1 }], { [HOY]: 1 }]);
+  await tocar('Volver a Inicio');
+  await dice(tarjeta, /^Hábitos Hoy llevas 1 de 1 ¡Todo listo por hoy!$/);
+});
+
+prueba('se escribe como se dice, se ve cómo va a quedar, y lo que se toca manda', { habitos: habitos('nada') }, async ({ p, tocar, boton, sinHoja }) => {
+  await tocar('Abrir Hábitos');
+  await tocar('Nuevo');
+  cierto(await campo(p).evaluate((e) => e === document.activeElement), 'el campo no quedó listo para escribir');
+  igual(await boton('Sembrar').isDisabled(), true);
+  const queda = p.locator('.h-queda');
+  for (const [escrito, esperado] of [
+    ['leer 20 minutos de noche', 'Leer 20 minutos Todos los días, de noche'],
+    ['llamar a mi mamá los domingos', 'Llamar a mi mamá Los domingos'],
+    ['ir al gimnasio 3 veces por semana', 'Ir al gimnasio 3 veces por semana'],
+    ['tomar 6 vasos de agua', 'Tomar agua Todos los días, 6 vasos'],
+    ['trotar de lunes a viernes por la mañana', 'Trotar De lunes a viernes, por la mañana'],
+  ]) {
+    await campo(p).fill(escrito);
+    await dice(queda, esperado);
+  }
+  igual(await boton('Escoger días').getAttribute('aria-pressed'), 'true');
+  igual(await p.getByRole('group', { name: 'Qué días' }).locator('[aria-pressed=true]').count(), 5);
+  await tocar('viernes');
+  await dice(queda, 'Trotar Lunes, martes, miércoles y jueves, por la mañana');
+  await tocar('Noche');
+  await dice(queda, 'Trotar Lunes, martes, miércoles y jueves, de noche');
+  await tocar('Más veces');
+  await dice(queda, 'Trotar Lunes, martes, miércoles y jueves, de noche, 2 veces');
+  await tocar('Menos veces');
+  igual(await boton('Menos veces').isDisabled(), true);
+  // El último día no se deja quitar: sin días no hay hábito.
+  for (const d of ['martes', 'miércoles', 'jueves', 'lunes']) await tocar(d);
+  await dice(queda, 'Trotar Los lunes, de noche');
+  await tocar('Unas veces por semana');
+  await dice(queda, 'Trotar 3 veces por semana, de noche');
+  await tocar('Más veces por semana');
+  await p.getByRole('group', { name: 'Su flor' }).getByRole('button').nth(2).tap();
+  // Aunque se siga escribiendo, lo escogido se queda.
+  await campo(p).fill('trotar en el parque de lunes a viernes');
+  await dice(queda, 'Trotar en el parque 4 veces por semana, de noche');
+  await campo(p).press('Enter');
+  await sinHoja();
+  const [h] = await lista(p);
+  igual([h.nombre, h.rato, h.forma, h.color, h.solo, h.planes], ['Trotar en el parque', 'noche', 'sol', 'dorado', '', [{ desde: HOY, dias: [], veces: 4, meta: 1 }]]);
+  // El que sigue propone una flor de otro color.
+  await tocar('Nuevo');
+  await campo(p).fill('meditar');
+  igual(await p.locator('.h-queda .h-redondel').getAttribute('data-color'), 'rosado');
+});
+
+prueba('un toque lo marca y otro lo devuelve: la flor se abre, la matera se llena y la semana cambia', { habitos: habitos('hoy') }, async ({ p, tocar }) => {
+  await tocar('Abrir Hábitos');
+  await dice(frente(p), 'Hoy llevas 3 de 5 Faltan Tomar agua y Leer 20 minutos.');
+  // Lo de la mañana ya estaba completo: sale recogido, en un renglón.
+  await dice(p.locator('.h-recogido'), 'Mañana 2 de 2');
+  igual(await p.locator('.h-grupo h2').allInnerTexts().then((l) => l.map((t) => t.replace(/\s+/g, ' ').trim())), ['Durante el día 1 de 2', 'Noche 0 de 1']);
+  await dice(marca(p, 'Leer 20 minutos'), 'Leer 20 minutos Racha de 12 días');
+  igual(await flor(p, 'ha-4').getAttribute('class'), 'f-flor capullo');
+  const alto = () => frente(p).evaluate((e) => e.offsetHeight);
+  const antes = await alto();
+  await marca(p, 'Leer 20 minutos').tap();
+  await p.locator('.h-volando').waitFor(); // la flor va volando a su tallo
+  await dice(frente(p), 'Hoy llevas 4 de 5 Falta Tomar agua.');
+  await dice(marca(p, 'Leer 20 minutos'), 'Leer 20 minutos Racha de 13 días');
+  igual(await flor(p, 'ha-4').getAttribute('class'), 'f-flor abierta');
+  await dice(p.locator('.h-grupo h2').last(), 'Noche 1 de 1');
+  igual(await alto(), antes, 'el texto se encogió y corrió lo demás');
+  await p.locator('.h-volando').waitFor({ state: 'detached' });
+  igual((await suyo(p, 'Leer 20 minutos')).hechos[HOY], 1);
+  const hoyEnLaSemana = p.locator('.h-semana [aria-pressed=true]');
+  igual(await hoyEnLaSemana.getAttribute('aria-label').then((t) => t.replace(/^\S+ /, '')), '4 de 5');
+  await marca(p, 'Leer 20 minutos').tap();
+  await dice(frente(p), 'Hoy llevas 3 de 5 Faltan Tomar agua y Leer 20 minutos.');
+  igual((await suyo(p, 'Leer 20 minutos')).hechos[HOY], undefined);
+  // Se abre lo recogido, y ahí también se marca.
+  await p.locator('.h-recogido').tap();
+  await marca(p, 'Tender la cama').tap();
+  await dice(frente(p), /^Hoy llevas 2 de 5/);
+  igual(await renglon(p, 'Tender la cama').count(), 1);
+});
+
+prueba('lo que va por veces suma de a uno, y al completar se abre', { habitos: habitos('nada') }, async ({ p, tocar, sinHoja }) => {
+  await tocar('Abrir Hábitos');
+  await tocar('Nuevo');
+  await campo(p).fill('cepillarme los dientes 3 veces al día');
+  await tocar('Sembrar');
+  await sinHoja();
+  const mio = marca(p, 'Cepillarme');
+  await dice(mio, 'Cepillarme los dientes 0 de 3 veces');
+  igual(await mio.getAttribute('aria-label'), 'Sumar uno a Cepillarme los dientes: 0 de 3 veces');
+  await mio.tap();
+  await mio.tap();
+  await dice(mio, 'Cepillarme los dientes 2 de 3 veces');
+  await dice(frente(p), /^Hoy llevas 0 de 1/);
+  await mio.tap();
+  await dice(frente(p), /^¡Todo listo por hoy!/);
+  // De ahí en adelante, un toque devuelve el último.
+  await mio.tap();
+  await dice(mio, 'Cepillarme los dientes 2 de 3 veces');
+  await p.getByRole('button', { name: 'Ver Cepillarme los dientes' }).tap();
+  await dice(p.locator('.hoja .h-contar p'), '2 de 3 veces hoy');
+  // Aunque los toques vayan muy seguidos, cuentan todos.
+  await p.getByRole('button', { name: 'Quitar uno', exact: true }).evaluate((b) => (b.click(), b.click()));
+  await dice(p.locator('.hoja .h-contar p'), '0 de 3 veces hoy');
+  igual(await p.getByRole('button', { name: 'Quitar uno', exact: true }).isDisabled(), true);
+  await p.getByRole('button', { name: 'Sumar uno', exact: true }).evaluate((b) => (b.click(), b.click(), b.click(), b.click()));
+  await dice(p.locator('.hoja .h-contar p'), '4 de 3 veces hoy');
+});
+
+prueba('el agua de Alimentación lo marca solo, y si allá se corrige, aquí también', { comida, habitos: habitos('nada') }, async ({ p, tocar, sinHoja, aviso }) => {
+  await tocar('Abrir Hábitos');
+  await tocar('Tomar agua');
+  const solo = p.getByRole('switch', { name: /Se marca solo/ });
+  igual(await solo.isChecked(), true);
+  await tocar('Sembrar');
+  await sinHoja();
+  const vasos = comida.agua[HOY] / 250;
+  await dice(marca(p, 'Tomar agua'), `Tomar agua ${vasos} de 8 vasos, según Alimentación`);
+  igual((await suyo(p, 'Tomar agua')).vistos, { [HOY]: vasos });
+  // Lo que se suma a mano va encima.
+  await marca(p, 'Tomar agua').tap();
+  await dice(marca(p, 'Tomar agua'), new RegExp(`^Tomar agua ${vasos + 1} de 8`));
+  // En Alimentación se completa: aquí queda hecho, y se guarda.
+  await sembrar(p, { alimentacion: { ...comida, agua: { ...comida.agua, [HOY]: 2250 } }, habitos: await guardado(p, 'habitos') });
+  await dice(frente(p), /^¡Todo listo por hoy!/);
+  await p.waitForTimeout(100);
+  igual((await suyo(p, 'Tomar agua')).vistos, { [HOY]: 9 });
+  // Eso no se puede devolver aquí: se dice dónde.
+  await marca(p, 'Tomar agua').tap();
+  await aviso('El agua se corrige en Alimentación');
+  igual((await suyo(p, 'Tomar agua')).vistos, { [HOY]: 9 });
+  await sembrar(p, { alimentacion: { ...comida, agua: { ...comida.agua, [HOY]: 500 } }, habitos: await guardado(p, 'habitos') });
+  await dice(frente(p), /^Hoy llevas 0 de 1/);
+});
+
+prueba('anotar en Finanzas marca el día, también si se ve desde Inicio', { datos: { ...ejemplo(HOY), movimientos: [] }, habitos: habitos('nada') }, async ({ p, tocar, teclear, sinHoja, aviso }) => {
+  await tocar('Abrir Hábitos');
+  await tocar('Anotar mis gastos');
+  await tocar('Sembrar');
+  await sinHoja();
+  await dice(marca(p, 'Anotar mis gastos'), 'Anotar mis gastos Se marca solo cuando anotes algo en Finanzas');
+  await tocar('Volver a Inicio');
+  const tarjeta = p.locator('.tarjeta-modulo.modulo-habitos');
+  await dice(tarjeta, /Hoy llevas 0 de 1 Falta Anotar mis gastos\.$/);
+  await p.locator('.modulo-finanzas').getByRole('button', { name: 'Anotar' }).tap();
+  await teclear('45000');
+  await p.getByRole('group', { name: 'Categoría' }).getByRole('button').first().tap();
+  await tocar('Anotar gasto');
+  await sinHoja();
+  await tocar('Volver a Inicio');
+  await dice(tarjeta, /Hoy llevas 1 de 1 ¡Todo listo por hoy!$/);
+  await p.getByRole('checkbox', { name: 'Anotar mis gastos' }).tap();
+  await aviso('Este se marcó solo');
+  await p.waitForTimeout(100);
+  igual((await suyo(p, 'Anotar mis gastos')).vistos, { [HOY]: 1 });
+});
+
+prueba('desde Inicio se marca sin entrar, y si son muchos salen primero los que faltan', { habitos: habitos('hoy') }, async ({ p, tocar }) => {
+  const tarjeta = p.locator('.tarjeta-modulo.modulo-habitos');
+  await dice(tarjeta, 'Hábitos Hoy llevas 3 de 5 Faltan Tomar agua y Leer 20 minutos.');
+  const alto = await tarjeta.evaluate((e) => e.offsetHeight);
+  await p.getByRole('checkbox', { name: 'Leer 20 minutos' }).tap();
+  await dice(tarjeta, 'Hábitos Hoy llevas 4 de 5 Falta Tomar agua.');
+  igual(await p.locator('.cabeza h1').innerText().then((t) => t !== 'Hábitos'), true, 'se entró al módulo');
+  igual(await tarjeta.evaluate((e) => e.offsetHeight), alto, 'la tarjeta se encogió debajo del dedo');
+  await p.getByRole('button', { name: /^Tomar agua: 5 de 8/ }).tap();
+  await p.getByRole('button', { name: /^Tomar agua: 6 de 8/ }).waitFor();
+  igual((await suyo(p, 'Tomar agua')).hechos[HOY], 6);
+  // Con siete, caben cuatro y lo demás se cuenta.
+  const d = habitos('hoy');
+  for (const [i, nombre] of ['Meditar', 'Estirar'].entries()) d.habitos.push({ ...structuredClone(d.habitos[4]), id: `x-${i}`, nombre, forma: 'cinco', color: 'turquesa' });
+  await sembrar(p, { habitos: d });
+  await p.reload();
+  await dice(tarjeta, /Hoy llevas 3 de 7 Faltan Tomar agua, Leer 20 minutos y 2 más\. \+3$/);
+  const marcas = p.locator('.h-marcas button');
+  igual(await marcas.evaluateAll((l) => l.map((b) => b.getAttribute('aria-label').split(':')[0])), ['Tomar agua', 'Leer 20 minutos', 'Meditar', 'Estirar', 'Ver 3 más']);
+  await p.getByRole('checkbox', { name: 'Meditar' }).tap();
+  await dice(tarjeta, /Hoy llevas 4 de 7/);
+  igual(await marcas.count(), 5);
+  await tocar('Ver 3 más');
+  await p.getByRole('heading', { name: 'Hábitos', exact: true }).waitFor();
+});
+
+prueba('un día de esta semana se corrige tocándolo', { ...enFecha(VIERNES), habitos: ejemploHabitos(VIERNES) }, async ({ p, tocar }) => {
+  await tocar('Abrir Hábitos');
+  const lunes = p.locator('.h-semana button').first();
+  igual(await lunes.getAttribute('aria-label'), 'Lunes: 4 de 5');
+  igual(await p.locator('.h-semana button').evaluateAll((l) => l.map((b) => b.disabled)), [false, false, false, false, false, true, true]);
+  await lunes.tap();
+  await dice(frente(p), /^El lunes hiciste 4 de 5 Faltó Tomar agua\. Volver a hoy$/);
+  await marca(p, 'Leer 20 minutos').tap();
+  await dice(frente(p), /^El lunes hiciste 3 de 5/);
+  igual((await suyo(p, 'Leer 20 minutos')).hechos['2026-12-21'], undefined);
+  await p.waitForFunction(() => document.querySelector('.h-semana button').getAttribute('aria-label') === 'Lunes: 3 de 5');
+  await tocar('Jueves: 5 de 5');
+  await dice(frente(p), /^Ayer hiciste 5 de 5 ¡Todo listo! Volver a hoy$/);
+  await tocar('Volver a hoy');
+  await dice(frente(p), /^Hoy llevas 3 de 5/);
+  // El 18 ya se le había perdonado uno, y el lunes, otro: la racha sigue, sin contar esos días.
+  await dice(marca(p, 'Leer 20 minutos'), 'Leer 20 minutos Racha de 11 días');
+});
+
+prueba('cada hábito tiene su racha y su mes: se corrige un día, se pausa y se sigue', { ...enFecha(VIERNES), habitos: ejemploHabitos(VIERNES) }, async ({ p, tocar, aviso, sinHoja }) => {
+  await tocar('Abrir Hábitos');
+  await tocar('Ver Leer 20 minutos');
+  const hoja = p.locator('.hoja');
+  await dice(hoja.locator('.cabeza-detalle'), 'Leer 20 minutos Todos los días, de noche');
+  await dice(hoja.locator('.h-rachas p').first(), '12 días de racha');
+  await dice(hoja.locator('.h-nota-racha'), 'El 18 no lo hiciste, y la racha te esperó. Solo vuelve a empezar si fallas dos días seguidos.');
+  const titulo = hoja.locator('.h-mes-cabeza h3');
+  const iban = Number(/\d+/.exec(await texto(titulo))[0]);
+  await tocar('18 de diciembre: sin hacer');
+  await dice(hoja.locator('.h-rachas p').first(), /^1[3-9] días de racha$/);
+  await dice(titulo, `Diciembre: ${iban + 1} días`);
+  await tocar('18 de diciembre: hecho');
+  await dice(titulo, `Diciembre: ${iban} días`);
+  await tocar('Ya lo hice hoy');
+  await dice(hoja.locator('.h-rachas p').first(), '13 días de racha');
+  await tocar('Hecho hoy');
+  await dice(hoja.locator('.h-rachas p').first(), '12 días de racha');
+  // Los meses de antes también se corrigen, y no se puede pasar de este.
+  igual(await p.getByRole('button', { name: 'Mes siguiente' }).isDisabled(), true);
+  await tocar('Mes anterior');
+  await dice(titulo, /^Noviembre: \d+ días$/);
+  await tocar('Mes siguiente');
+  // La pausa guarda la racha.
+  await tocar('Pausar');
+  await aviso('Leer 20 minutos queda en pausa');
+  await dice(hoja.locator('.h-nota-racha'), 'Está en pausa. La racha te espera, y estos días no cuentan.');
+  await tocar('Cerrar');
+  await sinHoja();
+  await dice(frente(p), 'Hoy llevas 3 de 4 Falta Tomar agua.');
+  await dice(p.locator('.h-recogido').last(), 'Hoy no tocan 1');
+  await p.locator('.h-recogido').last().tap();
+  await dice(renglon(p, 'Leer 20 minutos'), 'Leer 20 minutos En pausa');
+  await tocar('Ver Leer 20 minutos');
+  await tocar('Seguir desde hoy');
+  await dice(hoja.locator('.h-rachas p').first(), '12 días de racha');
+  igual((await suyo(p, 'Leer 20 minutos')).planes.length, 1);
+});
+
+prueba('se cambia sin tocar lo que ya pasó, y se quita con «Deshacer»', { ...enFecha(VIERNES), habitos: ejemploHabitos(VIERNES) }, async ({ p, tocar, aviso, sinHoja, boton }) => {
+  const antes = ejemploHabitos(VIERNES).habitos[4];
+  await tocar('Abrir Hábitos');
+  await tocar('Ver Leer 20 minutos');
+  await tocar('Cambiar');
+  const hoja = p.locator('.hoja').last();
+  await hoja.getByLabel('Nombre').fill('Leer antes de dormir');
+  await tocar('Escoger días');
+  await tocar('sábado');
+  await tocar('domingo');
+  await tocar('Durante el día');
+  await tocar('Guardar');
+  await p.waitForFunction(() => document.querySelectorAll('.hoja').length === 1);
+  await dice(p.locator('.hoja .cabeza-detalle'), 'Leer antes de dormir De lunes a viernes');
+  await dice(p.locator('.hoja .h-rachas p').first(), '12 días de racha');
+  const h = await suyo(p, 'Leer antes de dormir');
+  igual(h.planes.map((x) => [x.desde, x.dias]), [[antes.planes[0].desde, TODOS], [VIERNES, [0, 1, 2, 3, 4]]]);
+  igual(h.hechos, antes.hechos);
+  await tocar('Cambiar');
+  await tocar('Quitar este hábito');
+  await sinHoja();
+  await aviso('Quitaste Leer antes de dormir');
+  await dice(frente(p), /^Hoy llevas 3 de 4/);
+  igual(await flor(p, 'ha-4').count(), 0);
+  // Lo de los meses que ya pasaron sigue en la repisa.
+  igual((await suyo(p, 'Leer antes de dormir')).hasta, VIERNES);
+  await boton('Deshacer').tap();
+  await aviso('Listo, quedó como estaba');
+  await dice(frente(p), /^Hoy llevas 3 de 5/);
+  igual(await suyo(p, 'Leer antes de dormir'), h);
+});
+
+prueba('el jardín: la matera del mes y las de antes, cada una con lo suyo', { ...enFecha(VIERNES), habitos: ejemploHabitos(VIERNES) }, async ({ p, tocar, atras, sinHoja }) => {
+  await tocar('Abrir Hábitos');
+  await tocar('Jardín');
+  await dice(frente(p), /^En diciembre has cumplido \d+ % El primero de enero pasa a la repisa y siembras otra\.$/);
+  await dice(p.locator('.h-alta'), 'La flor más alta es Tender la cama: 24 de 25 días.');
+  igual(await p.locator('.h-repisa button > span').allInnerTexts(), ['Noviembre', 'Octubre', 'Septiembre', 'Agosto', 'Julio', 'Junio']);
+  await p.locator('.h-repisa button').first().tap();
+  const hoja = p.locator('.hoja');
+  await dice(hoja.locator('.hoja-cabeza'), /^Noviembre de 2026 Cumpliste \d+ %$/);
+  igual(await hoja.locator('.h-lista-mes li').count(), 5);
+  await dice(hoja.locator('.h-lista-mes li').first(), /^Tender la cama \d+ de 30 días \d+ %$/);
+  // «Atrás» cierra la hoja, después vuelve a hoy, y después a Inicio.
+  await atras();
+  await sinHoja();
+  await atras();
+  await dice(frente(p), /^Hoy llevas/);
+  await atras();
+  await p.locator('.tarjeta-modulo.modulo-habitos').waitFor();
+});
+
+prueba('al empezar un mes, la matera de antes ya está en la repisa', { ...enFecha('2027-01-02'), habitos: ejemploHabitos(VIERNES, { como: 'todo' }) }, async ({ p, tocar, sinHoja }) => {
+  await tocar('Abrir Hábitos');
+  await dice(p.locator('.h-guardada'), /^La matera de diciembre ya está en tu repisa Cumpliste \d+ %\. Esta empieza de cero\.$/);
+  await p.locator('.h-guardada').tap();
+  await dice(p.locator('.hoja .hoja-cabeza'), /^Diciembre de 2026 Cumpliste \d+ %$/);
+  await tocar('Cerrar');
+  await sinHoja();
+  await tocar('Jardín');
+  await dice(frente(p), /^En enero has cumplido 0 % El primero de febrero/);
+  igual(await p.locator('.h-alta').count(), 0);
+  igual(await p.locator('.seccion h2').allInnerTexts(), ['Mi repisa']);
+  igual(await p.locator('.h-repisa button').count(), 7);
+});
+
+prueba('los que van por semana no se sienten como una deuda', { ...enFecha('2026-12-22'), habitos: habitos('nada') }, async ({ p, tocar, sinHoja }) => {
+  await tocar('Abrir Hábitos');
+  await tocar('Nuevo');
+  await campo(p).fill('ir al gimnasio 2 veces por semana');
+  await tocar('Sembrar');
+  await sinHoja();
+  await dice(frente(p), 'Hoy no hay afán Si quieres, adelanta Ir al gimnasio.');
+  await dice(marca(p, 'Ir al gimnasio'), 'Ir al gimnasio 0 de 2 esta semana');
+  await marca(p, 'Ir al gimnasio').tap();
+  await dice(frente(p), /^¡Todo listo por hoy!/);
+  await dice(marca(p, 'Ir al gimnasio'), 'Ir al gimnasio 1 de 2 esta semana');
+  // El lunes también se fue: ya están las dos, y mañana descansa.
+  await p.locator('.h-semana button').first().tap();
+  await dice(frente(p), /^Ayer No había ningún hábito para ese día\. Volver a hoy$/);
+  await tocar('Volver a hoy');
+  await tocar('Ver Ir al gimnasio');
+  await tocar('21 de diciembre: no tocaba');
+  await dice(p.locator('.hoja .h-rachas p').first(), '1 semana de racha');
+  await tocar('Cerrar');
+  await sinHoja();
+  await dice(marca(p, 'Ir al gimnasio'), 'Ir al gimnasio 2 de 2 esta semana');
+});
+
+prueba('el atajo del ícono abre directo a sembrar', { habitos: habitos('hoy'), ruta: '/?abrir=habito' }, async ({ p, atras, sinHoja }) => {
+  await p.getByRole('dialog', { name: '¿Qué quieres hacer?' }).waitFor();
+  await atras();
+  await sinHoja();
+  await dice(frente(p), /^Hoy llevas 3 de 5/);
+});
+
+prueba('lo de otro celular se junta sin repetir nada', { ...enFecha(VIERNES), habitos: ejemploHabitos(VIERNES) }, async ({ p, tocar }) => {
+  await tocar('Ajustes');
+  const [bajada] = await Promise.all([p.waitForEvent('download'), tocar('Guardar una copia')]);
+  const copia = JSON.parse(await readFile(await bajada.path(), 'utf8'));
+  const suyos = copia.datos.habitos.habitos;
+  const hace = sumarDias(VIERNES, -7);
+  igual(suyos[4].hechos[hace], undefined);
+  suyos[4].hechos[hace] = 1;
+  suyos.push({ ...structuredClone(suyos[0]), id: 'otro', nombre: 'Regar las matas', planes: [{ desde: '2026-10-01', dias: [5], veces: 0, meta: 1 }], hechos: { '2026-10-02': 1 } });
+  await tocar('Escoger un archivo');
+  await p.locator('input[type=file]').setInputFiles({ name: 'copia.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(copia)) });
+  await tocar('Agregar lo que falta');
+  await p.getByText('Tus datos ya están aquí').waitFor();
+  const l = await lista(p);
+  igual(l.map((h) => h.nombre), ['Tender la cama', 'Caminar 20 minutos', 'Tomar agua', 'Anotar mis gastos', 'Leer 20 minutos', 'Regar las matas']);
+  igual([l[4].hechos[hace], l[5].hechos], [1, { '2026-10-02': 1 }]);
+  igual(l[0], ejemploHabitos(VIERNES).habitos[0]);
+});
+
+await correr();

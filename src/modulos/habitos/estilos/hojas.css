@@ -5,6 +5,7 @@
 .h-escribir {
   display: flex;
   gap: 8px;
+  min-width: 0;
 }
 
 .h-escribir > input {

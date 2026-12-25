@@ -4,13 +4,14 @@
  * para el dedo y botones tapados. Las de Alimentación no van aquí: son las de Avocado, y
  * igual-a-avocado.mjs revisa que salgan iguales.
  */
-import { comoAvocado, ejemplo, ejemploComida, ejemploCompleto, ejemploMercado } from '../ejemplo.mjs';
+import { comoAvocado, ejemplo, ejemploComida, ejemploCompleto, ejemploHabitos, ejemploMercado } from '../ejemplo.mjs';
 import { ALIMENTOS, correr, HOY, prueba } from './ayuda.mjs';
 
 const sencillo = ejemplo(HOY);
 const completo = ejemploCompleto(HOY, 2_600_000);
 const comida = ejemploComida(HOY, ALIMENTOS);
 const mercado = ejemploMercado(HOY, { lista: 'tienda' });
+const habitos = ejemploHabitos(HOY);
 
 /** Lo más grande y largo que la app deja escribir. */
 function exagerado() {
@@ -65,6 +66,24 @@ function mercadoExagerado() {
   );
   const cosas = d.cosas.slice(-4).map(({ id: _, nota: _n, lista: _l, ...c }) => c);
   for (const id of ['g-5', 'g-6']) d.compras.push({ id, fecha: HOY, lugar: 'Supercalifragilisticoespialidosoyalgomas', total: 9999999999999, cosas, gasto: 'g2' });
+  return d;
+}
+
+function habitosExagerados() {
+  const d = structuredClone(habitos);
+  const largo = 'Supercalifragilisticoespialidosamentedeliciosoconquesoyarroz';
+  const frase = 'Hacer los ejercicios de la espalda que me mandó la terapeuta';
+  const [cama, , agua] = d.habitos;
+  const otro = (id, nombre, de, plan, mas) => ({ ...structuredClone(de), id, nombre, planes: [{ ...de.planes[0], ...plan }], ...mas });
+  // Diez años de lo mismo: la repisa se llena.
+  const siempre = Object.fromEntries(Array.from({ length: 3650 }, (_, i) => [new Date(Date.parse(HOY) - i * 86_400_000).toISOString().slice(0, 10), 30]));
+  d.habitos.push(
+    otro('g-1', largo, agua, { desde: '2017-01-02', meta: 30 }, { solo: '', hechos: siempre, vistos: {} }),
+    otro('g-2', frase, cama, { dias: [], veces: 6 }),
+    otro('g-3', `${frase}s`.slice(0, 60), cama, { dias: [0, 1, 3, 5] }, { rato: 'noche', color: 'morado' }),
+    otro('g-4', `Otra ${largo}`.slice(0, 60), cama, { pausa: true }, { rato: 'noche', color: 'rojo' }),
+    ...['Meditar', 'Comer una fruta', 'Llamar a mi mamá', 'Montar en bicicleta'].map((n, i) => otro(`g-${5 + i}`, n, cama, {}, { rato: ['manana', 'dia', 'noche'][i % 3], color: ['azul', 'rojo', 'turquesa'][i % 3] })),
+  );
   return d;
 }
 
@@ -202,11 +221,11 @@ const TAMANOS = [
   ['412×915', { ancho: 412, alto: 915 }],
   ['acostado, 740×360', { ancho: 740, alto: 360 }],
 ];
-const NOMBRE_LARGO = { version: 1, modulos: ['finanzas', 'alimentacion', 'mercado'], desde: `${HOY}T05:00:00.000Z`, ultimaCopia: `${HOY}T05:00:00.000Z`, nombre: 'Supercalifragilisticoespialido' };
+const NOMBRE_LARGO = { version: 1, modulos: ['finanzas', 'alimentacion', 'mercado', 'habitos'], desde: `${HOY}T05:00:00.000Z`, ultimaCopia: `${HOY}T05:00:00.000Z`, nombre: 'Supercalifragilisticoespialido' };
 const VARIANTES = [
-  ['', { datos: sencillo, comida, mercado }, 16],
-  [', datos exagerados', { datos: exagerado(), comida: comidaExagerada(), mercado: mercadoExagerado(), ajustes: NOMBRE_LARGO }, 16],
-  [', letra grande', { datos: completo, comida, mercado }, 22],
+  ['', { datos: sencillo, comida, mercado, habitos }, 16],
+  [', datos exagerados', { datos: exagerado(), comida: comidaExagerada(), mercado: mercadoExagerado(), habitos: habitosExagerados(), ajustes: NOMBRE_LARGO }, 16],
+  [', letra grande', { datos: completo, comida, mercado, habitos }, 22],
 ];
 
 /** Lo que se desliza hacia abajo en cada pantalla. */
@@ -277,7 +296,7 @@ async function finanzas(t, letra) {
   await mirar('Inicio');
   await tocar('Tienda');
   await mirar('Tienda');
-  for (const m of ['Finanzas', 'Alimentación', 'Mercado']) {
+  for (const m of ['Finanzas', 'Alimentación', 'Mercado', 'Hábitos']) {
     await tocar(`Ver qué trae ${m}`);
     await mirar(`Ficha de ${m}`);
     await cerrar();
@@ -451,6 +470,55 @@ async function deMercado(t, letra) {
   terminar();
 }
 
+async function deHabitos(t, letra) {
+  const { p, tocar } = t;
+  const { mirar, ir, subir, cerrar, cerrarUna, terminar } = await recorrer(t, letra);
+  await tocar('Abrir Hábitos');
+  await mirar('Hoy');
+  await subir();
+  for (const recogidos = p.locator('.h-recogido'); await recogidos.count(); ) await recogidos.first().tap();
+  await mirar('Hoy, con todo abierto');
+  await subir();
+  await p.locator('.h-semana button').first().tap();
+  await mirar('El lunes');
+  await p.locator('.h-semana button:not(:disabled)').last().tap();
+  for (const cual of ['first', 'last']) {
+    await p.locator('.h-renglon .boton-icono')[cual]().tap();
+    await mirar(`Un hábito (${cual})`);
+    await p.locator('.h-dia:not(.hecho):is(button)').first().tap();
+    await tocar('Mes anterior');
+    await mirar(`Un hábito, otro mes (${cual})`);
+    await tocar('Cambiar');
+    await mirar(`Cambiar (${cual})`);
+    await tocar('Escoger días');
+    await mirar(`Cambiar, los días (${cual})`);
+    await tocar('Unas veces por semana');
+    await mirar(`Cambiar, unas veces (${cual})`);
+    await cerrarUna();
+    await cerrar();
+  }
+  await ir('Nuevo');
+  await mirar('Nuevo');
+  const campo = p.getByRole('textbox', { name: 'Qué quieres hacer' });
+  await campo.fill('Tomar 30 vasos de agua con Supercalifragilisticoespialidoso todos los días por la mañana');
+  await mirar('Nuevo, con algo escrito');
+  await tocar('Sembrar');
+  await t.sinHoja();
+  await mirar('Hoy, con uno más');
+  await ir('Jardín');
+  await mirar('Jardín');
+  await subir();
+  await p.locator('.h-repisa button').first().tap();
+  await mirar('Una matera de la repisa');
+  await cerrar();
+  const deAntes = p.getByRole('button', { name: 'Ver las de antes' });
+  if (await deAntes.count()) {
+    await deAntes.tap();
+    await mirar('Jardín, con todas');
+  }
+  terminar();
+}
+
 /** Lo que se ve la primera vez, y traer los datos de Avocado desde los Ajustes. */
 async function primeraVez(t, letra, suyo) {
   const { p, tocar } = t;
@@ -497,6 +565,29 @@ async function primeraVez(t, letra, suyo) {
   await tocar('Volver a la lista');
   await p.locator('.propone .opcion').first().tap();
   await mirar('Lista, con lo primero');
+  await tocar('Volver a Inicio');
+  await tocar('Tienda');
+  await tocar('Agregar Hábitos');
+  await p.locator('.aviso', { hasText: 'Hábitos ya está en Inicio' }).waitFor();
+  await p.locator('.aviso').waitFor({ state: 'detached', timeout: 12_000 });
+  await tocar('Inicio');
+  await mirar('Inicio, con Hábitos sin nada');
+  await tocar('Abrir Hábitos');
+  await mirar('Hábitos sin nada');
+  await ir('Nuevo');
+  await mirar('Nuevo, la primera vez');
+  await p.keyboard.press('Escape');
+  await t.sinHoja();
+  await ir('Jardín');
+  await mirar('Jardín sin nada');
+  await tocar('Volver a hoy');
+  await tocar('Tomar agua');
+  await mirar('Nuevo, con uno de los que se proponen');
+  await tocar('Sembrar');
+  await t.sinHoja();
+  await mirar('Hoy, con el primero');
+  await ir('Jardín');
+  await mirar('Jardín, con el primero');
   terminar();
 }
 
@@ -505,6 +596,7 @@ for (const [tamano, medidas] of TAMANOS) {
     const opciones = { ...medidas, tema: letra === 16 ? 'light' : 'dark' };
     prueba(`Finanzas en ${tamano}${variante}`, { ...opciones, ...lleno }, (t) => finanzas(t, letra));
     prueba(`Mercado en ${tamano}${variante}`, { ...opciones, ...lleno }, (t) => deMercado(t, letra));
+    prueba(`Hábitos en ${tamano}${variante}`, { ...opciones, ...lleno }, (t) => deHabitos(t, letra));
     prueba(`Por primera vez en ${tamano}${variante}`, opciones, (t) => primeraVez(t, letra, lleno.comida));
   }
 }

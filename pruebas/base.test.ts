@@ -94,6 +94,7 @@ describe('lo que mide una cifra', () => {
     expect(emes('$ 45.000')).toBeCloseTo(6 * 0.605 + 2 * 0.29);
     expect(emes(dinero(45_000))).toBe(emes('$ 45.000')); // también con el espacio que no se parte
     expect(emes(conSigno(-45_000))).toBeCloseTo(emes('$ 45.000') + 0.605);
+    expect(emes('80 %')).toBeCloseTo(2 * 0.605 + 0.29 + 0.97);
     expect(emes('')).toBe(0);
   });
 });

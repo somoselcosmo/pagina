@@ -5,7 +5,7 @@ import { useLoVisto } from '../../base/movimiento';
 import Cifra from '../../piezas/Cifra';
 import Icono, { type NombreIcono } from '../../piezas/Icono';
 import Matera from '../dibujos/Matera';
-import { useDeNoche, useHabitos, useSolos } from './contexto';
+import { useDeNoche, useHabitos, useSinEncoger, useSolos } from './contexto';
 import { delDia, diaDeLaSemana, enLaSemana, materaDelMes, RATOS, todoListo, type DelDia, type UnDia } from './cuentas';
 import { materaDe, materaPasada, pinturaDe } from './flores';
 import Redondel from './Redondel';
@@ -24,6 +24,7 @@ export default function Hoy() {
   const esHoy = fecha === hoy;
   const sitio = useRef<HTMLDivElement>(null);
   const { marcar, vuelos, control, sonrie } = useMarcar(fecha, cambiar, sitio);
+  const textos = useSinEncoger();
   const dia = delDia(datos, fecha, hoy);
   const listo = todoListo(dia);
   const parte = dia.total ? dia.hechos / dia.total : 0;
@@ -54,7 +55,7 @@ export default function Hoy() {
   return (
     <>
       <section className="tarjeta h-frente" aria-label="Cómo va el día">
-        <div className="h-frente-texto">
+        <div className="h-frente-texto" ref={textos}>
           <ComoVa dia={dia} fecha={fecha} noche={noche} />
           {!esHoy && (
             <button type="button" className="enlace" onClick={() => setOtro('')}>
@@ -284,7 +285,7 @@ function Primero() {
   return (
     <section className="tarjeta comienzo h-primero">
       <Matera flores={[]} cara="dormido" ventana={noche ? 'noche' : 'dia'} />
-      <h2>Siembra tu primer hábito</h2>
+      <h2>{datos.habitos.length ? 'Siembra un hábito' : 'Siembra tu primer hábito'}</h2>
       <p>Cada hábito es una flor. Se abre el día que lo cumples, y crece con el mes.</p>
       <Propuestas cuantas={6} alEscoger={(texto) => abrir({ que: 'sembrar', texto })} datos={datos} />
     </section>

@@ -4,7 +4,7 @@ import { useGuardar } from '../../piezas/avisos';
 import Cifra from '../../piezas/Cifra';
 import TarjetaModulo from '../../piezas/TarjetaModulo';
 import Matera from '../dibujos/Matera';
-import { useDatos, type Cambiar } from './contexto';
+import { useDatos, useSinEncoger, type Cambiar } from './contexto';
 import { delDia, RATOS, todoListo } from './cuentas';
 import { habitos } from './datos';
 import { materaDe } from './flores';
@@ -22,6 +22,7 @@ export default function TarjetaHabitos({ hoy, ...botones }: { hoy: string; alAbr
   const cambiar = useCallback<Cambiar>((hacer) => guardar(() => habitos.cambiar(hacer)), [guardar]);
   const sitio = useRef<HTMLDivElement>(null);
   const { marcar, vuelos, control, sonrie } = useMarcar(hoy, cambiar, sitio);
+  const textos = useSinEncoger();
 
   const dia = delDia(datos, hoy, hoy);
   const listo = todoListo(dia);
@@ -56,18 +57,14 @@ export default function TarjetaHabitos({ hoy, ...botones }: { hoy: string; alAbr
       frente={
         !hay ? (
           <p className="suave">Todavía no has sembrado nada.</p>
-        ) : listo ? (
-          <p className="h-listo">¡Todo listo por hoy!</p>
         ) : !dia.total ? (
           <p className="suave">Hoy no hay afán.</p>
         ) : (
-          <>
+          <div ref={textos}>
             <p className="suave">Hoy llevas</p>
             <Cifra valor={dia.hechos} desde={llevaba} escribir={String} unidad={`de ${dia.total}`} tope="2.25rem" />
-            <p className="h-faltan">
-              {faltan.length === 1 ? 'Falta' : 'Faltan'} {algunos(faltan)}.
-            </p>
-          </>
+            <p className="h-faltan">{listo ? <b>¡Todo listo por hoy!</b> : `${faltan.length === 1 ? 'Falta' : 'Faltan'} ${algunos(faltan)}.`}</p>
+          </div>
         )
       }
       abajo={

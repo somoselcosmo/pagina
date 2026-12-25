@@ -1,13 +1,17 @@
 /* Cómo se mueve la app: lo que entra, lo que sale y lo que se llena. Que se vea, que no estorbe y que se pueda apagar. */
 import { mesDe, sumarMeses } from '../../src/base/fechas.ts';
-import { ejemplo, ejemploComida, ejemploMercado } from '../ejemplo.mjs';
+import { ejemplo, ejemploComida, ejemploHabitos, ejemploMercado } from '../ejemplo.mjs';
 import { ALIMENTOS, arrastrar, cierto, correr, guardado, HOY, igual, prueba, sembrar, texto } from './ayuda.mjs';
 
 const comida = ejemploComida(HOY, ALIMENTOS);
 const lleno = { datos: ejemplo(HOY), comida };
 const conMercado = { mercado: ejemploMercado(HOY) };
+const conHabitos = { habitos: ejemploHabitos(HOY) };
 const ir = (p, n) => p.locator('nav').getByRole('button', { name: n, exact: true }).tap();
 const numero = (t) => Number(t.replace(/\./g, '').replace(/[−$\s]/g, (c) => (c === '−' ? '-' : '')));
+
+/** Siempre a las tres de la tarde: de noche, en la matera no llega el colibrí sino las luciérnagas. */
+const deDia = { antesDeAbrir: (p) => p.addInitScript(() => { Date.prototype.getHours = () => 15; }) };
 
 /** Espera a que todo termine de moverse. */
 const quieta = (p) => p.waitForFunction(() => !window.seMueven().length);
@@ -48,7 +52,7 @@ prueba('cada sección entra por el lado de su botón', lleno, async (t) => {
   igual(await mover('Inicio'), ['atras', 'desde-izquierda']);
 });
 
-const ADENTRO = { finanzas: '.contenido .marranito', alimentacion: '.medidor svg', mercado: '.sitio-bolsa .bolsa' };
+const ADENTRO = { finanzas: '.contenido .marranito', alimentacion: '.medidor svg', mercado: '.sitio-bolsa .bolsa', habitos: '.h-frente .matera' };
 /** Dónde está algo en la pantalla, y de qué tamaño: izquierda, arriba, ancho y alto. */
 const donde = (p, que) => p.locator(que).first().evaluate((e) => { const r = e.getBoundingClientRect(); return [r.left, r.top, r.width, r.height].map(Math.round); });
 const cerca = (a, b, que) => cierto(a?.every((x, i) => Math.abs(x - b[i]) <= 1), `${que}: ${a} y no ${b}`);
@@ -96,10 +100,11 @@ for (const [id, nombre, conQue, boton] of [
   ['finanzas', 'Finanzas', lleno, { name: 'Mes anterior' }],
   ['alimentacion', 'Alimentación', lleno, { name: 'Agregar un vaso de agua de 250 ml' }],
   ['mercado', 'Mercado', conMercado, { name: 'Compartir la lista' }],
+  ['habitos', 'Hábitos', conHabitos, { name: /^Mañana/ }],
 ]) {
   prueba(`${nombre} crece desde donde se tocó, con su dibujo, y al volver se encoge hacia su tarjeta`, conQue, async ({ p }) => {
     await preparar(p);
-    const afuera = `.tarjeta-modulo.modulo-${id} :is(.marranito, .aguacate svg, .bolsa)`;
+    const afuera = `.tarjeta-modulo.modulo-${id} :is(.marranito, .aguacate svg, .bolsa, .matera)`;
     const enTarjeta = await donde(p, afuera);
     const entra = await pasar(p, `[aria-label="Abrir ${nombre}"]`);
     igual([entra.nueva, entra.vieja, entra.paso, entra.ancho], [['encima-aparece', 'encima-crece'], [], 'cambia', 0]);
@@ -213,14 +218,14 @@ prueba('al agregar un módulo su dibujo se pinta y al marranito le cae una moned
     }
     return va;
   };
-  igual([await falta('finanzas'), await falta('alimentacion'), await falta('mercado')], [100, 100, 100]);
-  for (const [m, nombre] of [['finanzas', 'Finanzas'], ['alimentacion', 'Alimentación'], ['mercado', 'Mercado']]) {
+  igual([await falta('finanzas'), await falta('alimentacion'), await falta('mercado'), await falta('habitos')], [100, 100, 100, 100]);
+  for (const [m, nombre] of [['finanzas', 'Finanzas'], ['alimentacion', 'Alimentación'], ['mercado', 'Mercado'], ['habitos', 'Hábitos']]) {
     const va = await alTocar(`Agregar ${nombre}`, m, 'puesto');
     cierto(va.length > 5 && va.at(-1) === -50, `${nombre} no se fue pintando: ${va}`);
     igual(va, va.toSorted((a, b) => b - a), `${nombre} se devuelve al pintarse`);
   }
   await quieta(p);
-  // El aguacate y la bolsa no tienen moneda.
+  // Los demás no tienen moneda.
   igual(await p.evaluate(() => window.vio), ['m-cae', 'm-salta']);
   await tocar('Ver qué trae Finanzas');
   const va = await alTocar('Quitar de Inicio', 'finanzas', 'boceto');
@@ -589,6 +594,44 @@ prueba('en Mercado, al terminar la bolsa llena se va y queda una vacía', { merc
   await sinRastro(p);
 });
 
+prueba('en Hábitos, la flor se abre en su redondel y vuela hasta su tallo, y si estaba todo llega el colibrí', { habitos: ejemploHabitos(HOY, { como: 'todo' }), ...deDia }, async ({ p, tocar }) => {
+  await preparar(p);
+  await tocar('Abrir Hábitos');
+  await quieta(p);
+  // El colibrí ya estaba: no llega otra vez cada vez que se entra.
+  igual(await p.locator('.f-colibri').count(), 1);
+  igual(await p.locator('.f-llega').count(), 0);
+  await p.getByRole('button', { name: /^Noche/ }).tap();
+  await p.getByRole('checkbox', { name: /^Leer/ }).tap();
+  await p.locator('.f-colibri').waitFor({ state: 'detached' });
+  await quieta(p);
+  const [sale, llega, redondel, flor] = await p.evaluate(async () => {
+    const centro = (e) => {
+      const r = e.getBoundingClientRect();
+      return [r.left + r.width / 2, r.top + r.height / 2].map(Math.round);
+    };
+    const boton = [...document.querySelectorAll('.h-marca')].find((e) => e.textContent.includes('Leer'));
+    const [redondel, flor] = [centro(boton.querySelector('.h-redondel')), centro(document.querySelector('[data-flor="ha-4"]'))];
+    boton.click();
+    while (!document.querySelector('.h-volando')?.getAnimations().length) await new Promise((bien) => requestAnimationFrame(bien));
+    const suyo = document.querySelector('.h-volando');
+    const [vuelo] = suyo.getAnimations();
+    vuelo.pause();
+    vuelo.currentTime = 0;
+    const sale = centro(suyo);
+    vuelo.currentTime = vuelo.effect.getComputedTiming().duration - 0.1;
+    const llega = centro(suyo);
+    vuelo.play();
+    return [sale, llega, redondel, flor];
+  });
+  cerca(sale, redondel, 'la flor no sale de su redondel');
+  cerca(llega, flor, 'la flor no llega a su tallo');
+  await p.locator('.f-llega .f-colibri').waitFor();
+  await p.locator('.h-volando').waitFor({ state: 'detached' });
+  await quieta(p);
+  igual(await p.locator('.matera').getAttribute('data-cara'), 'feliz');
+});
+
 prueba('si el número cambia mientras va contando, sigue desde donde iba y termina en el último', lleno, async ({ p, tocar }) => {
   await tocar('Abrir Finanzas');
   await anotarLoQueDice(p, '.franja .cifra');
@@ -706,7 +749,52 @@ async function pasearMercado({ p, tocar }, mirar) {
   await mirar('De vuelta en Inicio');
 }
 
-for (const [cual, conQue, vuelta] of [['', lleno, pasear], ['en Mercado, ', conMercado, pasearMercado]]) prueba(`${cual}nada se queda moviéndose`, conQue, async (t) => {
+/** Una vuelta por Hábitos: se marca, se siembra, se mira cómo va cada uno y el jardín. */
+async function pasearHabitos({ p, tocar, sinHoja }, mirar) {
+  await mirar('Inicio');
+  await p.getByRole('button', { name: /^Tomar agua/ }).tap();
+  await mirar('Al sumar un vaso en Inicio');
+  await p.getByRole('checkbox', { name: 'Leer 20 minutos' }).tap();
+  await mirar('Al marcar en Inicio');
+  await tocar('Abrir Hábitos');
+  await mirar('Hoy');
+  await p.getByRole('button', { name: /^Mañana/ }).tap();
+  await mirar('Al abrir los de la mañana');
+  const cama = p.getByRole('checkbox', { name: /^Tender la cama/ });
+  await cama.tap();
+  await mirar('Al devolver uno');
+  await cama.tap();
+  await mirar('Al marcarlo');
+  await tocar('Nuevo');
+  await mirar('Nuevo');
+  await p.getByRole('textbox', { name: 'Qué quieres hacer' }).fill('meditar de lunes a viernes');
+  await mirar('Nuevo, con algo escrito');
+  await p.getByRole('group', { name: 'Su flor' }).getByRole('button').nth(1).tap();
+  await mirar('Otra flor');
+  await tocar('Sembrar');
+  await sinHoja();
+  await mirar('Al sembrar');
+  await p.getByRole('button', { name: /^Noche/ }).tap();
+  await tocar('Ver Leer 20 minutos');
+  await mirar('Cómo va uno');
+  await tocar('Mes anterior');
+  await mirar('Otro mes');
+  await p.locator('.h-dia').first().tap();
+  await mirar('Al corregir un día');
+  await tocar('Pausar');
+  await mirar('En pausa');
+  await p.keyboard.press('Escape');
+  await tocar('Jardín');
+  await mirar('Jardín');
+  await p.locator('.h-repisa button').first().tap();
+  await mirar('Una matera');
+  await p.keyboard.press('Escape');
+  await tocar('Volver a hoy');
+  await tocar('Volver a Inicio');
+  await mirar('De vuelta en Inicio');
+}
+
+for (const [cual, conQue, vuelta] of [['', lleno, pasear], ['en Mercado, ', conMercado, pasearMercado], ['en Hábitos, ', conHabitos, pasearHabitos]]) prueba(`${cual}nada se queda moviéndose`, conQue, async (t) => {
   await preparar(t.p);
   await vuelta(t, async (donde) => {
     const siguen = await t.p.evaluate(async () => {
@@ -718,14 +806,14 @@ for (const [cual, conQue, vuelta] of [['', lleno, pasear], ['en Mercado, ', conM
   });
 });
 
-for (const [cual, conQue, vuelta] of [['', lleno, pasear], ['en Mercado, ', conMercado, pasearMercado]]) prueba(`${cual}con «reducir movimiento» todo queda de una vez`, { ...conQue, quieto: true }, async (t) => {
+for (const [cual, conQue, vuelta] of [['', lleno, pasear], ['en Mercado, ', conMercado, pasearMercado], ['en Hábitos, ', conHabitos, pasearHabitos]]) prueba(`${cual}con «reducir movimiento» todo queda de una vez`, { ...conQue, quieto: true }, async (t) => {
   const { p, tocar } = t;
   await preparar(p);
   // Anota lo que se queda un momento mientras sale, y lo que dura más de un cuadro.
   await p.evaluate(() => {
     window.vio = new Set();
     new MutationObserver(() => {
-      for (const e of document.querySelectorAll('.saliendo, .aviso-saliendo, .volando')) window.vio.add(`sale: ${e.className}`);
+      for (const e of document.querySelectorAll('.saliendo, .aviso-saliendo, .volando, .h-volando')) window.vio.add(`sale: ${e.className}`);
       for (const a of document.getAnimations()) if (a.effect.getComputedTiming().endTime > 1) window.vio.add(`se mueve: ${a.animationName ?? a.transitionProperty}`);
     }).observe(document, { attributes: true, childList: true, subtree: true });
   });
