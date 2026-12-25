@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, type PointerEvent, type ReactNode, type RefObject } from 'react';
 import { createPortal } from 'react-dom';
+import { sinRodar } from '../base/dedo';
 import { despedir, sinMovimiento } from '../base/movimiento';
 import { volverA } from '../base/pantalla';
 import { useCapa } from '../base/useCapa';
@@ -54,8 +55,10 @@ export default function Hoja({ titulo, subtitulo, alCerrar, children, pie, cabez
       if (e.key === 'Escape' && abiertas[abiertas.length - 1] === yo) cerrar.current();
     };
     window.addEventListener('keydown', alTeclear);
+    const parar = sinRodar(hoja.current!, () => !!dedo.current);
     return () => {
       window.removeEventListener('keydown', alTeclear);
+      parar();
       abiertas.splice(abiertas.indexOf(yo), 1);
       acomodar();
       volverA(antes);

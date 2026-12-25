@@ -1,4 +1,5 @@
-import { useRef, type PointerEvent } from 'react';
+import { useCallback, useRef, type PointerEvent } from 'react';
+import { sinRodar } from '../../../base/dedo';
 import { sinMovimiento } from '../../../base/movimiento';
 
 const HACE_FALTA = 56;
@@ -24,7 +25,9 @@ export function usePasar(alPasar: (hacia: 1 | -1) => void) {
     }
     correr(el, 0, true);
   };
+  const ref = useCallback((el: HTMLElement | null) => (el ? sinRodar(el, () => !!desde.current?.lado) : undefined), []);
   return {
+    ref,
     onPointerDown: (e: PointerEvent<HTMLElement>) => {
       desde.current = e.isPrimary && !e.button ? { x: e.clientX, y: e.clientY, lado: false } : null;
     },

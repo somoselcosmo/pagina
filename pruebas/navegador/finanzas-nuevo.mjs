@@ -603,6 +603,11 @@ prueba('corriendo el dedo se pasa de un mes a otro, y hacia abajo no', lleno, as
   await p.waitForFunction((t) => document.querySelector('.mes-nombre strong').innerText.trim() !== t, eran);
   await arrastrar(p, [x + 60, y], [x - 90, y]);
   await dice(mes, eran);
+  // Aunque se haya soltado con impulso, el toque que sigue también cuenta.
+  await arrastrar(p, [x - 60, y], [x + 90, y], { ms: 100 });
+  await p.waitForFunction((t) => document.querySelector('.mes-nombre strong').innerText.trim() !== t, eran);
+  await tocar('Mes siguiente');
+  await dice(mes, eran);
   await arrastrar(p, [x, y], [x + 30, y]); // muy poquito
   await arrastrar(p, [x, y + 60], [x + 20, y - 90]); // es bajar la pantalla
   await p.waitForTimeout(300);
