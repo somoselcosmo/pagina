@@ -54,6 +54,7 @@ El botón de un módulo que ya tengo dice **Abrir**.
 | **Alimentación** | De pago | [Programado](12-recuperar-avocado.md). Es Avocado, el mismo código |
 | **Mercado** (lista de compras y precios) | De pago | [Programado](18-mercado.md). Es el primero que nace en esta app |
 | **Hábitos** (lo que quiero hacer cada día) | De pago | [Programado](19-habitos.md) |
+| **Ánimo** (cómo me siento, como el clima) | De pago ❓ | [Programado](20-animo.md) |
 | **Carro y moto** (SOAT, tecnomecánica, gasolina) | De pago | Idea ❓ |
 
 Para escoger el siguiente: ¿lo usaría yo?, ¿aprovecha datos que ya están?, ¿alguien pagaría?

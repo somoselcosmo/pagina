@@ -13,6 +13,7 @@ esta ley no aplica: deja por fuera lo que uno guarda para uso personal ✅.
 | Dato | Cómo se trata |
 |---|---|
 | Peso, estatura, sexo, fecha de nacimiento, comidas, suplementos | Como **datos de salud: sensibles**. Opcionales y con permiso aparte |
+| Cómo me siento, qué lo trajo y lo que escribo en [Ánimo](20-animo.md) | Igual: **sensibles**. Mientras solo la uso yo no pide permiso; antes de que la use otra persona, sí |
 | Gastos, ingresos, metas y deudas | Privados. Con permiso; nunca se venden ni se comparten |
 | Correo | Solo para la cuenta y los recibos |
 | Compras | Se guardan para la contabilidad |

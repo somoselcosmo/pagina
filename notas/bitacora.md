@@ -69,3 +69,5 @@ las otras notas hasta que las apruebe.
 | 2026-12-25 | **Decidida la 27: primero muchos módulos, y después mejorarlos uno a uno.** Lo que quepa dentro de uno que ya existe se anota y espera ([02](02-modulos.md#el-orden-primero-muchos-módulos)). |
 | 2026-12-25 | **Decidida la 28: las recetas y el menú de la semana van dentro de Alimentación,** no en un módulo aparte, y se hacen más adelante. Hasta entonces Alimentación sigue igual ([12](12-recuperar-avocado.md)). |
 | 2026-12-25 | Me gustó la idea de **El pueblito**, un pueblo que crece solo con lo que hago en los otros módulos. Queda para el final, en [módulos finales](modulos-finales.md). |
+| 2026-12-25 | **Decidida la 29: el próximo módulo es Ánimo,** cómo me siento como si fuera el clima. Vi el boceto y dije «dale, prográmalo así» ([20](20-animo.md)). |
+| 2026-12-25 | Programada la versión 0.13.0, en la rama: **Ánimo**, como el boceto ([20](20-animo.md)). Falta que yo diga «pásalo a main». |
