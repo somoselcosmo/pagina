@@ -37,7 +37,7 @@ Lo demás es probar en mi celular y decir qué cambia.
 
 | N.º | Decisión | Recomendación |
 |---|---|---|
-| 6 | ¿Qué nombre y qué dominio? (abajo). Decidí dejarlo para después | **Encarrila**, si pasa la revisión en la SIC |
+| 6 | ¿Qué nombre y qué dominio? (abajo). El 25 de diciembre propuse **Colmena**, con dos ideas de logo | **Colmena** sirve mientras solo la uso yo. Antes de vender hay que revisarla en la SIC, porque ya existe Colmena Seguros ([21](21-nombre-y-logo.md)) |
 | 7 | ¿Qué datos de salud se piden? ([05](05-privacidad-y-seguridad.md)) | **Los mínimos:** peso opcional, permiso aparte y solo mayores de 18. Así estuvo hasta la 0.4.0. Avocado pide todos los datos y no pide permiso, y así se queda mientras solo la uso yo: se arregla antes de esta etapa |
 | ~~8~~ | ~~¿De dónde salen los alimentos?~~ ([02](02-modulos.md)) | **Decidido:** base propia, con datos del USDA y recetas nuestras. Nada del ICBF. Desde la 0.6.0 Alimentación usa la lista de Avocado, porque es la misma app: la nuestra está guardada y vuelve antes de vender |
 
