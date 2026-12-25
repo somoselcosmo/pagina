@@ -109,6 +109,24 @@ prueba('se escribe como se dice, se ve cómo va a quedar, y lo que se toca manda
   igual(await p.locator('.h-queda .h-redondel').getAttribute('data-color'), 'rosado');
 });
 
+prueba('dos toques seguidos siembran uno solo, y lo que se quita se puede deshacer', { habitos: habitos('nada') }, async ({ p, tocar, sinHoja, aviso, boton }) => {
+  const tresVeces = (n) => boton(n).evaluate((b) => (b.click(), b.click(), b.click()));
+  await tocar('Abrir Hábitos');
+  await tocar('Nuevo');
+  await campo(p).fill('meditar');
+  await tresVeces('Sembrar');
+  await sinHoja();
+  await p.waitForTimeout(150);
+  igual((await lista(p)).map((h) => h.nombre), ['Meditar']);
+  await tocar('Ver Meditar');
+  await tocar('Cambiar');
+  await tresVeces('Quitar este hábito');
+  await aviso('Quitaste Meditar');
+  igual(await lista(p), []);
+  await boton('Deshacer').tap();
+  await dice(frente(p), 'Hoy llevas 0 de 1 Falta Meditar.');
+});
+
 prueba('un toque lo marca y otro lo devuelve: la flor se abre, la matera se llena y la semana cambia', { habitos: habitos('hoy') }, async ({ p, tocar }) => {
   await tocar('Abrir Hábitos');
   await dice(frente(p), 'Hoy llevas 3 de 5 Faltan Tomar agua y Leer 20 minutos.');
@@ -364,6 +382,25 @@ prueba('al empezar un mes, la matera de antes ya está en la repisa', { ...enFec
   igual(await p.locator('.h-alta').count(), 0);
   igual(await p.locator('.seccion h2').allInnerTexts(), ['Mi repisa']);
   igual(await p.locator('.h-repisa button').count(), 7);
+});
+
+prueba('si la app quedó abierta desde anoche, al otro día está todo por hacer', {
+  habitos: ejemploHabitos(VIERNES),
+  antesDeAbrir: (p) => p.clock.install({ time: new Date(`${VIERNES}T21:30:00-05:00`) }),
+}, async ({ p, tocar }) => {
+  await tocar('Abrir Hábitos');
+  await dice(p.locator('.h-recogido'), 'Mañana 2 de 2');
+  await p.clock.pauseAt(new Date('2026-12-26T07:00:00-05:00'));
+  await p.clock.runFor(61_000);
+  await p.clock.resume();
+  await dice(frente(p), /^Hoy llevas 0 de 5/);
+  igual(await p.locator('.h-semana button').nth(5).getAttribute('aria-pressed'), 'true');
+  // Ayer estaba recogido: hoy, al completarlo, se queda en su sitio.
+  await marca(p, 'Tender la cama').tap();
+  await marca(p, 'Caminar 20 minutos').tap();
+  await dice(p.locator('.h-grupo h2').first(), 'Mañana 2 de 2');
+  await dice(marca(p, 'Tender la cama'), /^Tender la cama Racha de \d+ días$/);
+  igual((await suyo(p, 'Tender la cama')).hechos['2026-12-26'], 1);
 });
 
 prueba('los que van por semana no se sienten como una deuda', { ...enFecha('2026-12-22'), habitos: habitos('nada') }, async ({ p, tocar, sinHoja }) => {

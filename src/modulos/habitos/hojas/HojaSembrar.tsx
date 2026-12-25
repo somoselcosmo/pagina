@@ -27,9 +27,13 @@ export function HojaSembrar({ texto: yaDice = '', alCerrar }: { texto?: string; 
   const campo = useRef<HTMLInputElement>(null);
   const dicho = entender(texto);
   const suyo: LoSuyo | null = dicho && { ...dicho, ...flores[0], ...escogido, solo: escogido.solo ?? (solos.includes(dicho.solo) ? dicho.solo : '') };
+  /** Dos toques seguidos siembran uno solo. */
+  const guardando = useRef(false);
   const guardar = async () => {
     if (!suyo) return campo.current?.focus();
-    if (!(await cambiar((d) => sembrar(d, nuevoHabito(suyo, hoy))))) return;
+    if (guardando.current) return;
+    guardando.current = true;
+    if (!(await cambiar((d) => sembrar(d, nuevoHabito(suyo, hoy))))) return void (guardando.current = false);
     vibrar();
     ir('hoy');
     alCerrar();

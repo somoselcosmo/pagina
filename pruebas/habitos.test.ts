@@ -119,6 +119,13 @@ describe('lo de cada día', () => {
     // La semana en que se sembró no obliga.
     expect(estadoEn(uno([], { veces: 7, desde: '2026-12-23' }), HOY, HOY)).toBe('puede');
   });
+  it('si se sembró o se quitó con la fecha del celular adelantada, hoy se ve como es', () => {
+    const adelantado = uno([], { desde: '2027-02-01' });
+    expect(estadoEn(adelantado, HOY, HOY)).toBe('falta');
+    expect(estadoEn(adelantado, '2026-12-24', HOY)).toBeNull();
+    expect(rachaDe(uno([25], { desde: '2027-02-01' }), HOY).van).toBe(1);
+    expect(estadoEn(uno([], {}, { hasta: '2027-02-01' }), HOY, HOY)).toBeNull();
+  });
   it('cuántas van de las que tocan', () => {
     const d = datos(uno([25], {}, { id: 'a' }), uno([], {}, { id: 'b' }), uno([], { dias: [0] }, { id: 'c' }), uno([], { veces: 1 }, { id: 'd' }), uno([], { pausa: true }, { id: 'e' }));
     const dia = delDia(d, HOY, HOY);

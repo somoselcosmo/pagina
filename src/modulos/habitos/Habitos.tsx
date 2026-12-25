@@ -26,7 +26,9 @@ export default function Habitos({ vista: v, alCambiarVista, alSalir, anotar }: P
   const vista = v as VistaHabitos;
   const hoy = useHoy();
   const datos = useDatos(hoy);
+  /** Al marcar, cada toque cuenta. Lo que se avisa y se puede deshacer se hace una sola vez, aunque se toque dos. */
   const guardar = useGuardar({ seguidos: true });
+  const guardarUno = useGuardar();
   const giro = useGiro(String(SECCIONES.findIndex((s) => s.id === vista)));
   useColorDeBarra(BARRA);
 
@@ -51,7 +53,7 @@ export default function Habitos({ vista: v, alCambiarVista, alSalir, anotar }: P
     (hacer: (d: DatosHabitos) => DatosHabitos, aviso?: string) => {
       let antes: DatosHabitos;
       let despues: DatosHabitos;
-      return guardar(
+      return (aviso ? guardarUno : guardar)(
         async () => {
           await habitos.cambiar((d) => (despues = hacer((antes = d))));
           const nuevos = despues.habitos.filter((h) => !antes.habitos.some((x) => x.id === h.id));
@@ -60,7 +62,7 @@ export default function Habitos({ vista: v, alCambiarVista, alSalir, anotar }: P
         aviso ? { texto: aviso, deshacer: () => habitos.cambiar((d) => sinCambio(d, antes, despues)) } : undefined,
       );
     },
-    [guardar],
+    [guardar, guardarUno],
   );
 
   const enHabitos: EnHabitos = { datos, hoy, abrir, cambiar, ir: alCambiarVista, recien };
@@ -80,7 +82,8 @@ export default function Habitos({ vista: v, alCambiarVista, alSalir, anotar }: P
         </h1>
       </header>
       <main className="contenido" key={vista} data-giro={giro}>
-        {vista === 'jardin' ? <Jardin /> : <Hoy />}
+        {/* Cada día empieza de nuevo, aunque la app haya quedado abierta desde ayer. */}
+        {vista === 'jardin' ? <Jardin /> : <Hoy key={hoy} />}
       </main>
       <BarraAbajo
         etiqueta="Secciones de Hábitos"

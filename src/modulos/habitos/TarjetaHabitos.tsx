@@ -40,7 +40,7 @@ export default function TarjetaHabitos({ hoy, ...botones }: { hoy: string; alAbr
     const l = [...enOrden.filter((x) => x.estado !== 'hecho'), ...enOrden.filter((x) => x.estado === 'hecho')];
     return l.slice(0, CABEN - 1).map((x) => x.h.id);
   }
-  if (elDia !== hoy) setEscogidos([hoy, primeros()]);
+  if (elDia !== hoy || (!escogidos && enOrden.length > CABEN)) setEscogidos([hoy, primeros()]);
   const aLaVista = escogidos ? enOrden.filter((x) => escogidos.includes(x.h.id)) : enOrden.slice(0, CABEN);
   const demas = enOrden.length - aLaVista.length;
 

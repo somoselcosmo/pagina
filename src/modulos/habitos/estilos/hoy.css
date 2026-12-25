@@ -104,7 +104,7 @@
 }
 
 .h-semana .h-va {
-  stroke: var(--vivo);
+  stroke: var(--principal);
 }
 
 .h-semana .h-lleno circle {

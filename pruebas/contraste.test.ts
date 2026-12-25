@@ -6,7 +6,9 @@ import porFuera from '../src/modulos/alimentacion/porFuera.css?raw';
 import delAguacate from '../src/modulos/dibujos/aguacate.css?raw';
 import deLaBolsa from '../src/modulos/dibujos/bolsa.css?raw';
 import delMarranito from '../src/modulos/dibujos/marranito.css?raw';
+import deLaMatera from '../src/modulos/dibujos/matera.css?raw';
 import deFinanzas from '../src/modulos/finanzas/estilos/colores.css?raw';
+import deHabitos from '../src/modulos/habitos/porFuera.css?raw';
 import deMercado from '../src/modulos/mercado/porFuera.css?raw';
 
 /*
@@ -94,6 +96,26 @@ const moraOscuro = {
 for (const [tema, colores] of [['claro', moraClaro], ['oscuro', moraOscuro]] as const) {
   medir(`Mercado, ${tema}`, colores, [...TEXTOS, ...TEXTOS_MERCADO], [...FORMAS, ...FORMAS_MERCADO]);
 }
+
+// ---------- Hábitos ----------
+
+const FORMAS_HABITOS: Pares = [['vivo', 'panel'], ['principal', 'linea-fuerte'], ['f-vivo', 'f-pista'], ['f-tinta', 'f-claro'], ['f-tinta', 'f-hondo'], ['peligro', 'panel-suave']];
+const barroClaro = { ...claro, ...bloque(deHabitos, '.modulo-habitos {'), ...bloque(deLaMatera, '.matera {') };
+const barroOscuro = {
+  ...barroClaro, ...oscuro, ...bloque(deHabitos, ":root[data-tema='oscuro'] .modulo-habitos {"), ...bloque(deLaMatera, ":root[data-tema='oscuro'] :where(.matera) {"),
+};
+for (const [tema, colores, hoja] of [['claro', barroClaro, enClaro], ['oscuro', barroOscuro, enOscuro]] as const) {
+  medir(`Hábitos, ${tema}`, colores, TEXTOS, [...FORMAS, ...FORMAS_HABITOS]);
+  it.each(COLORES)(`en ${tema}, en un redondel de color %s se ve cuánto lleva`, (color) => {
+    const c = bloque(hoja, `[data-color='${color}']`);
+    for (const fondo of [colores.panel, c.cs]) expect(contraste(c.c, fondo), fondo).toBeGreaterThanOrEqual(3);
+  });
+}
+/** Las materas de la repisa: cada mes va pintada de un color, igual de día y de noche. */
+it.each(['anil', 'mostaza', 'menta', 'coral', 'lila'])('en la matera pintada de %s se ve cuánto se llenó, y su cara', (pintura) => {
+  const c = bloque(deLaMatera, `.matera[data-pintura='${pintura}'] {`);
+  for (const [a, b] of [['f-vivo', 'f-pista'], ['f-tinta', 'f-claro'], ['f-tinta', 'f-hondo']]) expect(contraste(c[a], c[b]), `${a} sobre ${b}`).toBeGreaterThanOrEqual(3);
+});
 
 // ---------- Alimentación, vista desde Inicio y la Tienda ----------
 

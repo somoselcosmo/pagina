@@ -52,8 +52,10 @@ export function enLaSemana(h: Habito, fecha: string): number {
 
 /** Cómo va un hábito en un día. null si ese día no estaba en la matera. */
 export function estadoEn(h: Habito, fecha: string, hoy: string): Estado | null {
-  const p = planEn(h, fecha);
-  if (cumplido(h, fecha) && !(h.hasta && fecha >= h.hasta)) return 'hecho';
+  if (h.hasta && (fecha >= h.hasta || fecha === hoy)) return null;
+  // Si se sembró con la fecha del celular adelantada, hoy sale de todas maneras.
+  const p = planEn(h, fecha) ?? (fecha === hoy ? h.planes[0] : null);
+  if (cumplido(h, fecha)) return 'hecho';
   if (!p) return null;
   if (p.pausa) return 'pausa';
   const dia = diaDeLaSemana(fecha);
