@@ -52,7 +52,8 @@ más, se agrega entonces.
 ## Lo que todavía no hace
 
 **Que un módulo anote en otro.** Por ejemplo, que al terminar la compra Mercado anote el gasto en Finanzas. Es
-más delicado, porque cambia mis datos. Se hace con el módulo que lo necesite, y siempre con un toque mío.
+más delicado, porque cambia mis datos. Se hace con el módulo que lo necesite, y siempre con un toque mío. Lo va a
+estrenar [Mercado](18-mercado.md).
 
 ## Cómo se usa al programar
 
@@ -91,5 +92,4 @@ más delicado, porque cambia mis datos. Se hace con el módulo que lo necesite, 
 
 ## Qué reviso yo
 
-Por ahora nada, porque no se ve. Lo que sigue es escoger el próximo módulo
-([24](07-decisiones-abiertas.md)).
+Nada, porque no se ve. La va a usar [Mercado](18-mercado.md), el próximo módulo.

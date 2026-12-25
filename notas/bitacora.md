@@ -58,3 +58,4 @@ las otras notas hasta que las apruebe.
 | 2026-12-24 | **Todavía no se pasa nada a `main`.** Primero se arreglan detalles, y después se crean módulos nuevos. |
 | 2026-12-24 | Programada la versión 0.9.0, en la rama: el aviso de la copia sale cada semana y la manda a Drive, detalles arreglados, y cada módulo se conecta en un solo sitio ([16](16-un-modulo-nuevo.md)). |
 | 2026-12-24 | Pedí una herramienta invisible para que los módulos convivan: que compartan datos y sepan que algo cambió en otro. Programada en la versión 0.10.0, en la rama: la cartelera ([17](17-la-cartelera.md)). Un módulo puede mirar lo de otro, no cambiarlo. |
+| 2026-12-24 | **Decidida la 24: el próximo módulo es Mercado,** la lista de mercado. Primero veo cómo quedaría y después se programa. Claude hizo un boceto en una copia aparte ([18](18-mercado.md)): no está en la app. |

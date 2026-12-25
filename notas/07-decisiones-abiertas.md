@@ -8,7 +8,8 @@ la [bitácora](bitacora.md).
 | N.º | Decisión | Recomendación |
 |---|---|---|
 | 23 | ¿Conectamos la app con Google Drive? ([15](15-proteger-mis-datos.md)) | Todavía no. El aviso ya sale cada semana y manda la copia a Drive. Conectarla, si escoger Drive cada vez me cansa |
-| 24 | ¿Cuál es el próximo módulo? ([16](16-un-modulo-nuevo.md)) | La lista de mercado: es pequeña y estrena la [cartelera](17-la-cartelera.md), porque puede decirme cuánto me queda para mercado. Primero veo cómo quedaría |
+| ~~24~~ | ~~¿Cuál es el próximo módulo?~~ ([18](18-mercado.md)) | **Decidido:** la lista de mercado. Primero la veo y después se programa |
+| 25 | ¿Mercado se programa como está en el boceto? ([18](18-mercado.md)) | Sí, con los cambios que yo diga al verlo |
 
 Lo demás es probar en mi celular y decir qué cambia.
 
@@ -53,7 +54,7 @@ El 23 de diciembre decidí no pensar en esto por ahora: primero se pulen las app
 | N.º | Decisión | Recomendación |
 |---|---|---|
 | 15 | ¿Lleva inteligencia artificial? ([06](06-costos.md)) | **No** en las primeras versiones |
-| 16 | ¿Cuál es el siguiente módulo? ([02](02-modulos.md)) | **Mercado**, porque une comida y plata |
+| ~~16~~ | ~~¿Cuál es el siguiente módulo?~~ | La reemplaza la 24 |
 | 17 | ¿Va a las tiendas? ([04](04-tecnologia.md)) | **No por ahora.** A Google Play se puede llevar esta misma app cuando ya venda. Apple y Google se quedan con cerca del 15 % de cada venta 🔎 |
 
 ## Nombres propuestos

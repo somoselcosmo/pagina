@@ -52,12 +52,12 @@ El botón de un módulo que ya tengo dice **Abrir**.
 | **Inicio** y **Tienda** | Siempre vienen | Etapa 1 |
 | **Finanzas** | **Gratis, de cortesía** | [Programado](13-finanzas-completa.md). Viene de Mis Finanzas |
 | **Alimentación** | De pago | [Programado](12-recuperar-avocado.md). Es Avocado, el mismo código |
-| **Mercado** (lista de compras y precios) | De pago | Idea ❓ |
+| **Mercado** (lista de compras y precios) | De pago | [Es el próximo](18-mercado.md). Hay un boceto: falta que yo lo vea |
 | **Carro y moto** (SOAT, tecnomecánica, gasolina) | De pago | Idea ❓ |
 | **Hábitos** | De pago | Idea ❓ |
 
-Para escoger el siguiente: ¿lo usaría yo?, ¿aprovecha datos que ya están?,
-¿alguien pagaría? **Recomendación: Mercado**, porque une Alimentación con Finanzas.
+Para escoger el siguiente: ¿lo usaría yo?, ¿aprovecha datos que ya están?, ¿alguien pagaría?
+**Decidido el 24 de diciembre: Mercado**, porque une Alimentación con Finanzas.
 
 ### Finanzas
 - **Ya existe** ✅ ([13](13-finanzas-completa.md)): gastos e ingresos, cuentas, pagos fijos (ahí van

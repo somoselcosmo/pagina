@@ -40,6 +40,7 @@ y `AVOCADO`. Si no están, se saltan. Con `SITIO=github` todo se prueba como en 
 | `src/modulos/` | El catálogo de la Tienda, la cartelera y una carpeta por módulo |
 | `src/modulos/alimentacion/avocado/` | El código de Avocado, copiado. **No se edita aquí:** se cambia en Avocado y se copia otra vez |
 | `alimentos/` | La base propia de alimentos y [cómo se hizo](alimentos/LEEME.md). Hoy la app no la usa |
+| `bocetos/` | Lo que todavía no es parte de la app. Hoy, [Mercado](bocetos/mercado/LEEME.md) |
 | `src/nombre.ts` | El nombre de la app: se cambia solo ahí |
 | `public/_headers` | Reglas de seguridad de la página |
 | `.github/workflows/` | Publica en GitHub Pages lo que llega a `main` |
