@@ -21,10 +21,12 @@ mejoran uno a uno ([el orden](02-modulos.md#el-orden-primero-muchos-módulos)). 
     [detalles arreglados](16-un-modulo-nuevo.md).
   - [La cartelera](17-la-cartelera.md): una herramienta que no se ve, con la que los módulos comparten datos y
     se enteran de lo que cambia en otro.
+- **En la rama, sin programar:** el boceto de [El almanaque](23-el-almanaque.md), qué toca hoy en hojas que se arrancan. Falta
+  que yo lo vea y diga «dale».
 - **Me toca probarla en mi celular:** qué mirar está al final de esas notas.
 - **Para después:** las recetas y el menú de la semana, dentro de Alimentación. Y de últimas,
   [El pueblito](modulos-finales.md).
-- **Por decidir:** [si el carro y la moto van dentro de La casa](07-decisiones-abiertas.md), y si conectamos la app con
+- **Por decidir:** [El almanaque y sus avisos](07-decisiones-abiertas.md), si el carro y la moto van dentro de La casa, y si conectamos la app con
   [Google Drive](15-proteger-mis-datos.md).
 
 > La idea: una app para el celular con una tienda de módulos adentro. Cada persona agrega
@@ -56,6 +58,7 @@ mejoran uno a uno ([el orden](02-modulos.md#el-orden-primero-muchos-módulos)). 
 | [20-animo.md](20-animo.md) | Ánimo: qué hace, qué cambió del boceto, cómo se probó y qué reviso yo |
 | [21-nombre-y-logo.md](21-nombre-y-logo.md) | El nombre Colmena, su riesgo, el logo y qué pasa con el ícono que ya tengo en el celular |
 | [22-la-casa.md](22-la-casa.md) | La casa: qué hace, cada cuánto toca cada cosa y de dónde sale, cómo se probó y qué reviso yo |
+| [23-el-almanaque.md](23-el-almanaque.md) | El almanaque, el próximo módulo: cómo quedaría, qué mira en los otros, los avisos y los festivos |
 | [modulos-finales.md](modulos-finales.md) | Ideas que me gustan para el final, cuando ya haya muchos módulos. La primera: El pueblito |
 | [bitacora.md](bitacora.md) | Lo que ya se decidió, con fecha |
 

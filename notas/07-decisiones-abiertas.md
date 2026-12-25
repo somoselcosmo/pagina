@@ -7,6 +7,9 @@ la [bitácora](bitacora.md).
 
 | N.º | Decisión | Recomendación |
 |---|---|---|
+| 34 | ¿El almanaque se programa como está en el boceto? ([23](23-el-almanaque.md)) | Sí. Sería la versión 0.15.0 |
+| 35 | ¿El almanaque puede ver lo de Ánimo? ([23](23-el-almanaque.md#con-los-otros-módulos)) | Con un interruptor que empieza apagado. Hoy Ánimo no deja que nadie lo vea |
+| 36 | ¿Probamos los avisos con la app cerrada? ([23](23-el-almanaque.md#los-avisos)) | Sí, junto con El almanaque: uno al día, sin hora exacta. Hay que ver si mi celular los deja salir |
 | 32 | ¿Carro y moto va dentro de La casa, en un garaje? ([22](22-la-casa.md#para-después)) | Sí, después de estrenar La casa. SOAT, tecnomecánica y aceite también se repiten cada tanto |
 | 23 | ¿Conectamos la app con Google Drive? ([15](15-proteger-mis-datos.md)) | Todavía no. El aviso ya sale cada semana y manda la copia a Drive. Conectarla, si escoger Drive cada vez me cansa |
 | ~~24~~ | ~~¿Cuál es el próximo módulo?~~ ([18](18-mercado.md)) | **Decidido:** la lista de mercado. Quedó en la versión 0.11.0 |
@@ -17,6 +20,7 @@ la [bitácora](bitacora.md).
 | ~~29~~ | ~~¿Qué módulo sigue después de Hábitos?~~ ([20](20-animo.md)) | **Decidido:** Ánimo, cómo me siento como si fuera el clima. Quedó en la versión 0.13.0 |
 | ~~30~~ | ~~¿Qué módulo sigue después de Ánimo?~~ ([22](22-la-casa.md)) | **Decidido:** La casa, lo que toca hacerle cada tanto |
 | ~~31~~ | ~~¿La casa se programa como está en el boceto?~~ ([22](22-la-casa.md)) | **Decidido:** sí, sin cambios. Quedó en la versión 0.14.0 |
+| ~~33~~ | ~~¿Qué módulo sigue después de La casa?~~ ([23](23-el-almanaque.md)) | **Decidido:** El almanaque, qué toca hoy en hojas que se arrancan |
 
 Lo demás es probar en mi celular y decir qué cambia.
 
