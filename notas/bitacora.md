@@ -78,3 +78,4 @@ las otras notas hasta que las apruebe.
 | 2026-12-25 | **Decidida la 30: el próximo módulo es La casa,** lo que toca hacerle cada tanto. Primero veo cómo quedaría y después se programa. Claude hizo un boceto ([22](22-la-casa.md)): no está en la app. |
 | 2026-12-25 | **Decidida la 31: La casa se programa como está en el boceto.** Lo vi, dije «dale, prográmalo así» y no pedí cambios ([22](22-la-casa.md)). |
 | 2026-12-25 | Programada la versión 0.14.0, en la rama: **La casa**, como el boceto ([22](22-la-casa.md)). Falta que yo diga «pásalo a main». |
+| 2026-12-25 | **La 0.14.0 pasa a `main`,** con La casa: lo que toca hacerle cada tanto ([22](22-la-casa.md)). Me toca probarla en mi celular. |
