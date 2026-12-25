@@ -55,7 +55,8 @@ El botón de un módulo que ya tengo dice **Abrir**.
 | **Mercado** (lista de compras y precios) | De pago | [Programado](18-mercado.md). Es el primero que nace en esta app |
 | **Hábitos** (lo que quiero hacer cada día) | De pago | [Programado](19-habitos.md) |
 | **Ánimo** (cómo me siento, como el clima) | De pago ❓ | [Programado](20-animo.md) |
-| **Carro y moto** (SOAT, tecnomecánica, gasolina) | De pago | Idea ❓ |
+| **La casa** (lo que toca hacerle cada tanto) | De pago ❓ | [Boceto](22-la-casa.md) |
+| **Carro y moto** (SOAT, tecnomecánica, gasolina) | De pago | Idea ❓. Quizá quepa en La casa ([decisión 32](07-decisiones-abiertas.md)) |
 
 Para escoger el siguiente: ¿lo usaría yo?, ¿aprovecha datos que ya están?, ¿alguien pagaría?
 Así se escogió Mercado, el 24 de diciembre: une Alimentación con Finanzas.

@@ -4,14 +4,15 @@ Aquí pulimos cada idea **antes** de escribir código.
 
 **En qué vamos:** etapa 1 ([01-vision.md](01-vision.md)), **creando módulos**: primero muchos, y después se
 mejoran uno a uno ([el orden](02-modulos.md#el-orden-primero-muchos-módulos)). Por ahora no se piensa en vender.
-- **En `main` está la 0.12.0**, [publicada en GitHub Pages](08-publicar.md). Trae Alimentación, que
+- **En `main` está la 0.13.0**, [publicada en GitHub Pages](08-publicar.md). Trae Alimentación, que
   [es Avocado](12-recuperar-avocado.md), Finanzas [revisada completa](13-finanzas-completa.md),
-  [Mercado](18-mercado.md), [Hábitos](19-habitos.md), y Inicio y la Tienda con [el mismo estilo](14-mismo-estilo.md).
-- **En la rama está la 0.13.0,** con [Ánimo](20-animo.md): cómo me siento, como si fuera el clima. Falta que yo diga
-  «pásalo a main».
-- **Lo último que llegó a `main`:** [Hábitos](19-habitos.md): lo que quiero hacer cada día, en una matera que florece.
-- **También llegó el 25 de diciembre:** [Mercado](18-mercado.md), la lista de lo que falta en la casa. Al terminar la
-  compra, el gasto queda en Finanzas con un toque.
+  [Mercado](18-mercado.md), [Hábitos](19-habitos.md), [Ánimo](20-animo.md), y Inicio y la Tienda con
+  [el mismo estilo](14-mismo-estilo.md).
+- **En boceto está [La casa](22-la-casa.md):** lo que toca hacerle cada tanto. Falta que yo lo vea y diga «dale».
+- **Lo último que llegó a `main`:** [Ánimo](20-animo.md): cómo me siento, como si fuera el clima.
+- **También llegaron el 25 de diciembre:** [Hábitos](19-habitos.md), lo que quiero hacer cada día, en una matera que
+  florece. Y [Mercado](18-mercado.md), la lista de lo que falta en la casa: al terminar la compra, el gasto queda en
+  Finanzas con un toque.
 - **Lo que llegó el 24 de diciembre,** y también me toca mirar:
   - [«Atrás» ya no me saca de la app](14-mismo-estilo.md#arreglo-atrás-me-sacaba-de-la-app-081): me lleva a
     los módulos.
@@ -23,7 +24,7 @@ mejoran uno a uno ([el orden](02-modulos.md#el-orden-primero-muchos-módulos)). 
 - **Me toca probarla en mi celular:** qué mirar está al final de esas notas.
 - **Para después:** las recetas y el menú de la semana, dentro de Alimentación. Y de últimas,
   [El pueblito](modulos-finales.md).
-- **Por decidir:** [qué módulo sigue](07-decisiones-abiertas.md), y si conectamos la app con
+- **Por decidir:** [si La casa se programa así](07-decisiones-abiertas.md), y si conectamos la app con
   [Google Drive](15-proteger-mis-datos.md).
 
 > La idea: una app para el celular con una tienda de módulos adentro. Cada persona agrega
@@ -53,6 +54,7 @@ mejoran uno a uno ([el orden](02-modulos.md#el-orden-primero-muchos-módulos)). 
 | [18-mercado.md](18-mercado.md) | Mercado: qué hace, qué usa de los otros módulos, cómo se probó y qué reviso yo |
 | [19-habitos.md](19-habitos.md) | Hábitos: qué hace, qué mira en los otros módulos, cómo se probó y qué reviso yo |
 | [20-animo.md](20-animo.md) | Ánimo: qué hace, qué cambió del boceto, cómo se probó y qué reviso yo |
+| [22-la-casa.md](22-la-casa.md) | La casa: cómo quedaría, qué usa de los otros módulos y qué no hace |
 | [modulos-finales.md](modulos-finales.md) | Ideas que me gustan para el final, cuando ya haya muchos módulos. La primera: El pueblito |
 | [bitacora.md](bitacora.md) | Lo que ya se decidió, con fecha |
 

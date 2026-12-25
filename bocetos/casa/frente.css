@@ -1,0 +1,101 @@
+/* El frente que se abre. */
+
+.f-frente {
+  position: absolute;
+  inset: 0;
+  perspective: 1100px;
+  perspective-origin: 50% 62%;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.f-frente > div {
+  position: absolute;
+  inset: 0;
+  clip-path: inset(0 50% 0 0);
+  transform-origin: 5% 50%;
+  backface-visibility: hidden;
+  transition: transform 0.8s cubic-bezier(0.6, 0.02, 0.3, 1), visibility 0s 0.8s;
+}
+
+.f-frente > div:last-child {
+  clip-path: inset(0 0 0 50%);
+  transform-origin: 95% 50%;
+}
+
+.f-frente[data-abierto] > div {
+  transform: rotateY(-108deg);
+  visibility: hidden;
+}
+
+.f-frente[data-abierto] > div:last-child {
+  transform: rotateY(108deg);
+}
+
+.f-frente svg {
+  display: block;
+  width: 100%;
+}
+
+.f-frente .f-pared {
+  fill: #fffaf0;
+}
+
+.f-zocalo {
+  fill: #45a793;
+}
+
+.f-rombos {
+  fill: #ffd977;
+}
+
+.f-frente .f-postigo {
+  fill: #45a793;
+}
+
+.f-frente .f-vidrio {
+  fill: #bfe6f7;
+}
+
+.f-frente .f-matera {
+  fill: #ec8a63;
+}
+
+.f-tinta {
+  fill: #4a340a;
+}
+
+.f-brillo {
+  fill: #fff;
+}
+
+.f-mejilla {
+  fill: #f4a78c;
+  opacity: 0.6;
+}
+
+.f-boca {
+  fill: none;
+  stroke: #4a340a;
+  stroke-width: 4.4px;
+  stroke-linecap: round;
+}
+
+[data-noche] .f-frente .f-pared {
+  fill: #cfc2a8;
+}
+
+[data-noche] .f-frente .f-vidrio {
+  fill: #ffdf8a;
+}
+
+[data-noche] :is(.f-zocalo),
+[data-noche] .f-frente .f-postigo {
+  fill: #2f7f70;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .f-frente {
+    display: none;
+  }
+}

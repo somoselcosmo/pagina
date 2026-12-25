@@ -7,7 +7,8 @@ la [bitácora](bitacora.md).
 
 | N.º | Decisión | Recomendación |
 |---|---|---|
-| 30 | ¿Qué módulo sigue después de Ánimo? ([02](02-modulos.md)) | Uno que no quepa en los que ya hay. Pendientes le sirve a cualquiera; Ejercicio, si entreno; Carro y moto, si tengo |
+| 31 | ¿La casa se programa como está en el boceto? ([22](22-la-casa.md)) | Sí, si me gusta |
+| 32 | ¿Carro y moto va dentro de La casa, en un garaje? ([22](22-la-casa.md#para-después)) | Sí, después de estrenar La casa. SOAT, tecnomecánica y aceite también se repiten cada tanto |
 | 23 | ¿Conectamos la app con Google Drive? ([15](15-proteger-mis-datos.md)) | Todavía no. El aviso ya sale cada semana y manda la copia a Drive. Conectarla, si escoger Drive cada vez me cansa |
 | ~~24~~ | ~~¿Cuál es el próximo módulo?~~ ([18](18-mercado.md)) | **Decidido:** la lista de mercado. Quedó en la versión 0.11.0 |
 | ~~25~~ | ~~¿Mercado se programa como está en el boceto?~~ ([18](18-mercado.md)) | **Decidido:** sí. Después de verlo dije «pásalo a main», sin pedir cambios |
@@ -15,6 +16,7 @@ la [bitácora](bitacora.md).
 | ~~27~~ | ~~¿Mejorar los módulos que hay, o crear más?~~ ([02](02-modulos.md#el-orden-primero-muchos-módulos)) | **Decidido:** primero crear todos los que se pueda. Después se mejoran, uno a uno |
 | ~~28~~ | ~~¿Las recetas van en un módulo aparte?~~ ([02](02-modulos.md#el-orden-primero-muchos-módulos)) | **Decidido:** no. Van dentro de Alimentación, cuando ya haya muchos más módulos |
 | ~~29~~ | ~~¿Qué módulo sigue después de Hábitos?~~ ([20](20-animo.md)) | **Decidido:** Ánimo, cómo me siento como si fuera el clima. Quedó en la versión 0.13.0 |
+| ~~30~~ | ~~¿Qué módulo sigue después de Ánimo?~~ ([22](22-la-casa.md)) | **Decidido:** La casa, lo que toca hacerle cada tanto |
 
 Lo demás es probar en mi celular y decir qué cambia.
 

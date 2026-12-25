@@ -1,6 +1,6 @@
 # Ánimo (0.13.0)
 
-**Está programado en la rama. Falta que yo diga «pásalo a main».** Quedó como el boceto que vi, con los cambios de
+**Está en `main` desde el 25 de diciembre de 2026.** Quedó como el boceto que vi, con los cambios de
 [abajo](#qué-cambió-del-boceto). Se agrega desde la Tienda.
 
 ## Qué es

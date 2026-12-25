@@ -1,0 +1,236 @@
+/* La casa por dentro: colores de día y de noche. */
+
+.o-casa {
+  --cielo-1: #a9dcf4;
+  --cielo-2: #fdf6e3;
+  --loma: #b9d8a4;
+  --barrio-1: #f3c9a8;
+  --barrio-2: #f2dfae;
+  --barrio-3: #cfdfee;
+  --ventanita: #8fa9bd;
+  --anden: #e6d9bd;
+  --anden-raya: #cdbd99;
+
+  --muro: #fffaf0;
+  --trazo: #6b4718;
+  --teja: #ec8a63;
+  --teja-raya: #9a4522;
+  --zarzo: #ecca97;
+  --zarzo-viga: #cf9f62;
+  --raya: rgb(255 255 255 / 0.62);
+  --vidrio: #c5e8f7;
+
+  --alcoba: #ddd4f6;
+  --alcoba-piso: #b98a5e;
+  --bano: #c3e7ec;
+  --bano-piso: #7fbcc6;
+  --sala: #ffe3a1;
+  --sala-piso: #c98f57;
+  --cocina: #cfe9c2;
+  --cocina-piso: #8fbf80;
+  --patio: #f2b99c;
+  --patio-piso: #b9a88f;
+  --entrada: #fbcfd6;
+  --entrada-piso: #cf8b96;
+
+  position: relative;
+  width: 100%;
+}
+
+.o-casa[data-noche] {
+  --cielo-1: #10173a;
+  --cielo-2: #35346b;
+  --loma: #232a52;
+  --barrio-1: #3a3a69;
+  --barrio-2: #2f355f;
+  --barrio-3: #45406f;
+  --ventanita: #ffd777;
+  --anden: #3b3a55;
+  --anden-raya: #2b2b45;
+
+  --muro: #d9cdb6;
+  --trazo: #2c1d0c;
+  --teja: #b65c3c;
+  --teja-raya: #5e2612;
+  --zarzo: #6b4d30;
+  --zarzo-viga: #4c351f;
+  --raya: rgb(255 255 255 / 0.13);
+  --vidrio: #24305e;
+
+  --alcoba: #5a4e8c;
+  --alcoba-piso: #4b3355;
+  --bano: #3a6c80;
+  --bano-piso: #27505f;
+  --sala: #a06f2e;
+  --sala-piso: #6b4420;
+  --cocina: #56794b;
+  --cocina-piso: #38552f;
+  --patio: #5b4560;
+  --patio-piso: #3f344a;
+  --entrada: #8f4f62;
+  --entrada-piso: #5f3040;
+}
+
+.o-plano {
+  display: block;
+  width: 100%;
+}
+
+.o-casa :is(.deco, .o-muro, .o-corte, .o-techo) {
+  fill: none;
+  stroke: var(--trazo);
+  stroke-width: 2.6px;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.o-casa .deco.gorda {
+  stroke-width: 5px;
+}
+
+.o-casa .o-muro {
+  fill: var(--muro);
+  stroke-width: 4px;
+}
+
+.o-casa .o-corte {
+  stroke: var(--muro);
+  stroke-width: 6px;
+}
+
+.o-casa .o-techo {
+  stroke: var(--teja-raya);
+  stroke-width: 13px;
+}
+
+.o-teja {
+  fill: var(--teja);
+  stroke: var(--teja-raya);
+  stroke-width: 2.4px;
+}
+
+.o-vidrio {
+  fill: var(--vidrio);
+}
+
+.o-estrellas {
+  fill: #fff3cf;
+}
+
+.o-casa .o-tela {
+  fill: #f59f8b;
+}
+
+.o-casa .o-loza {
+  fill: #ffffff;
+}
+
+.o-casa .o-cortina {
+  fill: #ffd98a;
+  stroke-width: 2px;
+}
+
+.o-casa .o-cuadro {
+  fill: #fffaf0;
+}
+
+.o-casa .o-madera {
+  fill: #e0a970;
+}
+
+.o-casa .o-pantalla {
+  fill: #ffd98a;
+}
+
+.o-bombillo {
+  fill: #fff6d6;
+}
+
+.o-casa .o-cemento {
+  fill: #cfd3d6;
+}
+
+.o-casa .o-barro {
+  fill: #e08457;
+}
+
+.o-casa .o-mata {
+  fill: #7fbf5f;
+}
+
+.o-casa .o-puerta {
+  fill: #3f9f8c;
+}
+
+.o-casa .o-carton {
+  fill: #dfb47d;
+  stroke-width: 2.2px;
+}
+
+.o-casa .o-ropa {
+  stroke-width: 2.2px;
+  transform-origin: 0 0;
+  animation: o-ondea 2.6s calc(var(--n) * -0.7s) ease-in-out infinite alternate;
+}
+
+.o-agua {
+  fill: none;
+  stroke: #5fb4d6;
+  stroke-width: 2.4px;
+  stroke-linecap: round;
+}
+
+.o-luz {
+  opacity: 0;
+}
+
+.o-casa[data-noche] .o-luz {
+  opacity: 1;
+}
+
+/* De noche, lo de adentro no brilla tanto como de día. */
+.o-casa[data-noche] :is(.o-loza, .o-cuadro) {
+  fill: #dfe4ee;
+}
+
+@keyframes o-ondea {
+  from {
+    transform: rotate(-5deg) skewX(3deg);
+  }
+  to {
+    transform: rotate(5deg) skewX(-3deg);
+  }
+}
+
+/* ---- Lo que ya tocaba ---- */
+
+.o-telarana {
+  fill: none;
+  stroke: #fffdf4;
+  stroke-width: 2.6px;
+  stroke-linecap: round;
+  opacity: 0.95;
+}
+
+.o-mota {
+  fill: var(--polvo-1);
+  animation: o-flota 3s calc(var(--n) * -0.8s) ease-in-out infinite alternate;
+}
+
+@keyframes o-flota {
+  from {
+    transform: translate(-3px, 5px);
+    opacity: 0.35;
+  }
+  to {
+    transform: translate(4px, -7px);
+    opacity: 1;
+  }
+}
+
+.o-toque {
+  min-width: 44px;
+  min-height: 44px;
+  position: absolute;
+  border-radius: 14px;
+}

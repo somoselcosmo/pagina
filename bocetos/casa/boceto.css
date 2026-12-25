@@ -1,0 +1,311 @@
+/* ---- Los colores de La casa: luz de ventana ---- */
+
+.modulo-casa {
+  --fondo: #fdf5df;
+  --panel: #ffffff;
+  --panel-suave: #f8eac4;
+  --texto: #2f240c;
+  --texto-2: #6a5a36;
+  --linea: #f2e6c6;
+  --linea-fuerte: #dcc488;
+  --borde: #8d7844;
+  --principal: #765200;
+  --sobre-principal: #ffffff;
+  --principal-texto: #6e4c00;
+  --principal-suave: #fbe8b0;
+  --vivo: #b07b00;
+  --segmento: #ffffff;
+
+  color: var(--texto);
+}
+
+:root[data-tema='oscuro'] .modulo-casa {
+  --fondo: #17120a;
+  --panel: #251e12;
+  --panel-suave: #3b311d;
+  --texto: #f9f1dd;
+  --texto-2: #c9ba96;
+  --linea: #3b3220;
+  --linea-fuerte: #685838;
+  --borde: #998762;
+  --principal: #f3cb5f;
+  --sobre-principal: #2a1e02;
+  --principal-texto: #f6d479;
+  --principal-suave: #463817;
+  --vivo: #f3cb5f;
+  --segmento: #5a4b2c;
+}
+
+/* ---- La escena y lo que sigue ---- */
+
+.c-casa {
+  padding-inline: 0;
+}
+
+.c-escena {
+  position: relative;
+}
+
+.c-escena > .cabeza {
+  position: absolute;
+  inset: 0 0 auto;
+  color: #17324a;
+}
+
+/* El título flota sobre el cielo: no puede tapar el tanque, que también se toca. */
+.c-escena > .cabeza {
+  pointer-events: none;
+}
+
+.c-escena > .cabeza > button {
+  pointer-events: auto;
+}
+
+.c-escena h1 {
+  font-size: min(1.375rem, 6vw);
+}
+
+.c-escena[data-noche] > .cabeza {
+  color: #f4f1ff;
+}
+
+.c-panel {
+  position: relative;
+  margin-top: -16px;
+  padding: 16px var(--lado) 0;
+  border-radius: 26px 26px 0 0;
+  background: var(--fondo);
+}
+
+.c-panel h2 {
+  margin: 18px 0 4px;
+}
+
+.c-panel .filas {
+  margin-inline: calc(-1 * var(--lado));
+}
+
+.c-ya {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px 10px 10px;
+  border-radius: 24px;
+  background: var(--panel);
+  box-shadow: inset 0 0 0 1px var(--linea);
+}
+
+.c-ya > button:first-child {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  line-height: 1.25;
+}
+
+.c-ya b,
+.c-ya small {
+  display: block;
+}
+
+.c-ya small {
+  color: var(--texto-2);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.c-ya .boton {
+  flex: none;
+}
+
+.c-cuadro {
+  flex: none;
+  width: 52px;
+}
+
+.c-ficha {
+  padding: 5px;
+  background: var(--panel-suave);
+}
+
+.c-al-dia {
+  padding: 14px 16px;
+  border-radius: 24px;
+  background: var(--panel);
+}
+
+/* ---- La hoja ---- */
+
+.c-hoja {
+  animation: aparecer 0.2s linear;
+}
+
+.c-hoja > .hoja {
+  animation: c-sube 0.34s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@keyframes c-sube {
+  from {
+    transform: translateY(60%);
+  }
+}
+
+.c-hoja .hoja-cuerpo {
+  padding-bottom: 18px;
+}
+
+.c-antes > * + *,
+.c-despues > * + * {
+  margin-top: 14px;
+}
+
+.c-antes > p + p {
+  margin-top: 6px;
+}
+
+.c-despues {
+  animation: aparecer 0.3s 0.25s linear backwards;
+}
+
+.c-pastillas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.c-pastillas button {
+  min-height: 44px;
+  padding: 8px 16px;
+  border-radius: 999px;
+  background: var(--panel-suave);
+  font-weight: 700;
+  text-align: center;
+}
+
+.c-pastillas .c-otra {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  padding: 0;
+}
+
+.c-pastillas [aria-pressed='true'] {
+  background: var(--principal);
+  color: var(--sobre-principal);
+}
+
+.c-costo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  min-height: 64px;
+  padding: 10px 18px;
+  border-radius: 20px;
+  background: var(--fondo);
+  box-shadow: inset 0 0 0 1px var(--linea-fuerte);
+  color: var(--texto);
+}
+
+.c-costo b,
+.c-costo small {
+  display: block;
+  line-height: 1.25;
+}
+
+.c-costo[aria-pressed='true'] b {
+  font-size: 1.375rem;
+  font-weight: 900;
+}
+
+.c-costo small {
+  color: var(--texto-2);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.c-costo .icono {
+  color: var(--principal-texto);
+}
+
+/* ---- La nevera ---- */
+
+.c-nevera::after {
+  height: 24px;
+}
+
+.c-persona {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.c-persona .n-iman {
+  width: 60px;
+}
+
+.c-persona small {
+  display: block;
+  color: var(--texto-2);
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.c-hizo {
+  display: grid;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.c-hizo li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.c-hizo li > span:nth-child(2) {
+  flex: 1;
+  line-height: 1.3;
+}
+
+.c-hizo small {
+  display: block;
+  color: var(--texto-2);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+/* ---- Empezar ---- */
+
+.c-escoger {
+  padding-top: 18px;
+}
+
+.c-escoger h2 {
+  margin: 0;
+  font-size: 1.25rem;
+}
+
+.c-escoger h3 {
+  margin-top: 14px;
+}
+
+.c-escoger .boton {
+  margin-top: 16px;
+  scroll-margin-bottom: 20px;
+}
+
+/* ---- Inicio ---- */
+
+.c-en-inicio {
+  display: block;
+  font-size: min(1.5rem, 6.2vw);
+  line-height: 1.12;
+  text-wrap: balance;
+}
+
+.tarjeta-dibujo .casita {
+  width: 100%;
+}
