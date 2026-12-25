@@ -1,8 +1,9 @@
-import type { ReactNode } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
 import { nombreMes, sumarMeses } from '../../base/fechas';
 import Icono from '../../piezas/Icono';
 import Carton from './Carton';
 import { useAlmanaque } from './contexto';
+import { CIELOS } from './paisajes';
 
 export function Cabeza({ titulo }: { titulo: string }) {
   const { volver, abrir } = useAlmanaque();
@@ -19,18 +20,20 @@ export function Cabeza({ titulo }: { titulo: string }) {
   );
 }
 
-/** El cartón con el dibujo del mes y la tira de donde cuelga el taco. Al tocar el mes, se ve completo. */
-export default function Cabecera({ mes, enMes, alCambiarMes, lado }: { mes: string; enMes: boolean; alCambiarMes: (mes: string) => void; lado?: ReactNode }) {
+/** El cartón con el dibujo del mes y la tira de donde cuelga el taco. Al tocar el mes se ve completo, y ahí se pasa de uno a otro. */
+export default function Cabecera({ mes, alCambiarMes, lado }: { mes: string; alCambiarMes?: (mes: string) => void; lado?: ReactNode }) {
   const { ir } = useAlmanaque();
+  const enMes = !!alCambiarMes;
+  const cual = Number(mes.slice(5));
   const otro = (n: number, texto: string, icono: 'atras' | 'adelante') => (
-    <button type="button" className="boton-icono" onClick={() => alCambiarMes(sumarMeses(mes, n))} aria-label={texto}>
+    <button type="button" className="boton-icono" onClick={() => alCambiarMes!(sumarMeses(mes, n))} aria-label={texto}>
       <Icono nombre={icono} tamano={20} />
     </button>
   );
   return (
     <>
-      <div className="al-carton">
-        <Carton mes={Number(mes.slice(5))} />
+      <div className="al-carton" style={{ '--tinta-titulo': CIELOS[cual].tinta } as CSSProperties}>
+        <Carton mes={cual} />
         <Cabeza titulo="El almanaque" />
       </div>
       <div className="al-tira">
@@ -39,7 +42,7 @@ export default function Cabecera({ mes, enMes, alCambiarMes, lado }: { mes: stri
           {nombreMes(mes).replace(' de ', ' ')}
           <Icono nombre="abrir" tamano={18} grosor={2.8} />
         </button>
-        {enMes ? otro(1, 'Mes siguiente', 'adelante') : (lado ?? <i className="al-grapa" />)}
+        {enMes ? otro(1, 'Mes siguiente', 'adelante') : (lado || <i className="al-grapa" />)}
       </div>
     </>
   );

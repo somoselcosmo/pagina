@@ -29,7 +29,7 @@ export const ficha: Ficha<DatosAlmanaque, Descartados> = {
   Dibujo: ({ aLapiz, parte, veces }) => (aLapiz ? <Almanaquito dia={EN_LA_TIENDA} parte={parte} /> : <Almanaquito dia={EN_LA_TIENDA} rojo cara="feliz" veces={veces} />),
   forma: '240 / 246',
   dibujoAfuera: '.almanaquito',
-  dibujoAdentro: '.k-taco',
+  dibujoAdentro: '.al-taco',
 
   codigo: () => import('./paquete-almanaque'),
   entrada: 'hoja',

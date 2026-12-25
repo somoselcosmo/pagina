@@ -9,7 +9,7 @@ const abreTeclado = (el: Element | null) =>
   (el instanceof HTMLTextAreaElement && el.inputMode !== 'none') ||
   (el instanceof HTMLInputElement &&
     el.inputMode !== 'none' &&
-    !['checkbox', 'radio', 'button', 'submit', 'file', 'range', 'date', 'month'].includes(el.type));
+    !['checkbox', 'radio', 'button', 'submit', 'file', 'range', 'date', 'month', 'time'].includes(el.type));
 
 /** Trae a la vista un campo, con su nombre y lo que dice debajo. Si no cabe todo, el campo va primero. */
 export const mostrar = (x: Element) => [x.closest('.campo'), x].forEach((y) => y?.scrollIntoView({ block: 'nearest' }));

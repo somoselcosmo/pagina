@@ -3,7 +3,8 @@
  * La parte de la app que trabaja sin internet. Guarda la base y los módulos agregados, todos de la
  * misma versión: si falta un solo archivo, la versión nueva no entra y el celular sigue con la que tenía.
  */
-import { leerCajon } from './base/almacen';
+import { cambiarCajones, leerCajon } from './base/almacen';
+import { alDespertar, CAJON_AVISO, ETIQUETA, leerAviso, loQueSeAvisa, paraMostrar } from './base/avisoDelDia';
 import { claveDe, completar, conTurno, loQueHay, lugarDe, pausa, type Archivo } from './base/bajar';
 
 declare const self: ServiceWorkerGlobalScope & { __WB_MANIFEST: Archivo[] };
@@ -80,6 +81,38 @@ self.addEventListener('message', (e) => {
   // Antes de entrar se vuelve a mirar: pudo agregarse un módulo después de bajar esta versión.
   if (e.data?.type === 'SKIP_WAITING') e.waitUntil(bajarTodo().then(() => self.skipWaiting()));
   if (e.data?.type === 'COMPLETAR') e.waitUntil(bajarTodo().then(() => conTurno(DIRECCION, botarLoQueSobra)));
+});
+
+// ---------- El aviso de una vez al día ----------
+
+const lasAbiertas = async () => (await self.clients.matchAll({ type: 'window', includeUncontrolled: true })).filter((c) => c.url.startsWith(DIRECCION));
+
+/** El celular despertó la app: si hay algo que decir, lo dice. Si la persona la está mirando, no hace falta. */
+async function avisar() {
+  const [ahora, aviso] = [new Date(), leerAviso((await leerCajon(CAJON_AVISO))?.valor)];
+  if (!aviso.prendido) return;
+  const mirando = (await lasAbiertas()).some((c) => c.visibilityState === 'visible');
+  let dicho = mirando ? undefined : loQueSeAvisa(aviso, ahora);
+  // Sin permiso, no se muestra: queda anotado que despertó, y nada más.
+  if (dicho) await self.registration.showNotification(dicho.titulo, paraMostrar(dicho, 'almanaque')).catch(() => (dicho = undefined));
+  await cambiarCajones([CAJON_AVISO], (g) => ({ [CAJON_AVISO]: alDespertar(leerAviso(g[CAJON_AVISO]), ahora, dicho) }));
+}
+self.addEventListener('periodicsync', (e) => {
+  // Todavía no está en los tipos del navegador.
+  const despierta = e as ExtendableEvent & { tag: string };
+  if (despierta.tag === ETIQUETA) despierta.waitUntil(avisar());
+});
+
+self.addEventListener('notificationclick', (e) => {
+  const { ver } = e.notification.data as { ver: string };
+  e.notification.close();
+  const abrir = async () => {
+    const [una] = await lasAbiertas();
+    if (!una) return void (await self.clients.openWindow(`${DIRECCION}?ver=${ver}`));
+    await una.focus();
+    una.postMessage({ ver });
+  };
+  e.waitUntil(abrir());
 });
 
 /** Lugares que no contestaron. Por ellos no se vuelve a esperar con cada archivo. */

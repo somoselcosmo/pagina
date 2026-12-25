@@ -51,7 +51,7 @@ export default function Inicio({ alAbrir, alAnotar, alIrATienda, alTraer }: Prop
               ))}
             </div>
             <h2>Aquí van tus módulos</h2>
-            <p>Cada módulo hace una cosa: llevar la plata, las comidas, el mercado, los hábitos, el ánimo o la casa. En la Tienda escoges solo los que vas a usar.</p>
+            <p>Cada módulo hace una cosa: llevar la plata, las comidas, el mercado, los hábitos, el ánimo, la casa o lo que toca hoy. En la Tienda escoges solo los que vas a usar.</p>
             <button type="button" className="boton" onClick={alIrATienda}>
               Abrir la Tienda
             </button>

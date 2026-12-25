@@ -43,7 +43,7 @@ export interface EnElAlmanaque {
   /** Se cerró algo sin guardar: lo dice, y deja volver */
   dejar: (h: HojaAlmanaque) => void;
   /** Guarda un cambio, lo dice y deja deshacerlo. Devuelve true solo si quedó guardado. */
-  cambiar: (hacer: (d: DatosAlmanaque) => DatosAlmanaque, aviso: string | ((d: DatosAlmanaque) => string)) => Promise<boolean>;
+  cambiar: (hacer: (d: DatosAlmanaque) => DatosAlmanaque, aviso: string) => Promise<boolean>;
   tachar: (id: string, hoja: string) => void;
 }
 

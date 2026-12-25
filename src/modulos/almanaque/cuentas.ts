@@ -114,6 +114,14 @@ export const loQueViene = (notas: readonly Nota[], desde: string): { nota: Nota;
     })
     .sort((a, b) => (a.fecha + (a.nota.hora || '24') < b.fecha + (b.nota.hora || '24') ? -1 : 1));
 
+/** Lo primero que viene después de un día, sea a lápiz o de otro módulo. */
+export function loPrimero(d: DatosAlmanaque, todo: DeOtros, desde: string): { que: string; fecha: string } | undefined {
+  const o = conSello(todo, d.sellos);
+  const [mia] = loQueViene(d.notas, desde);
+  const suyas = [...(o.pagos ?? []), ...(o.tareas ?? [])].filter((x) => x.fecha > desde).map((x) => ({ que: x.nombre, fecha: x.fecha }));
+  return [...(mia ? [{ que: mia.nota.que, fecha: mia.fecha }] : []), ...suyas].reduce<{ que: string; fecha: string } | undefined>((a, b) => (a && a.fecha <= b.fecha ? a : b), undefined);
+}
+
 export interface Dia {
   fecha: string;
   cosas: Cosa[];

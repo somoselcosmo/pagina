@@ -1,0 +1,282 @@
+/* La semana colgada en el patio, y debajo, lo que tiene cada día. */
+
+.al-patio {
+  /* La barra del celular va del color de arriba (Almanaque.tsx). */
+  --cielo-1: #8fcdf0;
+  --cielo-2: #cdeaf6;
+  --cielo-3: #f3ece0;
+  --monte: #8ec07a;
+  --monte-2: #6fa865;
+  --muro: #f3ebfb;
+  --teja: #c9674a;
+  --cuerda: #8a6a3c;
+
+  position: relative;
+  flex: none;
+  color: #1c3550;
+}
+
+/* De noche por la hora, o porque la app va en oscuro. */
+.al-patio[data-noche],
+:root[data-tema='oscuro'] .al-patio {
+  --cielo-1: #231a52;
+  --cielo-2: #5b3f98;
+  --cielo-3: #b06aa4;
+  --monte: #35255f;
+  --monte-2: #2a1d4f;
+  --muro: #473476;
+  --teja: #7c3a5a;
+  --cuerda: #f6e6c4;
+
+  color: #fff;
+}
+
+.al-patio > .cabeza {
+  position: absolute;
+  z-index: 1;
+  inset: 0 0 auto;
+  pointer-events: none;
+}
+
+.al-patio > .cabeza button {
+  pointer-events: auto;
+}
+
+.al-tendedero {
+  display: block;
+  width: 100%;
+  margin-top: var(--seguro-arriba);
+  overflow: visible;
+}
+
+.al-de-noche {
+  display: none;
+}
+
+.al-patio[data-noche] .al-de-noche,
+:root[data-tema='oscuro'] .al-de-noche {
+  display: inline;
+}
+
+.al-patio[data-noche] .al-de-dia,
+:root[data-tema='oscuro'] .al-de-dia {
+  display: none;
+}
+
+.al-monte {
+  fill: var(--monte);
+}
+
+.al-monte-2 {
+  fill: var(--monte-2);
+}
+
+.al-muro {
+  fill: var(--muro);
+}
+
+.al-teja {
+  fill: var(--teja);
+  stroke: rgb(40 10 40 / 0.25);
+  stroke-width: 1.5px;
+}
+
+.al-ladrillo {
+  fill: none;
+  stroke: rgb(60 30 90 / 0.18);
+  stroke-width: 3px;
+  stroke-linecap: round;
+}
+
+.al-veranera [data-tono='0'] {
+  fill: #c04fb8;
+}
+
+.al-veranera [data-tono='1'] {
+  fill: #a53ea6;
+}
+
+.al-veranera [data-tono='2'] {
+  fill: #d96bc6;
+}
+
+.al-cuerda {
+  fill: none;
+  stroke: var(--cuerda);
+  stroke-width: 2.6px;
+  filter: drop-shadow(0 1px 1px rgb(20 10 40 / 0.5));
+}
+
+.al-gancho {
+  fill: #e7b36a;
+  stroke: #7d5320;
+  stroke-width: 1.2px;
+  stroke-linejoin: round;
+}
+
+.al-colgada {
+  cursor: pointer;
+  outline: none;
+  transform-origin: 0 -4px;
+  animation: al-cuelga calc(3s + var(--n) * 0.23s) ease-in-out infinite alternate;
+}
+
+/* La que pesa se mueve menos. */
+.al-colgada[data-pesada] {
+  animation-duration: 6s;
+}
+
+@keyframes al-cuelga {
+  from {
+    rotate: -1.5deg;
+  }
+  to {
+    rotate: 1.7deg;
+  }
+}
+
+.al-sombra {
+  fill: rgb(20 8 50 / 0.22);
+}
+
+.al-papelito {
+  fill: var(--papel);
+}
+
+.al-colgada[data-hoy] .al-papelito {
+  stroke: #8f6df0;
+  stroke-width: 3px;
+}
+
+.al-colgada:focus-visible .al-papelito {
+  stroke: var(--principal);
+  stroke-width: 4px;
+}
+
+.al-doblez {
+  fill: var(--papel-2);
+}
+
+.al-nombre-dia,
+.al-libre {
+  font: 800 12.5px 'Nunito App', sans-serif;
+  text-anchor: middle;
+  fill: var(--tinta-2);
+}
+
+.al-colgada[data-hoy] .al-nombre-dia {
+  fill: #5a37ac;
+}
+
+.al-libre {
+  font-weight: 700;
+}
+
+.al-numerito {
+  font: 400 33px 'Almanaque', serif;
+  text-anchor: middle;
+  fill: var(--tinta);
+}
+
+.al-numerito[data-rojo] {
+  fill: var(--roja);
+}
+
+.al-garabato circle {
+  fill: var(--s);
+}
+
+.al-garabato path {
+  fill: none;
+  stroke: var(--s);
+  stroke-width: 2.6px;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.al-garabato[data-hecha] {
+  opacity: 0.45;
+}
+
+/* Se está pasando algo a otro día: las hojas se menean para que se escoja una. */
+.al-tendedero[data-esperan] .al-colgada {
+  animation: al-espera 0.5s ease-in-out infinite alternate;
+}
+
+@keyframes al-espera {
+  from {
+    rotate: -3deg;
+  }
+  to {
+    rotate: 3deg;
+  }
+}
+
+/* ---- Lo que tiene cada día ---- */
+
+.al-panel {
+  position: relative;
+  flex: 1 0 auto;
+  margin-top: -20px;
+  padding: 16px 0 20px;
+  border-radius: 24px 24px 0 0;
+  background: var(--fondo);
+}
+
+.al-panel h3 > button {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 44px;
+  padding: 8px var(--lado) 0;
+  font-weight: 800;
+  font-size: 1rem;
+}
+
+.al-pesado,
+.al-llevo {
+  padding-inline: var(--lado);
+}
+
+.al-pesado h2 {
+  font-size: 1.25rem;
+}
+
+.al-pesado p {
+  color: var(--texto-2);
+}
+
+.al-llevo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 54px;
+}
+
+.al-llevo p {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.al-panel .al-cosas {
+  margin-top: 0;
+}
+
+.al-panel .al-cosas > li > button:first-child {
+  padding-inline: var(--lado) 8px;
+}
+
+.al-panel .al-cosas > li:not(:has(> .al-pasar)) > button:first-child {
+  padding-right: var(--lado);
+}
+
+.al-panel .al-cosas > li[data-en-mano] {
+  background: var(--principal-suave);
+}
+
+.al-pasar {
+  padding-inline: 8px 16px;
+  font-weight: 800;
+  color: var(--principal-texto);
+}

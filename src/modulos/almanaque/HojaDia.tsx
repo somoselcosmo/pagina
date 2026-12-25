@@ -5,7 +5,7 @@ import Icono from '../../piezas/Icono';
 import { modulo } from '../catalogo';
 import { enRojo, festivo, hojasQueQuedan, nombreDe, puente } from './calendario';
 import { useAlmanaque } from './contexto';
-import { alPie, laDeEncima, loQueSigue, porDetras } from './cuentas';
+import { alPie, laDeEncima, laDelDia, loQueSigue, porDetras } from './cuentas';
 import { Cuadrito, Luna, Sello, Torta } from './dibujos';
 import { esFiesta } from './entender';
 import { luna } from './luna';
@@ -96,7 +96,7 @@ export function Frente({ fecha, cosas, alArrancar }: { fecha: string; cosas: rea
           <Renglon key={c.id} cosa={c} hoja={fecha} orden={i} />
         ))}
         <li className="al-mia al-escribe">
-          <button type="button" onClick={() => abrir({ que: 'anotar', dia: fecha })}>
+          <button type="button" onClick={() => abrir({ que: 'anotar', dia: fecha < hoy ? laDelDia(datos, hoy) : fecha })}>
             <Icono nombre="lapiz" tamano={20} grosor={2.2} />
             <span className="al-que">{cosas.length ? 'Escribe algo más' : 'Nada todavía. Escribe algo'}</span>
           </button>

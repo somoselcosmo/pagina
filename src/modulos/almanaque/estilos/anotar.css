@@ -1,0 +1,250 @@
+/* La hoja de anotar, la de los sellos y la tarjeta de Inicio. */
+
+.al-papel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 78px;
+  gap: 10px;
+  padding: 12px 12px 12px 16px;
+  border-radius: 4px 4px 16px 16px;
+  background: linear-gradient(var(--papel-2), var(--papel) 9px);
+  box-shadow: 0 2px 6px rgb(40 20 80 / 0.16);
+}
+
+.al-papel:focus-within {
+  outline: 2px solid var(--principal-texto);
+  outline-offset: 1px;
+}
+
+.al-papel textarea {
+  width: 100%;
+  min-height: 74px;
+  padding: 2px 0 0;
+  border: 0;
+  outline: none;
+  resize: none;
+  background: repeating-linear-gradient(transparent 0 33px, var(--raya) 33px 35px) local;
+  color: var(--grafito);
+  font: 400 1.56rem / 35px 'Lapiz', sans-serif;
+  caret-color: #6440b8;
+  scroll-margin-block: 40px 60px;
+}
+
+.al-papel textarea::placeholder {
+  color: var(--grafito-2);
+  font-weight: 400;
+  opacity: 1;
+}
+
+/* La hoja a la que va: se pasa sola mientras se escribe. */
+.al-chiquita {
+  align-self: start;
+  display: grid;
+  justify-items: center;
+  padding-bottom: 6px;
+  border-radius: 6px;
+  overflow: hidden;
+  background: #fff;
+  color: var(--tinta);
+  box-shadow: 0 2px 7px rgb(40 20 80 / 0.26);
+  transform-origin: 50% 0;
+  animation: al-se-pasa 0.34s ease-out;
+}
+
+@keyframes al-se-pasa {
+  from {
+    transform: perspective(300px) rotateX(70deg);
+    opacity: 0.3;
+  }
+}
+
+.al-chiquita small {
+  width: 100%;
+  padding: 2px;
+  text-align: center;
+  background: #6241b8;
+  color: #fff;
+  font-weight: 800;
+  font-size: 0.78rem;
+}
+
+.al-chiquita b {
+  font: 400 2.15rem / 1.1 'Almanaque', serif;
+}
+
+.al-chiquita span {
+  font-weight: 800;
+  font-size: 0.78rem;
+  line-height: 1;
+}
+
+.al-chiquita[data-rojo] :is(b, span) {
+  color: var(--roja);
+}
+
+.al-entendi {
+  padding: 10px 2px 0;
+  overflow-wrap: anywhere;
+}
+
+.al-entendi .enlace {
+  display: block;
+}
+
+.al-hay {
+  padding-top: 8px;
+  overflow-wrap: anywhere;
+}
+
+.al-pastillas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-top: 6px;
+}
+
+.al-pastilla {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  max-width: 100%;
+  padding: 6px 15px;
+  border-radius: 22px;
+  background: var(--panel-suave);
+  font-weight: 700;
+  line-height: 1.2;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease, transform 0.12s ease;
+}
+
+.al-pastilla:active {
+  transform: scale(0.96);
+}
+
+.al-pastilla:is([aria-pressed='true'], [data-puesta]) {
+  background: var(--principal);
+  color: var(--sobre-principal);
+}
+
+/* El campo del celular va encima de toda la pastilla, sin verse: al tocarla se abre su calendario o su reloj. */
+.al-con-campo {
+  overflow: hidden;
+}
+
+.al-con-campo:focus-within:has(:focus-visible) {
+  outline: 3px solid var(--principal-texto);
+  outline-offset: 2px;
+}
+
+.al-con-campo input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.al-con-campo input::-webkit-calendar-picker-indicator {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  cursor: pointer;
+}
+
+.al-siete {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  max-width: 340px;
+  padding-top: 8px;
+}
+
+.al-siete button {
+  display: grid;
+  place-items: center;
+  min-height: 48px;
+}
+
+.al-siete span {
+  display: grid;
+  place-items: center;
+  width: min(40px, 100% - 4px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--panel-suave);
+  font-weight: 800;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.al-siete [aria-pressed='true'] span {
+  background: var(--principal);
+  color: var(--sobre-principal);
+}
+
+/* ---- Quién pone su sello ---- */
+
+.al-sellos > li + li {
+  border-top: 1px solid var(--linea);
+}
+
+.al-sellos .interruptor {
+  min-height: 62px;
+  padding-block: 8px;
+}
+
+.al-aviso {
+  display: grid;
+  gap: 12px;
+  padding-top: 16px;
+  border-top: 1px solid var(--linea);
+}
+
+/* ---- En Inicio ---- */
+
+.al-en-inicio {
+  display: block;
+  font-size: min(1.25rem, 5.6vw);
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.al-mas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  margin-top: 10px;
+  font-weight: 700;
+  font-size: 0.9375rem;
+}
+
+.al-mas li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.al-mas .al-sello {
+  width: 26px;
+  height: 26px;
+  border-width: 2px;
+}
+
+.al-mas .al-sello svg {
+  width: 15px;
+}
+
+.al-mas .al-cuadrito {
+  width: 22px;
+  height: 22px;
+}
+
+/* El nombre es largo: en el celular más angosto también cabe en un renglón. */
+.modulo-almanaque.tarjeta-modulo h2 {
+  font-size: min(1.25rem, 5.5vw);
+}

@@ -76,7 +76,7 @@ export default function VistaMes({ mes, alCambiarMes }: { mes: string; alCambiar
   const viene = useMemo(() => loQueViene(datos.notas, hoy), [datos.notas, hoy]);
   return (
     <>
-      <Cabecera mes={mes} enMes alCambiarMes={alCambiarMes} />
+      <Cabecera mes={mes} alCambiarMes={alCambiarMes} />
       <div className="al-un-mes" key={mes}>
         <div className="al-dias" aria-hidden="true">
           {DIAS.map((d, i) => (

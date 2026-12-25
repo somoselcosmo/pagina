@@ -1,4 +1,4 @@
-import { useRef, useState, type CSSProperties } from 'react';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { ajustes, ponerModulo } from './base/ajustes';
 import { yaSeVioVolver } from './base/atras';
 import { pasarEncima } from './base/movimiento';
@@ -18,7 +18,8 @@ import Icono from './piezas/Icono';
 type Seccion = 'inicio' | 'tienda' | 'ajustes';
 type Lugar =
   | { en: Seccion }
-  | { en: IdModulo; vista: string; anotar?: boolean }
+  /** `desde`: el módulo de donde se vino a mirar este. Al salir se vuelve a él */
+  | { en: IdModulo; vista: string; anotar?: boolean; desde?: Lugar }
   | { en: 'traer'; fuente: Fuente; desde: Lugar };
 
 const SECCIONES = [
@@ -27,34 +28,39 @@ const SECCIONES = [
   { id: 'ajustes', texto: 'Ajustes', icono: 'ajustes' },
 ] as const;
 
+type EnModulo = Extract<Lugar, { vista: string }>;
 const INICIO: Lugar = { en: 'inicio' };
 
 /** Por dónde se entra a cada módulo. Con `anotar`, directo a anotar. */
-const entrada = (id: IdModulo, anotar?: true): Lugar => ({ en: id, vista: modulo(id).entrada, anotar });
-const enModulo = (l: Lugar): l is Extract<Lugar, { vista: string }> => esModulo(l.en);
+const entrada = (id: IdModulo, anotar?: true): EnModulo => ({ en: id, vista: modulo(id).entrada, anotar });
+const enModulo = (l: Lugar): l is EnModulo => esModulo(l.en);
 
 /** El dibujo de cada módulo en Inicio o en la Tienda. */
 const dibujoAfuera = (m: Modulo) => `.modulo-${m.id} :is(.tarjeta-dibujo, .pintado) :is(${m.dibujoAfuera})`;
 
-/** Los atajos del ícono abren la app con ?abrir=… */
+/** Es un módulo, y está agregado. */
+const estaPuesto = (id: unknown): id is IdModulo => esModulo(id) && ajustes.valor().modulos.includes(id);
+
+/** Los atajos del ícono abren la app con ?abrir=… y el aviso del día, con ?ver=… (src/sw.ts) */
 function lugarInicial(): Lugar {
-  const pide = new URLSearchParams(location.search).get('abrir');
+  const pide = new URLSearchParams(location.search);
+  const [abrir, ver] = [pide.get('abrir'), pide.get('ver')];
   if (pendiente()) return { en: 'tienda' };
-  if (!pide) return INICIO;
+  if (!abrir && !ver) return INICIO;
   history.replaceState(null, '', location.pathname);
-  const id = ATAJOS.find((x) => x.abrir === pide)?.modulo;
-  return id && ajustes.valor().modulos.includes(id) ? entrada(id, true) : INICIO;
+  const id = ATAJOS.find((x) => x.abrir === abrir)?.modulo;
+  return estaPuesto(id) ? entrada(id, true) : estaPuesto(ver) ? entrada(ver) : INICIO;
 }
 
 /** A dónde lleva «atrás» desde cada lugar. */
 function anterior(l: Lugar): Lugar {
   if (l.en === 'traer') return l.desde;
-  if (enModulo(l) && l.vista !== modulo(l.en).entrada) return entrada(l.en);
-  return INICIO;
+  if (!enModulo(l)) return INICIO;
+  return l.vista !== modulo(l.en).entrada ? { ...entrada(l.en), desde: l.desde } : (l.desde ?? INICIO);
 }
 
 /** Qué tan adentro queda cada lugar. */
-const hondo = (l: Lugar) => (l.en === 'traer' ? 2 : enModulo(l) ? 1 : 0);
+const hondo = (l: Lugar) => (l.en === 'traer' ? 3 : enModulo(l) ? (l.desde ? 2 : 1) : 0);
 /** Cómo se llegó a una pantalla: con eso se mueve (src/estilos/movimiento.css). Con «cambia» se queda quieta. */
 type Paso = 'arranca' | 'entra' | 'vuelve' | 'adelante' | 'atras' | 'cambia';
 function pasoDe(de: Lugar, a: Lugar): Paso {
@@ -79,6 +85,9 @@ export default function App() {
       // El dibujo va por delante de todo: si hay una hoja, o se va a abrir la de anotar, no viaja.
       const viaja = !conHoja && !('anotar' in a && a.anotar);
       pasarEncima(ir, { va: 'entra', toque: toque.current, dibujo: viaja ? { antes: dibujoAfuera(entra), despues: entra.dibujoAdentro } : undefined });
+    } else if (sale && entra && sale !== entra) {
+      // De un módulo a otro, y de vuelta.
+      pasarEncima(ir, { va: hondo(a) > hondo(lugar) ? 'entra' : 'vuelve', toque: toque.current });
     } else if (sale && !hondo(a)) {
       pasarEncima(ir, { va: 'vuelve', dibujo: { antes: sale.dibujoAdentro, despues: dibujoAfuera(sale) } });
     } else ir(yaSeVioVolver());
@@ -93,6 +102,15 @@ export default function App() {
   });
 
   const abrir = (id: IdModulo) => setLugar(entrada(id));
+  // Se tocó el aviso del día con la app abierta. Si la persona está en otra cosa, no se la quita.
+  useEffect(() => {
+    const alPedir = (e: MessageEvent) => {
+      const { ver } = (e.data ?? {}) as { ver?: unknown };
+      if (estaPuesto(ver) && !hondo(lugar) && !document.documentElement.classList.contains('con-hoja')) abrir(ver);
+    };
+    navigator.serviceWorker?.addEventListener('message', alPedir);
+    return () => navigator.serviceWorker?.removeEventListener('message', alPedir);
+  });
   const traer = (fuente: Fuente) => setLugar({ en: 'traer', fuente, desde: lugar });
 
   return (
@@ -103,15 +121,16 @@ export default function App() {
           <paquete.Pantalla
             vista={aqui.vista}
             anotar={aqui.anotar}
-            alCambiarVista={(vista) => setLugar({ en: aqui.en, vista })}
-            alSalir={() => setLugar(INICIO)}
+            alCambiarVista={(vista) => setLugar({ en: aqui.en, vista, desde: aqui.desde })}
+            alSalir={() => setLugar(aqui.desde ?? INICIO)}
+            alIrA={(id) => setLugar({ ...entrada(id), desde: { en: aqui.en, vista: aqui.vista, desde: aqui.desde } })}
             alTraer={() => traer(modulo(aqui.en).vieneDe ?? 'copia')}
           />
         )}
         {aqui && !paquete && (
           <>
             <header className="cabeza">
-              <button type="button" className="boton-icono" onClick={() => setLugar(INICIO)} aria-label="Volver">
+              <button type="button" className="boton-icono" onClick={() => setLugar(aqui.desde ?? INICIO)} aria-label="Volver">
                 <Icono nombre="atras" />
               </button>
             </header>

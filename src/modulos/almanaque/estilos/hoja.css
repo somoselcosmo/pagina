@@ -235,7 +235,7 @@
 
 .al-que small {
   display: block;
-  font: 600 0.76rem / 1.2 var(--letra);
+  font: 600 0.76rem / 1.2 'Nunito App', sans-serif;
   color: var(--tinta-2);
 }
 

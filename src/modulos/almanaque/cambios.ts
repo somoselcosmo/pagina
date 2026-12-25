@@ -14,7 +14,7 @@ import { laAnterior, laQueSigue } from './veces';
 export type Escrita = Pick<Nota, 'que' | 'fecha' | 'hora' | 'repite' | 'dias'>;
 
 /** Lo escrito, como se guarda. Lo de cada semana empieza en el primero de sus días. */
-function enLimpio({ que, fecha, hora, repite, dias }: Escrita): Escrita {
+export function enLimpio({ que, fecha, hora, repite, dias }: Escrita): Escrita {
   const x: Escrita = { que: limpiar(que), fecha, hora, repite, dias: repite === 'semana' ? (dias.length ? dias : [diaSemana(fecha)]) : [] };
   return repite === 'semana' && !x.dias.includes(diaSemana(fecha)) ? { ...x, fecha: laQueSigue({ ...NUEVA, ...x }, fecha)! } : x;
 }

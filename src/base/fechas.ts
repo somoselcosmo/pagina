@@ -15,6 +15,8 @@ export const mayuscula = (t: string) => t.charAt(0).toLocaleUpperCase('es') + t.
 
 export const isoDe = (d: Date) => `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())}`;
 export const hoyISO = () => isoDe(new Date());
+/** '09:05' */
+export const horaDe = (d: Date) => `${p2(d.getHours())}:${p2(d.getMinutes())}`;
 
 /** Convierte 'AAAA-MM-DD' o 'AAAA-MM' en fecha local. */
 export function fechaDe(iso: string): Date {

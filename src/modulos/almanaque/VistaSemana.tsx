@@ -31,7 +31,7 @@ export default function VistaSemana() {
         <Cabeza titulo="La semana" />
         <Tendedero dias={semana} hoy={hoy} esperan={!!llevo} alTocar={alTocar} />
       </div>
-      <div className="al-panel">
+      <div className="al-panel al-afuera">
         <div role="status">
           {llevo ? (
             <div className="al-llevo">

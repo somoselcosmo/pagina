@@ -1,0 +1,219 @@
+/* El mes completo y lo que viene. */
+
+.al-un-mes {
+  flex: none;
+  padding: 8px 8px 4px;
+  animation: aparecer 0.2s ease-out;
+}
+
+.al-dias,
+.al-cuadros {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+}
+
+.al-dias {
+  padding-block: 4px 8px;
+  text-align: center;
+  font-weight: 800;
+  font-size: 0.875rem;
+  color: var(--texto-2);
+}
+
+.al-dias [data-rojo] {
+  color: var(--peligro);
+}
+
+.al-cuadros {
+  gap: 11px 4px;
+}
+
+.al-dia {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  height: 50px;
+  padding-top: 7px;
+  border-radius: 2px 2px 7px 7px;
+  background: linear-gradient(var(--papel-2), var(--papel) 7px);
+  color: var(--tinta);
+  box-shadow: 0 2px 4px rgb(10 4 30 / 0.2);
+  transition: transform 0.12s ease;
+}
+
+.al-dia:active {
+  transform: scale(0.94);
+}
+
+.al-dia b {
+  font: 400 1.3rem / 1 'Almanaque', serif;
+}
+
+.al-dia > i {
+  display: flex;
+  gap: 3px;
+  margin-top: 6px;
+}
+
+.al-dia u {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--s);
+}
+
+.al-dia[data-rojo] b {
+  color: var(--roja);
+}
+
+/* Ya se arrancó: queda el cartón. */
+.al-dia[data-paso] {
+  background: color-mix(in srgb, var(--panel-suave), transparent 45%);
+  box-shadow: none;
+}
+
+.al-dia[data-paso] b {
+  color: var(--texto-2);
+  font-size: 1.15rem;
+}
+
+.al-dia[data-paso][data-rojo] b {
+  color: color-mix(in srgb, var(--roja) 70%, var(--texto-2));
+}
+
+:root[data-tema='oscuro'] .al-dia[data-paso][data-rojo] b {
+  color: color-mix(in srgb, #ff8d8d 60%, var(--texto-2));
+}
+
+/* Los del mes de antes y los del que sigue. */
+.al-dia[data-otro]:not([data-paso]) {
+  background: color-mix(in srgb, var(--papel), var(--papel-2) 55%);
+}
+
+/* Hay algo escrito a lápiz: la esquina va doblada. */
+.al-dia[data-mia]::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 13px;
+  height: 13px;
+  border-radius: 3px 0 7px 0;
+  background: linear-gradient(135deg, var(--papel-2) 48%, var(--bajo) 50%);
+}
+
+.al-circulo {
+  position: absolute;
+  inset: 0 0 auto;
+  width: 40px;
+  height: 35px;
+  margin: -1px auto 0;
+  fill: none;
+  stroke: #6440b8;
+  stroke-width: 2.4px;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  animation: al-circulo 0.5s 0.2s ease-out backwards;
+}
+
+@keyframes al-circulo {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+
+.al-puente {
+  position: relative;
+  z-index: 1;
+  height: 12px;
+  margin: -9px 2px 0;
+  pointer-events: none;
+}
+
+.al-puente[data-paso] {
+  opacity: 0.55;
+}
+
+.al-puente svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  fill: none;
+  stroke: #c4262e;
+  stroke-width: 2px;
+  stroke-linecap: round;
+}
+
+:root[data-tema='oscuro'] .al-puente svg {
+  stroke: #ff8f8a;
+}
+
+.al-puente path {
+  vector-effect: non-scaling-stroke;
+}
+
+/* ---- Lo que viene ---- */
+
+.al-viene {
+  padding: 14px var(--lado) 0;
+}
+
+.al-viene h2 {
+  font-size: 1.0625rem;
+}
+
+.al-viene li > button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 58px;
+  padding-block: 6px;
+  border-bottom: 1px solid var(--linea);
+  text-align: left;
+}
+
+.al-viene li span:last-child {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.al-viene li span:last-child > b {
+  font-weight: 800;
+}
+
+.al-viene small {
+  display: block;
+  font-size: 0.875rem;
+  color: var(--texto-2);
+}
+
+.al-viene > .boton {
+  margin-top: 14px;
+}
+
+.al-fechita {
+  flex: none;
+  display: grid;
+  justify-items: center;
+  width: 42px;
+  padding: 6px 0 4px;
+  border-radius: 2px 2px 7px 7px;
+  background: linear-gradient(var(--papel-2), var(--papel) 6px);
+  box-shadow: 0 1px 3px rgb(10 4 30 / 0.2);
+  color: var(--tinta-2);
+  font-weight: 800;
+  font-size: 0.75rem;
+  line-height: 1.1;
+}
+
+.al-fechita b {
+  font: 400 1.2rem / 1 'Almanaque', serif;
+  color: var(--tinta);
+}
+
+.al-fechita[data-rojo] b {
+  color: var(--roja);
+}

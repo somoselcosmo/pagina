@@ -1,6 +1,7 @@
 import type { ComponentType } from 'react';
 import type { Cajon } from '../base/cajon';
 import type { Comparte, Recibe } from './asuntos';
+import type { IdModulo } from './catalogo';
 
 /*
  * Lo que la app necesita saber de un módulo. Cada uno lo dice en su ficha (src/modulos/<módulo>/ficha.tsx) y el
@@ -21,6 +22,8 @@ export interface PropsPantalla {
   /** Entrar directo a anotar */
   anotar?: boolean;
   alSalir: () => void;
+  /** Ir a otro módulo. Al salir de él se vuelve a este */
+  alIrA: (id: IdModulo) => void;
   /** Ir a traer datos de otra app */
   alTraer: () => void;
 }
