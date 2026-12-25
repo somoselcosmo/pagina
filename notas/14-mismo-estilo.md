@@ -50,7 +50,7 @@ Los datos de prueba son inventados. **No se ha probado** en un celular de verdad
 
 ## Arreglo: «atrás» me sacaba de la app (0.8.1)
 
-**Está en la rama.** Pasa a `main` cuando yo lo diga.
+**Está en `main` desde el 24 de diciembre de 2026.**
 
 - **Qué pasaba:** desde Avocado, al ir «atrás» para volver a los módulos, la app se cerraba. El primer
   «atrás» servía; el segundo seguido, sin tocar nada en medio, se salía. En Finanzas pasaba igual.
@@ -65,7 +65,7 @@ Los datos de prueba son inventados. **No se ha probado** en un celular de verdad
 
 ## Arreglo: la franja clara de abajo (0.8.2)
 
-**Está en la rama.** Pasa a `main` cuando yo lo diga.
+**Está en `main` desde el 24 de diciembre de 2026.**
 
 - **Qué pasaba:** en modo oscuro, la barra del celular que queda debajo de la app salía casi blanca.
 - **Por qué:** la app le daba al celular un solo color al instalarse, el claro. Chrome y Brave pintan esa

@@ -1,7 +1,7 @@
 # La cartelera: cómo se cuentan cosas los módulos (0.10.0)
 
-**Está en la rama. No se ve nada nuevo:** es una herramienta de adentro, para los módulos que vienen. Hoy
-ninguno la usa todavía.
+**Está en `main` desde el 24 de diciembre de 2026. No se ve nada nuevo:** es una herramienta de adentro, para
+los módulos que vienen. Hoy ninguno la usa todavía.
 
 ## Qué es
 

@@ -1,6 +1,6 @@
 # Proteger mis datos
 
-**La opción A está hecha** en la versión 0.9.0, en la rama ([16](16-un-modulo-nuevo.md)). **La B está por
+**La opción A está hecha** desde la versión 0.9.0 ([16](16-un-modulo-nuevo.md)). **La B está por
 decidir** ([decisión 23](07-decisiones-abiertas.md)). Pregunté si es fácil o difícil guardar los datos en
 Google Drive.
 

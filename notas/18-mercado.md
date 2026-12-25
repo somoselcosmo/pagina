@@ -1,8 +1,9 @@
 # Mercado: cómo quedaría
 
-**Es una propuesta: no está en la app.** El 24 de diciembre dije que el próximo módulo es la lista de mercado, y que
-primero lo quiero ver. Claude hizo un boceto en una copia aparte, con datos inventados, y me mandó imágenes, un video
-y un archivo que se puede tocar. **Se programa cuando yo diga.**
+**Todavía no está en la app: Claude lo está programando.** El 24 de diciembre dije que el próximo módulo es la lista
+de mercado, y que primero lo quería ver. Claude hizo un boceto en una copia aparte, con datos inventados, y me mandó
+imágenes, un video y un archivo que se puede tocar. Lo vi y dije «pásalo a main», sin pedir cambios
+([decisión 25](07-decisiones-abiertas.md)).
 
 ## Qué es
 

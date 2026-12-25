@@ -1,7 +1,6 @@
 # Detalles, y la app lista para más módulos (0.9.0)
 
-**Está en la rama.** Pasa a `main` cuando yo lo diga: el 24 de diciembre dije que todavía no pasamos nada,
-que primero arreglamos detalles y después creamos módulos nuevos.
+**Está en `main` desde el 24 de diciembre de 2026.**
 
 ## Lo que cambia para mí
 

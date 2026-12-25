@@ -4,21 +4,21 @@ Aquí pulimos cada idea **antes** de escribir código.
 
 **En qué vamos:** etapa 1 ([01-vision.md](01-vision.md)), **puliendo las apps**. Por ahora no se
 piensa en vender.
-- **En `main` está la 0.8.0**, [publicada en GitHub Pages](08-publicar.md). Trae Alimentación, que
+- **En `main` está la 0.10.0**, [publicada en GitHub Pages](08-publicar.md). Trae Alimentación, que
   [es Avocado](12-recuperar-avocado.md), Finanzas [revisada completa](13-finanzas-completa.md), y
   Inicio y la Tienda con [el mismo estilo](14-mismo-estilo.md).
-- **Me toca probarla en mi celular:** qué mirar está al final de esas tres notas.
-- **Lo que sigue es [Mercado](18-mercado.md),** la lista de lo que falta en la casa. Claude me mandó un boceto:
-  imágenes, un video y un archivo que se toca. **No está en la app:** se programa cuando yo lo vea y diga.
-- **En la rama está la 0.10.0.** Lo último es [la cartelera](17-la-cartelera.md): una herramienta que no se ve,
-  con la que los módulos comparten datos y se enteran de lo que cambia en otro. La va a usar Mercado.
-- **La rama trae también la 0.9.0:** el aviso de la copia sale cada semana y la manda a Drive, hay detalles
-  arreglados, y un [módulo nuevo ya se conecta en un solo sitio](16-un-modulo-nuevo.md). Y la 0.8.2:
-  en modo oscuro, [la barra de abajo del celular ya no sale clara](14-mismo-estilo.md#arreglo-la-franja-clara-de-abajo-082),
-  y arregla que [«atrás» me sacaba de la app](14-mismo-estilo.md#arreglo-atrás-me-sacaba-de-la-app-081)
-  en vez de llevarme a los módulos. **Todavía no pasa a `main`:** primero seguimos con los detalles.
-- **Por decidir:** si Mercado se programa como está en el boceto ([25](07-decisiones-abiertas.md)), y si
-  conectamos la app con [Google Drive](15-proteger-mis-datos.md).
+- **Lo último que llegó a `main`:**
+  - [«Atrás» ya no me saca de la app](14-mismo-estilo.md#arreglo-atrás-me-sacaba-de-la-app-081): me lleva a
+    los módulos.
+  - En modo oscuro, [la barra de abajo del celular ya no sale clara](14-mismo-estilo.md#arreglo-la-franja-clara-de-abajo-082).
+  - El aviso de la copia sale cada semana y la manda a Drive, y hay
+    [detalles arreglados](16-un-modulo-nuevo.md).
+  - [La cartelera](17-la-cartelera.md): una herramienta que no se ve, con la que los módulos comparten datos y
+    se enteran de lo que cambia en otro.
+- **Me toca probarla en mi celular:** qué mirar está al final de esas notas.
+- **Lo que sigue es [Mercado](18-mercado.md),** la lista de lo que falta en la casa. Ya vi el boceto, y Claude lo
+  está programando. **Todavía no está en la app.**
+- **Por decidir:** si conectamos la app con [Google Drive](15-proteger-mis-datos.md).
 
 > La idea: una app para el celular con una tienda de módulos adentro. Cada persona agrega
 > solo los que necesita. Primero la uso yo; después se vende. Todavía no tiene nombre.

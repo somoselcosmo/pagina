@@ -9,7 +9,7 @@ la [bitácora](bitacora.md).
 |---|---|---|
 | 23 | ¿Conectamos la app con Google Drive? ([15](15-proteger-mis-datos.md)) | Todavía no. El aviso ya sale cada semana y manda la copia a Drive. Conectarla, si escoger Drive cada vez me cansa |
 | ~~24~~ | ~~¿Cuál es el próximo módulo?~~ ([18](18-mercado.md)) | **Decidido:** la lista de mercado. Primero la veo y después se programa |
-| 25 | ¿Mercado se programa como está en el boceto? ([18](18-mercado.md)) | Sí, con los cambios que yo diga al verlo |
+| ~~25~~ | ~~¿Mercado se programa como está en el boceto?~~ ([18](18-mercado.md)) | **Decidido:** sí. Después de verlo dije «pásalo a main», sin pedir cambios |
 
 Lo demás es probar en mi celular y decir qué cambia.
 

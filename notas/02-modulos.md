@@ -52,7 +52,7 @@ El botón de un módulo que ya tengo dice **Abrir**.
 | **Inicio** y **Tienda** | Siempre vienen | Etapa 1 |
 | **Finanzas** | **Gratis, de cortesía** | [Programado](13-finanzas-completa.md). Viene de Mis Finanzas |
 | **Alimentación** | De pago | [Programado](12-recuperar-avocado.md). Es Avocado, el mismo código |
-| **Mercado** (lista de compras y precios) | De pago | [Es el próximo](18-mercado.md). Hay un boceto: falta que yo lo vea |
+| **Mercado** (lista de compras y precios) | De pago | [Es el próximo](18-mercado.md): ya vi el boceto, y se está programando |
 | **Carro y moto** (SOAT, tecnomecánica, gasolina) | De pago | Idea ❓ |
 | **Hábitos** | De pago | Idea ❓ |
 
