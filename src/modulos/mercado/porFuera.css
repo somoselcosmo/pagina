@@ -1,0 +1,37 @@
+/* Los colores de Mercado: mora. Adentro, en su tarjeta de Inicio, en la Tienda y en sus hojas. */
+
+.modulo-mercado {
+  --fondo: #f9f1f7;
+  --panel: #ffffff;
+  --panel-suave: #f4e4ef;
+  --texto: #331a2c;
+  --texto-2: #75596d;
+  --linea: #efe0ea;
+  --linea-fuerte: #d3b6c9;
+  --borde: #92768a;
+  --principal: #8a2f6c;
+  --sobre-principal: #ffffff;
+  --principal-texto: #832a66;
+  --principal-suave: #f6e2ef;
+  --vivo: #a63c82;
+  --segmento: #ffffff;
+
+  color: var(--texto);
+}
+
+:root[data-tema='oscuro'] .modulo-mercado {
+  --fondo: #180f16;
+  --panel: #261a23;
+  --panel-suave: #3a2935;
+  --texto: #f7eaf2;
+  --texto-2: #c4a9bb;
+  --linea: #3b2a36;
+  --linea-fuerte: #624a5a;
+  --borde: #967d8e;
+  --principal: #ec9bc8;
+  --sobre-principal: #2a1221;
+  --principal-texto: #f1aed3;
+  --principal-suave: #452b3c;
+  --vivo: #ec9bc8;
+  --segmento: #5a3f51;
+}

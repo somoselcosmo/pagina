@@ -1,0 +1,424 @@
+/* La lista y las compras. */
+
+/* ---- Cómo va la compra: el texto a la izquierda y la bolsa a la derecha ---- */
+
+.en-bolsa {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(118px, 40%, 156px);
+  align-items: center;
+  gap: 0 12px;
+  padding: 14px 16px;
+}
+
+.tarjeta.en-bolsa > * + * {
+  margin-top: 0;
+}
+
+.en-bolsa-texto > * + * {
+  margin-top: 2px;
+}
+
+.en-bolsa-texto .suave {
+  font-size: 0.9375rem;
+  line-height: 1.35;
+}
+
+.en-bolsa-texto h2 {
+  font-size: 1.375rem;
+}
+
+.en-bolsa-texto h2 + .suave {
+  margin-top: 4px;
+}
+
+.en-bolsa-texto .boton {
+  margin-top: 12px;
+}
+
+.en-bolsa-texto .sin-precios {
+  display: block;
+  font-size: min(1.75rem, 8vw);
+  font-weight: 900;
+  line-height: 1.15;
+}
+
+.sitio-bolsa {
+  display: grid;
+}
+
+.sitio-bolsa > * {
+  grid-area: 1 / 1;
+  min-width: 0;
+}
+
+.sitio-bolsa .bolsa {
+  --espera: 0.2s;
+  --llega: 0.42s; /* lo que tarda en volar */
+}
+
+.presupuesto {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-top: 12px;
+  border-top: 1px solid var(--linea);
+  color: var(--texto-2);
+  font-size: 0.9375rem;
+  line-height: 1.35;
+}
+
+.tarjeta.en-bolsa > .presupuesto {
+  margin-top: 12px;
+}
+
+.presupuesto b {
+  color: var(--texto);
+  white-space: nowrap;
+}
+
+.presupuesto .icono {
+  color: var(--principal-texto);
+}
+
+.presupuesto.se-pasa .icono {
+  color: var(--alerta);
+}
+
+/* ---- Los pasillos ---- */
+
+.pasillo > h2 {
+  flex-wrap: nowrap;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 9px;
+  margin-top: 8px;
+}
+
+.pasillo > h2 > .ficha,
+.por-pasillo .ficha,
+.entendidas .ficha,
+.opcion .ficha:has(.dibujo-pasillo, .dibujo-cosa),
+.compra-pasillo .ficha {
+  background: var(--cs);
+}
+
+.pasillo > h2 > .ficha {
+  width: 32px;
+  height: 32px;
+  padding: 4px;
+  border-radius: 11px;
+}
+
+.pasillo > h2 > .suave {
+  margin-left: auto;
+}
+
+.renglon {
+  display: flex;
+  align-items: stretch;
+}
+
+.pasillo .filas > li + li::before,
+.ya-en-bolsa .filas > li + li::before {
+  left: 58px;
+}
+
+.marcar {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  min-height: 58px;
+  padding: 8px 4px 8px 15px;
+}
+
+.marcar .fila-texto {
+  max-width: none;
+}
+
+.marcar .fila-titulo {
+  font-size: 1.0625rem;
+}
+
+.chulo {
+  flex: none;
+  width: 30px;
+  height: 30px;
+  overflow: visible;
+}
+
+.chulo circle {
+  fill: var(--panel);
+  stroke: var(--borde);
+  stroke-width: 2.2;
+}
+
+.chulo path {
+  fill: none;
+  stroke: var(--sobre-principal);
+  stroke-width: 3.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1.02 1;
+  stroke-dashoffset: 1.02;
+}
+
+.lleva .chulo circle {
+  fill: var(--principal);
+  stroke: var(--principal);
+}
+
+.lleva .chulo path {
+  stroke-dashoffset: 0;
+}
+
+/* La raya que tacha: se pinta de izquierda a derecha, y en cada renglón si el nombre ocupa dos. */
+.marcar .fila-titulo > span {
+  background: linear-gradient(currentColor, currentColor) no-repeat 0 56% / 0 2px;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+
+.lleva .fila-titulo > span {
+  background-size: 100% 2px;
+}
+
+.lleva .marcar .fila-texto {
+  color: var(--texto-2);
+}
+
+.cuanto {
+  align-self: center;
+  flex: none;
+  display: grid;
+  place-items: center;
+  max-width: 44%;
+  min-width: 44px;
+  min-height: 44px;
+  margin-right: 8px;
+  padding: 0 4px;
+  color: var(--principal-texto);
+  font-size: 0.9375rem;
+  font-weight: 800;
+  line-height: 1.15;
+  text-align: center;
+}
+
+.cuanto:not(.sin-cuanto) {
+  position: relative;
+  z-index: 0;
+  padding: 0 12px;
+}
+
+/* La pastilla se ve más bajita que lo que se toca. */
+.cuanto:not(.sin-cuanto)::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 5px 0;
+  border-radius: 999px;
+  background: var(--principal-suave);
+}
+
+.cuanto.sin-cuanto {
+  color: var(--texto-2);
+}
+
+.lleva .cuanto {
+  opacity: 0.75;
+}
+
+/* ---- Lo que ya se echó ---- */
+
+.ya-en-bolsa .tarjeta {
+  padding-block: 0;
+}
+
+.ya-cabeza {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 66px;
+}
+
+.ya-cabeza .fila-nota {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ya-cabeza .fila-texto {
+  min-width: 0;
+}
+
+.ya-cabeza > .icono {
+  color: var(--texto-2);
+  rotate: 90deg;
+}
+
+.ya-cabeza[aria-expanded='true'] > .icono {
+  rotate: -90deg;
+}
+
+.ya-en-bolsa .tarjeta > .filas {
+  margin: 0 -16px;
+  border-top: 1px solid var(--linea);
+}
+
+/* ---- Lo que se propone ---- */
+
+.propone {
+  margin-top: 24px;
+}
+
+.propone .seccion-cabeza {
+  min-height: 0;
+}
+
+.propone .ayuda {
+  padding-inline: 4px;
+}
+
+.como-se-usa {
+  margin: 20px 4px 0;
+}
+
+.propone .opciones {
+  margin-top: 10px;
+}
+
+/* De a dos por renglón: el nombre y, debajo, hace cuánto se compró. Con letra muy grande en un celular angosto, de a uno. */
+.opciones.de-a-dos {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(max(7.4rem, 50% - 4px), 1fr));
+}
+
+.de-a-dos .opcion {
+  justify-content: flex-start;
+  min-height: 54px;
+  padding-block: 6px;
+  border-radius: 20px;
+  line-height: 1.2;
+  text-align: left;
+}
+
+.de-a-dos .opcion > span:not(.ficha) {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.opcion small {
+  display: block;
+  color: var(--texto-2);
+  font-size: 0.8125rem;
+  font-weight: 500;
+}
+
+.opcion .ficha:has(.dibujo-pasillo, .dibujo-cosa) {
+  padding: 4px;
+}
+
+/* ---- Lo que se lleva, encima de la barra ---- */
+
+.tira {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 12px 8px 18px;
+  border-top: 1px solid var(--linea);
+  background: var(--panel);
+}
+
+.tira p {
+  flex: 1;
+  min-width: 0;
+  color: var(--texto-2);
+  font-size: 0.875rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.tira .grande {
+  color: var(--texto);
+}
+
+.tira .boton {
+  padding-inline: 22px;
+}
+
+.tira + .barra-abajo {
+  border-top-color: transparent;
+}
+
+:root:has(.tira) .avisos {
+  padding-bottom: calc(var(--alto-barra) + 74px + var(--seguro-abajo));
+}
+
+.con-hoja:has(.tira) .avisos {
+  padding-bottom: 12px;
+}
+
+/* La bolsa chiquita, en la cabeza, cuando la grande ya no se ve. */
+.bolsita {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.bolsita.a-la-vista {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.bolsita .bolsa {
+  width: 38px;
+}
+
+.bolsita :is(.b-cara, .b-costura) {
+  display: none;
+}
+
+.bolsita .b-pista.b-borde,
+.bolsita .b-avance {
+  stroke-width: 26px;
+}
+
+.bolsita b {
+  position: absolute;
+  inset: 40% 0 0;
+  display: grid;
+  place-items: center;
+  font-size: 0.8125rem;
+  font-weight: 900;
+  line-height: 1;
+}
+
+/* Lo que vuela de un renglón a la bolsa. */
+.volando {
+  position: fixed;
+  z-index: 15;
+  width: 46px;
+  height: 46px;
+  pointer-events: none;
+}
+
+/* ---- Compras ---- */
+
+.ficha.fecha b {
+  font-size: 1.0625rem;
+  font-weight: 900;
+}
+
+.comienzo > .bolsa {
+  width: min(56%, 180px);
+}

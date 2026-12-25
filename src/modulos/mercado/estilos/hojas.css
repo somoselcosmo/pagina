@@ -1,0 +1,305 @@
+/* Las hojas de Mercado. */
+
+.hoja-cuerpo h3 + .opciones {
+  margin-top: 8px;
+}
+
+/* ---- Agregar: se escribe abajo, al lado del pulgar, como un mensaje ---- */
+
+.hoja-agregar .hoja-cuerpo > * + * {
+  margin-top: 20px;
+}
+
+.redactar {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  min-width: 0;
+}
+
+/* De un renglón, como un campo cualquiera. Si se pega una lista, crece hasta donde deje ver lo que se entendió. */
+.redactar textarea {
+  flex: 1;
+  width: 100%;
+  min-width: 0;
+  height: 54px;
+  padding: 15px 20px 13px;
+  border: 1.5px solid var(--borde);
+  border-radius: 27px;
+  outline: 0;
+  background: var(--panel);
+  font-weight: 600;
+  line-height: max(23px, 1.25em);
+  resize: none;
+}
+
+@supports (field-sizing: content) {
+  .redactar textarea {
+    height: auto;
+    min-height: 54px;
+    max-height: 100px;
+    field-sizing: content;
+  }
+}
+
+.redactar textarea::placeholder {
+  white-space: nowrap;
+}
+
+.redactar textarea:focus {
+  border-color: var(--principal-texto);
+  outline: 2px solid var(--principal-texto);
+  outline-offset: -1px;
+}
+
+.redactar button {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  background: var(--principal);
+  color: var(--sobre-principal);
+}
+
+.redactar button:disabled {
+  background: var(--panel-suave);
+  color: var(--texto-2);
+}
+
+.por-pasillo {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.por-pasillo button {
+  display: grid;
+  justify-items: center;
+  gap: 5px;
+  padding: 8px 0 7px;
+  border-radius: 18px;
+  font-size: min(0.8125rem, 3.5vw);
+  font-weight: 700;
+  line-height: 1.1;
+  text-align: center;
+}
+
+.por-pasillo .ficha {
+  width: 48px;
+  height: 48px;
+  padding: 7px;
+  border-radius: 16px;
+}
+
+.por-pasillo [aria-pressed='true'] {
+  background: var(--principal-suave);
+  color: var(--principal-texto);
+}
+
+.por-pasillo + .opciones {
+  margin-top: 12px;
+}
+
+.opcion[aria-pressed='true'] .ficha {
+  background: var(--principal);
+  color: var(--sobre-principal);
+}
+
+.opcion[aria-pressed='true'] small {
+  color: inherit;
+}
+
+.se-entendio > * + * {
+  margin-top: 12px;
+}
+
+.parecidas .opcion {
+  color: var(--principal-texto);
+}
+
+.parecidas .opcion > .icono {
+  color: inherit;
+}
+
+.entendidas {
+  display: grid;
+  gap: 8px;
+}
+
+.se-entendio .ayuda + .entendidas {
+  margin-top: 6px;
+}
+
+.entendidas li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 9px 14px 9px 9px;
+  border-radius: 20px;
+  background: var(--fondo);
+}
+
+.entendidas .ficha {
+  padding: 6px;
+}
+
+.entendidas .fila-texto {
+  max-width: none;
+}
+
+.entendidas strong {
+  white-space: nowrap;
+}
+
+/* ---- Una cosa: cuánto y a cómo ---- */
+
+.hoja-cosa .cabeza-detalle .ficha {
+  width: 52px;
+  height: 52px;
+  padding: 8px;
+  border-radius: 17px;
+}
+
+.hoja .cabeza-detalle .ficha {
+  background: var(--cs);
+}
+
+.cuantas {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px;
+  border-radius: 24px;
+  background: var(--fondo);
+}
+
+.cuantas > button {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  background: var(--principal);
+  color: var(--sobre-principal);
+}
+
+.cuantas > button:disabled {
+  background: var(--panel-suave);
+  color: var(--texto-2);
+}
+
+.cuantas p {
+  flex: 1;
+  min-width: 0;
+  text-align: center;
+}
+
+.cuantas strong {
+  display: block;
+  font-size: 2.25rem;
+  font-weight: 900;
+  line-height: 1.05;
+}
+
+.cuantas label {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  min-height: 30px;
+  color: var(--principal-texto);
+  font-weight: 800;
+}
+
+.cuantas select {
+  position: absolute;
+  inset: -8px -18px;
+  opacity: 0;
+  font-size: 1rem;
+}
+
+.hoja-cosa .ayuda b {
+  color: var(--texto);
+}
+
+.costaba,
+.costaba > span,
+.da {
+  display: block;
+}
+
+.da + .costaba {
+  margin-top: 4px;
+}
+
+/* ---- Terminar ---- */
+
+.hoja-terminar .hoja-cuerpo > * + * {
+  margin-top: 14px;
+}
+
+.en-finanzas {
+  padding: 8px 14px;
+  border-radius: 22px;
+  background: var(--fondo);
+}
+
+.en-finanzas .interruptor small b {
+  color: var(--texto);
+}
+
+.en-finanzas .filtros {
+  margin: 8px -14px 4px;
+  padding-inline: 14px;
+}
+
+.otro-lugar {
+  margin-top: 8px;
+}
+
+/* ---- Una compra que ya se hizo ---- */
+
+.total-compra {
+  font-size: 2.25rem;
+  font-weight: 900;
+  line-height: 1.1;
+}
+
+.hoja-compra .hoja-cuerpo > .estado {
+  margin-top: 4px;
+}
+
+.compra-pasillo h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.compra-pasillo .ficha {
+  width: 30px;
+  height: 30px;
+  padding: 4px;
+  border-radius: 10px;
+}
+
+.compra-pasillo li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 7px 0;
+  border-bottom: 1px solid var(--linea);
+}
+
+.compra-pasillo li:last-child {
+  border-bottom: 0;
+}
+
+.compra-pasillo small {
+  color: var(--texto-2);
+  font-size: 0.875rem;
+}

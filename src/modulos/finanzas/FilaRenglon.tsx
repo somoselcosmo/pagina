@@ -1,11 +1,11 @@
 import { useRef } from 'react';
 import { useDespedir } from '../../base/movimiento';
+import { usePlata } from '../../piezas/plata';
 import { Ficha, FichaCategoria } from './categorias';
 import { useFinanzas } from './contexto';
 import { cuentaDe, efecto, esTraslado, type Renglon } from './cuentas';
 import { seElimino } from './datos';
 import { Fila } from './piezas/partes';
-import { usePlata } from './piezas/plata';
 import { FUERA } from './tipos';
 
 interface Props {

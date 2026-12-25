@@ -1,0 +1,219 @@
+/*
+ * La bolsa de Mercado: su contorno es cuánto de la lista ya se llevó, y se llena desde el fondo. También sale en
+ * Inicio y en la Tienda. El dibujo está en Bolsa.tsx.
+ */
+
+.bolsa {
+  --b-pista: #e9cfe0;
+  --b-vivo: #a63c82;
+  --b-claro: #ffffff;
+  --b-hondo: #fae9f3;
+  --b-tinta: #4a1f3d;
+  --b-asa: #d9b1cb;
+  --b-mano: #c79ab7;
+
+  position: relative;
+  container-type: inline-size;
+}
+
+:root[data-tema='oscuro'] :where(.bolsa) {
+  --b-pista: #583a4f;
+  --b-vivo: #ec9bc8;
+  --b-claro: #46293c;
+  --b-hondo: #382130;
+  --b-tinta: #fbe9f4;
+  --b-asa: #6f4a63;
+  --b-mano: #8d6680;
+}
+
+.bolsa svg {
+  display: block;
+  width: 100%;
+  overflow: visible;
+}
+
+.bolsa :is(path, circle) {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.bolsa .b-pista {
+  stroke: var(--b-pista);
+}
+
+.bolsa .b-costura {
+  stroke-dasharray: 9 9;
+}
+
+.bolsa .b-asa {
+  stroke: var(--b-asa);
+}
+
+.bolsa .b-tinta {
+  stroke: var(--b-tinta);
+}
+
+.bolsa .b-ojo {
+  fill: var(--b-tinta);
+}
+
+.bolsa .b-brillo {
+  fill: var(--b-claro);
+}
+
+.bolsa .b-avance {
+  stroke: var(--b-vivo);
+}
+
+.bolsa .b-cara {
+  transform: translate(150px, 222px) scale(1.2);
+}
+
+/* Con texto, la cara sube y le deja el sitio. */
+.bolsa[data-texto] .b-cara {
+  transform: translate(150px, 170px) scale(0.95);
+}
+
+.b-texto {
+  position: absolute;
+  left: 15%;
+  top: 57%;
+  width: 70%;
+  height: 34%;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  color: var(--texto-2);
+  font-size: clamp(min(0.75rem, 12cqi), 8.2cqi, 1.125rem);
+  font-weight: 700;
+  line-height: 1.05;
+  text-align: center;
+}
+
+.b-texto strong {
+  color: var(--texto);
+  /* Con letra grande tampoco le pisa la cara. */
+  font-size: clamp(min(1.75rem, 26cqi), 24cqi, 3.75rem);
+  font-weight: 900;
+  line-height: 0.95;
+}
+
+/* ---- Lo que se asoma ---- */
+
+.puesta .c-l {
+  fill: var(--c1);
+  stroke: var(--c2);
+  stroke-width: 5;
+}
+
+.puesta .c-h {
+  fill: var(--c3);
+  stroke: #4b852b;
+}
+
+.puesta .c-t {
+  fill: #fffaf2;
+}
+
+.puesta .c-n {
+  stroke: var(--c2);
+  stroke-width: 4;
+}
+
+.puesta .c-r {
+  stroke: var(--c3);
+  stroke-width: 7;
+}
+
+.puesta .c-o {
+  fill: var(--c3);
+}
+
+/* Lo que falta, a mano alzada: solo la silueta. */
+.a-mano .c-l {
+  fill: var(--panel);
+  stroke: var(--b-mano);
+  stroke-width: 4;
+}
+
+.a-mano :is(.c-n, .c-r, .c-o) {
+  display: none;
+}
+
+/* Suelto, todas las líneas quedan del mismo grueso. */
+.dibujo-pasillo {
+  display: block;
+  width: 100%;
+  overflow: visible;
+}
+
+.dibujo-pasillo :is(path, circle) {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.dibujo-pasillo .c-l {
+  fill: var(--c1);
+  stroke-width: 1.7px;
+}
+
+.dibujo-pasillo .c-h {
+  fill: var(--c3);
+}
+
+.dibujo-pasillo .c-t {
+  fill: #fffaf2;
+}
+
+.dibujo-pasillo .c-o {
+  fill: var(--c3);
+}
+
+.dibujo-pasillo .c-n {
+  stroke-width: 1.3px;
+}
+
+.dibujo-pasillo .c-r {
+  stroke-width: 2px;
+}
+
+/* ---- Su movimiento ---- */
+
+.bolsa .b-cuerpo {
+  transform-origin: 50% 96%;
+}
+
+.bolsa .b-avance {
+  transition: stroke-dasharray 0.7s var(--llega, 0s) var(--suave), stroke-dashoffset 0.7s var(--llega, 0s) var(--suave);
+  animation: b-llenarse 0.7s var(--espera, 0s) var(--suave) backwards;
+}
+
+@keyframes b-llenarse {
+  from {
+    stroke-dasharray: var(--desde, 0) 100;
+    stroke-dashoffset: var(--desde-corrido, -50);
+  }
+}
+
+/* Entra por arriba y se acomoda; si se saca, se hunde detrás de la tela. */
+.cosa.puesta {
+  transition: transform 0.5s var(--llega, 0s) cubic-bezier(0.3, 1.45, 0.5, 1);
+}
+
+.cosa.afuera {
+  transform: translateY(128px);
+  transition: transform 0.25s ease-in;
+}
+
+.todo-entra .puesta {
+  animation: b-asoma 0.55s var(--espera, 0s) cubic-bezier(0.3, 1.45, 0.5, 1) backwards;
+}
+
+@keyframes b-asoma {
+  from {
+    transform: translateY(128px);
+  }
+}

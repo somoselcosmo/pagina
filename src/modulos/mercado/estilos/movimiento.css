@@ -1,0 +1,178 @@
+/* El movimiento de Mercado. El de la bolsa está en src/modulos/dibujos/bolsa.css, y el vuelo, en Vuelo.tsx. */
+
+.chulo circle {
+  transition: fill 0.18s ease, stroke 0.18s ease;
+}
+
+.chulo {
+  transition: transform 0.12s ease;
+}
+
+.marcar:active .chulo {
+  transform: scale(0.86);
+}
+
+.lleva .chulo path {
+  transition: stroke-dashoffset 0.26s 0.05s ease-out;
+}
+
+.marcar .fila-titulo > span {
+  transition: background-size 0.3s 0.06s var(--suave);
+}
+
+.marcar .fila-texto,
+.cuanto {
+  transition: color 0.25s ease, opacity 0.25s ease;
+}
+
+.cuanto:active {
+  transform: scale(0.94);
+}
+
+/* El número da un brinquito cada vez que falta una menos. */
+.b-texto strong,
+.pasillo h2 > .suave,
+.cuantas strong,
+.entendidas strong {
+  animation: b-numero 0.32s cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+
+@keyframes b-numero {
+  from {
+    transform: scale(0.7);
+    opacity: 0.4;
+  }
+}
+
+.renglon.fila-nueva {
+  animation: pintarse 1.8s ease-out, abrir-sitio 0.32s var(--suave);
+}
+
+@keyframes abrir-sitio {
+  from {
+    max-height: 0;
+    opacity: 0;
+  }
+  to {
+    max-height: 6rem;
+  }
+}
+
+/* Lo que ya se echó se recoge hacia la bolsa: hacia arriba, y no de lado. */
+.pasillo .filas > .saliendo,
+.ya-en-bolsa .filas > .saliendo {
+  animation-name: guardarse;
+}
+
+@keyframes guardarse {
+  from {
+    max-height: var(--alto-entero);
+  }
+  50% {
+    opacity: 0;
+  }
+  to {
+    max-height: 0;
+    opacity: 0;
+  }
+}
+
+.pasillo.saliendo {
+  overflow: clip;
+  animation: guardarse 0.36s var(--suave) forwards;
+}
+
+.pasillo.saliendo > h2 {
+  position: static;
+}
+
+.ya-en-bolsa {
+  animation: aparecer 0.3s ease-out;
+}
+
+.ya-cabeza > .icono {
+  transition: rotate 0.2s var(--suave);
+}
+
+.ya-en-bolsa .tarjeta > .filas {
+  animation: aparecer 0.2s ease-out;
+}
+
+.tira {
+  animation: sale-tira 0.3s var(--suave);
+}
+
+@keyframes sale-tira {
+  from {
+    max-height: 0;
+    padding-block: 0;
+    opacity: 0;
+  }
+  to {
+    max-height: 5rem;
+  }
+}
+
+.bolsita {
+  transition: opacity 0.18s ease, transform 0.25s cubic-bezier(0.3, 1.4, 0.5, 1);
+  transform: scale(0.6);
+}
+
+.bolsita.a-la-vista {
+  transform: none;
+}
+
+/* La bolsa llena se va para la casa, y llega otra vacía. */
+.sitio-bolsa > .saliendo {
+  animation: irse-llena 0.6s cubic-bezier(0.5, 0, 0.9, 0.6) forwards;
+}
+
+.sitio-bolsa > .saliendo * {
+  animation: none !important;
+}
+
+@keyframes irse-llena {
+  25% {
+    transform: translateX(-10px) rotate(-4deg);
+  }
+  to {
+    transform: translateX(150%) rotate(9deg);
+    opacity: 0;
+  }
+}
+
+.sitio-bolsa > .saliendo + .una-bolsa {
+  animation: llega-vacia 0.5s 0.45s var(--suave) backwards;
+}
+
+@keyframes llega-vacia {
+  from {
+    transform: translateY(30px) scale(0.85);
+    opacity: 0;
+  }
+}
+
+.redactar button,
+.cuantas > button,
+.por-pasillo button {
+  transition: transform 0.12s ease, background-color 0.15s ease, color 0.15s ease;
+}
+
+:is(.redactar button, .cuantas > button):active:not(:disabled) {
+  transform: scale(0.9);
+}
+
+.por-pasillo button:active {
+  transform: scale(0.95);
+}
+
+.entendidas li {
+  animation: desde-abajo 0.24s var(--suave);
+}
+
+@keyframes desde-abajo {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}

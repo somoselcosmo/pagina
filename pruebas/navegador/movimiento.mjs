@@ -225,7 +225,7 @@ prueba('al agregar un módulo su dibujo se pinta y al marranito le cae una moned
 
 prueba('al volver a Inicio, lo que cambió adentro se ve cambiar', lleno, async ({ p, tocar, teclear, escoger }) => {
   await preparar(p);
-  const saldo = numero(await p.locator('.modulo-finanzas .cifra').textContent());
+  const saldo = numero(await p.locator('.tarjeta-modulo .cifra').textContent());
   await tocar('Abrir Finanzas');
   await ir(p, 'Anotar');
   await escoger('Gasto');
@@ -239,7 +239,7 @@ prueba('al volver a Inicio, lo que cambió adentro se ve cambiar', lleno, async 
     window.dijo = [];
     window.contorno = [];
     const cuadro = () => {
-      const t = document.querySelector('.modulo-finanzas');
+      const t = document.querySelector('.tarjeta-modulo');
       if (t) {
         window.dijo.push(t.querySelector('.cifra').textContent);
         window.contorno.push(Number.parseFloat(getComputedStyle(t.querySelector('.m-avance')).strokeDasharray));
@@ -261,8 +261,8 @@ prueba('al volver a Inicio, lo que cambió adentro se ve cambiar', lleno, async 
   await tocar('Tienda');
   await quieta(p);
   await tocar('Inicio');
-  igual(await p.evaluate(() => [document.querySelector('.modulo-finanzas .cifra').textContent, document.querySelector('.modulo-finanzas .m-avance').style.getPropertyValue('--desde')]), [
-    await p.locator('.modulo-finanzas .cifra').textContent(), String(await p.locator('.modulo-finanzas .m-avance').evaluate((e) => Number.parseFloat(e.getAttribute('stroke-dasharray')))),
+  igual(await p.evaluate(() => [document.querySelector('.tarjeta-modulo .cifra').textContent, document.querySelector('.tarjeta-modulo .m-avance').style.getPropertyValue('--desde')]), [
+    await p.locator('.tarjeta-modulo .cifra').textContent(), String(await p.locator('.tarjeta-modulo .m-avance').evaluate((e) => Number.parseFloat(e.getAttribute('stroke-dasharray')))),
   ]);
 });
 

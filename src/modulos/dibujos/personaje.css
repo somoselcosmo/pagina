@@ -9,6 +9,7 @@
   flex: none;
   display: grid;
   height: var(--alto, 124px);
+  aspect-ratio: var(--forma);
 }
 
 .personaje > div {
@@ -33,13 +34,30 @@
   --a-semilla: transparent;
 }
 
-.a-lapiz :is(.m-pista, .m-tinta, .m-ranura, .a-pista, .a-semilla) {
+.a-lapiz .bolsa {
+  --b-pista: var(--lapiz);
+  --b-tinta: var(--lapiz);
+  --b-asa: var(--lapiz);
+  --b-claro: transparent;
+  --b-hondo: transparent;
+}
+
+/* Lo que va detrás de la tela, a lápiz se vería a través de ella. */
+.a-lapiz :is(.cosa, .b-costura, .b-brillo) {
+  display: none;
+}
+
+.a-lapiz .b-ojo {
+  fill: var(--lapiz);
+}
+
+.a-lapiz :is(.m-pista, .m-tinta, .m-ranura, .a-pista, .a-semilla, .b-pista, .b-tinta, .b-asa) {
   stroke-width: 2px;
   vector-effect: non-scaling-stroke;
 }
 
 /* La cola y la oreja del marranito, como la cara, van en línea seguida: en rayitas no se entienden. */
-.a-lapiz :is(.m-pista ~ .m-pista, .a-pista, .a-semilla) {
+.a-lapiz :is(.m-pista ~ .m-pista, .a-pista, .a-semilla, .b-borde) {
   stroke-dasharray: 5 6;
   stroke-linecap: round;
 }
@@ -49,11 +67,11 @@
 }
 
 /* Mientras baja, un trazo le va dando la vuelta. */
-.personaje :is(.m-avance, .a-avance) {
+.personaje :is(.m-avance, .a-avance, .b-avance) {
   --vivo-lapiz: var(--principal-texto);
 }
 
-.a-lapiz :is(.m-avance, .a-avance) {
+.a-lapiz :is(.m-avance, .a-avance, .b-avance) {
   stroke: var(--vivo-lapiz);
   stroke-dasharray: 22 78;
   animation: rodear 1.3s linear infinite;

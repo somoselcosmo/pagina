@@ -6,6 +6,7 @@ import Hoja from '../../../piezas/Hoja';
 import Icono from '../../../piezas/Icono';
 import { CampoMonto } from '../../../piezas/Monto';
 import Pie from '../../../piezas/Pie';
+import { usePlata } from '../../../piezas/plata';
 import Segmento from '../../../piezas/Segmento';
 import { aportar, ponerMeta, quitarMeta } from '../cambios';
 import { aspecto, Ficha } from '../categorias';
@@ -16,7 +17,6 @@ import { EscogerAspecto } from '../piezas/Escoger';
 import EscogerFecha from '../piezas/EscogerFecha';
 import HojaMonto from '../piezas/HojaMonto';
 import { CabezaDetalle, Estado } from '../piezas/partes';
-import { usePlata } from '../piezas/plata';
 import { LARGO, type Abono, type Apariencia, type Meta } from '../tipos';
 
 /** Lo que falta para una meta, y cuánto apartar para llegar a tiempo. */

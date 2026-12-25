@@ -1,7 +1,7 @@
 /*
  * Datos INVENTADOS para probar la app: seis meses de gastos e ingresos, límites, metas y
- * deudas, con la misma forma que guarda Mis Finanzas; y seis semanas de comidas, agua, peso
- * y suplementos. Siempre salen iguales para una misma fecha.
+ * deudas, con la misma forma que guarda Mis Finanzas; seis semanas de comidas, agua, peso y
+ * suplementos; y dos meses de mercado. Siempre salen iguales para una misma fecha.
  */
 
 const dos = (n) => String(n).padStart(2, '0');
@@ -197,6 +197,42 @@ export function ejemploComida(hoy, alimentos) {
     suplementos: [{ id: 'su-1', nombre: 'Creatina', cantidad: '5 g' }, { id: 'su-2', nombre: 'Vitamina D', cantidad: '1 cápsula' }],
     tomas,
   };
+}
+
+// nombre, pasillo, unidad, cuánto se lleva, precio de cada una y cada cuántas compras
+const DE_MERCADO = [
+  ['Tomate', 'verduras', 'lb', 2, 2900, 1], ['Cebolla larga', 'verduras', 'atado', 1, 2500, 2], ['Papa', 'verduras', 'lb', 5, 1900, 1], ['Banano', 'verduras', 'lb', 3, 1800, 1],
+  ['Aguacate', 'verduras', '', 2, 4500, 3], ['Limón', 'verduras', 'lb', 1, 3200, 3], ['Zanahoria', 'verduras', 'lb', 1, 1700, 2], ['Pechuga de pollo', 'carnes', 'lb', 2, 9800, 1],
+  ['Carne molida', 'carnes', 'lb', 1, 12500, 2], ['Leche', 'lacteos', 'bolsa', 4, 4200, 1], ['Huevos', 'lacteos', 'cubeta', 1, 16900, 2], ['Queso campesino', 'lacteos', 'lb', 1, 10900, 2],
+  ['Arroz', 'despensa', 'lb', 5, 2300, 3], ['Café', 'despensa', '', 1, 17900, 3], ['Aceite', 'despensa', 'botella', 1, 11900, 4], ['Panela', 'despensa', '', 2, 3600, 3], ['Lentejas', 'despensa', 'lb', 1, 4100, 4],
+  ['Arepas', 'panaderia', 'paquete', 2, 3800, 1], ['Pan tajado', 'panaderia', '', 1, 6500, 2], ['Papel higiénico', 'aseo', 'paquete', 1, 14500, 4], ['Jabón de loza', 'aseo', '', 1, 6900, 4], ['Detergente', 'aseo', '', 1, 18900, 5],
+];
+const FALTAN = ['Tomate', 'Cebolla larga', 'Papa', 'Banano', 'Cilantro', 'Pechuga de pollo', 'Leche', 'Huevos', 'Arroz', 'Café', 'Arepas', 'Papel higiénico'];
+
+/**
+ * Dos meses de compras y una lista. `lista` dice cómo va: 'casa' (por comprar), 'tienda' (con cuatro cosas en la bolsa),
+ * 'todo' (con todo en la bolsa), 'vacia' (sin nada por comprar) o 'nada' (todavía no se ha usado).
+ */
+export function ejemploMercado(hoy, { lista = 'casa' } = {}) {
+  if (lista === 'nada') return { version: 1, cosas: [], compras: [] };
+  const cosas = DE_MERCADO.map(([nombre, pasillo, unidad, , precio], i) => ({ id: `me-${i}`, nombre, pasillo, cantidad: 0, unidad, precio, nota: '', lista: '' }));
+  const compras = [-58, -51, -44, -36, -30, -23, -16, -9, -4].map((dias, n) => {
+    const lleva = DE_MERCADO.filter(([, , , , , cada], i) => (n + i) % cada === 0 && (n < 8 || i % 3 === 0));
+    // Los precios van subiendo un poco: así se ve lo que costaba antes.
+    const suyas = lleva.map(([nombre, pasillo, unidad, cantidad, precio]) => ({ nombre, pasillo, cantidad, unidad, precio: Math.round((precio * (0.9 + 0.1 * (n / 8))) / 100) * 100 }));
+    const lugar = ['Supermercado', 'Plaza', 'Supermercado', 'Tienda del barrio'][n % 4];
+    return { id: `co-${n}`, fecha: correr(hoy, dias), lugar, total: suyas.reduce((t, c) => t + c.cantidad * c.precio, 0), cosas: suyas };
+  });
+  if (lista !== 'vacia') {
+    cosas.splice(4, 0, { id: 'me-cilantro', nombre: 'Cilantro', pasillo: 'verduras', cantidad: 0, unidad: 'atado', precio: 0, nota: '', lista: '' });
+    const enLaBolsa = { casa: [], tienda: ['Tomate', 'Cebolla larga', 'Papa', 'Pechuga de pollo'], todo: FALTAN }[lista];
+    for (const c of cosas) {
+      if (!FALTAN.includes(c.nombre)) continue;
+      const cantidad = DE_MERCADO.find(([nombre]) => nombre === c.nombre)?.[3] ?? 0;
+      Object.assign(c, { cantidad, lista: enLaBolsa.includes(c.nombre) ? 'lleva' : 'falta', nota: c.nombre === 'Banano' ? 'Que no estén maduros' : '' });
+    }
+  }
+  return { version: 1, cosas, compras };
 }
 
 /** Los mismos datos de comida, como los guarda Avocado en su copia. */

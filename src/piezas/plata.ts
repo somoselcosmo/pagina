@@ -1,9 +1,10 @@
 import { useSyncExternalStore } from 'react';
-import { conSigno, dinero } from '../../../base/formato';
+import { conSigno, dinero } from '../base/formato';
 
 /*
- * Esconder las cifras, para mirar la app en el bus sin que el de al lado las lea. Se queda así hasta que se
- * vuelvan a mostrar, también en Inicio. Vale solo en este celular: no va en la copia.
+ * Esconder las cifras, para mirar la app en el bus sin que el de al lado las lea. Se tapan en Finanzas y se quedan así
+ * hasta que se vuelvan a mostrar, también en Inicio y en lo que otro módulo diga de esa plata. Vale solo en este
+ * celular: no va en la copia.
  */
 
 const CLAVE = 'finanzas.oculta';

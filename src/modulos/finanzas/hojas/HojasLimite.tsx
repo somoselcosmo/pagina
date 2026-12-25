@@ -1,7 +1,7 @@
+import { usePlata } from '../../../piezas/plata';
 import { useFinanzas } from '../contexto';
 import { ponerLimite, ponerTope } from '../cambios';
 import HojaMonto from '../piezas/HojaMonto';
-import { usePlata } from '../piezas/plata';
 import { paraDecir, promedio, redondo } from '../ritmo';
 
 /** Lo que se suele gastar, para escoger con un toque un límite que se pueda cumplir. */

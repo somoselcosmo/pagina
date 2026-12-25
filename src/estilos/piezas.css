@@ -136,7 +136,7 @@
   text-align: center;
 }
 
-.comienzo .marranito {
+.comienzo > .marranito {
   width: min(78%, 250px);
 }
 

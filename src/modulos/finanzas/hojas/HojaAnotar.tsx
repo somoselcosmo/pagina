@@ -6,6 +6,7 @@ import Hoja from '../../../piezas/Hoja';
 import Icono from '../../../piezas/Icono';
 import { MontoGrande, TeclasMonto, useMonto } from '../../../piezas/Monto';
 import Pie from '../../../piezas/Pie';
+import { usePlata } from '../../../piezas/plata';
 import Segmento from '../../../piezas/Segmento';
 import { ponerFijo, ponerMovimiento, ponerTraslado, quitarMovimiento, quitarTraslado, saltar } from '../cambios';
 import { FichaCategoria } from '../categorias';
@@ -17,7 +18,6 @@ import Dibujo from '../piezas/Dibujo';
 import { EscogerCuenta } from '../piezas/Escoger';
 import EscogerFecha from '../piezas/EscogerFecha';
 import OpcionLista from '../piezas/OpcionLista';
-import { usePlata } from '../piezas/plata';
 import { loDeSiempre, notasPara, porUso } from '../sugerencias';
 import { FUERA, LARGO, PRINCIPAL, type Cada, type Movimiento, type TipoMovimiento, type Traslado } from '../tipos';
 

@@ -2,8 +2,8 @@ import { useRef, useState } from 'react';
 import { diasDelMes, fechaCorta, mayuscula, mesDe, mesEnFrase, MESES, sumarMeses } from '../../base/fechas';
 import { compacto } from '../../base/formato';
 import { escala } from '../../base/graficas';
+import { usePlata } from '../../piezas/plata';
 import { useFinanzas } from './contexto';
-import { usePlata } from './piezas/plata';
 import { useAncho } from './piezas/useAncho';
 import { acumulado, contraElAnterior } from './ritmo';
 

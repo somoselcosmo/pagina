@@ -1,0 +1,46 @@
+/* El dibujito de cada cosa (Dibujo.tsx). Todas las líneas quedan del mismo grueso. */
+
+.dibujo-cosa {
+  display: block;
+  width: 100%;
+  overflow: visible;
+}
+
+.dibujo-cosa :is(path, circle) {
+  fill: none;
+  stroke: var(--c2);
+  stroke-width: 1.5px;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.dibujo-cosa :is(.d1, .d1 *) {
+  fill: var(--c1);
+}
+
+.dibujo-cosa .d2 {
+  fill: var(--c3);
+}
+
+.dibujo-cosa .dh {
+  fill: #7cbf52;
+  stroke: #4b852b;
+}
+
+.dibujo-cosa .dv {
+  stroke: #4b852b;
+}
+
+.dibujo-cosa .dr {
+  stroke: var(--c3);
+  stroke-width: 1.9px;
+}
+
+.dibujo-cosa .dp {
+  stroke-width: 2.4px;
+}
+
+.dibujo-cosa .dc {
+  stroke: var(--c3);
+}

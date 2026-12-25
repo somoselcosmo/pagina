@@ -4,6 +4,7 @@ import { cuantos, limpiar, porciento } from '../../../base/formato';
 import { CampoTexto } from '../../../piezas/Campo';
 import Hoja from '../../../piezas/Hoja';
 import Pie from '../../../piezas/Pie';
+import { usePlata } from '../../../piezas/plata';
 import { categoriaIgual, ponerApariencia, ponerCategoria, quitarCategoria, renombrarCategoria } from '../cambios';
 import { aspecto, aspectoDe, Ficha, FichaCategoria } from '../categorias';
 import { useFinanzas } from '../contexto';
@@ -14,7 +15,6 @@ import Barra from '../piezas/Barra';
 import { EscogerAspecto } from '../piezas/Escoger';
 import Grande from '../piezas/Grande';
 import { BotonNuevo, CabezaDetalle, Estado, Vacio } from '../piezas/partes';
-import { usePlata } from '../piezas/plata';
 import { historia, paraDecir, promedio } from '../ritmo';
 import { LARGO, type Apariencia, type TipoMovimiento } from '../tipos';
 

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, type CSSProperties } from 'react';
 import { modulo, type IdModulo } from '../catalogo';
 
 interface Props {
@@ -16,7 +16,7 @@ export default function Personaje({ de, estado = 'boceto' }: Props) {
   const [paso, setPaso] = useState({ estado, veces: 0 });
   if (paso.estado !== estado) setPaso({ estado, veces: paso.veces + (estado === 'puesto' ? 1 : 0) });
   return (
-    <div className={`personaje ${estado}`} style={{ aspectRatio: forma }} aria-hidden="true">
+    <div className={`personaje ${estado}`} style={{ '--forma': forma } as CSSProperties} aria-hidden="true">
       <div className="a-lapiz">
         <Dibujo aLapiz parte={estado === 'bajando' ? 0.22 : 0} veces={0} />
       </div>

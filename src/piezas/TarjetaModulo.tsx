@@ -9,12 +9,14 @@ interface Props {
   /** Lo que va al lado del dibujo, debajo del nombre */
   frente?: ReactNode;
   children?: ReactNode;
+  /** Lo que más se hace, si no es anotar */
+  accion?: string;
   alAbrir: () => void;
   alAnotar: () => void;
 }
 
 /** Un módulo en Inicio: cómo va, sin entrar. Se abre tocándola en cualquier parte. */
-export default function TarjetaModulo({ id, dibujo, frente, children, alAbrir, alAnotar }: Props) {
+export default function TarjetaModulo({ id, dibujo, frente, children, accion = 'Anotar', alAbrir, alAnotar }: Props) {
   const { nombre } = modulo(id);
   return (
     <section className={`tarjeta tarjeta-modulo modulo-${id}`} aria-labelledby={`t-${id}`}>
@@ -33,7 +35,7 @@ export default function TarjetaModulo({ id, dibujo, frente, children, alAbrir, a
       {children}
       <div className="fila-botones">
         <button type="button" className="boton" onClick={alAnotar}>
-          Anotar
+          {accion}
         </button>
         <button type="button" className="boton boton-suave" onClick={alAbrir} aria-label={`Abrir ${nombre}`}>
           Abrir

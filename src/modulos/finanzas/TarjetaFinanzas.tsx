@@ -2,6 +2,7 @@ import { useCajon } from '../../base/cajon';
 import { mesDe, mesEnFrase, sumarDias } from '../../base/fechas';
 import { porciento } from '../../base/formato';
 import { useLoVisto } from '../../base/movimiento';
+import { usePlata } from '../../piezas/plata';
 import TarjetaModulo from '../../piezas/TarjetaModulo';
 import Marranito from '../dibujos/Marranito';
 import { presupuestosDelMes, saldo } from './cuentas';
@@ -11,7 +12,6 @@ import { cuandoToca } from './frases';
 import { estaVacio } from './leer';
 import Grande from './piezas/Grande';
 import { Estado } from './piezas/partes';
-import { usePlata } from './piezas/plata';
 import { marcha } from './ritmo';
 
 /** Lo de Finanzas que se ve en Inicio, sin entrar al módulo. */

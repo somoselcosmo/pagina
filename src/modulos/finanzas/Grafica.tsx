@@ -2,8 +2,8 @@ import { useRef, useState, type CSSProperties } from 'react';
 import { mayuscula, mesCorto, mesDe, nombreMes } from '../../base/fechas';
 import { compacto } from '../../base/formato';
 import { barra, escala } from '../../base/graficas';
+import { usePlata } from '../../piezas/plata';
 import type { ResumenMes } from './cuentas';
-import { usePlata } from './piezas/plata';
 import { useAncho } from './piezas/useAncho';
 
 const ALTO = 190;

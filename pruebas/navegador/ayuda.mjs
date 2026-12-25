@@ -25,9 +25,9 @@ export { ALIMENTOS };
 const pruebas = [];
 /**
  * Anota una prueba. `opciones`: ancho, alto, tema, agente (qué celular dice ser), datos
- * (finanzas ya guardadas), comida (Alimentación ya guardada), ajustes, antes, ruta, quieto (el
- * celular pide menos movimiento), sinInternet (deja guardar la app para abrirla sin internet) y
- * permitirErrores.
+ * (finanzas ya guardadas), comida (Alimentación ya guardada), mercado (ya guardado), ajustes, antes,
+ * ruta, quieto (el celular pide menos movimiento), sinInternet (deja guardar la app para abrirla sin
+ * internet) y permitirErrores.
  */
 export const prueba = (nombre, opciones, hacer) => pruebas.push({ nombre, opciones, hacer });
 
@@ -58,9 +58,10 @@ export async function dice(l, esperado, que = '') {
 export const abierta = (p) => p.locator('#raiz .app').waitFor({ state: 'attached' });
 
 /** Guarda datos directamente en el celular simulado, como si ya se hubiera usado la app. */
-export async function sembrar(p, { finanzas, alimentacion, ajustes, antes }) {
+export async function sembrar(p, { finanzas, alimentacion, mercado, ajustes, antes }) {
   const ahora = new Date().toISOString();
-  const modulos = alimentacion ? (finanzas ? ['finanzas', 'alimentacion'] : ['alimentacion']) : ['finanzas'];
+  const con = Object.entries({ finanzas, alimentacion, mercado }).filter(([, datos]) => datos).map(([id]) => id);
+  const modulos = con.length ? con : ['finanzas'];
   // Quien ya puso sus datos en Alimentación también puso su nombre.
   const nombre = alimentacion?.cuerpo ? 'Lucía' : '';
   await p.evaluate(
@@ -82,7 +83,7 @@ export async function sembrar(p, { finanzas, alimentacion, ajustes, antes }) {
       canal.postMessage(Object.keys(cajones));
       canal.close();
     },
-    { finanzas, alimentacion, antes, ajustes: ajustes ?? { version: 1, nombre, modulos, desde: ahora, ultimaCopia: ahora } },
+    { finanzas, alimentacion, mercado, antes, ajustes: ajustes ?? { version: 1, nombre, modulos, desde: ahora, ultimaCopia: ahora } },
   );
 }
 
@@ -256,10 +257,10 @@ export async function correr({ carpeta = process.env.CARPETA ?? 'dist', aLaVez =
       const inicio = Date.now();
       try {
         if (o.antesDeAbrir) await o.antesDeAbrir(p, contexto);
-        if (o.datos || o.comida || o.ajustes || o.antes) {
+        if (o.datos || o.comida || o.mercado || o.ajustes || o.antes) {
           await p.goto(`${url}/`);
           await abierta(p);
-          await sembrar(p, { finanzas: o.datos, alimentacion: o.comida, ajustes: o.ajustes, antes: o.antes });
+          await sembrar(p, { finanzas: o.datos, alimentacion: o.comida, mercado: o.mercado, ajustes: o.ajustes, antes: o.antes });
         }
         await p.goto(url + o.ruta);
         await abierta(p);

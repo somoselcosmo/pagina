@@ -96,7 +96,8 @@ export default function App() {
   const traer = (fuente: Fuente) => setLugar({ en: 'traer', fuente, desde: lugar });
 
   return (
-    <div className="app" onPointerDownCapture={(e) => (toque.current = `${Math.round(e.clientY)}px`)}>
+    // Adentro de un módulo todo va con sus colores. Uno que va aparte trae su propia página.
+    <div className={`app${aqui && !modulo(aqui.en).aparte ? ` modulo-${aqui.en}` : ''}`} onPointerDownCapture={(e) => (toque.current = `${Math.round(e.clientY)}px`)}>
       <div className="pantalla" key={hondo(lugar) ? lugar.en : 'base'} data-paso={paso} style={{ '--toque': toque.current } as CSSProperties}>
         {aqui && paquete && (
           <paquete.Pantalla

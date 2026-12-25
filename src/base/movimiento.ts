@@ -11,8 +11,8 @@ import { yaSeVioVolver } from './atras';
 /** La persona pidió en su celular que las cosas no se muevan. */
 export const sinMovimiento = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-/** Si el celular sabe pasar de una pantalla a otra mostrando las dos a la vez. */
-const sabePasar = () => 'startViewTransition' in document;
+/** Si el celular sabe pasar de una pantalla a otra mostrando las dos a la vez. En las pruebas sin navegador no hay pantalla. */
+const sabePasar = () => typeof document !== 'undefined' && 'startViewTransition' in document;
 if (sabePasar()) {
   const estilos = new CSSStyleSheet();
   estilos.replaceSync(encima);

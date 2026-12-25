@@ -1,5 +1,5 @@
 import Cifra from '../../../piezas/Cifra';
-import { usePlata } from './plata';
+import { usePlata } from '../../../piezas/plata';
 
 interface Props {
   valor: number;

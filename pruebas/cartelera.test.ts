@@ -30,15 +30,15 @@ const quitar = (id: string) => ajustes.cambiar((a) => quitarModulo(a, id as IdMo
 let falla = false;
 type Compras = { id: string; monto: number }[];
 const leerCompras = (x: unknown): Compras => (Array.isArray(x) ? x : []);
-const compras = crearCajon('mercado', leerCompras);
-const comparteMercado: Comparte<Compras> = {
+const compras = crearCajon('compras', leerCompras);
+const comparteCompras: Comparte<Compras> = {
   movimientos: (d) => {
     if (falla) throw new Error('falla a propósito');
     return d.map((c) => ({ ...c, fecha: HOY, tipo: 'gasto', categoria: 'Mercado', nota: 'compra', cuenta: '' }));
   },
 };
-const mercado = {
-  id: 'mercado', cajon: compras, comparte: comparteMercado,
+const deCompras = {
+  id: 'compras', cajon: compras, comparte: comparteCompras,
   leer: (x: unknown) => ({ datos: leerCompras(x), descartados: 0 }),
   vacio: (d: Compras) => !d.length,
   juntar: (aqui: Compras, archivo: Compras) => ({ datos: [...aqui, ...archivo], nuevos: {}, distintos: 0 }),
@@ -58,10 +58,10 @@ beforeEach(async () => {
   vi.useFakeTimers({ toFake: ['Date', 'setInterval', 'clearInterval'], now: new Date(2026, 11, 22, 15) });
   vi.stubGlobal('document', new EventTarget());
   vi.stubGlobal('window', Object.assign(enLaVentana, { setInterval: (f: () => void, ms: number) => setInterval(f, ms), clearInterval: (n: number) => clearInterval(n) }));
-  (MODULOS as Modulo[]).push(mercado);
+  (MODULOS as Modulo[]).push(deCompras);
   falla = false;
-  await cambiarVarios(['ajustes', 'finanzas', 'alimentacion', 'mercado', 'antes'], () => ({
-    ajustes: undefined, finanzas: undefined, alimentacion: undefined, mercado: undefined, antes: undefined,
+  await cambiarVarios(['ajustes', 'finanzas', 'alimentacion', 'compras', 'antes'], () => ({
+    ajustes: undefined, finanzas: undefined, alimentacion: undefined, compras: undefined, antes: undefined,
   }));
 });
 afterEach(() => {
@@ -182,7 +182,7 @@ describe('enterarse de un cambio', () => {
   });
 
   it('al traer una copia cambian varios módulos, y avisa una sola vez', async () => {
-    await agregar('finanzas', 'alimentacion', 'mercado');
+    await agregar('finanzas', 'alimentacion', 'compras');
     await finanzas.cambiar(() => leerFinanzas(ejemplo(HOY)).datos);
     await alimentacion.cambiar(comida);
     await compras.cambiar(() => [{ id: 'c', monto: 1 }]);
@@ -267,17 +267,17 @@ describe('enterarse de un cambio', () => {
 
 describe('convivir', () => {
   it('varios módulos cuelgan en el mismo asunto, y se sabe de quién es cada cosa', async () => {
-    await agregar('finanzas', 'mercado');
+    await agregar('finanzas', 'compras');
     await anotar('a', 5000);
     await compras.cambiar(() => [{ id: 'a', monto: 9000 }]); // el mismo id en otro módulo es otra cosa
-    expect(verCartelera('movimientos')!.map((m) => [m.de, m.id, m.monto])).toEqual([['finanzas', 'a', 5000], ['mercado', 'a', 9000]]);
+    expect(verCartelera('movimientos')!.map((m) => [m.de, m.id, m.monto])).toEqual([['finanzas', 'a', 5000], ['compras', 'a', 9000]]);
     await quitar('finanzas');
-    expect(verCartelera('movimientos')!.map((m) => m.de)).toEqual(['mercado']);
+    expect(verCartelera('movimientos')!.map((m) => m.de)).toEqual(['compras']);
   });
 
   it('si lo de un módulo falla, lo de los demás sigue', async () => {
     const error = vi.spyOn(console, 'error').mockImplementation(() => {});
-    await agregar('finanzas', 'mercado');
+    await agregar('finanzas', 'compras');
     await anotar('a');
     await compras.cambiar(() => [{ id: 'c', monto: 1 }]);
     const aviso = vigilar('movimientos');
@@ -286,7 +286,7 @@ describe('convivir', () => {
     await unRato();
     expect(aviso.mock.calls.at(-1)![0].map((m: { id: string }) => m.id)).toEqual(['a']);
     expect(error).toHaveBeenCalledOnce(); // y queda dicho cuál fue
-    expect(error.mock.calls[0][0]).toContain('mercado');
+    expect(error.mock.calls[0][0]).toContain('compras');
     falla = false;
     await anotar('b');
     await unRato();
@@ -306,7 +306,7 @@ describe('convivir', () => {
   });
 
   it('un módulo puede anotar en lo suyo al enterarse, sin quedarse dando vueltas', async () => {
-    await agregar('finanzas', 'mercado');
+    await agregar('finanzas', 'compras');
     // Mercado guarda, como compra suya, lo último que se gastó en Finanzas. Eso también lo cuelga, y lo oye él mismo.
     let veces = 0;
     soltar.push(

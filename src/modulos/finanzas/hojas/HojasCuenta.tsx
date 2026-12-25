@@ -7,6 +7,7 @@ import { FichaCuenta } from '../../../piezas/EscogerCuenta';
 import Hoja from '../../../piezas/Hoja';
 import { CampoMonto } from '../../../piezas/Monto';
 import Pie from '../../../piezas/Pie';
+import { usePlata } from '../../../piezas/plata';
 import { ajustarSaldo, existeCuenta, ponerCuenta, unirCuentas } from '../cambios';
 import { SIN_FILTRO, useFinanzas } from '../contexto';
 import { filtrar, ordenar, saldo } from '../cuentas';
@@ -15,7 +16,6 @@ import { CLASES } from '../frases';
 import Grande from '../piezas/Grande';
 import HojaMonto from '../piezas/HojaMonto';
 import { BotonNuevo, CabezaDetalle, Fila, Vacio } from '../piezas/partes';
-import { usePlata } from '../piezas/plata';
 import { FUERA, LARGO, PRINCIPAL, type ClaseCuenta, type Cuenta } from '../tipos';
 
 /** Qué clase de cuenta es, si su nombre no lo dice ya. */

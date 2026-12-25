@@ -75,6 +75,10 @@
   width: 66%;
 }
 
+.tarjeta-dibujo .bolsa {
+  width: 84%;
+}
+
 .tarjeta-modulo > p {
   margin-top: 12px;
 }
@@ -141,9 +145,17 @@
   --alto: 112px;
 
   display: flex;
+  justify-self: stretch;
   align-items: flex-end;
   justify-content: center;
-  gap: 22px;
+  gap: 20px;
+}
+
+/* Si no caben, se encogen todos igual. */
+.comienzo-dibujos > .personaje {
+  flex: 0 1 calc(var(--alto) * var(--forma));
+  min-width: 0;
+  height: auto;
 }
 
 /* Al final de «Traer datos». */
