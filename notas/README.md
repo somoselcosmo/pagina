@@ -4,12 +4,11 @@ Aquí pulimos cada idea **antes** de escribir código.
 
 **En qué vamos:** etapa 1 ([01-vision.md](01-vision.md)), **creando módulos**: primero muchos, y después se
 mejoran uno a uno ([el orden](02-modulos.md#el-orden-primero-muchos-módulos)). Por ahora no se piensa en vender.
-- **En `main` está la 0.13.0**, [publicada en GitHub Pages](08-publicar.md). Trae Alimentación, que
+- **En `main` está la 0.13.1**, [publicada en GitHub Pages](08-publicar.md). Trae Alimentación, que
   [es Avocado](12-recuperar-avocado.md), Finanzas [revisada completa](13-finanzas-completa.md),
   [Mercado](18-mercado.md), [Hábitos](19-habitos.md), [Ánimo](20-animo.md), y Inicio y la Tienda con [el mismo estilo](14-mismo-estilo.md).
-- **En la rama está la 0.13.1,** con [el nombre Colmena y su logo](21-nombre-y-logo.md). Falta que yo diga
-  «pásalo a main».
-- **Lo último que llegó a `main`:** [Ánimo](20-animo.md): cómo me siento, como si fuera el clima.
+- **Lo último que llegó a `main`:** [el nombre Colmena y su logo](21-nombre-y-logo.md).
+- **También llegó** [Ánimo](20-animo.md): cómo me siento, como si fuera el clima.
 - **Antes llegó** [Hábitos](19-habitos.md): lo que quiero hacer cada día, en una matera que florece.
 - **También llegó el 25 de diciembre:** [Mercado](18-mercado.md), la lista de lo que falta en la casa. Al terminar la
   compra, el gasto queda en Finanzas con un toque.

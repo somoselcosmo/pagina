@@ -74,3 +74,4 @@ las otras notas hasta que las apruebe.
 | 2026-12-25 | **La 0.13.0 pasa a `main`,** con Ánimo. Me toca probarla en mi celular. |
 | 2026-12-25 | Propuse el nombre **Colmena** y mandé dos ideas de logo. Claude las revisó y dibujó otras dos ([21](21-nombre-y-logo.md)). Falta que yo escoja el logo. No está en la app. |
 | 2026-12-25 | **Decidido el logo: la C,** cinco celdas y el espacio para la que sigue. Programado en la versión 0.13.1, en la rama: la app se llama **Colmena** y cambia de ícono ([21](21-nombre-y-logo.md)). Falta que yo diga «pásalo a main». |
+| 2026-12-25 | **La 0.13.1 pasa a `main`:** la app se llama Colmena y tiene la C de ícono. Me toca mirar si el ícono cambia en mi celular ([21](21-nombre-y-logo.md)). |

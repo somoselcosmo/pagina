@@ -1,7 +1,7 @@
 # El nombre Colmena y el logo (0.13.1)
 
 **Decidido el 25 de diciembre de 2026:** la app se llama **Colmena** y el logo es **la C**.
-Está en la rama. Falta que yo diga «pásalo a main».
+Está en `main` desde ese mismo día.
 
 ## El nombre
 Es corto, fácil de recordar y explica la app: cada módulo es una celda.
