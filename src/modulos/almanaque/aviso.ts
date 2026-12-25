@@ -1,5 +1,5 @@
 import { ajustes } from '../../base/ajustes';
-import { CAJON_AVISO, enPalabras, ETIQUETA, leerAviso, paraMostrar, type AvisoDelDia, type PorHacer } from '../../base/avisoDelDia';
+import { CAJON_AVISO, enPalabras, ETIQUETA, leerAviso, paraMostrar, porDelante, type AvisoDelDia, type PorHacer } from '../../base/avisoDelDia';
 import { crearCajon } from '../../base/cajon';
 import { hoyISO, mayuscula, sumarDias } from '../../base/fechas';
 import { cadaMinuto } from '../../base/useHoy';
@@ -107,8 +107,9 @@ export async function apagar() {
 
 /** Muestra uno ya mismo, con lo primero que haya por hacer. */
 export async function probar() {
-  const hoy = hoyISO();
-  const [dia, l] = Object.entries(deAhora()).sort(([a], [b]) => (a < b ? -1 : 1))[0] ?? [hoy, [{ dice: 'así se ve el aviso', hora: '' }]];
+  const [hoy, dias] = [hoyISO(), deAhora()];
+  dias[hoy] = porDelante(dias[hoy], new Date());
+  const [dia, l] = Object.entries(dias).filter(([, l]) => l.length).sort(([a], [b]) => (a < b ? -1 : 1))[0] ?? [hoy, [{ dice: 'así se ve el aviso', hora: '' }]];
   const dicho = enPalabras(l, dia, mayuscula(elDia(dia, hoy)));
   await (await registro())?.showNotification(dicho.titulo, paraMostrar(dicho, 'almanaque'));
 }

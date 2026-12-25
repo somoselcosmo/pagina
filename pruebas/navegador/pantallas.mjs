@@ -4,7 +4,7 @@
  * para el dedo y botones tapados. Las de Alimentación no van aquí: son las de Avocado, y
  * igual-a-avocado.mjs revisa que salgan iguales.
  */
-import { comoAvocado, ejemplo, ejemploAnimo, ejemploCasa, ejemploComida, ejemploCompleto, ejemploHabitos, ejemploMercado, marcaDe } from '../ejemplo.mjs';
+import { comoAvocado, ejemplo, ejemploAlmanaque, ejemploAnimo, ejemploCasa, ejemploComida, ejemploCompleto, ejemploHabitos, ejemploMercado, marcaDe, nota } from '../ejemplo.mjs';
 import { ALIMENTOS, correr, HOY, prueba } from './ayuda.mjs';
 
 const sencillo = ejemplo(HOY);
@@ -14,6 +14,7 @@ const mercado = ejemploMercado(HOY, { lista: 'tienda' });
 const habitos = ejemploHabitos(HOY);
 const animo = ejemploAnimo(HOY, { deHoy: ['ventarron'] });
 const casa = ejemploCasa(HOY);
+const almanaque = ejemploAlmanaque(HOY);
 
 /** Lo más grande y largo que la app deja escribir. */
 function exagerado() {
@@ -120,6 +121,24 @@ function casaExagerada() {
   return d;
 }
 
+/** Doce cosas para hoy, a lápiz y con todo lo que se deja escribir, las de ayer sin tachar, y lo que se repite de todas las maneras. */
+function almanaqueExagerado() {
+  const largo = 'Supercalifragilisticoespialidosamentedeliciosoconquesoyarrozcongandulesycocopues'.slice(0, 80);
+  const frase = 'Acompañar a la tía Hermenegilda a la cita con el especialista del otro lado del río';
+  const a = (n) => new Date(Date.parse(`${HOY}T12:00:00Z`) + n * 864e5).toISOString().slice(0, 10);
+  const suelta = (i, x) => nota(`g-${i}`, (i % 3 ? frase : largo).slice(0, 80 - (i % 7)), HOY, x);
+  return {
+    version: 1,
+    notas: [
+      ...Array.from({ length: 8 }, (_, i) => suelta(i, { hora: i % 2 ? '' : `${10 + i}:45`, hechas: i % 4 === 3 ? [HOY] : [] })),
+      ...['dia', 'semana', 'dos', 'mes', 'ano'].map((repite, i) => nota(`g-r${i}`, frase.slice(0, 80), a(-400), { repite, hora: '22:30', dias: repite === 'semana' ? [0, 1, 2, 3, 4, 5, 6] : [] })),
+      nota('g-ayer', largo, a(-3)), nota('g-ayer2', frase.slice(0, 80), a(-2)),
+      ...Array.from({ length: 6 }, (_, i) => nota(`g-m${i}`, frase.slice(0, 80), a(3), { hora: '23:50' })),
+    ],
+    pegada: HOY, sellos: { animo: true },
+  };
+}
+
 /**
  * Corre dentro de la página: devuelve la lista de problemas de lo que se está viendo.
  * A mitad de una pantalla larga basta con soloEncimados: lo demás se mide aunque no se vea.
@@ -131,13 +150,15 @@ function revisar([SE_DESLIZA, soloEncimados]) {
   const nombre = (el) => `<${el.tagName.toLowerCase()} class="${el.className?.baseVal ?? el.className}"> «${(el.getAttribute('aria-label') || el.textContent || '').trim().slice(0, 50)}»`;
   const seVe = (el) => {
     const r = el.getBoundingClientRect();
-    return r.width > 0 && r.height > 0 && !el.closest('.oculto, [inert], .tabla-corre') && el.checkVisibility({ visibilityProperty: true });
+    // En El almanaque, los de hojear solo se ven al llegar con el teclado, y el número que se transparenta es un adorno.
+    return r.width > 0 && r.height > 0 && !el.closest('.oculto, [inert], .tabla-corre, .al-hojear, .al-transparenta') && el.checkVisibility({ visibilityProperty: true });
   };
   const todos = [...capa.querySelectorAll('*')].filter(seVe);
   if (document.scrollingElement.scrollWidth > innerWidth + 1) malas.add('la página se corre hacia los lados');
 
   for (const el of soloEncimados ? [] : todos) {
-    if (el.parentElement.closest('.filtros, .v-oficios, .t-cuadro')) continue; // esos se corren hacia los lados, y el cuadro del trapo recorta lo suyo
+    // Esos se corren hacia los lados. El cuadro del trapo y los dibujos de El almanaque recortan lo suyo.
+    if (el.parentElement.closest('.filtros, .v-oficios, .t-cuadro, .al-paisaje, .al-tendedero')) continue;
     const r = el.getBoundingClientRect();
     if (r.right > marco.right + 1 || r.left < marco.left - 1) malas.add(`se sale de la pantalla: ${nombre(el)}`);
     const textos = [...el.childNodes].filter((n) => n.nodeType === 3 && n.textContent.trim());
@@ -257,11 +278,11 @@ const TAMANOS = [
   ['412×915', { ancho: 412, alto: 915 }],
   ['acostado, 740×360', { ancho: 740, alto: 360 }],
 ];
-const NOMBRE_LARGO = { version: 1, modulos: ['finanzas', 'alimentacion', 'mercado', 'habitos', 'animo', 'casa'], desde: `${HOY}T05:00:00.000Z`, ultimaCopia: `${HOY}T05:00:00.000Z`, nombre: 'Supercalifragilisticoespialido' };
+const NOMBRE_LARGO = { version: 1, modulos: ['finanzas', 'alimentacion', 'mercado', 'habitos', 'animo', 'casa', 'almanaque'], desde: `${HOY}T05:00:00.000Z`, ultimaCopia: `${HOY}T05:00:00.000Z`, nombre: 'Supercalifragilisticoespialido' };
 const VARIANTES = [
-  ['', { datos: sencillo, comida, mercado, habitos, animo, casa }, 16],
-  [', datos exagerados', { datos: exagerado(), comida: comidaExagerada(), mercado: mercadoExagerado(), habitos: habitosExagerados(), animo: animoExagerado(), casa: casaExagerada(), ajustes: NOMBRE_LARGO }, 16],
-  [', letra grande', { datos: completo, comida, mercado, habitos, animo, casa }, 22],
+  ['', { datos: sencillo, comida, mercado, habitos, animo, casa, almanaque }, 16],
+  [', datos exagerados', { datos: exagerado(), comida: comidaExagerada(), mercado: mercadoExagerado(), habitos: habitosExagerados(), animo: animoExagerado(), casa: casaExagerada(), almanaque: almanaqueExagerado(), ajustes: NOMBRE_LARGO }, 16],
+  [', letra grande', { datos: completo, comida, mercado, habitos, animo, casa, almanaque }, 22],
 ];
 
 /** Lo que se desliza hacia abajo en cada pantalla. */
@@ -289,8 +310,8 @@ async function recorrer({ p, sinHoja }, letra) {
   /** Que termine de abrir o de moverse, y que lo que se acaba de tocar vuelva a su tamaño. */
   const quieto = async () => {
     await p.waitForTimeout(60);
-    // El cielo de Ánimo y la ropa de La casa se mueven un rato, y no corren nada de su sitio.
-    await p.waitForFunction(() => !document.querySelector('button:active') && !document.getAnimations().some((a) => a.playState === 'running' && !a.effect.target?.closest('.a-cielo, .a-abrigo') && !(a.effect.target?.closest('.o-casa') && a.effect.getComputedTiming().endTime === Infinity)));
+    // El cielo de Ánimo, la ropa de La casa y lo de El almanaque se mueven un rato, y no corren nada de su sitio.
+    await p.waitForFunction(() => !document.querySelector('button:active') && !document.getAnimations().some((a) => a.playState === 'running' && !a.effect.target?.closest('.a-cielo, .a-abrigo') && !(a.effect.target?.closest('.o-casa, .al-contenido') && a.effect.getComputedTiming().endTime === Infinity)));
   };
   return {
     async mirar(donde) {
@@ -333,7 +354,7 @@ async function finanzas(t, letra) {
   await mirar('Inicio');
   await tocar('Tienda');
   await mirar('Tienda');
-  for (const m of ['Finanzas', 'Alimentación', 'Mercado', 'Hábitos', 'Ánimo', 'La casa']) {
+  for (const m of ['Finanzas', 'Alimentación', 'Mercado', 'Hábitos', 'Ánimo', 'La casa', 'El almanaque']) {
     await tocar(`Ver qué trae ${m}`);
     await mirar(`Ficha de ${m}`);
     await cerrar();
@@ -703,6 +724,68 @@ async function deCasa(t, letra) {
   await mirar('Una garantía nueva, sin nada');
   terminar();
 }
+
+async function deAlmanaque(t, letra) {
+  const { p, tocar, escoger } = t;
+  const { mirar, ir, subir, cerrar, terminar } = await recorrer(t, letra);
+  const enHoja = (nombre) => p.locator('.hoja-fondo:not(.saliendo) .hoja').last().getByRole('button', { name: nombre, exact: true });
+  const pasar = (cual) => p.getByRole('button', { name: new RegExp(`^Hoja ${cual}`) }).evaluate((b) => b.click());
+  await tocar('Abrir El almanaque');
+  await mirar('La hoja de hoy');
+  for (let i = 0; i < 2; i++) await pasar('siguiente');
+  await mirar('Una hoja que falta');
+  for (let i = 0; i < 3; i++) await pasar('anterior');
+  await mirar('La de ayer, por detrás');
+  await pasar('anterior');
+  await mirar('Una de antes, por detrás');
+  await tocar('Hoy');
+  await subir();
+  await p.locator('.al-mes').tap();
+  await mirar('El mes');
+  await subir();
+  await tocar('Mes siguiente');
+  await mirar('Otro mes');
+  await subir();
+  await p.locator('.al-mes').tap();
+  await ir('Semana');
+  await mirar('La semana');
+  await subir();
+  const pase = p.locator('.al-pasar').first();
+  if (await pase.count()) {
+    await pase.tap();
+    await mirar('La semana, pasando algo');
+    await tocar('Dejarla ahí');
+  }
+  await ir('Anotar');
+  await mirar('Anotar');
+  await enHoja('Guardar').tap();
+  await mirar('Anotar, sin escribir nada');
+  await p.getByLabel('Qué vas a anotar').fill('Desparasitar a Mota los martes, miércoles y jueves a las 10 y media de la noche');
+  await mirar('Anotar, con lo que se entendió');
+  await enHoja('Cada año').tap();
+  await enHoja('Dejarlo como lo escribí').tap();
+  await mirar('Anotar, como se escribió');
+  await p.keyboard.press('Escape');
+  await t.sinHoja();
+  await p.locator('.aviso').waitFor({ state: 'detached', timeout: 12_000 });
+  await ir('Hoja');
+  await subir();
+  await p.locator('.al-cambiar').last().tap();
+  await mirar('Cambiar');
+  const solo = p.getByRole('radio', { name: 'Solo la de este día' });
+  if (await solo.count()) {
+    await escoger('Solo la de este día');
+    await mirar('Cambiar, solo la de ese día');
+  }
+  await cerrar();
+  await tocar('Quién pone su sello, y el aviso');
+  await mirar('Quién pone su sello');
+  await p.locator('.al-aviso').getByRole('switch').tap();
+  await p.locator('.al-aviso .error').waitFor();
+  await mirar('El aviso, si no se puede');
+  await cerrar();
+  terminar();
+}
 const hojaGuardar = (p) => p.locator('.hoja-fondo:not(.saliendo) .hoja').last().getByRole('button', { name: 'Guardar', exact: true });
 
 /** Lo que se ve la primera vez, y traer los datos de Avocado desde los Ajustes. */
@@ -814,6 +897,19 @@ async function primeraVez(t, letra, suyo) {
   await mirar('Inicio, con lo primero de La casa');
   await tocar('Abrir La casa');
   await mirar('La casa, con lo primero');
+  await tocar('Volver');
+  await agregar('El almanaque');
+  await mirar('Inicio, con El almanaque sin nada');
+  await tocar('Abrir El almanaque');
+  await mirar('El almanaque, con lo de los otros');
+  await tocar('Quién pone su sello, y el aviso');
+  await mirar('Quién pone su sello, la primera vez');
+  await p.keyboard.press('Escape');
+  await t.sinHoja();
+  await p.locator('.al-mes').tap();
+  await mirar('El mes sin nada');
+  await ir('Semana');
+  await mirar('La semana, con lo de los otros');
   terminar();
 }
 
@@ -825,6 +921,7 @@ for (const [tamano, medidas] of TAMANOS) {
     prueba(`Hábitos en ${tamano}${variante}`, { ...opciones, ...lleno }, (t) => deHabitos(t, letra));
     prueba(`Ánimo en ${tamano}${variante}`, { ...opciones, ...lleno }, (t) => deAnimo(t, letra));
     prueba(`La casa en ${tamano}${variante}`, { ...opciones, ...lleno }, (t) => deCasa(t, letra));
+    prueba(`El almanaque en ${tamano}${variante}`, { ...opciones, ...lleno }, (t) => deAlmanaque(t, letra));
     prueba(`Por primera vez en ${tamano}${variante}`, opciones, (t) => primeraVez(t, letra, lleno.comida));
   }
 }

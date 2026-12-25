@@ -188,6 +188,9 @@ prueba('la primera vez baja solo la base, y cada módulo baja al agregarlo', { s
   await tocar('Agregar La casa');
   await aviso('La casa ya está en Inicio');
   igual(s.modulosPedidos().toSorted(), [...DOS, 'mercado', 'habitos', 'animo', 'casa'].toSorted());
+  await tocar('Agregar El almanaque');
+  await aviso('El almanaque ya está en Inicio');
+  igual(s.modulosPedidos().toSorted(), [...DOS, 'mercado', 'habitos', 'animo', 'casa', 'almanaque'].toSorted());
   // Apenas dice que ya está, ya sirve sin internet: no hay que esperar nada más.
   const q = await abrirSinInternet(p, contexto, s);
   const d = dedos(q);
@@ -202,6 +205,9 @@ prueba('la primera vez baja solo la base, y cada módulo baja al agregarlo', { s
   await d.tocar('Abrir Ánimo');
   await q.locator('.a-vuela .cometa').waitFor();
   await d.tocar('Volver a Inicio');
+  await d.tocar('Abrir El almanaque');
+  await q.locator('.al-taco').waitFor();
+  await d.tocar('Volver');
   await d.tocar('Abrir Alimentación');
   await alimentacionAbierta(q);
 });

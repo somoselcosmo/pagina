@@ -128,10 +128,9 @@ export async function girar(p, rueda, valor) {
 }
 
 /** Corre el dedo por la pantalla, de un punto a otro. `alFinal` mira cómo va antes de levantarlo. */
-export async function arrastrar(p, [x, y], [x2, y2], { ms = 160, alFinal } = {}) {
+export async function arrastrar(p, [x, y], [x2, y2], { ms = 160, pasos = 8, alFinal } = {}) {
   const cdp = await p.context().newCDPSession(p);
   const dedo = (type, ...touchPoints) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints });
-  const pasos = 8;
   await dedo('touchStart', { x, y });
   for (let i = 1; i <= pasos; i++) {
     await p.waitForTimeout(ms / pasos);

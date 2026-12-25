@@ -144,17 +144,16 @@
   margin: 12px 0 0 -54px;
 }
 
-/* La primera vez: los módulos, todavía sin pintar, de a tres por renglón. */
+/* La primera vez: los módulos, todavía sin pintar. Tres arriba y cuatro abajo, centrados. */
 .comienzo-dibujos {
-  --alto: min(80px, 20vw);
+  --alto: min(70px, 17.5vw);
 
-  display: grid;
-  grid-template-columns: repeat(3, auto);
-  justify-self: stretch;
+  display: flex;
+  flex-wrap: wrap;
   justify-content: center;
   align-items: end;
-  justify-items: center;
-  gap: 18px min(30px, 6vw);
+  gap: 18px calc(var(--alto) * 0.24);
+  max-width: calc(var(--alto) * 4.27);
 }
 
 .comienzo-dibujos > .personaje {

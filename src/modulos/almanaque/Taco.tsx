@@ -1,4 +1,5 @@
 import { useEffect, useImperativeHandle, useLayoutEffect, useRef, type PointerEvent, type ReactNode, type Ref } from 'react';
+import { sinRodar } from '../../base/dedo';
 import { sumarDias } from '../../base/fechas';
 import { sinMovimiento } from '../../base/movimiento';
 import { enVozAlta } from './HojaDia';
@@ -90,6 +91,7 @@ export default function Taco({ dia, debajo, arrancable, pinta, alPasar, alArranc
     caja.current!.closest('.contenido')!.scrollTop = 0;
   }, [dia]);
 
+  useEffect(() => sinRodar(caja.current!, () => !!dedo.current?.va), []);
   // Con muchas cosas la hoja es más alta que la pantalla. Arriba del todo, jalar arranca; más abajo, el dedo sube y baja.
   useEffect(() => {
     const rueda = caja.current!.closest<HTMLElement>('.contenido')!;

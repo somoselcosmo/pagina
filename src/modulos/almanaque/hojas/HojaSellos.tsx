@@ -26,7 +26,7 @@ const DE_ANIMO = 'Por detrás, cómo estuvo tu cielo; y a veces, al pie, algo de
 const FALTA: Record<Exclude<Falta, 'nada'>, string> = {
   navegador: 'Este navegador no sabe avisar con la app cerrada. Chrome, en Android, sí.',
   permiso: `El celular tiene bloqueados los avisos de ${NOMBRE}. Se prenden en los ajustes del celular, en Notificaciones.`,
-  instalar: 'Para que avise con la app cerrada tiene que estar instalada en el celular. Si la acabas de instalar, úsala un par de días y vuelve a intentarlo.',
+  instalar: 'Para que avise con la app cerrada tiene que estar instalada en el celular. Si ya lo está, úsala un par de días y vuelve a intentarlo. Si sigue igual, es que tu navegador no lo permite.',
 };
 
 /** Quién pone su sello en las hojas, y el aviso de una vez al día. */

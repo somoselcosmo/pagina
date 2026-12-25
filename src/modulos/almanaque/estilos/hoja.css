@@ -173,7 +173,7 @@
   gap: 4px;
   max-width: 76px;
   font-weight: 700;
-  font-size: 0.8rem;
+  font-size: min(0.8rem, 4.7cqw);
   line-height: 1.15;
   color: var(--tinta-2);
 }
@@ -203,7 +203,7 @@
   flex: 1;
   min-width: 0;
   display: grid;
-  grid-template-columns: 34px minmax(0, 1fr) auto;
+  grid-template-columns: 34px minmax(0, 1fr);
   align-items: center;
   gap: 10px;
   min-height: 44px;
@@ -227,10 +227,20 @@
   }
 }
 
-.al-que {
+/* La hora o la plata van al lado. Si así se partiría una palabra, bajan al renglón de abajo. */
+.al-dice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 10px;
   min-width: 0;
+}
+
+.al-que {
+  flex: 1 1 0;
+  max-width: 100%;
   line-height: 1.2;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
 }
 
 .al-que small {
@@ -259,6 +269,7 @@
 }
 
 .al-lado {
+  margin-left: auto;
   white-space: nowrap;
 }
 

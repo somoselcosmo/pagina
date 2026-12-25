@@ -29,11 +29,13 @@ export function Renglon({ cosa: c, hoja, orden = 0, pasar }: PropsRenglon) {
   const dentro = (
     <>
       {c.de !== 'yo' ? <Sello de={c.de} id={c.id} /> : esFiesta(c.que) ? <Torta /> : <Cuadrito />}
-      <span className="al-que">
-        <span>{c.que}</span>
-        {debajo && <small>{debajo}</small>}
+      <span className="al-dice">
+        <span className="al-que">
+          <span>{c.que}</span>
+          {debajo && <small>{debajo}</small>}
+        </span>
+        {lado && <span className="al-lado">{lado}</span>}
       </span>
-      {lado && <span className="al-lado">{lado}</span>}
     </>
   );
   return (
@@ -147,10 +149,8 @@ export function Respaldo({ fecha }: { fecha: string }) {
               <li key={id} className="al-suya" data-de={de}>
                 <button type="button" onClick={() => irA(de)}>
                   <Sello de={de} id={id} />
-                  <span className="al-que">
-                    {dice}
-                    <span className="oculto">. Ver en {modulo(de).nombre}</span>
-                  </span>
+                  <span className="al-que">{dice}</span>
+                  <span className="oculto">. Ver en {modulo(de).nombre}</span>
                 </button>
               </li>
             ),

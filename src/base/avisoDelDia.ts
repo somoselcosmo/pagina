@@ -57,6 +57,9 @@ export function enPalabras(l: readonly PorHacer[], dia: string, cuando: string):
   return { titulo: `${cuando}: ${primera}`, texto: debajo.length ? `También ${enLista(debajo)}` : '', dia };
 }
 
+/** De lo de hoy, lo que todavía no ha pasado. Lo que no tiene hora se puede dejar por fuera. */
+export const porDelante = (l: readonly PorHacer[] = [], ahora: Date, sinHora = true) => l.filter((x) => (x.hora ? x.hora > horaDe(ahora) : sinHora));
+
 /** De nueve de la noche a siete de la mañana no se avisa. Desde las seis de la tarde ya se habla de mañana. */
 const [ABRE, TARDE, CIERRA] = [7, 18, 21];
 
@@ -64,8 +67,8 @@ const [ABRE, TARDE, CIERRA] = [7, 18, 21];
 export function loQueSeAvisa(a: AvisoDelDia, ahora: Date): Dicho | undefined {
   const [hoy, h] = [isoDe(ahora), ahora.getHours()];
   if (!a.prendido || h < ABRE || h >= CIERRA || a.ultimo.salio === hoy) return undefined;
-  // Lo de hoy que ya pasó no se avisa; por la tarde, solo lo que todavía tiene su hora por delante.
-  const deHoy = (a.dias[hoy] ?? []).filter((x) => (x.hora ? x.hora > horaDe(ahora) : h < TARDE));
+  // Por la tarde, de hoy solo se dice lo que tiene hora.
+  const deHoy = porDelante(a.dias[hoy], ahora, h < TARDE);
   if (deHoy.length && a.ultimo.dia < hoy) return enPalabras(deHoy, hoy, 'Hoy');
   const manana = sumarDias(hoy, 1);
   const deManana = h < TARDE ? [] : (a.dias[manana] ?? []);

@@ -2,7 +2,7 @@
 
 .al-un-mes {
   flex: none;
-  padding: 8px 8px 4px;
+  padding: 8px 6px 4px;
   animation: aparecer 0.2s ease-out;
 }
 
@@ -25,21 +25,30 @@
 }
 
 .al-cuadros {
-  gap: 11px 4px;
+  row-gap: 11px;
 }
 
+/* El papelito va un poco más angosto que el botón: así, en un celular pequeño, el dedo tiene sus 44 píxeles. */
 .al-dia {
   position: relative;
+  isolation: isolate;
   display: grid;
   justify-items: center;
   align-content: start;
   height: 50px;
   padding-top: 7px;
+  color: var(--tinta);
+  transition: transform 0.12s ease;
+}
+
+.al-dia::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0 2px;
   border-radius: 2px 2px 7px 7px;
   background: linear-gradient(var(--papel-2), var(--papel) 7px);
-  color: var(--tinta);
   box-shadow: 0 2px 4px rgb(10 4 30 / 0.2);
-  transition: transform 0.12s ease;
 }
 
 .al-dia:active {
@@ -68,7 +77,7 @@
 }
 
 /* Ya se arrancó: queda el cartón. */
-.al-dia[data-paso] {
+.al-dia[data-paso]::before {
   background: color-mix(in srgb, var(--panel-suave), transparent 45%);
   box-shadow: none;
 }
@@ -87,7 +96,7 @@
 }
 
 /* Los del mes de antes y los del que sigue. */
-.al-dia[data-otro]:not([data-paso]) {
+.al-dia[data-otro]:not([data-paso])::before {
   background: color-mix(in srgb, var(--papel), var(--papel-2) 55%);
 }
 
@@ -95,7 +104,7 @@
 .al-dia[data-mia]::after {
   content: '';
   position: absolute;
-  right: 0;
+  right: 2px;
   bottom: 0;
   width: 13px;
   height: 13px;
@@ -127,7 +136,7 @@
   position: relative;
   z-index: 1;
   height: 12px;
-  margin: -9px 2px 0;
+  margin: -9px 4px 0;
   pointer-events: none;
 }
 

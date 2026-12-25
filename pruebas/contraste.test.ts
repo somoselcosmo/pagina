@@ -3,6 +3,9 @@ import css from '../src/estilos/base.css?raw';
 import deTodos from '../src/estilos/colores.css?raw';
 import deAvocado from '../src/modulos/alimentacion/avocado/estilos.css?raw';
 import porFuera from '../src/modulos/alimentacion/porFuera.css?raw';
+import papel from '../src/modulos/almanaque/estilos/papel.css?raw';
+import { CIELOS } from '../src/modulos/almanaque/paisajes';
+import deAlmanaque from '../src/modulos/almanaque/porFuera.css?raw';
 import deAnimo from '../src/modulos/animo/porFuera.css?raw';
 import nevera from '../src/modulos/casa/estilos/nevera.css?raw';
 import deCasa from '../src/modulos/casa/porFuera.css?raw';
@@ -146,6 +149,42 @@ it.each([['claro', '.n-nevera {'], ['oscuro', ":root[data-tema='oscuro'] .n-neve
   const c = leer(puerta);
   expect(lata).toHaveLength(4);
   for (const fondo of lata) for (const letra of ['rotulo', 'rotulo-2']) expect(contraste(c[letra], fondo), `${letra} sobre ${fondo}`).toBeGreaterThanOrEqual(4.5);
+});
+
+// ---------- El almanaque ----------
+
+const QUIENES = ['finanzas', 'alimentacion', 'mercado', 'habitos', 'animo', 'casa'];
+/** Cómo queda un color encima de otro, si solo tapa una parte. */
+const mezcla = (a: string, b: string, parte: number) => `#${[1, 3, 5].map((i) => Math.round(parseInt(a.slice(i, i + 2), 16) * parte + parseInt(b.slice(i, i + 2), 16) * (1 - parte)).toString(16).padStart(2, '0')).join('')}`;
+/** La tinta con que cada módulo pone su sello: sobre el papel, o por fuera de él. */
+const tintas = (desde: string) => Object.fromEntries(QUIENES.map((de) => [`tinta-de-${de}`, bloque(papel, `${desde} [data-de='${de}'] {`).s]));
+const cartonClaro: Colores = { ...claro, ...bloque(deAlmanaque, '.modulo-almanaque {'), ...bloque(papel, '.modulo-almanaque {'), ...tintas('\n.modulo-almanaque') };
+const cartonOscuro: Colores = { ...cartonClaro, ...oscuro, ...bloque(deAlmanaque, ":root[data-tema='oscuro'] .modulo-almanaque {"), ...bloque(papel, ":root[data-tema='oscuro'] .modulo-almanaque {") };
+const DE_TINTA = QUIENES.map((de) => `tinta-de-${de}`);
+const EN_EL_PAPEL: Pares = ['tinta', 'tinta-2', 'roja', 'grafito', 'grafito-2', ...DE_TINTA].map((x) => [x, 'papel']);
+for (const [tema, colores] of [['claro', cartonClaro], ['oscuro', cartonOscuro]] as const) medir(`El almanaque, ${tema}`, colores, [...TEXTOS, ...EN_EL_PAPEL], [...FORMAS, ['vivo', 'panel']]);
+/** Por fuera del papel, en la semana, los sellos y la tarjeta de Inicio. */
+const POR_FUERA: Pares = ['grafito', 'grafito-2', ...DE_TINTA].flatMap((x): Pares => [[x, 'fondo'], [x, 'panel']]);
+medir('El almanaque, por fuera del papel, claro', cartonClaro, POR_FUERA, []);
+medir('El almanaque, por fuera del papel, oscuro', { ...cartonOscuro, ...bloque(papel, "\n:root[data-tema='oscuro'] .al-afuera {"), ...tintas("\n:root[data-tema='oscuro'] .al-afuera") }, POR_FUERA, []);
+
+describe('contraste en El almanaque', () => {
+  it.each(Object.entries(CIELOS))('el título se lee en el cielo del mes %s', (_, { arriba, medio, tinta = '#ffffff' }) => {
+    for (const cielo of [arriba, medio ?? arriba]) expect(contraste(tinta, cielo)).toBeGreaterThanOrEqual(4.5);
+  });
+  it('lo tachado se alcanza a leer', () => {
+    for (const c of [cartonClaro, cartonOscuro]) for (const x of ['grafito', ...DE_TINTA]) expect(contraste(mezcla(c[x], c.papel, 0.78), c.papel), x).toBeGreaterThanOrEqual(3);
+  });
+  it('la tira del mes, el día de hoy en la semana y la esquina doblada', () => {
+    for (const morado of papel.match(/--tira: [^;]*/g)!.flatMap((x) => x.match(/#[0-9a-f]{6}/g)!)) expect(contraste('#ffffff', morado), morado).toBeGreaterThanOrEqual(4.5);
+    for (const c of [cartonClaro, cartonOscuro]) expect([contraste('#5a37ac', c.papel), contraste('#2a1a58', c.bajo)].every((x) => x >= 4.5)).toBe(true);
+  });
+  it('en el mes, los días que ya se arrancaron', () => {
+    for (const [c, roja] of [[cartonClaro, mezcla(cartonClaro.roja, cartonClaro['texto-2'], 0.7)], [cartonOscuro, mezcla('#ff8d8d', cartonOscuro['texto-2'], 0.6)]] as const) {
+      const fondo = mezcla(c['panel-suave'], c.fondo, 0.55);
+      expect([contraste(c['texto-2'], fondo), contraste(roja, fondo)].map((x) => x >= 4.5)).toEqual([true, true]);
+    }
+  });
 });
 
 // ---------- Alimentación, vista desde Inicio y la Tienda ----------

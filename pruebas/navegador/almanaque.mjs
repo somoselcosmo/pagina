@@ -1,6 +1,6 @@
 /* El almanaque en un celular simulado: anotar como se habla, tachar, arrancar la hoja, la semana, el mes y los sellos. */
-import { ejemploAlmanaque, ejemploAnimo, ejemploCasa, ejemploCompleto, nota } from '../ejemplo.mjs';
-import { arrastrar, cierto, correr, dice, enFecha, guardado, igual, prueba, texto, traerPlaywright } from './ayuda.mjs';
+import { ejemploAlmanaque, ejemploAnimo, ejemploCasa, ejemploComida, ejemploCompleto, nota } from '../ejemplo.mjs';
+import { abierta, ALIMENTOS, arrastrar, cierto, correr, dedos, dice, enFecha, guardado, guardarApp, HOY, igual, prueba, sembrar, texto, traerPlaywright } from './ayuda.mjs';
 
 const VIERNES = '2026-12-25'; // y Navidad
 const VACIO = { version: 1, notas: [], pegada: '', sellos: {} };
@@ -129,7 +129,7 @@ prueba('de lado se hojea, y por detrás se ve cómo fue el día', { ...enFecha(V
   await jalar(p, [0.2, 120], [0.8, 130]);
   await seVe(p, 25);
   // Un empujón corto y rápido también la pasa; uno corto y lento, no.
-  await jalar(p, [0.6, 120], [0.45, 122], { ms: 60 });
+  await jalar(p, [0.6, 120], [0.45, 122], { ms: 60, pasos: 3 });
   await seVe(p, 26);
   await jalar(p, [0.6, 120], [0.45, 122], { ms: 500 });
   await p.waitForTimeout(400);
@@ -337,6 +337,19 @@ prueba('los sellos: lo de los otros sale solo, se va a verlo y se vuelve a la mi
   await tarjeta(p).waitFor();
 });
 
+prueba('de un sello de Alimentación, que va aparte, también se vuelve a la misma hoja', { ...enFecha(VIERNES), almanaque: ejemploAlmanaque(VIERNES), comida: ejemploComida(VIERNES, ALIMENTOS) }, async (x) => {
+  const { p, tocar, atras } = x;
+  await entrar(x);
+  await jalar(p, [0.2, 120], [0.8, 130]);
+  await seVe(p, 24);
+  await tocar(/^Tomaste 7 vasos de agua/);
+  await p.locator('#root .resumen').waitFor();
+  await atras();
+  await seVe(p, 24);
+  await tocar('Volver');
+  await tarjeta(p).waitFor();
+});
+
 prueba('las cifras tapadas en Finanzas también van tapadas aquí', { ...enFecha(VIERNES), almanaque: ejemploAlmanaque(VIERNES), datos: ejemploCompleto(VIERNES), antesDeAbrir: async (p) => (await enFecha(VIERNES).antesDeAbrir(p), p.addInitScript(() => localStorage.setItem('finanzas.oculta', 'si'))) }, async (x) => {
   const { p } = x;
   await entrar(x);
@@ -383,6 +396,121 @@ prueba('sola también sirve: sin otros módulos no los menciona', { ...enFecha(V
   await tocar('Quién pone su sello, y el aviso');
   await dice(hoja(p).locator('.suave').first(), 'Cuando agregues otros módulos, lo que toque en ellos sale en su hoja con un sello.');
   igual(await hoja(p).getByRole('switch').count(), 1);
+});
+
+prueba('el aviso de una vez al día: llega con la app cerrada, sin plata y sin nada de Ánimo', {}, async ({ url }) => {
+  // El navegador de las otras pruebas no deja mostrar avisos: este sí. Con la app cerrada, la hora es la del equipo.
+  const nav = await traerPlaywright().chromium.launch({ channel: 'chromium', env: { ...process.env, TZ: 'America/Bogota' } });
+  try {
+    const c = await nav.newContext({ viewport: { width: 390, height: 844 }, locale: 'es-CO', timezoneId: 'America/Bogota', isMobile: true, hasTouch: true, permissions: ['notifications'] });
+    const p = await c.newPage();
+    p.setDefaultTimeout(5000);
+    // Sin instalar la app, el navegador no la despierta. Aquí se hace como si ya lo estuviera.
+    await p.addInitScript(() => {
+      const register = PeriodicSyncManager.prototype.register;
+      PeriodicSyncManager.prototype.register = async function (...a) {
+        if (!window.instalada) return register.apply(this, a);
+        window.pidio = a;
+      };
+    });
+    const abrir = async () => (await p.goto(`${url}/`), await abierta(p));
+    await abrir();
+    const { tocar, aviso, sinHoja } = dedos(p);
+    const notasDeHoy = [nota('a', 'Llamar a la tía Nubia', HOY), nota('b', 'Comprar bombillos', HOY)];
+    await sembrar(p, { almanaque: { ...VACIO, pegada: HOY, sellos: { animo: true }, notas: notasDeHoy }, finanzas: ejemploCompleto(HOY), animo: ejemploAnimo(HOY) });
+    await abrir();
+    await guardarApp(p);
+    const escrito = async () => (await guardado(p, 'aviso')) ?? { prendido: false, dias: {} };
+
+    await tocar('Abrir El almanaque');
+    await tocar('Quién pone su sello, y el aviso');
+    const interruptor = hoja(p).locator('.al-aviso').getByRole('switch');
+    igual([await interruptor.isChecked(), await escrito()], [false, { prendido: false, dias: {} }], 'empieza apagado');
+    await interruptor.tap();
+    await p.getByText('tiene que estar instalada en el celular').waitFor();
+    igual([await interruptor.isChecked(), (await escrito()).prendido], [false, false]);
+    await p.evaluate(() => (window.instalada = true));
+    await interruptor.tap();
+    await p.getByText('El celular todavía no ha despertado a').waitFor();
+    igual([await interruptor.isChecked(), await p.evaluate(() => window.pidio)], [true, ['aviso-del-dia', { minInterval: 6 * 60 * 60 * 1000 }]]);
+    const dias = (await escrito()).dias;
+    igual(dias[HOY].map((x) => x.dice), ['Llamar a la tía Nubia', 'Comprar bombillos', 'Suscripción de cine']);
+    cierto(!/\$|\d{4}[^-"]|cielo|nubl|paraguas/i.test(JSON.stringify(Object.values(dias))), 'el aviso cuenta de más');
+
+    // Lo que se tacha en la app se quita de ahí de una vez.
+    await enHoja(p, 'Cerrar').tap();
+    await sinHoja();
+    await esta(p).getByRole('checkbox', { name: 'Comprar bombillos' }).tap();
+    await p.waitForTimeout(150);
+    igual((await escrito()).dias[HOY].map((x) => x.dice), ['Llamar a la tía Nubia', 'Suscripción de cine']);
+
+    // Se despierta a la app, a una hora fija para que la prueba no dependa del reloj.
+    const [trabajador] = c.serviceWorkers();
+    const aLas = (hora) =>
+      trabajador.evaluate((ahora) => {
+        const De = (self.DeVerdad ??= Date);
+        self.Date = class extends De {
+          constructor(...a) {
+            super(...(a.length ? a : [De.parse(ahora)]));
+          }
+        };
+      }, `${HOY}T${hora}:00-05:00`);
+    const cdp = await c.newCDPSession(p);
+    const registro = new Promise((bien) => cdp.on('ServiceWorker.workerRegistrationUpdated', (e) => e.registrations[0] && bien(e.registrations[0].registrationId)));
+    await cdp.send('ServiceWorker.enable');
+    const registrationId = await registro;
+    const hay = () => trabajador.evaluate(async () => (await self.registration.getNotifications()).map((n) => [n.title, n.body]));
+    const despertar = async (hora) => {
+      await aLas(hora);
+      await cdp.send('ServiceWorker.dispatchPeriodicSyncEvent', { origin: url, registrationId, tag: 'aviso-del-dia' });
+      await p.waitForTimeout(400);
+      return hay();
+    };
+    igual(await despertar('10:00'), [], 'con la app a la vista no hace falta');
+    await p.goto('about:blank');
+    igual(await despertar('05:00'), [], 'de madrugada');
+    igual(await despertar('10:00'), [['Hoy: Llamar a la tía Nubia', 'También Suscripción de cine']]);
+    await trabajador.evaluate(async () => (await self.registration.getNotifications()).forEach((n) => n.close()));
+    igual(await despertar('16:00'), [], 'ya salió uno hoy');
+
+    // Al tocarlo abre el almanaque. Un toque de mentira no deja abrir ventanas: se mira a dónde iba.
+    const iba = await trabajador.evaluate(async () => {
+      let espera;
+      ExtendableEvent.prototype.waitUntil = (x) => (espera = x);
+      let fue = '';
+      Clients.prototype.openWindow = async (a) => void (fue = a);
+      await self.registration.showNotification('x', { data: { ver: 'almanaque' } });
+      const [notification] = await self.registration.getNotifications();
+      self.dispatchEvent(new NotificationEvent('notificationclick', { notification }));
+      await espera;
+      return [fue, (await self.registration.getNotifications()).length];
+    });
+    igual(iba, [`${url}/?ver=almanaque`, 0]);
+
+    // De vuelta en la app se ve cuándo despertó, y si el módulo se quita no queda nada escrito.
+    await abrir();
+    await p.evaluate(() => navigator.serviceWorker.dispatchEvent(new MessageEvent('message', { data: { ver: 'almanaque' } })));
+    await seVe(p, Number(HOY.slice(8)));
+    await tocar('Quién pone su sello, y el aviso');
+    await p.getByText(/despertó a \S+ por última vez hoy a las 4:00/).waitFor();
+    await enHoja(p, 'Cerrar').tap();
+    await sinHoja();
+    await tocar('Volver');
+    await tocar('Tienda');
+    await tocar('Ver qué trae El almanaque');
+    await enHoja(p, 'Borrar sus datos').tap();
+    await enHoja(p, 'Borrar los datos').tap();
+    await aviso('Datos de El almanaque borrados');
+    await p.waitForTimeout(150);
+    const quedo = JSON.stringify((await escrito()).dias);
+    igual([/Nubia|bombillos/.test(quedo), /Internet/.test(quedo)], [false, true], 'después de borrar');
+    await enHoja(p, 'Quitar de Inicio').tap();
+    await aviso('El almanaque');
+    await p.waitForTimeout(150);
+    igual((await escrito()).dias, {});
+  } finally {
+    await nav.close();
+  }
 });
 
 prueba('el aviso del día abre el almanaque, si está agregado', { ...enFecha(VIERNES), almanaque: ejemploAlmanaque(VIERNES), ruta: '/?ver=almanaque' }, async ({ p, url, atras }) => {

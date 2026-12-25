@@ -156,10 +156,12 @@
   cursor: pointer;
 }
 
+/* Se sale un poco del margen: en un celular pequeño, cada día tiene sus 44 píxeles. */
 .al-siete {
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
-  max-width: 340px;
+  max-width: 380px;
+  margin-inline: calc(6px - var(--lado));
   padding-top: 8px;
 }
 

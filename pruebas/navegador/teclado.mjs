@@ -6,7 +6,7 @@
  * Se prueba cada campo de cada hoja. En Alimentación, que es Avocado tal cual, se cuidan los botones;
  * que el campo quede donde lo deja Avocado lo revisa igual-a-avocado.mjs.
  */
-import { ejemploAnimo, ejemploCasa, ejemploComida, ejemploCompleto, ejemploHabitos, ejemploMercado } from '../ejemplo.mjs';
+import { ejemploAlmanaque, ejemploAnimo, ejemploCasa, ejemploComida, ejemploCompleto, ejemploHabitos, ejemploMercado } from '../ejemplo.mjs';
 import { ALIMENTOS, cierto, correr, HOY, igual, prueba } from './ayuda.mjs';
 
 const datos = ejemploCompleto(HOY);
@@ -15,6 +15,7 @@ const conMercado = { datos, mercado: ejemploMercado(HOY, { lista: 'tienda' }) };
 const conHabitos = { datos, habitos: ejemploHabitos(HOY) };
 const conAnimo = { datos, animo: ejemploAnimo(HOY) };
 const conCasa = { datos, casa: ejemploCasa(HOY) };
+const conAlmanaque = { datos, almanaque: ejemploAlmanaque(HOY) };
 
 const CELULARES = [
   { nombre: 'Android de 360×640', ancho: 360, alto: 640, teclado: 280, sistema: 'android' },
@@ -110,7 +111,7 @@ async function recorrer({ p, tocar, sinHoja }, c) {
       await p.waitForTimeout(260);
       const hojas = p.locator('.hoja-fondo:not(.saliendo) .hoja');
       const capa = (await hojas.count()) ? hojas.last() : p.locator('#root, .app');
-      const todos = capa.locator('input:not([type=date]):not([type=month]):not([type=radio]):not([type=checkbox]):not([type=file]):not([inputmode=none]), textarea');
+      const todos = capa.locator('input:not([type=date]):not([type=time]):not([type=month]):not([type=radio]):not([type=checkbox]):not([type=file]):not([inputmode=none]), textarea');
       for (let i = 0; i < (await todos.count()); i++) {
         const campo = todos.nth(i);
         const nombre = (await campo.getAttribute('aria-label')) ?? (await campo.evaluate((e) => e.labels[0].textContent));
@@ -398,6 +399,31 @@ async function animo(t, c) {
   terminar(3);
 }
 
+async function almanaque(t, c) {
+  const { p, tocar, escoger } = t;
+  const { campos, alFaltar, ir, cerrar, terminar } = await recorrer(t, c);
+  const que = p.getByLabel('Qué vas a anotar');
+  await tocar('Abrir El almanaque');
+  await ir('Anotar');
+  await campos('Anotar');
+  await alFaltar(que, 'Guardar', 'Escribe qué hay que hacer.');
+  await que.fill('Llevar a Mota a la veterinaria todos los martes y jueves a las 10 de la mañana');
+  await campos('Anotar, con lo que se entendió');
+  await cerrar();
+  // Lo que se repite pregunta además qué se cambia.
+  await p.getByRole('button', { name: 'Hoja anterior', exact: false }).waitFor({ state: 'attached' });
+  await p.locator('.al-taco > [data-cual=esta] .al-cambiar').first().tap();
+  await campos('Cambiar');
+  const solo = p.getByRole('radio', { name: 'Solo la de este día' });
+  if (await solo.count()) {
+    await escoger('Solo la de este día');
+    await campos('Cambiar, solo la de ese día');
+  }
+  await cerrar();
+  cierto(await p.locator('.barra-abajo').isVisible(), 'la barra de abajo no volvió');
+  terminar(3);
+}
+
 async function casa(t, c) {
   const { p, tocar } = t;
   const { campos, alFaltar, ir, cerrar, cerrarUna, terminar } = await recorrer(t, c);
@@ -454,6 +480,7 @@ for (const c of CELULARES) {
   prueba(`Hábitos en ${c.nombre}`, { ...opciones, ...conHabitos }, (t) => habitos(t, c));
   prueba(`Ánimo en ${c.nombre}`, { ...opciones, ...conAnimo }, (t) => animo(t, c));
   prueba(`La casa en ${c.nombre}`, { ...opciones, ...conCasa }, (t) => casa(t, c));
+  prueba(`El almanaque en ${c.nombre}`, { ...opciones, ...conAlmanaque }, (t) => almanaque(t, c));
 }
 
 await correr({ aLaVez: 5 });
