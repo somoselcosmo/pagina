@@ -76,3 +76,5 @@ las otras notas hasta que las apruebe.
 | 2026-12-25 | **Decidido el logo: la C,** cinco celdas y el espacio para la que sigue. Programado en la versión 0.13.1, en la rama: la app se llama **Colmena** y cambia de ícono ([21](21-nombre-y-logo.md)). Falta que yo diga «pásalo a main». |
 | 2026-12-25 | **La 0.13.1 pasa a `main`:** la app se llama Colmena y tiene la C de ícono. Me toca mirar si el ícono cambia en mi celular ([21](21-nombre-y-logo.md)). |
 | 2026-12-25 | **Decidida la 30: el próximo módulo es La casa,** lo que toca hacerle cada tanto. Primero veo cómo quedaría y después se programa. Claude hizo un boceto ([22](22-la-casa.md)): no está en la app. |
+| 2026-12-25 | **Decidida la 31: La casa se programa como está en el boceto.** Lo vi, dije «dale, prográmalo así» y no pedí cambios ([22](22-la-casa.md)). |
+| 2026-12-25 | Programada la versión 0.14.0, en la rama: **La casa**, como el boceto ([22](22-la-casa.md)). Falta que yo diga «pásalo a main». |

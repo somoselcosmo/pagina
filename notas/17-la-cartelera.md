@@ -63,7 +63,7 @@ La cartelera solo deja mirar. Para que al terminar la compra el gasto quede tamb
 4. **«Deshacer» quita solo eso,** aunque yo haya anotado otras cosas mientras tanto.
 5. **Si Finanzas no está agregada,** esa opción no sale.
 
-Hoy hay un solo encargo: anotar un gasto.
+Hoy hay un solo encargo: anotar un gasto. Lo usan Mercado y [La casa](22-la-casa.md).
 
 ## Cómo se usa al programar
 
@@ -74,6 +74,7 @@ Hoy hay un solo encargo: anotar un gasto.
 | `src/modulos/cartelera.ts` | Cómo se mira |
 | `src/modulos/<módulo>/recibe.ts` | Los encargos que recibe ese módulo, y cómo los anota y los quita. Va en su ficha |
 | `src/modulos/encargos.ts` | Cómo se encarga algo |
+| `src/modulos/gastos.ts` | Lo que sirve para encargar un gasto desde cualquier módulo: con qué se pagó, y guardar los dos o ninguno. El interruptor está en `src/piezas/EnFinanzas.tsx` |
 
 - En una pantalla: `useCartelera('limites')`. Se pone al día sola.
 - Mirar una vez: `verCartelera('limites')`.

@@ -1,41 +1,83 @@
-# La casa: lo que toca hacerle cada tanto
+# La casa (0.14.0)
 
-**Es un boceto: todavía no está programado.** Falta que yo lo vea y diga «dale».
+**Programada en la rama. Falta que yo diga «pásalo a main».** Quedó como el boceto que vi, con los cambios de
+[abajo](#qué-cambió-del-boceto). Se agrega desde la Tienda.
 
 ## Qué es
 
 Me acuerda de lo que se repite cada varios meses y siempre se olvida: lavar el tanque, limpiar las canales, voltear el
 colchón. **Es una casa de muñecas que se empolva sola.** Cuando hago algo, le paso el trapo con el dedo.
 
-## Cómo quedaría
-
-| Parte | Qué hace |
-|---|---|
-| **La casa por dentro** | Al entrar, el frente se abre en dos. Cada cosa está en su cuarto y se va empolvando a medida que se acerca su fecha. Si ya tocaba, le sale telaraña. Lo que está al día se mueve: el ventilador gira y la lavadora da vueltas |
-| **Pasar el trapo** | Toco la cosa y le quito el polvo con el dedo. Queda brillando y la fecha que sigue se pone sola. También hay un botón, por si no quiero frotar |
-| **Quién y cuánto** | Si quiero, digo quién lo hizo y cuánto costó. La próxima vez me lo recuerda: «Vino Don Álvaro y cobró $80.000» |
-| **La nevera** | Los teléfonos son imanes: toco uno y llamo o escribo por WhatsApp. Las garantías son papeles, y dicen cuánto les queda |
-| **Agregar** | Al empezar, la casa está a lápiz. Toco lo que tengo y se pinta. Cada cosa ya trae cada cuánto le toca, y lo puedo cambiar |
-| **En Inicio** | Una casita con cara. Si algo ya tocaba, sale empolvada y estornuda |
+1. **La casa por dentro.** Al entrar, el frente se abre en dos. Cada cosa está en su cuarto y se va empolvando a medida
+   que se acerca su fecha. Si ya tocaba, le sale telaraña. Debajo dice qué toca ya y qué sigue.
+2. **Agregar.** Al empezar, la casa está a lápiz. Toco lo que tengo y se pinta. Cada cosa ya trae
+   [cada cuánto le toca](#cada-cuánto), y lo cambio si quiero. Digo más o menos cuándo fue la última vez, o «No me
+   acuerdo».
+3. **Pasar el trapo.** Toco la cosa y le quito el polvo con el dedo, o toco «Ya lo hice» y se limpia sola. La fecha que
+   sigue se pone sola. Si fue otro día, lo digo.
+4. **Quién y cuánto.** Si quiero, digo quién lo hizo y cuánto costó. La próxima vez me lo recuerda: «Vino Don Álvaro y
+   cobró $80.000».
+5. **La nevera.** Los teléfonos son imanes: toco uno y llamo, o le escribo por WhatsApp. También dice qué ha hecho en mi
+   casa y cuánto cobró. Las garantías son papeles, y dicen cuánto les queda.
+6. **Corregir.** Con el lápiz cambio qué se hace y cada cuánto, y veo todas las veces. Toco una y la corrijo o la borro.
+7. **En Inicio.** Una casita con cara. Si algo ya toca, sale empolvada y estornuda.
 
 Lo que no esté en el dibujo va en la caja de herramientas del zarzo: ahí escribo lo que quiera.
 
-## Con los otros módulos
+## Qué usa de los otros módulos
 
-- **Finanzas:** lo que costó queda anotado allá, si yo quiero. Es el mismo encargo que ya usa Mercado
-  ([17](17-la-cartelera.md)).
+- **Finanzas:** lo que costó queda también allá, si yo quiero. Es el mismo encargo que usa Mercado
+  ([17](17-la-cartelera.md#los-encargos-que-un-módulo-anote-en-otro-0110)): se guardan los dos o ninguno. Va a
+  «Vivienda». Lo de la mascota va a «Mascota», si ya anoto gastos en esa categoría.
 - **Los recibos** (luz, agua, gas) se quedan en Finanzas, en los pagos fijos. Aquí no se repiten.
-- Sin Finanzas también sirve.
+- Sin Finanzas también sirve. Los otros módulos no ven nada de La casa.
+
+## Qué cambió del boceto
+
+| Qué | Por qué |
+|---|---|
+| Al agregar algo, sale escogido «No me acuerdo» | Para no inventar una fecha. Queda como «Cuando puedas», y se cuenta desde que lo haga |
+| Hay un lápiz para cambiar la tarea y ver todas las veces | En el boceto no se podía corregir |
+| Una cosa puede tener varias tareas: lavar el tanque y cambiarle el flotador | Se toca y sale la lista |
+| Los botones siempre están a la vista, abajo | En el boceto tocaba bajar para verlos |
+| Tres imanes más: técnico, maestro de obra y otro | Faltaban para lo que trae la casa |
+| Los papeles vencidos se ponen amarillos y pasan al final | Para que se vean primero los que todavía sirven |
+| Si cierro sin guardar, sale «Deshacer» | Para no perder lo que ya dije |
+| A los 20 segundos sin tocarla, la casa se queda quieta | Para no gastar batería. Con un toque vuelve a moverse |
+
+## Cómo decidió Claude que funcionara
+
+| Qué | Por qué |
+|---|---|
+| El polvo empieza tres meses antes de la fecha. Si toca más seguido, como a la mitad del tiempo | Así se ve venir, sin que la casa viva sucia |
+| La fecha se cuenta desde el día en que lo hice, no desde el que tocaba | Si lavé el tanque tarde, no toca otra vez tan pronto |
+| Primero ofrece a quien lo hizo la última vez y, después, a los de ese oficio | Casi siempre es el mismo |
+| Si quito un teléfono, se sigue sabiendo quién hizo cada cosa | Es parte de la historia de la casa |
+| Si borro una vez que costó, el gasto sigue en Finanzas | Es de Finanzas: se borra allá. La app lo dice |
+| WhatsApp solo sale si el número parece un celular | A un fijo no se le puede escribir |
 
 ## Cada cuánto
 
-Los tiempos que trae cada cosa son una propuesta de Claude 🧮, y se cambian. Dos salen de una norma, y hay que leerla
-completa antes de programar:
+Son una propuesta, y cada uno se cambia al agregarlo.
 
-- **Tanque del agua, cada 6 meses** 🔎: [Decreto 1575 de 2007](https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=30007),
-  artículo 10.
-- **Revisión del gas natural, cada 5 años** 🔎: [Resolución CREG 059 de 2012](https://gestornormativo.creg.gov.co/gestor/entorno/docs/resolucion_creg_0059_2012.htm).
-  La empresa avisa cinco meses antes, y si no se hace puede suspender el servicio.
+| Cosa | Qué se le hace | Cada cuánto |
+|---|---|---|
+| Tanque | Lavarlo | 6 meses ✅ |
+| Gas | La revisión | 5 años 🔎 |
+| Ventilador y lavadora | Limpiarlos | 2 meses 🧮 |
+| Nevera y estufa | Limpiarlas | 3 meses 🧮 |
+| Canales, colchón y filtro del agua | Limpiarlas, voltearlo y cambiarlo | 6 meses 🧮 |
+| Calentador, sofá, mascota y extintor | Mantenimiento, lavarlo, vacunas y recargarlo | 1 año 🧮 |
+
+- **El tanque** ✅ sale del [Decreto 1575 de 2007](https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=30007),
+  artículo 10: cada usuario debe «lavar y desinfectar sus tanques de almacenamiento y redes, como mínimo cada seis (6)
+  meses». Claude leyó el artículo en esa página el 25 de diciembre de 2026.
+- **El gas** 🔎 sale de la [Resolución CREG 059 de 2012](https://gestornormativo.creg.gov.co/gestor/entorno/docs/resolucion_creg_0059_2012.htm).
+  Claude no la leyó completa, porque desde su computador no se abre esa página: lo vio en conceptos de la misma CREG,
+  resumidos por el buscador. Dicen que la empresa avisa en los cinco meses anteriores. Si el recibo o el aviso traen la
+  fecha, vale esa.
+- **Los demás** 🧮 son cálculo de Claude, sin una norma detrás. Si el aparato trae un manual, el extintor una etiqueta o la
+  mascota un carné, manda lo que digan.
 
 ## Lo que no hace
 
@@ -46,12 +88,37 @@ completa antes de programar:
 
 - La foto de la factura en cada garantía. Haría más pesada la copia de seguridad.
 - Un garaje con la moto o el carro: SOAT, tecnomecánica y aceite también se repiten cada tanto. Así **Carro y moto** no
-  necesitaría un módulo aparte (propuesta de Claude, decisión 32).
+  necesitaría un módulo aparte (propuesta de Claude, [decisión 32](07-decisiones-abiertas.md)).
 
-## Cómo se probó el boceto
+## Qué cambió en lo demás
 
-En celulares simulados de 320, 360 y 412 puntos de ancho, de día y de noche, con datos inventados: las 14 cosas de la
-casa se alcanzan a tocar con el dedo. En uno cuatro veces más lento, el trapo sigue al dedo sin trabarse. Falta verlo en
-un celular de verdad.
+- **La Tienda** tiene un módulo más, e **Inicio** vacío muestra los seis dibujos, de a tres por renglón.
+- **Mercado** se ve y funciona igual. Por dentro, lo de anotar el gasto en Finanzas ahora sirve para cualquier módulo.
+- **Un arreglo para toda la app:** un nombre larguísimo, sin espacios, ya no se sale del encabezado de una hoja.
 
-El código del boceto está en `bocetos/casa/`, sin conectar a la app.
+## Cómo se probó
+
+Solo en celulares simulados, y con datos inventados.
+
+- **La app completa:** 329 pruebas en celulares simulados y 1.014 de cuentas, guardado y colores. Pasan todas.
+- **Las pantallas,** de 320 a 412 puntos de ancho y con el celular acostado, con la letra grande y con nombres
+  larguísimos. Las 14 cosas de la casa se alcanzan a tocar con el dedo.
+- **El teclado** no tapa ningún campo, botón ni aviso de lo que falta. Al principio sí tapaba uno, y se arregló.
+- **El trapo,** con el dedo y solo. Después de pasarlo, a veces se perdía el toque siguiente: ya no.
+- **Sin internet:** pasar el trapo, anotar el gasto y guardar la copia. Y traer lo de otro celular sin repetir nada.
+- **De día y de noche,** y con las animaciones apagadas.
+- **Que lo demás siga igual:** 36 fotos de Inicio, la Tienda, los Ajustes y los otros cinco módulos, contra las de la
+  0.13.1. Salen idénticas.
+
+No corrieron las pruebas que comparan Alimentación con Avocado, y Finanzas con Mis Finanzas: necesitan esos
+repositorios, y en este chat no están. A Alimentación por dentro no se le cambió nada.
+
+**Falta:** usarla en un celular de verdad.
+
+## Qué reviso yo
+
+1. ¿Pasar el trapo se siente suave, o se traba?
+2. ¿Falta alguna cosa de mi casa, o sobra alguna?
+3. ¿Los tiempos que propone me sirven?
+4. Con un teléfono de verdad en la nevera: ¿abre la llamada y el WhatsApp?
+5. ¿El estornudo de Inicio me gusta, o cansa?

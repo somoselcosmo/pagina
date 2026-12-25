@@ -4,6 +4,8 @@ import { readdir } from 'node:fs/promises';
 
 const aqui = import.meta.dirname;
 const archivos = (await readdir(aqui)).filter((n) => n.endsWith('.mjs') && !['ayuda.mjs', 'todas.mjs'].includes(n)).sort();
+// La más larga va de primera: así no se queda sola al final.
+archivos.unshift(...archivos.splice(archivos.indexOf('pantallas.mjs'), 1));
 let malas = 0;
 const correr = (archivo) =>
   new Promise((listo) => {

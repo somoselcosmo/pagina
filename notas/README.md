@@ -7,7 +7,8 @@ mejoran uno a uno ([el orden](02-modulos.md#el-orden-primero-muchos-módulos)). 
 - **En `main` está la 0.13.1**, [publicada en GitHub Pages](08-publicar.md). Trae Alimentación, que
   [es Avocado](12-recuperar-avocado.md), Finanzas [revisada completa](13-finanzas-completa.md),
   [Mercado](18-mercado.md), [Hábitos](19-habitos.md), [Ánimo](20-animo.md), y Inicio y la Tienda con [el mismo estilo](14-mismo-estilo.md).
-- **En boceto está [La casa](22-la-casa.md):** lo que toca hacerle cada tanto. Falta que yo lo vea y diga «dale».
+- **En la rama está la 0.14.0, con [La casa](22-la-casa.md):** lo que toca hacerle cada tanto. Falta que yo diga
+  «pásalo a main».
 - **Lo último que llegó a `main`:** [el nombre Colmena y su logo](21-nombre-y-logo.md).
 - **También llegó** [Ánimo](20-animo.md): cómo me siento, como si fuera el clima.
 - **Antes llegó** [Hábitos](19-habitos.md): lo que quiero hacer cada día, en una matera que florece.
@@ -24,7 +25,7 @@ mejoran uno a uno ([el orden](02-modulos.md#el-orden-primero-muchos-módulos)). 
 - **Me toca probarla en mi celular:** qué mirar está al final de esas notas.
 - **Para después:** las recetas y el menú de la semana, dentro de Alimentación. Y de últimas,
   [El pueblito](modulos-finales.md).
-- **Por decidir:** [si La casa se programa así](07-decisiones-abiertas.md), y si conectamos la app con
+- **Por decidir:** [si el carro y la moto van dentro de La casa](07-decisiones-abiertas.md), y si conectamos la app con
   [Google Drive](15-proteger-mis-datos.md).
 
 > La idea: una app para el celular con una tienda de módulos adentro. Cada persona agrega
@@ -55,7 +56,7 @@ mejoran uno a uno ([el orden](02-modulos.md#el-orden-primero-muchos-módulos)). 
 | [19-habitos.md](19-habitos.md) | Hábitos: qué hace, qué mira en los otros módulos, cómo se probó y qué reviso yo |
 | [20-animo.md](20-animo.md) | Ánimo: qué hace, qué cambió del boceto, cómo se probó y qué reviso yo |
 | [21-nombre-y-logo.md](21-nombre-y-logo.md) | El nombre Colmena, su riesgo, el logo y qué pasa con el ícono que ya tengo en el celular |
-| [22-la-casa.md](22-la-casa.md) | La casa: cómo quedaría, qué usa de los otros módulos y qué no hace |
+| [22-la-casa.md](22-la-casa.md) | La casa: qué hace, cada cuánto toca cada cosa y de dónde sale, cómo se probó y qué reviso yo |
 | [modulos-finales.md](modulos-finales.md) | Ideas que me gustan para el final, cuando ya haya muchos módulos. La primera: El pueblito |
 | [bitacora.md](bitacora.md) | Lo que ya se decidió, con fecha |
 
