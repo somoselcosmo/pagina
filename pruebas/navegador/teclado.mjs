@@ -6,7 +6,7 @@
  * Se prueba cada campo de cada hoja. En Alimentación, que es Avocado tal cual, se cuidan los botones;
  * que el campo quede donde lo deja Avocado lo revisa igual-a-avocado.mjs.
  */
-import { ejemploAnimo, ejemploComida, ejemploCompleto, ejemploHabitos, ejemploMercado } from '../ejemplo.mjs';
+import { ejemploAnimo, ejemploCasa, ejemploComida, ejemploCompleto, ejemploHabitos, ejemploMercado } from '../ejemplo.mjs';
 import { ALIMENTOS, cierto, correr, HOY, igual, prueba } from './ayuda.mjs';
 
 const datos = ejemploCompleto(HOY);
@@ -14,6 +14,7 @@ const comida = ejemploComida(HOY, ALIMENTOS);
 const conMercado = { datos, mercado: ejemploMercado(HOY, { lista: 'tienda' }) };
 const conHabitos = { datos, habitos: ejemploHabitos(HOY) };
 const conAnimo = { datos, animo: ejemploAnimo(HOY) };
+const conCasa = { datos, casa: ejemploCasa(HOY) };
 
 const CELULARES = [
   { nombre: 'Android de 360×640', ancho: 360, alto: 640, teclado: 280, sistema: 'android' },
@@ -82,11 +83,11 @@ function revisar({ alto, teclado, sistema }) {
     // Con la letra muy grande puede no caber todo encima del teclado: ahí el campo va primero.
     const grupo = campo.closest('.campo');
     const error = grupo?.querySelector('.error');
-    if (error && grupo.offsetHeight + 24 <= grupo.closest('.hoja-cuerpo').clientHeight) seVe(error, 'lo que dice que falta');
+    if (error && grupo.offsetHeight + 24 <= grupo.closest('.hoja-cuerpo, .contenido').clientHeight) seVe(error, 'lo que dice que falta');
   }
   const hoja = [...document.querySelectorAll('.hoja-fondo:not(.saliendo) .hoja')].at(-1);
   // Al escribir una nota se guardan los números de Finanzas: solo se revisan los botones que quedan.
-  const pie = [...(hoja ?? document).querySelectorAll('.hoja-pie button, .bienvenida-pie button')];
+  const pie = [...(hoja ?? document).querySelectorAll('.hoja-pie button, .bienvenida-pie button, .pie-fijo button')];
   const botones = pie.filter((b) => b.checkVisibility());
   if (pie.length && !botones.length) malas.push('no quedó ningún botón para guardar');
   for (const b of botones) seVe(b, `el botón «${b.getAttribute('aria-label') ?? b.textContent}»`);
@@ -124,7 +125,7 @@ async function recorrer({ p, tocar, sinHoja }, c) {
     async alFaltar(campo, boton, error) {
       await campo.tap();
       await abrirTeclado(p, c);
-      await tocar(boton);
+      await (typeof boton === 'string' ? tocar(boton) : boton.tap());
       await p.getByText(error).waitFor();
       await p.waitForTimeout(120);
       await revisarAqui(`«${boton}», al faltar algo`);
@@ -397,6 +398,54 @@ async function animo(t, c) {
   terminar(3);
 }
 
+async function casa(t, c) {
+  const { p, tocar } = t;
+  const { campos, alFaltar, ir, cerrar, cerrarUna, terminar } = await recorrer(t, c);
+  const enHoja = (nombre) => p.locator('.hoja-fondo:not(.saliendo) .hoja').last().getByRole('button', { name: nombre, exact: true });
+  await tocar('Abrir La casa');
+  await ir('Agregar');
+  await p.getByRole('button', { name: /^Otras cosas\. / }).tap();
+  await campos('Agregar');
+  await alFaltar(p.getByLabel('Qué hay que hacer'), 'Agregar', 'Escribe qué hay que hacer.');
+  await tocar('Volver');
+  await tocar('Listo');
+  await p.getByRole('button', { name: /^Tanque\. / }).tap();
+  await tocar('Ya lo hice');
+  await p.locator('.t-cuadro[data-limpia]').waitFor();
+  await tocar(/^¿Costó algo\?/);
+  cierto((await p.locator('.hoja .monto-grande input').getAttribute('inputmode')) === 'none', 'el monto abriría el teclado del celular');
+  await cerrarUna();
+  await tocar('Cambiar qué se hace y cada cuánto');
+  await campos('Cambiar');
+  await alFaltarNombre();
+  await p.locator('.v-fila-vez').first().tap();
+  await campos('Corregir una vez');
+  await cerrarUna();
+  await cerrarUna();
+  await cerrar();
+  await ir('Nevera');
+  await ir('Agregar');
+  await enHoja('Un teléfono').tap();
+  await p.getByRole('dialog', { name: 'Un teléfono' }).waitFor();
+  await campos('Un teléfono');
+  await alFaltar(p.getByRole('textbox', { name: 'Teléfono' }), 'Guardar', 'Escribe cómo se llama.');
+  await cerrar();
+  await ir('Agregar');
+  await enHoja('Una garantía').tap();
+  await p.getByRole('dialog', { name: 'Una garantía' }).waitFor();
+  await campos('Una garantía');
+  await cerrar();
+  cierto(await p.locator('.barra-abajo').isVisible(), 'la barra de abajo no volvió');
+  terminar(7);
+
+  async function alFaltarNombre() {
+    const nombre = p.locator('.hoja').last().getByLabel('Qué hay que hacer');
+    await nombre.fill('');
+    await alFaltar(nombre, enHoja('Guardar'), 'Escribe qué hay que hacer.');
+    await nombre.fill('Lavar el tanque');
+  }
+}
+
 for (const c of CELULARES) {
   const opciones = { ancho: c.ancho, alto: c.alto, tema: c.sistema === 'iphone' ? 'dark' : 'light' };
   prueba(`Finanzas en ${c.nombre}`, { ...opciones, datos }, (t) => finanzas(t, c));
@@ -404,6 +453,7 @@ for (const c of CELULARES) {
   prueba(`Mercado en ${c.nombre}`, { ...opciones, ...conMercado }, (t) => mercado(t, c));
   prueba(`Hábitos en ${c.nombre}`, { ...opciones, ...conHabitos }, (t) => habitos(t, c));
   prueba(`Ánimo en ${c.nombre}`, { ...opciones, ...conAnimo }, (t) => animo(t, c));
+  prueba(`La casa en ${c.nombre}`, { ...opciones, ...conCasa }, (t) => casa(t, c));
 }
 
 await correr({ aLaVez: 5 });

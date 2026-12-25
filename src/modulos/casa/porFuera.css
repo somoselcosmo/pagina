@@ -1,0 +1,45 @@
+/* Los colores de La casa: luz de ventana. Adentro, en su tarjeta de Inicio, en la Tienda y en sus hojas. */
+
+.modulo-casa {
+  --fondo: #fdf5df;
+  --panel: #ffffff;
+  --panel-suave: #f8eac4;
+  --texto: #2f240c;
+  --texto-2: #6a5a36;
+  --linea: #f2e6c6;
+  --linea-fuerte: #dcc488;
+  --borde: #8d7844;
+  --principal: #765200;
+  --sobre-principal: #ffffff;
+  --principal-texto: #6e4c00;
+  --principal-suave: #fbe8b0;
+  --vivo: #b07b00;
+  --segmento: #ffffff;
+
+  --polvo-1: #d3c8b2;
+  --polvo-2: #a2947a;
+  --polvo-3: #c0b398;
+
+  color: var(--texto);
+}
+
+:root[data-tema='oscuro'] .modulo-casa {
+  --fondo: #17120a;
+  --panel: #251e12;
+  --panel-suave: #3b311d;
+  --texto: #f9f1dd;
+  --texto-2: #c9ba96;
+  --linea: #3b3220;
+  --linea-fuerte: #685838;
+  --borde: #998762;
+  --principal: #f3cb5f;
+  --sobre-principal: #2a1e02;
+  --principal-texto: #f6d479;
+  --principal-suave: #463817;
+  --vivo: #f3cb5f;
+  --segmento: #5a4b2c;
+
+  --polvo-1: #8d8472;
+  --polvo-2: #5e5646;
+  --polvo-3: #776e5c;
+}

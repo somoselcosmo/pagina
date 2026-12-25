@@ -37,6 +37,9 @@ function nombrar(e: HTMLElement | null) {
   viajero?.style.setProperty('view-transition-name', 'dibujo');
 }
 
+/** Lo que se está moviendo ahí y se va a acabar. Lo que se mueve siempre, como la ropa colgada de La casa, no tiene final. */
+const conFinal = (e: Element) => e.getAnimations({ subtree: true }).filter((a) => a.effect?.getComputedTiming().endTime !== Infinity);
+
 /** Un toque tan seguido es un toque doble: no toca lo que se acaba de abrir. */
 const TOQUE_DOBLE_MS = 200;
 let ultimo: ViewTransition | undefined;
@@ -57,7 +60,7 @@ export function pasarEncima(cambiar: (yaSeMueve: boolean) => void, { va, toque =
     const llega = buscar(dibujo?.despues);
     nombrar(sale && llega);
     // Llega como estaba: su contorno no se vuelve a pintar.
-    for (const a of viajero?.getAnimations({ subtree: true }) ?? []) a.finish();
+    if (viajero) for (const a of conFinal(viajero)) a.finish();
     const tarjeta = va === 'vuelve' && llega?.closest('.tarjeta')?.getBoundingClientRect();
     if (tarjeta) raiz.style.setProperty('--toque', `${Math.round(tarjeta.top + tarjeta.height / 2)}px`);
   });
@@ -91,6 +94,9 @@ export function despedir(el: HTMLElement) {
   const sitio = el.parentElement!;
   const copia = el.cloneNode(true) as HTMLElement;
   copia.style.setProperty('--alto-entero', `${el.offsetHeight}px`);
+  // Un lienzo se copia en blanco: se le pasa lo que tenía pintado.
+  const lienzos = copia.querySelectorAll('canvas');
+  el.querySelectorAll('canvas').forEach((c, i) => c.width && c.height && lienzos[i].getContext('2d')?.drawImage(c, 0, 0));
   // Una copia empieza desde arriba: se corre a donde iba.
   const corridos = [...el.querySelectorAll('*')].flatMap((x, i) => (x.scrollTop || x.scrollLeft ? [[i, x.scrollTop, x.scrollLeft]] : []));
   queueMicrotask(() => {
@@ -107,7 +113,7 @@ export function despedir(el: HTMLElement) {
     if (base?.parentElement === sitio) base.after(copia);
     else sitio.prepend(copia);
     for (const [i, top, left] of corridos) partes[i].scrollTo({ top, left, behavior: 'instant' });
-    Promise.allSettled(copia.getAnimations({ subtree: true }).map((a) => a.finished)).then(() => copia.remove());
+    Promise.allSettled(conFinal(copia).map((a) => a.finished)).then(() => copia.remove());
   });
 }
 

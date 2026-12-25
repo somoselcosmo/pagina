@@ -1,0 +1,49 @@
+import { mayuscula } from '../../base/fechas';
+import { cuantos, enLista } from '../../base/formato';
+import Casita from '../dibujos/Casita';
+import type { Ficha } from '../ficha';
+import { casa } from './datos';
+import { juntar } from './juntar';
+import { estaVacio, leerCasa, type Descartados } from './leer';
+import { enPartes, filasTotales, loQueHay } from './paraTraer';
+import './porFuera.css';
+import type { DatosCasa } from './tipos';
+
+export const ficha: Ficha<DatosCasa, Descartados> = {
+  nombre: 'La casa',
+  frase: 'Lo que toca hacerle a la casa cada tanto y siempre se olvida. Es una casa de muñecas que se va empolvando.',
+  estado: 'listo',
+  hace: [
+    'Cada cosa de tu casa en su cuarto: se empolva a medida que se acerca su fecha',
+    'Le pasas el trapo con el dedo y la fecha que sigue se pone sola',
+    'Quién lo hizo y cuánto cobró, para la próxima vez',
+    'Una nevera con los teléfonos en imanes y las garantías en papeles',
+    'Lo que costó, también en Finanzas con un toque, si la tienes',
+  ],
+  guarda: 'Lo que hay en tu casa, cuándo se hizo cada cosa, quién la hizo y cuánto costó, y los teléfonos y las garantías que anotes. Se queda en tu celular.',
+
+  Dibujo: ({ aLapiz, parte, veces }) => (aLapiz ? <Casita parte={parte} /> : <Casita cara="feliz" veces={veces} />),
+  forma: '300 / 300',
+  dibujoAfuera: '.casita',
+  dibujoAdentro: '.v-escena .o-casa',
+
+  codigo: () => import('./paquete-casa'),
+  entrada: 'casa',
+
+  cajon: casa,
+  leer: leerCasa,
+  vacio: estaVacio,
+
+  juntar,
+  loNuevo: ({ nuevos }) => enPartes(nuevos as Descartados),
+  loDanado: enPartes,
+  filas: filasTotales,
+  cuanto: (d) => cuantos(d.tareas.length, 'cosa de la casa', 'cosas de la casa'),
+  enUnaLinea: (d) => mayuscula(enLista(loQueHay(d))),
+  ver: 'Ver mi casa',
+
+  alBorrar: (d) => {
+    const hay = loQueHay(d);
+    return { hay, dice: hay.length ? `Se borra de este celular: ${enLista(hay)}.` : 'No hay nada anotado.' };
+  },
+};

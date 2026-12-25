@@ -1,0 +1,217 @@
+/* La casa y lo que le toca, agregar, y la tarjeta de Inicio. */
+
+.v-vista {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+/* La casa va de orilla a orilla. */
+.v-casa {
+  padding-inline: 0;
+}
+
+.v-escena {
+  position: relative;
+}
+
+/* El título flota sobre el cielo: no puede tapar el tanque, que también se toca, ni pisar el techo. */
+.v-escena > .cabeza {
+  position: absolute;
+  inset: 0 0 auto;
+  color: #17324a;
+  pointer-events: none;
+}
+
+.v-escena > .cabeza > button {
+  pointer-events: auto;
+}
+
+.v-escena[data-noche] > .cabeza {
+  color: #f4f1ff;
+}
+
+.v-escena h1 {
+  margin-left: -4px;
+  font-size: min(1.375rem, 5.2vw);
+}
+
+/* ---- Lo que va debajo de la casa ---- */
+
+.v-panel {
+  position: relative;
+  margin-top: -16px;
+  padding: 16px var(--lado) 0;
+  border-radius: 26px 26px 0 0;
+  background: var(--fondo);
+}
+
+.v-panel h2 {
+  margin: 18px 0 4px;
+}
+
+.v-panel .aparece > h2:first-child {
+  margin-top: 2px;
+  font-size: 1.25rem;
+}
+
+.v-panel .filas {
+  margin-inline: calc(-1 * var(--lado));
+}
+
+.v-ya {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+}
+
+.v-ya li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px 10px 10px;
+  border-radius: 24px;
+  background: var(--panel);
+  box-shadow: inset 0 0 0 1px var(--linea);
+}
+
+/* Con la letra grande no cabe al lado de su botón, que entonces baja. */
+.v-ya button:first-child {
+  flex: 1 1 min(9.5rem, 100%);
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.v-ya b,
+.v-ya small {
+  display: block;
+}
+
+.v-ya small {
+  color: var(--texto-2);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.v-ya .boton {
+  flex: none;
+  margin-left: auto;
+}
+
+.v-cuadro {
+  flex: none;
+  width: 52px;
+}
+
+.v-ficha {
+  padding: 5px;
+  background: var(--panel-suave);
+}
+
+.v-al-dia {
+  padding: 14px 16px;
+  border-radius: 24px;
+  background: var(--panel);
+}
+
+/* ---- Agregar ---- */
+
+.v-agregar > h3 {
+  margin-top: 16px;
+}
+
+.v-agregar > .suave {
+  margin-bottom: 8px;
+}
+
+.v-campos {
+  display: grid;
+  gap: 14px;
+  margin-top: 10px;
+}
+
+.v-agregar .campo {
+  margin-top: 14px;
+}
+
+.v-agregar .v-campos .campo {
+  margin-top: 0;
+}
+
+/* Lo que se le suele hacer. Se toca para cambiarlo. */
+.v-propuesta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  min-height: 44px;
+  line-height: 1.3;
+}
+
+.v-propuesta small {
+  display: block;
+  color: var(--texto-2);
+  font-size: 0.9375rem;
+}
+
+.v-propuesta .icono {
+  flex: none;
+  color: var(--principal-texto);
+}
+
+.v-pastillas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.v-pastillas + .ayuda {
+  margin-top: 10px;
+}
+
+.v-pastillas button {
+  min-height: 44px;
+  max-width: 100%;
+  padding: 8px 16px;
+  border-radius: 999px;
+  background: var(--panel-suave);
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: center;
+  overflow-wrap: anywhere;
+  transition: background-color 0.15s ease, color 0.15s ease, transform 0.12s ease;
+}
+
+.v-pastillas button:active {
+  transform: scale(0.96);
+}
+
+.v-pastillas [aria-pressed='true'] {
+  background: var(--principal);
+  color: var(--sobre-principal);
+}
+
+.v-pastillas .v-otra {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  padding: 0;
+}
+
+/* ---- En Inicio ---- */
+
+.v-en-inicio {
+  display: block;
+  font-size: min(1.5rem, 6.2vw);
+  line-height: 1.12;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}

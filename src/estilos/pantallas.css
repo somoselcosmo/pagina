@@ -67,7 +67,7 @@
   width: clamp(104px, 36%, 148px);
 }
 
-.tarjeta-dibujo .marranito {
+.tarjeta-dibujo :is(.marranito, .casita) {
   width: 100%;
 }
 
@@ -144,21 +144,21 @@
   margin: 12px 0 0 -54px;
 }
 
-/* La primera vez: los módulos, todavía sin pintar. */
+/* La primera vez: los módulos, todavía sin pintar, de a tres por renglón. */
 .comienzo-dibujos {
-  --alto: 112px;
+  --alto: min(80px, 20vw);
 
-  display: flex;
+  display: grid;
+  grid-template-columns: repeat(3, auto);
   justify-self: stretch;
-  align-items: flex-end;
   justify-content: center;
-  gap: 20px;
+  align-items: end;
+  justify-items: center;
+  gap: 18px min(30px, 6vw);
 }
 
-/* Si no caben, se encogen todos igual. */
 .comienzo-dibujos > .personaje {
-  flex: 0 1 calc(var(--alto) * var(--forma));
-  min-width: 0;
+  width: calc(var(--alto) * var(--forma));
   height: auto;
 }
 

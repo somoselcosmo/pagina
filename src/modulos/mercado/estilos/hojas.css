@@ -253,21 +253,6 @@
   margin-top: 14px;
 }
 
-.en-finanzas {
-  padding: 8px 14px;
-  border-radius: 22px;
-  background: var(--fondo);
-}
-
-.en-finanzas .interruptor small b {
-  color: var(--texto);
-}
-
-.en-finanzas .filtros {
-  margin: 8px -14px 4px;
-  padding-inline: 14px;
-}
-
 .otro-lugar {
   margin-top: 8px;
 }

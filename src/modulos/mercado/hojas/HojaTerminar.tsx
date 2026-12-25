@@ -1,12 +1,13 @@
 import { useRef, useState } from 'react';
 import { cuantos, dinero, limpiar, nuevoId } from '../../../base/formato';
 import { useGuardar } from '../../../piezas/avisos';
-import EscogerCuenta from '../../../piezas/EscogerCuenta';
+import EnFinanzas from '../../../piezas/EnFinanzas';
 import Hoja from '../../../piezas/Hoja';
 import Icono from '../../../piezas/Icono';
 import { MontoGrande, TeclasMonto, useMonto } from '../../../piezas/Monto';
 import { usePlata } from '../../../piezas/plata';
-import { guardarCompra, useConQuePagar, useLoQueQueda } from '../conFinanzas';
+import { useConQuePagar } from '../../gastos';
+import { CATEGORIA, guardarCompra, useLoQueQueda } from '../conFinanzas';
 import { useMercado } from '../contexto';
 import { comoComprado, cuentas } from '../cuentas';
 import { LARGO } from '../tipos';
@@ -21,7 +22,7 @@ export default function HojaTerminar({ alCerrar }: { alCerrar: () => void }) {
   // Al guardar, la hoja se cierra como estaba: no se pone a contar lo que ya se terminó.
   const [quieta, setQuieta] = useState<typeof ahora | null>(null);
   const { c, queda } = quieta ?? ahora;
-  const conQue = useConQuePagar();
+  const conQue = useConQuePagar(CATEGORIA);
   const { plata } = usePlata();
   const [id] = useState(nuevoId);
   const escrito = useMonto(c.llevasPlata);
@@ -71,30 +72,21 @@ export default function HojaTerminar({ alCerrar }: { alCerrar: () => void }) {
     >
       <MontoGrande etiqueta="Lo que pagaste" campo={campo} escrito={escrito} alEnter={terminar} error={falta && monto <= 0 ? 'Escribe cuánto pagaste.' : ''} />
       {conQue && (
-        <div className="en-finanzas" data-prendido={anotar}>
-          <label className="interruptor">
-            <span>
-              Anotarlo en Finanzas
-              <small>
-                {!anotar ? (
-                  'La compra queda solo aquí.'
-                ) : queda === null ? (
-                  'Como un gasto de Mercado.'
-                ) : quedaria >= 0 ? (
-                  <>
-                    Para mercado te quedarían <b>{plata(quedaria)}</b> este mes.
-                  </>
-                ) : (
-                  <>
-                    Te pasas por <b>{plata(-quedaria)}</b> de lo que hay para mercado.
-                  </>
-                )}
-              </small>
-            </span>
-            <input type="checkbox" role="switch" checked={anotar} onChange={(e) => setAnotar(e.target.checked)} />
-          </label>
-          {anotar && conQue.cuentas.length > 1 && <EscogerCuenta etiqueta="Con qué pagaste" cuentas={conQue.cuentas} valor={cuenta} alCambiar={setCuenta} clase="filtros aparece" />}
-        </div>
+        <EnFinanzas anotar={anotar} alAnotar={setAnotar} cuentas={conQue.cuentas} cuenta={cuenta} alEscoger={setCuenta}>
+          {!anotar ? (
+            'La compra queda solo aquí.'
+          ) : queda === null ? (
+            'Como un gasto de Mercado.'
+          ) : quedaria >= 0 ? (
+            <>
+              Para mercado te quedarían <b>{plata(quedaria)}</b> este mes.
+            </>
+          ) : (
+            <>
+              Te pasas por <b>{plata(-quedaria)}</b> de lo que hay para mercado.
+            </>
+          )}
+        </EnFinanzas>
       )}
       <div>
         <p className="etiqueta">Dónde</p>

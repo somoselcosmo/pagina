@@ -16,6 +16,7 @@
   font-weight: 800;
   line-height: 1.2;
   text-align: center;
+  text-decoration: none;
 }
 
 .boton:active {
@@ -398,12 +399,12 @@
 .hoja-cabeza > :first-child {
   flex: 1;
   min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .hoja-cabeza h2 {
   padding-top: 8px;
   font-size: 1.25rem;
-  overflow-wrap: anywhere;
 }
 
 .hoja-cabeza p {

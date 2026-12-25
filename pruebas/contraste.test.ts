@@ -4,8 +4,11 @@ import deTodos from '../src/estilos/colores.css?raw';
 import deAvocado from '../src/modulos/alimentacion/avocado/estilos.css?raw';
 import porFuera from '../src/modulos/alimentacion/porFuera.css?raw';
 import deAnimo from '../src/modulos/animo/porFuera.css?raw';
+import nevera from '../src/modulos/casa/estilos/nevera.css?raw';
+import deCasa from '../src/modulos/casa/porFuera.css?raw';
 import delAguacate from '../src/modulos/dibujos/aguacate.css?raw';
 import deLaBolsa from '../src/modulos/dibujos/bolsa.css?raw';
+import deLaCasita from '../src/modulos/dibujos/casita.css?raw';
 import deLaCometa from '../src/modulos/dibujos/cometa.css?raw';
 import delMarranito from '../src/modulos/dibujos/marranito.css?raw';
 import deLaMatera from '../src/modulos/dibujos/matera.css?raw';
@@ -128,6 +131,22 @@ const aireOscuro = {
   ...aireClaro, ...oscuro, ...bloque(deAnimo, ":root[data-tema='oscuro'] .modulo-animo {"), ...bloque(deLaCometa, ":root[data-tema='oscuro'] :where(.cometa) {"),
 };
 for (const [tema, colores] of [['claro', aireClaro], ['oscuro', aireOscuro]] as const) medir(`Ánimo, ${tema}`, colores, TEXTOS, [...FORMAS, ...FORMAS_ANIMO]);
+
+// ---------- La casa ----------
+
+const FORMAS_CASA: Pares = [['vivo', 'panel'], ['s-vivo', 's-pista'], ['s-tinta', 's-claro'], ['s-tinta', 's-hondo'], ['peligro', 'panel-suave']];
+const luzClara = { ...claro, ...bloque(deCasa, '.modulo-casa {'), ...bloque(deLaCasita, '.casita {') };
+const luzOscura = {
+  ...luzClara, ...oscuro, ...bloque(deCasa, ":root[data-tema='oscuro'] .modulo-casa {"), ...bloque(deLaCasita, ":root[data-tema='oscuro'] :where(.casita) {"),
+};
+for (const [tema, colores] of [['claro', luzClara], ['oscuro', luzOscura]] as const) medir(`La casa, ${tema}`, colores, TEXTOS, [...FORMAS, ...FORMAS_CASA]);
+it.each([['claro', '.n-nevera {'], ['oscuro', ":root[data-tema='oscuro'] .n-nevera {"]])('en %s, lo escrito en la puerta de la nevera se lee en toda la lata', (_, desde) => {
+  const puerta = nevera.slice(nevera.indexOf(desde), nevera.indexOf('}', nevera.indexOf(desde)));
+  const lata = puerta.match(/--lata:[^;]*/)![0].match(/#[0-9a-f]{6}/g)!;
+  const c = leer(puerta);
+  expect(lata).toHaveLength(4);
+  for (const fondo of lata) for (const letra of ['rotulo', 'rotulo-2']) expect(contraste(c[letra], fondo), `${letra} sobre ${fondo}`).toBeGreaterThanOrEqual(4.5);
+});
 
 // ---------- Alimentación, vista desde Inicio y la Tienda ----------
 

@@ -1,0 +1,83 @@
+/* Las cosas de la casa: a lápiz, y moviéndose cuando están limpias. Cómo se pintan está en src/modulos/dibujos/casita.css. */
+
+.o-velo .chispas {
+  opacity: 0;
+}
+
+/* ---- A lápiz: lo que todavía no está en la casa ---- */
+
+.o-lapiz :is(.l, .m, .p) {
+  fill: var(--papel-lapiz);
+  stroke: var(--lapiz);
+  stroke-width: 3.4px;
+  stroke-dasharray: 7 7;
+}
+
+.o-lapiz :is(.n, .b) {
+  stroke: var(--lapiz);
+  stroke-width: 3.4px;
+}
+
+.o-lapiz :is(.d, .e, .o, .b, .fina, .chispas) {
+  display: none;
+}
+
+/* ---- Limpias, trabajan ---- */
+
+/* Solo en la casa y en el cuadro del trapo: en una lista, un ventilador girando distrae. */
+.o-casa .o-cosa:not([data-sucia]) .o-gira {
+  animation: o-gira 1.4s linear infinite;
+}
+
+.o-casa .o-cosa:not([data-sucia]) .o-mece {
+  animation: o-mece 1.6s ease-in-out infinite alternate;
+}
+
+.o-casa .o-cosa:not([data-sucia]) .o-fuego {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: o-fuego 0.7s ease-in-out infinite alternate;
+}
+
+.o-casa .o-respira {
+  transform-origin: 0 0;
+  animation: o-respira 2.4s ease-in-out infinite alternate;
+}
+
+/* Si nadie toca la pantalla, todo se queda quieto donde iba (dormir.ts). */
+.o-casa[data-dormida] * {
+  animation-play-state: paused !important;
+}
+
+@keyframes o-gira {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes o-mece {
+  from {
+    transform: rotate(-24deg);
+  }
+  to {
+    transform: rotate(24deg);
+  }
+}
+
+@keyframes o-fuego {
+  to {
+    transform: scale(0.88, 1.1);
+  }
+}
+
+@keyframes o-respira {
+  to {
+    transform: scaleY(1.06);
+  }
+}
+
+.o-suelta {
+  display: block;
+  width: 100%;
+  overflow: visible;
+}

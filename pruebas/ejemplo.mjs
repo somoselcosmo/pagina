@@ -1,8 +1,8 @@
 /*
  * Datos INVENTADOS para probar la app: seis meses de gastos e ingresos, límites, metas y
  * deudas, con la misma forma que guarda Mis Finanzas; seis semanas de comidas, agua, peso y
- * suplementos; dos meses de mercado; siete meses de hábitos, y diez meses de ánimo. Siempre salen iguales para una
- * misma fecha.
+ * suplementos; dos meses de mercado; siete meses de hábitos; diez meses de ánimo, y una casa con once cosas, seis
+ * teléfonos y dos garantías. Siempre salen iguales para una misma fecha.
  */
 
 const dos = (n) => String(n).padStart(2, '0');
@@ -319,6 +319,54 @@ export function ejemploAnimo(hoy, { hace = 308, deHoy = ['sol'], cortina = false
   if (hace >= 7) ultimos.forEach((l, i) => l.forEach((c, k) => marcar(correr(hoy, i - 7), k ? '18:30' : '07:50', ...CIELOS[c])));
   deHoy.forEach((c, k) => marcar(hoy, k ? '13:05' : '07:40', ...CIELOS[c]));
   return { version: 1, marcas, cosas: hace >= 7 ? [{ id: 'co-1', fecha: correr(hoy, -40), texto: 'Llamar a mi mamá a cualquier hora' }] : [], cortina };
+}
+
+/** La misma fecha, unos meses después o antes. Si ese mes no tiene el día, el último. */
+const otroMes = (fecha, meses) => {
+  const [a, m, d] = fecha.split('-').map(Number);
+  const ultimo = new Date(a, m + meses, 0);
+  return `${ultimo.getFullYear()}-${dos(ultimo.getMonth() + 1)}-${dos(Math.min(d, ultimo.getDate()))}`;
+};
+
+/** Lo que le toca a la casa: qué, cada cuántos meses, cuántos días faltan, quién lo hizo y cuánto costó. */
+const EN_LA_CASA = [
+  ['tanque', 'Lavar el tanque', 6, -8, 'co-alvaro', 80000],
+  ['nevera', 'Limpiar la nevera', 3, 1, 'yo', 0],
+  ['canales', 'Limpiar las canales', 6, 16, 'co-alvaro', 60000],
+  ['gato', 'Vacunas de Mota', 12, 35, 'co-paula', 95000],
+  ['colchon', 'Voltear el colchón', 6, 57, '', 0],
+  ['ventilador', 'Limpiar el ventilador', 2, 49, 'yo', 0],
+  ['lavadora', 'Limpiar la lavadora por dentro', 2, 57, 'co-yamile', 0],
+  ['calentador', 'Mantenimiento del calentador', 12, 130, '', 120000],
+  ['extintor', 'Recargar el extintor', 12, 165, '', 45000],
+  ['gas', 'Revisión del gas', 60, 234, '', 110000],
+  ['estufa', 'Limpiar los quemadores', 3, 71, 'co-yamile', 0],
+];
+
+/** Lo que La casa guarda. Con `alDia` no hay nada que ya toque; `cosas` deja solo esas. Nadie de aquí existe, ni sus teléfonos. */
+export function ejemploCasa(hoy, { alDia = false, cosas } = {}) {
+  const tareas = EN_LA_CASA.filter(([cosa]) => !cosas || cosas.includes(cosa)).map(([cosa, nombre, cada, faltan, quien, costo]) => {
+    const toca = correr(hoy, alDia && faltan < 1 ? cada * 30 - 2 : faltan);
+    const [una, otra] = [otroMes(toca, -cada), otroMes(toca, -2 * cada)];
+    const vez = (id, fecha, costo) => ({ id: `ve-${cosa}-${id}`, fecha, quien, costo });
+    return { id: `ta-${cosa}`, cosa, nombre, cada, desde: otra, veces: [vez(1, otra, Math.round((costo * 0.9) / 1000) * 1000), vez(2, una, costo)] };
+  });
+  return {
+    version: 1,
+    tareas,
+    contactos: [
+      { id: 'co-alvaro', oficio: 'plomero', nombre: 'Don Álvaro', telefono: '300 000 0001' },
+      { id: 'co-wilson', oficio: 'electricista', nombre: 'Wilson', telefono: '300 000 0002' },
+      { id: 'co-ramiro', oficio: 'cerrajero', nombre: 'Ramiro', telefono: '300 000 0003' },
+      { id: 'co-yamile', oficio: 'aseo', nombre: 'Yamile', telefono: '300 000 0004' },
+      { id: 'co-esquina', oficio: 'drogueria', nombre: 'La esquina', telefono: '(601) 000 0005' },
+      { id: 'co-paula', oficio: 'veterinaria', nombre: 'Dra. Paula', telefono: '' },
+    ],
+    garantias: [
+      { id: 'ga-licuadora', nombre: 'Licuadora', compra: otroMes(correr(hoy, 79), -12), hasta: correr(hoy, 79), nota: 'En el cajón de la sala' },
+      { id: 'ga-lavadora', nombre: 'Lavadora', compra: otroMes(correr(hoy, 586), -24), hasta: correr(hoy, 586), nota: '' },
+    ],
+  };
 }
 
 /** Los mismos datos de comida, como los guarda Avocado en su copia. */

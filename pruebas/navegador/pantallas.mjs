@@ -4,7 +4,7 @@
  * para el dedo y botones tapados. Las de Alimentación no van aquí: son las de Avocado, y
  * igual-a-avocado.mjs revisa que salgan iguales.
  */
-import { comoAvocado, ejemplo, ejemploAnimo, ejemploComida, ejemploCompleto, ejemploHabitos, ejemploMercado, marcaDe } from '../ejemplo.mjs';
+import { comoAvocado, ejemplo, ejemploAnimo, ejemploCasa, ejemploComida, ejemploCompleto, ejemploHabitos, ejemploMercado, marcaDe } from '../ejemplo.mjs';
 import { ALIMENTOS, correr, HOY, prueba } from './ayuda.mjs';
 
 const sencillo = ejemplo(HOY);
@@ -13,6 +13,7 @@ const comida = ejemploComida(HOY, ALIMENTOS);
 const mercado = ejemploMercado(HOY, { lista: 'tienda' });
 const habitos = ejemploHabitos(HOY);
 const animo = ejemploAnimo(HOY, { deHoy: ['ventarron'] });
+const casa = ejemploCasa(HOY);
 
 /** Lo más grande y largo que la app deja escribir. */
 function exagerado() {
@@ -100,6 +101,25 @@ function animoExagerado() {
   return d;
 }
 
+/** Todas las cosas de la casa, varias con dos tareas y todas para hoy, y la nevera llena: con todo lo que se deja escribir. */
+function casaExagerada() {
+  const d = structuredClone(casa);
+  const largo = 'Supercalifragilisticoespialidosamentedeliciosoconquesoyarroz'.slice(0, 50);
+  const frase = 'Lavar y desinfectar el tanque grande de la azotea ya';
+  const caro = { quien: 'g-c1', costo: 9999999999999 };
+  const vez = (id, fecha) => ({ id, fecha, ...caro });
+  const toca = { cada: 18, desde: '2017-01-02', veces: [vez('g-1', '2018-09-30'), vez('g-2', '2024-09-30')] };
+  d.tareas = [
+    { id: 'g-t1', cosa: 'tanque', nombre: largo, ...toca },
+    { id: 'g-t2', cosa: 'tanque', nombre: frase.slice(0, 50), ...toca, veces: [] },
+    ...['canales', 'otros', 'colchon', 'ventilador', 'calentador', 'sofa', 'gato', 'nevera', 'estufa', 'filtro', 'lavadora', 'gas', 'extintor'].map((cosa, i) => ({ id: `g-t${i + 3}`, cosa, nombre: `${frase} ${cosa}`.slice(0, 50), ...toca, cada: 120 })),
+  ];
+  d.contactos.unshift({ id: 'g-c1', oficio: 'maestro', nombre: largo, telefono: '+57 (300) 000 0001 ext. 9' }, { id: 'g-c2', oficio: 'plomero', nombre: 'Don Hermenegildo de los Santos Reyes y de la Cruz', telefono: '300 000 0002' });
+  const factura = 'En la carpeta azul de los papeles importantes, en el cajón de abajo del escritorio';
+  d.garantias.push({ id: 'g-g1', nombre: largo, compra: '2024-09-30', hasta: '2089-09-30', nota: factura.slice(0, 80) }, { id: 'g-g2', nombre: frase.slice(0, 50), compra: '', hasta: '2020-09-30', nota: largo });
+  return d;
+}
+
 /**
  * Corre dentro de la página: devuelve la lista de problemas de lo que se está viendo.
  * A mitad de una pantalla larga basta con soloEncimados: lo demás se mide aunque no se vea.
@@ -117,7 +137,7 @@ function revisar([SE_DESLIZA, soloEncimados]) {
   if (document.scrollingElement.scrollWidth > innerWidth + 1) malas.add('la página se corre hacia los lados');
 
   for (const el of soloEncimados ? [] : todos) {
-    if (el.parentElement.closest('.filtros')) continue; // esos se corren hacia los lados
+    if (el.parentElement.closest('.filtros, .v-oficios, .t-cuadro')) continue; // esos se corren hacia los lados, y el cuadro del trapo recorta lo suyo
     const r = el.getBoundingClientRect();
     if (r.right > marco.right + 1 || r.left < marco.left - 1) malas.add(`se sale de la pantalla: ${nombre(el)}`);
     const textos = [...el.childNodes].filter((n) => n.nodeType === 3 && n.textContent.trim());
@@ -187,7 +207,8 @@ function revisar([SE_DESLIZA, soloEncimados]) {
     });
   });
   letreros.forEach((a, i) => letreros.slice(i + 1).forEach((b) => {
-    if (a.el !== b.el && seMontan(a, b)) malas.add(`textos encimados: ${nombre(a.el)} y ${nombre(b.el)}`);
+    // Las letras de imán de la nevera van torcidas: sus cajas se cruzan, y las letras no.
+    if (a.el !== b.el && !a.el.closest('.n-letras')?.contains(b.el) && seMontan(a, b)) malas.add(`textos encimados: ${nombre(a.el)} y ${nombre(b.el)}`);
   }));
   const botones = todos.filter((el) => el.matches('button, .segmento label')).flatMap((el) => aLaVista(el, [el.getBoundingClientRect()]));
   for (const t of letreros) {
@@ -214,7 +235,7 @@ function revisar([SE_DESLIZA, soloEncimados]) {
     const caja = el.closest(SE_DESLIZA)?.getBoundingClientRect() ?? { top: 0, bottom: innerHeight };
     const [x, y] = [r.left + r.width / 2, r.top + r.height / 2];
     if (y <= caja.top + 1 || y >= Math.min(caja.bottom, moneda ?? caja.bottom) - 1) continue;
-    const deLado = el.closest('.filtros')?.getBoundingClientRect(); // lo que falta por correr hacia un lado no se ve
+    const deLado = el.closest('.filtros, .v-oficios')?.getBoundingClientRect(); // lo que falta por correr hacia un lado no se ve
     if (deLado && (x <= deLado.left || x >= deLado.right)) continue;
     const encima = document.elementFromPoint(x, y);
     if (pegado.has(encima) && (lista?.scrollTop > 4 || sePuedeBajar)) continue; // va pasando por debajo del título de su día
@@ -236,11 +257,11 @@ const TAMANOS = [
   ['412×915', { ancho: 412, alto: 915 }],
   ['acostado, 740×360', { ancho: 740, alto: 360 }],
 ];
-const NOMBRE_LARGO = { version: 1, modulos: ['finanzas', 'alimentacion', 'mercado', 'habitos', 'animo'], desde: `${HOY}T05:00:00.000Z`, ultimaCopia: `${HOY}T05:00:00.000Z`, nombre: 'Supercalifragilisticoespialido' };
+const NOMBRE_LARGO = { version: 1, modulos: ['finanzas', 'alimentacion', 'mercado', 'habitos', 'animo', 'casa'], desde: `${HOY}T05:00:00.000Z`, ultimaCopia: `${HOY}T05:00:00.000Z`, nombre: 'Supercalifragilisticoespialido' };
 const VARIANTES = [
-  ['', { datos: sencillo, comida, mercado, habitos, animo }, 16],
-  [', datos exagerados', { datos: exagerado(), comida: comidaExagerada(), mercado: mercadoExagerado(), habitos: habitosExagerados(), animo: animoExagerado(), ajustes: NOMBRE_LARGO }, 16],
-  [', letra grande', { datos: completo, comida, mercado, habitos, animo }, 22],
+  ['', { datos: sencillo, comida, mercado, habitos, animo, casa }, 16],
+  [', datos exagerados', { datos: exagerado(), comida: comidaExagerada(), mercado: mercadoExagerado(), habitos: habitosExagerados(), animo: animoExagerado(), casa: casaExagerada(), ajustes: NOMBRE_LARGO }, 16],
+  [', letra grande', { datos: completo, comida, mercado, habitos, animo, casa }, 22],
 ];
 
 /** Lo que se desliza hacia abajo en cada pantalla. */
@@ -268,8 +289,8 @@ async function recorrer({ p, sinHoja }, letra) {
   /** Que termine de abrir o de moverse, y que lo que se acaba de tocar vuelva a su tamaño. */
   const quieto = async () => {
     await p.waitForTimeout(60);
-    // El cielo de Ánimo se mueve un rato, y no corre nada de su sitio.
-    await p.waitForFunction(() => !document.querySelector('button:active') && !document.getAnimations().some((a) => a.playState === 'running' && !a.effect.target?.closest('.a-cielo, .a-abrigo')));
+    // El cielo de Ánimo y la ropa de La casa se mueven un rato, y no corren nada de su sitio.
+    await p.waitForFunction(() => !document.querySelector('button:active') && !document.getAnimations().some((a) => a.playState === 'running' && !a.effect.target?.closest('.a-cielo, .a-abrigo') && !(a.effect.target?.closest('.o-casa') && a.effect.getComputedTiming().endTime === Infinity)));
   };
   return {
     async mirar(donde) {
@@ -312,7 +333,7 @@ async function finanzas(t, letra) {
   await mirar('Inicio');
   await tocar('Tienda');
   await mirar('Tienda');
-  for (const m of ['Finanzas', 'Alimentación', 'Mercado', 'Hábitos', 'Ánimo']) {
+  for (const m of ['Finanzas', 'Alimentación', 'Mercado', 'Hábitos', 'Ánimo', 'La casa']) {
     await tocar(`Ver qué trae ${m}`);
     await mirar(`Ficha de ${m}`);
     await cerrar();
@@ -599,12 +620,107 @@ async function deAnimo(t, letra) {
   await mirar('Marcar ese día, sin escoger el clima');
   terminar();
 }
+
+async function deCasa(t, letra) {
+  const { p, tocar } = t;
+  const { mirar, ir, subir, cerrar, cerrarUna, terminar } = await recorrer(t, letra);
+  const cosa = (nombre) => p.getByRole('button', { name: new RegExp(`^${nombre}\\. `) });
+  const enHoja = (nombre) => p.locator('.hoja-fondo:not(.saliendo) .hoja').last().getByRole('button', { name: nombre, exact: true });
+  await tocar('Abrir La casa');
+  await mirar('La casa');
+  await subir();
+  await cosa('Tanque').tap();
+  const varias = p.locator('.hoja .filas .fila');
+  await p.locator('.hoja').waitFor();
+  if (await varias.count()) {
+    await mirar('Lo que le toca al tanque');
+    await varias.last().tap();
+    await p.locator('.t-cuadro').waitFor();
+  }
+  await mirar('Lo que toca');
+  await tocar('Fue otro día');
+  await mirar('Fue otro día');
+  await tocar('Ya lo hice');
+  await p.locator('.t-cuadro[data-limpia]').waitFor();
+  await mirar('Después de limpiar');
+  await subir();
+  await tocar(/^¿Costó algo\?/);
+  await mirar('Cuánto costó');
+  for (let i = 0; i < 5; i++) await tocar('Tres ceros');
+  await mirar('Cuánto costó, muchísimo');
+  await tocar('Listo');
+  await mirar('Después de limpiar, con el costo');
+  await tocar('Otra persona');
+  await mirar('Quién lo hizo');
+  await cerrarUna();
+  await tocar('Cambiar qué se hace y cada cuánto');
+  await mirar('Cambiar');
+  await p.locator('.v-fila-vez').first().tap();
+  await mirar('Corregir una vez');
+  await cerrarUna();
+  await cerrarUna();
+  await cerrar();
+  await p.locator('.aviso').waitFor({ state: 'detached', timeout: 12_000 });
+  await ir('Agregar');
+  await mirar('Agregar');
+  await subir();
+  await cosa('Nevera').tap();
+  await mirar('Agregar, con algo escogido');
+  await tocar('Hace más');
+  await p.getByLabel('Qué hay que hacer').or(p.locator('.v-propuesta')).first().tap();
+  await mirar('Agregar, cambiando lo que se hace');
+  await p.getByLabel('Qué hay que hacer').fill('');
+  await p.locator('.pie-fijo .boton').tap();
+  await mirar('Agregar, sin decir qué');
+  await tocar('Volver');
+  await tocar('Listo');
+  await ir('Nevera');
+  await mirar('La nevera');
+  await subir();
+  for (const cual of ['first', 'last']) {
+    await p.locator('.n-imanes button')[cual]().tap();
+    await mirar(`Un teléfono (${cual})`);
+    await tocar('Cambiar el nombre o el teléfono');
+    await mirar(`Corregir un teléfono (${cual})`);
+    await cerrarUna();
+    await cerrar();
+    await p.locator('.n-papel')[cual]().tap();
+    await mirar(`Una garantía (${cual})`);
+    await cerrar();
+  }
+  await ir('Agregar');
+  await mirar('Qué vas a pegar');
+  await enHoja('Un teléfono').tap();
+  await p.getByRole('dialog', { name: 'Un teléfono' }).waitFor();
+  await enHoja('Guardar').tap();
+  await mirar('Un teléfono nuevo, sin nombre');
+  await cerrar();
+  await ir('Agregar');
+  await enHoja('Una garantía').tap();
+  await p.getByRole('dialog', { name: 'Una garantía' }).waitFor();
+  await tocar('Otra fecha');
+  await enHoja('Guardar').tap();
+  await mirar('Una garantía nueva, sin nada');
+  terminar();
+}
 const hojaGuardar = (p) => p.locator('.hoja-fondo:not(.saliendo) .hoja').last().getByRole('button', { name: 'Guardar', exact: true });
 
 /** Lo que se ve la primera vez, y traer los datos de Avocado desde los Ajustes. */
 async function primeraVez(t, letra, suyo) {
   const { p, tocar } = t;
   const { mirar, ir, terminar } = await recorrer(t, letra);
+  /** Agrega un módulo y vuelve a abrir la app: así no hay que esperar a que se vaya el aviso. */
+  const agregar = async (modulo) => {
+    await tocar('Tienda');
+    await tocar(`Agregar ${modulo}`);
+    await p.locator('.aviso', { hasText: `${modulo} ya está en Inicio` }).waitFor();
+    await abrirOtraVez(modulo);
+  };
+  const abrirOtraVez = async (modulo) => {
+    await p.reload();
+    await p.getByRole('button', { name: `Abrir ${modulo}`, exact: true }).waitFor();
+    await p.evaluate((l) => { document.documentElement.style.fontSize = `${l}px`; }, letra);
+  };
   await mirar('Inicio sin nada');
   await tocar('Tienda');
   await mirar('Tienda, sin agregar nada');
@@ -621,21 +737,14 @@ async function primeraVez(t, letra, suyo) {
   await tocar('Volver');
   await tocar('Inicio');
   await mirar('Inicio, después de traer');
-  await tocar('Tienda');
-  await tocar('Agregar Finanzas');
-  await p.locator('.aviso', { hasText: 'Finanzas ya está en Inicio' }).waitFor();
-  await p.reload();
-  await p.evaluate((l) => { document.documentElement.style.fontSize = `${l}px`; }, letra);
+  await agregar('Finanzas');
   await tocar('Abrir Finanzas');
   for (const n of ['Resumen', 'Movimientos', 'Presupuesto', 'Metas']) {
     await ir(n);
     await mirar(`Finanzas sin nada, ${n}`);
   }
   await tocar('Volver a Inicio');
-  await tocar('Tienda');
-  await tocar('Agregar Mercado');
-  await p.locator('.aviso', { hasText: 'Mercado ya está en Inicio' }).waitFor();
-  await p.locator('.aviso').waitFor({ state: 'detached', timeout: 12_000 });
+  await agregar('Mercado');
   await tocar('Abrir Mercado');
   await mirar('Mercado sin nada');
   await ir('Agregar');
@@ -648,11 +757,7 @@ async function primeraVez(t, letra, suyo) {
   await p.locator('.propone .opcion').first().tap();
   await mirar('Lista, con lo primero');
   await tocar('Volver a Inicio');
-  await tocar('Tienda');
-  await tocar('Agregar Hábitos');
-  await p.locator('.aviso', { hasText: 'Hábitos ya está en Inicio' }).waitFor();
-  await p.locator('.aviso').waitFor({ state: 'detached', timeout: 12_000 });
-  await tocar('Inicio');
+  await agregar('Hábitos');
   await mirar('Inicio, con Hábitos sin nada');
   await tocar('Abrir Hábitos');
   await mirar('Hábitos sin nada');
@@ -672,11 +777,7 @@ async function primeraVez(t, letra, suyo) {
   await mirar('Jardín, con el primero');
   await tocar('Volver a hoy');
   await tocar('Volver a Inicio');
-  await tocar('Tienda');
-  await tocar('Agregar Ánimo');
-  await p.locator('.aviso', { hasText: 'Ánimo ya está en Inicio' }).waitFor();
-  await p.locator('.aviso').waitFor({ state: 'detached', timeout: 12_000 });
-  await tocar('Inicio');
+  await agregar('Ánimo');
   await mirar('Inicio, con Ánimo sin nada');
   await tocar('Abrir Ánimo');
   await mirar('Ánimo sin nada');
@@ -696,6 +797,23 @@ async function primeraVez(t, letra, suyo) {
   await mirar('Ruana, con el primer día');
   await t.escoger('Año');
   await mirar('Ruana, con el primer día, el año');
+  await tocar('Volver a hoy');
+  await tocar('Volver a Inicio');
+  await agregar('La casa');
+  await mirar('Inicio, con La casa sin nada');
+  await tocar('Abrir La casa');
+  await mirar('La casa sin nada');
+  await ir('Nevera');
+  await mirar('La nevera sin nada');
+  await tocar('Casa');
+  await p.getByRole('button', { name: /^Tanque\. / }).tap();
+  await mirar('Agregar lo primero');
+  await tocar('Agregar');
+  await p.locator('.aviso', { hasText: 'Agregado: lavar el tanque' }).waitFor();
+  await abrirOtraVez('La casa');
+  await mirar('Inicio, con lo primero de La casa');
+  await tocar('Abrir La casa');
+  await mirar('La casa, con lo primero');
   terminar();
 }
 
@@ -706,6 +824,7 @@ for (const [tamano, medidas] of TAMANOS) {
     prueba(`Mercado en ${tamano}${variante}`, { ...opciones, ...lleno }, (t) => deMercado(t, letra));
     prueba(`Hábitos en ${tamano}${variante}`, { ...opciones, ...lleno }, (t) => deHabitos(t, letra));
     prueba(`Ánimo en ${tamano}${variante}`, { ...opciones, ...lleno }, (t) => deAnimo(t, letra));
+    prueba(`La casa en ${tamano}${variante}`, { ...opciones, ...lleno }, (t) => deCasa(t, letra));
     prueba(`Por primera vez en ${tamano}${variante}`, opciones, (t) => primeraVez(t, letra, lleno.comida));
   }
 }

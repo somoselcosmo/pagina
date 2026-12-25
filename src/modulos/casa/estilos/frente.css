@@ -1,0 +1,85 @@
+/* El frente que se abre. */
+
+.p-frente {
+  --s-tinta: #4a340a;
+  --s-claro: #ffffff;
+  --s-mejilla: #f4a78c;
+
+  position: absolute;
+  inset: 0;
+  perspective: 1100px;
+  perspective-origin: 50% 62%;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.p-frente > div {
+  position: absolute;
+  inset: 0;
+  clip-path: inset(0 50% 0 0);
+  transform-origin: 5% 50%;
+  backface-visibility: hidden;
+  transition: transform 0.8s cubic-bezier(0.6, 0.02, 0.3, 1), visibility 0s 0.8s;
+}
+
+.p-frente > div:last-child {
+  clip-path: inset(0 0 0 50%);
+  transform-origin: 95% 50%;
+}
+
+.p-frente[data-abierto] > div {
+  transform: rotateY(-108deg);
+  visibility: hidden;
+}
+
+.p-frente[data-abierto] > div:last-child {
+  transform: rotateY(108deg);
+}
+
+.p-frente svg {
+  display: block;
+  width: 100%;
+}
+
+.p-frente .p-pared {
+  fill: #fffaf0;
+}
+
+.p-zocalo {
+  fill: #45a793;
+}
+
+.p-rombos {
+  fill: #ffd977;
+}
+
+.p-frente .p-postigo {
+  fill: #45a793;
+}
+
+.p-frente .p-vidrio {
+  fill: #bfe6f7;
+}
+
+.p-frente .p-matera {
+  fill: #ec8a63;
+}
+
+[data-noche] .p-frente .p-pared {
+  fill: #cfc2a8;
+}
+
+[data-noche] .p-frente .p-vidrio {
+  fill: #ffdf8a;
+}
+
+[data-noche] :is(.p-zocalo, .p-frente .p-postigo) {
+  fill: #2f7f70;
+}
+
+/* Quien pide menos movimiento entra con la casa ya abierta. */
+@media (prefers-reduced-motion: reduce) {
+  .p-frente {
+    display: none;
+  }
+}

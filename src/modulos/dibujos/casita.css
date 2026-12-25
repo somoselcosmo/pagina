@@ -1,0 +1,206 @@
+/*
+ * La casita de La casa: sale en Inicio y en la Tienda. Su contorno es lo que está al día y, si algo ya tocaba, se
+ * empolva. El dibujo está en Casita.tsx, y la casa por dentro, en src/modulos/casa/.
+ */
+
+.casita {
+  --s-pista: #f3dea8;
+  --s-vivo: #a87400;
+  --s-claro: #ffffff;
+  --s-hondo: #fff1cf;
+  --s-tinta: #4a340a;
+  --s-teja: #ef9a76;
+  --s-teja-raya: #c9623c;
+  --s-zocalo: #45a793;
+  --s-rombo: #ffd977;
+  --s-vidrio: #bfe6f7;
+  --s-mejilla: #f4a78c;
+  --s-patas: #7d5b2c;
+}
+
+:root[data-tema='oscuro'] :where(.casita) {
+  --s-pista: #665228;
+  --s-vivo: #f3cb5f;
+  --s-claro: #57482b;
+  --s-hondo: #3f331d;
+  --s-tinta: #fff1cd;
+  --s-teja: #a4553a;
+  --s-teja-raya: #d9835f;
+  --s-zocalo: #2f7f70;
+  --s-rombo: #f3cb5f;
+  --s-vidrio: #ffdf8a;
+  --s-mejilla: #cf7d5d;
+}
+
+.casita svg {
+  display: block;
+  width: 100%;
+  overflow: visible;
+}
+
+.s-cuerpo {
+  transform-origin: 50% 94%;
+}
+
+.s-linea,
+.s-tejas,
+.s-pista,
+.s-avance,
+.s-tinta,
+.s-cruz,
+.s-patas {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.s-pared {
+  fill: var(--degrade);
+}
+
+.s-techo {
+  fill: var(--s-teja);
+}
+
+.s-tejas {
+  stroke: var(--s-teja-raya);
+}
+
+.s-zocalo {
+  fill: var(--s-zocalo);
+}
+
+.s-rombos {
+  fill: var(--s-rombo);
+}
+
+.s-linea,
+.s-pista {
+  stroke: var(--s-pista);
+}
+
+.s-patas {
+  stroke: var(--s-patas);
+}
+
+.s-ventana {
+  fill: var(--s-vidrio);
+  stroke: var(--s-claro);
+}
+
+.s-cruz {
+  stroke: var(--s-claro);
+}
+
+.s-avance {
+  stroke: var(--s-vivo);
+  transition: stroke-dasharray 0.7s var(--suave), stroke-dashoffset 0.7s var(--suave);
+}
+
+.s-tinta {
+  stroke: var(--s-tinta);
+}
+
+.s-ojo {
+  fill: var(--s-tinta);
+}
+
+.s-brillo {
+  fill: var(--s-claro);
+}
+
+.s-mejilla {
+  fill: var(--s-mejilla);
+  opacity: 0.6;
+}
+
+/* ---- Con polvo: el mismo dibujo, sin color ---- */
+
+.s-velo {
+  --s-claro: var(--polvo-1);
+  --s-teja: var(--polvo-3);
+  --s-teja-raya: var(--polvo-2);
+  --s-zocalo: var(--polvo-2);
+  --s-rombo: var(--polvo-3);
+  --s-pista: var(--polvo-2);
+  --s-vidrio: var(--polvo-1);
+}
+
+.s-velo .s-pared {
+  fill: var(--polvo-1);
+}
+
+.s-nube circle {
+  fill: var(--polvo-1);
+  opacity: 0;
+}
+
+.o-telarana {
+  fill: none;
+  stroke: #fffdf4;
+  stroke-width: 2.6px;
+  stroke-linecap: round;
+  opacity: 0.95;
+}
+
+:root[data-tema='oscuro'] .casita .o-telarana {
+  stroke: #e9dfc8;
+}
+
+/* ---- Cómo se pintan las cosas de la casa: el tanque de aquí y las de adentro ---- */
+
+/* Las «chispas» son detalles que traen su color puesto. */
+.o-cosa :is(path, circle, rect, ellipse):where(:not(.chispas, .chispas *)) {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.o-cosa :is(.l, .m, .p) {
+  stroke: var(--c2);
+  stroke-width: 5px;
+}
+
+.o-cosa .l {
+  fill: var(--c1);
+}
+
+.o-cosa :is(.m, .d) {
+  fill: var(--c3);
+}
+
+.o-cosa :is(.p, .e) {
+  fill: var(--c4);
+}
+
+.o-cosa .o {
+  fill: var(--c2);
+}
+
+.o-cosa .n {
+  stroke: var(--c2);
+  stroke-width: 5px;
+}
+
+.o-cosa .b {
+  stroke: var(--c4);
+  stroke-width: 5px;
+  opacity: 0.8;
+}
+
+.o-cosa .fina {
+  stroke-width: 3.5px;
+}
+
+.o-cosa .gorda {
+  stroke-width: 8px;
+}
+
+/* Hay partes que traen sus propios colores: con polvo tampoco se ven. */
+.o-velo,
+.o-velo [style] {
+  --c1: var(--polvo-1) !important;
+  --c2: var(--polvo-2) !important;
+  --c3: var(--polvo-3) !important;
+  --c4: var(--polvo-3) !important;
+}

@@ -257,6 +257,22 @@ select option {
   transform: translateX(20px);
 }
 
+/* Que lo que se pagó quede también en Finanzas (src/piezas/EnFinanzas.tsx). */
+.en-finanzas {
+  padding: 8px 14px;
+  border-radius: 22px;
+  background: var(--fondo);
+}
+
+.en-finanzas .interruptor small b {
+  color: var(--texto);
+}
+
+.en-finanzas .filtros {
+  margin: 8px -14px 4px;
+  padding-inline: 14px;
+}
+
 /* ---- El monto y sus teclas ---- */
 
 .monto-grande {

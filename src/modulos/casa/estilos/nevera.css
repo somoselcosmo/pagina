@@ -1,0 +1,219 @@
+/* La puerta de la nevera, con sus papeles y sus imanes. */
+
+.v-nevera::after {
+  height: 24px;
+}
+
+.n-nevera {
+  --lata: linear-gradient(100deg, #dff0f4, #f4fbfc 32%, #dcedf2 70%, #cfe4ea);
+  --canto: #8fb3bf;
+  --manija: #6d929f;
+  --rotulo: #17323b;
+  --rotulo-2: #41616c;
+
+  display: grid;
+  gap: 5px;
+  padding: 5px;
+  border-radius: 34px;
+  background: var(--canto);
+}
+
+:root[data-tema='oscuro'] .n-nevera {
+  --lata: linear-gradient(100deg, #2c434c, #3a5560 32%, #2b424b 70%, #243840);
+  --canto: #17262c;
+  --manija: #84a7b3;
+  --rotulo: #eef8fa;
+  --rotulo-2: #b9d2da;
+}
+
+.n-puerta {
+  position: relative;
+  padding: 14px 14px 20px 32px;
+  border-radius: 14px;
+  background: var(--lata);
+  color: var(--rotulo);
+}
+
+.n-puerta:first-child {
+  border-radius: 30px 30px 14px 14px;
+}
+
+.n-puerta:last-child {
+  padding-bottom: 26px;
+  border-radius: 14px 14px 30px 30px;
+}
+
+.n-manija {
+  position: absolute;
+  left: 11px;
+  bottom: 20px;
+  width: 9px;
+  height: 74px;
+  border-radius: 9px;
+  background: var(--manija);
+}
+
+.n-puerta:last-child > .n-manija {
+  top: 20px;
+  bottom: auto;
+  height: 118px;
+}
+
+/* ---- Letras de imán ---- */
+
+.n-letras {
+  display: flex;
+  margin: 2px 0 12px;
+  font-size: 1.75rem;
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: 0.01em;
+}
+
+.n-letras span {
+  color: var(--letra);
+  transform: translateY(var(--sube)) rotate(var(--gira));
+  text-shadow: 0 -1px 0 rgb(255 255 255 / 0.55), 0 2px 0 color-mix(in srgb, var(--letra), #000 42%), 0 3px 3px rgb(0 20 30 / 0.32);
+}
+
+/* ---- Papeles ---- */
+
+/* De a dos por renglón. Con la letra muy grande, de a uno. */
+.n-papeles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(max(6.5rem, (100% - 14px) / 2), 1fr));
+  gap: 14px;
+}
+
+.n-papeles li {
+  transform: rotate(var(--gira));
+  transform-origin: 50% 8px;
+  filter: drop-shadow(0 3px 3px rgb(0 20 30 / 0.28));
+}
+
+.n-papel {
+  position: relative;
+  display: grid;
+  gap: 3px;
+  width: 100%;
+  padding: 20px 10px 18px 12px;
+  background: #fffdf3;
+  color: #2d2a20;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1.25;
+  text-align: left;
+  overflow-wrap: anywhere;
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 7px), 93% 100%, 86% calc(100% - 7px), 79% 100%, 72% calc(100% - 7px), 65% 100%, 58% calc(100% - 7px), 51% 100%, 44% calc(100% - 7px), 37% 100%, 30% calc(100% - 7px), 23% 100%, 16% calc(100% - 7px), 9% 100%, 0 calc(100% - 7px));
+}
+
+.n-papel b {
+  font-size: 1rem;
+}
+
+.n-papel span {
+  color: #5f5a48;
+}
+
+.n-papel strong {
+  margin-top: 3px;
+  padding-top: 6px;
+  border-top: 2px dashed #d9d2ba;
+  font-size: 0.875rem;
+}
+
+.n-boton {
+  position: absolute;
+  top: 4px;
+  left: 50%;
+  width: 14px;
+  height: 14px;
+  margin-left: -7px;
+  border-radius: 50%;
+  box-shadow: inset 0 2px 0 rgb(255 255 255 / 0.5), inset 0 -2px 0 rgb(0 0 0 / 0.2);
+}
+
+/* Ya se venció: el papel se puso amarillo. */
+.n-papel[data-vencida] {
+  background: #efe6c8;
+}
+
+/* Un sitio libre en la puerta. */
+.n-hueco {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 72px;
+  padding: 12px 14px;
+  border: 2px dashed var(--manija);
+  border-radius: 18px;
+  font-weight: 700;
+  line-height: 1.3;
+  text-align: left;
+}
+
+.n-hueco .icono {
+  flex: none;
+}
+
+/* ---- Imanes ---- */
+
+/* De a tres por renglón. Con la letra muy grande o un nombre de los largos, de a dos. */
+.n-imanes {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(max(4.5rem, (100% - 12px) / 3), 1fr));
+  gap: 16px 6px;
+}
+
+.n-imanes[data-largo] {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.n-imanes button {
+  display: grid;
+  justify-items: center;
+  width: 100%;
+  min-height: 116px;
+  align-content: start;
+  text-align: center;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.n-imanes b {
+  margin-top: 6px;
+  font-size: 0.875rem;
+}
+
+.n-imanes small {
+  color: var(--rotulo-2);
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.n-iman {
+  display: block;
+  width: 72px;
+  overflow: visible;
+  transform: rotate(var(--gira, 0deg));
+  filter: drop-shadow(0 4px 3px rgb(0 20 30 / 0.3));
+  transition: transform 0.25s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+
+.n-imanes button:active .n-iman {
+  transform: rotate(0deg) scale(1.1);
+}
+
+/* El filo blanco de los imanes recortados. */
+.n-borde,
+.n-borde [style] {
+  --c1: #fff;
+  --c2: #fff;
+  --c3: #fff;
+  --c4: #fff;
+}
+
+.n-borde :is(.l, .m, .p, .n) {
+  stroke-width: 15px !important;
+}

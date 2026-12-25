@@ -185,6 +185,9 @@ prueba('la primera vez baja solo la base, y cada módulo baja al agregarlo', { s
   await tocar('Agregar Ánimo');
   await aviso('Ánimo ya está en Inicio');
   igual(s.modulosPedidos().toSorted(), [...DOS, 'mercado', 'habitos', 'animo'].toSorted());
+  await tocar('Agregar La casa');
+  await aviso('La casa ya está en Inicio');
+  igual(s.modulosPedidos().toSorted(), [...DOS, 'mercado', 'habitos', 'animo', 'casa'].toSorted());
   // Apenas dice que ya está, ya sirve sin internet: no hay que esperar nada más.
   const q = await abrirSinInternet(p, contexto, s);
   const d = dedos(q);

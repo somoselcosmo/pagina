@@ -1,5 +1,6 @@
 import { ficha as alimentacion } from './alimentacion/ficha';
 import { ficha as animo } from './animo/ficha';
+import { ficha as casa } from './casa/ficha';
 import type { Ficha } from './ficha';
 import { ficha as finanzas } from './finanzas/ficha';
 import { ficha as habitos } from './habitos/ficha';
@@ -9,7 +10,7 @@ import { ficha as mercado } from './mercado/ficha';
  * Los módulos que hay, en el orden de la Tienda. Para agregar uno se hace su carpeta y se pone aquí: es el único
  * sitio donde se conecta. El nombre que lleva en esta lista queda en los datos de la gente: después no se cambia.
  */
-const FICHAS = { finanzas, alimentacion, mercado, habitos, animo };
+const FICHAS = { finanzas, alimentacion, mercado, habitos, animo, casa };
 
 export type IdModulo = keyof typeof FICHAS;
 export type DatosDe<M extends IdModulo> = ReturnType<(typeof FICHAS)[M]['cajon']['valor']>;

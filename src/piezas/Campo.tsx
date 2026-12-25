@@ -17,9 +17,11 @@ interface PropsTexto {
   ejemplo?: string;
   error?: string;
   campo?: RefObject<HTMLInputElement | null>;
+  /** Sale el teclado de marcar */
+  esTelefono?: boolean;
 }
 
-export function CampoTexto({ etiqueta, valor, alCambiar, maximo, ejemplo, error, campo }: PropsTexto) {
+export function CampoTexto({ etiqueta, valor, alCambiar, maximo, ejemplo, error, campo, esTelefono }: PropsTexto) {
   const id = useId();
   return (
     <div className="campo">
@@ -27,7 +29,7 @@ export function CampoTexto({ etiqueta, valor, alCambiar, maximo, ejemplo, error,
       <input
         id={id}
         ref={campo}
-        type="text"
+        type={esTelefono ? 'tel' : 'text'}
         value={valor}
         maxLength={maximo}
         placeholder={ejemplo}
@@ -52,9 +54,13 @@ interface PropsFecha {
   error?: string;
   /** Sin el botón de quitarla */
   obligatoria?: boolean;
+  /** El último día que se puede escoger */
+  hasta?: string;
 }
 
-export function CampoFecha({ etiqueta, valor, alCambiar, ayuda, error, obligatoria }: PropsFecha) {
+export function CampoFecha({ etiqueta, valor, alCambiar, ayuda, error, obligatoria, hasta }: PropsFecha) {
+  // El celular no deja escoger un día de más. Con un teclado de verdad sí se puede escribir: queda el último.
+  const alEscoger = (f: string) => (f || !obligatoria) && alCambiar(hasta && f > hasta ? hasta : f);
   const id = useId();
   return (
     <div className="campo">
@@ -64,9 +70,10 @@ export function CampoFecha({ etiqueta, valor, alCambiar, ayuda, error, obligator
           id={id}
           type="date"
           value={valor}
+          max={hasta}
           aria-invalid={!!error}
           aria-describedby={error || ayuda ? `${id}-e` : undefined}
-          onChange={(e) => (e.target.value || !obligatoria) && alCambiar(e.target.value)}
+          onChange={(e) => alEscoger(e.target.value)}
         />
         {valor && !obligatoria && (
           <button type="button" className="boton-icono" onClick={() => alCambiar('')} aria-label="Quitar la fecha">
