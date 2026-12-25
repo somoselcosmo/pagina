@@ -19,7 +19,8 @@ mejoran uno a uno ([el orden](02-modulos.md#el-orden-primero-muchos-módulos)). 
   - [La cartelera](17-la-cartelera.md): una herramienta que no se ve, con la que los módulos comparten datos y
     se enteran de lo que cambia en otro.
 - **Me toca probarla en mi celular:** qué mirar está al final de esas notas.
-- **Para después:** las recetas y el menú de la semana, dentro de Alimentación.
+- **Para después:** las recetas y el menú de la semana, dentro de Alimentación. Y de últimas,
+  [El pueblito](modulos-finales.md).
 - **Por decidir:** [qué módulo sigue](07-decisiones-abiertas.md), y si conectamos la app con
   [Google Drive](15-proteger-mis-datos.md).
 
@@ -49,6 +50,7 @@ mejoran uno a uno ([el orden](02-modulos.md#el-orden-primero-muchos-módulos)). 
 | [17-la-cartelera.md](17-la-cartelera.md) | Las herramientas invisibles con las que los módulos comparten datos, se enteran de los cambios y le piden a otro que anote algo |
 | [18-mercado.md](18-mercado.md) | Mercado: qué hace, qué usa de los otros módulos, cómo se probó y qué reviso yo |
 | [19-habitos.md](19-habitos.md) | Hábitos: qué hace, qué mira en los otros módulos, cómo se probó y qué reviso yo |
+| [modulos-finales.md](modulos-finales.md) | Ideas que me gustan para el final, cuando ya haya muchos módulos. La primera: El pueblito |
 | [bitacora.md](bitacora.md) | Lo que ya se decidió, con fecha |
 
 ## Cómo trabajamos
