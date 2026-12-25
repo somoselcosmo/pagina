@@ -1,7 +1,7 @@
 {
   "name": "pagina",
   "private": true,
-  "version": "0.13.0",
+  "version": "0.13.1",
   "type": "module",
   "scripts": {
     "dev": "vite --host",
@@ -11,6 +11,7 @@
     "preview": "vite preview --host",
     "publicar": "npm test && npm run build",
     "muestra": "node pruebas/muestra/armar.mjs",
+    "logo": "node logo/armar.mjs",
     "alimentos": "node alimentos/armar.mjs",
     "avocado": "node src/modulos/alimentacion/copiar-avocado.mjs"
   },
