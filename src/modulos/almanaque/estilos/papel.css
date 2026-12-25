@@ -1,0 +1,198 @@
+/* El almanaque: papel, tinta y lápiz sobre cartón morado. Aquí van las letras, los colores del papel, los sellos y el lápiz. */
+
+/* Las licencias están en public/letra. */
+@font-face {
+  font-family: 'Almanaque';
+  src: url('../letra/caprasimo.woff2') format('woff2');
+  font-display: block;
+}
+
+@font-face {
+  font-family: 'Lapiz';
+  src: url('../letra/patrick-hand.woff2') format('woff2');
+  font-display: block;
+}
+
+/* El papel es papel de día y de noche: de noche, solo un poco más tenue. */
+.modulo-almanaque {
+  --papel: #fffdf6;
+  --papel-2: #ece3cf;
+  --raya: #e6ddc9;
+  --tinta: #2b2140;
+  --tinta-2: #685c7c;
+  --roja: #c4262e;
+  --grafito: #474552;
+  --grafito-2: #6d6877;
+  --tira: linear-gradient(#7a5ad0, #6241b8);
+  --bajo: #cdbaf6;
+  --tachon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='420' height='8'%3E%3Cpath d='M0 5C24 2 48 7 76 4S130 6 160 3 214 6 246 4 300 6 330 3 390 6 420 4' fill='none' stroke='%23474552' stroke-width='2.2'/%3E%3C/svg%3E");
+}
+
+:root[data-tema='oscuro'] .modulo-almanaque {
+  --papel: #f4ecdc;
+  --papel-2: #d9cdb6;
+  --raya: #dccfb7;
+  --tira: linear-gradient(#6f50c6, #553799);
+  --bajo: #b9a0ff;
+}
+
+/* La tinta de cada módulo: sobre el papel, siempre la misma. Uno que no esté aquí va en morado. */
+.modulo-almanaque [data-de] {
+  --s: #5a37ac;
+}
+
+.modulo-almanaque [data-de='yo'] {
+  --s: var(--grafito);
+}
+
+.modulo-almanaque [data-de='finanzas'] {
+  --s: #2a52b4;
+}
+
+.modulo-almanaque [data-de='alimentacion'] {
+  --s: #3b701c;
+}
+
+.modulo-almanaque [data-de='mercado'] {
+  --s: #a8336a;
+}
+
+.modulo-almanaque [data-de='habitos'] {
+  --s: #a8481a;
+}
+
+.modulo-almanaque [data-de='animo'] {
+  --s: #0c6b7a;
+}
+
+.modulo-almanaque [data-de='casa'] {
+  --s: #7d5800;
+}
+
+/* Por fuera del papel, sobre el fondo oscuro, la tinta y el lápiz son más claros. */
+.al-afuera {
+  --raya: var(--linea);
+  --tinta-2: var(--texto-2);
+}
+
+:root[data-tema='oscuro'] .al-afuera {
+  --grafito: #e6ddf6;
+  --grafito-2: #bdb1d6;
+  --tachon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='420' height='8'%3E%3Cpath d='M0 5C24 2 48 7 76 4S130 6 160 3 214 6 246 4 300 6 330 3 390 6 420 4' fill='none' stroke='%23e6ddf6' stroke-width='2.2'/%3E%3C/svg%3E");
+}
+
+:root[data-tema='oscuro'] .al-afuera [data-de] {
+  --s: #c9b6ff;
+}
+
+:root[data-tema='oscuro'] .al-afuera [data-de='yo'] {
+  --s: var(--grafito);
+}
+
+:root[data-tema='oscuro'] .al-afuera [data-de='finanzas'] {
+  --s: #a3bdff;
+}
+
+:root[data-tema='oscuro'] .al-afuera [data-de='alimentacion'] {
+  --s: #a5d77f;
+}
+
+:root[data-tema='oscuro'] .al-afuera [data-de='mercado'] {
+  --s: #f5a9cb;
+}
+
+:root[data-tema='oscuro'] .al-afuera [data-de='habitos'] {
+  --s: #ffb38d;
+}
+
+:root[data-tema='oscuro'] .al-afuera [data-de='animo'] {
+  --s: #8adcea;
+}
+
+:root[data-tema='oscuro'] .al-afuera [data-de='casa'] {
+  --s: #f3cb5f;
+}
+
+/* ---- Los sellos ---- */
+
+.al-sello {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border: 2.2px solid var(--s);
+  border-radius: 50%;
+  color: var(--s);
+  rotate: var(--giro);
+  /* La tinta no agarra parejo. */
+  mask:
+    radial-gradient(circle at 22% 78%, rgb(0 0 0 / 0.45) 0 7%, transparent 15%) add,
+    radial-gradient(circle at 80% 22%, rgb(0 0 0 / 0.35) 0 5%, #000 16%);
+}
+
+/* ---- El lápiz ---- */
+
+.al-cuadrito {
+  flex: none;
+  fill: none;
+  stroke: var(--grafito);
+  stroke-width: 2px;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.al-llamita {
+  fill: #ffc94a;
+}
+
+.al-chulo {
+  stroke-width: 2.8px;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  opacity: 0;
+}
+
+[data-hecha] > button .al-chulo {
+  opacity: 1;
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset 0.26s ease-out;
+}
+
+/* La raya con la que se tacha, renglón por renglón. Se hace de izquierda a derecha. */
+.al-que > span:first-child {
+  padding-inline: 5px;
+  margin-inline: -5px;
+  box-decoration-break: clone;
+  background: var(--tachon) -420px 56% / 420px 8px no-repeat;
+}
+
+[data-hecha] > button .al-que > span:first-child {
+  background-position-x: 0;
+  transition: background-position-x 0.45s 0.08s ease-out;
+}
+
+/* ---- La luna ---- */
+
+.al-luna {
+  width: 34px;
+  height: 34px;
+}
+
+.al-luna-oscura {
+  fill: var(--tinta);
+}
+
+.al-luna-clara {
+  fill: #ffe59b;
+}
+
+.al-luna-crater {
+  fill: #efc766;
+}
+
+.al-luna-borde {
+  fill: none;
+  stroke: var(--tinta);
+  stroke-width: 2px;
+}

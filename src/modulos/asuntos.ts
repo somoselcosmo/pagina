@@ -4,6 +4,7 @@
  *
  * Cada cosa lleva un id que no cambia y, si pasó un día, su fecha: con eso, un módulo que estaba cerrado se pone al día.
  */
+import type { Clima } from './dibujos/Cometa';
 
 /** Solo textos, números y sí o no: se puede comparar y guardar, y por ahí nadie llega a los datos del otro módulo. */
 type Cosa<X extends Record<string, string | number | boolean>> = Readonly<{ id: string } & X>;
@@ -17,6 +18,12 @@ export interface Asuntos {
   pagos: Cosa<{ fecha: string; nombre: string; tipo: 'gasto' | 'ingreso'; monto: number }>;
   /** Dónde está la plata, si está separada. Sin decir cuánta hay. */
   cuentas: Cosa<{ nombre: string; clase: 'efectivo' | 'banco' | 'ahorro' | 'tarjeta' }>;
+  /** Lo que hay que hacer, con el día en que toca o en que tocaba. `dato` es algo más que se sabe: «12 cosas», o '' */
+  tareas: Cosa<{ fecha: string; nombre: string; dato: string }>;
+  /** Lo que ya se hizo, el día en que se hizo. El nombre es el mismo que tenía cuando faltaba: «Lavar el tanque» */
+  hechos: Cosa<{ fecha: string; nombre: string }>;
+  /** De los hábitos que tocaban cada día, cuántos se cumplieron. Sin decir cuáles. */
+  cumplidos: Cosa<{ fecha: string; hechos: number; total: number }>;
 
   // Los que siguen son datos de salud: el módulo que los mire lo dice en la Tienda.
   /** Lo que se comió */
@@ -25,6 +32,12 @@ export interface Asuntos {
   agua: Cosa<{ fecha: string; ml: number }>;
   /** El peso de cada día en que se anotó */
   peso: Cosa<{ fecha: string; kg: number }>;
+
+  // Esto es íntimo: quien lo mire le pide permiso antes a la persona, con un interruptor que empieza apagado.
+  /** Cómo estaba el cielo de Ánimo cada vez que se marcó. `hora` es '' si se marcó otro día, de memoria */
+  cielos: Cosa<{ fecha: string; hora: string; clima: Clima }>;
+  /** Lo que se guardó en el paraguas de Ánimo */
+  recuerdos: Cosa<{ fecha: string; texto: string }>;
 }
 
 export type Asunto = keyof Asuntos;

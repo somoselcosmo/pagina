@@ -1,0 +1,398 @@
+/* El taco y cada una de sus hojas, por delante y por detrás. */
+
+.al-taco {
+  position: relative;
+  display: flex;
+  flex: 1 0 auto;
+  margin: -4px 14px 20px;
+  user-select: none;
+  /* Arriba del todo, jalar hacia abajo es arrancarla. Si ya se subió, el dedo la vuelve a bajar. */
+  touch-action: pan-down;
+}
+
+.al-taco[data-bajado] {
+  touch-action: pan-y;
+}
+
+/* Las que quedan debajo. */
+.al-borde {
+  position: absolute;
+  inset: auto 5px -5px;
+  height: 24px;
+  border-radius: 0 0 9px 9px;
+  background: color-mix(in srgb, var(--papel-2), #000 6%);
+}
+
+.al-borde + .al-borde {
+  inset: auto 11px -10px;
+  z-index: -1;
+  background: color-mix(in srgb, var(--papel-2), #000 18%);
+}
+
+.al-hoja {
+  --rasgado: 0;
+
+  position: absolute;
+  inset: 0;
+  display: flex;
+  transform-style: preserve-3d;
+}
+
+.al-hoja::before {
+  content: '';
+  position: absolute;
+  inset: 10px 1px 0;
+  border-radius: 9px;
+  box-shadow: 0 6px 16px rgb(10 4 30 / calc(0.12 + var(--rasgado) * 0.3));
+}
+
+.al-hoja[data-cual='esta'] {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  inset: auto;
+}
+
+.al-hoja[data-cual='sigue']::before {
+  box-shadow: none;
+}
+
+/* La de ayer está volteada hacia atrás. */
+.al-hoja[data-cual='antes'] {
+  transform: perspective(1700px) translateY(-50%) rotateX(104deg) translateY(50%);
+  visibility: hidden;
+}
+
+.al-hoja[data-cual='antes'][style*='rotateX'] {
+  visibility: visible;
+}
+
+.al-aire {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  pointer-events: none;
+}
+
+.al-frente,
+.al-respaldo {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  color: var(--tinta);
+  backface-visibility: hidden;
+}
+
+/* El borde de arriba queda mordido por los huequitos. */
+.al-frente::before,
+.al-respaldo::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  border-radius: 0 0 9px 9px;
+  background: linear-gradient(var(--papel-2), var(--papel) 26px);
+  mask: radial-gradient(circle at 5px 1px, transparent 2.6px, #000 3.1px) 0 0 / 10px 100%;
+}
+
+.al-respaldo::before {
+  background: linear-gradient(var(--papel-2), color-mix(in srgb, var(--papel), var(--papel-2) 34%) 26px);
+}
+
+/* Lo de atrás, mientras todavía no se ha arrancado: solo se ve cuando sale volando. */
+.al-atras {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  transform: rotateY(180deg);
+  backface-visibility: hidden;
+}
+
+/* La panza que hace el papel mientras se jala. */
+.al-frente::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: var(--rasgado);
+  background: linear-gradient(200deg, transparent 22%, rgb(60 30 10 / 0.18) 40%, rgb(255 255 255 / 0.5) 49%, transparent 62%);
+}
+
+.al-huecos {
+  position: absolute;
+  inset: 9px 0 auto;
+  height: 4px;
+  background: radial-gradient(circle, rgb(70 50 30 / 0.42) 1.3px, transparent 1.7px) 0 0 / 10px 4px;
+  opacity: calc(1 - var(--rasgado) * 1.6);
+}
+
+/* ---- La fecha ---- */
+
+.al-fecha {
+  flex: none;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  justify-items: center;
+  padding: min(24px, 3dvh) 12px 6px;
+  text-align: center;
+}
+
+.al-fecha h2 {
+  grid-column: 1 / -1;
+  margin-top: 4px;
+  font: 400 min(1.9rem, 4.5dvh) / 1 'Almanaque', serif;
+}
+
+.al-fecha p {
+  grid-column: 1 / -1;
+  min-height: 1.3rem;
+  margin-top: 3px;
+  font-weight: 700;
+  font-size: 0.9rem;
+  color: var(--tinta-2);
+}
+
+.al-numero {
+  min-width: 1.25em;
+  font: 400 min(33cqw, 16dvh) / 0.84 'Almanaque', serif;
+  letter-spacing: -0.03em;
+}
+
+[data-rojo] > .al-fecha :is(h2, .al-numero, .al-fiesta) {
+  color: var(--roja);
+}
+
+.al-luna-de-hoy,
+.al-quedan {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  max-width: 76px;
+  font-weight: 700;
+  font-size: 0.8rem;
+  line-height: 1.15;
+  color: var(--tinta-2);
+}
+
+.al-quedan b {
+  font: 400 1.5rem / 1 'Almanaque', serif;
+  color: var(--tinta);
+}
+
+/* ---- Lo que toca ---- */
+
+.al-cosas {
+  flex: 1 0 auto;
+  margin: 4px 0 0;
+  padding: 0;
+  border-top: 1.5px solid var(--raya);
+  list-style: none;
+}
+
+.al-cosas > li {
+  display: flex;
+  align-items: stretch;
+  border-bottom: 1.5px solid var(--raya);
+}
+
+.al-cosas > li > button:first-child {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 4px 14px;
+  text-align: left;
+}
+
+.al-cosas .al-cuadrito {
+  justify-self: center;
+}
+
+/* Lo que venía de otra hoja cae en esta. */
+.al-frente .al-cosas > li[data-viene] {
+  animation: al-cae 0.42s calc(var(--n) * 0.05s) var(--suave) backwards;
+}
+
+@keyframes al-cae {
+  from {
+    opacity: 0;
+    transform: translateY(-22px) rotate(-1.5deg);
+  }
+}
+
+.al-que {
+  min-width: 0;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.al-que small {
+  display: block;
+  font: 600 0.76rem / 1.2 var(--letra);
+  color: var(--tinta-2);
+}
+
+.al-mia :is(.al-que, .al-lado) {
+  font: 400 1.28rem / 1.12 'Lapiz', sans-serif;
+  color: var(--grafito);
+}
+
+.al-mia .al-que small {
+  margin-top: 1px;
+}
+
+.al-suya .al-que {
+  font-weight: 800;
+  color: var(--s);
+}
+
+.al-suya .al-lado {
+  font-weight: 700;
+  color: var(--s);
+}
+
+.al-lado {
+  white-space: nowrap;
+}
+
+[data-hecha] > button :is(.al-que > span, .al-lado) {
+  opacity: 0.78;
+}
+
+.al-cosas .al-cambiar,
+.al-pasar {
+  flex: none;
+  min-width: 44px;
+  min-height: 44px;
+  color: var(--grafito-2);
+}
+
+/* El de cambiar ya trae su aire. */
+.al-cosas > li:has(> .al-cambiar) > button:first-child {
+  padding-right: 0;
+}
+
+.al-cambiar {
+  display: grid;
+  place-items: center;
+}
+
+.al-escribe > button svg {
+  justify-self: center;
+  color: var(--grafito-2);
+}
+
+.al-cosas > .al-escribe {
+  border-bottom: 0;
+}
+
+.al-mia.al-escribe .al-que {
+  color: var(--grafito-2);
+}
+
+/* ---- El pie ---- */
+
+.al-pie {
+  flex: none;
+  display: grid;
+  justify-items: start;
+  gap: 2px;
+  padding: 4px 74px 6px 16px;
+}
+
+.al-pie p {
+  font-weight: 700;
+  font-size: 0.875rem;
+  line-height: 1.25;
+  color: var(--tinta-2);
+}
+
+.al-arrancar {
+  min-height: 44px;
+  font-weight: 800;
+  font-size: 0.94rem;
+  color: #5a37ac;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+
+/* La esquina doblada deja ver el número del día que sigue con algo. */
+.al-esquina {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 62px;
+  height: 62px;
+  border-radius: 6px 0 9px 0;
+  background: linear-gradient(135deg, var(--papel) 0 24%, var(--papel-2) 46%, #a8997c 50%, var(--bajo) 50.5%);
+  box-shadow: -2px -2px 5px rgb(60 40 10 / 0.14);
+  transform-origin: 100% 100%;
+  transition: scale 0.2s var(--suave);
+}
+
+.al-esquina:active {
+  scale: 1.12;
+}
+
+.al-esquina span {
+  position: absolute;
+  right: 7px;
+  bottom: 6px;
+  font: 400 1.3rem / 1 'Almanaque', serif;
+  color: #2a1a58;
+}
+
+/* ---- Por detrás ---- */
+
+.al-respaldo h2 {
+  padding: 34px 16px 12px;
+  text-align: center;
+  font: 400 1.4rem / 1.1 'Almanaque', serif;
+}
+
+/* El número de adelante se transparenta, al revés. */
+.al-transparenta {
+  position: absolute;
+  inset: 20px 0 auto;
+  text-align: center;
+  font: 400 min(64cqw, 34dvh) / 1 'Almanaque', serif;
+  opacity: 0.06;
+  transform: scaleX(-1);
+  pointer-events: none;
+}
+
+.al-nada {
+  padding: 8px 24px 24px;
+  text-align: center;
+  font-weight: 600;
+  color: var(--tinta-2);
+}
+
+/* Para hojear sin el dedo: se ven al llegar con el teclado. */
+.al-hojear {
+  position: absolute;
+  z-index: 7;
+  top: 14px;
+  left: 50%;
+  translate: -50% 0;
+  min-height: 44px;
+  padding-inline: 18px;
+  border-radius: 22px;
+  background: var(--principal);
+  color: var(--sobre-principal);
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.al-hojear:not(:focus-visible) {
+  opacity: 0;
+  pointer-events: none;
+}

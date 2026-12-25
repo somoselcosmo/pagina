@@ -1,0 +1,163 @@
+/*
+ * El almanaque de pared de El almanaque: sale en Inicio y en la Tienda. Su contorno es lo que ya se tachó y, si el día
+ * viene pesado, cuelga torcido. El dibujo está en Almanaquito.tsx.
+ */
+
+/* El papel es papel de día y de noche: de noche, solo un poco más tenue. */
+.almanaquito {
+  --q-pista: #d3c3f6;
+  --q-vivo: #6843be;
+  --q-carton: #4c3296;
+  --q-tira: #7a5ad0;
+  --q-grapa: #e9e1fa;
+  --q-papel: #fffdf6;
+  --q-papel-2: #ece3cf;
+  --q-doblez: #b7a98d;
+  --q-tinta: #2b2140;
+  --q-roja: #c4262e;
+  --q-pita: #6f4cc4;
+  --q-puntilla: #ffcf66;
+  --q-puntilla-2: #b98414;
+}
+
+:root[data-tema='oscuro'] :where(.almanaquito) {
+  --q-pista: #46367a;
+  --q-vivo: #b9a0ff;
+  --q-papel: #f4ecdc;
+  --q-papel-2: #d9cdb6;
+  --q-pita: #b9a0ff;
+}
+
+.almanaquito svg {
+  display: block;
+  width: 100%;
+  overflow: visible;
+}
+
+.q-cuelga {
+  transform-origin: 120px 17px;
+  animation: q-se-acomoda 2.4s var(--espera, 0s) ease-in-out backwards;
+}
+
+/* Llega meciéndose y se va quedando quieto. */
+@keyframes q-se-acomoda {
+  from { rotate: -7deg; }
+  22% { rotate: 5deg; }
+  44% { rotate: -3.4deg; }
+  64% { rotate: 2deg; }
+  82% { rotate: -0.9deg; }
+}
+
+.almanaquito[data-cara='pesado'] .q-cuelga {
+  rotate: 5deg;
+  animation: none;
+}
+
+.q-pita,
+.q-pista,
+.q-avance,
+.q-tinta,
+.q-grapa {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.q-pita {
+  stroke: var(--q-pita);
+  stroke-width: 5px;
+}
+
+.q-puntilla {
+  fill: var(--q-puntilla);
+  stroke: var(--q-puntilla-2);
+  stroke-width: 3px;
+}
+
+.q-carton {
+  fill: var(--q-carton);
+}
+
+.q-pista,
+.q-avance {
+  stroke-width: 9px;
+}
+
+.q-pista {
+  stroke: var(--q-pista);
+}
+
+.q-avance {
+  stroke: var(--q-vivo);
+  transition: stroke-dasharray 0.7s var(--suave);
+}
+
+.q-canto {
+  fill: var(--q-papel-2);
+}
+
+.q-hoja {
+  fill: var(--q-papel);
+}
+
+.q-tira {
+  fill: var(--q-tira);
+}
+
+.q-grapa {
+  stroke: var(--q-grapa);
+  stroke-width: 5px;
+}
+
+.q-numero {
+  fill: var(--q-tinta);
+}
+
+.q-numero[data-rojo] {
+  fill: var(--q-roja);
+}
+
+.q-tinta {
+  stroke: var(--q-tinta);
+  stroke-width: 4px;
+}
+
+.q-ojo {
+  fill: var(--q-tinta);
+}
+
+.q-brillo {
+  fill: #fff;
+}
+
+.q-mejilla {
+  fill: #f3a0a8;
+  opacity: 0.8;
+}
+
+.q-esquina {
+  fill: var(--q-papel-2);
+  stroke: var(--q-doblez);
+  stroke-width: 1.5px;
+  transform-origin: 160px 208px;
+  animation: q-aletea 1.1s calc(var(--espera, 0s) + 1.6s) ease-in-out 2;
+}
+
+@keyframes q-aletea {
+  35% { scale: 1.24; }
+  70% { scale: 0.94; }
+}
+
+.q-sudor {
+  fill: #7cc7f2;
+  stroke: #2f7eb0;
+  stroke-width: 2px;
+  animation: q-suda 2.2s 0.8s ease-in 3;
+}
+
+@keyframes q-suda {
+  from { opacity: 0; translate: 0 -12px; }
+  25% { opacity: 1; translate: 0 0; }
+  70% { opacity: 1; translate: 0 5px; }
+  to { opacity: 0; translate: 0 26px; }
+}

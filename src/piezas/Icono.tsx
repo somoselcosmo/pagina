@@ -186,6 +186,21 @@ const DIBUJOS = {
       <path d="M12 6.8v7M9.1 11.1l2.9 2.9 2.9-2.9M10.7 18h2.6" />
     </>
   ),
+  hoja: <path d="M5 5.5h14V15l-4.5 5H5zM19 15h-4.5v5M5 9h14M9 3v4M15 3v4" />,
+  semana: <path d="M2 5c6 3.5 14 3.5 20 0M4.5 6.3V15h6V7.5M13.5 7.5V19h6V6.3M16.5 11.5V15" />,
+  reloj: (
+    <>
+      <circle cx="12" cy="12" r="8.5" />
+      <path d="M12 7.4V12l3.2 2" />
+    </>
+  ),
+  opciones: (
+    <>
+      {punto(12, 5.5)}
+      {punto(12, 12)}
+      {punto(12, 18.5)}
+    </>
+  ),
   calendario: (
     <>
       <rect x="4" y="5.4" width="16" height="15" rx="1.8" />

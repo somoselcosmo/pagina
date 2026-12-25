@@ -1,0 +1,53 @@
+import { cuantos } from '../../base/formato';
+import Almanaquito from '../dibujos/Almanaquito';
+import type { Ficha } from '../ficha';
+import { almanaque } from './datos';
+import { juntar } from './juntar';
+import { estaVacio, leerAlmanaque, type Descartados } from './leer';
+import { enPartes, filasTotales, loQueHay } from './paraTraer';
+import './porFuera.css';
+import type { DatosAlmanaque } from './tipos';
+
+/** El que se ve en la Tienda: el primer día del año. */
+const EN_LA_TIENDA = 1;
+
+export const ficha: Ficha<DatosAlmanaque, Descartados> = {
+  nombre: 'El almanaque',
+  frase: 'Qué toca hoy. Un taco de hojas que se llenan solas, y que arrancas al terminar el día.',
+  estado: 'listo',
+  hace: [
+    'Una hoja para cada día: lo tuyo va a lápiz, y lo de tus otros módulos, con su sello',
+    'Anotas como hablas, «odontólogo el jueves a las 3», y queda en su día y a su hora',
+    'La jalas y se la lleva el viento. Lo que no tachaste pasa a la hoja que sigue',
+    'La semana colgada en un tendedero, para ver qué día viene pesado',
+    'Los festivos, los puentes y la luna, sin internet',
+    'Si quieres, un aviso al día con lo que toca',
+  ],
+  guarda:
+    'Lo que escribas a lápiz y cuándo lo tachas. Para llenar cada hoja mira, sin guardarlo ni cambiarlo, lo que tengas en los otros módulos: los pagos y cuánto gastaste, el agua y las comidas, lo que falta en Mercado, lo que toca en La casa y cuántos hábitos cumpliste. Escoges cuáles. Lo de Ánimo no lo mira, a no ser que tú lo prendas. Nada de eso sale de tu celular.',
+
+  Dibujo: ({ aLapiz, parte, veces }) => (aLapiz ? <Almanaquito dia={EN_LA_TIENDA} parte={parte} /> : <Almanaquito dia={EN_LA_TIENDA} rojo cara="feliz" veces={veces} />),
+  forma: '240 / 246',
+  dibujoAfuera: '.almanaquito',
+  dibujoAdentro: '.k-taco',
+
+  codigo: () => import('./paquete-almanaque'),
+  entrada: 'hoja',
+
+  cajon: almanaque,
+  leer: leerAlmanaque,
+  vacio: estaVacio,
+
+  juntar,
+  loNuevo: ({ nuevos }) => enPartes(nuevos as Descartados),
+  loDanado: enPartes,
+  filas: filasTotales,
+  cuanto: (d) => cuantos(d.notas.length, 'cosa a lápiz', 'cosas a lápiz'),
+  enUnaLinea: (d) => loQueHay(d).join(''),
+  ver: 'Ver mi almanaque',
+
+  alBorrar: (d) => {
+    const hay = loQueHay(d);
+    return { hay, dice: hay.length ? `Se borra de este celular: ${hay[0]}.` : 'No hay nada escrito.' };
+  },
+};

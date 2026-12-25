@@ -2,6 +2,7 @@ import { mayuscula } from '../../base/fechas';
 import { cuantos, enLista } from '../../base/formato';
 import Matera, { FLORECIDA } from '../dibujos/Matera';
 import type { Ficha } from '../ficha';
+import { comparte } from './comparte';
 import { habitos } from './datos';
 import { juntar } from './juntar';
 import { estaVacio, leerHabitos, type Descartados } from './leer';
@@ -34,6 +35,7 @@ export const ficha: Ficha<DatosHabitos, Descartados> = {
   cajon: habitos,
   leer: leerHabitos,
   vacio: estaVacio,
+  comparte,
 
   juntar,
   loNuevo: ({ nuevos }) => enPartes(nuevos as Record<'habitos' | 'dias', number>),

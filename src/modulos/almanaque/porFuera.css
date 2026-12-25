@@ -1,0 +1,37 @@
+/* Los colores de El almanaque: la tinta morada de los sellos. Adentro, en su tarjeta de Inicio, en la Tienda y en sus hojas. */
+
+.modulo-almanaque {
+  --fondo: #f3effc;
+  --panel: #ffffff;
+  --panel-suave: #e9e1fa;
+  --texto: #231a3a;
+  --texto-2: #5f5480;
+  --linea: #e6def6;
+  --linea-fuerte: #c4b4e8;
+  --borde: #8577ab;
+  --principal: #6440b8;
+  --sobre-principal: #ffffff;
+  --principal-texto: #5a37ac;
+  --principal-suave: #e6dcfb;
+  --vivo: #6f4cc4;
+  --segmento: #ffffff;
+
+  color: var(--texto);
+}
+
+:root[data-tema='oscuro'] .modulo-almanaque {
+  --fondo: #141022;
+  --panel: #1f1833;
+  --panel-suave: #32284f;
+  --texto: #f3eefc;
+  --texto-2: #bdb1d6;
+  --linea: #322849;
+  --linea-fuerte: #5a4c80;
+  --borde: #8c7db3;
+  --principal: #b9a0ff;
+  --sobre-principal: #1e1238;
+  --principal-texto: #c9b6ff;
+  --principal-suave: #3a2c63;
+  --vivo: #b9a0ff;
+  --segmento: #4b3b78;
+}

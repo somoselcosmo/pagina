@@ -2,6 +2,7 @@ import { mayuscula } from '../../base/fechas';
 import { cuantos, enLista } from '../../base/formato';
 import Bolsa, { BOLSA_LLENA } from '../dibujos/Bolsa';
 import type { Ficha } from '../ficha';
+import { comparte } from './comparte';
 import { enLaLista } from './cuentas';
 import { mercado } from './datos';
 import { juntar } from './juntar';
@@ -35,6 +36,7 @@ export const ficha: Ficha<DatosMercado, Descartados> = {
   cajon: mercado,
   leer: leerMercado,
   vacio: estaVacio,
+  comparte,
 
   juntar,
   loNuevo: ({ nuevos }) => enPartes(nuevos as Record<'cosas' | 'compras', number>),

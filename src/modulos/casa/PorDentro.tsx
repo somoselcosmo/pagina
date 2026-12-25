@@ -3,7 +3,7 @@ import { TELARANA } from '../dibujos/Casita';
 import Brillo from './Brillo';
 import DibujoCosa, { COSAS } from './Cosas';
 import type { EnCasa } from './cuentas';
-import { useSeDuerme } from './dormir';
+import { useSeDuerme } from '../../base/dormir';
 import type { IdCosa } from './tipos';
 
 /** Dónde va cada cosa: en la mitad de su base, y a qué tamaño. */

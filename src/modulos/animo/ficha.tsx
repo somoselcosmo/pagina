@@ -2,6 +2,7 @@ import { mayuscula } from '../../base/fechas';
 import { cuantos, enLista } from '../../base/formato';
 import Cometa, { DE_TODOS } from '../dibujos/Cometa';
 import type { Ficha } from '../ficha';
+import { comparte } from './comparte';
 import { animo } from './datos';
 import { juntar } from './juntar';
 import { estaVacio, leerAnimo, type Descartados } from './leer';
@@ -34,6 +35,7 @@ export const ficha: Ficha<DatosAnimo, Descartados> = {
   cajon: animo,
   leer: leerAnimo,
   vacio: estaVacio,
+  comparte,
 
   juntar,
   loNuevo: ({ nuevos }) => enPartes(nuevos as Record<'marcas' | 'cosas', number>),

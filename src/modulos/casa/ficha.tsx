@@ -2,6 +2,7 @@ import { mayuscula } from '../../base/fechas';
 import { cuantos, enLista } from '../../base/formato';
 import Casita from '../dibujos/Casita';
 import type { Ficha } from '../ficha';
+import { comparte } from './comparte';
 import { casa } from './datos';
 import { juntar } from './juntar';
 import { estaVacio, leerCasa, type Descartados } from './leer';
@@ -33,6 +34,7 @@ export const ficha: Ficha<DatosCasa, Descartados> = {
   cajon: casa,
   leer: leerCasa,
   vacio: estaVacio,
+  comparte,
 
   juntar,
   loNuevo: ({ nuevos }) => enPartes(nuevos as Descartados),

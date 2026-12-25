@@ -4,7 +4,7 @@ import { sinMovimiento } from '../../base/movimiento';
 import { vibrar } from '../../piezas/avisos';
 import Brillo from './Brillo';
 import DibujoCosa, { COSAS } from './Cosas';
-import { useSeDuerme } from './dormir';
+import { useSeDuerme } from '../../base/dormir';
 import type { IdCosa } from './tipos';
 
 export interface ControlTrapo {

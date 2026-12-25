@@ -369,6 +369,31 @@ export function ejemploCasa(hoy, { alDia = false, cosas } = {}) {
   };
 }
 
+/** Algo escrito a lápiz en El almanaque. */
+export const nota = (id, que, fecha, x = {}) => ({ id, que, fecha, hora: '', repite: '', dias: [], hechas: [], menos: [], hasta: '', ...x });
+
+/** Lo que El almanaque guarda. Con `pesado`, dentro de seis días hay muchas cosas; `ayer` deja sin arrancar esas hojas viejas. Nadie de aquí existe. */
+export function ejemploAlmanaque(hoy, { pesado = true, ayer = 0, ...x } = {}) {
+  const dia = (n) => correr(hoy, n);
+  return {
+    version: 1,
+    notas: [
+      nota('al-almuerzo', 'Almuerzo con mi mamá', hoy, { hora: '12:00' }),
+      nota('al-tia', 'Llamar a la tía Nubia', hoy, { hechas: [hoy] }),
+      nota('al-escalera', 'Devolver la escalera', dia(1)),
+      nota('al-ciclovia', 'Ciclovía con Laura', dia(2), { hora: '08:00' }),
+      ...(pesado
+        ? [nota('al-odontologo', 'Odontólogo', dia(6), { hora: '15:00' }), nota('al-fin', 'Fin de año donde la tía', dia(6), { hora: '19:00' }), nota('al-uvas', 'Comprar las uvas', dia(6)), nota('al-luz', 'Llevar el recibo de la luz', dia(6))]
+        : []),
+      nota('al-laura', 'Cumpleaños de Laura', correr(hoy, 22 - 365), { repite: 'ano' }),
+      nota('al-regalos', 'Envolver los regalos', dia(-1), { hechas: [dia(-1)] }),
+    ],
+    pegada: dia(-ayer),
+    sellos: {},
+    ...x,
+  };
+}
+
 /** Los mismos datos de comida, como los guarda Avocado en su copia. */
 export function comoAvocado(d, fecha) {
   const { cuerpo, metaKcal, metaAguaMl, registros, propios, agua, pesos, suplementos, tomas } = d;

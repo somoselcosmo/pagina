@@ -44,7 +44,7 @@
   animation: o-respira 2.4s ease-in-out infinite alternate;
 }
 
-/* Si nadie toca la pantalla, todo se queda quieto donde iba (dormir.ts). */
+/* Si nadie toca la pantalla, todo se queda quieto donde iba (src/base/dormir.ts). */
 .o-casa[data-dormida] * {
   animation-play-state: paused !important;
 }

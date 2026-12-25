@@ -67,7 +67,7 @@
   width: clamp(104px, 36%, 148px);
 }
 
-.tarjeta-dibujo :is(.marranito, .casita) {
+.tarjeta-dibujo :is(.marranito, .casita, .almanaquito) {
   width: 100%;
 }
 
