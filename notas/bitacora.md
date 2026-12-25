@@ -66,3 +66,5 @@ las otras notas hasta que las apruebe.
 | 2026-12-25 | **Decidida la 26: el próximo módulo es Hábitos.** Claude propuso tres, escogí ese, vi el boceto y dije «dale, prográmalo así» ([19](19-habitos.md)). |
 | 2026-12-25 | Programada la versión 0.12.0, en la rama: **Hábitos**, como el boceto ([19](19-habitos.md)). Falta que yo diga «pásalo a main». |
 | 2026-12-25 | **La 0.12.0 pasa a `main`,** con Hábitos. Me toca probarla en mi celular unos días. |
+| 2026-12-25 | **Decidida la 27: primero muchos módulos, y después mejorarlos uno a uno.** Lo que quepa dentro de uno que ya existe se anota y espera ([02](02-modulos.md#el-orden-primero-muchos-módulos)). |
+| 2026-12-25 | **Decidida la 28: las recetas y el menú de la semana van dentro de Alimentación,** no en un módulo aparte, y se hacen más adelante. Hasta entonces Alimentación sigue igual ([12](12-recuperar-avocado.md)). |

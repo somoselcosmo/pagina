@@ -3,6 +3,9 @@
 **Decidido el 23 de diciembre de 2026:** Alimentación es **la misma app Avocado**. Su código se
 copia y se pega, sin agregarle funciones. Si no es lo mismo, no quiero nada.
 
+**Desde el 25 de diciembre de 2026:** más adelante sí va a tener algo nuevo, [las recetas](02-modulos.md#el-orden-primero-muchos-módulos).
+Hasta que yo diga que empecemos, sigue siendo Avocado tal cual.
+
 ## Cómo llegamos aquí
 
 | Versión | Qué pasó |

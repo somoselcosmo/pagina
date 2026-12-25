@@ -2,8 +2,8 @@
 
 Aquí pulimos cada idea **antes** de escribir código.
 
-**En qué vamos:** etapa 1 ([01-vision.md](01-vision.md)), **puliendo las apps**. Por ahora no se
-piensa en vender.
+**En qué vamos:** etapa 1 ([01-vision.md](01-vision.md)), **creando módulos**: primero muchos, y después se
+mejoran uno a uno ([el orden](02-modulos.md#el-orden-primero-muchos-módulos)). Por ahora no se piensa en vender.
 - **En `main` está la 0.12.0**, [publicada en GitHub Pages](08-publicar.md). Trae Alimentación, que
   [es Avocado](12-recuperar-avocado.md), Finanzas [revisada completa](13-finanzas-completa.md),
   [Mercado](18-mercado.md), [Hábitos](19-habitos.md), y Inicio y la Tienda con [el mismo estilo](14-mismo-estilo.md).
@@ -19,7 +19,9 @@ piensa en vender.
   - [La cartelera](17-la-cartelera.md): una herramienta que no se ve, con la que los módulos comparten datos y
     se enteran de lo que cambia en otro.
 - **Me toca probarla en mi celular:** qué mirar está al final de esas notas.
-- **Por decidir:** si conectamos la app con [Google Drive](15-proteger-mis-datos.md).
+- **Para después:** las recetas y el menú de la semana, dentro de Alimentación.
+- **Por decidir:** [qué módulo sigue](07-decisiones-abiertas.md), y si conectamos la app con
+  [Google Drive](15-proteger-mis-datos.md).
 
 > La idea: una app para el celular con una tienda de módulos adentro. Cada persona agrega
 > solo los que necesita. Primero la uso yo; después se vende. Todavía no tiene nombre.

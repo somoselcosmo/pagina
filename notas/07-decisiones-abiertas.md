@@ -7,10 +7,13 @@ la [bitácora](bitacora.md).
 
 | N.º | Decisión | Recomendación |
 |---|---|---|
+| 29 | ¿Qué módulo sigue después de Hábitos? ([02](02-modulos.md)) | Uno que no quepa en los que ya hay. Pendientes le sirve a cualquiera; Ejercicio, si entreno; Carro y moto, si tengo |
 | 23 | ¿Conectamos la app con Google Drive? ([15](15-proteger-mis-datos.md)) | Todavía no. El aviso ya sale cada semana y manda la copia a Drive. Conectarla, si escoger Drive cada vez me cansa |
-| 26 | ¿Qué módulo sigue después de Mercado? ([02](02-modulos.md)) | Escogerlo después de usar Mercado en dos o tres compras, y de pulir lo que salga |
 | ~~24~~ | ~~¿Cuál es el próximo módulo?~~ ([18](18-mercado.md)) | **Decidido:** la lista de mercado. Quedó en la versión 0.11.0 |
 | ~~25~~ | ~~¿Mercado se programa como está en el boceto?~~ ([18](18-mercado.md)) | **Decidido:** sí. Después de verlo dije «pásalo a main», sin pedir cambios |
+| ~~26~~ | ~~¿Qué módulo sigue después de Mercado?~~ ([19](19-habitos.md)) | **Decidido:** Hábitos. Quedó en la versión 0.12.0 |
+| ~~27~~ | ~~¿Mejorar los módulos que hay, o crear más?~~ ([02](02-modulos.md#el-orden-primero-muchos-módulos)) | **Decidido:** primero crear todos los que se pueda. Después se mejoran, uno a uno |
+| ~~28~~ | ~~¿Las recetas van en un módulo aparte?~~ ([02](02-modulos.md#el-orden-primero-muchos-módulos)) | **Decidido:** no. Van dentro de Alimentación, cuando ya haya muchos más módulos |
 
 Lo demás es probar en mi celular y decir qué cambia.
 

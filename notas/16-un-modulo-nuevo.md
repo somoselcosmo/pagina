@@ -28,6 +28,9 @@ traer datos, devolverse y borrar.
 
 ### Los pasos para agregar uno
 
+**Antes que nada:** si la idea cabe dentro de un módulo que ya existe, no se hace aparte. Se anota en
+[lo que está esperando](02-modulos.md#el-orden-primero-muchos-módulos) y se deja para después.
+
 1. **Hacer su carpeta,** `src/modulos/<módulo>/`, con:
    - `ficha.tsx`: su nombre, qué hace, qué guarda, su dibujo, y cómo se leen, se juntan y se borran sus datos.
      Lo que hay que llenar está explicado en `src/modulos/ficha.ts`. Si falta algo, la app no se arma.
@@ -37,6 +40,8 @@ traer datos, devolverse y borrar.
    - `recibe.ts`: lo que otro módulo le puede pedir que anote, si aplica.
 2. **Ponerlo en la lista** de `src/modulos/catalogo.ts`. Es el único sitio donde se conecta.
 3. Si quiero abrirlo a anotar desde el ícono de la app, ponerlo también en `src/modulos/atajos.ts`.
+4. **Al terminar,** además de su nota y la bitácora: ponerlo como programado en
+   [la lista](02-modulos.md#lista-de-módulos) y tachar su decisión en [07](07-decisiones-abiertas.md).
 
 El código que usen varios módulos va en `src/base/` o en `src/piezas/`: si uno usa el de otro, la app no se arma.
 Ahí ya están el teclado de la plata, los campos, las cuentas y «Deshacer», con sus estilos y sus colores.

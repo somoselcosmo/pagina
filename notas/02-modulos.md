@@ -53,11 +53,31 @@ El botón de un módulo que ya tengo dice **Abrir**.
 | **Finanzas** | **Gratis, de cortesía** | [Programado](13-finanzas-completa.md). Viene de Mis Finanzas |
 | **Alimentación** | De pago | [Programado](12-recuperar-avocado.md). Es Avocado, el mismo código |
 | **Mercado** (lista de compras y precios) | De pago | [Programado](18-mercado.md). Es el primero que nace en esta app |
+| **Hábitos** (lo que quiero hacer cada día) | De pago | [Programado](19-habitos.md) |
 | **Carro y moto** (SOAT, tecnomecánica, gasolina) | De pago | Idea ❓ |
-| **Hábitos** | De pago | Idea ❓ |
 
 Para escoger el siguiente: ¿lo usaría yo?, ¿aprovecha datos que ya están?, ¿alguien pagaría?
 Así se escogió Mercado, el 24 de diciembre: une Alimentación con Finanzas.
+
+### El orden: primero muchos módulos
+
+**Decidido el 25 de diciembre de 2026:**
+1. Primero se crean **todos los módulos que se pueda**.
+2. Después se mejoran, **uno a uno**.
+3. Si una idea cabe dentro de un módulo que ya existe, no se hace aparte. Se anota aquí y espera a que haya
+   muchos más módulos.
+
+**Lo que está esperando:**
+
+| Idea | Dentro de | Qué haría |
+|---|---|---|
+| **Recetas y menú de la semana** | Alimentación | Escojo qué voy a cocinar cada día y, con un toque, lo que falta pasa a la lista de Mercado |
+
+**Para cuando les toque a las recetas:**
+- Ya hay 152 platos de aquí, con sus ingredientes, en [`alimentos/recetas.txt`](../alimentos/recetas.txt). Las
+  cantidades son un cálculo de Claude 🧮: hay que corregirlas cocinando.
+- Hoy una prueba no deja cambiar la copia de Avocado ([12](12-recuperar-avocado.md)). Las recetas irían en
+  archivos aparte, dentro de Alimentación, para no dañar lo que ya funciona (propuesta de Claude).
 
 ### Finanzas
 - **Ya existe** ✅ ([13](13-finanzas-completa.md)): gastos e ingresos, cuentas, pagos fijos (ahí van
@@ -68,6 +88,7 @@ Así se escogió Mercado, el 24 de diciembre: une Alimentación con Finanzas.
 ### Alimentación
 - **Es Avocado** ✅ ([12](12-recuperar-avocado.md)): diario de comidas, meta de calorías que sale
   sola, agua, peso, suplementos, progreso y alimentos propios.
+- **Más adelante:** las recetas y el menú de la semana ([el orden](#el-orden-primero-muchos-módulos)).
 - **Ya cumple** ✅: avisa que no reemplaza a un profesional, y anota suplementos sin
   recomendarlos.
 - **Falta antes de que la use otra persona:** el permiso para los datos de salud, que sirva sin
