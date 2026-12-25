@@ -65,3 +65,4 @@ las otras notas hasta que las apruebe.
 | 2026-12-25 | **La 0.11.0 pasa a `main`,** con Mercado: es lo que pedí al ver el boceto. Me toca probarla en mi celular, haciendo mercado. |
 | 2026-12-25 | **Decidida la 26: el próximo módulo es Hábitos.** Claude propuso tres, escogí ese, vi el boceto y dije «dale, prográmalo así» ([19](19-habitos.md)). |
 | 2026-12-25 | Programada la versión 0.12.0, en la rama: **Hábitos**, como el boceto ([19](19-habitos.md)). Falta que yo diga «pásalo a main». |
+| 2026-12-25 | **La 0.12.0 pasa a `main`,** con Hábitos. Me toca probarla en mi celular unos días. |

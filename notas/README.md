@@ -4,12 +4,11 @@ Aquí pulimos cada idea **antes** de escribir código.
 
 **En qué vamos:** etapa 1 ([01-vision.md](01-vision.md)), **puliendo las apps**. Por ahora no se
 piensa en vender.
-- **En `main` está la 0.11.0**, [publicada en GitHub Pages](08-publicar.md). Trae Alimentación, que
+- **En `main` está la 0.12.0**, [publicada en GitHub Pages](08-publicar.md). Trae Alimentación, que
   [es Avocado](12-recuperar-avocado.md), Finanzas [revisada completa](13-finanzas-completa.md),
-  [Mercado](18-mercado.md), y Inicio y la Tienda con [el mismo estilo](14-mismo-estilo.md).
-- **En la rama está la 0.12.0,** con [Hábitos](19-habitos.md): lo que quiero hacer cada día, en una matera que florece.
-  Pasa a `main` cuando yo diga «pásalo a main».
-- **Lo último que llegó a `main`:** [Mercado](18-mercado.md), la lista de lo que falta en la casa. Al terminar la
+  [Mercado](18-mercado.md), [Hábitos](19-habitos.md), y Inicio y la Tienda con [el mismo estilo](14-mismo-estilo.md).
+- **Lo último que llegó a `main`:** [Hábitos](19-habitos.md): lo que quiero hacer cada día, en una matera que florece.
+- **También llegó el 25 de diciembre:** [Mercado](18-mercado.md), la lista de lo que falta en la casa. Al terminar la
   compra, el gasto queda en Finanzas con un toque.
 - **Lo que llegó el 24 de diciembre,** y también me toca mirar:
   - [«Atrás» ya no me saca de la app](14-mismo-estilo.md#arreglo-atrás-me-sacaba-de-la-app-081): me lleva a

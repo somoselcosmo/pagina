@@ -1,7 +1,6 @@
 # Hábitos (0.12.0)
 
-**Está en la rama, todavía no en `main`.** Se programó el 25 de diciembre de 2026, como el boceto que vi. Pasa a
-`main` cuando yo diga «pásalo a main».
+**Está en `main` desde el 25 de diciembre de 2026.** Se agrega desde la Tienda. Quedó como el boceto que vi.
 
 ## Qué es
 
