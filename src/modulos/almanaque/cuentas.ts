@@ -73,7 +73,9 @@ function aLapiz(notas: readonly Nota[], hoja: string, llega: boolean): Cosa[] {
 /** Lo que ponen los otros módulos en una hoja. */
 function conTinta(o: DeOtros, hoja: string, llega: boolean): Cosa[] {
   const va = (x: { fecha: string }) => x.fecha === hoja || (llega && x.fecha < hoja);
-  const cosa = (x: { id: string; de: IdModulo; fecha: string; nombre: string }): Cosa => ({ id: `${x.de} ${x.id}`, de: x.de, que: x.nombre, hora: '', hecha: false, viene: x.fecha < hoja ? x.fecha : '' });
+  const cosa = (x: { id: string; de: IdModulo; fecha: string; nombre: string }): Cosa => ({
+    id: `${x.de} ${x.id}`, de: x.de, que: x.nombre, hora: '', hecha: false, viene: x.fecha < hoja ? x.fecha : '', ...(!x.fecha && { sinDia: true }),
+  });
   return [
     ...(o.pagos ?? []).filter(va).map((p) => ({ ...cosa(p), cuanto: p.monto, ...(p.tipo === 'ingreso' && { entra: true }) })),
     ...(o.tareas ?? []).filter(va).map((t) => ({ ...cosa(t), ...(t.dato && { dato: t.dato }) })),
@@ -168,8 +170,8 @@ function cieloEnFrase(climas: readonly Clima[]): string {
 const ML_VASO = 250;
 const COMIDAS = { desayuno: 'el desayuno', almuerzo: 'el almuerzo', cena: 'la cena', snacks: 'algo entre comidas' };
 
-/** Cómo fue ese día, contado por los otros módulos y por lo que se escribió. */
-export function porDetras(d: DatosAlmanaque, todo: DeOtros, hoja: string): Linea[] {
+/** Cómo fue ese día, contado por los otros módulos y por lo que se escribió. `enPlata` escribe las cifras, o las tapa. */
+export function porDetras(d: DatosAlmanaque, todo: DeOtros, hoja: string, enPlata: (n: number) => string = dinero): Linea[] {
   const o = conSello(todo, d.sellos);
   const deEse = <T extends { fecha: string }>(l: readonly T[] | null) => (l ?? []).filter((x) => x.fecha === hoja);
   const l: Linea[] = [];
@@ -182,7 +184,7 @@ export function porDetras(d: DatosAlmanaque, todo: DeOtros, hoja: string): Linea
   for (const [tipo, uno, varios] of [['ingreso', 'Te entraron', ''], ['gasto', 'Gastaste', 'cosas']] as const) {
     const suyos = plata.filter((m) => m.tipo === tipo);
     const total = suyos.reduce((s, m) => s + m.monto, 0);
-    if (suyos.length) poner(suyos[0].de, tipo, `${uno} ${dinero(total)}${varios && suyos.length > 1 ? ` en ${suyos.length} ${varios}` : ''}`);
+    if (suyos.length) poner(suyos[0].de, tipo, `${uno} ${enPlata(total)}${varios && suyos.length > 1 ? ` en ${suyos.length} ${varios}` : ''}`);
   }
 
   for (const c of deEse(o.cumplidos)) {
@@ -235,7 +237,7 @@ export function alPie(d: DatosAlmanaque, todo: DeOtros, hoja: string, hoy: strin
   const [fiesta] = loQueViene(d.notas.filter((n) => esFiesta(n.que)), hoja);
   if (fiesta) {
     const [faltan, { que }] = [diasEntre(hoja, fiesta.fecha), fiesta.nota];
-    if (faltan <= 7) return `${faltan === 1 ? 'Mañana' : `En ${faltan} días`} ${/^(cumplea|aniversario)/i.test(que) ? `es el ${minuscula(que)}` : minuscula(que)}`;
+    if (faltan <= 7) return `${faltan === 1 ? 'Mañana' : `En ${faltan} días`}${/^(cumplea|aniversario)/i.test(que) ? ` es el ${minuscula(que)}` : `: ${que}`}`;
   }
 
   if (!puente(hoja)) {

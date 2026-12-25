@@ -9,13 +9,13 @@ const PARA_SABER = 3;
 /** Se mira lo que pasó entre las últimas. */
 const SE_MIRAN = 7;
 
-/** El día en que suele tocar la próxima compra. Si no se sabe, o si ya se pasó, hoy. */
+/** El día en que suele tocar la próxima compra. '' si no se sabe, o si ya se pasó. */
 export function proximaCompra(d: Pick<DatosMercado, 'compras'>, hoy: string): string {
   const dias = [...new Set(d.compras.map((c) => c.fecha))].sort().slice(-SE_MIRAN);
-  if (dias.length < PARA_SABER) return hoy;
+  if (dias.length < PARA_SABER) return '';
   const pasan = dias.slice(1).map((f, i) => diasEntre(dias[i], f)).sort((a, b) => a - b);
   const toca = sumarDias(dias.at(-1)!, pasan[Math.floor(pasan.length / 2)]);
-  return toca > hoy ? toca : hoy;
+  return toca >= hoy ? toca : '';
 }
 
 /** Lo que Mercado les deja ver a los demás módulos: cuántas cosas faltan, sin decir cuáles, y cuándo se compró. */

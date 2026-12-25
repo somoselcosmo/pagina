@@ -180,13 +180,15 @@ describe('qué va en cada hoja', () => {
   it('primero lo que tiene hora, después lo mío y después los sellos', () => {
     const o = otros({
       pagos: [{ id: 'p', fecha: HOY, nombre: 'Cine', tipo: 'gasto', monto: 44900, de: 'finanzas' }, { id: 'viejo', fecha: dia(-4), nombre: 'Luz', tipo: 'gasto', monto: 84000, de: 'finanzas' }, { id: 'q', fecha: dia(5), nombre: 'Quincena', tipo: 'ingreso', monto: 9e5, de: 'finanzas' }],
-      tareas: [{ id: 't', fecha: dia(-8), nombre: 'Lavar el tanque', dato: '', de: 'casa' }, { id: 'mercado', fecha: HOY, nombre: 'Hacer mercado', dato: '12 cosas', de: 'mercado' }],
+      tareas: [{ id: 't', fecha: dia(-8), nombre: 'Lavar el tanque', dato: '', de: 'casa' }, { id: 'mercado', fecha: '', nombre: 'Hacer mercado', dato: '12 cosas', de: 'mercado' }],
       hechos: [{ id: 'v', fecha: HOY, nombre: 'Limpiar la nevera', de: 'casa' }],
     });
     const d = datos([nota('suelta'), nota('tarde', HOY, { hora: '15:00' }), nota('temprano', HOY, { hora: '08:00' })]);
     expect(enLaHoja(d, HOY, o)).toEqual(['temprano', 'tarde', 'suelta', 'Cine', 'Luz 12-21', 'Lavar el tanque 12-17', 'Hacer mercado', 'x Limpiar la nevera']);
     expect(deLaHoja(d, o, dia(5), HOY).map((c) => [c.que, c.cuanto, c.entra])).toEqual([['Quincena', 9e5, true]]);
     expect(enLaHoja({ ...d, sellos: { finanzas: false } }, HOY, o)).toEqual(['temprano', 'tarde', 'suelta', 'Lavar el tanque 12-17', 'Hacer mercado', 'x Limpiar la nevera']);
+    // Lo que no tiene día sale en la hoja del día, y en ninguna otra.
+    expect([enLaHoja(d, dia(1), o), enLaHoja(arrancar(d, dia(1)), dia(1), o).slice(-2)]).toEqual([[], ['Lavar el tanque 12-17', 'Hacer mercado']]);
     // No se repite ningún id, aunque dos módulos usen el mismo.
     const ids = deLaHoja(d, o, HOY, HOY).map((c) => c.id);
     expect(new Set(ids).size).toBe(ids.length);
@@ -248,6 +250,7 @@ describe('por detrás', () => {
   const lineas = (hoja: string, sellos = {}) => porDetras(datos([nota('cita', HOY, { hora: '12:00' }), nota('a', dia(-1), { hechas: [HOY] }), nota('b')], { sellos }), o, hoja).map((l) => l.dice);
   it('cuenta lo que pasó, y no regaña por lo que no', () => {
     const espacio = (t: string) => t.replace(/\s/g, ' ');
+    expect(porDetras(datos(), o, HOY, () => '$ ••••')[0].dice).toBe('Gastaste $ •••• en 3 cosas');
     expect(lineas(HOY).map(espacio)).toEqual(['Gastaste $ 96.000 en 3 cosas', 'Cumpliste 3 de 5 hábitos', 'Tomaste 7 vasos de agua', 'Anotaste el desayuno y la cena', 'Limpiaste la lavadora por dentro', 'Cosa cita', 'Cosa a']);
     expect([lineas(dia(-1)), lineas(dia(-2)), lineas(dia(-3))]).toEqual([['Cumpliste tus 5 hábitos'], [], []]);
   });
@@ -274,7 +277,7 @@ describe('lo que dice al pie', () => {
     expect(alPie(datos(), NADIE, '2027-12-31', HOY)).toBe('Mañana empieza otro taco: 366 hojas nuevas');
     expect([pie(dia(-1), datos([], { pegada: dia(-1) })), pie(dia(-4), datos([], { pegada: dia(-4) }))]).toEqual(['Esta es la de ayer. Arráncala y sale la de hoy', 'Hay 4 hojas viejas. De una jalada se van todas']);
     const laura = datos([nota('l', '2020-12-26', { que: 'Cumpleaños de Laura', repite: 'ano' })]);
-    expect([pie(HOY, laura), pie(dia(-2), laura), pie(HOY, datos([nota('l', '2020-12-28', { que: 'Pablo cumple años', repite: 'ano' })]))]).toEqual(['Mañana es el cumpleaños de Laura', 'En 3 días es el cumpleaños de Laura', 'En 3 días pablo cumple años'.replace('pablo', 'pablo')]);
+    expect([pie(HOY, laura), pie(dia(-2), laura), pie(HOY, datos([nota('l', '2020-12-28', { que: 'Pablo cumple años', repite: 'ano' })]))]).toEqual(['Mañana es el cumpleaños de Laura', 'En 3 días es el cumpleaños de Laura', 'En 3 días: Pablo cumple años']);
     expect([pie('2027-01-08'), pie('2026-12-07'), pie(dia(3))]).toEqual(['Mañana empieza puente, hasta el lunes', 'Mañana es festivo: Inmaculada Concepción', 'El próximo festivo es el viernes: Año Nuevo']);
     expect(pie(HOY)).toBe('El próximo festivo es el viernes 1 de enero de 2027: Año Nuevo');
   });

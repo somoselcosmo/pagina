@@ -15,7 +15,9 @@ import { presupuestosDelMes, totales } from '../src/modulos/finanzas/cuentas';
 import { finanzas } from '../src/modulos/finanzas/datos';
 import { leerFinanzas } from '../src/modulos/finanzas/leer';
 import type { DatosFinanzas, Movimiento } from '../src/modulos/finanzas/tipos';
-import { ejemplo, ejemploComida } from './ejemplo.mjs';
+import { proximaCompra } from '../src/modulos/mercado/comparte';
+import type { DatosMercado } from '../src/modulos/mercado/tipos';
+import { ejemplo, ejemploAlmanaque, ejemploAnimo, ejemploCasa, ejemploComida, ejemploCompleto, ejemploHabitos, ejemploMercado } from './ejemplo.mjs';
 
 /** Los módulos se cuentan cosas por la cartelera: qué se ve, cuándo avisa y que ninguno dañe a otro. */
 
@@ -111,6 +113,29 @@ describe('lo que se ve', () => {
     ]);
   });
 
+  it('un pago que la app recuerda, cuando se hace, queda con el nombre que tenía', async () => {
+    const fijo = { tipo: 'gasto' as const, categoria: 'Servicios', hasta: '', saltos: [], cada: 'mes' as const, desde: '2026-12-18' };
+    await finanzas.cambiar((d) => ponerFijo(ponerFijo(d, { ...fijo, id: 'agua', nota: 'Agua', monto: 80_000 }), { ...fijo, id: 'gas', nota: '', monto: 30_000 }));
+    await agregar('finanzas');
+    const faltan = verCartelera('pagos')!.map((p) => p.nombre).sort();
+    expect([faltan, verCartelera('hechos')]).toEqual([['Agua', 'Servicios'], []]);
+    // Al anotarlo se le puede cambiar la nota y el día.
+    await finanzas.cambiar((d) => ponerMovimiento(d, { ...gasto('p1', 81_000, HOY), nota: 'recibo de diciembre', fijo: { id: 'agua', fecha: '2026-12-18' } }));
+    await finanzas.cambiar((d) => ponerMovimiento(d, { ...gasto('p2', 30_000, HOY), categoria: 'Servicios', fijo: { id: 'gas', fecha: '2026-12-18' } }));
+    await anotar('suelto');
+    const deuda = { id: 'credito', nombre: 'Crédito', tipo: 'debo' as const, monto: 900_000, nota: '', cuota: 100_000, pago: '2026-12-20' };
+    await finanzas.cambiar((d) => ({ ...d, deudas: [{ ...deuda, abonos: [{ monto: 100_000, fecha: '2026-11-20', previo: true }, { monto: 100_000, fecha: HOY }] }, { ...deuda, id: 'sin-fecha', pago: undefined, abonos: [{ monto: 1, fecha: HOY }] }] }));
+    expect(verCartelera('hechos')).toEqual([
+      { id: 'p1', fecha: HOY, nombre: 'Agua', de: 'finanzas' }, { id: 'p2', fecha: HOY, nombre: 'Servicios', de: 'finanzas' }, { id: 'credito 1', fecha: HOY, nombre: 'Crédito', de: 'finanzas' },
+    ]);
+  });
+
+  it('de Mercado, el día en que suele tocar la compra; si no se sabe, sin día', async () => {
+    const compra = (id: string, fecha: string) => ({ id, fecha, lugar: 'D1', total: 1, cosas: [] });
+    const cuando = (...dias: string[]) => proximaCompra({ compras: dias.map((f, i) => compra(`${i}`, f)) as unknown as DatosMercado['compras'] }, HOY);
+    expect([cuando(), cuando('2026-12-08', '2026-12-15'), cuando('2026-12-01', '2026-12-08', '2026-12-15'), cuando('2026-12-10', '2026-12-15', '2026-12-20'), cuando('2026-10-01', '2026-10-08', '2026-10-15')]).toEqual(['', '', HOY, '2026-12-25', '']);
+  });
+
   it('de Alimentación sale lo que Avocado guardó', async () => {
     await alimentacion.cambiar(comida);
     await agregar('alimentacion');
@@ -121,13 +146,16 @@ describe('lo que se ve', () => {
   });
 
   it('todo lo que se comparte es plano, con un id que no se repite, y se puede guardar', async () => {
-    await finanzas.cambiar(() => leerFinanzas(ejemplo(HOY)).datos);
-    await alimentacion.cambiar(comida);
-    await compras.cambiar(() => [{ id: 'c1', monto: 1 }]);
+    const lleno: Record<string, unknown> = {
+      finanzas: ejemploCompleto(HOY), alimentacion: ejemploComida(HOY, ALIMENTOS), mercado: ejemploMercado(HOY), habitos: ejemploHabitos(HOY), animo: ejemploAnimo(HOY), casa: ejemploCasa(HOY),
+      almanaque: ejemploAlmanaque(HOY), compras: [{ id: 'c1', monto: 1 }],
+    };
+    for (const m of MODULOS) await m.cajon.cambiar(() => m.leer(lleno[m.id])!.datos);
     await agregar(...MODULOS.map((m) => m.id));
     for (const m of MODULOS) {
       for (const asunto of Object.keys(m.comparte ?? {}) as Asunto[]) {
         const suyo = verCartelera(asunto)!.filter((x) => x.de === m.id);
+        expect(suyo.length, `${m.id}, ${asunto}`).toBeGreaterThan(0);
         expect(new Set(suyo.map((x) => x.id)).size, `${m.id}, ${asunto}`).toBe(suyo.length);
         for (const x of suyo) for (const parte of Object.values(x)) expect(['string', 'number', 'boolean']).toContain(typeof parte);
         expect(JSON.parse(JSON.stringify(suyo))).toEqual(suyo);

@@ -7,7 +7,7 @@ import { verCartelera, vigilarCartelera } from '../cartelera';
 import { deLaHoja, laDeEncima, NADIE, sinTachar, type DeOtros } from './cuentas';
 import { almanaque } from './datos';
 import { aLaHora, elDia } from './textos';
-import type { DatosAlmanaque } from './tipos';
+import type { Cosa, DatosAlmanaque } from './tipos';
 
 /*
  * El aviso de una vez al día (src/base/avisoDelDia.ts). Aquí se deja escrito qué hay por hacer cada día, y se pone al día
@@ -21,7 +21,7 @@ const DIAS = 45;
 
 /**
  * Lo que hay por hacer cada día. Lo que no se tachó va pasando de hoja y acompaña a lo demás, pero solo da para un aviso
- * el día que le tocaba y el siguiente: después ya se sabe.
+ * el día que le tocaba y el siguiente: después ya se sabe. Lo que no tiene día, como hacer mercado, también acompaña.
  */
 export function porHacer(d: DatosAlmanaque, o: DeOtros, hoy: string): AvisoDelDia['dias'] {
   const dias: Record<string, PorHacer[]> = {};
@@ -30,8 +30,9 @@ export function porHacer(d: DatosAlmanaque, o: DeOtros, hoy: string): AvisoDelDi
     // La hoja de hoy, si ya se arrancó, ya no tiene nada que decir.
     if (f < laDeEncima(d, hoy)) continue;
     const l = sinTachar(deLaHoja(d, o, f, f));
-    if (!l.some((c) => !c.viene || c.viene === sumarDias(f, -1))) continue;
-    dias[f] = l.toSorted((a, b) => Number(!!a.viene) - Number(!!b.viene)).map((c) => ({ dice: c.que + (c.hora && ` ${aLaHora(c.hora)}`), hora: c.hora }));
+    if (!l.some((c) => !c.sinDia && (!c.viene || c.viene === sumarDias(f, -1)))) continue;
+    const orden = (c: Cosa) => (c.sinDia ? 2 : c.viene ? 1 : 0);
+    dias[f] = l.toSorted((a, b) => orden(a) - orden(b)).map((c) => ({ dice: c.que + (c.hora && ` ${aLaHora(c.hora)}`), hora: c.hora }));
   }
   return dias;
 }

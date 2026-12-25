@@ -21,7 +21,7 @@ export const ficha: Ficha<DatosAnimo, Descartados> = {
     'Una ruana que se teje sola: cada día es una hilera, del color de tu cielo',
     'Una cortina para que nadie más vea tu cielo en Inicio',
   ],
-  guarda: 'Cómo estaba tu cielo cada vez que lo marcaste, a qué hora, qué lo trajo y lo que escribas. Se queda en tu celular, los otros módulos no lo pueden ver y lo puedes borrar cuando quieras.',
+  guarda: 'Cómo estaba tu cielo cada vez que lo marcaste, a qué hora, qué lo trajo y lo que escribas. Se queda en tu celular y lo puedes borrar cuando quieras. Los otros módulos no lo pueden ver; El almanaque sí, pero solo si tú lo prendes allá.',
 
   Dibujo: ({ aLapiz, parte, veces }) => (aLapiz ? <Cometa clima="despejado" cola={DE_TODOS} parte={parte} /> : <Cometa clima="sol" cola={DE_TODOS} veces={veces} />),
   forma: '260 / 400',

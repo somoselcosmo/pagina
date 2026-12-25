@@ -1,7 +1,7 @@
 import type { CSSProperties } from 'react';
 import { mayuscula, sumarDias } from '../../base/fechas';
-import { dinero } from '../../base/formato';
 import Icono from '../../piezas/Icono';
+import { usePlata } from '../../piezas/plata';
 import { modulo } from '../catalogo';
 import { enRojo, festivo, hojasQueQuedan, nombreDe, puente } from './calendario';
 import { useAlmanaque } from './contexto';
@@ -22,8 +22,9 @@ interface PropsRenglon {
 /** Una cosa de la hoja. Lo escrito a lápiz se tacha de un toque; lo que tiene sello abre el módulo que lo puso. */
 export function Renglon({ cosa: c, hoja, orden = 0, pasar }: PropsRenglon) {
   const { hoy, tachar, irA, abrir } = useAlmanaque();
+  const { plata } = usePlata();
   const mia = c.de === 'yo';
-  const lado = c.hora ? laHora(c.hora) : c.cuanto ? `${c.entra ? '+ ' : ''}${dinero(c.cuanto)}` : c.dato;
+  const lado = c.hora ? laHora(c.hora) : c.cuanto ? `${c.entra ? '+ ' : ''}${plata(c.cuanto)}` : c.dato;
   const debajo = c.viene ? deDonde(c.viene, hoja, mia, hoy) : c.nota && mayuscula(cadaCuanto(c.nota));
   const dentro = (
     <>
@@ -122,7 +123,7 @@ export function Frente({ fecha, cosas, alArrancar }: { fecha: string; cosas: rea
 /** Por detrás: lo que pasó ese día, contado por los otros módulos. El número se transparenta. */
 export function Respaldo({ fecha }: { fecha: string }) {
   const { datos, otros, hoy, tachar, irA } = useAlmanaque();
-  const lineas = porDetras(datos, otros, fecha);
+  const lineas = porDetras(datos, otros, fecha, usePlata().plata);
   return (
     <div className="al-respaldo">
       <b className="al-transparenta" aria-hidden="true">

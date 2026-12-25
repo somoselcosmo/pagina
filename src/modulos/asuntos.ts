@@ -18,7 +18,7 @@ export interface Asuntos {
   pagos: Cosa<{ fecha: string; nombre: string; tipo: 'gasto' | 'ingreso'; monto: number }>;
   /** Dónde está la plata, si está separada. Sin decir cuánta hay. */
   cuentas: Cosa<{ nombre: string; clase: 'efectivo' | 'banco' | 'ahorro' | 'tarjeta' }>;
-  /** Lo que hay que hacer, con el día en que toca o en que tocaba. `dato` es algo más que se sabe: «12 cosas», o '' */
+  /** Lo que hay que hacer, con el día en que toca o en que tocaba, o '' si no tiene uno. `dato` es algo más que se sabe: «12 cosas», o '' */
   tareas: Cosa<{ fecha: string; nombre: string; dato: string }>;
   /** Lo que ya se hizo, el día en que se hizo. El nombre es el mismo que tenía cuando faltaba: «Lavar el tanque» */
   hechos: Cosa<{ fecha: string; nombre: string }>;

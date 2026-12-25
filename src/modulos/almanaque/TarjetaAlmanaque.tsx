@@ -11,7 +11,7 @@ import { caraDe, deLaHoja, laDelDia, loPrimero, paraInicio, sinTachar } from './
 import { almanaque } from './datos';
 import { Cuadrito, Sello } from './dibujos';
 import { cuandoToca } from './HojaDia';
-import { elDia, minuscula } from './textos';
+import { elDia } from './textos';
 
 /** Lo que espera para mecerse: que primero se acomode la pantalla. */
 const SE_MECE_MS = 700;
@@ -51,8 +51,8 @@ export default function TarjetaAlmanaque({ hoy, ...botones }: { hoy: string; alA
           </>
         ) : (
           <>
-            <strong className="al-en-inicio">{cosas.length ? 'Ya está todo' : 'Día libre'}</strong>
-            <p className="suave">{sigue ? `Lo que sigue: ${minuscula(sigue.que)}, ${elDia(sigue.fecha, hoy)}` : 'Anota algo como lo dirías, y sale en su hoja.'}</p>
+            <strong className="al-en-inicio">{fecha > hoy ? 'Mañana, libre' : cosas.length ? 'Nada más por hoy' : 'Día libre'}</strong>
+            <p className="suave">{sigue ? `Lo que sigue: ${sigue.que}, ${elDia(sigue.fecha, hoy)}` : 'Anota algo como lo dirías, y sale en su hoja.'}</p>
           </>
         )
       }

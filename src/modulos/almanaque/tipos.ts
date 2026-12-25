@@ -49,6 +49,8 @@ export interface Cosa {
   hecha: boolean;
   /** El día en que tocaba, si no es el de esta hoja. '' si es de esta */
   viene: string;
+  /** No es de ningún día: sale en la hoja del día hasta que se haga */
+  sinDia?: true;
   /** Si es de la persona */
   nota?: Nota;
   /** Lo que el módulo dice de más: «12 cosas» */
