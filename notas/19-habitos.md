@@ -40,7 +40,8 @@ Los dos se pueden apagar en cada hábito. La Tienda dice qué se guarda. Nada sa
 | Al cambiar un hábito, lo que ya pasó se mide como era | Si le subo la meta, los días de antes siguen cumplidos |
 | Al quitar un hábito, sigue en las materas de los meses de antes | Eso ya lo hice. Se puede deshacer en el momento |
 
-**No puede avisarme a una hora fija** con la app cerrada: para eso haría falta un servidor.
+**No puede avisarme a una hora fija** con la app cerrada: para eso haría falta un servidor. Desde la 0.15.0,
+[El almanaque](23-el-almanaque.md) ve cuántos cumplí cada día, sin decir cuáles.
 
 ## Qué cambió en lo demás
 

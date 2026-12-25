@@ -36,7 +36,7 @@
 
 .q-cuelga {
   transform-origin: 120px 17px;
-  animation: q-se-acomoda 2.4s var(--espera, 0s) ease-in-out backwards;
+  animation: q-se-acomoda 2s var(--espera, 0s) ease-in-out backwards;
 }
 
 /* Llega meciéndose y se va quedando quieto. */
@@ -140,7 +140,7 @@
   stroke: var(--q-doblez);
   stroke-width: 1.5px;
   transform-origin: 160px 208px;
-  animation: q-aletea 0.9s calc(var(--espera, 0s) + 0.9s) ease-in-out 2;
+  animation: q-aletea 0.7s calc(var(--espera, 0s) + 0.6s) ease-in-out 2;
 }
 
 @keyframes q-aletea {

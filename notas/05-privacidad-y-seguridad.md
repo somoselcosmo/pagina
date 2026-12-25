@@ -16,6 +16,7 @@ esta ley no aplica: deja por fuera lo que uno guarda para uso personal ✅.
 | Cómo me siento, qué lo trajo y lo que escribo en [Ánimo](20-animo.md) | Igual: **sensibles**. Mientras solo la uso yo no pide permiso; antes de que la use otra persona, sí |
 | Gastos, ingresos, metas y deudas | Privados. Con permiso; nunca se venden ni se comparten |
 | Nombres y teléfonos de otras personas, en [La casa](22-la-casa.md) | Privados: se quedan en el celular y en mi copia. No se leen de los contactos del celular: los escribo yo |
+| Lo que escribo en [El almanaque](23-el-almanaque.md) | Privado. **Su aviso se puede leer con la pantalla bloqueada:** por eso empieza apagado, y no dice plata ni nada de Ánimo |
 | Correo | Solo para la cuenta y los recibos |
 | Compras | Se guardan para la contabilidad |
 | Tarjeta | **Nunca pasa por la app.** Se escribe en la página de Wompi |

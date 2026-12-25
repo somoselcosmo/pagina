@@ -30,7 +30,8 @@ Lo que no esté en el dibujo va en la caja de herramientas del zarzo: ahí escri
   ([17](17-la-cartelera.md#los-encargos-que-un-módulo-anote-en-otro-0110)): se guardan los dos o ninguno. Va a
   «Vivienda». Lo de la mascota va a «Mascota», si ya anoto gastos en esa categoría.
 - **Los recibos** (luz, agua, gas) se quedan en Finanzas, en los pagos fijos. Aquí no se repiten.
-- Sin Finanzas también sirve. Los otros módulos no ven nada de La casa.
+- Sin Finanzas también sirve.
+- [El almanaque](23-el-almanaque.md) ve qué toca y qué ya hice, desde la 0.15.0. Los teléfonos y los papeles no los ve nadie.
 
 ## Qué cambió del boceto
 
@@ -81,7 +82,8 @@ Son una propuesta, y cada uno se cambia al agregarlo.
 
 ## Lo que no hace
 
-- **No avisa con la app cerrada.** Lo veo al abrir Inicio.
+- **Sola, no avisa con la app cerrada:** lo veo al abrir Inicio. Con [El almanaque](23-el-almanaque.md#el-aviso) sí puede
+  avisar, una vez al día y sin hora exacta.
 - No regaña ni pone puntajes: el polvo solo dice qué sigue.
 
 ## Para después

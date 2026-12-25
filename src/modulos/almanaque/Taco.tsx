@@ -38,6 +38,9 @@ function rasgada(el: HTMLElement, lado: Lado, r: number, jala: number): Pose {
   return { x: px + Math.cos(a) * cx - Math.sin(a) * cy - w / 2, y: Math.sin(a) * cx + Math.cos(a) * cy - h / 2 + jala * entre(0, 1, (r - 0.75) * 4), z, gx: -7 * r, gy: 0, escala: 1 };
 }
 
+/** La que todavía no se arranca, o la de un día que ya pasó: cede un poquito y no se suelta. */
+const cediendo = (jala: number): Pose => ({ x: 0, y: 14 * (1 - Math.exp(-Math.max(0, jala) / 110)), z: 0, gx: 0, gy: 0, escala: 1 });
+
 const [VUELO_MS, TIRON_MS] = [1500, 260];
 /** Hasta dónde hay que rasgarla para que se suelte. */
 const SE_SUELTA = 0.5;
@@ -74,7 +77,7 @@ interface Props {
 export default function Taco({ dia, debajo, arrancable, pinta, alPasar, alArrancar, control }: Props) {
   const caja = useRef<HTMLDivElement>(null);
   const aire = useRef<HTMLDivElement>(null);
-  const dedo = useRef<{ x: number; y: number; hora: number; va?: 'pasa' | 'rasga'; lado: Lado; rasgado: number; huecos: number } | null>(null);
+  const dedo = useRef<{ x: number; y: number; hora: number; va?: 'pasa' | 'rasga' | 'cede'; lado: Lado; rasgado: number; huecos: number } | null>(null);
   const hoja = (cual: 'antes' | 'esta') => caja.current!.querySelector<HTMLElement>(`:scope > [data-cual=${cual}]`)!;
   const antes = sumarDias(dia, -1);
 
@@ -164,7 +167,7 @@ export default function Taco({ dia, debajo, arrancable, pinta, alPasar, alArranc
     if (!de.va) {
       if (Math.hypot(dx, dy) < 9) return;
       if (Math.abs(dx) > Math.abs(dy)) de.va = 'pasa';
-      else if (dy > 0 && arrancable && !caja.current!.hasAttribute('data-bajado')) de.va = 'rasga';
+      else if (dy > 0 && !caja.current!.hasAttribute('data-bajado')) de.va = arrancable ? 'rasga' : 'cede';
       else return void (dedo.current = null);
       caja.current!.setPointerCapture(e.pointerId);
     }
@@ -180,6 +183,7 @@ export default function Taco({ dia, debajo, arrancable, pinta, alPasar, alArranc
       return;
     }
     const el = hoja('esta');
+    if (de.va === 'cede') return void (el.style.transform = enCss(cediendo(dy)));
     de.rasgado = entre(0, 1, dy / LARGO_TIRON) ** 0.9;
     el.style.setProperty('--rasgado', String(de.rasgado));
     el.style.transform = enCss(rasgada(el, de.lado, de.rasgado, dy * 0.2));
@@ -196,10 +200,10 @@ export default function Taco({ dia, debajo, arrancable, pinta, alPasar, alArranc
     const cuenta = e.type !== 'pointercancel';
     const [dx, dy] = cuenta ? [e.clientX - de.x, e.clientY - de.y] : [0, 0];
     const rapido = e.timeStamp - de.hora < RAPIDO_MS;
-    if (de.va === 'rasga') {
+    if (de.va !== 'pasa') {
       const el = hoja('esta');
-      const p = rasgada(el, de.lado, de.rasgado, dy * 0.2);
-      if (cuenta && (de.rasgado > SE_SUELTA || (rapido && dy > 50))) return void soltar(p, de.lado);
+      const p = de.va === 'cede' ? cediendo(dy) : rasgada(el, de.lado, de.rasgado, dy * 0.2);
+      if (de.va === 'rasga' && cuenta && (de.rasgado > SE_SUELTA || (rapido && dy > 50))) return void soltar(p, de.lado);
       acomodar();
       if (!sinMovimiento()) el.animate([{ transform: enCss(p) }, { transform: enCss(rasgada(el, de.lado, 0, 0)) }], { duration: 380, easing: 'cubic-bezier(.3,1.5,.5,1)' });
       return;

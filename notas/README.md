@@ -4,15 +4,19 @@ Aquí pulimos cada idea **antes** de escribir código.
 
 **En qué vamos:** etapa 1 ([01-vision.md](01-vision.md)), **creando módulos**: primero muchos, y después se
 mejoran uno a uno ([el orden](02-modulos.md#el-orden-primero-muchos-módulos)). Por ahora no se piensa en vender.
-- **En `main` está la 0.14.0**, [publicada en GitHub Pages](08-publicar.md). Trae Alimentación, que
+- **En `main` está la 0.15.0**, [publicada en GitHub Pages](08-publicar.md). Trae Alimentación, que
   [es Avocado](12-recuperar-avocado.md), Finanzas [revisada completa](13-finanzas-completa.md),
-  [Mercado](18-mercado.md), [Hábitos](19-habitos.md), [Ánimo](20-animo.md), [La casa](22-la-casa.md), y Inicio y la Tienda con [el mismo estilo](14-mismo-estilo.md).
-- **Lo último que llegó a `main`:** [La casa](22-la-casa.md), lo que toca hacerle cada tanto. Qué mirar está al final de su nota.
-- **Antes llegó** [el nombre Colmena y su logo](21-nombre-y-logo.md).
-- **También llegó** [Ánimo](20-animo.md): cómo me siento, como si fuera el clima.
-- **Antes llegó** [Hábitos](19-habitos.md): lo que quiero hacer cada día, en una matera que florece.
-- **También llegó el 25 de diciembre:** [Mercado](18-mercado.md), la lista de lo que falta en la casa. Al terminar la
-  compra, el gasto queda en Finanzas con un toque.
+  [Mercado](18-mercado.md), [Hábitos](19-habitos.md), [Ánimo](20-animo.md), [La casa](22-la-casa.md),
+  [El almanaque](23-el-almanaque.md), y también Inicio y la Tienda con [el mismo estilo](14-mismo-estilo.md).
+- **Lo último que llegó a `main`:** [El almanaque](23-el-almanaque.md), qué toca hoy en hojas que se arrancan, con un aviso
+  al día. Qué mirar está al final de su nota.
+- **Lo que llegó antes, el mismo 25 de diciembre:**
+  - [La casa](22-la-casa.md): lo que toca hacerle cada tanto.
+  - [El nombre Colmena y su logo](21-nombre-y-logo.md).
+  - [Ánimo](20-animo.md): cómo me siento, como si fuera el clima.
+  - [Hábitos](19-habitos.md): lo que quiero hacer cada día, en una matera que florece.
+  - [Mercado](18-mercado.md): la lista de lo que falta en la casa. Al terminar la compra, el gasto queda en Finanzas con
+    un toque.
 - **Lo que llegó el 24 de diciembre,** y también me toca mirar:
   - [«Atrás» ya no me saca de la app](14-mismo-estilo.md#arreglo-atrás-me-sacaba-de-la-app-081): me lleva a
     los módulos.
@@ -21,13 +25,11 @@ mejoran uno a uno ([el orden](02-modulos.md#el-orden-primero-muchos-módulos)). 
     [detalles arreglados](16-un-modulo-nuevo.md).
   - [La cartelera](17-la-cartelera.md): una herramienta que no se ve, con la que los módulos comparten datos y
     se enteran de lo que cambia en otro.
-- **En la rama, sin programar:** el boceto de [El almanaque](23-el-almanaque.md), qué toca hoy en hojas que se arrancan. Falta
-  que yo lo vea y diga «dale».
 - **Me toca probarla en mi celular:** qué mirar está al final de esas notas.
 - **Para después:** las recetas y el menú de la semana, dentro de Alimentación. Y de últimas,
   [El pueblito](modulos-finales.md).
-- **Por decidir:** [El almanaque y sus avisos](07-decisiones-abiertas.md), si el carro y la moto van dentro de La casa, y si conectamos la app con
-  [Google Drive](15-proteger-mis-datos.md).
+- **Por decidir:** [qué módulo sigue](07-decisiones-abiertas.md), si el carro y la moto van dentro de La casa, y si
+  conectamos la app con [Google Drive](15-proteger-mis-datos.md).
 
 > La idea: una app para el celular con una tienda de módulos adentro. Cada persona agrega
 > solo los que necesita. Primero la uso yo; después se vende. Se llama **Colmena**.
@@ -58,7 +60,7 @@ mejoran uno a uno ([el orden](02-modulos.md#el-orden-primero-muchos-módulos)). 
 | [20-animo.md](20-animo.md) | Ánimo: qué hace, qué cambió del boceto, cómo se probó y qué reviso yo |
 | [21-nombre-y-logo.md](21-nombre-y-logo.md) | El nombre Colmena, su riesgo, el logo y qué pasa con el ícono que ya tengo en el celular |
 | [22-la-casa.md](22-la-casa.md) | La casa: qué hace, cada cuánto toca cada cosa y de dónde sale, cómo se probó y qué reviso yo |
-| [23-el-almanaque.md](23-el-almanaque.md) | El almanaque, el próximo módulo: cómo quedaría, qué mira en los otros, los avisos y los festivos |
+| [23-el-almanaque.md](23-el-almanaque.md) | El almanaque: qué hace, qué mira en los otros, el aviso, los festivos, cómo se probó y qué reviso yo |
 | [modulos-finales.md](modulos-finales.md) | Ideas que me gustan para el final, cuando ya haya muchos módulos. La primera: El pueblito |
 | [bitacora.md](bitacora.md) | Lo que ya se decidió, con fecha |
 

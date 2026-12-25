@@ -68,7 +68,8 @@ function ElAviso() {
   const { hoy } = useAlmanaque();
   const { prendido, desperto } = useCajon(aviso);
   const avisar = useAviso();
-  const [falta, setFalta] = useState<Falta>('nada');
+  // El permiso se puede quitar después, en los ajustes del celular.
+  const [falta, setFalta] = useState<Falta>(() => (prendido && Notification.permission !== 'granted' ? 'permiso' : 'nada'));
   const [ocupado, setOcupado] = useState(false);
   // Mientras la app estaba cerrada, el celular la pudo haber despertado.
   useEffect(() => void aviso.cargar().catch(console.error), []);
@@ -97,7 +98,7 @@ function ElAviso() {
         </span>
         <input type="checkbox" role="switch" checked={prendido} disabled={ocupado} onChange={cambiar} />
       </label>
-      {falta !== 'nada' && !prendido && (
+      {falta !== 'nada' && (
         <p className="error" role="alert">
           {FALTA[falta]}
         </p>
@@ -108,7 +109,7 @@ function ElAviso() {
             {cuando ? `El celular despertó a ${NOMBRE} por última vez ${elDia(isoDe(cuando), hoy)} ${aLaHora(horaDe(cuando))}.` : `El celular todavía no ha despertado a ${NOMBRE}. Se puede demorar uno o dos días.`}{' '}
             Se puede leer con la pantalla bloqueada: no dice cuánta plata es, ni nada de Ánimo.
           </p>
-          <button type="button" className="boton boton-suave" onClick={() => probar().catch(() => setFalta('permiso'))}>
+          <button type="button" className="boton boton-suave" onClick={() => probar().then(() => setFalta('nada'), () => setFalta('permiso'))}>
             Probar el aviso
           </button>
         </>

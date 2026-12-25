@@ -16,8 +16,8 @@ const numero = (t) => Number(t.replace(/\./g, '').replace(/[−$\s]/g, (c) => (c
 /** Siempre a las tres de la tarde: de noche, en la matera no llega el colibrí sino las luciérnagas. */
 const deDia = { antesDeAbrir: (p) => p.addInitScript(() => { Date.prototype.getHours = () => 15; }) };
 
-/** Espera a que todo termine de moverse. */
-const quieta = (p) => p.waitForFunction(() => !window.seMueven().length);
+/** Espera a que todo termine de moverse. El navegador acaba de pasar de una pantalla a otra un cuadro después. */
+const quieta = (p) => p.waitForFunction(() => !window.seMueven().length && !document.documentElement.dataset.pasa);
 /** Anota todo lo que un número va diciendo, desde ahora. */
 const anotarLoQueDice = (p, donde) =>
   p.evaluate((donde) => {
@@ -115,8 +115,8 @@ for (const [id, nombre, conQue, boton, holgura] of [
   ['alimentacion', 'Alimentación', lleno, { name: 'Agregar un vaso de agua de 250 ml' }],
   ['mercado', 'Mercado', conMercado, { name: 'Compartir la lista' }],
   ['habitos', 'Hábitos', conHabitos, { name: /^Mañana/ }],
-  // El viento mece la cometa: el sitio se mide a ojo.
-  ['animo', 'Ánimo', conAnimo, { name: 'Hoy', exact: true }, 16],
+  // El viento mece la cometa hasta nueve grados, y con eso su caja cambia hasta 17 puntos: el sitio se mide a ojo.
+  ['animo', 'Ánimo', conAnimo, { name: 'Hoy', exact: true }, 18],
   ['casa', 'La casa', conCasa, { name: 'Casa', exact: true }],
   ['almanaque', 'El almanaque', conAlmanaque, { name: 'Hoja', exact: true }],
 ]) {

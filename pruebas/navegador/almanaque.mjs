@@ -94,6 +94,8 @@ prueba('tachar de un toque, arrancar la hoja con el dedo y deshacer', { ...enFec
   await p.waitForTimeout(300);
   igual([await dia(p), await esta(p).getByRole('button', { name: 'Arrancar la hoja' }).count()], ['26', 0]);
 
+  // Un toque que llega justo después de jalarla no se pierde.
+  await arrancarla(p);
   await tocar('Deshacer');
   await seVe(p, 25);
   igual([await enLaHoja(p), (await almanaque(p)).pegada], [['x Almuerzo con mi mamá', 'Llamar a la tía Nubia'], VIERNES]);
@@ -129,7 +131,7 @@ prueba('de lado se hojea, y por detrás se ve cómo fue el día', { ...enFecha(V
   await jalar(p, [0.2, 120], [0.8, 130]);
   await seVe(p, 25);
   // Un empujón corto y rápido también la pasa; uno corto y lento, no.
-  await jalar(p, [0.6, 120], [0.45, 122], { ms: 60, pasos: 3 });
+  await jalar(p, [0.6, 120], [0.45, 122], { ms: 60, aTiempo: true });
   await seVe(p, 26);
   await jalar(p, [0.6, 120], [0.45, 122], { ms: 500 });
   await p.waitForTimeout(400);
@@ -493,6 +495,15 @@ prueba('el aviso de una vez al día: llega con la app cerrada, sin plata y sin n
     await seVe(p, Number(HOY.slice(8)));
     await tocar('Quién pone su sello, y el aviso');
     await p.getByText(/despertó a \S+ por última vez hoy a las 4:00/).waitFor();
+    // Se puede ver uno ya mismo. Si después se quita el permiso en los ajustes del celular, lo dice.
+    await tocar('Probar el aviso');
+    const seVen = () => p.evaluate(async () => (await (await navigator.serviceWorker.getRegistration()).getNotifications()).map((n) => [n.title, n.body]));
+    for (let i = 0; i < 20 && !(await seVen()).length; i++) await p.waitForTimeout(50);
+    igual(await seVen(), [['Hoy: Llamar a la tía Nubia', 'También Suscripción de cine']], 'al probarlo');
+    igual(await hoja(p).getByRole('alert').count(), 0);
+    await c.clearPermissions();
+    await tocar('Probar el aviso');
+    await p.getByText('tiene bloqueados los avisos').waitFor();
     await enHoja(p, 'Cerrar').tap();
     await sinHoja();
     await tocar('Volver');

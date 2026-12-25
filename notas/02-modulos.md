@@ -56,7 +56,7 @@ El botón de un módulo que ya tengo dice **Abrir**.
 | **Hábitos** (lo que quiero hacer cada día) | De pago | [Programado](19-habitos.md) |
 | **Ánimo** (cómo me siento, como el clima) | De pago ❓ | [Programado](20-animo.md) |
 | **La casa** (lo que toca hacerle cada tanto) | De pago ❓ | [Programado](22-la-casa.md) |
-| **El almanaque** (qué toca hoy, en hojas que se arrancan) | De pago ❓ | [Boceto](23-el-almanaque.md): falta decir «dale» |
+| **El almanaque** (qué toca hoy, en hojas que se arrancan) | De pago ❓ | [Programado](23-el-almanaque.md) |
 | **Carro y moto** (SOAT, tecnomecánica, gasolina) | De pago | Idea ❓. Quizá quepa en La casa ([decisión 32](07-decisiones-abiertas.md)) |
 
 Para escoger el siguiente: ¿lo usaría yo?, ¿aprovecha datos que ya están?, ¿alguien pagaría?

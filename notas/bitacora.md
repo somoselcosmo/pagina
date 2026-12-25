@@ -80,3 +80,5 @@ las otras notas hasta que las apruebe.
 | 2026-12-25 | Programada la versión 0.14.0, en la rama: **La casa**, como el boceto ([22](22-la-casa.md)). Falta que yo diga «pásalo a main». |
 | 2026-12-25 | **La 0.14.0 pasa a `main`,** con La casa: lo que toca hacerle cada tanto ([22](22-la-casa.md)). Me toca probarla en mi celular. |
 | 2026-12-25 | **Decidida la 33: el próximo módulo es El almanaque,** qué toca hoy, en hojas que se arrancan. Primero veo cómo quedaría y después se programa. Claude hizo un boceto ([23](23-el-almanaque.md)): no está en la app. |
+| 2026-12-25 | **Decididas la 34, la 35 y la 36:** El almanaque se programa como el boceto, lo de Ánimo lo ve solo si yo lo prendo, y lleva un aviso al día, sin hora exacta. Lo vi y dije «dale, prográmalo así y lo pasas a main» ([23](23-el-almanaque.md)). |
+| 2026-12-25 | **La 0.15.0 pasa a `main`,** con El almanaque: qué toca hoy, en hojas que se arrancan ([23](23-el-almanaque.md)). Me toca probarla en mi celular, y ver si el aviso llega. |

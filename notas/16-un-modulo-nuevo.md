@@ -39,7 +39,9 @@ traer datos, devolverse y borrar.
    - `comparte.ts`: lo que deja ver a los demás módulos, si algo les sirve.
    - `recibe.ts`: lo que otro módulo le puede pedir que anote, si aplica.
 2. **Ponerlo en la lista** de `src/modulos/catalogo.ts`. Es el único sitio donde se conecta.
-3. Si quiero abrirlo a anotar desde el ícono de la app, ponerlo también en `src/modulos/atajos.ts`.
+3. Si quiero abrirlo a anotar desde el ícono de la app, ponerlo también en `src/modulos/atajos.ts`. Y si cuelga pagos o cosas
+   por hacer, dibujarle su sello en [El almanaque](23-el-almanaque.md): `dibujos.tsx` y `estilos/papel.css`. Sin eso sale igual,
+   con un sello liso.
 4. **Al terminar,** además de su nota y la bitácora: ponerlo como programado en
    [la lista](02-modulos.md#lista-de-módulos) y tachar su decisión en [07](07-decisiones-abiertas.md).
 

@@ -42,7 +42,7 @@ lista si yo la mando.
 | Al terminar, el gasto queda en Finanzas sin escribirlo otra vez | Es para lo que servía juntar los módulos. Siempre es con mi toque |
 | La compra y su gasto se guardan de una vez | O quedan los dos, o ninguno. «Deshacer» quita los dos, y nada más |
 | Borrar después una compra no borra su gasto | El gasto es de Finanzas. La app lo dice: «El gasto sigue en Finanzas» |
-| Las compras no se cuelgan en la [cartelera](17-la-cartelera.md) | Finanzas ya cuelga ese gasto: se contaría dos veces |
+| Lo que costó la compra no se cuelga en la [cartelera](17-la-cartelera.md) | Finanzas ya cuelga ese gasto: se contaría dos veces. Desde la 0.15.0 sí cuelga cuántas cosas faltan y qué día compré, para [El almanaque](23-el-almanaque.md) |
 | Una sola lista | Con varias hay que escoger en cuál anotar cada vez |
 
 **No lo tiene, y se puede agregar si hace falta:** varias listas, ver cómo cambian los precios, poner los pasillos en
