@@ -4,10 +4,12 @@ Aquí pulimos cada idea **antes** de escribir código.
 
 **En qué vamos:** etapa 1 ([01-vision.md](01-vision.md)), **puliendo las apps**. Por ahora no se
 piensa en vender.
-- **En `main` está la 0.10.0**, [publicada en GitHub Pages](08-publicar.md). Trae Alimentación, que
-  [es Avocado](12-recuperar-avocado.md), Finanzas [revisada completa](13-finanzas-completa.md), y
-  Inicio y la Tienda con [el mismo estilo](14-mismo-estilo.md).
-- **Lo último que llegó a `main`:**
+- **En `main` está la 0.11.0**, [publicada en GitHub Pages](08-publicar.md). Trae Alimentación, que
+  [es Avocado](12-recuperar-avocado.md), Finanzas [revisada completa](13-finanzas-completa.md),
+  [Mercado](18-mercado.md), y Inicio y la Tienda con [el mismo estilo](14-mismo-estilo.md).
+- **Lo último que llegó a `main`:** [Mercado](18-mercado.md), la lista de lo que falta en la casa. Al terminar la
+  compra, el gasto queda en Finanzas con un toque.
+- **Lo que llegó el 24 de diciembre,** y también me toca mirar:
   - [«Atrás» ya no me saca de la app](14-mismo-estilo.md#arreglo-atrás-me-sacaba-de-la-app-081): me lleva a
     los módulos.
   - En modo oscuro, [la barra de abajo del celular ya no sale clara](14-mismo-estilo.md#arreglo-la-franja-clara-de-abajo-082).
@@ -16,9 +18,8 @@ piensa en vender.
   - [La cartelera](17-la-cartelera.md): una herramienta que no se ve, con la que los módulos comparten datos y
     se enteran de lo que cambia en otro.
 - **Me toca probarla en mi celular:** qué mirar está al final de esas notas.
-- **Lo que sigue es [Mercado](18-mercado.md),** la lista de lo que falta en la casa. Ya vi el boceto, y Claude lo
-  está programando. **Todavía no está en la app.**
-- **Por decidir:** si conectamos la app con [Google Drive](15-proteger-mis-datos.md).
+- **Por decidir:** si conectamos la app con [Google Drive](15-proteger-mis-datos.md), y qué módulo sigue
+  ([07](07-decisiones-abiertas.md)).
 
 > La idea: una app para el celular con una tienda de módulos adentro. Cada persona agrega
 > solo los que necesita. Primero la uso yo; después se vende. Todavía no tiene nombre.
@@ -43,8 +44,8 @@ piensa en vender.
 | [14-mismo-estilo.md](14-mismo-estilo.md) | Inicio y la Tienda con el estilo de Finanzas y Alimentación: qué cambió, cómo se probó y qué reviso yo |
 | [15-proteger-mis-datos.md](15-proteger-mis-datos.md) | Las opciones para no perder mis datos, y qué tan difícil es conectar Google Drive |
 | [16-un-modulo-nuevo.md](16-un-modulo-nuevo.md) | La 0.9.0: el aviso de la copia, los detalles y cómo se agrega un módulo |
-| [17-la-cartelera.md](17-la-cartelera.md) | La herramienta invisible con la que los módulos comparten datos y se enteran de los cambios |
-| [18-mercado.md](18-mercado.md) | Mercado, el próximo módulo: cómo quedaría, qué usa de los otros y qué falta para programarlo |
+| [17-la-cartelera.md](17-la-cartelera.md) | Las herramientas invisibles con las que los módulos comparten datos, se enteran de los cambios y le piden a otro que anote algo |
+| [18-mercado.md](18-mercado.md) | Mercado: qué hace, qué usa de los otros módulos, cómo se probó y qué reviso yo |
 | [bitacora.md](bitacora.md) | Lo que ya se decidió, con fecha |
 
 ## Cómo trabajamos

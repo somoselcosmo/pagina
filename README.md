@@ -5,8 +5,9 @@ que necesita. Funciona sin internet y guarda los datos en el celular. Todavía n
 definitivo.
 
 - Notas y decisiones del proyecto: [`notas/`](notas/README.md)
-- Estado: programados la Tienda, [Finanzas](notas/13-finanzas-completa.md) y Alimentación, que
-  [es Avocado tal cual](notas/12-recuperar-avocado.md), con [un mismo estilo](notas/14-mismo-estilo.md).
+- Estado: programados la Tienda, [Finanzas](notas/13-finanzas-completa.md), Alimentación, que
+  [es Avocado tal cual](notas/12-recuperar-avocado.md), y [Mercado](notas/18-mercado.md), con
+  [un mismo estilo](notas/14-mismo-estilo.md).
 - Cómo se publica: [`notas/08-publicar.md`](notas/08-publicar.md)
 
 ## Probarla en el computador
@@ -37,10 +38,9 @@ y `AVOCADO`. Si no están, se saltan. Con `SITIO=github` todo se prueba como en 
 | `src/base/` | Lo que usan todos los módulos: guardado, copia, fechas, tema, teclado |
 | `src/piezas/` | Botones, hojas, avisos y otras piezas de pantalla |
 | `src/pantallas/` | Inicio, Tienda, Ajustes y Traer datos |
-| `src/modulos/` | El catálogo de la Tienda, la cartelera y una carpeta por módulo |
+| `src/modulos/` | El catálogo de la Tienda, la cartelera, los encargos y una carpeta por módulo |
 | `src/modulos/alimentacion/avocado/` | El código de Avocado, copiado. **No se edita aquí:** se cambia en Avocado y se copia otra vez |
 | `alimentos/` | La base propia de alimentos y [cómo se hizo](alimentos/LEEME.md). Hoy la app no la usa |
-| `bocetos/` | Lo que todavía no es parte de la app. Hoy, [Mercado](bocetos/mercado/LEEME.md) |
 | `src/nombre.ts` | El nombre de la app: se cambia solo ahí |
 | `public/_headers` | Reglas de seguridad de la página |
 | `.github/workflows/` | Publica en GitHub Pages lo que llega a `main` |
@@ -49,4 +49,5 @@ y `AVOCADO`. Si no están, se saltan. Con `SITIO=github` todo se prueba como en 
 
 **Para agregar un módulo:** hacer su carpeta en `src/modulos/` con su ficha y ponerlo en la lista de
 `src/modulos/catalogo.ts`. Los pasos están en [la nota 16](notas/16-un-modulo-nuevo.md). Lo que un módulo
-necesite saber de otro lo mira en [la cartelera](notas/17-la-cartelera.md).
+necesite saber de otro lo mira en la cartelera, y lo que haya que anotar en otro se lo encarga
+([nota 17](notas/17-la-cartelera.md)).

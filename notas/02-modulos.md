@@ -18,7 +18,7 @@ compran y se agregan los módulos.
 |---|---|---|
 | Finanzas | Gratis | Agregar |
 | Alimentación | $60.000 una vez | Comprar |
-| Mercado | — | Pronto |
+| Mercado | — | Agregar |
 | Todos los módulos (cuando haya 2 o 3 de pago) | $15.000 al mes | Suscribirme |
 
 El botón de un módulo que ya tengo dice **Abrir**.
@@ -52,12 +52,12 @@ El botón de un módulo que ya tengo dice **Abrir**.
 | **Inicio** y **Tienda** | Siempre vienen | Etapa 1 |
 | **Finanzas** | **Gratis, de cortesía** | [Programado](13-finanzas-completa.md). Viene de Mis Finanzas |
 | **Alimentación** | De pago | [Programado](12-recuperar-avocado.md). Es Avocado, el mismo código |
-| **Mercado** (lista de compras y precios) | De pago | [Es el próximo](18-mercado.md): ya vi el boceto, y se está programando |
+| **Mercado** (lista de compras y precios) | De pago | [Programado](18-mercado.md). Es el primero que nace en esta app |
 | **Carro y moto** (SOAT, tecnomecánica, gasolina) | De pago | Idea ❓ |
 | **Hábitos** | De pago | Idea ❓ |
 
 Para escoger el siguiente: ¿lo usaría yo?, ¿aprovecha datos que ya están?, ¿alguien pagaría?
-**Decidido el 24 de diciembre: Mercado**, porque une Alimentación con Finanzas.
+Así se escogió Mercado, el 24 de diciembre: une Alimentación con Finanzas.
 
 ### Finanzas
 - **Ya existe** ✅ ([13](13-finanzas-completa.md)): gastos e ingresos, cuentas, pagos fijos (ahí van
@@ -75,6 +75,13 @@ Para escoger el siguiente: ¿lo usaría yo?, ¿aprovecha datos que ya están?, �
   [05](05-privacidad-y-seguridad.md)) y que sea solo desde los 18.
 - **Antes de venderlo:** cambiar la lista de alimentos por la nuestra, y que la revise un
   nutricionista (abajo).
+
+### Mercado
+- **Ya existe** ✅ ([18](18-mercado.md)): la lista por pasillos, cuánto voy a gastar, lo que se debe estar acabando,
+  las compras guardadas y mandar la lista por WhatsApp.
+- **Se ayuda de los otros dos:** mira cuánto queda para mercado y anota el gasto en Finanzas, y propone lo que más como
+  según Alimentación. Sin ellos sirve igual.
+- Los precios son los que escribo yo. No salen de internet.
 
 ## De dónde salen los alimentos
 

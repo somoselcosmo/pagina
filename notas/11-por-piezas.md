@@ -34,6 +34,9 @@ cuidar es que nada quede a medias.
   Alimentación, 168.
 - **En la 0.8.0**, con el mismo estilo en toda la app: la base, 396 KB; Finanzas, 124; y
   Alimentación, 166.
+- **En la 0.11.0**, con Mercado: la base, 445 KB; Finanzas, 100; Alimentación, 166; y Mercado, 74. Lo
+  que usan Finanzas y Mercado quedó en la base, para no bajarlo dos veces: por eso ella creció y
+  Finanzas bajó.
 - **Por ahora el ahorro es pequeño:** la app completa pesa menos que una foto del celular 🧮. El
   ahorro crece con cada módulo nuevo, sobre todo si trae fotos o sonidos.
 - **Abre casi igual:** 0,39 segundos antes y 0,42 por piezas, en un celular lento simulado.

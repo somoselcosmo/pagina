@@ -1,7 +1,7 @@
 # La cartelera: cómo se cuentan cosas los módulos (0.10.0)
 
-**Está en `main` desde el 24 de diciembre de 2026. No se ve nada nuevo:** es una herramienta de adentro, para
-los módulos que vienen. Hoy ninguno la usa todavía.
+**Está en `main` desde el 24 de diciembre de 2026.** Es una herramienta de adentro: no se ve. La estrena
+[Mercado](18-mercado.md), y con él llegaron los **encargos** (abajo).
 
 ## Qué es
 
@@ -12,23 +12,25 @@ otro. Funciona como la cartelera de un colegio:
 - Los otros lo **miran**, y se **enteran** cuando cambia.
 - **Nadie raya lo ajeno:** un módulo no puede cambiar lo que es de otro.
 
-**Un ejemplo,** con un módulo de Mercado que todavía no existe. Mi límite para mercado es $200.000:
+**Un ejemplo.** Mi límite para mercado es $200.000:
 
 1. Anoto en Finanzas que gasté $45.000 en la plaza.
 2. Finanzas cuelga: «para mercado quedan $155.000».
 3. Mercado lo ve y me lo dice al hacer la lista. No lo escribo dos veces.
 
-Y de Alimentación puede mirar qué como más, para sugerirme qué comprar.
+Y de Alimentación mira qué como más, para proponerme qué comprar.
 
 ## Qué deja ver cada módulo
 
 | Módulo | Lo que cuelga |
 |---|---|
-| Finanzas | Los gastos e ingresos. Cómo va este mes el límite de cada categoría. El próximo pago fijo o de deuda |
+| Finanzas | Los gastos e ingresos. Cómo va este mes el límite de cada categoría. El próximo pago fijo o de deuda. Cómo se llaman mis cuentas, sin decir cuánta plata hay |
 | Alimentación | Lo que comí, el agua y el peso de cada día |
 
-Lo demás no sale: en qué cuenta está la plata, las metas, los suplementos. Si un módulo nuevo necesita algo
-más, se agrega entonces.
+Lo demás no sale: cuánto hay en cada cuenta, las metas, las deudas, los suplementos. Si un módulo nuevo necesita
+algo más, se agrega entonces.
+
+**Mercado no cuelga nada:** el gasto de cada compra ya lo cuelga Finanzas, y se contaría dos veces.
 
 ## Por qué así
 
@@ -49,11 +51,19 @@ más, se agrega entonces.
 6. **El que mire lo de otro, lo dice en la Tienda,** donde cuenta qué guarda. Sobre todo si mira la comida o
    el peso, que son datos de salud ([05](05-privacidad-y-seguridad.md)).
 
-## Lo que todavía no hace
+## Los encargos: que un módulo anote en otro (0.11.0)
 
-**Que un módulo anote en otro.** Por ejemplo, que al terminar la compra Mercado anote el gasto en Finanzas. Es
-más delicado, porque cambia mis datos. Se hace con el módulo que lo necesite, y siempre con un toque mío. Lo va a
-estrenar [Mercado](18-mercado.md).
+La cartelera solo deja mirar. Para que al terminar la compra el gasto quede también en Finanzas, Mercado le hace un
+**encargo:** «anota este gasto». Es más delicado, porque cambia mis datos. Por eso:
+
+1. **Solo con un toque mío.** Ningún módulo encarga nada por su cuenta.
+2. **Lo anota el que lo recibe.** Mercado no entra a los datos de Finanzas: ella lo escribe a su manera, y queda igual
+   que si lo hubiera anotado yo.
+3. **Todo o nada.** La compra y el gasto se guardan juntos. Si algo falla, no queda ninguno.
+4. **«Deshacer» quita solo eso,** aunque yo haya anotado otras cosas mientras tanto.
+5. **Si Finanzas no está agregada,** esa opción no sale.
+
+Hoy hay un solo encargo: anotar un gasto.
 
 ## Cómo se usa al programar
 
@@ -62,6 +72,8 @@ estrenar [Mercado](18-mercado.md).
 | `src/modulos/asuntos.ts` | La lista de lo que se puede compartir, y qué trae cada cosa |
 | `src/modulos/<módulo>/comparte.ts` | Lo que cuelga ese módulo. Va en su ficha |
 | `src/modulos/cartelera.ts` | Cómo se mira |
+| `src/modulos/<módulo>/recibe.ts` | Los encargos que recibe ese módulo, y cómo los anota y los quita. Va en su ficha |
+| `src/modulos/encargos.ts` | Cómo se encarga algo |
 
 - En una pantalla: `useCartelera('limites')`. Se pone al día sola.
 - Mirar una vez: `verCartelera('limites')`.
@@ -70,10 +82,14 @@ estrenar [Mercado](18-mercado.md).
   anotado.
 - Cada cosa trae de qué módulo es, un `id` que no cambia y su fecha. Con eso, un módulo que estaba cerrado sabe
   qué es nuevo. El aviso solo dice «mira otra vez».
+- Para saber si alguien recibe un encargo: `useHayQuien('gasto')`. Para hacerlo: `encargar(…)`, que guarda lo de los
+  dos y devuelve cómo deshacerlo.
 
 ## Cómo se probó
 
-- **Con un módulo de mentiras,** «Mercado», en una copia aparte. No está en la app. Vio lo que quedaba en
+**Los encargos,** con Mercado: está en [su nota](18-mercado.md). **La cartelera,** en la 0.10.0:
+
+- **Con un módulo de mentiras,** en una copia aparte. No está en la app. Vio lo que quedaba en
   Finanzas y lo que más se come en Alimentación. Se puso al día después de anotar un gasto, estando cerrado y
   también abierto en otra ventana. Al quitar Finanzas dejó de verlo, y al agregarla volvió. Funcionó sin
   internet y como en GitHub Pages.
@@ -88,8 +104,9 @@ estrenar [Mercado](18-mercado.md).
   ver. Repetida, salió igual las tres veces: fue un redondeo del navegador.
 - **Pasar de la 0.8.0 a esta, y devolverse:** los datos quedan idénticos y abre sin internet.
 - El código de la base pesa 4 kB más: pasa de 318 a 322. Avocado no se tocó.
-- **Falta:** verla trabajar en un celular de verdad. Eso llega con el primer módulo que la use.
+- **Falta:** verla trabajar en un celular de verdad.
 
 ## Qué reviso yo
 
-Nada, porque no se ve. La va a usar [Mercado](18-mercado.md), el próximo módulo.
+En [Mercado](18-mercado.md): si le pongo un límite a la categoría «Mercado» en Finanzas, ¿la lista dice cuánto me
+queda? Y al terminar una compra, ¿el gasto quedó en Finanzas una sola vez?

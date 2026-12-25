@@ -34,12 +34,17 @@ traer datos, devolverse y borrar.
    - `paquete-<módulo>.ts`: su pantalla y su tarjeta de Inicio. Es lo que se descarga al agregarlo.
    - Sus colores por fuera, si no usa los de la app. Alimentación los tiene en `porFuera.css`.
    - `comparte.ts`: lo que deja ver a los demás módulos, si algo les sirve.
+   - `recibe.ts`: lo que otro módulo le puede pedir que anote, si aplica.
 2. **Ponerlo en la lista** de `src/modulos/catalogo.ts`. Es el único sitio donde se conecta.
 3. Si quiero abrirlo a anotar desde el ícono de la app, ponerlo también en `src/modulos/atajos.ts`.
 
 El código que usen varios módulos va en `src/base/` o en `src/piezas/`: si uno usa el de otro, la app no se arma.
-Los **datos** de otro se miran en la cartelera ([17](17-la-cartelera.md)), y el módulo tiene que servir aunque
-el otro no esté.
+Ahí ya están el teclado de la plata, los campos, las cuentas y «Deshacer», con sus estilos y sus colores.
+
+Los **datos** de otro se miran en la cartelera, y lo que haya que anotar en otro se le encarga
+([17](17-la-cartelera.md)). El módulo tiene que servir aunque los otros no estén.
+
+El primero que se hizo con estos pasos es [Mercado](18-mercado.md).
 
 **Antes de programar uno,** Claude me muestra cómo se vería y yo digo si sigue.
 

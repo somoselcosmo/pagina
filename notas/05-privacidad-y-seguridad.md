@@ -43,9 +43,10 @@ el principio.
 
 ### Lo que la app ya hace ✅
 - El peso, las comidas y el nombre se quedan en el celular.
-- Lo que un módulo deja ver a otro tampoco sale del celular ([17](17-la-cartelera.md)). Hoy ninguno mira lo de
-  otro. El que lo haga lo dice en la Tienda. Cuando la use otra persona, el permiso también tiene que decir qué
-  módulo mira la comida, el agua o el peso, y para qué 🧮.
+- Lo que un módulo deja ver a otro tampoco sale del celular ([17](17-la-cartelera.md)). Hoy solo lo hace
+  [Mercado](18-mercado.md), y la Tienda lo dice: mira lo que más como, cuánto queda para mercado y cómo se llaman mis
+  cuentas. Cuando la use otra persona, el permiso también tiene que decir qué módulo mira la comida, el agua o el
+  peso, y para qué 🧮.
 - Hay botones para descargar los datos, para borrar cada peso y para borrar todo lo de
   Alimentación.
 - Si traigo mis datos de Avocado desde los Ajustes de la app, pide el permiso, y el del peso va
