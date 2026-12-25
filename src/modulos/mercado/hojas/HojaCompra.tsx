@@ -1,5 +1,6 @@
 import { nombreDia } from '../../../base/fechas';
 import { cuantos, dinero } from '../../../base/formato';
+import Cifra from '../../../piezas/Cifra';
 import Hoja from '../../../piezas/Hoja';
 import Icono from '../../../piezas/Icono';
 import { DibujoPasillo } from '../../dibujos/Bolsa';
@@ -38,7 +39,7 @@ export default function HojaCompra({ compra: c, alCerrar }: { compra: Compra; al
         </div>
       }
     >
-      <p className="total-compra">{dinero(c.total)}</p>
+      <Cifra valor={c.total} escribir={dinero} tope="2.25rem" />
       {anotada && (
         <p className="estado estado-bien">
           <Icono nombre="listo" tamano={16} grosor={2.8} />

@@ -6,12 +6,13 @@ import { createHash } from 'node:crypto';
 import { cp, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { ejemplo, ejemploComida } from '../ejemplo.mjs';
+import { ejemplo, ejemploComida, ejemploMercado } from '../ejemplo.mjs';
 import { servir } from '../servidor.mjs';
 import { ALIMENTOS, cierto, correr, guardado, guardarApp, HOY, igual, prueba, sembrar, texto } from './ayuda.mjs';
 
 const datos = ejemplo(HOY);
 const comida = ejemploComida(HOY, ALIMENTOS);
+const mercado = ejemploMercado(HOY);
 const IPHONE = 'Mozilla/5.0 (iPhone; CPU iPhone OS 26_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Mobile/15E148 Safari/604.1';
 
 const huellaDe = (cuerpo) => createHash('sha256').update(cuerpo).digest('hex');
@@ -42,7 +43,7 @@ prueba('sin internet abre, anota, agrega módulos y guarda la copia', { sinInter
   const s = await sitioPropio();
   await p.goto(`${s.url}/`);
   await p.locator('.app').waitFor();
-  await sembrar(p, { finanzas: datos, alimentacion: comida });
+  await sembrar(p, { finanzas: datos, alimentacion: comida, mercado });
   await guardarApp(p);
   // Sin internet de verdad: el sitio ya no existe.
   await s.cerrar();
@@ -65,6 +66,7 @@ prueba('sin internet abre, anota, agrega módulos y guarda la copia', { sinInter
   await tocar('Ver qué trae Finanzas');
   await tocar('Quitar de Inicio');
   await tocar('Agregar Finanzas');
+  await aviso('Finanzas ya está en Inicio'); // lo dice cuando ya quedó guardado
   // La lista de alimentos también quedó guardada.
   await p.goto(`${s.url}/?abrir=comida`);
   await p.getByRole('searchbox', { name: 'Buscar alimento' }).fill('ajiaco');
@@ -74,10 +76,24 @@ prueba('sin internet abre, anota, agrega módulos y guarda la copia', { sinInter
   await tocar('Listo');
   await p.goBack();
   await p.locator('#t-alimentacion').waitFor();
+  // Mercado se usa en la tienda, donde a veces no hay señal.
+  await p.goto(`${s.url}/?abrir=mercado`);
+  await p.getByRole('textbox', { name: 'Qué falta' }).fill('2 libras de panela');
+  await tocar('Agregar a la lista');
+  await p.getByRole('heading', { name: 'Ya quedó en la lista' }).waitFor();
+  await p.goBack();
+  await sinHoja();
+  await p.getByRole('checkbox', { name: 'Tomate' }).tap();
+  await tocar('Terminar');
+  await tocar('Guardar y anotar el gasto');
+  await aviso('Compra guardada. El gasto quedó en Finanzas');
+  await sinHoja();
+  await tocar('Volver a Inicio');
   await tocar('Ajustes');
   const [bajada] = await Promise.all([p.waitForEvent('download'), tocar('Guardar una copia')]);
   const copia = JSON.parse(await readFile(await bajada.path(), 'utf8')).datos;
-  igual([copia.finanzas.movimientos.length, copia.alimentacion.registros.length], [datos.movimientos.length + 1, comida.registros.length + 1]);
+  igual([copia.finanzas.movimientos.length, copia.alimentacion.registros.length], [datos.movimientos.length + 2, comida.registros.length + 1]);
+  igual([copia.mercado.compras.length, copia.mercado.cosas.filter((c) => c.lista).length], [mercado.compras.length + 1, 12]);
   igual(fallaron, [], 'pidió cosas a internet');
   await s.borrar();
 });

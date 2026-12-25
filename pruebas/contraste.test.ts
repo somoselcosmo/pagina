@@ -4,8 +4,10 @@ import deTodos from '../src/estilos/colores.css?raw';
 import deAvocado from '../src/modulos/alimentacion/avocado/estilos.css?raw';
 import porFuera from '../src/modulos/alimentacion/porFuera.css?raw';
 import delAguacate from '../src/modulos/dibujos/aguacate.css?raw';
+import deLaBolsa from '../src/modulos/dibujos/bolsa.css?raw';
 import delMarranito from '../src/modulos/dibujos/marranito.css?raw';
 import deFinanzas from '../src/modulos/finanzas/estilos/colores.css?raw';
+import deMercado from '../src/modulos/mercado/porFuera.css?raw';
 
 /*
  * Que todo se pueda leer, en claro y en oscuro: 4,5 a 1 para textos y 3 a 1 para barras y bordes (WCAG AA).
@@ -79,6 +81,18 @@ for (const [tema, hoja, base] of [['claro', enClaro, suClaro], ['oscuro', enOscu
       for (const fondo of ['panel', 'panel-suave'] as const) expect(contraste(c.c, base[fondo]), `la barra sobre ${fondo}`).toBeGreaterThanOrEqual(3);
     });
   });
+}
+
+// ---------- Mercado ----------
+
+const TEXTOS_MERCADO: Pares = [['b-tinta', 'b-claro'], ['b-tinta', 'b-hondo']];
+const FORMAS_MERCADO: Pares = [['vivo', 'panel'], ['vivo', 'panel-suave'], ['b-vivo', 'b-pista'], ['peligro', 'panel-suave']];
+const moraClaro = { ...claro, ...bloque(deMercado, '.modulo-mercado {'), ...bloque(deLaBolsa, '.bolsa {') };
+const moraOscuro = {
+  ...moraClaro, ...oscuro, ...bloque(deMercado, ":root[data-tema='oscuro'] .modulo-mercado {"), ...bloque(deLaBolsa, ":root[data-tema='oscuro'] :where(.bolsa) {"),
+};
+for (const [tema, colores] of [['claro', moraClaro], ['oscuro', moraOscuro]] as const) {
+  medir(`Mercado, ${tema}`, colores, [...TEXTOS, ...TEXTOS_MERCADO], [...FORMAS, ...FORMAS_MERCADO]);
 }
 
 // ---------- Alimentación, vista desde Inicio y la Tienda ----------

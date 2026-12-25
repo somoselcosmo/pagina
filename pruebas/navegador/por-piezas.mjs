@@ -176,10 +176,16 @@ prueba('la primera vez baja solo la base, y cada módulo baja al agregarlo', { s
   await tocar('Agregar Alimentación');
   await aviso('Alimentación ya está en Inicio');
   igual(s.modulosPedidos(), DOS);
+  await tocar('Agregar Mercado');
+  await aviso('Mercado ya está en Inicio');
+  igual(s.modulosPedidos(), [...DOS, 'mercado']);
   // Apenas dice que ya está, ya sirve sin internet: no hay que esperar nada más.
   const q = await abrirSinInternet(p, contexto, s);
   const d = dedos(q);
   await d.tocar('Abrir Finanzas');
+  await d.tocar('Volver a Inicio');
+  await d.tocar('Abrir Mercado');
+  await q.locator('.en-bolsa .bolsa').waitFor();
   await d.tocar('Volver a Inicio');
   await d.tocar('Abrir Alimentación');
   await alimentacionAbierta(q);

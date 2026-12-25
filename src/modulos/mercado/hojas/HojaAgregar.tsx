@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react';
+import { useLayoutEffect, useMemo, useRef, useState, type MouseEvent } from 'react';
 import { dinero, sinTildes } from '../../../base/formato';
 import { vibrar } from '../../../piezas/avisos';
 import Hoja from '../../../piezas/Hoja';
@@ -42,7 +42,8 @@ export default function HojaAgregar({ alCerrar }: { alCerrar: () => void }) {
     const { nombre, antes } = aMedias(texto, datos.cosas);
     const busca = sinTildes(nombre);
     if (busca.length < 2) return [];
-    const nombres = [...new Set([...datos.cosas.map((c) => c.nombre), ...TODO.map((x) => x.nombre)])];
+    // Lo que ya se escribió completo no se propone.
+    const nombres = [...new Set([...datos.cosas.map((c) => c.nombre), ...TODO.map((x) => x.nombre)])].filter((n) => sinTildes(n) !== busca);
     const empieza = (n: string) => sinTildes(n).startsWith(busca);
     const adentro = (n: string) => sinTildes(n).includes(` ${busca}`);
     return [...nombres.filter(empieza), ...nombres.filter((n) => !empieza(n) && adentro(n))].slice(0, 6).map((n) => ({ nombre: n, completo: antes + n }));
@@ -55,6 +56,18 @@ export default function HojaAgregar({ alCerrar }: { alCerrar: () => void }) {
     setPuestas((p) => [...l.map((e) => raiz(e.nombre)).toReversed(), ...p.filter((x) => !l.some((e) => raiz(e.nombre) === x))]);
     setTexto('');
   };
+  // Al escribir varias seguidas se ve la última. Una lista pegada se mira desde arriba.
+  const campo = useRef<HTMLTextAreaElement>(null);
+  const eran = useRef(0);
+  useLayoutEffect(() => {
+    const nuevas = entendidas.length - eran.current;
+    eran.current = entendidas.length;
+    const cuerpo = campo.current!.closest('.hoja')!.querySelector('.hoja-cuerpo')!;
+    if (!entendidas.length) cuerpo.scrollTop = 0;
+    else if (nuevas < 2) cuerpo.scrollTop = cuerpo.scrollHeight;
+  }, [texto]);
+  /** Lo que se toca mientras se escribe no cierra el teclado. */
+  const sigueEscribiendo = (e: MouseEvent) => e.preventDefault();
   const recientes = puestas.map((r) => enLista.get(r)).filter((c) => !!c);
   /** Con mayúscula, Enter baja de renglón. */
   const conMayuscula = useRef(false);
@@ -69,6 +82,7 @@ export default function HojaAgregar({ alCerrar }: { alCerrar: () => void }) {
         <div className="redactar">
           {/* Con varios renglones: en uno solo, el celular junta todo lo que se pega y se pierde dónde termina cada cosa. */}
           <textarea
+            ref={campo}
             rows={1}
             aria-label="Qué falta"
             placeholder="2 libras de arroz, leche…"
@@ -90,7 +104,7 @@ export default function HojaAgregar({ alCerrar }: { alCerrar: () => void }) {
               poner(entendidas);
             }}
           />
-          <button type="button" disabled={!entendidas.length} onClick={() => poner(entendidas)} aria-label="Agregar a la lista">
+          <button type="button" disabled={!entendidas.length} onMouseDown={sigueEscribiendo} onClick={() => poner(entendidas)} aria-label="Agregar a la lista">
             <Icono nombre="mas" tamano={26} grosor={2.8} />
           </button>
         </div>
@@ -101,7 +115,7 @@ export default function HojaAgregar({ alCerrar }: { alCerrar: () => void }) {
           {parecidas.length > 0 && (
             <div className="filtros parecidas" role="group" aria-label="Parecidas">
               {parecidas.map((s) => (
-                <button type="button" key={s.nombre} className="opcion" onClick={() => poner(entender(s.completo, datos.cosas))}>
+                <button type="button" key={s.nombre} className="opcion" onMouseDown={sigueEscribiendo} onClick={() => poner(entender(s.completo, datos.cosas))}>
                   <Icono nombre="mas" tamano={16} grosor={3} />
                   {s.nombre}
                 </button>

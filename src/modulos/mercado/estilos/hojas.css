@@ -116,6 +116,14 @@
   margin-top: 12px;
 }
 
+/* Siempre a la vista: lo que se va entendiendo pasa por debajo. */
+.hoja-agregar .parecidas {
+  position: sticky;
+  z-index: 1;
+  top: 0;
+  background: var(--panel);
+}
+
 .parecidas .opcion {
   color: var(--principal-texto);
 }
@@ -126,6 +134,7 @@
 
 .entendidas {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 8px;
 }
 
@@ -147,6 +156,7 @@
 }
 
 .entendidas .fila-texto {
+  min-width: 0;
   max-width: none;
 }
 
@@ -264,12 +274,6 @@
 
 /* ---- Una compra que ya se hizo ---- */
 
-.total-compra {
-  font-size: 2.25rem;
-  font-weight: 900;
-  line-height: 1.1;
-}
-
 .hoja-compra .hoja-cuerpo > .estado {
   margin-top: 4px;
 }
@@ -289,10 +293,23 @@
 
 .compra-pasillo li {
   display: flex;
-  justify-content: space-between;
-  gap: 12px;
+  flex-wrap: wrap;
+  gap: 2px 12px;
   padding: 7px 0;
   border-bottom: 1px solid var(--linea);
+}
+
+/* Como en la lista: si a una palabra no le cabe, el precio baja. */
+.compra-pasillo li > span {
+  flex: 1 1 auto;
+  width: min-content;
+  min-width: 0;
+  overflow-wrap: break-word;
+}
+
+.compra-pasillo li > b {
+  margin-left: auto;
+  white-space: nowrap;
 }
 
 .compra-pasillo li:last-child {

@@ -6,11 +6,12 @@
  * Se prueba cada campo de cada hoja. En Alimentación, que es Avocado tal cual, se cuidan los botones;
  * que el campo quede donde lo deja Avocado lo revisa igual-a-avocado.mjs.
  */
-import { ejemploComida, ejemploCompleto } from '../ejemplo.mjs';
-import { ALIMENTOS, cierto, correr, HOY, prueba } from './ayuda.mjs';
+import { ejemploComida, ejemploCompleto, ejemploMercado } from '../ejemplo.mjs';
+import { ALIMENTOS, cierto, correr, HOY, igual, prueba } from './ayuda.mjs';
 
 const datos = ejemploCompleto(HOY);
 const comida = ejemploComida(HOY, ALIMENTOS);
+const conMercado = { datos, mercado: ejemploMercado(HOY, { lista: 'tienda' }) };
 
 const CELULARES = [
   { nombre: 'Android de 360×640', ancho: 360, alto: 640, teclado: 280, sistema: 'android' },
@@ -286,10 +287,61 @@ async function alimentacion(t, c) {
   terminar(20);
 }
 
+async function mercado(t, c) {
+  const { p, tocar } = t;
+  const { malas, campos, alFaltar, ir, cerrar, terminar } = await recorrer(t, c);
+  await tocar('Abrir Mercado');
+  await ir('Agregar');
+  await campos('Agregar');
+  // Mientras se escribe, lo que se va entendiendo se ve encima del teclado, aunque el campo crezca.
+  const campo = p.getByRole('textbox', { name: 'Qué falta' });
+  await campo.tap();
+  await abrirTeclado(p, c);
+  /** De lo que se va entendiendo, lo que se ve completo. */
+  const seVen = () => p.evaluate(() => {
+    const [cuerpo, pie] = ['.hoja-cuerpo', '.hoja-pie'].map((x) => document.querySelector(`.hoja ${x}`).getBoundingClientRect());
+    return [...document.querySelectorAll('.entendidas li')].filter((f) => {
+      const r = f.getBoundingClientRect();
+      return r.top >= cuerpo.top - 1 && r.bottom <= pie.top + 1;
+    }).map((f) => f.querySelector('.fila-titulo').textContent);
+  });
+  for (const [que, seVe] of [['arr', 'Arr'], ['oz, leche x4 y media docena de huevos', 'Huevos'], [', panela, sal, 2 libras de papa y ajo', 'Ajo']]) {
+    await campo.pressSequentially(que);
+    await p.waitForTimeout(120);
+    for (const m of await p.evaluate(revisar, c)) malas.push(`Agregar, al escribir «${que}»: ${m}`);
+    cierto((await seVen()).includes(seVe), `al escribir «${que}» se ve ${await seVen()}, y no ${seVe}`);
+  }
+  // Una lista pegada se mira desde arriba.
+  await campo.fill('');
+  await campo.fill(['Papa', 'Yuca', 'Tomate', 'Cebolla', 'Ajo', 'Arroz', 'Lentejas', 'Pan', 'Queso', 'Leche', 'Jabón'].join('\n'));
+  await p.waitForTimeout(120);
+  for (const m of await p.evaluate(revisar, c)) malas.push(`Agregar, con una lista pegada: ${m}`);
+  igual(await p.locator('.hoja-cuerpo').evaluate((e) => e.scrollTop), 0, 'con una lista pegada');
+  await tocar('Agregar a la lista');
+  await p.getByRole('heading', { name: 'Ya quedó en la lista' }).waitFor();
+  for (const m of await p.evaluate(revisar, c)) malas.push(`Después de agregar: ${m}`);
+  await cerrarTeclado(p, c);
+  await cerrar();
+  await p.locator('.pasillo .cuanto').first().tap();
+  await campos('Una cosa');
+  const nombre = p.locator('.hoja').getByLabel('Nombre');
+  await nombre.fill('papa');
+  await alFaltar(nombre, 'Guardar', 'papa ya está en la lista.');
+  await cerrar();
+  await tocar('Terminar');
+  cierto((await p.locator('.hoja .monto-grande input').getAttribute('inputmode')) === 'none', 'el monto abriría el teclado del celular');
+  await tocar('Otro');
+  await campos('Dónde fue la compra');
+  await cerrar();
+  cierto(await p.locator('.barra-abajo').isVisible(), 'la barra de abajo no volvió');
+  terminar(5);
+}
+
 for (const c of CELULARES) {
   const opciones = { ancho: c.ancho, alto: c.alto, tema: c.sistema === 'iphone' ? 'dark' : 'light' };
   prueba(`Finanzas en ${c.nombre}`, { ...opciones, datos }, (t) => finanzas(t, c));
   prueba(`Alimentación en ${c.nombre}`, { ...opciones, comida }, (t) => alimentacion(t, c));
+  prueba(`Mercado en ${c.nombre}`, { ...opciones, ...conMercado }, (t) => mercado(t, c));
 }
 
 await correr({ aLaVez: 5 });

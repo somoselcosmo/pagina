@@ -72,7 +72,7 @@ export function cuanto(cantidad: number, unidad: Unidad): string {
   if (!cantidad) return '';
   const entero = Math.floor(cantidad);
   const medio = MEDIOS[cantidad - entero];
-  const n = medio ? `${entero || ''}${medio}` : numero.format(cantidad);
+  const n = medio ? `${entero ? numero.format(entero) : ''}${medio}` : numero.format(cantidad);
   const [una, varias] = UNIDADES[unidad];
   return una ? `${n}\u00a0${cantidad > 1 ? varias : una}` : n;
 }

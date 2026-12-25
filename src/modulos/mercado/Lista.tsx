@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
-import { cuantos, dinero, enLista, nuevoId } from '../../base/formato';
+import { cuantos, dinero, nuevoId } from '../../base/formato';
 import { sinMovimiento, useDespedir, useLoVisto } from '../../base/movimiento';
 import { vibrar } from '../../piezas/avisos';
 import Cifra from '../../piezas/Cifra';
@@ -11,7 +11,7 @@ import Bolsa, { DibujoPasillo, type ControlBolsa } from '../dibujos/Bolsa';
 import { marcar } from './cambios';
 import { useLoQueQueda } from './conFinanzas';
 import { useMercado } from './contexto';
-import { cuentas, pasillosDe, porPasillo, precioDe } from './cuentas';
+import { algunas, cuentas, pasillosDe, porPasillo, precioDe } from './cuentas';
 import { mercado } from './datos';
 import { cuanto, pasilloDe } from './pasillos';
 import Pastillas from './Pastillas';
@@ -30,6 +30,9 @@ export default function Lista() {
   const grande = useRef<HTMLDivElement>(null);
   const [control, controlChica] = [useRef<ControlBolsa>(null), useRef<ControlBolsa>(null)];
   const [seVe, setSeVe] = useState(true);
+  // La cabeza de la pantalla aparece al mismo tiempo que la lista: hay que esperarla para poner ahí la bolsa chiquita.
+  const [cabeza, setCabeza] = useState<HTMLElement | null>(null);
+  useLayoutEffect(() => setCabeza(document.getElementById('bolsita')), []);
   useEffect(() => {
     const mira = new IntersectionObserver(([e]) => setSeVe(e.isIntersecting), { threshold: 0.35 });
     if (grande.current) mira.observe(grande.current);
@@ -190,7 +193,7 @@ export default function Lista() {
       {viajes.map((v) => (
         <Vuelo key={v.id} viaje={v} alCaer={brincar} alAcabar={() => setViajes((l) => l.filter((x) => x.id !== v.id))} />
       ))}
-      {createPortal(
+      {cabeza && createPortal(
         <button
           type="button"
           className={`bolsita${seVe || !c.todas.length ? '' : ' a-la-vista'}`}
@@ -201,7 +204,7 @@ export default function Lista() {
           <Bolsa parte={parte} desde={iba} dentro={pasillosDe(c.llevas)} control={controlChica} />
           <b>{c.faltan.length}</b>
         </button>,
-        document.getElementById('bolsita') ?? document.body,
+        cabeza,
       )}
     </div>
   );
@@ -330,7 +333,7 @@ function EnLaBolsa({ cosas }: { cosas: Cosa[] }) {
           </span>
           <span className="fila-texto">
             <span className="fila-titulo">En la bolsa: {cosas.length}</span>
-            {!abierta && <span className="fila-nota">{enLista(cosas.map((c) => c.nombre))}</span>}
+            {!abierta && <span className="fila-nota">{algunas(cosas)}</span>}
           </span>
           <Icono nombre="adelante" tamano={20} />
         </button>

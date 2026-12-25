@@ -1,4 +1,5 @@
 import { mesDe } from '../../base/fechas';
+import { enLista } from '../../base/formato';
 import { PASILLOS } from './pasillos';
 import type { Compra, Comprado, Cosa, DatosMercado, Pasillo } from './tipos';
 
@@ -30,6 +31,12 @@ export const porPasillo = <T extends { pasillo: Pasillo }>(l: readonly T[]) =>
 
 /** Los pasillos de unas cosas, sin repetir: es lo que se ve en la bolsa. */
 export const pasillosDe = (l: readonly { pasillo: Pasillo }[]) => [...new Set(l.map((c) => c.pasillo))];
+
+/** Los nombres de las primeras, y cuántas más hay. */
+export function algunas(l: readonly { nombre: string }[], tope = 3) {
+  const nombres = l.slice(0, tope).map((c) => c.nombre);
+  return enLista(l.length > tope ? [...nombres, `${l.length - tope}\u00a0más`] : nombres);
+}
 
 export const comprasDelMes = (d: DatosMercado, mes: string) => d.compras.filter((c) => mesDe(c.fecha) === mes);
 export const totalDe = (l: readonly Compra[]) => l.reduce((t, c) => t + c.total, 0);

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { fechaCercana, mayuscula } from '../../../base/fechas';
 import { dinero, limpiar } from '../../../base/formato';
 import { CampoLista, CampoTexto, Lista } from '../../../piezas/Campo';
@@ -21,6 +21,7 @@ export default function HojaCosa({ cosa, alCerrar }: { cosa: Cosa; alCerrar: () 
   const { datos, hoy, cambiar } = useMercado();
   const [c, setC] = useState(cosa);
   const [falla, setFalla] = useState('');
+  const campoNombre = useRef<HTMLInputElement>(null);
   const poner = (x: Partial<Cosa>) => setC((y) => ({ ...y, ...x }));
   const menuda = esMenuda(c.unidad);
   // Sin decir cuánto, es una.
@@ -37,7 +38,10 @@ export default function HojaCosa({ cosa, alCerrar }: { cosa: Cosa; alCerrar: () 
     poner({ unidad, cantidad: esMenuda(unidad) === menuda ? c.cantidad : esMenuda(unidad) ? 500 : 1, precio: enOtraUnidad(c.precio, c.unidad, unidad) });
   const guardar = async () => {
     const nombre = limpiar(c.nombre) || cosa.nombre;
-    if (datos.cosas.some((x) => x.id !== cosa.id && x.lista && raiz(x.nombre) === raiz(nombre))) return setFalla(nombre);
+    if (datos.cosas.some((x) => x.id !== cosa.id && x.lista && raiz(x.nombre) === raiz(nombre))) {
+      setFalla(nombre);
+      return campoNombre.current?.focus();
+    }
     const { pasillo, unidad, precio } = c;
     if (await cambiar((d) => cambiarCosa(d, cosa.id, { nombre, pasillo, cantidad: menuda ? cantidad : c.cantidad, unidad, precio, nota: limpiar(c.nota) }))) alCerrar();
   };
@@ -115,6 +119,7 @@ export default function HojaCosa({ cosa, alCerrar }: { cosa: Cosa; alCerrar: () 
           setFalla('');
         }}
         maximo={LARGO.nombre}
+        campo={campoNombre}
         error={falla && `${falla} ya está en la lista.`}
       />
     </Hoja>

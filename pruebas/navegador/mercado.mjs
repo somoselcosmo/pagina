@@ -247,7 +247,7 @@ prueba('las compras se ven por meses, y una se puede repetir, borrar y recuperar
   await tocar('Compras');
   igual(await p.locator('.dia .fila').count(), 9);
   await p.locator('.dia .fila').nth(2).tap();
-  await dice(p.locator('.hoja .total-compra'), /^\$ [\d.]+$/);
+  await dice(p.locator('.hoja .grande'), /^\$ [\d.]+$/);
   await tocar('Eliminar esta compra');
   await aviso('Compra eliminada');
   await sinHoja();

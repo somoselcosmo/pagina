@@ -1,10 +1,11 @@
 /* Cómo se mueve la app: lo que entra, lo que sale y lo que se llena. Que se vea, que no estorbe y que se pueda apagar. */
 import { mesDe, sumarMeses } from '../../src/base/fechas.ts';
-import { ejemplo, ejemploComida } from '../ejemplo.mjs';
+import { ejemplo, ejemploComida, ejemploMercado } from '../ejemplo.mjs';
 import { ALIMENTOS, arrastrar, cierto, correr, guardado, HOY, igual, prueba, sembrar, texto } from './ayuda.mjs';
 
 const comida = ejemploComida(HOY, ALIMENTOS);
 const lleno = { datos: ejemplo(HOY), comida };
+const conMercado = { mercado: ejemploMercado(HOY) };
 const ir = (p, n) => p.locator('nav').getByRole('button', { name: n, exact: true }).tap();
 const numero = (t) => Number(t.replace(/\./g, '').replace(/[−$\s]/g, (c) => (c === '−' ? '-' : '')));
 
@@ -47,7 +48,7 @@ prueba('cada sección entra por el lado de su botón', lleno, async (t) => {
   igual(await mover('Inicio'), ['atras', 'desde-izquierda']);
 });
 
-const ADENTRO = { finanzas: '.contenido .marranito', alimentacion: '.medidor svg' };
+const ADENTRO = { finanzas: '.contenido .marranito', alimentacion: '.medidor svg', mercado: '.sitio-bolsa .bolsa' };
 /** Dónde está algo en la pantalla, y de qué tamaño: izquierda, arriba, ancho y alto. */
 const donde = (p, que) => p.locator(que).first().evaluate((e) => { const r = e.getBoundingClientRect(); return [r.left, r.top, r.width, r.height].map(Math.round); });
 const cerca = (a, b, que) => cierto(a?.every((x, i) => Math.abs(x - b[i]) <= 1), `${que}: ${a} y no ${b}`);
@@ -91,10 +92,14 @@ const pasar = (p, boton) =>
   }, boton);
 const sinNombres = (p) => p.evaluate(() => [...document.querySelectorAll('[style]')].filter((e) => e.style.viewTransitionName).length);
 
-for (const [id, nombre] of [['finanzas', 'Finanzas'], ['alimentacion', 'Alimentación']]) {
-  prueba(`${nombre} crece desde donde se tocó, con su dibujo, y al volver se encoge hacia su tarjeta`, lleno, async ({ p }) => {
+for (const [id, nombre, conQue, boton] of [
+  ['finanzas', 'Finanzas', lleno, { name: 'Mes anterior' }],
+  ['alimentacion', 'Alimentación', lleno, { name: 'Agregar un vaso de agua de 250 ml' }],
+  ['mercado', 'Mercado', conMercado, { name: 'Compartir la lista' }],
+]) {
+  prueba(`${nombre} crece desde donde se tocó, con su dibujo, y al volver se encoge hacia su tarjeta`, conQue, async ({ p }) => {
     await preparar(p);
-    const afuera = `.tarjeta-modulo.modulo-${id} :is(.marranito, .aguacate svg)`;
+    const afuera = `.tarjeta-modulo.modulo-${id} :is(.marranito, .aguacate svg, .bolsa)`;
     const enTarjeta = await donde(p, afuera);
     const entra = await pasar(p, `[aria-label="Abrir ${nombre}"]`);
     igual([entra.nueva, entra.vieja, entra.paso, entra.ancho], [['encima-aparece', 'encima-crece'], [], 'cambia', 0]);
@@ -105,7 +110,7 @@ for (const [id, nombre] of [['finanzas', 'Finanzas'], ['alimentacion', 'Alimenta
     cerca(entra.llega, enModulo, 'el dibujo no llega a su sitio');
     igual(await sinNombres(p), 0);
     // Ya abierto, se puede tocar de una vez.
-    await p.getByRole('button', { name: id === 'finanzas' ? 'Mes anterior' : 'Agregar un vaso de agua de 250 ml' }).tap();
+    await p.getByRole('button', boton).tap();
     await quieta(p);
     const alSalir = await donde(p, ADENTRO[id]);
     const sale = await pasar(p);
@@ -208,14 +213,14 @@ prueba('al agregar un módulo su dibujo se pinta y al marranito le cae una moned
     }
     return va;
   };
-  igual([await falta('finanzas'), await falta('alimentacion')], [100, 100]);
-  for (const [m, nombre] of [['finanzas', 'Finanzas'], ['alimentacion', 'Alimentación']]) {
+  igual([await falta('finanzas'), await falta('alimentacion'), await falta('mercado')], [100, 100, 100]);
+  for (const [m, nombre] of [['finanzas', 'Finanzas'], ['alimentacion', 'Alimentación'], ['mercado', 'Mercado']]) {
     const va = await alTocar(`Agregar ${nombre}`, m, 'puesto');
     cierto(va.length > 5 && va.at(-1) === -50, `${nombre} no se fue pintando: ${va}`);
     igual(va, va.toSorted((a, b) => b - a), `${nombre} se devuelve al pintarse`);
   }
   await quieta(p);
-  // El aguacate no tiene moneda.
+  // El aguacate y la bolsa no tienen moneda.
   igual(await p.evaluate(() => window.vio), ['m-cae', 'm-salta']);
   await tocar('Ver qué trae Finanzas');
   const va = await alTocar('Quitar de Inicio', 'finanzas', 'boceto');
@@ -225,7 +230,7 @@ prueba('al agregar un módulo su dibujo se pinta y al marranito le cae una moned
 
 prueba('al volver a Inicio, lo que cambió adentro se ve cambiar', lleno, async ({ p, tocar, teclear, escoger }) => {
   await preparar(p);
-  const saldo = numero(await p.locator('.tarjeta-modulo .cifra').textContent());
+  const saldo = numero(await p.locator('.tarjeta-modulo.modulo-finanzas .cifra').textContent());
   await tocar('Abrir Finanzas');
   await ir(p, 'Anotar');
   await escoger('Gasto');
@@ -239,7 +244,7 @@ prueba('al volver a Inicio, lo que cambió adentro se ve cambiar', lleno, async 
     window.dijo = [];
     window.contorno = [];
     const cuadro = () => {
-      const t = document.querySelector('.tarjeta-modulo');
+      const t = document.querySelector('.tarjeta-modulo.modulo-finanzas');
       if (t) {
         window.dijo.push(t.querySelector('.cifra').textContent);
         window.contorno.push(Number.parseFloat(getComputedStyle(t.querySelector('.m-avance')).strokeDasharray));
@@ -261,8 +266,8 @@ prueba('al volver a Inicio, lo que cambió adentro se ve cambiar', lleno, async 
   await tocar('Tienda');
   await quieta(p);
   await tocar('Inicio');
-  igual(await p.evaluate(() => [document.querySelector('.tarjeta-modulo .cifra').textContent, document.querySelector('.tarjeta-modulo .m-avance').style.getPropertyValue('--desde')]), [
-    await p.locator('.tarjeta-modulo .cifra').textContent(), String(await p.locator('.tarjeta-modulo .m-avance').evaluate((e) => Number.parseFloat(e.getAttribute('stroke-dasharray')))),
+  igual(await p.evaluate(() => [document.querySelector('.tarjeta-modulo.modulo-finanzas .cifra').textContent, document.querySelector('.tarjeta-modulo.modulo-finanzas .m-avance').style.getPropertyValue('--desde')]), [
+    await p.locator('.tarjeta-modulo.modulo-finanzas .cifra').textContent(), String(await p.locator('.tarjeta-modulo.modulo-finanzas .m-avance').evaluate((e) => Number.parseFloat(e.getAttribute('stroke-dasharray')))),
   ]);
 });
 
@@ -532,6 +537,58 @@ const llegaUnMillon = (p, veces) =>
     finanzas: { ...lleno.datos, movimientos: [...lleno.datos.movimientos, { id: 'mas', tipo: 'ingreso', monto: veces * 1_000_000, categoria: 'Otros', fecha: HOY, nota: '' }] },
   });
 
+prueba('en Mercado, lo que se marca vuela hasta la bolsa, y si ya no se ve, hasta la chiquita', conMercado, async ({ p, tocar }) => {
+  await preparar(p);
+  await tocar('Abrir Mercado');
+  await quieta(p);
+  /** Marca algo y dice de dónde salió lo que vuela y a dónde llega, comparado con su chulo y con la bolsa. */
+  const marcar = async (nombre, bolsa) => {
+    const [sale, chulo, llega, sitio] = await p.evaluate(async ([nombre, bolsa]) => {
+      const caja = (e) => e.getBoundingClientRect();
+      const fila = [...document.querySelectorAll('.pasillo .renglon')].find((r) => r.querySelector('.fila-titulo').textContent === nombre);
+      fila.querySelector('.marcar').click();
+      let v;
+      while (!(v = document.querySelector('.volando'))) await new Promise((bien) => requestAnimationFrame(bien));
+      const [vuelo] = v.getAnimations();
+      vuelo.pause();
+      const en = (parte) => {
+        vuelo.currentTime = parte * vuelo.effect.getComputedTiming().duration;
+        const r = caja(v);
+        return [r.left + r.width / 2, r.top + r.height / 2].map(Math.round);
+      };
+      const [sale, llega] = [en(0), en(0.999)];
+      const [c, b] = [caja(fila.querySelector('.chulo')), caja(document.querySelector(bolsa))];
+      vuelo.play();
+      return [sale, [c.left + c.width / 2, c.top + c.height / 2].map(Math.round), llega, [b.left, b.right, b.top, b.bottom].map(Math.round)];
+    }, [nombre, bolsa]);
+    cerca(sale, chulo, `«${nombre}» no sale de su renglón`);
+    cierto(llega[0] > sitio[0] && llega[0] < sitio[1] && llega[1] > sitio[2] - 6 && llega[1] < sitio[3], `«${nombre}» llega a ${llega} y la bolsa está en ${sitio}`);
+    await p.locator('.volando').waitFor({ state: 'detached' });
+  };
+  await marcar('Tomate', '.sitio-bolsa .bolsa');
+  // Un momento después se recoge, y se ve salir.
+  await p.waitForFunction(() => [...document.querySelectorAll('.pasillo .renglon[aria-hidden=true]')].some((e) => e.textContent.includes('Tomate')));
+  await quieta(p);
+  await p.locator('.contenido').evaluate((e) => e.scrollTo(0, e.scrollHeight));
+  await p.locator('.bolsita.a-la-vista').waitFor();
+  await marcar('Papel higiénico', '#bolsita .bolsa');
+  await quieta(p);
+  igual(await p.evaluate(() => document.querySelectorAll('.volando, .pasillo [aria-hidden=true][inert]').length), 0);
+});
+
+prueba('en Mercado, al terminar la bolsa llena se va y queda una vacía', { mercado: ejemploMercado(HOY, { lista: 'todo' }) }, async ({ p, tocar }) => {
+  await preparar(p);
+  await tocar('Abrir Mercado');
+  await quieta(p);
+  await tocar('Terminar');
+  await tocar('Guardar la compra');
+  await p.waitForFunction(() => document.querySelectorAll('.una-bolsa').length === 2);
+  await p.waitForFunction(() => document.querySelectorAll('.una-bolsa').length === 1);
+  await quieta(p);
+  igual(await p.locator('.sitio-bolsa .bolsa').getAttribute('data-cara'), 'dormido');
+  await sinRastro(p);
+});
+
 prueba('si el número cambia mientras va contando, sigue desde donde iba y termina en el último', lleno, async ({ p, tocar }) => {
   await tocar('Abrir Finanzas');
   await anotarLoQueDice(p, '.franja .cifra');
@@ -620,11 +677,40 @@ async function pasear({ p, tocar, opcion, escoger, atras }, mirar) {
   await mirar('De vuelta en Inicio');
 }
 
-prueba('nada se queda moviéndose', lleno, async (t) => {
+/** Una vuelta por Mercado: se compra algo, se agrega, se termina y se vuelve. */
+async function pasearMercado({ p, tocar }, mirar) {
+  await mirar('Inicio');
+  await tocar('Abrir Mercado');
+  await mirar('Lista');
+  await p.getByRole('checkbox', { name: 'Tomate' }).tap();
+  await mirar('Al echar algo a la bolsa');
+  await p.getByText('En la bolsa: 1').waitFor();
+  await mirar('Al recogerlo');
+  await tocar('Agregar');
+  await mirar('Agregar');
+  await p.getByRole('textbox', { name: 'Qué falta' }).fill('2 panelas');
+  await tocar('Agregar a la lista');
+  await p.getByRole('heading', { name: 'Ya quedó en la lista' }).waitFor();
+  await mirar('Al agregar');
+  await p.keyboard.press('Escape');
+  await mirar('La lista, con lo nuevo');
+  await tocar('Terminar');
+  await mirar('Terminar');
+  await tocar('Guardar la compra');
+  await p.locator('.aviso', { hasText: 'Compra guardada' }).waitFor();
+  await mirar('Al terminar');
+  await ir(p, 'Compras');
+  await mirar('Compras');
+  await tocar('Volver a la lista');
+  await tocar('Volver a Inicio');
+  await mirar('De vuelta en Inicio');
+}
+
+for (const [cual, conQue, vuelta] of [['', lleno, pasear], ['en Mercado, ', conMercado, pasearMercado]]) prueba(`${cual}nada se queda moviéndose`, conQue, async (t) => {
   await preparar(t.p);
-  await pasear(t, async (donde) => {
+  await vuelta(t, async (donde) => {
     const siguen = await t.p.evaluate(async () => {
-      const limite = performance.now() + 1500;
+      const limite = performance.now() + 3000; // lo nuevo de una lista queda pintado más de dos segundos
       while (window.seMueven().length && performance.now() < limite) await new Promise((bien) => setTimeout(bien, 30));
       return window.seMueven().map((a) => a.animationName ?? a.transitionProperty);
     });
@@ -632,21 +718,22 @@ prueba('nada se queda moviéndose', lleno, async (t) => {
   });
 });
 
-prueba('con «reducir movimiento», todo queda de una vez', { ...lleno, quieto: true }, async (t) => {
+for (const [cual, conQue, vuelta] of [['', lleno, pasear], ['en Mercado, ', conMercado, pasearMercado]]) prueba(`${cual}con «reducir movimiento» todo queda de una vez`, { ...conQue, quieto: true }, async (t) => {
   const { p, tocar } = t;
   await preparar(p);
   // Anota lo que se queda un momento mientras sale, y lo que dura más de un cuadro.
   await p.evaluate(() => {
     window.vio = new Set();
     new MutationObserver(() => {
-      for (const e of document.querySelectorAll('.saliendo, .aviso-saliendo')) window.vio.add(`sale: ${e.className}`);
+      for (const e of document.querySelectorAll('.saliendo, .aviso-saliendo, .volando')) window.vio.add(`sale: ${e.className}`);
       for (const a of document.getAnimations()) if (a.effect.getComputedTiming().endTime > 1) window.vio.add(`se mueve: ${a.animationName ?? a.transitionProperty}`);
     }).observe(document, { attributes: true, childList: true, subtree: true });
   });
-  await pasear(t, async (donde) => {
+  await vuelta(t, async (donde) => {
     await p.waitForTimeout(60);
     igual(await p.evaluate(() => [...window.vio]), [], donde);
   });
+  if (cual) return;
   // Los números no cuentan: pasan de uno al otro.
   await tocar('Abrir Finanzas');
   await anotarLoQueDice(p, '.franja .cifra');

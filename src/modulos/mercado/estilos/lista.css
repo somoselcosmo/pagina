@@ -116,7 +116,9 @@
 
 .renglon {
   display: flex;
+  flex-wrap: wrap; /* si al nombre no le cabe una palabra, lo de cuánto baja */
   align-items: stretch;
+  padding-right: 8px;
 }
 
 .pasillo .filas > li + li::before,
@@ -125,7 +127,8 @@
 }
 
 .marcar {
-  flex: 1;
+  flex: 1 1 auto;
+  width: min-content; /* la palabra más larga */
   min-width: 0;
   display: flex;
   align-items: center;
@@ -135,6 +138,7 @@
 }
 
 .marcar .fila-texto {
+  min-width: 0;
   max-width: none;
 }
 
@@ -194,10 +198,9 @@
   flex: none;
   display: grid;
   place-items: center;
-  max-width: 44%;
   min-width: 44px;
   min-height: 44px;
-  margin-right: 8px;
+  margin-left: auto;
   padding: 0 4px;
   color: var(--principal-texto);
   font-size: 0.9375rem;
@@ -242,12 +245,7 @@
   gap: 12px;
   width: 100%;
   min-height: 66px;
-}
-
-.ya-cabeza .fila-nota {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  padding-block: 10px;
 }
 
 .ya-cabeza .fila-texto {

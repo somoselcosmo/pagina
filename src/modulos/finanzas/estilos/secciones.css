@@ -13,6 +13,11 @@
   padding-right: 8px;
 }
 
+/* Que «Entretenimiento» quepa entero en el celular más angosto, con letra grande. */
+.con-boton .fila-titulo {
+  font-size: min(1em, 6.2vw);
+}
+
 .boton-hecho,
 .boton-mas {
   flex: none;
