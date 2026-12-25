@@ -63,3 +63,5 @@ las otras notas hasta que las apruebe.
 | 2026-12-24 | **Decidida la 25: Mercado se programa como está en el boceto** ([18](18-mercado.md)). Lo vi, dije «pásalo a main» y no pedí cambios. |
 | 2026-12-25 | Programada la versión 0.11.0: **Mercado**, como el boceto que vi ([18](18-mercado.md)). Al terminar la compra le encarga el gasto a Finanzas: se guardan los dos o ninguno ([17](17-la-cartelera.md)). |
 | 2026-12-25 | **La 0.11.0 pasa a `main`,** con Mercado: es lo que pedí al ver el boceto. Me toca probarla en mi celular, haciendo mercado. |
+| 2026-12-25 | **Decidida la 26: el próximo módulo es Hábitos.** Claude propuso tres, escogí ese, vi el boceto y dije «dale, prográmalo así» ([19](19-habitos.md)). |
+| 2026-12-25 | Programada la versión 0.12.0, en la rama: **Hábitos**, como el boceto ([19](19-habitos.md)). Falta que yo diga «pásalo a main». |

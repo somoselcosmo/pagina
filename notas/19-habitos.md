@@ -1,30 +1,76 @@
-# Hábitos: la propuesta
+# Hábitos (0.12.0)
 
-**Es un boceto: no está programado.** Se programa cuando yo diga «dale».
+**Está en la rama, todavía no en `main`.** Se programó el 25 de diciembre de 2026, como el boceto que vi. Pasa a
+`main` cuando yo diga «pásalo a main».
 
-## Qué haría
+## Qué es
 
-- **Cada hábito es una flor de mi matera.** Lo toco y se abre. Entre más días lo cumpla, más crece.
-- **Hoy:** lo de la mañana, el día y la noche. Lo que ya terminé se recoge, para ver lo que falta.
-- **Uno nuevo:** lo escribo como lo digo («leer 20 minutos de noche») y escojo su flor.
-- **La racha tiene paciencia:** un día sin cumplir no la daña. Dos seguidos, sí.
-- **El jardín:** cada mes siembro una matera nueva, y la anterior queda en la repisa.
-- **En Inicio** se marca con un toque, sin entrar.
-- **Si cumplo todo,** llega un colibrí. De noche, luciérnagas.
+Lo que quiero hacer cada día, en una matera con carita. **Cada hábito es una flor:** se abre el día que lo cumplo, y
+crece con el mes.
 
-## Con los otros módulos
+1. **Sembrar.** Lo escribo como lo digo: «leer 20 minutos de noche», «ir al gimnasio 3 veces por semana», «8 vasos de
+   agua». Veo cómo va a quedar mientras escribo, y puedo cambiar los días, la flor o la hora con un toque.
+2. **Marcar.** Un toque, y la flor vuela a la matera. Otro toque lo devuelve. También se marca **desde Inicio, sin
+   entrar**. Lo que ya terminé se recoge, para ver lo que falta.
+3. **Si cumplo todo,** llega un colibrí. De noche, luciérnagas.
+4. **La racha tiene paciencia.** Un día sin cumplir no la daña. Dos seguidos, sí.
+5. **Corregir.** Si se me olvidó marcar, toco ese día en la semana o en el mes del hábito.
+6. **Pausar,** en vacaciones o si me enfermo: la racha me espera.
+7. **El jardín.** Cada mes siembro una matera, y la anterior queda en la repisa con lo que cumplí.
 
-Sirve solo. Si están agregados, los mira en la [cartelera](17-la-cartelera.md):
+Si dejo oprimido el ícono de la app, sale **Sembrar un hábito**.
 
-- **Alimentación:** el agua se marca sola al llegar a la meta. La meta de agua se pone en Hábitos.
-- **Finanzas:** «Anotar mis gastos» se marca solo si ese día anoté algo.
+## Qué usa de los otros módulos
 
-El agua es un dato de salud: hay que decirlo en la Tienda.
+Sirve solo. Si tengo los otros, los mira en la [cartelera](17-la-cartelera.md) y no les cambia nada:
 
-## Lo que no puede hacer
+| Módulo | Qué mira |
+|---|---|
+| Alimentación | Los vasos de agua de cada día. «Tomar agua» se marca solo al llegar a la meta, que se pone en Hábitos |
+| Finanzas | Si ese día anoté algo, sin mirar cuánto. «Anotar mis gastos» se marca solo |
 
-Avisar a una hora fija con la app cerrada. Para eso haría falta un servidor.
+Los dos se pueden apagar en cada hábito. La Tienda dice qué se guarda. Nada sale del celular.
 
-## El boceto
+## Cómo decidió Claude que funcionara
 
-Está en `bocetos/habitos/`, sin conectar. `node bocetos/habitos/pantallas.mjs` hace las fotos. Al programarlo, se borra.
+| Qué | Por qué |
+|---|---|
+| Un fallo se perdona, dos seguidos no | Perder una racha larga por un solo día da ganas de dejarlo |
+| Los de «3 veces por semana» solo salen como pendientes cuando ya no quedan días de sobra | Para que no se sientan como una deuda desde el lunes |
+| Lo que marcó otro módulo no se devuelve aquí | Se corrige donde lo anoté. La app lo dice |
+| Al cambiar un hábito, lo que ya pasó se mide como era | Si le subo la meta, los días de antes siguen cumplidos |
+| Al quitar un hábito, sigue en las materas de los meses de antes | Eso ya lo hice. Se puede deshacer en el momento |
+
+**No puede avisarme a una hora fija** con la app cerrada: para eso haría falta un servidor.
+
+## Qué cambió en lo demás
+
+- **La Tienda** tiene un módulo más. Finanzas, Alimentación y Mercado siguen iguales.
+- **La tarjeta de un módulo en Inicio** ahora puede llevar botones propios, como los redondeles de Hábitos.
+
+## Cómo se probó
+
+Solo en celulares simulados, y con datos inventados.
+
+- **La app completa:** 257 pruebas en celulares simulados, 17 de ellas solo de Hábitos. Y 822 de cuentas, guardado y
+  colores. Pasan todas.
+- **Las pantallas,** de 320 a 412 puntos de ancho y con el celular acostado, de día y de noche, con la letra grande, y
+  con nombres larguísimos. El teclado no tapa ningún campo ni botón.
+- **Sin internet:** sembrar, marcar y guardar la copia.
+- **Con los otros módulos y sin ellos:** el agua y los gastos se marcan solos, y si los corrijo allá, aquí también.
+- **De un día para otro:** si la app quedó abierta anoche, al otro día está todo por hacer.
+- **Que lo demás siga igual:** 80 fotos de Inicio, la Tienda y los otros tres módulos, contra las de la 0.11.0. Solo
+  cambia el número de la versión.
+
+No corrieron las pruebas que comparan Alimentación con Avocado, y Finanzas con Mis Finanzas: necesitan esos
+repositorios, y en este chat no están. A Alimentación por dentro no se le cambió nada.
+
+**Falta:** usarlo en un celular de verdad, unos cuantos días.
+
+## Qué reviso yo
+
+1. ¿Me gustan la matera, las flores y el color?
+2. ¿Entendió bien lo que escribí? Si algo quedó raro, ¿qué escribí? Con eso Claude lo arregla.
+3. ¿Me sirve marcar desde Inicio, o prefiero entrar?
+4. ¿La racha se siente justa?
+5. Con una mano: ¿se alcanza todo?

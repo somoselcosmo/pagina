@@ -7,6 +7,8 @@ piensa en vender.
 - **En `main` está la 0.11.0**, [publicada en GitHub Pages](08-publicar.md). Trae Alimentación, que
   [es Avocado](12-recuperar-avocado.md), Finanzas [revisada completa](13-finanzas-completa.md),
   [Mercado](18-mercado.md), y Inicio y la Tienda con [el mismo estilo](14-mismo-estilo.md).
+- **En la rama está la 0.12.0,** con [Hábitos](19-habitos.md): lo que quiero hacer cada día, en una matera que florece.
+  Pasa a `main` cuando yo diga «pásalo a main».
 - **Lo último que llegó a `main`:** [Mercado](18-mercado.md), la lista de lo que falta en la casa. Al terminar la
   compra, el gasto queda en Finanzas con un toque.
 - **Lo que llegó el 24 de diciembre,** y también me toca mirar:
@@ -18,8 +20,7 @@ piensa en vender.
   - [La cartelera](17-la-cartelera.md): una herramienta que no se ve, con la que los módulos comparten datos y
     se enteran de lo que cambia en otro.
 - **Me toca probarla en mi celular:** qué mirar está al final de esas notas.
-- **Por decidir:** si conectamos la app con [Google Drive](15-proteger-mis-datos.md), y qué módulo sigue
-  ([07](07-decisiones-abiertas.md)).
+- **Por decidir:** si conectamos la app con [Google Drive](15-proteger-mis-datos.md).
 
 > La idea: una app para el celular con una tienda de módulos adentro. Cada persona agrega
 > solo los que necesita. Primero la uso yo; después se vende. Todavía no tiene nombre.
@@ -46,6 +47,7 @@ piensa en vender.
 | [16-un-modulo-nuevo.md](16-un-modulo-nuevo.md) | La 0.9.0: el aviso de la copia, los detalles y cómo se agrega un módulo |
 | [17-la-cartelera.md](17-la-cartelera.md) | Las herramientas invisibles con las que los módulos comparten datos, se enteran de los cambios y le piden a otro que anote algo |
 | [18-mercado.md](18-mercado.md) | Mercado: qué hace, qué usa de los otros módulos, cómo se probó y qué reviso yo |
+| [19-habitos.md](19-habitos.md) | Hábitos: qué hace, qué mira en los otros módulos, cómo se probó y qué reviso yo |
 | [bitacora.md](bitacora.md) | Lo que ya se decidió, con fecha |
 
 ## Cómo trabajamos
