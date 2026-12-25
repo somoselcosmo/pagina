@@ -1,7 +1,8 @@
 /*
  * Datos INVENTADOS para probar la app: seis meses de gastos e ingresos, límites, metas y
  * deudas, con la misma forma que guarda Mis Finanzas; seis semanas de comidas, agua, peso y
- * suplementos; dos meses de mercado, y siete meses de hábitos. Siempre salen iguales para una misma fecha.
+ * suplementos; dos meses de mercado; siete meses de hábitos, y diez meses de ánimo. Siempre salen iguales para una
+ * misma fecha.
  */
 
 const dos = (n) => String(n).padStart(2, '0');
@@ -268,6 +269,56 @@ export function ejemploHabitos(hoy, { como = 'hoy' } = {}) {
     };
   });
   return { version: 1, habitos };
+}
+
+// ---------- Ánimo ----------
+
+const DE_BUENOS = [
+  'El tinto en el balcón antes de que se despertaran todos',
+  'Bailar con mis primas hasta que nos dolieron los pies',
+  'Caminar sin afán hasta el parque y volver con pan caliente',
+  'Mi sobrina me leyó un cuento y se inventó el final',
+  'Terminé lo que llevaba un mes aplazando',
+];
+const DE_MALOS = ['No dormí casi nada', 'Discutimos por lo mismo de siempre', 'Todo se juntó el mismo día'];
+const QUE_TRAE = ['trabajo', 'familia', 'plata', 'descanso', 'salud', 'amistades'];
+/** Dónde queda cada clima en el cielo: viento y altura. */
+export const CIELOS = { despejado: [0.04, 0.96], sol: [0.94, 0.94], neblina: [0.05, 0.52], nublado: [0.5, 0.5], ventarron: [0.96, 0.52], lluvia: [0.06, 0.05], tormenta: [0.95, 0.06] };
+
+/** Una marca en ese clima. */
+export const marcaDe = (id, fecha, clima, x = {}) => ({ id, fecha, hora: '09:15', viento: CIELOS[clima][0], altura: CIELOS[clima][1], que: [], texto: '', ...x });
+
+/** Lo que Ánimo guarda. `hace` son los días desde la primera marca y `deHoy`, los climas de hoy. */
+export function ejemploAnimo(hoy, { hace = 308, deHoy = ['sol'], cortina = false } = {}) {
+  const suerte = azar(20261225);
+  const marcas = [];
+  const marcar = (fecha, hora, viento, altura) => {
+    const [bueno, malo] = [altura > 0.8, altura < 0.2];
+    const n = marcas.length;
+    const lejos = (x) => Math.round(Math.min(1, Math.max(0, x)) * 1000) / 1000;
+    marcas.push({
+      id: `an-${n}`, fecha, hora, viento: lejos(viento), altura: lejos(altura),
+      que: suerte() < 0.7 ? QUE_TRAE.filter((_, i) => i === n % 6 || (i === (n * 5) % 7 && suerte() < 0.4)) : [],
+      texto: bueno && n % 9 === 0 ? DE_BUENOS[(n / 9) % DE_BUENOS.length] : malo && n % 7 === 0 ? DE_MALOS[(n / 7) % DE_MALOS.length] : '',
+    });
+  };
+  let [altura, viento] = [0.62, 0.3];
+  for (let n = hace; n > 7; n--) {
+    // El ánimo va por temporadas: cada día se parece al de antes.
+    altura += (0.66 + 0.26 * Math.sin(n / 19) - altura) * 0.26 + (suerte() - 0.5) * 0.52;
+    viento += (0.46 + 0.34 * Math.sin(n / 13 + 2) - viento) * 0.26 + (suerte() - 0.5) * 0.52;
+    const que = suerte();
+    // Unos pocos días se quedan sin marcar, salvo el primero: ese día empieza la ruana.
+    if (que < 0.05 && n < hace) continue;
+    const lejos = (x) => 0.5 + (x - 0.5) * 1.7;
+    marcar(correr(hoy, -n), '08:20', lejos(viento), lejos(altura));
+    if (que > 0.68) marcar(correr(hoy, -n), '19:45', lejos(viento + (suerte() - 0.5) * 0.7), lejos(altura + (suerte() - 0.3) * 0.6));
+  }
+  // Los últimos se escogen: que haya de todos.
+  const ultimos = [['despejado'], ['sol'], ['neblina', 'despejado'], ['tormenta'], ['nublado', 'sol'], ['lluvia'], ['ventarron', 'despejado']];
+  if (hace >= 7) ultimos.forEach((l, i) => l.forEach((c, k) => marcar(correr(hoy, i - 7), k ? '18:30' : '07:50', ...CIELOS[c])));
+  deHoy.forEach((c, k) => marcar(hoy, k ? '13:05' : '07:40', ...CIELOS[c]));
+  return { version: 1, marcas, cosas: hace >= 7 ? [{ id: 'co-1', fecha: correr(hoy, -40), texto: 'Llamar a mi mamá a cualquier hora' }] : [], cortina };
 }
 
 /** Los mismos datos de comida, como los guarda Avocado en su copia. */

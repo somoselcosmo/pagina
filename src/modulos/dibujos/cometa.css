@@ -1,0 +1,111 @@
+/*
+ * La cometa de Ánimo: su cara es el clima de hoy y su cola, los últimos siete días. También sale en Inicio y en la
+ * Tienda. El dibujo está en Cometa.tsx, y el cielo por donde vuela, en src/modulos/animo/.
+ */
+
+.cometa {
+  --k-pista: #a9d6df;
+  --k-vivo: #127c92;
+  --k-papel: #fffdf7;
+  --k-tela: #d3edf2;
+  --k-tinta: #123540;
+  --k-mejilla: #f2a18a;
+}
+
+:root[data-tema='oscuro'] :where(.cometa) {
+  --k-pista: #3c6b77;
+  --k-vivo: #7fd3e3;
+  --k-papel: #1d444e;
+  --k-tela: #2b5f6b;
+  --k-tinta: #e6f7fb;
+  --k-mejilla: #c4775a;
+}
+
+.cometa svg {
+  display: block;
+  width: 100%;
+  overflow: visible;
+}
+
+.k-papel {
+  fill: var(--k-papel);
+}
+
+.k-tela {
+  fill: var(--k-tela);
+}
+
+.k-pista,
+.k-avance,
+.k-tinta,
+.k-cola {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.k-pista {
+  stroke: var(--k-pista);
+}
+
+.k-avance {
+  stroke: var(--k-vivo);
+}
+
+.k-tinta {
+  stroke: var(--k-tinta);
+}
+
+.k-boca,
+.k-ojo {
+  fill: var(--k-tinta);
+}
+
+.k-brillo,
+.k-blanco {
+  fill: #fffdf7;
+}
+
+.k-blanco {
+  stroke: var(--k-tinta);
+  stroke-width: 4px;
+}
+
+.k-gota {
+  fill: #58b4dc;
+}
+
+.k-mejilla {
+  fill: var(--k-mejilla);
+  opacity: 0.6;
+}
+
+.cometa[data-clima='tormenta'] .k-mejilla {
+  fill: #e0523f;
+  opacity: 0.75;
+}
+
+.k-cola {
+  stroke: var(--k-cola, var(--k-vivo));
+}
+
+.k-mono {
+  fill: var(--mono);
+  stroke: color-mix(in oklab, var(--mono), #1c1026 38%);
+  stroke-width: 3px;
+  stroke-linejoin: round;
+}
+
+/* Al cambiar el clima, parpadea y abre los ojos con la cara nueva. */
+.k-cara {
+  animation: k-parpadea 0.32s ease-out;
+}
+
+@keyframes k-parpadea {
+  from {
+    transform: scaleY(0.1);
+  }
+  70% {
+    transform: scaleY(1.08);
+  }
+}

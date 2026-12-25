@@ -1,0 +1,191 @@
+/* Las hojas de Ánimo: el paraguas, lo que se escribe y lo de cada día. */
+
+/* ---- El paraguas ---- */
+
+.a-hoja-paraguas .hoja-cabeza {
+  padding: 0;
+}
+
+.a-hoja-paraguas .hoja-cabeza::before {
+  z-index: 1;
+  background: rgb(255 255 255 / 0.7);
+}
+
+.a-hoja-paraguas .hoja-cabeza > .boton-icono {
+  position: absolute;
+  z-index: 1;
+  top: 12px;
+  right: 10px;
+  background: #ffffff;
+  color: #0c2733;
+}
+
+.a-abrigo {
+  height: clamp(124px, 34dvh, 268px);
+}
+
+.a-refugio {
+  position: absolute;
+  bottom: 6px;
+  left: 50%;
+  height: 91%;
+  aspect-ratio: 320 / 250;
+  transform: translateX(-50%);
+}
+
+.a-refugio > svg {
+  display: block;
+  width: 100%;
+  overflow: visible;
+}
+
+.a-refugio > svg path {
+  stroke: #0c4f60;
+  stroke-width: 8px;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.a-mango {
+  fill: none;
+}
+
+/* Se abre de un golpe, desde el mango. */
+.a-tela-abierta {
+  transform-origin: 160px 40px;
+  animation: a-abre 0.6s 0.12s cubic-bezier(0.3, 1.5, 0.5, 1) backwards;
+}
+
+@keyframes a-abre {
+  from {
+    transform: scale(0.12, 1.12);
+  }
+}
+
+.a-refugio .cometa {
+  --lana: #8fd0e6;
+
+  position: absolute;
+  bottom: 0;
+  left: 54.5%;
+  width: 25%;
+  transform: rotate(6deg);
+}
+
+.a-hizo-bien {
+  padding-top: 12px;
+}
+
+.a-hizo-bien h2 {
+  color: var(--texto-2);
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.a-hizo-bien blockquote {
+  margin: 6px 0 8px;
+  font-size: min(1.5rem, 7.4vw);
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  line-height: 1.22;
+  text-wrap: balance;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+  animation: aparecer 0.3s ease-out;
+}
+
+.a-hizo-bien h2 + p {
+  margin-top: 6px;
+}
+
+.a-hoja-paraguas .hoja-cuerpo {
+  padding-bottom: 8px;
+}
+
+.a-hoja-paraguas .hoja-cuerpo > .a-del-paraguas {
+  margin-top: 8px;
+}
+
+.a-del-paraguas {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 20px;
+}
+
+/* ---- Escribir ---- */
+
+.a-papel {
+  display: block;
+  min-height: 7.4em;
+  resize: none;
+  line-height: 1.4;
+}
+
+/* Encima del teclado queda poco sitio: el papel se recoge para verse entero, y por dentro se corre. */
+.teclado-abierto .a-papel {
+  height: 4.9em;
+  min-height: 0;
+}
+
+/* ---- Lo de un día ---- */
+
+.a-tela-dia {
+  height: 40px;
+  border-radius: 14px;
+}
+
+.a-fila {
+  flex-wrap: nowrap;
+}
+
+.a-fila .a-ovillo {
+  width: 38px;
+}
+
+.a-fila .a-escrito {
+  -webkit-line-clamp: 4;
+  line-clamp: 4;
+  margin-top: 3px;
+  font-size: 0.9375rem;
+  line-height: 1.35;
+}
+
+/* ---- Corregir ---- */
+
+.a-climas {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.a-climas button {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 4px;
+  min-height: 44px;
+  padding: 10px 4px 8px;
+  border-radius: 18px;
+  box-shadow: inset 0 0 0 1.5px var(--linea-fuerte);
+  font-size: min(0.875rem, 4.1vw);
+  font-weight: 700;
+  line-height: 1.15;
+  text-align: center;
+  transition: background-color 0.15s ease, box-shadow 0.15s ease, transform 0.12s ease;
+}
+
+.a-climas button:active {
+  transform: scale(0.96);
+}
+
+.a-climas button[aria-pressed='true'] {
+  background: var(--principal-suave);
+  box-shadow: inset 0 0 0 2px var(--principal-texto);
+  color: var(--principal-texto);
+}
+
+.a-climas .cometa {
+  width: 44px;
+  pointer-events: none;
+}

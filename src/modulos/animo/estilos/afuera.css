@@ -1,0 +1,136 @@
+/* La ventana de Ánimo en Inicio, con su cortina. */
+
+.a-en-inicio {
+  display: block;
+  font-size: min(1.625rem, 6.6vw);
+  line-height: 1.12;
+}
+
+.modulo-animo .tarjeta-dibujo {
+  width: clamp(108px, 35vw, 140px);
+}
+
+/* Por encima de lo que abre la tarjeta, pero solo se toca el cordón. */
+.a-ventana {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  pointer-events: none;
+}
+
+.a-ventana > .a-vidrio {
+  aspect-ratio: 136 / 142;
+  border-radius: 8px 8px 22px 22px;
+}
+
+.a-vidrio :is(.a-arriba, .a-abajo) {
+  width: 210%;
+}
+
+.a-vidrio .a-arriba {
+  left: -58%;
+}
+
+.a-vidrio .a-sol,
+[data-noche] .a-vidrio .a-sol {
+  transform: translate(132px, 48px) scale(0.74);
+}
+
+.a-vidrio .a-luna {
+  transform: translate(8px, 78px) scale(0.55);
+}
+
+.a-vidrio > .cometa {
+  --k-cola: #fffbf0;
+
+  position: absolute;
+}
+
+.a-ventana .cometa {
+  top: 11%;
+  left: 32%;
+  width: 54%;
+  transform-origin: 50% 30%;
+  animation: a-se-mece 1.9s ease-in-out;
+}
+
+/* Al llegar a Inicio todavía le queda un poquito de viento. */
+@keyframes a-se-mece {
+  0% {
+    transform: rotate(-9deg);
+  }
+  35% {
+    transform: rotate(6deg);
+  }
+  70% {
+    transform: rotate(-3deg);
+  }
+}
+
+.a-palo {
+  position: absolute;
+  inset: -5px -7px auto;
+  height: 8px;
+  border-radius: 8px;
+  background: #a9713f;
+}
+
+.a-cortina {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 51%;
+  background: repeating-linear-gradient(90deg, #f4e6cf 0 9px, #e3cba6 13px 15px, #f4e6cf 19px);
+  border-bottom: 9px solid #dd7d46;
+  transform-origin: 0 0;
+  transform: scaleX(0.17);
+  transition: transform 0.7s cubic-bezier(0.3, 1.2, 0.5, 1);
+}
+
+.a-cortina + .a-cortina {
+  inset: 0 0 0 auto;
+  transform-origin: 100% 0;
+}
+
+[data-cerrada] .a-cortina {
+  transform: none;
+}
+
+:root[data-tema='oscuro'] .a-cortina {
+  filter: brightness(0.72);
+}
+
+.a-cordon {
+  position: absolute;
+  z-index: 3;
+  top: 0;
+  right: -14px;
+  width: 44px;
+  height: 100%;
+  pointer-events: auto;
+}
+
+.a-cordon::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 8px;
+  width: 2.5px;
+  height: 62px;
+  background: #a9713f;
+}
+
+.a-cordon::after {
+  content: '';
+  position: absolute;
+  top: 60px;
+  right: 3px;
+  width: 13px;
+  height: 20px;
+  border-radius: 6px 6px 3px 3px;
+  background: #dd7d46;
+  transition: transform 0.25s ease;
+}
+
+.a-cordon:active::after {
+  transform: translateY(8px);
+}

@@ -95,11 +95,12 @@ export const deFechaAFecha = (desde: string, hasta: string, hoy: string) =>
 /** 'Hoy', 'Ayer' o '19 de diciembre' */
 export const fechaCercana = (iso: string, hoy: string) => (iso === hoy || iso === sumarDias(hoy, -1) ? diaCercano(iso, hoy) : fechaCorta(iso, hoy));
 
+/** '3:05 p. m.', con espacios que no se parten: queda en un solo renglón. */
+export const laHora = (h: number, minutos: number) => `${h % 12 || 12}:${p2(minutos)}\u00a0${h < 12 ? 'a' : 'p'}.\u00a0m.`;
+
 /** Momento exacto para las copias: '22 de diciembre, 3:05 p. m.' */
 export function momento(instante: string, hoy: string): string {
   const d = new Date(instante);
   if (Number.isNaN(d.getTime())) return '';
-  const h = d.getHours();
-  // Con espacios que no se parten: la hora queda en un solo renglón.
-  return `${fechaCorta(isoDe(d), hoy)}, ${h % 12 || 12}:${p2(d.getMinutes())}\u00a0${h < 12 ? 'a' : 'p'}.\u00a0m.`;
+  return `${fechaCorta(isoDe(d), hoy)}, ${laHora(d.getHours(), d.getMinutes())}`;
 }

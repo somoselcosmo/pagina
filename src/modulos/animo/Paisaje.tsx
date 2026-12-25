@@ -1,4 +1,4 @@
-import { memo, type CSSProperties } from 'react';
+import { memo, useId, type CSSProperties } from 'react';
 
 const v = (o: Record<string, string | number>) => o as CSSProperties;
 
@@ -28,8 +28,10 @@ const Palma = ({ x, y, alto, talla }: { x: number; y: number; alto: number; tall
 
 const GOTAS = 'M12 8v15M58 30v18M34 62v14M80 84v17M8 100v16M50 108v13';
 
-/** El cielo, el valle y todo lo que trae cada clima. Es siempre el mismo dibujo: lo que cambia son las variables de cielo.ts. */
+/** El cielo, el valle y todo lo que trae cada clima. Es siempre el mismo dibujo: lo que cambia son las variables de climas.ts. */
 export default memo(function Paisaje() {
+  // Hay varios a la vez, como en los siete climas: cada uno con sus propios nombres.
+  const id = useId();
   return (
     <>
       <svg className="a-arriba" viewBox="0 0 360 240" aria-hidden="true" focusable="false">
@@ -39,13 +41,13 @@ export default memo(function Paisaje() {
         </g>
         <path className="a-luna" d="M286 128a37 37 0 1 1-29-62 30 30 0 0 0 29 62z" />
         <defs>
-          <radialGradient id="a-brillo">
+          <radialGradient id={`${id}b`}>
             <stop offset=".35" stopColor="#fff3b8" stopOpacity=".75" />
             <stop offset="1" stopColor="#fff3b8" stopOpacity="0" />
           </radialGradient>
         </defs>
         <g className="a-sol">
-          <circle r="92" fill="url(#a-brillo)" />
+          <circle r="92" fill={`url(#${id}b)`} />
           <path className="a-rayos" d="M0-40V-52M20-34.6 26-45M34.6-20 45-26M40 0H52M34.6 20 45 26M20 34.6 26 45M0 40V52M-20 34.6-26 45M-34.6 20-45 26M-40 0H-52M-34.6-20-45-26M-20-34.6-26-45" />
           <circle r="27" className="a-disco" />
         </g>
@@ -77,16 +79,16 @@ export default memo(function Paisaje() {
       </svg>
       <svg className="a-todo a-lluvia" aria-hidden="true" focusable="false">
         <defs>
-          <pattern id="a-gotas" width="90" height="130" patternUnits="userSpaceOnUse">
+          <pattern id={`${id}g`} width="90" height="130" patternUnits="userSpaceOnUse">
             <path d={GOTAS} strokeWidth="2.6" strokeLinecap="round" stroke="#f2f9fd" />
           </pattern>
-          <pattern id="a-gotas-lejos" width="68" height="98" patternUnits="userSpaceOnUse">
+          <pattern id={`${id}l`} width="68" height="98" patternUnits="userSpaceOnUse">
             <path d={GOTAS} transform="scale(.75)" strokeWidth="2.4" strokeLinecap="round" stroke="var(--c1)" opacity=".34" />
           </pattern>
         </defs>
         <g className="a-sesgo">
-          <rect className="a-cae a-lejos" x="-60%" y="-60%" width="220%" height="220%" fill="url(#a-gotas-lejos)" />
-          <rect className="a-cae" x="-60%" y="-60%" width="220%" height="220%" fill="url(#a-gotas)" />
+          <rect className="a-cae a-lejos" x="-60%" y="-60%" width="220%" height="220%" fill={`url(#${id}l)`} />
+          <rect className="a-cae" x="-60%" y="-60%" width="220%" height="220%" fill={`url(#${id}g)`} />
         </g>
       </svg>
       <svg className="a-arriba a-rafagas" viewBox="0 0 360 240" aria-hidden="true" focusable="false">

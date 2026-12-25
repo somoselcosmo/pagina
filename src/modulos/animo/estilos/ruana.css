@@ -1,0 +1,223 @@
+/* La ruana: el año entero y semana por semana. */
+
+.a-lo-tejido > * + * {
+  margin-top: 12px;
+}
+
+.a-lo-tejido > :is(p, h2) {
+  text-align: center;
+}
+
+.a-en-ruana > .segmento {
+  margin-bottom: 14px;
+}
+
+.a-cual {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  margin: -6px -8px 6px;
+}
+
+.a-cual p {
+  font-weight: 800;
+  text-align: center;
+}
+
+.a-cual :disabled {
+  opacity: 0.3;
+}
+
+/* ---- El año ---- */
+
+.a-ruana {
+  display: block;
+  width: min(100%, 400px);
+  margin-inline: auto;
+  overflow: visible;
+}
+
+.a-falta {
+  stroke: var(--borde);
+  stroke-width: 2px;
+  stroke-dasharray: 5 6;
+  stroke-linecap: round;
+}
+
+.a-espalda {
+  fill: var(--panel-suave);
+}
+
+.a-urdimbre {
+  stroke: var(--linea-fuerte);
+  stroke-width: 1.4px;
+}
+
+.a-flecos {
+  fill: none;
+  stroke-width: 3.6px;
+  stroke-linecap: round;
+}
+
+.a-mes {
+  fill: var(--texto-2);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.a-lanas {
+  display: grid;
+  gap: 5px;
+  padding: 14px 16px;
+  border-radius: 26px;
+  background: var(--panel);
+  font-size: 0.9375rem;
+  font-weight: 700;
+}
+
+.a-lanas li {
+  display: flex;
+  align-items: center;
+  min-height: 26px;
+}
+
+.a-lanas li > span {
+  flex: none;
+  width: 7.2em;
+}
+
+.a-lanas i {
+  flex: 0 1 calc(var(--parte) * 100%);
+  height: 7px;
+  margin-right: -3px;
+  border-radius: 7px 0 0 7px;
+  background: repeating-linear-gradient(115deg, var(--lana) 0 5px, color-mix(in oklab, var(--lana), #1c1026 20%) 5px 7px);
+}
+
+.a-lanas b {
+  margin-left: 8px;
+}
+
+.a-ovillo {
+  flex: none;
+  width: 24px;
+}
+
+/* ---- Las semanas: cada una es un pedazo de tela que se abre ---- */
+
+.a-tela {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  border-radius: 10px;
+}
+
+.a-semanas {
+  display: grid;
+  gap: 10px;
+}
+
+.a-semanas > li {
+  overflow: clip;
+  border-radius: 24px;
+  background: var(--panel);
+}
+
+.a-semana {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0 8px;
+  width: 100%;
+  padding: 0 14px 12px;
+  font-weight: 800;
+}
+
+.a-semana > :is(span:first-child, .icono) {
+  min-height: 46px;
+  align-content: center;
+}
+
+.a-semana > .icono {
+  height: 20px;
+  min-height: 0;
+  color: var(--texto-2);
+  transition: transform 0.28s var(--suave);
+}
+
+.a-semana[aria-expanded='true'] > .icono {
+  transform: rotate(180deg);
+}
+
+.a-semana .a-tela {
+  grid-column: 1 / -1;
+  height: calc(var(--hileras) * 7px);
+  transition: height 0.28s var(--suave), opacity 0.2s ease;
+}
+
+.a-semana .a-tela i {
+  display: block;
+  height: 7px;
+}
+
+.a-semana[aria-expanded='true'] {
+  padding-bottom: 0;
+}
+
+.a-semana[aria-expanded='true'] .a-tela {
+  height: 0;
+  opacity: 0;
+}
+
+.a-dias {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition: grid-template-rows 0.28s var(--suave), opacity 0.2s ease;
+}
+
+li[data-abierta] > .a-dias {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+
+.a-dias > ul {
+  overflow: clip;
+  min-height: 0;
+}
+
+.a-dias li:last-child {
+  padding-bottom: 8px;
+}
+
+.a-dias button {
+  display: grid;
+  grid-template-columns: 4rem minmax(0, 1fr);
+  align-items: center;
+  gap: 4px 8px;
+  width: 100%;
+  min-height: 56px;
+  padding: 6px 14px;
+  transition: background-color 0.3s ease;
+}
+
+.a-dias button:active {
+  background: var(--fondo);
+  transition-duration: 0s;
+}
+
+.a-dias b {
+  grid-row: 1 / span 2;
+}
+
+.a-dias .a-tela {
+  height: 18px;
+  border-radius: 7px;
+}
+
+.a-dias span {
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.25;
+}

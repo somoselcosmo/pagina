@@ -2,7 +2,7 @@
 import { readFile } from 'node:fs/promises';
 import { sumarDias } from '../../src/base/fechas.ts';
 import { ejemplo, ejemploComida, ejemploHabitos } from '../ejemplo.mjs';
-import { ALIMENTOS, cierto, correr, dice, guardado, HOY, igual, prueba, sembrar, texto } from './ayuda.mjs';
+import { ALIMENTOS, cierto, correr, dice, enFecha, guardado, HOY, igual, prueba, sembrar, texto } from './ayuda.mjs';
 
 const habitos = (como) => ejemploHabitos(HOY, { como });
 const comida = ejemploComida(HOY, ALIMENTOS);
@@ -17,21 +17,6 @@ const TODOS = [0, 1, 2, 3, 4, 5, 6];
 
 /** Un día fijo, con sus datos: un viernes, para que en la semana haya días de antes. */
 const VIERNES = '2026-12-25';
-const enFecha = (fecha, hora = '15:40') => ({
-  antesDeAbrir: (p) =>
-    p.addInitScript((ahora) => {
-      const De = Date;
-      const corrido = De.parse(ahora) - De.now();
-      window.Date = class extends De {
-        constructor(...a) {
-          super(...(a.length ? a : [De.now() + corrido]));
-        }
-        static now() {
-          return De.now() + corrido;
-        }
-      };
-    }, `${fecha}T${hora}:00-05:00`),
-});
 
 prueba('la primera vez: se agrega en la Tienda, se siembra uno con un toque y se marca', {}, async ({ p, tocar, aviso, sinHoja, boton }) => {
   await tocar('Abrir la Tienda');

@@ -6,7 +6,7 @@ import { createHash } from 'node:crypto';
 import { cp, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { ejemplo, ejemploComida, ejemploHabitos, ejemploMercado } from '../ejemplo.mjs';
+import { ejemplo, ejemploAnimo, ejemploComida, ejemploHabitos, ejemploMercado } from '../ejemplo.mjs';
 import { servir } from '../servidor.mjs';
 import { ALIMENTOS, cierto, correr, guardado, guardarApp, HOY, igual, prueba, sembrar, texto } from './ayuda.mjs';
 
@@ -14,6 +14,7 @@ const datos = ejemplo(HOY);
 const comida = ejemploComida(HOY, ALIMENTOS);
 const mercado = ejemploMercado(HOY);
 const habitos = ejemploHabitos(HOY);
+const animo = ejemploAnimo(HOY);
 const IPHONE = 'Mozilla/5.0 (iPhone; CPU iPhone OS 26_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Mobile/15E148 Safari/604.1';
 
 const huellaDe = (cuerpo) => createHash('sha256').update(cuerpo).digest('hex');
@@ -44,7 +45,7 @@ prueba('sin internet abre, anota, agrega módulos y guarda la copia', { sinInter
   const s = await sitioPropio();
   await p.goto(`${s.url}/`);
   await p.locator('.app').waitFor();
-  await sembrar(p, { finanzas: datos, alimentacion: comida, mercado, habitos });
+  await sembrar(p, { finanzas: datos, alimentacion: comida, mercado, habitos, animo });
   await guardarApp(p);
   // Sin internet de verdad: el sitio ya no existe.
   await s.cerrar();
@@ -96,12 +97,18 @@ prueba('sin internet abre, anota, agrega módulos y guarda la copia', { sinInter
   await p.getByRole('checkbox', { name: /^Meditar/ }).tap();
   await p.getByRole('checkbox', { name: /^Meditar/, checked: true }).waitFor();
   await tocar('Volver a Inicio');
+  await tocar('Abrir Ánimo');
+  await p.locator('.a-cielo').tap();
+  await tocar('Guardar');
+  await aviso('Guardado');
+  await tocar('Volver a Inicio');
   await tocar('Ajustes');
   const [bajada] = await Promise.all([p.waitForEvent('download'), tocar('Guardar una copia')]);
   const copia = JSON.parse(await readFile(await bajada.path(), 'utf8')).datos;
   igual([copia.finanzas.movimientos.length, copia.alimentacion.registros.length], [datos.movimientos.length + 2, comida.registros.length + 1]);
   igual([copia.mercado.compras.length, copia.mercado.cosas.filter((c) => c.lista).length], [mercado.compras.length + 1, 12]);
   igual([copia.habitos.habitos.length, copia.habitos.habitos.at(-1).hechos], [habitos.habitos.length + 1, { [HOY]: 1 }]);
+  igual(copia.animo.marcas.length, animo.marcas.length + 1);
   igual(fallaron, [], 'pidió cosas a internet');
   await s.borrar();
 });

@@ -1,0 +1,398 @@
+/*
+ * El cielo, el valle y lo que trae cada clima. El dibujo es siempre el mismo (Paisaje.tsx): los colores y cuánto
+ * llueve, sopla o se nubla son variables que pone climas.ts. El vidrio es la ventana de Inicio y cada uno de los
+ * siete climas, y el abrigo, lo que se ve al abrir el paraguas.
+ */
+
+.a-cielo,
+.a-vidrio,
+.a-abrigo {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(var(--c1), var(--c2) 52%, var(--c3) 92%);
+}
+
+.a-cielo {
+  flex: 1 0 clamp(150px, 27dvh, 240px); /* en un celular bajito se encoge para que quepa lo demás */
+  color: var(--tinta);
+  touch-action: none;
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.a-cielo:active {
+  cursor: grabbing;
+}
+
+.a-cielo[data-quieta] {
+  touch-action: auto;
+  cursor: default;
+}
+
+.a-escena {
+  position: absolute;
+  inset: 0;
+}
+
+.a-cielo > .cabeza {
+  position: relative;
+  transition: color 0.3s ease;
+}
+
+.a-cielo .boton-icono:active {
+  background: rgb(255 255 255 / 0.28);
+}
+
+.a-cielo .boton-icono:focus-visible {
+  outline-color: var(--tinta);
+}
+
+/* Si nadie lo toca, al rato se queda quieto (Cielo.tsx), aunque cada cosa diga cómo se mueve. */
+.a-cielo[data-dormido] * {
+  animation-play-state: paused !important;
+}
+
+/* ---- La cometa y su hilo ---- */
+
+/* En el cielo es de papel y va del color de la lana de ese día, de día y de noche. */
+:is(.a-cielo, .a-vidrio, .a-abrigo, .a-climas) .cometa {
+  --k-vivo: color-mix(in oklab, var(--lana), #0c2733 16%);
+  --k-papel: #fffbf0;
+  --k-tela: color-mix(in oklab, var(--lana), #fffbf0 48%);
+  --k-tinta: #123540;
+  --k-mejilla: #f2a18a;
+}
+
+:is(.a-cielo, .a-vidrio, .a-abrigo, .a-climas) .k-papel {
+  stroke: #fffbf0;
+  stroke-width: 28px;
+  stroke-linejoin: round;
+}
+
+.a-hilo,
+.a-hilo-borde {
+  fill: none;
+  stroke-linecap: round;
+}
+
+.a-hilo-borde {
+  stroke: #fffbf0;
+  stroke-width: 6px;
+}
+
+.a-hilo {
+  stroke: var(--lana);
+  stroke-width: 3.4px;
+}
+
+.a-hilos {
+  --k-cola: #fffbf0;
+}
+
+.a-vuela {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 104px;
+  margin: -61px 0 0 -52px;
+  will-change: transform;
+}
+
+/* ---- El paisaje ---- */
+
+.a-arriba,
+.a-abajo,
+.a-todo {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.a-arriba {
+  top: 0;
+}
+
+.a-abajo {
+  bottom: 0;
+  display: block;
+}
+
+.a-todo {
+  top: 0;
+  height: 100%;
+}
+
+.a-estrellas path {
+  stroke: #fff6d8;
+  stroke-linecap: round;
+}
+
+.a-estrellas {
+  opacity: var(--estrellas);
+}
+
+.a-luna {
+  fill: #ffe9a6;
+  opacity: var(--luna);
+}
+
+/* El sol sube con el ánimo, y se corre para darle campo a la cometa. */
+.a-sol {
+  opacity: var(--sol);
+  transform: translate(calc(272px - var(--viento) * 168px), calc(104px + (1 - var(--altura)) * 170px));
+}
+
+[data-noche] .a-sol {
+  transform: translate(118px, calc(196px + (1 - var(--altura)) * 60px)) scale(1.25);
+}
+
+.a-disco {
+  fill: #ffd24a;
+  stroke: #ffb81f;
+  stroke-width: 5px;
+}
+
+.a-rayos {
+  fill: none;
+  stroke: #ffc936;
+  stroke-width: 6.5px;
+  stroke-linecap: round;
+}
+
+[data-noche] :is(.a-disco, .a-rayos) {
+  fill: #ffbf66;
+  stroke: #ff9d4d;
+}
+
+[data-noche] .a-rayos {
+  opacity: 0;
+}
+
+.a-nube {
+  transform: translate(var(--x), var(--y)) scale(var(--talla));
+}
+
+/* Al empeorar, las nubes llegan por los lados. */
+.a-entra {
+  transform: translate(calc(var(--x) + (1 - var(--nubes)) * var(--de) * 270px), var(--y)) scale(var(--talla));
+}
+
+.a-nieve {
+  fill: color-mix(in oklab, var(--c7), var(--c4) 30%);
+  stroke: color-mix(in oklab, var(--c7), var(--c4) 30%);
+}
+
+.a-palma {
+  transform: rotate(calc(var(--sopla) * 9deg));
+}
+
+.a-tronco,
+.a-copa {
+  fill: none;
+  stroke-linecap: round;
+}
+
+.a-tronco {
+  stroke: color-mix(in oklab, var(--c6), var(--c3) 30%);
+}
+
+.a-copa {
+  stroke: color-mix(in oklab, var(--c6), #06201a 30%);
+  stroke-width: 4.2px;
+  transform: rotate(calc(var(--sopla) * 22deg)) skewX(calc(var(--sopla) * -14deg));
+}
+
+.a-niebla {
+  opacity: var(--niebla);
+}
+
+.a-niebla ellipse {
+  fill: color-mix(in oklab, var(--c3), #ffffff 35%);
+  filter: blur(13px);
+}
+
+[data-noche] .a-niebla ellipse {
+  fill: color-mix(in oklab, var(--c3), #ffffff 12%);
+}
+
+.a-lluvia {
+  opacity: var(--lluvia);
+}
+
+.a-sesgo {
+  transform-origin: 50% 50%;
+  transform: rotate(calc(var(--sopla) * -20deg));
+}
+
+.a-rafagas {
+  opacity: var(--rafagas);
+}
+
+.a-rafagas > path {
+  fill: none;
+  stroke: #ffffff;
+  stroke-opacity: 0.8;
+  stroke-width: 4.5px;
+  stroke-linecap: round;
+  stroke-dasharray: 128 460;
+}
+
+[data-noche] .a-rafagas > path {
+  stroke-opacity: 0.42;
+}
+
+.a-hoja {
+  fill: var(--c5);
+}
+
+.a-rayo {
+  opacity: var(--rayo);
+}
+
+.a-rayo path {
+  fill: #fff1ae;
+  stroke: #ffd24a;
+  stroke-width: 4px;
+  stroke-linejoin: round;
+}
+
+/* ---- Cómo se mueve ---- */
+
+/* Solo donde se mueve la cometa: en Inicio y en los siete climas, el paisaje es una pintura. */
+.a-cielo .a-rayos {
+  animation: a-gira 40s linear infinite;
+}
+
+.a-cielo .a-copa {
+  animation: a-mece 1.7s ease-in-out infinite alternate;
+}
+
+.a-cielo .a-niebla ellipse {
+  animation: a-flota 9s ease-in-out infinite alternate;
+}
+
+.a-cielo .a-niebla ellipse:nth-child(2) {
+  animation-direction: alternate-reverse;
+}
+
+.a-cielo .a-cae {
+  animation: a-cae 0.62s linear infinite;
+}
+
+/* Debajo del paraguas llueve un rato. */
+.a-abrigo .a-cae {
+  animation: a-cae 0.62s linear 26;
+}
+
+.a-cae.a-lejos {
+  --cae: 98px;
+
+  animation-duration: 0.74s;
+}
+
+.a-cielo .a-rafagas > path {
+  animation: a-pasa 2.3s linear infinite;
+}
+
+.a-cielo .a-rafagas > path:nth-of-type(2) {
+  animation-delay: -1.35s;
+  animation-duration: 2s;
+}
+
+.a-cielo .a-rafagas > path:nth-of-type(3) {
+  animation-delay: -0.6s;
+  animation-duration: 2.7s;
+}
+
+.a-cielo .a-hoja {
+  animation: a-vuela 2.6s calc(var(--n) * -0.95s) linear infinite;
+}
+
+.a-cielo .a-rayo path {
+  animation: a-cae-rayo 4.6s linear infinite;
+}
+
+/* En las pinturas basta con una ráfaga, enroscada al lado de la cometa. */
+.a-vidrio .a-rafagas > path:first-of-type {
+  stroke-dashoffset: -162;
+  transform: translate(75px, -62px);
+}
+
+.a-vidrio .a-rafagas > path:not(:first-of-type),
+:is(.a-vidrio, .a-abrigo) :is(.a-hoja, .a-rayo) {
+  display: none;
+}
+
+@keyframes a-gira {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes a-mece {
+  to {
+    transform: rotate(calc(var(--sopla) * 34deg + 2deg)) skewX(calc(var(--sopla) * -26deg));
+  }
+}
+
+@keyframes a-flota {
+  from {
+    transform: translateX(-26px);
+  }
+  to {
+    transform: translateX(26px);
+  }
+}
+
+@keyframes a-cae {
+  to {
+    transform: translateY(var(--cae, 130px));
+  }
+}
+
+@keyframes a-pasa {
+  from {
+    stroke-dashoffset: 128;
+  }
+  to {
+    stroke-dashoffset: -460;
+  }
+}
+
+@keyframes a-vuela {
+  33% {
+    transform: translate(130px, -26px) rotate(150deg);
+  }
+  66% {
+    transform: translate(270px, 14px) rotate(330deg);
+  }
+  to {
+    transform: translate(420px, -30px) rotate(520deg);
+  }
+}
+
+@keyframes a-cae-rayo {
+  0%,
+  72%,
+  100% {
+    opacity: 0;
+  }
+  74%,
+  80% {
+    opacity: 1;
+  }
+}
+
+/* Quien pide menos movimiento ve el rayo quieto, no apagado. */
+@media (prefers-reduced-motion: reduce) {
+  .a-cielo :is(.a-rayos, .a-copa, .a-niebla ellipse, .a-cae, .a-rafagas > path, .a-hoja, .a-rayo path) {
+    animation: none;
+  }
+
+  .a-cielo .a-hoja {
+    display: none;
+  }
+}

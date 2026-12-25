@@ -6,13 +6,14 @@
  * Se prueba cada campo de cada hoja. En Alimentación, que es Avocado tal cual, se cuidan los botones;
  * que el campo quede donde lo deja Avocado lo revisa igual-a-avocado.mjs.
  */
-import { ejemploComida, ejemploCompleto, ejemploHabitos, ejemploMercado } from '../ejemplo.mjs';
+import { ejemploAnimo, ejemploComida, ejemploCompleto, ejemploHabitos, ejemploMercado } from '../ejemplo.mjs';
 import { ALIMENTOS, cierto, correr, HOY, igual, prueba } from './ayuda.mjs';
 
 const datos = ejemploCompleto(HOY);
 const comida = ejemploComida(HOY, ALIMENTOS);
 const conMercado = { datos, mercado: ejemploMercado(HOY, { lista: 'tienda' }) };
 const conHabitos = { datos, habitos: ejemploHabitos(HOY) };
+const conAnimo = { datos, animo: ejemploAnimo(HOY) };
 
 const CELULARES = [
   { nombre: 'Android de 360×640', ancho: 360, alto: 640, teclado: 280, sistema: 'android' },
@@ -370,12 +371,39 @@ async function habitos(t, c) {
   terminar(2);
 }
 
+async function animo(t, c) {
+  const { p, tocar } = t;
+  const { campos, cerrar, cerrarUna, terminar } = await recorrer(t, c);
+  await tocar('Abrir Ánimo');
+  await p.locator('.a-cielo').tap({ position: { x: 60, y: 90 } });
+  await p.locator('.a-mas[data-abierto]').waitFor();
+  await tocar('Escribir algo');
+  await campos('Escribir algo');
+  await cerrar();
+  // El cielo sigue siendo cielo: lo que se estaba marcando no se perdió.
+  await p.locator('.a-mas[data-abierto]').waitFor();
+  await tocar('Dejarlo sin guardar');
+  await tocar('Paraguas');
+  await tocar('Guardar algo');
+  await campos('Guardar en el paraguas');
+  await cerrarUna();
+  await cerrar();
+  await tocar('Ver lo que marcaste hoy');
+  await p.locator('.a-fila').first().tap();
+  await campos('Corregir');
+  await cerrarUna();
+  await cerrar();
+  cierto(await p.locator('.barra-abajo').isVisible(), 'la barra de abajo no volvió');
+  terminar(3);
+}
+
 for (const c of CELULARES) {
   const opciones = { ancho: c.ancho, alto: c.alto, tema: c.sistema === 'iphone' ? 'dark' : 'light' };
   prueba(`Finanzas en ${c.nombre}`, { ...opciones, datos }, (t) => finanzas(t, c));
   prueba(`Alimentación en ${c.nombre}`, { ...opciones, comida }, (t) => alimentacion(t, c));
   prueba(`Mercado en ${c.nombre}`, { ...opciones, ...conMercado }, (t) => mercado(t, c));
   prueba(`Hábitos en ${c.nombre}`, { ...opciones, ...conHabitos }, (t) => habitos(t, c));
+  prueba(`Ánimo en ${c.nombre}`, { ...opciones, ...conAnimo }, (t) => animo(t, c));
 }
 
 await correr({ aLaVez: 5 });

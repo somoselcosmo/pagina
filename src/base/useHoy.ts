@@ -19,3 +19,14 @@ export function useHoy(): string {
   useEffect(() => cadaMinuto(() => setHoy(hoyISO())), []);
   return hoy;
 }
+
+/** En los dibujos con cielo amanece a las seis y anochece a las seis. */
+const esDeNoche = () => {
+  const hora = new Date().getHours();
+  return hora < 6 || hora >= 18;
+};
+export function useDeNoche(): boolean {
+  const [noche, setNoche] = useState(esDeNoche);
+  useEffect(() => cadaMinuto(() => setNoche(esDeNoche())), []);
+  return noche;
+}

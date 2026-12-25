@@ -1,0 +1,316 @@
+/* Hoy, los siete climas y respirar. */
+
+.a-vista {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+/* El cielo va de orilla a orilla y ocupa lo que sobra. */
+.a-hoy {
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+}
+
+.a-hoy::after {
+  content: none;
+}
+
+.a-panel {
+  position: relative;
+  flex: none;
+  padding: 0 var(--lado) 14px;
+  background: var(--panel);
+}
+
+/* ---- La orilla de la ruana, entre el cielo y lo demás ---- */
+
+.a-telar {
+  position: relative;
+  margin-inline: calc(-1 * var(--lado));
+}
+
+.a-orilla {
+  position: relative;
+  overflow: hidden;
+  height: 40px;
+}
+
+.a-orilla i {
+  display: block;
+  height: 5px;
+}
+
+.a-puntos {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+/* La hilera nueva se teje de un lado al otro y empuja las demás. */
+.a-telar[data-teje='hilera'] i:first-child {
+  animation: a-hilera 0.85s cubic-bezier(0.45, 0, 0.55, 1);
+}
+
+/* La de un día que ya estaba se teje encima. */
+.a-telar[data-teje='otra-vez'] i:first-child {
+  animation: a-encima 0.85s cubic-bezier(0.45, 0, 0.55, 1);
+}
+
+@keyframes a-hilera {
+  from {
+    height: 0;
+    clip-path: inset(0 100% 0 0);
+  }
+  20% {
+    height: 5px;
+  }
+}
+
+@keyframes a-encima {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+}
+
+.a-lanzadera {
+  position: absolute;
+  z-index: 1;
+  top: -9px;
+  left: calc(var(--va, 0.16) * 100% - 28px);
+  width: 56px;
+  overflow: visible;
+}
+
+/* ---- Lo que dice el cielo ---- */
+
+.a-dice {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding-top: 13px;
+}
+
+.a-dice > div {
+  flex: 1;
+  min-width: 0;
+}
+
+.a-dice > div > div {
+  animation: aparecer 0.22s ease-out;
+}
+
+.a-dice h2 {
+  font-size: min(1.625rem, 8.4vw);
+  line-height: 1.12;
+}
+
+.a-dice p {
+  margin-top: 2px;
+  font-size: 1.0625rem;
+  line-height: 1.35;
+  text-wrap: balance;
+}
+
+.a-dice > .boton-icono {
+  margin: -4px -8px 0 0;
+  background: var(--panel-suave);
+}
+
+/* ---- Lo que sale al mover la cometa ---- */
+
+.a-mas {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition: grid-template-rows 0.34s var(--suave), opacity 0.2s ease;
+}
+
+.a-mas[data-abierto] {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+
+.a-mas > div {
+  overflow: clip; /* recorta sin atrapar el botón, que se queda pegado abajo */
+  min-height: 0;
+}
+
+.a-mas header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 12px;
+  min-height: 44px;
+  margin-top: 2px;
+}
+
+.a-mas h3 {
+  color: var(--texto-2);
+  font-size: 0.9375rem;
+  font-weight: 700;
+}
+
+.a-escribir,
+.a-del-paraguas .enlace {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.a-escrito {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.a-mas .a-escrito {
+  margin: 0 0 10px;
+  padding-left: 11px;
+  border-left: 3px solid var(--linea-fuerte);
+  line-height: 1.35;
+}
+
+.a-que {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 7px;
+  margin-top: 1px;
+}
+
+.hoja .a-que {
+  margin-top: 8px;
+}
+
+.a-que button {
+  flex: 1 1 auto;
+  min-height: 44px;
+  padding: 0 13px;
+  border-radius: 999px;
+  background: var(--panel-suave);
+  font-size: 0.9375rem;
+  font-weight: 700;
+  text-align: center;
+  transition: background-color 0.15s ease, color 0.15s ease, transform 0.12s ease;
+}
+
+.a-que button:active {
+  transform: scale(0.96);
+}
+
+.a-que button[aria-pressed='true'] {
+  background: var(--principal);
+  color: var(--sobre-principal);
+}
+
+/* En una pantalla bajita se queda a la vista mientras se corre lo demás. */
+.a-guardar {
+  position: sticky;
+  bottom: 0;
+  padding-block: 14px;
+  margin-bottom: -14px;
+  background: var(--panel);
+}
+
+/* ---- Los siete climas ---- */
+
+.a-mapa-dice {
+  margin-bottom: 14px;
+  text-align: center;
+}
+
+.a-mapa {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px 10px;
+  font-size: min(0.8125rem, 3.9vw);
+  line-height: 1.25;
+  text-align: center;
+}
+
+.a-mapa > :is(b, p) {
+  align-self: center;
+  color: var(--texto-2);
+  font-size: min(0.9375rem, 4.4vw);
+  font-weight: 700;
+}
+
+.a-mapa button {
+  align-self: start;
+  color: var(--texto-2);
+  text-align: center;
+}
+
+.a-mapa strong {
+  display: block;
+  margin-top: 5px;
+  color: var(--texto);
+  font-size: min(0.9375rem, 4.4vw);
+}
+
+.a-mapa .a-vidrio {
+  display: block;
+  height: clamp(116px, 36vw, 134px);
+  border-radius: 20px;
+  transition: transform 0.12s ease;
+}
+
+.a-mapa button:active .a-vidrio {
+  transform: scale(0.96);
+}
+
+.a-mapa .cometa {
+  top: 19%;
+  left: calc(50% - min(36px, 10vw));
+  width: min(72px, 20vw);
+}
+
+/* ---- Respirar ---- */
+
+.a-respirar .a-cielo {
+  flex-basis: 100%;
+}
+
+.a-respira {
+  position: absolute;
+  inset: auto var(--lado) calc(34px + var(--seguro-abajo));
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+  color: var(--tinta-abajo);
+  text-align: center;
+  transition: color 0.6s ease;
+}
+
+.a-respira h2 {
+  font-size: min(2rem, 9.4vw);
+  text-shadow: 0 0 12px var(--c4), 0 0 3px var(--c4);
+  animation: aparecer 0.6s ease-out;
+}
+
+.a-respira ol {
+  display: flex;
+  gap: 8px;
+}
+
+.a-respira li {
+  width: min(34px, 10vw);
+  height: 8px;
+  border-radius: 9px;
+  background: linear-gradient(90deg, currentColor calc(clamp(0, var(--van, 0) - var(--n), 1) * 100%), color-mix(in srgb, currentColor 35%, transparent) 0);
+}
+
+.a-respira .fila-botones {
+  width: 100%;
+  max-width: 420px;
+  animation: aparecer 0.6s ease-out;
+}

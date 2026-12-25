@@ -3,8 +3,10 @@ import css from '../src/estilos/base.css?raw';
 import deTodos from '../src/estilos/colores.css?raw';
 import deAvocado from '../src/modulos/alimentacion/avocado/estilos.css?raw';
 import porFuera from '../src/modulos/alimentacion/porFuera.css?raw';
+import deAnimo from '../src/modulos/animo/porFuera.css?raw';
 import delAguacate from '../src/modulos/dibujos/aguacate.css?raw';
 import deLaBolsa from '../src/modulos/dibujos/bolsa.css?raw';
+import deLaCometa from '../src/modulos/dibujos/cometa.css?raw';
 import delMarranito from '../src/modulos/dibujos/marranito.css?raw';
 import deLaMatera from '../src/modulos/dibujos/matera.css?raw';
 import deFinanzas from '../src/modulos/finanzas/estilos/colores.css?raw';
@@ -116,6 +118,16 @@ it.each(['anil', 'mostaza', 'menta', 'coral', 'lila'])('en la matera pintada de 
   const c = bloque(deLaMatera, `.matera[data-pintura='${pintura}'] {`);
   for (const [a, b] of [['f-vivo', 'f-pista'], ['f-tinta', 'f-claro'], ['f-tinta', 'f-hondo']]) expect(contraste(c[a], c[b]), `${a} sobre ${b}`).toBeGreaterThanOrEqual(3);
 });
+
+// ---------- Ánimo ----------
+
+/** Lo que se escribe sobre el cielo, que cambia de color, se mide en animo.test.ts. */
+const FORMAS_ANIMO: Pares = [['vivo', 'panel'], ['k-vivo', 'panel-suave'], ['k-tinta', 'k-papel'], ['k-tinta', 'k-tela'], ['peligro', 'panel-suave']];
+const aireClaro = { ...claro, ...bloque(deAnimo, '.modulo-animo {'), ...bloque(deLaCometa, '.cometa {') };
+const aireOscuro = {
+  ...aireClaro, ...oscuro, ...bloque(deAnimo, ":root[data-tema='oscuro'] .modulo-animo {"), ...bloque(deLaCometa, ":root[data-tema='oscuro'] :where(.cometa) {"),
+};
+for (const [tema, colores] of [['claro', aireClaro], ['oscuro', aireOscuro]] as const) medir(`Ánimo, ${tema}`, colores, TEXTOS, [...FORMAS, ...FORMAS_ANIMO]);
 
 // ---------- Alimentación, vista desde Inicio y la Tienda ----------
 

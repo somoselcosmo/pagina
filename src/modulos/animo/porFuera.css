@@ -1,0 +1,37 @@
+/* Los colores de Ánimo: aire. Adentro, en su tarjeta de Inicio, en la Tienda y en sus hojas. */
+
+.modulo-animo {
+  --fondo: #e9f5f7;
+  --panel: #ffffff;
+  --panel-suave: #d6ebef;
+  --texto: #0f2c35;
+  --texto-2: #48646e;
+  --linea: #d5e8ec;
+  --linea-fuerte: #9fc3cc;
+  --borde: #688993;
+  --principal: #0b6478;
+  --sobre-principal: #ffffff;
+  --principal-texto: #0a5c6e;
+  --principal-suave: #cfeaf0;
+  --vivo: #127c92;
+  --segmento: #ffffff;
+
+  color: var(--texto);
+}
+
+:root[data-tema='oscuro'] .modulo-animo {
+  --fondo: #0a171b;
+  --panel: #12282e;
+  --panel-suave: #1e3d45;
+  --texto: #e3f4f7;
+  --texto-2: #a0c0c8;
+  --linea: #1f3e46;
+  --linea-fuerte: #426a74;
+  --borde: #7198a2;
+  --principal: #7fd3e3;
+  --sobre-principal: #06262d;
+  --principal-texto: #98deeb;
+  --principal-suave: #1b454f;
+  --vivo: #7fd3e3;
+  --segmento: #35606b;
+}

@@ -1,6 +1,5 @@
-import { createContext, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { createContext, useContext, useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 import { useCajon } from '../../base/cajon';
-import { cadaMinuto } from '../../base/useHoy';
 import { useCartelera } from '../cartelera';
 import { habitos } from './datos';
 import type { DatosHabitos, Solo } from './tipos';
@@ -67,15 +66,4 @@ export function useSinEncoger() {
     el.style.minHeight = `${mayor.current.alto}px`;
   });
   return sitio;
-}
-
-/** En la ventana amanece a las seis y anochece a las seis. */
-const esDeNoche = () => {
-  const hora = new Date().getHours();
-  return hora < 6 || hora >= 18;
-};
-export function useDeNoche(): boolean {
-  const [noche, setNoche] = useState(esDeNoche);
-  useEffect(() => cadaMinuto(() => setNoche(esDeNoche())), []);
-  return noche;
 }

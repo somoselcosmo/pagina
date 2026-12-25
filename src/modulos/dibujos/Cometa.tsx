@@ -1,5 +1,20 @@
-import type { CSSProperties, ReactNode } from 'react';
-import { CLIMAS, type Clima } from './cielo';
+import { useEffect, useRef, type CSSProperties, type ReactNode } from 'react';
+import { sinMovimiento } from '../../base/movimiento';
+
+export type Clima = 'despejado' | 'sol' | 'neblina' | 'nublado' | 'ventarron' | 'lluvia' | 'tormenta';
+
+/** La lana de cada clima. A la izquierda del cielo, frías; a la derecha, cálidas. Entre peor el día, más oscuras: se entienden sin distinguir colores. */
+export const LANAS: Record<Clima, string> = {
+  despejado: '#8fd0e6',
+  sol: '#f6bf3c',
+  neblina: '#7fae9f',
+  nublado: '#b5b2aa',
+  ventarron: '#dd7d46',
+  lluvia: '#355f98',
+  tormenta: '#7a3b69',
+};
+/** Lana sin teñir: un día sin marcar. */
+export const CRUDA = '#efe4cf';
 
 /** Empieza arriba en el centro, baja por un lado hasta la punta y sube por el otro. */
 const CONTORNO = 'M150 16C156 16 161 19 165 24L254 117C261 125 261 133 255 141L164 267C157 277 143 277 136 267L45 141C39 133 39 125 46 117L135 24C139 19 144 16 150 16';
@@ -70,6 +85,8 @@ export const Mono = ({ color, ...p }: { color: string; transform?: string }) => 
 
 /** Por dónde va cada moño cuando la cometa está quieta: sitio y giro. */
 const PUESTOS = [[123, 296, -14], [133, 319, -52], [159, 327, -92], [185, 323, -104], [209, 330, -50], [215, 353, 8], [199, 374, 48]] as const;
+/** La de la Tienda: un moño de cada clima. */
+export const DE_TODOS: readonly string[] = [LANAS.sol, LANAS.despejado, LANAS.ventarron, LANAS.neblina, LANAS.nublado, LANAS.lluvia, LANAS.tormenta];
 
 interface Props {
   clima?: Clima;
@@ -77,10 +94,22 @@ interface Props {
   parte?: number;
   /** Los siete últimos días, del más nuevo al más viejo. Sin ellos, va sin cola */
   cola?: readonly string[];
+  /** Cuántas veces se ha pintado aquí mismo: cada una, alza el vuelo */
+  veces?: number;
 }
 
-/** La cometa de Ánimo: su cara es el clima de hoy, y los moños de la cola, los últimos siete días. */
-export default function Cometa({ clima = 'despejado', parte = 1, cola }: Props) {
+/** La cometa de Ánimo: su cara es el clima de hoy, y los moños de la cola, los últimos siete días. Al tocarla se mece. */
+export default function Cometa({ clima = 'despejado', parte = 1, cola, veces = 0 }: Props) {
+  const raiz = useRef<HTMLDivElement>(null);
+  const mecer = (alto = 6) => {
+    if (sinMovimiento()) return;
+    raiz.current?.animate([{ transform: 'none' }, { transform: `translateY(-${alto}%) rotate(-9deg)` }, { transform: `translateY(-${alto / 2}%) rotate(6deg)` }, { transform: 'none' }], { duration: 620, easing: 'ease-in-out' });
+    raiz.current?.querySelector('.k-cara')?.animate([{ transform: 'none' }, { transform: 'scaleY(0.1)' }, { transform: 'none' }], { duration: 380, delay: 90, easing: 'ease-in-out' });
+  };
+  useEffect(() => {
+    if (veces) mecer(12);
+  }, [veces]);
+
   const p = Math.min(1, parte) * 100;
   const cuerpo = (
     <>
@@ -98,12 +127,12 @@ export default function Cometa({ clima = 'despejado', parte = 1, cola }: Props) 
     </>
   );
   return (
-    <div className="cometa" data-clima={clima}>
+    <div className="cometa" data-clima={clima} ref={raiz} onClick={() => mecer()}>
       {cola ? (
         <svg viewBox="22 0 260 400" aria-hidden="true" focusable="false">
           <path className="k-cola" d="M126 272C118 292 122 312 142 322 162 332 180 318 198 324 220 332 222 356 206 370 200 376 194 382 192 392" strokeWidth="5" />
           {PUESTOS.map(([x, y, giro], i) => (
-            <Mono key={i} color={cola[i] ?? CLIMAS.nublado.lana} transform={`translate(${x} ${y}) rotate(${giro}) scale(.82)`} />
+            <Mono key={i} color={cola[i] ?? CRUDA} transform={`translate(${x} ${y}) rotate(${giro}) scale(.82)`} />
           ))}
           <g transform="rotate(10 150 140)">{cuerpo}</g>
         </svg>

@@ -1,6 +1,6 @@
 /** Guardar y compartir archivos desde el celular. */
 
-export function descargar(nombre: string, contenido: string, tipo: string) {
+export function descargar(nombre: string, contenido: BlobPart, tipo: string) {
   const url = URL.createObjectURL(new Blob([contenido], { type: tipo }));
   const enlace = document.createElement('a');
   enlace.href = url;

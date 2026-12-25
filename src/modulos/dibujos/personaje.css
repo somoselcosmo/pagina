@@ -49,8 +49,16 @@
   --f-hondo: transparent;
 }
 
+.a-lapiz .cometa {
+  --k-pista: var(--lapiz);
+  --k-tinta: var(--lapiz);
+  --k-cola: var(--lapiz);
+  --k-papel: transparent;
+  --k-tela: transparent;
+}
+
 /* Lo que va detrás de la tela, a lápiz se vería a través de ella. */
-.a-lapiz :is(.cosa, .b-costura, .b-brillo, .f-costura, .f-brillo, .f-mejilla, .f-tallo.f-claro) {
+.a-lapiz :is(.cosa, .b-costura, .b-brillo, .f-costura, .f-brillo, .f-mejilla, .f-tallo.f-claro, .k-mejilla) {
   display: none;
 }
 
@@ -58,25 +66,25 @@
   fill: var(--lapiz);
 }
 
-/* Las flores van unas encima de otras: por dentro son del color de la hoja, para que cada una tape lo de atrás. */
+/* Las flores van unas encima de otras, y los moños encima de la cola: por dentro son del color de la hoja, para que cada una tape lo de atrás. */
 .a-lapiz .f-flor :is(g, path, circle),
-.a-lapiz .f-hoja {
+.a-lapiz :is(.f-hoja, .k-mono) {
   fill: var(--papel, var(--panel));
 }
 
-.a-lapiz :is(.f-flor :is(path, circle), .f-hoja, .f-tallo) {
+.a-lapiz :is(.f-flor :is(path, circle), .f-hoja, .f-tallo, .k-mono > *) {
   stroke: var(--lapiz);
   stroke-width: 1.5px;
   vector-effect: non-scaling-stroke;
 }
 
-.a-lapiz :is(.m-pista, .m-tinta, .m-ranura, .a-pista, .a-semilla, .b-pista, .b-tinta, .b-asa, .f-pista, .f-tinta) {
+.a-lapiz :is(.m-pista, .m-tinta, .m-ranura, .a-pista, .a-semilla, .b-pista, .b-tinta, .b-asa, .f-pista, .f-tinta, .k-pista, .k-tinta, .k-cola) {
   stroke-width: 2px;
   vector-effect: non-scaling-stroke;
 }
 
 /* La cola y la oreja del marranito, como la cara, van en línea seguida: en rayitas no se entienden. */
-.a-lapiz :is(.m-pista ~ .m-pista, .a-pista, .a-semilla, .b-borde, .f-borde) {
+.a-lapiz :is(.m-pista ~ .m-pista, .a-pista, .a-semilla, .b-borde, .f-borde, .k-pista) {
   stroke-dasharray: 5 6;
   stroke-linecap: round;
 }
@@ -86,11 +94,11 @@
 }
 
 /* Mientras baja, un trazo le va dando la vuelta. */
-.personaje :is(.m-avance, .a-avance, .b-avance, .f-avance) {
+.personaje :is(.m-avance, .a-avance, .b-avance, .f-avance, .k-avance) {
   --vivo-lapiz: var(--principal-texto);
 }
 
-.a-lapiz :is(.m-avance, .a-avance, .b-avance, .f-avance) {
+.a-lapiz :is(.m-avance, .a-avance, .b-avance, .f-avance, .k-avance) {
   stroke: var(--vivo-lapiz);
   stroke-dasharray: 22 78;
   animation: rodear 1.3s linear infinite;
