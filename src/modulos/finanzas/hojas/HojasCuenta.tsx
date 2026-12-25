@@ -1,23 +1,23 @@
 import { useRef, useState } from 'react';
 import { fechaCercana, mesDe, mesEnFrase } from '../../../base/fechas';
 import { limpiar, nuevoId } from '../../../base/formato';
+import { CampoLista, CampoTexto } from '../../../piezas/Campo';
 import Confirmar from '../../../piezas/Confirmar';
+import { FichaCuenta } from '../../../piezas/EscogerCuenta';
 import Hoja from '../../../piezas/Hoja';
+import { CampoMonto } from '../../../piezas/Monto';
+import Pie from '../../../piezas/Pie';
 import { ajustarSaldo, existeCuenta, ponerCuenta, unirCuentas } from '../cambios';
-import { Ficha } from '../categorias';
 import { SIN_FILTRO, useFinanzas } from '../contexto';
 import { filtrar, ordenar, saldo } from '../cuentas';
 import FilaRenglon from '../FilaRenglon';
-import { CLASES, COLOR_CUENTA, DIBUJO_CUENTA } from '../frases';
-import { CampoLista, CampoTexto } from '../piezas/Campo';
+import { CLASES } from '../frases';
 import Grande from '../piezas/Grande';
 import HojaMonto from '../piezas/HojaMonto';
-import { CampoMonto } from '../piezas/Monto';
-import { BotonNuevo, CabezaDetalle, Fila, Pie, Vacio } from '../piezas/partes';
+import { BotonNuevo, CabezaDetalle, Fila, Vacio } from '../piezas/partes';
 import { usePlata } from '../piezas/plata';
 import { FUERA, LARGO, PRINCIPAL, type ClaseCuenta, type Cuenta } from '../tipos';
 
-const FichaCuenta = ({ c }: { c: Cuenta }) => <Ficha nombre={c.nombre} icono={DIBUJO_CUENTA[c.clase]} color={COLOR_CUENTA[c.clase]} />;
 /** Qué clase de cuenta es, si su nombre no lo dice ya. */
 const queEs = (c: Cuenta) => {
   const clase = CLASES.find((x) => x.valor === c.clase)!.texto;
@@ -46,7 +46,7 @@ export function HojaCuentas({ alCerrar }: { alCerrar: () => void }) {
         <ul className="filas">
           {datos.cuentas.map((c) => (
             <li key={c.id}>
-              <Fila ficha={<FichaCuenta c={c} />} titulo={c.nombre} nota={queEs(c)} monto={p.plata(saldo(datos, hoy, c.id))} alTocar={() => abrir({ que: 'cuenta', id: c.id })} />
+              <Fila ficha={<FichaCuenta clase={c.clase} />} titulo={c.nombre} nota={queEs(c)} monto={p.plata(saldo(datos, hoy, c.id))} alTocar={() => abrir({ que: 'cuenta', id: c.id })} />
             </li>
           ))}
         </ul>
@@ -80,7 +80,7 @@ export function HojaCuenta({ cuenta: c, alCerrar }: { cuenta: Cuenta; alCerrar: 
     <Hoja
       titulo={c.nombre}
       alCerrar={alCerrar}
-      cabeza={<CabezaDetalle ficha={<FichaCuenta c={c} />} titulo={c.nombre} nota={queEs(c)} etiqueta={`Cambiar ${c.nombre}`} alCambiar={() => abrir({ que: 'editar-cuenta', id: c.id })} />}
+      cabeza={<CabezaDetalle ficha={<FichaCuenta clase={c.clase} />} titulo={c.nombre} nota={queEs(c)} etiqueta={`Cambiar ${c.nombre}`} alCambiar={() => abrir({ que: 'editar-cuenta', id: c.id })} />}
       pie={
         <div className="pie-fila">
           <button type="button" className="boton boton-suave" onClick={() => abrir({ que: 'saldo', cuenta: c.id })}>

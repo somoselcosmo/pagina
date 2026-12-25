@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import css from '../src/estilos/base.css?raw';
+import deTodos from '../src/estilos/colores.css?raw';
 import deAvocado from '../src/modulos/alimentacion/avocado/estilos.css?raw';
 import porFuera from '../src/modulos/alimentacion/porFuera.css?raw';
 import delAguacate from '../src/modulos/dibujos/aguacate.css?raw';
@@ -61,8 +62,8 @@ const FORMAS_FINANZAS: Pares = [
   // Lo lleno de una barra frente a lo vacío.
   ['vivo', 'panel-suave'], ['peligro', 'panel-suave'], ['alerta-viva', 'panel-suave'], ['m-vivo', 'm-pista'], ['m-exceso', 'm-pista'],
 ];
-const CATEGORIAS = ['verde', 'naranja', 'azul', 'morado', 'dorado', 'rojo', 'magenta', 'rosado', 'turquesa', 'cafe', 'oliva', 'gris'];
-const [enClaro, enOscuro] = [deFinanzas.slice(0, deFinanzas.lastIndexOf(":root[data-tema='oscuro'] {")), deFinanzas.slice(deFinanzas.lastIndexOf(":root[data-tema='oscuro'] {"))];
+const COLORES = ['verde', 'naranja', 'azul', 'morado', 'dorado', 'rojo', 'magenta', 'rosado', 'turquesa', 'cafe', 'oliva', 'gris'];
+const [enClaro, enOscuro] = deTodos.split(":root[data-tema='oscuro'] {");
 
 const suClaro: Colores = { ...claro, ...bloque(deFinanzas, ':root {'), ...bloque(delMarranito, '.marranito {') };
 const suOscuro: Colores = {
@@ -71,8 +72,8 @@ const suOscuro: Colores = {
 medir('Finanzas, claro', suClaro, TEXTOS_FINANZAS, FORMAS_FINANZAS);
 medir('Finanzas, oscuro', suOscuro, TEXTOS_FINANZAS, FORMAS_FINANZAS);
 for (const [tema, hoja, base] of [['claro', enClaro, suClaro], ['oscuro', enOscuro, suOscuro]] as const) {
-  describe(`los colores de las categorías, en ${tema}`, () => {
-    it.each(CATEGORIAS)('%s', (color) => {
+  describe(`los colores para reconocer una cosa, en ${tema}`, () => {
+    it.each(COLORES)('%s', (color) => {
       const c = bloque(hoja, `[data-color='${color}']`);
       expect(contraste(c.ct, c.cs), 'el dibujo en su ficha').toBeGreaterThanOrEqual(4.5);
       for (const fondo of ['panel', 'panel-suave'] as const) expect(contraste(c.c, base[fondo]), `la barra sobre ${fondo}`).toBeGreaterThanOrEqual(3);

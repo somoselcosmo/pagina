@@ -1,0 +1,120 @@
+import 'fake-indexeddb/auto';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { ajustes, ponerModulo } from '../src/base/ajustes';
+import { leerCajon } from '../src/base/almacen';
+import { cambiarVarios, crearCajon } from '../src/base/cajon';
+import type { Encargos, Recibe } from '../src/modulos/asuntos';
+import { verCartelera } from '../src/modulos/cartelera';
+import { encargar } from '../src/modulos/encargos';
+import { ponerCuenta, ponerMovimiento, quitarCategoria } from '../src/modulos/finanzas/cambios';
+import { saldo } from '../src/modulos/finanzas/cuentas';
+import { finanzas } from '../src/modulos/finanzas/datos';
+import { LARGO, PRINCIPAL, type DatosFinanzas } from '../src/modulos/finanzas/tipos';
+
+/** Un módulo le pide a otro que anote algo. Se guarda en los dos o en ninguno, y se deshace sin tocar lo demás. */
+
+const HOY = '2026-12-22';
+/** Un módulo que no existe, para pedir. Guarda una lista de compras. */
+type Compras = string[];
+const compras = crearCajon<Compras>('compras-de-prueba', (x) => (Array.isArray(x) ? x : []));
+const poner = (id: string) => (d: Compras) => [...d, id];
+const quitar = (id: string) => (d: Compras) => d.filter((x) => x !== id);
+
+const gasto = (cual: Partial<Encargos['gasto']> = {}): Encargos['gasto'] => ({ id: 'g', fecha: HOY, monto: 84_500, categoria: 'Mercado', nota: 'Plaza', cuenta: '', ...cual });
+const enFinanzas = () => finanzas.valor().movimientos;
+
+beforeEach(async () => {
+  vi.stubGlobal('document', new EventTarget());
+  await cambiarVarios(['ajustes', 'finanzas', compras.clave], () => ({ ajustes: undefined, finanzas: undefined, [compras.clave]: undefined }));
+  await ajustes.cambiar((a) => ponerModulo(a, 'finanzas'));
+});
+afterEach(() => {
+  vi.unstubAllGlobals();
+});
+
+describe('encargarle un gasto a Finanzas', () => {
+  it('queda en los dos, y en Finanzas igual que si se hubiera escrito ahí', async () => {
+    await encargar(compras, poner('c'), 'gasto', gasto());
+    expect(compras.valor()).toEqual(['c']);
+    expect(enFinanzas()).toEqual([{ id: 'g', tipo: 'gasto', monto: 84_500, categoria: 'Mercado', fecha: HOY, nota: 'Plaza' }]);
+    expect(saldo(finanzas.valor(), HOY)).toBe(-84_500);
+    // También en el celular, no solo en la pantalla.
+    expect((await leerCajon('finanzas'))!.valor).toEqual(finanzas.valor());
+    expect((await leerCajon(compras.clave))!.valor).toEqual(['c']);
+    // Y quien lo pidió lo encuentra en la cartelera.
+    expect(verCartelera('movimientos')!.map((m) => m.id)).toEqual(['g']);
+  });
+
+  it('usa la categoría como está escrita allá, y si no está la deja como vino', async () => {
+    await encargar(compras, poner('a'), 'gasto', gasto({ id: 'a', categoria: 'mercado' }));
+    await finanzas.cambiar((d) => quitarCategoria(d, 'gasto', 'Mercado'));
+    await encargar(compras, poner('b'), 'gasto', gasto({ id: 'b' }));
+    expect(enFinanzas().map((m) => m.categoria)).toEqual(['Mercado', 'Mercado']);
+  });
+
+  it('sale de la cuenta escogida; la principal, y una que ya no está, son la de siempre', async () => {
+    await finanzas.cambiar((d) => ponerCuenta(d, { id: 'nequi', nombre: 'Nequi', clase: 'ahorro' }));
+    for (const cuenta of ['nequi', PRINCIPAL, 'ya-no-está', '']) await encargar(compras, poner(cuenta), 'gasto', gasto({ id: `de-${cuenta}`, cuenta, monto: 1000 }));
+    expect(enFinanzas().map((m) => m.cuenta)).toEqual(['nequi', undefined, undefined, undefined]);
+    expect([saldo(finanzas.valor(), HOY, 'nequi'), saldo(finanzas.valor(), HOY, PRINCIPAL)]).toEqual([-1000, -3000]);
+    expect(verCartelera('movimientos')!.map((m) => m.cuenta)).toEqual(['nequi', PRINCIPAL, PRINCIPAL, PRINCIPAL]);
+    expect(verCartelera('cuentas')!.map((c) => [c.id, c.nombre, c.clase])).toEqual(finanzas.valor().cuentas.map((c) => [c.id, c.nombre, c.clase]));
+  });
+
+  it('la nota no pasa de lo que cabe allá', async () => {
+    await encargar(compras, poner('c'), 'gasto', gasto({ nota: `  Plaza   de ${'mercado '.repeat(40)}` }));
+    expect(enFinanzas()[0].nota).toMatch(/^Plaza de mercado/);
+    expect(enFinanzas()[0].nota).toHaveLength(LARGO.nota);
+  });
+});
+
+describe('o en los dos, o en ninguno', () => {
+  const nadaCambio = async () => {
+    expect(compras.valor()).toEqual(['era']);
+    expect(enFinanzas().map((m) => m.id)).toEqual(['era']);
+    expect((await leerCajon(compras.clave))!.valor).toEqual(['era']);
+    expect(((await leerCajon('finanzas'))!.valor as DatosFinanzas).movimientos).toHaveLength(1);
+  };
+  beforeEach(async () => {
+    await compras.cambiar(() => ['era']);
+    await finanzas.cambiar((d) => ponerMovimiento(d, { id: 'era', tipo: 'gasto', monto: 1, categoria: 'Otros', fecha: HOY, nota: '' }));
+  });
+
+  it('si falla lo propio', async () => {
+    await expect(encargar(compras, () => { throw new Error('falla a propósito'); }, 'gasto', gasto())).rejects.toThrow('a propósito');
+    await nadaCambio();
+  });
+
+  it('si falla el que recibe', async () => {
+    const { MODULOS } = await import('../src/modulos/catalogo');
+    const recibe = MODULOS.find((m) => m.id === 'finanzas')!.recibe as Recibe<DatosFinanzas>;
+    const falla = vi.spyOn(recibe.gasto!, 'anotar').mockImplementation(() => { throw new Error('falla a propósito'); });
+    await expect(encargar(compras, poner('c'), 'gasto', gasto())).rejects.toThrow('a propósito');
+    falla.mockRestore();
+    await nadaCambio();
+  });
+
+  it('si no hay quien lo reciba', async () => {
+    await ajustes.cambiar((a) => ({ ...a, modulos: [] }));
+    await expect(encargar(compras, poner('c'), 'gasto', gasto())).rejects.toThrow('gasto');
+    await nadaCambio();
+  });
+});
+
+describe('deshacerlo', () => {
+  it('quita solo eso: lo que se anotó después se queda, en los dos', async () => {
+    const deshacer = await encargar(compras, poner('c'), 'gasto', gasto());
+    await compras.cambiar(poner('después'));
+    await finanzas.cambiar((d) => ponerMovimiento(d, { id: 'después', tipo: 'gasto', monto: 2000, categoria: 'Transporte', fecha: HOY, nota: '' }));
+    await deshacer(quitar('c'));
+    expect(compras.valor()).toEqual(['después']);
+    expect(enFinanzas().map((m) => m.id)).toEqual(['después']);
+  });
+
+  it('si allá ya lo habían borrado, no pasa nada', async () => {
+    const deshacer = await encargar(compras, poner('c'), 'gasto', gasto());
+    await finanzas.cambiar((d) => ({ ...d, movimientos: [] }));
+    await deshacer(quitar('c'));
+    expect([compras.valor(), enFinanzas()]).toEqual([[], []]);
+  });
+});

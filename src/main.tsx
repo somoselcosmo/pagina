@@ -3,6 +3,9 @@ import { createRoot, type Root } from 'react-dom/client';
 // Primero los estilos de la app, y después los que trae cada módulo.
 import './estilos/base.css';
 import './estilos/piezas.css';
+import './estilos/colores.css';
+import './estilos/listas.css';
+import './estilos/campos.css';
 import './estilos/pantallas.css';
 import './modulos/dibujos/marranito.css';
 import './modulos/dibujos/aguacate.css';

@@ -1,16 +1,7 @@
-import { useState, type MouseEvent, type ReactNode } from 'react';
-import { mostrar } from '../../../base/pantalla';
+import { useState, type ReactNode } from 'react';
 import Icono from '../../../piezas/Icono';
 import type { EstadoPresupuesto } from '../cuentas';
 import Dibujo, { type NombreDibujo } from './Dibujo';
-
-/** Lo que se dice debajo de un campo: el error o, si no hay, la ayuda. */
-export const Debajo = ({ id, error, ayuda }: { id?: string; error?: string; ayuda?: ReactNode }) =>
-  (error || ayuda) && (
-    <p id={id} className={error ? 'error' : 'ayuda'} role={error ? 'alert' : undefined}>
-      {error || ayuda}
-    </p>
-  );
 
 interface PropsFila {
   ficha?: ReactNode;
@@ -125,29 +116,5 @@ export function BotonNuevo({ icono = 'mas', children, alTocar, peligro, ...props
       <Dibujo nombre={icono} tamano={20} />
       <span>{children}</span>
     </button>
-  );
-}
-
-/** Los botones del final de una hoja con campos. Si falta algo, llevan hasta lo primero que falta: ellos mismos lo podían tapar. */
-export function Pie({ texto, alGuardar, eliminar }: { texto: string; alGuardar: () => void; eliminar?: { etiqueta: string; accion: () => void } }) {
-  const guardar = (e: MouseEvent<HTMLButtonElement>) => {
-    const hoja = e.currentTarget.closest('.hoja')!;
-    alGuardar();
-    requestAnimationFrame(() => {
-      const error = hoja.querySelector('.error');
-      if (error) mostrar(error.closest('.campo')?.querySelector('input, select') ?? error);
-    });
-  };
-  return (
-    <div className="pie-fila">
-      {eliminar && (
-        <button type="button" className="boton boton-suave boton-solo-icono" onClick={eliminar.accion} aria-label={eliminar.etiqueta}>
-          <Icono nombre="basura" />
-        </button>
-      )}
-      <button type="button" className="boton" onClick={guardar}>
-        {texto}
-      </button>
-    </div>
   );
 }

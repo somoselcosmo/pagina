@@ -34,7 +34,7 @@ const compras = crearCajon('mercado', leerCompras);
 const comparteMercado: Comparte<Compras> = {
   movimientos: (d) => {
     if (falla) throw new Error('falla a propósito');
-    return d.map((c) => ({ ...c, fecha: HOY, tipo: 'gasto', categoria: 'Mercado', nota: 'compra' }));
+    return d.map((c) => ({ ...c, fecha: HOY, tipo: 'gasto', categoria: 'Mercado', nota: 'compra', cuenta: '' }));
   },
 };
 const mercado = {
@@ -77,7 +77,7 @@ describe('lo que se ve', () => {
     await anotar('a', 5000);
     expect(verCartelera('movimientos')).toBeNull(); // hay datos, pero el módulo no está agregado
     await agregar('finanzas');
-    expect(verCartelera('movimientos')).toEqual([{ id: 'a', fecha: HOY, tipo: 'gasto', monto: 5000, categoria: 'Mercado', nota: '', de: 'finanzas' }]);
+    expect(verCartelera('movimientos')).toEqual([{ id: 'a', fecha: HOY, tipo: 'gasto', monto: 5000, categoria: 'Mercado', nota: '', cuenta: '', de: 'finanzas' }]);
     expect(verCartelera('limites')).toEqual([]); // está el módulo, pero sin límites
     expect(verCartelera('comidas')).toBeNull();
     await quitar('finanzas');

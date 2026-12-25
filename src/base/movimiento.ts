@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from 'react';
 import { flushSync } from 'react-dom';
 import encima from '../estilos/encima.css?inline';
 import { yaSeVioVolver } from './atras';
@@ -101,13 +101,29 @@ export function despedir(el: HTMLElement) {
     copia.inert = true;
     copia.setAttribute('aria-hidden', 'true');
     const partes = [...copia.querySelectorAll('*')];
-    for (const x of partes) x.removeAttribute('id');
+    // Los de los colores de un dibujo se quedan: por ellos los encuentra, y sin ellos se despintaría.
+    for (const x of partes) if (!x.closest('defs')) x.removeAttribute('id');
     const base = debajo && (debajo.isConnected ? debajo : copias.get(debajo));
     if (base?.parentElement === sitio) base.after(copia);
     else sitio.prepend(copia);
     for (const [i, top, left] of corridos) partes[i].scrollTo({ top, left, behavior: 'instant' });
     Promise.allSettled(copia.getAnimations({ subtree: true }).map((a) => a.finished)).then(() => copia.remove());
   });
+}
+
+/**
+ * Cuando algo se quita de una lista, se ve salir. `seFue` dice si de verdad se
+ * quitó: lo que solo se deja de ver al buscar o al cambiar de mes sale de una vez.
+ */
+export function useDespedir(ref: RefObject<HTMLElement | null>, seFue: () => boolean) {
+  const pregunta = useRef(seFue);
+  pregunta.current = seFue;
+  useLayoutEffect(() => {
+    const yo = ref.current!;
+    return () => {
+      if (pregunta.current()) despedir(yo);
+    };
+  }, [ref]);
 }
 
 /** Hacia dónde se movió algo que va en orden, como un mes: así lo nuevo entra por el lado que toca. */

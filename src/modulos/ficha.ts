@@ -1,6 +1,6 @@
 import type { ComponentType } from 'react';
 import type { Cajon } from '../base/cajon';
-import type { Comparte } from './asuntos';
+import type { Comparte, Recibe } from './asuntos';
 
 /*
  * Lo que la app necesita saber de un módulo. Cada uno lo dice en su ficha (src/modulos/<módulo>/ficha.tsx) y el
@@ -95,6 +95,8 @@ export interface Ficha<D = unknown, X = unknown> {
   // ---------- Con los demás módulos ----------
   /** Lo que los demás pueden mirar en la cartelera (cartelera.ts), asunto por asunto */
   comparte?: Comparte<D>;
+  /** Lo que los demás le pueden pedir que anote (encargos.ts) */
+  recibe?: Recibe<D>;
 
   // ---------- Traer un archivo ----------
   /** La app de donde vienen los datos, si había una antes de este módulo */

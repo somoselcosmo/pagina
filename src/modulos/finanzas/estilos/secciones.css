@@ -63,26 +63,6 @@
   font-size: 0.9375rem;
 }
 
-/* El día se queda arriba mientras pasan sus movimientos. */
-.dia > h2 {
-  position: sticky;
-  z-index: 2;
-  top: 0;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 0 12px;
-  margin: 6px calc(-1 * var(--lado)) 0;
-  padding: 8px calc(var(--lado) + 4px) 7px;
-  background: var(--fondo);
-}
-
-.dia > h2 .suave {
-  font-size: 0.9375rem;
-  font-weight: 700;
-}
-
 .ver-mas {
   margin-top: 16px;
 }
@@ -259,14 +239,6 @@
 
 .avance-grande strong {
   font-size: 1.25rem;
-}
-
-.hoja-cuerpo h3 {
-  margin-bottom: 4px;
-}
-
-.hoja-cuerpo .filas {
-  margin-inline: calc(-1 * var(--lado));
 }
 
 .historial .fila {

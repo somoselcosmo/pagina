@@ -130,8 +130,14 @@
 }
 
 /* Un renglón se marca de una al tocarlo y se despinta despacio. */
+.fila,
+.enlace,
 .barra-abajo button {
   transition: background-color 0.3s ease, color 0.15s ease;
+}
+
+.fila:active {
+  transition-duration: 0s;
 }
 
 @keyframes pintarse {
@@ -139,6 +145,52 @@
   40% {
     background-color: var(--principal-suave);
   }
+}
+
+/* ---- Escribir y escoger ---- */
+
+.opcion,
+.teclas button,
+.interruptor input,
+.interruptor input::before {
+  transition:
+    transform 0.12s ease,
+    background-color 0.15s ease,
+    border-color 0.15s ease,
+    box-shadow 0.15s ease,
+    color 0.15s ease;
+}
+
+.interruptor input::before {
+  transition-duration: 0.22s;
+  transition-timing-function: var(--suave);
+}
+
+.opcion:active {
+  transform: scale(0.96);
+}
+
+.teclas button:active {
+  transform: scale(0.94);
+  transition-duration: 0s;
+}
+
+/* El dibujo que se escoge da un brinquito. */
+.opcion[aria-pressed='true'] .ficha {
+  animation: brotar 0.25s cubic-bezier(0.3, 1.4, 0.5, 1);
+}
+
+.campo :is(input, select),
+.nota,
+.buscador {
+  transition: border-color 0.15s ease;
+}
+
+/* Falta algo: el campo dice que no con la cabeza. */
+.monto-grande:has(.error) label,
+.campo [aria-invalid='true'],
+.grupo:has(.error) .opciones {
+  animation: negar 0.32s ease-out;
 }
 
 .segmento::before {
@@ -173,6 +225,33 @@
   }
   80% {
     transform: translateX(-2px);
+  }
+}
+
+/* ---- Lo que entra y sale de una lista ---- */
+
+/* Lo que se acaba de guardar queda pintado un momento. */
+.fila-nueva {
+  animation: pintarse 1.8s ease-out;
+}
+
+/* Lo que se quita se recoge, y lo de abajo sube a ocupar su lugar (`useDespedir`, en src/base/movimiento.ts). */
+.filas > .saliendo {
+  overflow: clip;
+  animation: recogerse 0.32s var(--suave) forwards;
+}
+
+@keyframes recogerse {
+  from {
+    max-height: var(--alto-entero);
+  }
+  60% {
+    opacity: 0;
+  }
+  to {
+    max-height: 0;
+    opacity: 0;
+    transform: translateX(28px);
   }
 }
 

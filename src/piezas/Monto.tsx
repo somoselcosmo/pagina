@@ -1,11 +1,11 @@
 import { useId, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode, type RefObject } from 'react';
-import { emes } from '../../../base/cifra';
-import { conPuntos, leerMonto } from '../../../base/formato';
-import Icono from '../../../piezas/Icono';
-import { conSignos, escrita, pulsar, SIGNOS, valorDe, type Signo } from '../calculadora';
-import { Debajo } from './partes';
+import { emes } from '../base/cifra';
+import { conSignos, escrita, pulsar, SIGNOS, valorDe, type Signo } from '../base/calculadora';
+import { conPuntos, leerMonto } from '../base/formato';
+import { Debajo } from './Campo';
+import Icono from './Icono';
 
-/** Lo que se va escribiendo como monto, que puede ser una suma: '12000+3500' (calculadora.ts). */
+/** Lo que se va escribiendo como monto, que puede ser una suma: '12000+3500' (src/base/calculadora.ts). */
 export interface Escrito {
   cuenta: string;
   /** Cuánto da, o el que había si no se ha tocado: así no se pierden los centavos de los datos traídos */

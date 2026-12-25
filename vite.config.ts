@@ -42,7 +42,7 @@ const cadaUnoEnLoSuyo: Plugin = {
       const [id, info] = [duenoDe(archivo), this.getModuleInfo(archivo)];
       if (!id || !info) continue;
       const ajeno = [...info.importedIds, ...info.dynamicallyImportedIds].find((x) => duenoDe(x) && duenoDe(x) !== id);
-      if (ajeno) throw new Error(`El módulo «${id}» usa el código de «${duenoDe(ajeno)}»: ${archivo} trae ${ajeno}. Lo que se cuentan los módulos va por src/modulos/cartelera.ts`);
+      if (ajeno) throw new Error(`El módulo «${id}» usa el código de «${duenoDe(ajeno)}»: ${archivo} trae ${ajeno}. Lo que se cuentan los módulos va por src/modulos/cartelera.ts, y lo que se piden, por encargos.ts`);
     }
   },
 };

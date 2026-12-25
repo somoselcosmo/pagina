@@ -1,0 +1,33 @@
+/*
+ * Los colores que se le ponen a una cosa para reconocerla: una categoría, una meta, un pasillo. Se escogen con
+ * data-color. --c pinta barras, y el dibujo va con --ct sobre una ficha --cs.
+ * Los contrastes están medidos en pruebas/contraste.test.ts: si cambias un color, corre `npm test`.
+ */
+
+[data-color='verde'] { --c: #0c994f; --cs: #daf5e0; --ct: #006e35; }
+[data-color='naranja'] { --c: #c56004; --cs: #fee8db; --ct: #8d4302; }
+[data-color='azul'] { --c: #407fdb; --cs: #e2eeff; --ct: #2759a2; }
+[data-color='morado'] { --c: #8a69d1; --cs: #eee9fe; --ct: #63489a; }
+[data-color='dorado'] { --c: #a87f00; --cs: #f9eccf; --ct: #735601; }
+[data-color='rojo'] { --c: #cc5355; --cs: #fee6e5; --ct: #963538; }
+[data-color='magenta'] { --c: #ae5bb1; --cs: #fce4fc; --ct: #7f3c81; }
+[data-color='rosado'] { --c: #c45579; --cs: #fee6eb; --ct: #903755; }
+[data-color='turquesa'] { --c: #079298; --cs: #cff6f7; --ct: #00686c; }
+[data-color='cafe'] { --c: #a67356; --cs: #f9e9e1; --ct: #785039; }
+[data-color='oliva'] { --c: #778a28; --cs: #eaf0d9; --ct: #546310; }
+[data-color='gris'] { --c: #758195; --cs: #eaedf3; --ct: #525b6b; }
+
+:root[data-tema='oscuro'] {
+  [data-color='verde'] { --c: #5abc7a; --cs: #1c3c26; --ct: #a1dfb1; }
+  [data-color='naranja'] { --c: #e68a4e; --cs: #4a2b18; --ct: #febe97; }
+  [data-color='azul'] { --c: #6da5f8; --cs: #223550; --ct: #b0d0ff; }
+  [data-color='morado'] { --c: #ac92ef; --cs: #372e4d; --ct: #d2c3fe; }
+  [data-color='dorado'] { --c: #ca9d2a; --cs: #41320e; --ct: #e8ca89; }
+  [data-color='rojo'] { --c: #ed807e; --cs: #4d2827; --ct: #febab6; }
+  [data-color='magenta'] { --c: #d085d2; --cs: #432a43; --ct: #edbaee; }
+  [data-color='rosado'] { --c: #e6809e; --cs: #4a2832; --ct: #feb7c9; }
+  [data-color='turquesa'] { --c: #0dbbc2; --cs: #003c3f; --ct: #82e0e5; }
+  [data-color='cafe'] { --c: #c8997f; --cs: #403028; --ct: #e7c6b4; }
+  [data-color='oliva'] { --c: #9caf5e; --cs: #31371d; --ct: #c7d5a0; }
+  [data-color='gris'] { --c: #9ba5b8; --cs: #31343a; --ct: #c7cedb; }
+}

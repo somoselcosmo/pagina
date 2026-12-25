@@ -1,4 +1,4 @@
-import { conPuntos, MAX_CIFRAS } from '../../base/formato';
+import { conPuntos, MAX_CIFRAS } from './formato';
 
 /** Las cuentas que se hacen en el teclado de la plata: «12.000 + 3 × 4.500». Se guardan como texto: '12000+3*4500'. */
 

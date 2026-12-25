@@ -1,6 +1,6 @@
 import { useRef, useState, type ReactNode } from 'react';
 import Hoja from '../../../piezas/Hoja';
-import { MontoGrande, TeclasMonto, useMonto } from './Monto';
+import { MontoGrande, TeclasMonto, useMonto } from '../../../piezas/Monto';
 
 interface Props {
   titulo: string;

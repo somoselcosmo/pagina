@@ -33,7 +33,8 @@ export function vigilarPantalla() {
     // Al encogerse la pantalla, el campo donde se escribe puede quedar tapado: se trae a la vista.
     // En Avocado (`#root`) lo hace solo el navegador, como en la app de donde viene.
     const campo = document.activeElement;
-    if (escribiendo && alto < altoAnterior && !campo!.closest('#root')) requestAnimationFrame(() => mostrar(campo!));
+    // Con el movimiento apagado, la hoja se encoge un cuadro después: por eso se esperan dos.
+    if (escribiendo && alto < altoAnterior && !campo!.closest('#root')) requestAnimationFrame(() => requestAnimationFrame(() => mostrar(campo!)));
     altoAnterior = alto;
   };
 

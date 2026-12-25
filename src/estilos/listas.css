@@ -1,0 +1,166 @@
+/* Listas: renglones, lo que se corre de lado y los títulos que se quedan arriba. */
+
+/* ---- Renglones: si el nombre no cabe al lado de la cifra sin partir una palabra, la cifra baja al otro renglón ---- */
+
+.filas {
+  margin-inline: -16px;
+}
+
+.tarjeta > .filas:first-child {
+  margin-top: -10px;
+}
+
+.tarjeta > .filas:last-child {
+  margin-bottom: -10px;
+}
+
+.filas + .enlace {
+  display: block;
+  margin: 2px 0 -8px;
+}
+
+.fila {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 12px;
+  width: 100%;
+  min-height: 62px;
+  padding: 9px 16px;
+}
+
+.filas > li {
+  position: relative;
+}
+
+.filas > li + li::before {
+  content: '';
+  position: absolute;
+  inset: 0 16px auto 70px;
+  height: 1px;
+  background: var(--linea);
+}
+
+button.fila:active,
+.fila:has(> :active) {
+  background: var(--fondo);
+}
+
+.fila:focus-visible {
+  outline-offset: -3px;
+}
+
+.ficha b {
+  font-size: 1.125rem;
+  line-height: 1;
+}
+
+.fila-texto {
+  flex: 1 1 0;
+  max-width: calc(100% - 54px); /* lo de la ficha */
+}
+
+.fila-titulo {
+  display: block;
+  font-weight: 700;
+  line-height: 1.25;
+  overflow-wrap: break-word;
+}
+
+.fila-nota {
+  display: block;
+  color: var(--texto-2);
+  font-size: 0.875rem;
+  line-height: 1.35;
+  overflow-wrap: break-word;
+}
+
+.fila-monto {
+  margin-left: auto;
+  font-weight: 800;
+  text-align: right;
+  white-space: nowrap; /* que el signo no quede en otro renglón */
+}
+
+.fila-monto small {
+  display: block;
+  color: var(--texto-2);
+  font-size: 0.8125rem;
+  font-weight: 500;
+}
+
+.fila > .icono {
+  color: var(--texto-2);
+}
+
+.hoja-cuerpo h3 {
+  margin-bottom: 4px;
+}
+
+.hoja-cuerpo .filas {
+  margin-inline: calc(-1 * var(--lado));
+}
+
+/* ---- Cómo va algo: siempre con un ícono y palabras ---- */
+
+.estado {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.875rem;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.estado .icono {
+  flex: none;
+}
+
+.estado-bien {
+  color: var(--bien);
+}
+
+.estado-cerca {
+  color: var(--alerta);
+}
+
+.estado-pasado {
+  color: var(--peligro);
+}
+
+/* ---- Lo que se corre de lado, de orilla a orilla de la pantalla ---- */
+
+.filtros {
+  display: flex;
+  gap: 8px;
+  margin-inline: calc(-1 * var(--lado));
+  padding: 2px var(--lado);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+
+.filtros > * {
+  flex: none;
+}
+
+/* ---- El título de un día, o de un pasillo: se queda arriba mientras pasa lo suyo ---- */
+
+.dia > h2 {
+  position: sticky;
+  z-index: 2;
+  top: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 12px;
+  margin: 6px calc(-1 * var(--lado)) 0;
+  padding: 8px calc(var(--lado) + 4px) 7px;
+  background: var(--fondo);
+}
+
+.dia > h2 .suave {
+  font-size: 0.9375rem;
+  font-weight: 700;
+}

@@ -1,14 +1,14 @@
 import { useRef, useState } from 'react';
 import { limpiar, nuevoId } from '../../../base/formato';
+import { CampoFecha, CampoLista, CampoTexto } from '../../../piezas/Campo';
 import Hoja from '../../../piezas/Hoja';
+import { CampoMonto } from '../../../piezas/Monto';
+import Pie from '../../../piezas/Pie';
 import Segmento from '../../../piezas/Segmento';
 import { ponerFijo, quitarFijo } from '../cambios';
 import { useFinanzas } from '../contexto';
 import { nombreFijo, proxima } from '../fijos';
 import { CADA } from '../frases';
-import { CampoFecha, CampoLista, CampoTexto } from '../piezas/Campo';
-import { CampoMonto } from '../piezas/Monto';
-import { Pie } from '../piezas/partes';
 import { porUso } from '../sugerencias';
 import { LARGO, PRINCIPAL, type Cada, type Fijo, type TipoMovimiento } from '../tipos';
 

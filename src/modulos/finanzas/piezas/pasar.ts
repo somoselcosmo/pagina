@@ -1,5 +1,5 @@
-import { useLayoutEffect, useRef, type PointerEvent, type RefObject } from 'react';
-import { despedir, sinMovimiento } from '../../../base/movimiento';
+import { useRef, type PointerEvent } from 'react';
+import { sinMovimiento } from '../../../base/movimiento';
 
 const HACE_FALTA = 56;
 
@@ -41,19 +41,4 @@ export function usePasar(alPasar: (hacia: 1 | -1) => void) {
     onPointerUp: (e: PointerEvent<HTMLElement>) => soltar(e, true),
     onPointerCancel: (e: PointerEvent<HTMLElement>) => soltar(e, false),
   };
-}
-
-/**
- * Cuando algo se quita de una lista, se ve salir (`despedir`, en src/base/movimiento.ts). `seFue` dice si de verdad se
- * quitó: lo que solo se deja de ver al buscar o al cambiar de mes sale de una vez.
- */
-export function useDespedir(ref: RefObject<HTMLElement | null>, seFue: () => boolean) {
-  const pregunta = useRef(seFue);
-  pregunta.current = seFue;
-  useLayoutEffect(() => {
-    const yo = ref.current!;
-    return () => {
-      if (pregunta.current()) despedir(yo);
-    };
-  }, [ref]);
 }

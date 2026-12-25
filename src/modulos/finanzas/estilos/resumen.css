@@ -24,21 +24,6 @@
   color: var(--texto);
 }
 
-/* Lo que se corre de lado, de orilla a orilla de la pantalla. */
-.filtros {
-  display: flex;
-  gap: 8px;
-  margin-inline: calc(-1 * var(--lado));
-  padding: 2px var(--lado);
-  overflow-x: auto;
-  overscroll-behavior-x: contain;
-  scrollbar-width: none;
-}
-
-.filtros > * {
-  flex: none;
-}
-
 .en-cuentas {
   margin: 8px calc(-1 * var(--lado) - 4px) 0;
   padding-inline: calc(var(--lado) + 4px);

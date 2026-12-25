@@ -1,20 +1,21 @@
 import { useRef, useState } from 'react';
 import { fechaCercana, mesDe, mesEnFrase } from '../../../base/fechas';
 import { cuantos, limpiar, nuevoId, porciento } from '../../../base/formato';
+import { CampoFecha, CampoTexto } from '../../../piezas/Campo';
 import Hoja from '../../../piezas/Hoja';
 import Icono from '../../../piezas/Icono';
+import { CampoMonto } from '../../../piezas/Monto';
+import Pie from '../../../piezas/Pie';
 import Segmento from '../../../piezas/Segmento';
 import { aportar, ponerMeta, quitarMeta } from '../cambios';
 import { aspecto, Ficha } from '../categorias';
 import { useFinanzas } from '../contexto';
 import { avanceMeta } from '../cuentas';
 import Anillo from '../piezas/Anillo';
-import { CampoFecha, CampoTexto } from '../piezas/Campo';
 import { EscogerAspecto } from '../piezas/Escoger';
 import EscogerFecha from '../piezas/EscogerFecha';
 import HojaMonto from '../piezas/HojaMonto';
-import { CampoMonto } from '../piezas/Monto';
-import { CabezaDetalle, Estado, Pie } from '../piezas/partes';
+import { CabezaDetalle, Estado } from '../piezas/partes';
 import { usePlata } from '../piezas/plata';
 import { LARGO, type Abono, type Apariencia, type Meta } from '../tipos';
 

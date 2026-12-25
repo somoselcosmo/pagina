@@ -1,23 +1,14 @@
 import { mayuscula } from '../../../base/fechas';
+import EscogerEntre from '../../../piezas/EscogerCuenta';
 import { aspecto, COLORES, Ficha, ICONOS, type Color } from '../categorias';
 import { useFinanzas } from '../contexto';
-import { COLOR_CUENTA, DIBUJO_CUENTA } from '../frases';
 import type { Apariencia } from '../tipos';
 import Dibujo from './Dibujo';
 
 /** De qué cuenta sale, o a cuál llega. */
-export function EscogerCuenta({ etiqueta, valor, alCambiar }: { etiqueta: string; valor: string; alCambiar: (cuenta: string) => void }) {
+export function EscogerCuenta(cual: { etiqueta: string; valor: string; alCambiar: (cuenta: string) => void }) {
   const { datos } = useFinanzas();
-  return (
-    <div className="opciones" role="group" aria-label={etiqueta}>
-      {datos.cuentas.map((c) => (
-        <button type="button" key={c.id} className="opcion con-ficha" aria-pressed={c.id === valor} onClick={() => alCambiar(c.id)}>
-          <Ficha nombre={c.nombre} icono={DIBUJO_CUENTA[c.clase]} color={COLOR_CUENTA[c.clase]} tamano={17} />
-          {c.nombre}
-        </button>
-      ))}
-    </div>
-  );
+  return <EscogerEntre cuentas={datos.cuentas} {...cual} />;
 }
 
 const NOMBRES: Partial<Record<Color, string>> = { cafe: 'Café' };

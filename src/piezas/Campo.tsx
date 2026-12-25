@@ -1,7 +1,13 @@
 import { useId, type ReactNode, type RefObject } from 'react';
-import Icono from '../../../piezas/Icono';
-import Dibujo, { type NombreDibujo } from './Dibujo';
-import { Debajo } from './partes';
+import Icono from './Icono';
+
+/** Lo que se dice debajo de un campo: el error o, si no hay, la ayuda. */
+export const Debajo = ({ id, error, ayuda }: { id?: string; error?: string; ayuda?: ReactNode }) =>
+  (error || ayuda) && (
+    <p id={id} className={error ? 'error' : 'ayuda'} role={error ? 'alert' : undefined}>
+      {error || ayuda}
+    </p>
+  );
 
 interface PropsTexto {
   etiqueta: string;
@@ -73,7 +79,7 @@ export function CampoFecha({ etiqueta, valor, alCambiar, ayuda, error, obligator
   );
 }
 
-interface PropsLista<T extends string> {
+export interface PropsLista<T extends string> {
   etiqueta: string;
   opciones: readonly { valor: T; texto: string }[];
   valor: T;
@@ -89,14 +95,15 @@ export function CampoLista<T extends string>({ etiqueta, opciones, valor, alCamb
       <label htmlFor={id}>{etiqueta}</label>
       <div className="campo-lista">
         <Lista id={id} opciones={opciones} valor={valor} alCambiar={alCambiar} error={error} />
-        <Dibujo nombre="abrir" tamano={20} />
+        <Icono nombre="abrir" tamano={20} />
       </div>
       <Debajo id={`${id}-e`} error={error} />
     </div>
   );
 }
 
-const Lista = <T extends string>({ opciones, valor, alCambiar, error, ...props }: Omit<PropsLista<T>, 'etiqueta'> & { id?: string; 'aria-label'?: string }) => (
+/** La lista sola, para ponerla en otra parte. */
+export const Lista = <T extends string>({ opciones, valor, alCambiar, error, ...props }: Omit<PropsLista<T>, 'etiqueta'> & { id?: string; 'aria-label'?: string }) => (
   <select value={valor} onChange={(e) => alCambiar(e.target.value as T)} aria-invalid={!!error} aria-describedby={error ? `${props.id}-e` : undefined} {...props}>
     {opciones.map((o) => (
       <option key={o.valor} value={o.valor}>
@@ -105,15 +112,3 @@ const Lista = <T extends string>({ opciones, valor, alCambiar, error, ...props }
     ))}
   </select>
 );
-
-/** Lo mismo, en una pastilla. El valor '' es no haber escogido, y ahí dice `sinEscoger`. */
-export function OpcionLista<T extends string>({ etiqueta, icono, sinEscoger, opciones, valor, alCambiar }: PropsLista<T> & { icono: NombreDibujo; sinEscoger: string }) {
-  return (
-    <label className={`opcion opcion-lista${valor ? ' escogida' : ''}`}>
-      <Dibujo nombre={icono} tamano={18} />
-      <span aria-hidden="true">{valor ? opciones.find((o) => o.valor === valor)?.texto : sinEscoger}</span>
-      <Dibujo nombre="abrir" tamano={16} />
-      <Lista aria-label={etiqueta} opciones={opciones} valor={valor} alCambiar={alCambiar} />
-    </label>
-  );
-}

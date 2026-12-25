@@ -7,6 +7,7 @@ import { finanzas } from './datos';
 import { juntar, type Junta } from './juntar';
 import { leerFinanzas, sinTocar, type Descartados } from './leer';
 import { filasTotales, loDanado, loNuevo } from './paraTraer';
+import { recibe } from './recibe';
 import type { DatosFinanzas } from './tipos';
 
 export const ficha: Ficha<DatosFinanzas, Descartados> = {
@@ -38,6 +39,7 @@ export const ficha: Ficha<DatosFinanzas, Descartados> = {
   vacio: sinTocar,
 
   comparte,
+  recibe,
 
   vieneDe: 'mis-finanzas',
   juntar,

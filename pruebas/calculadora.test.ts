@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { conSignos, escrita, pulsar, valorDe } from '../src/modulos/finanzas/calculadora';
+import { conSignos, escrita, pulsar, valorDe } from '../src/base/calculadora';
 
 const teclear = (...teclas: string[]) => teclas.reduce(pulsar, '');
 

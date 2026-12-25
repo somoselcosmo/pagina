@@ -1,6 +1,7 @@
 import { useDeferredValue, useState } from 'react';
 import { diasDelMes, fechaCercana, mesDe, mesEnFrase, sumarMeses } from '../../base/fechas';
 import { porciento } from '../../base/formato';
+import { FichaCuenta } from '../../piezas/EscogerCuenta';
 import Seccion from '../../piezas/Seccion';
 import Segmento from '../../piezas/Segmento';
 import Marranito from '../dibujos/Marranito';
@@ -8,7 +9,7 @@ import { aspectoDe, Ficha, FichaCategoria } from './categorias';
 import { useFinanzas } from './contexto';
 import { avanceMeta, delMes, ordenar, porCategoria, presupuestosDelMes, saldo, ultimosMeses } from './cuentas';
 import FilaRenglon from './FilaRenglon';
-import { COLOR_CUENTA, delMesSeDice, DIBUJO_CUENTA } from './frases';
+import { delMesSeDice } from './frases';
 import Grafica from './Grafica';
 import { estaVacio } from './leer';
 import Linea from './Linea';
@@ -79,7 +80,7 @@ function Tengo() {
           {datos.cuentas.map((c) => (
             <li key={c.id}>
               <button type="button" onClick={() => abrir({ que: 'cuenta', id: c.id })}>
-                <Ficha nombre={c.nombre} icono={DIBUJO_CUENTA[c.clase]} color={COLOR_CUENTA[c.clase]} tamano={18} />
+                <FichaCuenta clase={c.clase} tamano={18} />
                 <span>
                   {c.nombre} <strong>{p.plata(saldo(datos, hoy, c.id))}</strong>
                 </span>

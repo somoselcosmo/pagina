@@ -21,8 +21,6 @@ export const CLASES: readonly { valor: ClaseCuenta; texto: string }[] = [
   { valor: 'ahorro', texto: 'Ahorros' },
   { valor: 'tarjeta', texto: 'Tarjeta de crédito' },
 ];
-export const DIBUJO_CUENTA = { efectivo: 'billete', banco: 'banco', ahorro: 'ahorro', tarjeta: 'tarjeta' } as const;
-export const COLOR_CUENTA = { efectivo: 'verde', banco: 'azul', ahorro: 'dorado', tarjeta: 'morado' } as const;
 
 const DEL_QUE_CORRE = { gastado: 'Llevas gastado', quedan: 'Te quedan', sobran: 'Quedan', pasado: 'Te pasaste por' };
 const DEL_QUE_PASO = { gastado: 'Gastaste', quedan: 'Te quedaron', sobran: 'Quedaron', pasado: 'Te pasaste por' };

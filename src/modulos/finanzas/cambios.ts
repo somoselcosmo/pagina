@@ -8,7 +8,7 @@ import { saldo } from './cuentas';
 
 /*
  * Los cambios que se pueden hacer. Cada función recibe los datos y devuelve otros nuevos, sin tocar los de antes y
- * dejando intacto lo que no cambia: con eso, deshacer.ts sabe qué devolver.
+ * dejando intacto lo que no cambia: con eso, src/base/deshacer.ts sabe qué devolver.
  */
 
 // ---------- Movimientos ----------

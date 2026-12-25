@@ -9,12 +9,14 @@
 type Cosa<X extends Record<string, string | number | boolean>> = Readonly<{ id: string } & X>;
 
 export interface Asuntos {
-  /** La plata que salió o entró. Pasarla de una cuenta a otra no cuenta. */
-  movimientos: Cosa<{ fecha: string; tipo: 'gasto' | 'ingreso'; monto: number; categoria: string; nota: string }>;
+  /** La plata que salió o entró. Pasarla de una cuenta a otra no cuenta. `cuenta` es el id de una de las de «cuentas», o '' */
+  movimientos: Cosa<{ fecha: string; tipo: 'gasto' | 'ingreso'; monto: number; categoria: string; nota: string; cuenta: string }>;
   /** Cómo va este mes cada categoría que tiene límite de gasto. `queda` es negativo si ya se pasó. */
   limites: Cosa<{ categoria: string; limite: number; gastado: number; queda: number }>;
   /** Lo que viene por pagar o por recibir: de cada uno, la próxima fecha o, si hay atrasadas, la más vieja. */
   pagos: Cosa<{ fecha: string; nombre: string; tipo: 'gasto' | 'ingreso'; monto: number }>;
+  /** Dónde está la plata, si está separada. Sin decir cuánta hay. */
+  cuentas: Cosa<{ nombre: string; clase: 'efectivo' | 'banco' | 'ahorro' | 'tarjeta' }>;
 
   // Los que siguen son datos de salud: el módulo que los mire lo dice en la Tienda.
   /** Lo que se comió */
@@ -26,9 +28,29 @@ export interface Asuntos {
 }
 
 export type Asunto = keyof Asuntos;
+export type ClaseCuenta = Asuntos['cuentas']['clase'];
 
 interface Colgar<D, T extends Asunto> {
   de(datos: D, hoy: string): Asuntos[T][];
 }
 /** Lo que cuelga un módulo: cómo sale cada asunto de sus datos. Va en su ficha. */
 export type Comparte<D> = { [T in Asunto]?: Colgar<D, T>['de'] };
+
+/**
+ * Lo que un módulo le puede pedir a otro que anote (encargos.ts). Es lo único que uno puede poner en lo de otro, y solo
+ * porque la persona lo pidió. Quien lo recibe lo anota a su manera, como si se hubiera escrito ahí.
+ */
+export interface Encargos {
+  /** Plata que se gastó. `cuenta` es el id de una de las de «cuentas», o '' si no se escogió. */
+  gasto: Cosa<{ fecha: string; monto: number; categoria: string; nota: string; cuenta: string }>;
+}
+
+export type Encargo = keyof Encargos;
+
+interface Recibir<D, E extends Encargo> {
+  anotar(datos: D, x: Encargos[E]): D;
+  /** Lo quita, si sigue ahí. Lo demás queda igual. */
+  quitar(datos: D, id: string): D;
+}
+/** Los encargos que recibe un módulo. Va en su ficha. */
+export type Recibe<D> = { [E in Encargo]?: Recibir<D, E> };
