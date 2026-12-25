@@ -1,0 +1,50 @@
+import { mayuscula } from '../../base/fechas';
+import { cuantos, enLista } from '../../base/formato';
+import Matera, { FLORECIDA } from '../dibujos/Matera';
+import type { Ficha } from '../ficha';
+import { habitos } from './datos';
+import { juntar } from './juntar';
+import { estaVacio, leerHabitos, type Descartados } from './leer';
+import { enPartes, filasTotales, loQueHay } from './paraTraer';
+import './porFuera.css';
+import type { DatosHabitos } from './tipos';
+
+export const ficha: Ficha<DatosHabitos, Descartados> = {
+  nombre: 'Hábitos',
+  frase: 'Lo que quieres hacer cada día. Cada hábito es una flor, y se abre cuando lo cumples.',
+  estado: 'listo',
+  hace: [
+    'Escribes como hablas, «leer 20 minutos de noche», y queda en su momento del día',
+    'Lo tocas y ya: se marca también desde Inicio, sin entrar',
+    'Si fallas un día, la racha te espera. Solo vuelve a empezar si fallas dos seguidos',
+    'El agua que anotas en Alimentación y los gastos de Finanzas se marcan solos',
+    'Cada mes siembras una matera, y la anterior queda en tu repisa',
+  ],
+  guarda:
+    'Tus hábitos y los días en que los cumples. Si pones uno que se marque solo, mira y guarda cuántos vasos de agua anotaste cada día en Alimentación, o si ese día anotaste algo en Finanzas, sin mirar cuánto. Nada de eso sale de tu celular.',
+
+  Dibujo: ({ aLapiz, parte, veces }) => (aLapiz ? <Matera flores={FLORECIDA} parte={parte} /> : <Matera flores={FLORECIDA} parte={1} desde={1} cara="feliz" veces={veces} />),
+  forma: '300 / 400',
+  dibujoAfuera: '.matera',
+  dibujoAdentro: '.contenido .matera',
+
+  codigo: () => import('./paquete-habitos'),
+  entrada: 'hoy',
+
+  cajon: habitos,
+  leer: leerHabitos,
+  vacio: estaVacio,
+
+  juntar,
+  loNuevo: ({ nuevos }) => enPartes(nuevos as Record<'habitos' | 'dias', number>),
+  loDanado: enPartes,
+  filas: filasTotales,
+  cuanto: (d) => cuantos(d.habitos.length, 'hábito', 'hábitos'),
+  enUnaLinea: (d) => mayuscula(enLista(loQueHay(d))),
+  ver: 'Ver mis hábitos',
+
+  alBorrar: (d) => {
+    const hay = loQueHay(d);
+    return { hay, dice: hay.length ? `Se borra de este celular: ${enLista(hay)}.` : 'No hay ningún hábito sembrado.' };
+  },
+};

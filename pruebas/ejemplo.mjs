@@ -1,7 +1,7 @@
 /*
  * Datos INVENTADOS para probar la app: seis meses de gastos e ingresos, límites, metas y
  * deudas, con la misma forma que guarda Mis Finanzas; seis semanas de comidas, agua, peso y
- * suplementos; y dos meses de mercado. Siempre salen iguales para una misma fecha.
+ * suplementos; dos meses de mercado, y siete meses de hábitos. Siempre salen iguales para una misma fecha.
  */
 
 const dos = (n) => String(n).padStart(2, '0');
@@ -233,6 +233,41 @@ export function ejemploMercado(hoy, { lista = 'casa' } = {}) {
     }
   }
   return { version: 1, cosas, compras };
+}
+
+const DE_HABITOS = [
+  // nombre, momento, forma, color, meta, quién lo marca, hace cuántos días se sembró, qué tan seguido se cumple, racha, el día que se le perdonó, hoy
+  ['Tender la cama', 'manana', 'sol', 'dorado', 1, '', 200, 0.95, 23, 0, 1],
+  ['Caminar 20 minutos', 'manana', 'margarita', 'naranja', 1, '', 171, 0.62, 8, 0, 1],
+  ['Tomar agua', 'dia', 'cinco', 'azul', 8, 'agua', 200, 0.6, 3, 0, 5],
+  ['Anotar mis gastos', 'dia', 'estrella', 'morado', 1, 'gastos', 121, 0.72, 5, 0, 1],
+  ['Leer 20 minutos', 'noche', 'corazon', 'rosado', 1, '', 142, 0.66, 12, 7, 0],
+];
+
+/**
+ * Siete meses de hábitos. `como` dice cómo va hoy: 'hoy' (tres de cinco), 'todo' (todos hechos) o 'nada' (todavía no se ha usado).
+ * @returns {any}
+ */
+export function ejemploHabitos(hoy, { como = 'hoy' } = {}) {
+  if (como === 'nada') return { version: 1, habitos: [] };
+  const suerte = azar(23);
+  const habitos = DE_HABITOS.map(([nombre, rato, forma, color, meta, solo, hace, parte, racha, falla, deHoy], i) => {
+    const dias = {};
+    for (let n = hace; n > 0; n--) {
+      const bien = suerte() < parte;
+      const enRacha = n <= racha + (falla ? 1 : 0);
+      if (enRacha ? n !== falla : bien && n > racha + (falla ? 3 : 2)) dias[correr(hoy, -n)] = meta;
+      else if (meta > 1) dias[correr(hoy, -n)] = 1 + Math.floor(suerte() * (meta - 1));
+    }
+    const lleva = como === 'todo' ? meta : deHoy;
+    if (lleva) dias[hoy] = lleva;
+    return {
+      id: `ha-${i}`, nombre, rato, forma, color, solo,
+      planes: [{ desde: correr(hoy, -hace), dias: [0, 1, 2, 3, 4, 5, 6], veces: 0, meta }],
+      hasta: '', hechos: solo ? {} : dias, vistos: solo ? dias : {},
+    };
+  });
+  return { version: 1, habitos };
 }
 
 /** Los mismos datos de comida, como los guarda Avocado en su copia. */

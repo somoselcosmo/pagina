@@ -1,0 +1,254 @@
+import { useRef, useState, type MouseEvent, type ReactNode } from 'react';
+import { cuantos, limpiar } from '../../../base/formato';
+import { vibrar } from '../../../piezas/avisos';
+import { CampoTexto } from '../../../piezas/Campo';
+import Hoja from '../../../piezas/Hoja';
+import Icono from '../../../piezas/Icono';
+import Pie from '../../../piezas/Pie';
+import Flor, { type CualFlor } from '../../dibujos/Flor';
+import { cambiarHabito, nuevoHabito, quitarHabito, sembrar, type LoSuyo } from '../cambios';
+import { useHabitos, useSolos } from '../contexto';
+import { planActual, RATOS } from '../cuentas';
+import { entender } from '../entender';
+import { floresLibres } from '../flores';
+import { Propuestas } from '../Hoy';
+import Redondel from '../Redondel';
+import { cuando, deCuantas, DIAS, esDeVasos, LETRAS } from '../textos';
+import { LARGO, MAX_META, TODOS_LOS_DIAS, type Habito } from '../tipos';
+
+/** Uno nuevo: se escribe como se dice y se ve cómo va a quedar. */
+export function HojaSembrar({ texto: yaDice = '', alCerrar }: { texto?: string; alCerrar: () => void }) {
+  const { datos, hoy, cambiar, ir } = useHabitos();
+  const solos = useSolos();
+  const [texto, setTexto] = useState(yaDice);
+  /** Lo que se escoge tocando manda sobre lo que se entendió. */
+  const [escogido, setEscogido] = useState<Partial<LoSuyo>>({});
+  const [flores] = useState(() => floresLibres(datos));
+  const campo = useRef<HTMLInputElement>(null);
+  const dicho = entender(texto);
+  const suyo: LoSuyo | null = dicho && { ...dicho, ...flores[0], ...escogido, solo: escogido.solo ?? (solos.includes(dicho.solo) ? dicho.solo : '') };
+  const guardar = async () => {
+    if (!suyo) return campo.current?.focus();
+    if (!(await cambiar((d) => sembrar(d, nuevoHabito(suyo, hoy))))) return;
+    vibrar();
+    ir('hoy');
+    alCerrar();
+  };
+  /** Lo que se toca mientras se escribe no cierra el teclado. */
+  const sigueEscribiendo = (e: MouseEvent) => e.preventDefault();
+  return (
+    <Hoja
+      titulo="¿Qué quieres hacer?"
+      clase="modulo-habitos h-hoja-sembrar"
+      alCerrar={alCerrar}
+      foco={yaDice ? undefined : campo}
+      aMedias={texto.trim() !== ''}
+      pie={
+        <form
+          className="h-escribir"
+          onSubmit={(e) => {
+            e.preventDefault();
+            guardar();
+          }}
+        >
+          <input
+            ref={campo}
+            type="text"
+            aria-label="Qué quieres hacer"
+            placeholder="Leer 20 minutos de noche"
+            value={texto}
+            onChange={(e) => setTexto(e.target.value)}
+            maxLength={120}
+            autoComplete="off"
+            autoCapitalize="sentences"
+            enterKeyHint="done"
+          />
+          <button type="submit" disabled={!suyo} onMouseDown={sigueEscribiendo} aria-label="Sembrar">
+            <Icono nombre="listo" tamano={26} grosor={2.8} />
+          </button>
+        </form>
+      }
+    >
+      {suyo ? (
+        <Escoger
+          suyo={suyo}
+          alCambiar={(x) => setEscogido((y) => ({ ...y, ...x }))}
+          flores={flores}
+          sePuedeSolo={dicho!.solo !== '' && solos.includes(dicho!.solo) ? dicho!.solo : ''}
+          arriba={
+            <div aria-live="polite">
+              <p className="ayuda">Así va a quedar:</p>
+              <AsiQueda suyo={suyo} />
+            </div>
+          }
+        />
+      ) : (
+        <div>
+          <p className="ayuda">Escríbelo como lo dirías, con la hora o los días si quieres. O toca uno para empezar:</p>
+          <Propuestas datos={datos} cuantas={8} alEscoger={setTexto} />
+        </div>
+      )}
+    </Hoja>
+  );
+}
+
+/** Cambiar uno que ya está sembrado. Lo que ya se cumplió no se toca. */
+export function HojaCambiar({ h, alCerrar }: { h: Habito; alCerrar: () => void }) {
+  const { datos, hoy, cambiar } = useHabitos();
+  const solos = useSolos();
+  const { dias, veces, meta } = planActual(h);
+  const [suyo, setSuyo] = useState<LoSuyo>({ nombre: h.nombre, rato: h.rato, forma: h.forma, color: h.color, solo: h.solo, dias, veces, meta });
+  const [flores] = useState(() => floresLibres(datos, h));
+  const poner = (x: Partial<LoSuyo>) => setSuyo((y) => ({ ...y, ...x }));
+  const podria = h.solo || entender(suyo.nombre)?.solo || '';
+  const guardar = async () => {
+    const nombre = limpiar(suyo.nombre) || h.nombre;
+    if (await cambiar((d) => cambiarHabito(d, h.id, { ...suyo, nombre }, hoy))) alCerrar();
+  };
+  return (
+    <Hoja
+      titulo={`Cambiar ${h.nombre}`}
+      clase="modulo-habitos h-hoja-cambiar"
+      alCerrar={alCerrar}
+      cabeza={
+        <div>
+          <h2>Cambiar</h2>
+        </div>
+      }
+      pie={<Pie texto="Guardar" alGuardar={guardar} eliminar={{ etiqueta: 'Quitar este hábito', accion: () => cambiar((d) => quitarHabito(d, h.id, hoy), `Quitaste ${h.nombre}`) }} />}
+    >
+      <Escoger
+        suyo={suyo}
+        alCambiar={poner}
+        flores={flores}
+        sePuedeSolo={podria && (solos.includes(podria) || h.solo) ? podria : ''}
+        arriba={<CampoTexto etiqueta="Nombre" valor={suyo.nombre} alCambiar={(nombre) => poner({ nombre })} maximo={LARGO.nombre} />}
+      />
+    </Hoja>
+  );
+}
+
+function AsiQueda({ suyo }: { suyo: LoSuyo }) {
+  return (
+    <div className="h-queda">
+      <Redondel h={suyo} hecho={false} />
+      <span className="fila-texto">
+        <span className="fila-titulo">{suyo.nombre}</span>
+        <span className="fila-nota">
+          {cuando(suyo, suyo.rato)}
+          {suyo.meta > 1 && `, ${deCuantas(suyo, suyo.meta)}`}
+        </span>
+      </span>
+      <span className="h-queda-flor" key={suyo.forma + suyo.color}>
+        <Flor forma={suyo.forma} color={suyo.color} />
+      </span>
+    </div>
+  );
+}
+
+interface PropsEscoger {
+  suyo: LoSuyo;
+  alCambiar: (x: Partial<LoSuyo>) => void;
+  flores: readonly CualFlor[];
+  /** Lo que otro módulo puede marcar solo */
+  sePuedeSolo: Habito['solo'];
+  arriba: ReactNode;
+}
+
+/** Cada cuánto, su flor, en qué momento y cuántas veces. */
+function Escoger({ suyo, alCambiar, flores, sePuedeSolo, arriba }: PropsEscoger) {
+  const { dias, veces, meta } = suyo;
+  const [porDias, setPorDias] = useState(false);
+  const modo = veces ? 'veces' : porDias || dias.length < 7 ? 'dias' : 'todos';
+  const escoger = (m: typeof modo) => {
+    setPorDias(m === 'dias');
+    alCambiar(m === 'veces' ? { dias: [], veces: veces || 3 } : { dias: dias.length && m === 'dias' ? dias : [...TODOS_LOS_DIAS], veces: 0 });
+  };
+  /** Sin ningún día no hay hábito: el último no se deja quitar. */
+  const ponerDia = (n: number) => {
+    const quedan = TODOS_LOS_DIAS.filter((x) => (x === n ? !dias.includes(n) : dias.includes(x)));
+    if (quedan.length) alCambiar({ dias: quedan });
+  };
+  const pildora = (texto: string, si: boolean, alTocar: () => void) => (
+    <button type="button" className="opcion" aria-pressed={si} onClick={alTocar}>
+      {texto}
+    </button>
+  );
+  const vasos = esDeVasos(suyo);
+  return (
+    <>
+      {arriba}
+      {sePuedeSolo && (
+        <label className="interruptor h-solo">
+          <span>
+            Se marca solo
+            <small>{sePuedeSolo === 'agua' ? 'Con el agua que anotas en Alimentación' : 'Cuando anotas algo en Finanzas'}</small>
+          </span>
+          <input type="checkbox" role="switch" checked={suyo.solo !== ''} onChange={(e) => alCambiar({ solo: e.target.checked ? sePuedeSolo : '' })} />
+        </label>
+      )}
+      <div>
+        <h3>Cada cuánto</h3>
+        <div className="opciones" role="group" aria-label="Cada cuánto">
+          {pildora('Todos los días', modo === 'todos', () => escoger('todos'))}
+          {pildora('Escoger días', modo === 'dias', () => escoger('dias'))}
+          {pildora('Unas veces por semana', modo === 'veces', () => escoger('veces'))}
+        </div>
+        {modo === 'dias' && (
+          <div className="h-siete" role="group" aria-label="Qué días">
+            {LETRAS.map((l, i) => (
+              <button type="button" key={i} aria-pressed={dias.includes(i)} onClick={() => ponerDia(i)} aria-label={DIAS[i]}>
+                <span>{l}</span>
+              </button>
+            ))}
+          </div>
+        )}
+        {modo === 'veces' && <Paso valor={veces} desde={1} hasta={6} alCambiar={(n) => alCambiar({ veces: n })} dice={cuantos(veces, 'vez por semana', 'veces por semana')} que="veces por semana" />}
+      </div>
+      <div>
+        <h3>Su flor</h3>
+        <div className="filtros h-flores" role="group" aria-label="Su flor">
+          {flores.map((f) => (
+            <button type="button" key={f.forma + f.color} aria-pressed={f.forma === suyo.forma && f.color === suyo.color} onClick={() => alCambiar(f)} aria-label={`${NOMBRE_FORMA[f.forma]} ${f.color}`}>
+              <Flor {...f} />
+            </button>
+          ))}
+        </div>
+      </div>
+      <div>
+        <h3>En qué momento</h3>
+        <div className="opciones" role="group" aria-label="En qué momento">
+          {RATOS.map((r) => (
+            <button type="button" key={r.id} className="opcion" aria-pressed={suyo.rato === r.id} onClick={() => alCambiar({ rato: r.id })}>
+              <Icono nombre={r.icono} tamano={18} />
+              {r.nombre}
+            </button>
+          ))}
+        </div>
+      </div>
+      <div>
+        <h3>{vasos ? 'Cuántos vasos al día' : 'Cuántas veces al día'}</h3>
+        <Paso valor={meta} desde={1} hasta={MAX_META} alCambiar={(n) => alCambiar({ meta: n })} dice={deCuantas(suyo, meta)} que={vasos ? 'vasos' : 'veces'} />
+      </div>
+    </>
+  );
+}
+
+const NOMBRE_FORMA: Record<CualFlor['forma'], string> = { corazon: 'Flor de corazones', cinco: 'Flor de cinco pétalos', sol: 'Girasol', estrella: 'Estrella', margarita: 'Margarita' };
+
+/** Menos, cuántas, más. */
+function Paso({ valor, desde, hasta, alCambiar, dice, que }: { valor: number; desde: number; hasta: number; alCambiar: (n: number) => void; dice: string; que: string }) {
+  return (
+    <div className="h-contar h-contar-suave">
+      <button type="button" onClick={() => alCambiar(valor - 1)} disabled={valor <= desde} aria-label={`Menos ${que}`}>
+        <Icono nombre="menos" grosor={2.6} />
+      </button>
+      <p aria-live="polite">
+        <span key={valor}>{dice}</span>
+      </p>
+      <button type="button" onClick={() => alCambiar(valor + 1)} disabled={valor >= hasta} aria-label={`Más ${que}`}>
+        <Icono nombre="mas" grosor={2.6} />
+      </button>
+    </div>
+  );
+}

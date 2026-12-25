@@ -42,22 +42,41 @@
   --b-hondo: transparent;
 }
 
+.a-lapiz .matera {
+  --f-pista: var(--lapiz);
+  --f-tinta: var(--lapiz);
+  --f-claro: transparent;
+  --f-hondo: transparent;
+}
+
 /* Lo que va detrás de la tela, a lápiz se vería a través de ella. */
-.a-lapiz :is(.cosa, .b-costura, .b-brillo) {
+.a-lapiz :is(.cosa, .b-costura, .b-brillo, .f-costura, .f-brillo, .f-mejilla, .f-tallo.f-claro) {
   display: none;
 }
 
-.a-lapiz .b-ojo {
+.a-lapiz :is(.b-ojo, .f-ojo) {
   fill: var(--lapiz);
 }
 
-.a-lapiz :is(.m-pista, .m-tinta, .m-ranura, .a-pista, .a-semilla, .b-pista, .b-tinta, .b-asa) {
+/* Las flores van unas encima de otras: por dentro son del color de la hoja, para que cada una tape lo de atrás. */
+.a-lapiz .f-flor :is(g, path, circle),
+.a-lapiz .f-hoja {
+  fill: var(--papel, var(--panel));
+}
+
+.a-lapiz :is(.f-flor :is(path, circle), .f-hoja, .f-tallo) {
+  stroke: var(--lapiz);
+  stroke-width: 1.5px;
+  vector-effect: non-scaling-stroke;
+}
+
+.a-lapiz :is(.m-pista, .m-tinta, .m-ranura, .a-pista, .a-semilla, .b-pista, .b-tinta, .b-asa, .f-pista, .f-tinta) {
   stroke-width: 2px;
   vector-effect: non-scaling-stroke;
 }
 
 /* La cola y la oreja del marranito, como la cara, van en línea seguida: en rayitas no se entienden. */
-.a-lapiz :is(.m-pista ~ .m-pista, .a-pista, .a-semilla, .b-borde) {
+.a-lapiz :is(.m-pista ~ .m-pista, .a-pista, .a-semilla, .b-borde, .f-borde) {
   stroke-dasharray: 5 6;
   stroke-linecap: round;
 }
@@ -67,11 +86,11 @@
 }
 
 /* Mientras baja, un trazo le va dando la vuelta. */
-.personaje :is(.m-avance, .a-avance, .b-avance) {
+.personaje :is(.m-avance, .a-avance, .b-avance, .f-avance) {
   --vivo-lapiz: var(--principal-texto);
 }
 
-.a-lapiz :is(.m-avance, .a-avance, .b-avance) {
+.a-lapiz :is(.m-avance, .a-avance, .b-avance, .f-avance) {
   stroke: var(--vivo-lapiz);
   stroke-dasharray: 22 78;
   animation: rodear 1.3s linear infinite;

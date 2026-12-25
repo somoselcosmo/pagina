@@ -1,0 +1,37 @@
+/* Los colores de Hábitos: barro. Adentro, en su tarjeta de Inicio, en la Tienda y en sus hojas. */
+
+.modulo-habitos {
+  --fondo: #fcf2eb;
+  --panel: #ffffff;
+  --panel-suave: #f6e4d9;
+  --texto: #361d12;
+  --texto-2: #755646;
+  --linea: #f3e3d9;
+  --linea-fuerte: #dcbba8;
+  --borde: #957565;
+  --principal: #97431d;
+  --sobre-principal: #ffffff;
+  --principal-texto: #8c3e1a;
+  --principal-suave: #fbe3d5;
+  --vivo: #b9541f;
+  --segmento: #ffffff;
+
+  color: var(--texto);
+}
+
+:root[data-tema='oscuro'] .modulo-habitos {
+  --fondo: #19110c;
+  --panel: #291d16;
+  --panel-suave: #3e2d23;
+  --texto: #faede4;
+  --texto-2: #ccb1a1;
+  --linea: #3f2e24;
+  --linea-fuerte: #694e3f;
+  --borde: #9b7f6f;
+  --principal: #f4a87e;
+  --sobre-principal: #2d1509;
+  --principal-texto: #f9ba97;
+  --principal-suave: #4a2e1f;
+  --vivo: #f4a87e;
+  --segmento: #5f4535;
+}

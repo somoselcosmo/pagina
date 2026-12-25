@@ -1,0 +1,65 @@
+import { DatosMasNuevos } from '../../base/cajon';
+import { lista, numero, objeto, repartidorDeIds, texto } from '../../base/crudo';
+import { esFecha } from '../../base/fechas';
+import { esColorFlor, esForma } from '../dibujos/Flor';
+import { MAX_META, TODOS_LOS_DIAS, type DatosHabitos, type Habito, type Plan, type Rato, type Solo } from './tipos';
+
+export type Descartados = Record<'habitos' | 'dias', number>;
+
+const entre = (n: number, menor: number, mayor: number) => Math.min(mayor, Math.max(menor, Math.round(n)));
+
+function unPlan(x: unknown): Plan[] {
+  const p = objeto(x);
+  if (!esFecha(p.desde)) return [];
+  const dias = TODOS_LOS_DIAS.filter((n) => lista(p.dias).includes(n));
+  const veces = dias.length ? 0 : entre(numero(p.veces), 0, 7);
+  // Todas las de la semana son todos los días.
+  const deSiempre = veces === 7 || !(dias.length || veces);
+  return [{ desde: p.desde, dias: deSiempre ? [...TODOS_LOS_DIAS] : dias, veces: deSiempre ? 0 : veces, meta: entre(numero(p.meta), 1, MAX_META), ...(p.pausa === true && { pausa: true }) }];
+}
+
+/** Los planes en orden, uno solo por día. */
+const enOrden = (l: Plan[]) => [...new Map(l.map((p) => [p.desde, p])).values()].sort((a, b) => (a.desde < b.desde ? -1 : 1));
+
+export function leerHabitos(crudo: unknown): { datos: DatosHabitos; descartados: Descartados } {
+  const d = objeto(crudo);
+  if (numero(d.version) > 1) throw new DatosMasNuevos();
+  const descartados: Descartados = { habitos: 0, dias: 0 };
+  const unId = repartidorDeIds();
+  /** Cuántas veces en cada día. Lo que no sea un día, o no tenga nada, no va. */
+  const dias = (x: unknown): Record<string, number> => {
+    const l = Object.entries(objeto(x));
+    const buenos = l.filter(([fecha, n]) => esFecha(fecha) && numero(n) >= 1).map(([fecha, n]): [string, number] => [fecha, entre(numero(n), 1, 99)]);
+    descartados.dias += l.length - buenos.length;
+    return Object.fromEntries(buenos);
+  };
+  const habitos: Habito[] = [];
+  for (const x of lista(d.habitos)) {
+    const h = objeto(x);
+    const nombre = texto(h.nombre);
+    const [hechos, vistos] = [dias(h.hechos), dias(h.vistos)];
+    const primero = Object.keys({ ...hechos, ...vistos }).sort()[0];
+    const planes = enOrden(lista(h.planes).flatMap(unPlan));
+    // Sin saber desde cuándo, se cuenta desde lo primero que se marcó.
+    if (!planes.length && primero) planes.push(...unPlan({ desde: primero }));
+    if (!nombre || !planes.length) {
+      descartados.habitos++;
+      continue;
+    }
+    habitos.push({
+      id: unId(h.id, `sin-id-${nombre}`),
+      nombre,
+      rato: h.rato === 'manana' || h.rato === 'noche' ? (h.rato as Rato) : 'dia',
+      forma: esForma(h.forma) ? h.forma : 'corazon',
+      color: esColorFlor(h.color) ? h.color : 'rosado',
+      solo: h.solo === 'agua' || h.solo === 'gastos' ? (h.solo as Solo) : '',
+      planes,
+      hasta: esFecha(h.hasta) ? h.hasta : '',
+      hechos,
+      vistos,
+    });
+  }
+  return { datos: { version: 1, habitos }, descartados };
+}
+
+export const estaVacio = (d: DatosHabitos) => !d.habitos.length;

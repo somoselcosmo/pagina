@@ -1,0 +1,98 @@
+import type { ReactNode } from 'react';
+import { sinTildes } from '../../base/formato';
+import Icono, { type NombreIcono } from '../../piezas/Icono';
+
+/** El dibujito de cada hábito sale de su nombre: no hay que escogerlo. Van sobre un cuadro de 24, como los de la app. */
+const PROPIOS = {
+  libro: <path d="M12 6.8C10 5.2 7 4.7 3.8 5v13.2c3.2-.3 6.2.2 8.2 1.8 2-1.6 5-2.1 8.2-1.8V5C17 4.7 14 5.2 12 6.8zM12 6.8V20" />,
+  cama: <path d="M3.5 19v-6.2a2 2 0 0 1 2-2h13a2 2 0 0 1 2 2V19M3.5 16.2h17M5.5 10.8V7a1.8 1.8 0 0 1 1.8-1.8h9.4A1.8 1.8 0 0 1 18.5 7v3.8M9 10.8V9h6v1.8" />,
+  zapato: <path d="M3.5 8.2c1.8 1.3 3.7 1 5-.9l4.3 4.5c1 1 2.3 1.5 3.7 1.7l1.6.2a2.7 2.7 0 0 1 2.4 2.7v1.8H3.5zM3.5 15.3h17M10.3 11.2l1.7-1.3" />,
+  pesa: <path d="M6.8 7.2v9.6M3.6 9.4v5.2M17.2 7.2v9.6M20.4 9.4v5.2M6.8 12h10.4" />,
+  bici: (
+    <>
+      <circle cx="5.8" cy="15.8" r="3.6" />
+      <circle cx="18.2" cy="15.8" r="3.6" />
+      <path d="M5.8 15.8 9.6 8.8h5.6l3 7M9.6 8.8l3 7H5.8M15.2 8.8 14.3 6h2.6M8 6.3h2.9" />
+    </>
+  ),
+  loto: (
+    <>
+      <circle cx="12" cy="5.6" r="2.2" />
+      <path d="M12 10.2v4M12 10.6c-2.6.4-4.1 2.3-5.3 4.8M12 10.6c2.6.4 4.1 2.3 5.3 4.8M4 19.2c3 .4 5.7-.6 8-2.9 2.3 2.3 5 3.3 8 2.9" />
+    </>
+  ),
+  telefono: <path d="M6.6 3.8 9 4.3l1.3 3.9-1.9 1.5a11.5 11.5 0 0 0 5.9 5.9l1.5-1.9 3.9 1.3.5 2.4a2 2 0 0 1-2 2.4C10.9 19.8 4.2 13.1 4.2 5.8a2 2 0 0 1 2.4-2z" />,
+  diente: <path d="M8 4.2c1.6 0 2.6.9 4 .9s2.4-.9 4-.9c2.4 0 4 2 4 4.6 0 2.2-.9 3.4-1.3 5.2-.5 2.4-.7 5.9-2.3 5.9-1.7 0-1.5-5.3-4.4-5.3s-2.7 5.3-4.4 5.3c-1.6 0-1.8-3.5-2.3-5.9C4.9 12.2 4 11 4 8.8c0-2.6 1.6-4.6 4-4.6z" />,
+  musica: (
+    <>
+      <path d="M9.2 17.4V5.9l10-2.1v11.6" />
+      <circle cx="6.8" cy="17.4" r="2.4" />
+      <circle cx="16.8" cy="15.4" r="2.4" />
+    </>
+  ),
+  globo: <path d="M5.5 4.8h13A1.7 1.7 0 0 1 20.2 6.5v8a1.7 1.7 0 0 1-1.7 1.7h-6.8L7.4 20v-3.8H5.5a1.7 1.7 0 0 1-1.7-1.7v-8a1.7 1.7 0 0 1 1.7-1.7zM8 8.9h8M8 12.3h5" />,
+  hoja: <path d="M12 20.3v-8M12 14.8C7.5 15.3 5 12.8 4.5 7.8 9 7.3 11.7 9.8 12 14.8zM12 12.3c.2-4 2.5-6.6 7.5-7 .3 4.8-2.7 7.3-7.5 7" />,
+  huella: (
+    <>
+      <circle cx="6.6" cy="10.4" r="1.7" />
+      <circle cx="10" cy="6.5" r="1.7" />
+      <circle cx="14" cy="6.5" r="1.7" />
+      <circle cx="17.4" cy="10.4" r="1.7" />
+      <path d="M12 11.8c-2.6 0-4.9 2.7-4.9 5 0 1.7 1.2 2.5 2.5 2.5 1 0 1.5-.5 2.4-.5s1.4.5 2.4.5c1.3 0 2.5-.8 2.5-2.5 0-2.3-2.3-5-4.9-5z" />
+    </>
+  ),
+  brillo: <path d="M10.5 4.2l1.7 4.6 4.6 1.7-4.6 1.7-1.7 4.6-1.7-4.6-4.6-1.7 4.6-1.7zM18 14.8l.9 2.3 2.3.9-2.3.9-.9 2.3-.9-2.3-2.3-.9 2.3-.9z" />,
+  sin: (
+    <>
+      <circle cx="12" cy="12" r="8.4" />
+      <path d="M6.1 6.1l11.8 11.8" />
+    </>
+  ),
+  ducha: <path d="M4.5 20V7.2a3 3 0 0 1 6-.3M7.3 9.8a3.3 3.3 0 0 1 6.5-1.7zM11.5 13v1.5M15 11.5V13M14 16.5V18M18 14.5V16M17.5 19v1.2" />,
+} satisfies Record<string, ReactNode>;
+
+type Cual = keyof typeof PROPIOS | NombreIcono;
+
+/** Se mira de arriba abajo: lo que se deja de hacer va primero, para que «no ver el celular» no sea un celular. */
+const POR_PALABRA: readonly (readonly [Cual, RegExp])[] = [
+  ['sin', /^(?:no|dejar|evitar|cero|nada)\b|\bsin (?:azucar|dulces?|gaseosas?|fumar|alcohol|trago)|menos (?:azucar|dulces?)/],
+  ['celular', /celular|pantallas?|redes|instagram|tiktok|telefono lejos/],
+  ['pastilla', /pastillas?|vitaminas?|medicina|medicamentos?|remedios?|droga|suplementos?|creatina|colageno/],
+  ['gota', /\bagua\b|hidrat/],
+  ['hoja', /regar|matas?\b|plantas?|jardin|huerta/],
+  ['huella', /perr|gat[oa]|mascota/],
+  ['telefono', /llamar|telefono|hablar con|escribirle/],
+  ['billete', /gastos?|plata|cuentas|ahorr|finanzas|presupuesto/],
+  ['cama', /tender|\bcama\b/],
+  ['luna', /dormir|acostar|sueno|siesta/],
+  ['amanecer', /madrugar|levantar|despertar/],
+  ['diente', /dientes?|dental|cepill|enjuague/],
+  ['ducha', /duchar|banar|bano|ducha/],
+  ['zapato', /camin|trotar|correr|pasos|andar|pasear/],
+  ['bici', /bici|ciclo|spinning/],
+  ['loto', /medita|yoga|respir|estir|pilates|relaj|silencio|postura/],
+  ['pesa', /ejercicio|gimnasio|gym|pesas|entren|flexiones|sentadillas|abdominales|deporte|nadar|natacion|futbol|bailar|plancha/],
+  ['globo', /ingles|frances|portugues|aleman|italiano|idioma|palabras|vocabulario/],
+  ['musica', /guitarra|piano|cant|musica|instrumento|violin|bateria|ensay/],
+  ['lapiz', /escrib|diario|dibuj|pint|gratitud|agradec|anotar|carta/],
+  ['libro', /leer|libro|lectura|paginas?|estudi|biblia|repasar|tarea|curso/],
+  ['taza', /\bte\b|cafe|aromatica/],
+  ['alimentos', /frutas?|verduras?|ensalada|desayun|almorz|almuerzo|cenar|cena|comer|comida|saludable/],
+  ['restaurantes', /cocinar|preparar/],
+  ['sol', /\bsol\b|protector|bloqueador/],
+  ['brillo', /orden|limpi|lavar|barrer|trapear|aseo|recoger|loza|platos|organizar|crema|piel|cara|skincare/],
+  ['salud', /orar|rezar|misa|familia|mama|papa|hij[oa]s?|abrazar|amor/],
+  ['peso', /\bpeso\b|pesarme/],
+  ['calendario', /plane|agenda|semana/],
+  ['metas', /trabaj|proyecto|program|meta/],
+];
+
+export function cualIcono(nombre: string): Cual {
+  const n = sinTildes(nombre);
+  return POR_PALABRA.find(([, palabras]) => palabras.test(n))?.[0] ?? 'flor';
+}
+
+export function IconoHabito({ nombre }: { nombre: string }) {
+  const cual = cualIcono(nombre);
+  return Object.hasOwn(PROPIOS, cual) ? <Icono>{PROPIOS[cual as keyof typeof PROPIOS]}</Icono> : <Icono nombre={cual as NombreIcono} />;
+}

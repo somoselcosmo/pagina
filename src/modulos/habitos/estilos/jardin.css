@@ -1,0 +1,127 @@
+/* El jardín: la matera de este mes, y las de antes en su repisa. */
+
+.tarjeta.h-frente.h-creciendo {
+  grid-template-columns: minmax(0, 1fr) min(132px, 37vw);
+  gap: 0 10px;
+  margin-inline: 0;
+  padding: 14px 16px 12px;
+}
+
+.tarjeta > .h-alta {
+  grid-column: 1 / -1;
+  margin-top: 12px;
+  padding-top: 11px;
+  border-top: 1px solid var(--linea);
+  color: var(--texto-2);
+  font-size: 0.9375rem;
+  line-height: 1.35;
+}
+
+.h-alta b {
+  color: var(--texto);
+}
+
+.h-ano {
+  font-size: 0.9375rem;
+  font-weight: 700;
+}
+
+.tarjeta.h-repisas {
+  padding: 16px 10px 12px;
+}
+
+.h-repisa {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.tarjeta > .h-repisa + .h-repisa {
+  margin-top: 12px;
+}
+
+/* La tabla va entre la matera y su mes, y sigue derecho de una a otra. */
+.h-repisa > * {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  min-width: 0;
+  font-size: 0.875rem;
+  font-weight: 800;
+  line-height: 1.25;
+  text-align: center;
+}
+
+.h-repisa > *::before {
+  content: '';
+  order: 1;
+  width: 100%;
+  height: 9px;
+  margin-bottom: 8px;
+  background: #d9a884;
+  box-shadow: 0 4px 0 #b9835d;
+}
+
+:root[data-tema='oscuro'] .h-repisa > *::before {
+  background: #7a5641;
+  box-shadow: 0 4px 0 #573a2a;
+}
+
+.h-repisa > :first-child::before {
+  border-radius: 5px 0 0 5px;
+}
+
+.h-repisa > :last-child::before {
+  border-radius: 0 5px 5px 0;
+}
+
+.h-repisa > :only-child::before {
+  border-radius: 5px;
+}
+
+.h-repisa .matera {
+  z-index: 1;
+  width: min(82px, 88%);
+  margin-bottom: -2px;
+}
+
+.h-repisa > button > span {
+  order: 2;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+.h-repisa em {
+  order: 3;
+  color: var(--texto-2);
+  font-size: 0.8125rem;
+  font-style: normal;
+  font-weight: 600;
+}
+
+/* Todavía sin materas: el sitio de cada una. */
+.h-vacia .h-repisa > span {
+  color: var(--texto-2);
+}
+
+.h-vacia .h-repisa > span::before {
+  order: 0;
+}
+
+.h-vacia .h-repisa i {
+  order: -1;
+  width: 52px;
+  height: 58px;
+  margin-bottom: 0;
+  border: 2px dashed var(--linea-fuerte);
+  border-bottom: 0;
+  border-radius: 14px 14px 0 0;
+}
+
+.tarjeta > .h-repisa + p {
+  margin-top: 12px;
+  text-align: center;
+}
+
+.h-ver-todas {
+  margin-top: 14px;
+}

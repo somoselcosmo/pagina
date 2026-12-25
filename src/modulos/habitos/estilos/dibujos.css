@@ -1,0 +1,68 @@
+/* El redondel de cada hábito (Redondel.tsx): un aro con su dibujito que, al cumplirlo, se vuelve su flor. */
+
+.h-redondel {
+  flex: none;
+  display: block;
+  width: 46px;
+  height: 46px;
+  overflow: visible;
+}
+
+.h-aro-fondo {
+  fill: var(--panel);
+  stroke: var(--borde);
+  stroke-width: 4;
+}
+
+.h-redondel.va .h-aro-fondo {
+  stroke: var(--cs);
+  stroke-width: 7;
+}
+
+.h-aro-va {
+  fill: none;
+  stroke: var(--c);
+  stroke-width: 7;
+  stroke-linecap: round;
+}
+
+.h-aro-icono {
+  color: var(--ct);
+}
+
+.h-chulo {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 24;
+}
+
+/* Están los dos, el aro y la flor. Se ve uno. */
+.h-redondel.hecho > .h-aro {
+  opacity: 0;
+  transform: scale(0.5);
+}
+
+.h-redondel:not(.hecho) > .h-abierta {
+  transform: rotate(-80deg) scale(0);
+}
+
+.h-redondel:not(.hecho) .h-chulo {
+  stroke-dashoffset: 24;
+}
+
+.h-chispas path {
+  stroke-width: 4.5;
+  stroke-linecap: round;
+}
+
+/* La flor que va del redondel a su tallo (Vuelo.tsx). */
+.h-volando {
+  position: fixed;
+  z-index: 15;
+  width: 44px;
+  height: 44px;
+  pointer-events: none;
+}

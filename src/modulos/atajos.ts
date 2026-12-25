@@ -6,4 +6,5 @@ export const ATAJOS = [
   { abrir: 'anotar', modulo: 'finanzas', nombre: 'Anotar un gasto' },
   { abrir: 'comida', modulo: 'alimentacion', nombre: 'Anotar una comida' },
   { abrir: 'mercado', modulo: 'mercado', nombre: 'Agregar al mercado' },
+  { abrir: 'habito', modulo: 'habitos', nombre: 'Sembrar un hábito' },
 ] as const;

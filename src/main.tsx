@@ -10,6 +10,7 @@ import './estilos/pantallas.css';
 import './modulos/dibujos/marranito.css';
 import './modulos/dibujos/aguacate.css';
 import './modulos/dibujos/bolsa.css';
+import './modulos/dibujos/matera.css';
 import './modulos/dibujos/personaje.css';
 import './estilos/movimiento.css';
 import App from './App';

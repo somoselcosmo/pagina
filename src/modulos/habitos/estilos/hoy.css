@@ -1,0 +1,315 @@
+/* Hoy, y lo de Hábitos que se ve en Inicio. */
+
+.modulo-habitos {
+  /* Siete botones en fila no caben en un celular angosto: lo que los lleva se sale un poquito hacia los lados. */
+  --sangra: min(0px, (100vw - 2 * var(--lado) - 310px) / 2);
+}
+
+/* ---- Cómo va el día, con la matera al lado ---- */
+
+.tarjeta.h-frente {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) min(152px, 42vw);
+  align-items: center;
+  gap: 0 6px;
+  margin-inline: var(--sangra);
+  padding: 12px 14px 0 16px;
+}
+
+.tarjeta.h-frente > * + * {
+  margin-top: 0;
+}
+
+.h-frente-texto {
+  min-width: 0;
+}
+
+.h-frente h2 {
+  font-size: 1.5rem;
+  line-height: 1.12;
+}
+
+.h-frente .suave {
+  font-size: 0.9375rem;
+  line-height: 1.35;
+  overflow-wrap: break-word;
+}
+
+.h-frente-texto > :is(h2, .grande) + .suave {
+  margin-top: 5px;
+}
+
+/* ---- La semana ---- */
+
+.h-semana {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+}
+
+.tarjeta > .h-semana {
+  margin: 8px -6px 0 -8px;
+  padding: 5px 0 7px;
+  border-top: 1px solid var(--linea);
+}
+
+@media (max-width: 359px) {
+  .tarjeta > .h-semana {
+    margin-inline: -16px -14px;
+  }
+}
+
+.h-semana button {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  min-width: 0;
+  padding: 4px 0 5px;
+  border-radius: 14px;
+  color: var(--texto-2);
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1.3;
+  text-align: center;
+}
+
+.h-semana button[aria-pressed='true'] {
+  background: var(--principal-suave);
+  color: var(--principal-texto);
+  font-weight: 800;
+}
+
+.h-semana button:focus-visible {
+  outline-offset: -3px;
+}
+
+.h-semana svg {
+  width: 26px;
+  height: 26px;
+  overflow: visible;
+  fill: none;
+  stroke-width: 3.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.h-semana .h-sin {
+  stroke: var(--linea-fuerte);
+  stroke-width: 2;
+  stroke-dasharray: 2.5 3.8;
+}
+
+.h-semana .h-pista {
+  stroke: var(--linea-fuerte);
+}
+
+.h-semana .h-va {
+  stroke: var(--vivo);
+}
+
+.h-semana .h-lleno circle {
+  fill: var(--principal);
+}
+
+.h-semana .h-lleno path {
+  stroke: var(--sobre-principal);
+  stroke-width: 2.8;
+}
+
+/* ---- Los de la mañana, los del día y los de la noche ---- */
+
+.h-grupo {
+  margin-top: 11px;
+}
+
+.h-grupo > h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 3px 4px 6px;
+  font-size: 1.0625rem;
+}
+
+:is(.h-grupo > h2, .h-recogido) > .icono:first-child {
+  flex: none;
+  color: var(--principal-texto);
+}
+
+:is(.h-grupo > h2, .h-recogido) > .suave {
+  margin-left: auto;
+  font-size: 0.9375rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.tarjeta.h-lista {
+  padding: 0;
+}
+
+.tarjeta.h-lista > li + li {
+  margin-top: 0;
+}
+
+.h-renglon {
+  position: relative;
+  display: flex;
+  align-items: center;
+  padding-right: 6px;
+}
+
+.h-renglon + .h-renglon::before {
+  content: '';
+  position: absolute;
+  inset: 0 16px auto 71px;
+  height: 1px;
+  background: var(--linea);
+}
+
+.h-marca {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 62px;
+  padding: 7px 4px 7px 13px;
+}
+
+.h-marca:focus-visible {
+  outline-offset: -4px;
+  border-radius: 22px;
+}
+
+.h-marca > .fila-texto {
+  max-width: none;
+  min-width: 0;
+}
+
+.h-marca .fila-titulo {
+  font-size: 1.0625rem;
+}
+
+.h-renglon > .boton-icono {
+  color: var(--texto-2);
+}
+
+/* Recogido: un solo renglón, con sus flores. Las que no caben enteras no se ven. */
+.tarjeta.h-recogido {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  min-height: 52px;
+  margin-top: 12px;
+  padding: 6px 15px 6px 13px;
+  border-radius: 22px;
+  font-size: 1.0625rem;
+  font-weight: 800;
+  line-height: 1.25;
+}
+
+.tarjeta.h-recogido > * + * {
+  margin-top: 0;
+}
+
+.h-recogido > .icono:last-child {
+  flex: none;
+  color: var(--texto-2);
+}
+
+.h-recogido-flores {
+  flex: 0 1 auto;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+  min-width: 0;
+  height: 28px;
+  overflow: hidden;
+}
+
+.h-recogido-flores > .h-redondel {
+  width: 28px;
+  height: 28px;
+}
+
+/* ---- La matera que acaba de pasar a la repisa ---- */
+
+.tarjeta.h-guardada {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  margin-top: 12px;
+  padding: 10px 12px 10px 14px;
+}
+
+.tarjeta.h-guardada > * + * {
+  margin-top: 0;
+}
+
+.h-guardada > .matera {
+  flex: none;
+  width: 54px;
+}
+
+.h-guardada > .icono {
+  flex: none;
+  color: var(--texto-2);
+}
+
+/* ---- Todavía sin nada ---- */
+
+.h-primero > .matera {
+  width: min(52%, 172px);
+}
+
+.h-primero > .opciones {
+  justify-content: center;
+}
+
+.tarjeta.h-primero > .opciones {
+  margin-top: 18px;
+}
+
+/* ---- En Inicio ---- */
+
+.h-listo {
+  font-size: 1.125rem;
+  font-weight: 800;
+}
+
+.h-faltan {
+  margin-top: 5px;
+  font-size: 0.9375rem;
+  line-height: 1.4;
+  overflow-wrap: break-word;
+}
+
+.h-marcas {
+  display: flex;
+  justify-content: space-between;
+  margin-inline: -4px;
+  padding-top: 8px;
+  border-top: 1px solid var(--linea);
+}
+
+.h-marcas > button {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+}
+
+.h-demas {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--principal-suave);
+  color: var(--principal-texto);
+  font-size: min(1rem, 18px);
+  font-weight: 800;
+}

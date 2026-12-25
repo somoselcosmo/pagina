@@ -1,0 +1,242 @@
+/*
+ * La matera de Hábitos: su contorno es cuánto de hoy ya se hizo, y cada flor es un hábito que se abre al cumplirlo.
+ * También sale en Inicio y en la Tienda. El dibujo está en Matera.tsx, y las flores, en Flor.tsx.
+ */
+
+.matera {
+  --f-pista: #edc6b0;
+  --f-vivo: #b9541f;
+  --f-claro: #fffaf6;
+  --f-hondo: #fbe0d0;
+  --f-tinta: #4f2413;
+  --f-mejilla: #f3a98a;
+  --f-repisa: #e6c3ae;
+
+  position: relative;
+}
+
+:root[data-tema='oscuro'] :where(.matera) {
+  --f-pista: #7a4f3a;
+  --f-vivo: #f4a87e;
+  --f-claro: #5a3827;
+  --f-hondo: #46291b;
+  --f-tinta: #ffeadd;
+  --f-mejilla: #c4775a;
+  --f-repisa: #6b4a39;
+}
+
+/* Las de la repisa van pintadas, cada mes de un color: iguales de día y de noche, como la loza. */
+.matera[data-pintura='anil'] {
+  --f-pista: #a9c3e8;
+  --f-vivo: #2f5a9b;
+  --f-claro: #f6faff;
+  --f-hondo: #d3e3f8;
+  --f-tinta: #1f365e;
+  --f-mejilla: #f0a3a3;
+}
+
+.matera[data-pintura='mostaza'] {
+  --f-pista: #e5c469;
+  --f-vivo: #805a08;
+  --f-claro: #fffbee;
+  --f-hondo: #fbe9b4;
+  --f-tinta: #4d3a08;
+  --f-mejilla: #f0a878;
+}
+
+.matera[data-pintura='menta'] {
+  --f-pista: #94cbb0;
+  --f-vivo: #1f6b45;
+  --f-claro: #f7fdf9;
+  --f-hondo: #cdebdb;
+  --f-tinta: #17402c;
+  --f-mejilla: #f0a99a;
+}
+
+.matera[data-pintura='coral'] {
+  --f-pista: #efa395;
+  --f-vivo: #96301f;
+  --f-claro: #fff8f6;
+  --f-hondo: #fdd5cd;
+  --f-tinta: #5a1e14;
+  --f-mejilla: #f08f7d;
+}
+
+.matera[data-pintura='lila'] {
+  --f-pista: #bfaee6;
+  --f-vivo: #5b409f;
+  --f-claro: #fbf9ff;
+  --f-hondo: #e2d8f8;
+  --f-tinta: #36245e;
+  --f-mejilla: #f0a3c0;
+}
+
+:is(.matera, .flor) svg,
+.flor {
+  display: block;
+  width: 100%;
+  overflow: visible;
+}
+
+.matera .f-tallo {
+  fill: none;
+  stroke: #457a28;
+  stroke-linecap: round;
+}
+
+.matera .f-tallo.f-claro {
+  stroke: #6fae45;
+}
+
+.matera .f-hoja {
+  fill: #8ccb62;
+  stroke: #457a28;
+  stroke-width: 4.8;
+  stroke-linejoin: round;
+}
+
+.matera .f-pista {
+  fill: none;
+  stroke: var(--f-pista);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.matera .f-avance {
+  fill: none;
+  stroke: var(--f-vivo);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.matera .f-cara {
+  transform: translate(150px, 320px) scale(1.12);
+}
+
+.matera .f-tinta {
+  fill: none;
+  stroke: var(--f-tinta);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.matera .f-ojo {
+  fill: var(--f-tinta);
+}
+
+.matera .f-brillo {
+  fill: var(--f-claro);
+}
+
+.matera .f-mejilla {
+  fill: var(--f-mejilla);
+  opacity: 0.55;
+}
+
+.matera .f-repisa {
+  fill: var(--f-repisa);
+}
+
+/* Cada flor tiene las dos: la cerrada y la abierta. Se ve una. */
+.f-flor.abierta .f-cerrada,
+.f-flor:not(.abierta) .f-abierta {
+  transform: scale(0);
+}
+
+/* ---- Su movimiento ---- */
+
+.matera .f-cuerpo {
+  transform-origin: 50% 96%;
+}
+
+.matera .f-avance {
+  transition: stroke-dasharray 0.7s var(--llega, 0s) var(--suave), stroke-dashoffset 0.7s var(--llega, 0s) var(--suave);
+  animation: f-llenarse 0.7s var(--espera, 0s) var(--suave) backwards;
+}
+
+@keyframes f-llenarse {
+  from {
+    stroke-dasharray: var(--desde, 0) 100;
+    stroke-dashoffset: var(--desde-corrido, -50);
+  }
+}
+
+/* Lo que crece: el tallo se estira y la flor sube con él. */
+.matera :is(.f-tallo, .f-hoja),
+.f-flor {
+  transition: d 0.6s var(--llega, 0s) var(--suave), transform 0.6s var(--llega, 0s) var(--suave);
+}
+
+/* Se abre de un golpe, dando media vuelta. Al devolverla se cierra. */
+.f-abierta {
+  transition: transform 0.18s ease-in;
+}
+
+.f-flor:not(.abierta) .f-abierta {
+  transform: rotate(-70deg) scale(0);
+}
+
+.f-flor.abierta .f-abierta {
+  transition: transform 0.55s var(--llega, 0s) cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+
+.f-cerrada {
+  transition: transform 0.3s 0.1s cubic-bezier(0.3, 1.4, 0.5, 1);
+}
+
+.f-flor.abierta .f-cerrada {
+  transition: transform 0.12s var(--llega, 0s) ease-in;
+}
+
+/* Al agregar el módulo, florece todo: primero la de la mitad. */
+.todo-brota .f-abierta {
+  animation: f-brota 0.6s calc(var(--espera, 0s) + 0.35s + var(--n) * 0.07s) cubic-bezier(0.3, 1.5, 0.5, 1) backwards;
+}
+
+@keyframes f-brota {
+  from {
+    transform: rotate(-70deg) scale(0);
+  }
+}
+
+/* Las visitas: el colibrí llega aleteando y se queda quieto; las luciérnagas se prenden una por una. */
+.f-llega .f-colibri {
+  animation: f-vuela 0.9s 0.35s cubic-bezier(0.25, 0.6, 0.3, 1) backwards;
+}
+
+.f-llega .f-ala {
+  transform-origin: 40px 8px;
+  animation: f-aletea 0.09s 0.35s 14 alternate ease-in-out;
+}
+
+@keyframes f-vuela {
+  from {
+    transform: translate(130px, -70px) rotate(18deg);
+    opacity: 0;
+  }
+  55% {
+    transform: translate(26px, 22px) rotate(-6deg);
+    opacity: 1;
+  }
+}
+
+@keyframes f-aletea {
+  to {
+    transform: scaleY(0.35) rotate(-8deg);
+  }
+}
+
+.f-llega .f-luz {
+  animation: f-prende 0.7s calc(0.35s + var(--n) * 0.09s) ease-out backwards;
+}
+
+@keyframes f-prende {
+  from {
+    transform: translateY(16px) scale(0);
+    opacity: 0;
+  }
+  60% {
+    transform: translateY(-3px) scale(1.25);
+    opacity: 1;
+  }
+}

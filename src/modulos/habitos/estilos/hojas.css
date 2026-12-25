@@ -1,0 +1,411 @@
+/* Las hojas de Hábitos: sembrar o cambiar uno, cómo va cada uno, y las materas de la repisa. */
+
+/* ---- Escribirlo ---- */
+
+.h-escribir {
+  display: flex;
+  gap: 8px;
+}
+
+.h-escribir > input {
+  flex: 1;
+  min-width: 0;
+  height: 54px;
+  padding: 0 18px;
+  border: 1.5px solid var(--borde);
+  border-radius: 27px;
+  outline: 0;
+  background: var(--panel);
+  font-weight: 600;
+}
+
+.h-escribir > input::placeholder {
+  color: var(--texto-2);
+  font-weight: 500;
+  opacity: 1;
+}
+
+.h-escribir > input:focus {
+  border-color: var(--principal-texto);
+  outline: 2px solid var(--principal-texto);
+  outline-offset: -1px;
+}
+
+.h-escribir > button {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  background: var(--principal);
+  color: var(--sobre-principal);
+}
+
+.h-escribir > button:disabled {
+  background: var(--panel-suave);
+  color: var(--texto-2);
+}
+
+:is(.h-hoja-sembrar, .h-hoja-cambiar) .hoja-cuerpo h3 {
+  margin-bottom: 8px;
+}
+
+.h-hoja-sembrar .ayuda + .opciones {
+  margin-top: 12px;
+}
+
+/* Así va a quedar */
+.h-queda {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  margin-top: 6px;
+  padding: 11px 14px;
+  border-radius: 22px;
+  background: var(--panel-suave);
+}
+
+.h-queda > .fila-texto {
+  max-width: none;
+  min-width: 0;
+}
+
+.h-queda .fila-titulo {
+  font-size: 1.125rem;
+  font-weight: 800;
+}
+
+.h-queda-flor {
+  flex: none;
+  width: 46px;
+}
+
+/* Los siete días */
+.h-siete {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  max-width: 420px;
+  margin: 10px var(--sangra) 0;
+}
+
+.h-siete button {
+  display: grid;
+  place-items: center;
+  height: 46px;
+}
+
+.h-siete span {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1.5px var(--linea-fuerte);
+  font-size: min(1rem, 20px);
+  font-weight: 700;
+}
+
+.h-siete [aria-pressed='true'] span {
+  background: var(--principal);
+  box-shadow: none;
+  color: var(--sobre-principal);
+  font-weight: 800;
+}
+
+/* Su flor */
+.h-flores {
+  gap: 2px;
+}
+
+.h-flores > button {
+  display: grid;
+  place-items: center;
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+}
+
+.h-flores > button:focus-visible {
+  outline-offset: -2px;
+}
+
+.h-flores .flor {
+  width: 36px;
+}
+
+.h-flores [aria-pressed='true'] {
+  background: var(--principal-suave);
+  box-shadow: inset 0 0 0 2px var(--principal-texto);
+}
+
+/* Menos, cuántas, más */
+.h-contar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  max-width: 420px;
+}
+
+.hoja-pie > .h-contar {
+  max-width: none;
+}
+
+.h-contar > button {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: var(--principal);
+  color: var(--sobre-principal);
+}
+
+.h-contar > button:disabled {
+  background: var(--panel-suave);
+  color: var(--texto-2);
+}
+
+.h-contar p {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  font-weight: 700;
+  line-height: 1.25;
+  text-align: center;
+}
+
+.h-contar :is(strong, p > span) {
+  display: inline-block;
+}
+
+.h-contar strong {
+  font-size: 1.5rem;
+  font-weight: 900;
+  line-height: 1.1;
+}
+
+.h-contar-suave {
+  padding: 5px;
+  border-radius: 31px;
+  background: var(--panel-suave);
+}
+
+.opciones + .h-contar-suave {
+  margin-top: 10px;
+}
+
+.h-contar-suave > button {
+  width: 46px;
+  height: 46px;
+  background: var(--panel);
+  color: var(--principal-texto);
+}
+
+.h-contar-suave > button:disabled {
+  background: transparent;
+}
+
+/* ---- Cómo va cada uno ---- */
+
+.h-hoja-habito .cabeza-detalle > .flor {
+  flex: none;
+  width: 50px;
+}
+
+.h-hoja-habito .cabeza-detalle p {
+  font-size: 0.9375rem;
+}
+
+.h-hoja-habito .hoja-cuerpo > * + * {
+  margin-top: 12px;
+}
+
+.h-dos {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.h-dos > .boton {
+  min-height: 46px;
+  padding-inline: 8px;
+}
+
+.h-dos > .boton:only-child {
+  grid-column: 1 / -1;
+}
+
+.h-rachas > p {
+  padding: 10px 14px 11px;
+  border-radius: 20px;
+  background: var(--panel-suave);
+}
+
+.h-rachas b {
+  display: inline-block;
+  font-size: 1.75rem;
+  font-weight: 900;
+  line-height: 1.1;
+}
+
+.h-rachas span {
+  display: block;
+  margin-top: 1px;
+  color: var(--texto-2);
+  font-size: 0.875rem;
+  line-height: 1.3;
+}
+
+.h-nota-racha {
+  display: flex;
+  gap: 9px;
+  color: var(--texto-2);
+  font-size: 0.9375rem;
+  line-height: 1.35;
+}
+
+.h-nota-racha > .icono {
+  flex: none;
+  margin-top: 1px;
+  color: var(--principal-texto);
+}
+
+.h-nota-racha b {
+  color: var(--texto);
+}
+
+.h-nota-racha > span {
+  min-width: 0;
+}
+
+.h-ya {
+  box-shadow: inset 0 0 0 1.5px var(--principal);
+}
+
+/* El mes, día por día */
+.h-mes-cabeza {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.hoja-cuerpo .h-mes-cabeza h3 {
+  margin: 0;
+  font-size: 1.0625rem;
+  text-align: center;
+}
+
+.h-mes-cabeza .boton-icono:disabled {
+  opacity: 0.35;
+}
+
+.h-mes {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  margin-inline: var(--sangra);
+}
+
+.h-mes-letras {
+  color: var(--texto-2);
+  font-weight: 700;
+  text-align: center;
+}
+
+.h-mes-letras > small {
+  font-size: 0.75rem;
+}
+
+.h-dia {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: 44px;
+  color: var(--texto-2);
+  font-size: min(0.875rem, 17px);
+  font-weight: 700;
+}
+
+span.h-dia {
+  opacity: 0.62;
+}
+
+.h-dia > span {
+  position: relative;
+}
+
+.h-dia > svg {
+  position: absolute;
+  inset: 0;
+  width: 41px;
+  height: 41px;
+  margin: auto;
+  overflow: visible;
+}
+
+.h-dia.hecho {
+  color: var(--ct);
+  font-weight: 900;
+}
+
+.h-centro {
+  fill: var(--cs);
+}
+
+.h-dia.es-hoy:not(.hecho) {
+  color: var(--principal-texto);
+  font-weight: 900;
+}
+
+.h-dia.es-hoy:not(.hecho)::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  width: 36px;
+  height: 36px;
+  margin: auto;
+  border: 2.2px dashed var(--principal-texto);
+  border-radius: 50%;
+}
+
+/* Hoy, si ya está: un punto debajo de la flor. */
+.h-dia.es-hoy.hecho > span {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 2px;
+}
+
+/* ---- Una matera de la repisa ---- */
+
+.h-hoja-mes .matera {
+  width: min(46%, 168px);
+  margin-inline: auto;
+}
+
+.h-lista-mes > li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 58px;
+  padding-block: 6px;
+}
+
+.h-lista-mes > li + li {
+  border-top: 1px solid var(--linea);
+}
+
+.h-lista-mes .flor {
+  flex: none;
+  width: 40px;
+}
+
+.h-lista-mes .fila-texto {
+  max-width: none;
+  min-width: 0;
+}
+
+.h-lista-mes strong {
+  white-space: nowrap;
+}
