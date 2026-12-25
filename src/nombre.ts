@@ -1,8 +1,8 @@
 /**
- * Nombre PROVISIONAL de la app. El de verdad se decide después
- * (notas/07-decisiones-abiertas.md). Se cambia solo aquí.
+ * El nombre de la app. Se cambia solo aquí. Antes de vender hay que revisarlo en la SIC
+ * (notas/21-nombre-y-logo.md). El logo sale de logo/armar.mjs.
  */
-export const NOMBRE = 'Mis módulos';
+export const NOMBRE = 'Colmena';
 
 /** El que se ve debajo del ícono en el celular (corto, para que no lo recorte). */
-export const NOMBRE_CORTO = 'Módulos';
+export const NOMBRE_CORTO = 'Colmena';

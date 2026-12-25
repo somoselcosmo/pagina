@@ -1,8 +1,7 @@
-# pagina
+# Colmena
 
 Una app para el celular con una **tienda de módulos** adentro: cada persona agrega solo los
-que necesita. Funciona sin internet y guarda los datos en el celular. Todavía no tiene nombre
-definitivo.
+que necesita. Funciona sin internet y guarda los datos en el celular.
 
 - Notas y decisiones del proyecto: [`notas/`](notas/README.md)
 - Estado: programados la Tienda, [Finanzas](notas/13-finanzas-completa.md), Alimentación, que

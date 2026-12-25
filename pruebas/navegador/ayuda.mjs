@@ -9,7 +9,7 @@ import { ALIMENTOS } from '../../src/modulos/alimentacion/avocado/datos/alimento
 import { servir } from '../servidor.mjs';
 
 const require = createRequire(import.meta.url);
-function traerPlaywright() {
+export function traerPlaywright() {
   try {
     return require('playwright');
   } catch {
