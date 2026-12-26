@@ -72,9 +72,9 @@ function aLapiz(notas: readonly Nota[], hoja: string, llega: boolean): Cosa[] {
 
 /** Lo que ponen los otros módulos en una hoja. */
 function conTinta(o: DeOtros, hoja: string, llega: boolean): Cosa[] {
-  const va = (x: { fecha: string }) => x.fecha === hoja || (llega && x.fecha < hoja);
-  const cosa = (x: { id: string; de: IdModulo; fecha: string; nombre: string }): Cosa => ({
-    id: `${x.de} ${x.id}`, de: x.de, que: x.nombre, hora: '', hecha: false, viene: x.fecha < hoja ? x.fecha : '', ...(!x.fecha && { sinDia: true }),
+  const va = (x: { fecha: string; soloEseDia?: true }) => x.fecha === hoja || (llega && x.fecha < hoja && !x.soloEseDia);
+  const cosa = (x: { id: string; de: IdModulo; fecha: string; nombre: string; en?: string }): Cosa => ({
+    id: `${x.de} ${x.id}`, de: x.de, que: x.nombre, hora: '', hecha: false, viene: x.fecha < hoja ? x.fecha : '', ...(!x.fecha && { sinDia: true }), ...(x.en && { en: x.en }),
   });
   return [
     ...(o.pagos ?? []).filter(va).map((p) => ({ ...cosa(p), cuanto: p.monto, ...(p.tipo === 'ingreso' && { entra: true }) })),
@@ -152,6 +152,8 @@ export interface Linea {
   id: string;
   de: De;
   dice: string;
+  /** En qué vista de su módulo está, si no es en la entrada */
+  en?: string;
   /** Lo que estaba escrito a lápiz: si se tachó */
   hecha?: boolean;
 }
@@ -175,7 +177,7 @@ export function porDetras(d: DatosAlmanaque, todo: DeOtros, hoja: string, enPlat
   const o = conSello(todo, d.sellos);
   const deEse = <T extends { fecha: string }>(l: readonly T[] | null) => (l ?? []).filter((x) => x.fecha === hoja);
   const l: Linea[] = [];
-  const poner = (de: De, id: string, dice: string) => l.push({ id: `${de} ${id}`, de, dice });
+  const poner = (de: De, id: string, dice: string, en?: string) => l.push({ id: `${de} ${id}`, de, dice, ...(en && { en }) });
 
   const cielos = deEse(o.cielos).toSorted((a, b) => (a.hora < b.hora ? -1 : 1));
   if (cielos.length) poner(cielos[0].de, 'cielo', cieloEnFrase(cielos.map((c) => c.clima)));
@@ -197,7 +199,7 @@ export function porDetras(d: DatosAlmanaque, todo: DeOtros, hoja: string, enPlat
   if (comidas.length) poner(comidas[0].de, 'comidas', `Anotaste ${enLista((['desayuno', 'almuerzo', 'cena', 'snacks'] as const).filter((x) => comidas.some((c) => c.comida === x)).map((x) => COMIDAS[x]))}`);
 
   // Los pagos ya van en lo que se gastó.
-  for (const h of deEse(o.hechos)) if (!plata.some((m) => m.de === h.de)) poner(h.de, h.id, yaHecho(h.nombre));
+  for (const h of deEse(o.hechos)) if (!plata.some((m) => m.de === h.de)) poner(h.de, h.id, yaHecho(h.nombre), h.en);
 
   for (const c of aLapiz(d.notas, hoja, false)) {
     if (c.hecha || c.hora || esFiesta(c.que)) l.push({ id: c.id, de: 'yo', dice: c.que, hecha: c.hecha });

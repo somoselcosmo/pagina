@@ -2,7 +2,7 @@ import { useLayoutEffect, useRef, type KeyboardEvent, type PointerEvent } from '
 import { mayuscula, sumarDias } from '../../../base/fechas';
 import { sinMovimiento } from '../../../base/movimiento';
 import Icono from '../avocado/componentes/Icono';
-import { cambiarDias, llenarSemana, losDias, platosDe } from './cambios';
+import { cambiarDias, dejarListo, llenarSemana, losDias, platosDe } from './cambios';
 import { cualDia, diaCorto, juntas } from './decir';
 import { Asoma, Trazo } from './Dibujos';
 import { duracion, type Receta } from './receta';
@@ -25,7 +25,8 @@ export default function VerMenu({ cae, alEscoger, alAbrir }: Props) {
   const cocas = useRef<HTMLUListElement>(null);
   /** Los que se acaban de llenar de una vez: caen uno por uno */
   const llenados = useRef<string[]>([]);
-  const deRemojo = platosDe(datos, sumarDias(hoy, 1)).map((p) => recetas.get(p.receta)).find((r) => r?.antes);
+  const manana = sumarDias(hoy, 1);
+  const paraManana = platosDe(datos, manana).filter((p) => !p.listo && !p.hecho).map((p) => recetas.get(p.receta)).find((r) => r?.antes);
   const llenos = dias.filter((d) => platosDe(datos, d).length).length;
 
   useLayoutEffect(() => {
@@ -59,11 +60,14 @@ export default function VerMenu({ cae, alEscoger, alAbrir }: Props) {
 
   return (
     <>
-      {deRemojo && (
-        <p className="co-nota">
+      {paraManana && (
+        <div className="co-nota">
           <Icono nombre="gota" />
-          <span>Esta noche {deRemojo.antes}: mañana los cocinas.</span>
-        </p>
+          <p>Esta noche deja {paraManana.antes}: mañana los cocinas.</p>
+          <button className="boton-texto" aria-label={`Listo, ya dejé ${paraManana.antes}`} onClick={() => void cambiar((c) => dejarListo(c, manana, paraManana.id), `Dejaste ${paraManana.antes}`)}>
+            Listo
+          </button>
+        </div>
       )}
       <div className="co-porta">
         <div className="co-asa" />

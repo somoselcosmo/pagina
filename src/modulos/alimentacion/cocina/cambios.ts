@@ -30,8 +30,19 @@ export const quitarPlato = (c: DatosCocina, hoy: string, dia: string, cual: numb
 export const cambiarPersonas = (c: DatosCocina, dia: string, receta: string, personas: number): DatosCocina =>
   c.menu[dia] ? { ...c, menu: { ...c.menu, [dia]: c.menu[dia].map((p) => (p.receta === receta ? { ...p, personas: conPersonas(personas) } : p)) } } : c;
 
-/** Lo de un día pasa al otro, y lo del otro a este. */
-export const cambiarDias = (c: DatosCocina, hoy: string, a: string, b: string) => conDias(c, hoy, { [a]: platosDe(c, b), [b]: platosDe(c, a) });
+/** Lo de un día pasa al otro, y lo del otro a este. Lo que se había dejado listo la noche antes era para el otro día. */
+export function cambiarDias(c: DatosCocina, hoy: string, a: string, b: string): DatosCocina {
+  const de = (dia: string) => platosDe(c, dia).map(({ listo: _, ...p }) => p);
+  return conDias(c, hoy, { [a]: de(b), [b]: de(a) });
+}
+
+/** Marca que ya se dejó listo lo de la noche antes. */
+export const dejarListo = (c: DatosCocina, dia: string, receta: string): DatosCocina => ({
+  ...c, menu: { ...c.menu, [dia]: platosDe(c, dia).map((p) => (p.receta === receta ? { ...p, listo: true } : p)) },
+});
+
+/** Lo primero de hoy que falta por cocinar. */
+export const loDeHoy = (c: DatosCocina, hoy: string, recetas: ReadonlyMap<string, Receta>) => platosDe(c, hoy).find((p) => !p.hecho && recetas.has(p.receta));
 
 /** Marca el plato que se acaba de hacer. Si no estaba en el menú de ese día, no cambia nada. */
 export function marcarHecho(c: DatosCocina, dia: string, receta: string, hecho: EnMenu['hecho']): DatosCocina {

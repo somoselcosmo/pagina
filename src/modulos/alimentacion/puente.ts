@@ -3,10 +3,9 @@ import { abrirCapa as abrirCapaDeLaApp } from '../../base/atras';
 import { borrarDatos, tomarFoto } from '../../base/copia';
 import { cambiarTema, temaElegido, type Tema } from '../../base/tema';
 import { perfilDe } from './cuentas';
-import { leerCocina } from './cocina/leer';
 import type { DatosCocina } from './cocina/tipos';
 import { alimentacion } from './datos';
-import { estaVacio, leerAlimentacion, leerAvocado } from './leer';
+import { leerAlimentacion, leerAvocado, sinDiario } from './leer';
 import type { DatosAlimentacion } from './tipos';
 
 /*
@@ -113,7 +112,7 @@ async function guardar(de: Map<string, string | null>) {
   }
   // Solo reemplaza todo de una vez al borrar los datos o al restaurar una copia. Al borrar se va también la Cocina, que Avocado no conoce.
   if (de.size === TODO) {
-    if (estaVacio({ ...alimentacion.valor(), ...cambios, cocina: leerCocina(undefined) })) {
+    if (sinDiario({ ...alimentacion.valor(), ...cambios })) {
       suyos = null;
       return borrarDatos('alimentacion');
     }

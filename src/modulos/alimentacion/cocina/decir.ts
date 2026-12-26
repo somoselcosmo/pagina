@@ -1,6 +1,7 @@
 import { diasEntre, fechaDe, mayuscula } from '../../../base/fechas';
 import { enLista } from '../../../base/formato';
 import { entero } from '../avocado/lib/formato';
+import { conMinuscula } from './nombres';
 import { duracion, kcalDe, type Receta } from './receta';
 
 /** Cómo se dicen las cosas en la Cocina. */
@@ -19,7 +20,7 @@ export function tituloDia(dia: string, hoy: string): string {
 }
 
 /** «Sancocho de pollo» → «sancocho de pollo». Una propia se deja como se escribió. */
-export const enFrase = (r: Receta) => (r.mia ? r.corto : r.nombre.charAt(0).toLowerCase() + r.nombre.slice(1));
+export const enFrase = (r: Receta) => (r.mia ? r.corto : conMinuscula(r.nombre));
 export const juntas = (l: readonly Receta[]) => enLista(l.map(enFrase));
 
 /** «45 min, 335 kcal» */

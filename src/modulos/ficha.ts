@@ -12,7 +12,16 @@ import type { IdModulo } from './catalogo';
 /** Lo que se baja al agregar el módulo (paquete-<módulo>.ts). */
 export interface Paquete {
   Pantalla: ComponentType<PropsPantalla>;
-  Tarjeta: ComponentType<{ hoy: string; alAbrir: () => void; alAnotar: () => void }>;
+  Tarjeta: ComponentType<PropsTarjeta>;
+}
+
+/** Lo que se ve de un módulo en Inicio. */
+export interface PropsTarjeta {
+  hoy: string;
+  alAbrir: () => void;
+  /** Derecho a una de sus vistas. Al salir se vuelve a Inicio */
+  alAbrirEn: (vista: string) => void;
+  alAnotar: () => void;
 }
 
 export interface PropsPantalla {
@@ -22,8 +31,8 @@ export interface PropsPantalla {
   /** Entrar directo a anotar */
   anotar?: boolean;
   alSalir: () => void;
-  /** Ir a otro módulo. Al salir de él se vuelve a este */
-  alIrA: (id: IdModulo) => void;
+  /** Ir a otro módulo, o derecho a una de sus vistas. Al salir de él se vuelve a este */
+  alIrA: (id: IdModulo, vista?: string) => void;
   /** Ir a traer datos de otra app */
   alTraer: () => void;
 }
@@ -107,6 +116,8 @@ export interface Ficha<D = unknown, X = unknown> {
   juntar(aqui: D, archivo: D): Junto<D>;
   /** Si no es dejar solo lo del archivo */
   reemplazar?(aqui: D, archivo: D): D;
+  /** Lo que de todas formas se queda, en una frase. '' si no queda nada */
+  seQueda?(aqui: D, archivo: D): string;
   loNuevo(j: Junto<D>): string[];
   loDanado(x: X): string[];
   /** Los totales, para comparar */

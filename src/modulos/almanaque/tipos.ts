@@ -55,6 +55,8 @@ export interface Cosa {
   nota?: Nota;
   /** Lo que el módulo dice de más: «12 cosas» */
   dato?: string;
+  /** En qué vista de su módulo está, si no es en la entrada */
+  en?: string;
   /** Lo que vale */
   cuanto?: number;
   /** Es plata que entra */

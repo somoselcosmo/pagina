@@ -16,7 +16,7 @@ import { aLaHora, elDia } from '../textos';
 /** Lo que cada uno pone en las hojas. Uno que no esté aquí sale sin explicación. */
 const QUE_PONE: Partial<Record<IdModulo, string>> = {
   finanzas: 'Lo que hay que pagar y, por detrás, cuánto gastaste',
-  alimentacion: 'Por detrás, el agua y las comidas que anotaste',
+  alimentacion: 'Lo que vas a cocinar y, por detrás, el agua y las comidas que anotaste',
   mercado: 'El día de mercar y cuántas cosas faltan',
   habitos: 'Por detrás, cuántos cumpliste',
   casa: 'Lo que toca limpiar o revisar',

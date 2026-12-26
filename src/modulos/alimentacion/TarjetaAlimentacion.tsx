@@ -1,15 +1,18 @@
+import { ajustes } from '../../base/ajustes';
 import { useCajon } from '../../base/cajon';
 import { useLoVisto } from '../../base/movimiento';
 import Cifra from '../../piezas/Cifra';
 import TarjetaModulo from '../../piezas/TarjetaModulo';
 import Aguacate from '../dibujos/Aguacate';
+import type { PropsTarjeta } from '../ficha';
 import { metaAgua, VASO_ML } from './avocado/lib/agua';
 import { calcularMeta } from './avocado/lib/calculos';
 import { decimal, entero } from './avocado/lib/formato';
 import { sumar } from './avocado/lib/nutricion';
 import { perfilDe } from './cuentas';
 import { alimentacion } from './datos';
-import { estaVacio } from './leer';
+import { sinDiario } from './leer';
+import LoDeCocina from './LoDeCocina';
 
 /** Cuánto falta para la meta del día, sin regaños si uno se pasó. */
 function loQueQueda(faltan: number): string {
@@ -18,8 +21,9 @@ function loQueQueda(faltan: number): string {
 }
 
 /** Lo de Alimentación que se ve en Inicio, sin entrar al módulo. */
-export default function TarjetaAlimentacion({ hoy, ...botones }: { hoy: string; alAbrir: () => void; alAnotar: () => void }) {
+export default function TarjetaAlimentacion({ hoy, alAbrirEn, ...botones }: PropsTarjeta) {
   const datos = useCajon(alimentacion);
+  const { nombre } = useCajon(ajustes);
   const { kcal } = sumar(datos.registros.filter((r) => r.fecha === hoy));
   const perfil = perfilDe(datos);
   const meta = perfil ? calcularMeta(perfil).kcal : 0;
@@ -28,7 +32,7 @@ export default function TarjetaAlimentacion({ hoy, ...botones }: { hoy: string; 
   const parte = meta && (faltan < 0 ? 1 : kcal / meta);
   const comias = useLoVisto('alimentacion.kcal', Math.round(kcal));
   const iba = useLoVisto('alimentacion.parte', parte, 0);
-  const vacio = estaVacio(datos);
+  const vacio = sinDiario(datos);
   return (
     <TarjetaModulo
       id="alimentacion"
@@ -53,6 +57,7 @@ export default function TarjetaAlimentacion({ hoy, ...botones }: { hoy: string; 
           </span>
         </p>
       )}
+      <LoDeCocina cocina={datos.cocina} hoy={hoy} conPerfil={!!perfil && !!nombre} alAbrirEn={alAbrirEn} />
     </TarjetaModulo>
   );
 }

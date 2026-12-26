@@ -36,7 +36,7 @@ export interface EnElAlmanaque {
   vista: VistaAlmanaque;
   ir: (v: VistaAlmanaque) => void;
   /** Abrir el módulo que puso un sello. Al salir de él se vuelve aquí */
-  irA: (id: IdModulo) => void;
+  irA: (id: IdModulo, vista?: string) => void;
   /** Un paso atrás: a la hoja y, desde ahí, a Inicio */
   volver: () => void;
   abrir: (h: HojaAlmanaque) => void;

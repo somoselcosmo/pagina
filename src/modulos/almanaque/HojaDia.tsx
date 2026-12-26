@@ -45,7 +45,7 @@ export function Renglon({ cosa: c, hoja, orden = 0, pasar }: PropsRenglon) {
           {dentro}
         </button>
       ) : (
-        <button type="button" onClick={() => irA(c.de as Exclude<Cosa['de'], 'yo'>)}>
+        <button type="button" onClick={() => irA(c.de as Exclude<Cosa['de'], 'yo'>, c.en)}>
           {dentro}
           <span className="oculto">{c.hecha ? ', ya está' : ''}. Ver en {modulo(c.de).nombre}</span>
         </button>
@@ -137,7 +137,7 @@ export function Respaldo({ fecha }: { fecha: string }) {
       </h2>
       {lineas.length ? (
         <ul className="al-cosas">
-          {lineas.map(({ id, de, dice, hecha }) =>
+          {lineas.map(({ id, de, dice, hecha, en }) =>
             de === 'yo' ? (
               <li key={id} className="al-mia" data-hecha={hecha || undefined}>
                 <button type="button" role="checkbox" aria-checked={!!hecha} onClick={() => tachar(id, fecha)}>
@@ -147,7 +147,7 @@ export function Respaldo({ fecha }: { fecha: string }) {
               </li>
             ) : (
               <li key={id} className="al-suya" data-de={de}>
-                <button type="button" onClick={() => irA(de)}>
+                <button type="button" onClick={() => irA(de, en)}>
                   <Sello de={de} id={id} />
                   <span className="al-que">{dice}</span>
                   <span className="oculto">. Ver en {modulo(de).nombre}</span>

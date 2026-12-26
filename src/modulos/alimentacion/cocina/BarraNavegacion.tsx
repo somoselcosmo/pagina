@@ -1,8 +1,7 @@
-import { useState } from 'react';
 import Icono, { type NombreIcono } from '../avocado/componentes/Icono';
 import type { Pestana } from '../avocado/componentes/BarraNavegacion';
 import { Trazo } from './Dibujos';
-import { useLugar } from './lugar';
+import { useLugar, yaEntro } from './lugar';
 
 export type { Pestana };
 
@@ -17,20 +16,13 @@ const PESTANAS: readonly (readonly [Pestana | 'cocina', string, NombreIcono?])[]
   ['ajustes', 'Ajustes', 'ajustes'],
 ];
 
-/** Si ya entró a la Cocina en este celular: mientras no, un punto dice que es nueva. */
-const YA = 'alimentacion.cocina';
-const yaEntro = () => window.localStorage.getItem(YA) !== null;
-
 export default function BarraNavegacion({ actual, alCambiar }: { actual: Pestana; alCambiar: (p: Pestana) => void }) {
   const { abierta, abrir, cerrar } = useLugar();
-  const [nueva, setNueva] = useState(() => !yaEntro());
   const ir = (id: Pestana | 'cocina') => {
     if (id !== 'cocina') {
       cerrar();
       return alCambiar(id);
     }
-    window.localStorage.setItem(YA, 'si');
-    setNueva(false);
     // Va encima de Hoy: así «atrás» vuelve ahí.
     alCambiar('hoy');
     abrir();
@@ -41,7 +33,7 @@ export default function BarraNavegacion({ actual, alCambiar }: { actual: Pestana
         const activa = id === (abierta ? 'cocina' : actual);
         return (
           <button key={id} className={`pestana ${activa ? 'activa' : ''}`} onClick={() => ir(id)} aria-current={activa ? 'page' : undefined}>
-            <span className={`pestana-icono${id === 'cocina' && nueva ? ' co-nueva' : ''}`}>{icono ? <Icono nombre={icono} /> : <Trazo nombre="olla" />}</span>
+            <span className={`pestana-icono${id === 'cocina' && !abierta && !yaEntro() ? ' co-nueva' : ''}`}>{icono ? <Icono nombre={icono} /> : <Trazo nombre="olla" />}</span>
             {texto}
           </button>
         );

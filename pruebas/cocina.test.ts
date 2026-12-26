@@ -4,7 +4,7 @@ import { totales } from '../src/modulos/alimentacion/cuentas';
 import { anotarPlato, desanotarPlato, type Servido } from '../src/modulos/alimentacion/cocina/anotar';
 import { aMiManera, aReceta, conRenglones, deReceta, loQueSeEcha, minutosDe, nuevoBorrador, pasoVacio, sinPaso, type Borrador } from '../src/modulos/alimentacion/cocina/borrador';
 import {
-  borrarReceta, cambiarDias, cambiarPersonas, guardarReceta, llenarSemana, losDias, marcarEnCasa, marcarHecho, platosDe, ponerPlato, quitarPlato, sinCambio,
+  borrarReceta, cambiarDias, cambiarPersonas, dejarListo, guardarReceta, llenarSemana, loDeHoy, losDias, marcarEnCasa, marcarHecho, platosDe, ponerPlato, quitarPlato, sinCambio,
 } from '../src/modulos/alimentacion/cocina/cambios';
 import { enLaCocina, quebrado } from '../src/modulos/alimentacion/cocina/cantidades';
 import { leerCoccion, loQueQueda, type Coccion } from '../src/modulos/alimentacion/cocina/coccion';
@@ -15,6 +15,7 @@ import { adentro, colorDe, flotan, porEchar } from '../src/modulos/alimentacion/
 import { deMia, kcalDe } from '../src/modulos/alimentacion/cocina/receta';
 import { RECETAS, recetario } from '../src/modulos/alimentacion/cocina/recetas';
 import { entenderRenglon, nombreDe, porVeces } from '../src/modulos/alimentacion/cocina/renglon';
+import { ficha } from '../src/modulos/alimentacion/ficha';
 import { TOPE, type DatosCocina, type RecetaMia } from '../src/modulos/alimentacion/cocina/tipos';
 import { COSA, PLATO } from '../src/modulos/alimentacion/cocina/trazos';
 import { juntar } from '../src/modulos/alimentacion/juntar';
@@ -191,6 +192,18 @@ describe('el menú', () => {
     const luego = ponerPlato(despues, HOY, B, 'mojarra', 2);
     expect(Object.keys(sinCambio(luego, antes, despues).menu).sort()).toEqual([A, B]);
   });
+  it('lo que se dejó listo la noche antes era para ese día: si el plato se cambia, hay que volverlo a dejar', () => {
+    const c = dejarListo(ponerPlato(ponerPlato(con({}), HOY, B, 'frijoles', 2), HOY, B, 'mojarra', 2), B, 'frijoles');
+    expect(platosDe(c, B).map((p) => p.listo)).toEqual([true, undefined]);
+    expect(leerCocina(JSON.parse(JSON.stringify(c)))).toEqual(c);
+    expect(platosDe(cambiarDias(c, HOY, A, B), A).map((p) => 'listo' in p)).toEqual([false, false]);
+  });
+  it('lo primero de hoy que falta por cocinar', () => {
+    const c = ponerPlato(ponerPlato(ponerPlato(con({}), HOY, A, 'ya-no-está', 2), HOY, A, 'ajiaco', 2), HOY, A, 'mojarra', 3);
+    expect(loDeHoy(c, HOY, todas)?.receta).toBe('ajiaco');
+    expect(loDeHoy(marcarHecho(c, A, 'ajiaco', 'cocinado'), HOY, todas)?.receta).toBe('mojarra');
+    expect([loDeHoy(c, B, todas), loDeHoy(con({}), HOY, todas)]).toEqual([undefined, undefined]);
+  });
   it('borrar una receta propia la quita del menú que viene', () => {
     let c = guardarReceta(con({ menu: { '2026-12-20': [{ receta: 'm1', personas: 2, hecho: 'cocinado', pedido: {} }] } }), mia);
     c = ponerPlato(ponerPlato(c, HOY, A, 'm1', 2), HOY, A, 'ajiaco', 2);
@@ -309,6 +322,45 @@ describe('lo guardado', () => {
     expect(j.datos.cocina.recetas.map((r) => [r.id, r.nombre])).toEqual([['m1', mia.nombre], ['m2', mia.nombre]]);
     expect([j.datos.cocina.menu[HOY][0].receta, j.datos.cocina.menu['2026-12-27'][0].receta, j.datos.cocina.personas]).toEqual(['ajiaco', 'sancocho', 4]);
     expect(totales(j.datos)).toMatchObject({ recetas: 2, menu: 2 });
+  });
+});
+
+describe('traer un archivo y dejar solo lo suyo', () => {
+  const de = (cocina: DatosCocina) => ({ ...leerAlimentacion(undefined).datos, cocina });
+  const [llena, otra, sin] = [de(con({ recetas: [mia] })), de(ponerPlato(con({}), HOY, HOY, 'mojarra', 2)), de(vacia())];
+  it('si no trae nada de la Cocina, como los de Avocado, la de aquí se queda, y lo dice', () => {
+    expect(ficha.reemplazar!(llena, sin).cocina).toEqual(llena.cocina);
+    expect(ficha.seQueda!(llena, sin)).toMatch(/^Lo de la Cocina se queda/);
+  });
+  it('si la trae, queda la del archivo', () => {
+    expect(ficha.reemplazar!(llena, otra).cocina).toEqual(otra.cocina);
+    expect([ficha.seQueda!(llena, otra), ficha.seQueda!(sin, sin)]).toEqual(['', '']);
+  });
+});
+
+describe('lo que ve El almanaque', () => {
+  const [ayer, manana, pasado] = ['2026-12-25', '2026-12-27', '2026-12-28'];
+  const p = (receta: string, x = {}) => ({ receta, personas: 3, hecho: '' as const, pedido: {}, ...x });
+  const de = (menu: DatosCocina['menu']) => ({ ...leerAlimentacion(undefined).datos, cocina: con({ menu, recetas: [mia] }) });
+  const tareas = (menu: DatosCocina['menu']) => ficha.comparte!.tareas!(de(menu), HOY).map((t) => [t.fecha, t.nombre, t.dato]);
+  const hechos = (menu: DatosCocina['menu']) => ficha.comparte!.hechos!(de(menu), HOY).map((t) => [t.fecha, t.nombre]);
+  it('cada plato en su día, y la noche antes lo que hay que dejar listo', () => {
+    const menu = { [HOY]: [p('ajiaco'), p('m1')], [manana]: [p('frijoles')], [pasado]: [p('ya-no-está')] };
+    expect(tareas(menu)).toEqual([
+      [HOY, 'Cocinar ajiaco con pollo', 'para 3'], [HOY, 'Cocinar «Garbanzos de la abuela»', 'para 3'],
+      [manana, 'Cocinar fríjoles guisados', 'para 3'], [HOY, 'Dejar los fríjoles en agua', 'en la noche'],
+    ]);
+    expect(ficha.comparte!.tareas!(de(menu), HOY).every((t) => t.en === 'cocina' && t.soloEseDia)).toBe(true);
+    expect(hechos(menu)).toEqual([]);
+  });
+  it('lo que no se cocinó en su día no queda atrasado, y lo que sí, queda hecho', () => {
+    const menu = { [ayer]: [p('ajiaco'), p('mojarra', { hecho: 'anotado' })], [HOY]: [p('frijoles')], [manana]: [p('frijoles', { listo: true }), p('sancocho', { hecho: 'cocinado' })] };
+    expect(tareas(menu)).toEqual([[HOY, 'Cocinar fríjoles guisados', 'para 3'], [manana, 'Cocinar fríjoles guisados', 'para 3']]);
+    expect(hechos(menu)).toEqual([[ayer, 'Cocinar mojarra frita'], [HOY, 'Dejar los fríjoles en agua']]);
+  });
+  it('dos veces lo mismo el mismo día no repite el id', () => {
+    const ids = ficha.comparte!.tareas!(de({ [manana]: [p('frijoles'), p('frijoles')] }), HOY).map((t) => t.id);
+    expect(new Set(ids).size).toBe(4);
   });
 });
 

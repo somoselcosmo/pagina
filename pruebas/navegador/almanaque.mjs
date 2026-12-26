@@ -352,6 +352,25 @@ prueba('de un sello de Alimentación, que va aparte, también se vuelve a la mis
   await tarjeta(p).waitFor();
 });
 
+prueba('el menú de la Cocina sale en sus días, y tocarlo lleva derecho a ella', { ...enFecha(VIERNES), almanaque: { ...VACIO, pegada: VIERNES }, comida: { version: 2, cocina: { menu: Object.fromEntries([[VIERNES, 'ajiaco'], ['2026-12-26', 'frijoles']].map(([f, receta]) => [f, [{ receta, personas: 2, hecho: '', pedido: {} }]])), recetas: [], casa: {}, personas: 2 } } }, async (x) => {
+  const { p, atras, tocar } = x;
+  await dice(tarjeta(p), 'El almanaque Hoy Cocinar ajiaco con pollo Dejar los fríjoles en agua Anotar Abrir');
+  await entrar(x);
+  igual(await enLaHoja(p), ['Cocinar ajiaco con pollo', 'Dejar los fríjoles en agua']);
+  // Sin perfil también: no pasa por la bienvenida de Avocado.
+  await esta(p).getByRole('button', { name: /^Cocinar ajiaco/ }).tap();
+  await p.locator('.co-cocina').waitFor();
+  await tocar('Listo, ya dejé los fríjoles en agua');
+  await p.locator('.co-nota').waitFor({ state: 'detached' });
+  await atras();
+  await seVe(p, 25);
+  igual(await enLaHoja(p), ['Cocinar ajiaco con pollo', 'x Dejar los fríjoles en agua']);
+  // Lo que no se cocinó no pasa a la hoja de mañana.
+  await tocar('Arrancar la hoja');
+  await seVe(p, 26);
+  igual(await enLaHoja(p), ['Cocinar fríjoles guisados']);
+});
+
 prueba('las cifras tapadas en Finanzas también van tapadas aquí', { ...enFecha(VIERNES), almanaque: ejemploAlmanaque(VIERNES), datos: ejemploCompleto(VIERNES), antesDeAbrir: async (p) => (await enFecha(VIERNES).antesDeAbrir(p), p.addInitScript(() => localStorage.setItem('finanzas.oculta', 'si'))) }, async (x) => {
   const { p } = x;
   await entrar(x);

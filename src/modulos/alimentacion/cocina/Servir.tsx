@@ -23,6 +23,29 @@ interface Props {
   alCerrar: () => void;
 }
 
+/** Ya está hecho. Sin perfil no hay diario donde anotarlo. */
+export function AComer({ receta, alListo, alCerrar }: { receta: Receta; alListo: () => void; alCerrar: () => void }) {
+  return (
+    <Hoja
+      titulo="¡A comer!"
+      alCerrar={alCerrar}
+      pie={
+        <button className="boton-principal" onClick={alListo}>
+          Listo
+        </button>
+      }
+    >
+      <div className="co-servido">
+        <div>
+          <Plato receta={receta} />
+        </div>
+        <strong>{receta.nombre}</strong>
+        <p className="suave">Si algún día quieres llevar la cuenta de lo que comes, abre Alimentación desde Inicio y pon tus datos.</p>
+      </div>
+    </Hoja>
+  );
+}
+
 /** Ya está hecho: cuánto se sirvió, y al diario. */
 export default function Servir({ receta, dia, alAnotar, alNo, alCerrar }: Props) {
   const datos = useCajon(alimentacion);

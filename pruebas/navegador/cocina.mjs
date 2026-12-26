@@ -326,6 +326,101 @@ prueba('si los datos se borran en otra pestaña, la Cocina se cierra', con({ men
   igual(await p.locator('.co-cocina').count(), 0);
 });
 
+/** Alimentación recién agregada: sin perfil y sin nada del diario. */
+const sinPerfil = (cocina = {}, x = {}) => ({ comida: { version: 2, cocina: { menu: {}, recetas: [], casa: {}, personas: 2, ...cocina } }, ajustes: { version: 1, nombre: '', modulos: ['alimentacion'], desde: `${HOY}T12:00:00.000Z`, ultimaCopia: `${HOY}T12:00:00.000Z` }, ...enFecha(HOY, '12:20'), ...x });
+const enInicio = (p) => p.locator('.co-en-inicio');
+
+prueba('desde Inicio se entra derecho a la Cocina, sin crear el perfil, y se vuelve a Inicio', sinPerfil(), async (t) => {
+  const { p, tocar, atras, boton } = t;
+  await dice(enInicio(p), 'Recetas y el menú de la semana Sin poner tus datos');
+  await enInicio(p).getByRole('button').tap();
+  await p.locator('.co-cocina').waitFor();
+  // Lo de Avocado no está: ni su bienvenida, ni su barra.
+  igual([await p.locator('#root nav').count(), await p.locator('#root .bienvenida').count()], [0, 0]);
+  const [alto, ventana] = await p.locator('.co-cocina').evaluate((e) => [Math.round(e.getBoundingClientRect().bottom), innerHeight]);
+  igual(alto, ventana, 'no llega hasta abajo');
+  await tocar('Lléname la semana');
+  await esperar(p, 'se llenó', async () => Object.keys(await menu(p)).length === 7);
+  // «Atrás» sale de una vez, y con la flecha es igual.
+  await atras();
+  await p.locator('#t-alimentacion').waitFor();
+  await dice(enInicio(p), /^Hoy: .+ Cocinar$/);
+  await enInicio(p).getByRole('button').first().tap();
+  await p.locator('.co-cocina').waitFor();
+  await tocar('Volver');
+  await p.locator('#t-alimentacion').waitFor();
+  // Por el módulo se sigue llegando a la bienvenida de Avocado.
+  await tocar('Abrir Alimentación');
+  await boton('Crear mi perfil').waitFor();
+  igual(await p.locator('.co-cocina').count(), 0);
+});
+
+prueba('el plato de hoy se cocina desde Inicio; sin perfil no ofrece anotarlo, y queda cocinado', sinPerfil({ menu: { [HOY]: [plato('mojarra'), plato('changua')] } }), async (t) => {
+  const { p, tocar, atras, boton } = t;
+  await dice(enInicio(p), 'Hoy: mojarra frita y changua Para 2 Cocinar');
+  await tocar('Cocinar la mojarra');
+  await p.locator('.co-cocinar').waitFor();
+  await tocar('Siguiente paso');
+  // «Atrás» pasa por la Cocina, y después a Inicio, que sabe en qué iba.
+  await atras();
+  await p.locator('.co-sigue-ahi').waitFor();
+  await atras();
+  await dice(enInicio(p), 'Estás cocinando la mojarra Vas en el paso 2 de 4 Seguir');
+  await tocar('Seguir con la mojarra');
+  await dice(p.locator('.co-cocinar'), /2 de 4/);
+  await tocar('Siguiente paso');
+  await tocar('Siguiente paso');
+  await tocar('Servir');
+  await dice(hoja(p).locator('strong'), 'Mojarra frita');
+  igual(await boton('Anotarlo en mi diario').count(), 0);
+  await tocar('Listo');
+  await esperar(p, 'quedó cocinado', async () => (await cocina(p)).menu[HOY][0].hecho === 'cocinado');
+  igual((await comida(p)).registros ?? [], []);
+  await atras();
+  await dice(enInicio(p), 'Hoy: changua 12 min, para 2 Cocinar');
+});
+
+prueba('con perfil, lo cocinado desde Inicio se anota en el diario; y si hoy no toca nada, no sale', con({ menu: { [HOY]: [plato('pericos')] } }), async (t) => {
+  const { p, tocar, aviso, atras } = t;
+  await tocar('Cocinar los pericos');
+  await p.locator('.co-cocinar').waitFor();
+  igual(await barra(p, 'Hoy').count(), 1);
+  await tocar('Siguiente paso');
+  await tocar('Servir');
+  await tocar('Anotarlo en mi diario');
+  await aviso('Anotado en el almuerzo');
+  await p.locator('.co-recien').waitFor();
+  await atras();
+  await p.locator('#t-alimentacion').waitFor();
+  igual(await enInicio(p).count(), 0);
+});
+
+prueba('entrando derecho, la barra lleva a lo de Avocado, y desde ahí la Cocina queda encima de Hoy', con({ menu: { [HOY]: [plato('ajiaco')] } }), async (t) => {
+  const { p, atras } = t;
+  await enInicio(p).getByRole('button', { name: /^Hoy: ajiaco/ }).tap();
+  await p.locator('.co-cocina').waitFor();
+  igual([await barra(p, 'Cocina').getAttribute('aria-current'), await p.locator('.co-nueva').count()], ['page', 0]);
+  await barra(p, 'Hoy').tap();
+  igual([await p.locator('.co-cocina').count(), await p.locator('.co-nueva').count()], [0, 0]);
+  await barra(p, 'Cocina').tap();
+  igual(await p.locator('.co-titulo').getByRole('button').count(), 0);
+  await atras();
+  await p.locator('.resumen-valor').first().waitFor();
+  await atras();
+  await p.locator('#t-alimentacion').waitFor();
+});
+
+prueba('los fríjoles de mañana se dejan en agua hoy, y se marca', con({ menu: { [DOM]: [plato('frijoles')] } }), async (t) => {
+  const { p, tocar, aviso } = t;
+  await abrir(t);
+  await dice(p.locator('.co-nota p'), 'Esta noche deja los fríjoles en agua: mañana los cocinas.');
+  await tocar('Listo, ya dejé los fríjoles en agua');
+  await aviso('Dejaste los fríjoles en agua');
+  igual([await p.locator('.co-nota').count(), (await cocina(p)).menu[DOM][0].listo], [0, true]);
+  await tocar('Deshacer');
+  await p.locator('.co-nota').waitFor();
+});
+
 prueba('con menos movimiento, lo que se toca queda adentro de una vez', con({ menu: { [HOY]: [plato('mojarra')] } }, { quieto: true }), async (t) => {
   const { p, tocar } = t;
   await abrir(t);

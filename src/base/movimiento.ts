@@ -27,7 +27,11 @@ interface Paso {
   dibujo?: { antes: string; despues: string };
 }
 
-const buscar = (cual: string | undefined) => (cual ? document.querySelector<HTMLElement>(cual) : null);
+/** Uno que está, pero escondido, no cuenta. */
+const buscar = (cual: string | undefined) => {
+  const e = cual ? document.querySelector<HTMLElement>(cual) : null;
+  return e?.getClientRects().length ? e : null;
+};
 
 /** El dibujo que viaja, uno a la vez. Se llama igual antes y después: así el navegador sabe que es el mismo. */
 let viajero: HTMLElement | null = null;

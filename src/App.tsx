@@ -18,8 +18,11 @@ import Icono from './piezas/Icono';
 type Seccion = 'inicio' | 'tienda' | 'ajustes';
 type Lugar =
   | { en: Seccion }
-  /** `desde`: el módulo de donde se vino a mirar este. Al salir se vuelve a él */
-  | { en: IdModulo; vista: string; anotar?: boolean; desde?: Lugar }
+  /**
+   * `desde`: el módulo de donde se vino a mirar este. Al salir se vuelve a él.
+   * `directo`: se entró derecho a esa vista. «Atrás» sale del módulo, sin pasar por su entrada
+   */
+  | { en: IdModulo; vista: string; anotar?: boolean; directo?: true; desde?: Lugar }
   | { en: 'traer'; fuente: Fuente; desde: Lugar };
 
 const SECCIONES = [
@@ -33,6 +36,7 @@ const INICIO: Lugar = { en: 'inicio' };
 
 /** Por dónde se entra a cada módulo. Con `anotar`, directo a anotar. */
 const entrada = (id: IdModulo, anotar?: true): EnModulo => ({ en: id, vista: modulo(id).entrada, anotar });
+const derecho = (id: IdModulo, vista?: string): EnModulo => (vista ? { en: id, vista, directo: true } : entrada(id));
 const enModulo = (l: Lugar): l is EnModulo => esModulo(l.en);
 
 /** El dibujo de cada módulo en Inicio o en la Tienda. */
@@ -56,7 +60,7 @@ function lugarInicial(): Lugar {
 function anterior(l: Lugar): Lugar {
   if (l.en === 'traer') return l.desde;
   if (!enModulo(l)) return INICIO;
-  return l.vista !== modulo(l.en).entrada ? { ...entrada(l.en), desde: l.desde } : (l.desde ?? INICIO);
+  return l.vista !== modulo(l.en).entrada && !l.directo ? { ...entrada(l.en), desde: l.desde } : (l.desde ?? INICIO);
 }
 
 /** Qué tan adentro queda cada lugar. */
@@ -87,8 +91,8 @@ export default function App() {
     // Uno que va aparte no puede: es otra página completa.
     const conHoja = document.documentElement.classList.contains('con-hoja');
     if (entra && !sale && (entra.aparte || !(hondo(lugar) || conHoja))) {
-      // El dibujo va por delante de todo: si hay una hoja, o se va a abrir la de anotar, no viaja.
-      const viaja = !conHoja && !('anotar' in a && a.anotar);
+      // El dibujo va por delante de todo: si hay una hoja, o se va a abrir la de anotar, no viaja. En otra vista no está.
+      const viaja = !conHoja && enModulo(a) && !a.anotar && !a.directo;
       pasarEncima(ir, { va: 'entra', toque: toque.current, dibujo: viaja ? { antes: dibujoAfuera(entra), despues: entra.dibujoAdentro } : undefined });
     } else if (sale && entra && sale !== entra) {
       // De un módulo a otro, y de vuelta.
@@ -112,7 +116,7 @@ export default function App() {
     return a.en !== 'inicio'; // si todavía no llega a Inicio, «atrás» sigue sirviendo
   });
 
-  const abrir = (id: IdModulo) => setLugar(entrada(id));
+  const abrir = (id: IdModulo, vista?: string) => setLugar(derecho(id, vista));
   // Se tocó el aviso del día con la app abierta. Si la persona está en otra cosa, no se la quita.
   useEffect(() => {
     const alPedir = (e: MessageEvent) => {
@@ -134,7 +138,7 @@ export default function App() {
             anotar={aqui.anotar}
             alCambiarVista={(vista) => setLugar({ en: aqui.en, vista, desde: aqui.desde })}
             alSalir={() => setLugar(aqui.desde ?? INICIO)}
-            alIrA={(id) => setLugar({ ...entrada(id), desde: { en: aqui.en, vista: aqui.vista, desde: aqui.desde } })}
+            alIrA={(id, vista) => setLugar({ ...derecho(id, vista), desde: { en: aqui.en, vista: aqui.vista, desde: aqui.desde } })}
             alTraer={() => traer(modulo(aqui.en).vieneDe ?? 'copia')}
           />
         )}

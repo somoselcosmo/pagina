@@ -63,7 +63,7 @@ export interface Receta {
   /** Lo que se asoma en su coca */
   asoma: readonly string[];
   sarten?: boolean;
-  /** Lo que hay que dejar listo la noche antes */
+  /** Lo que hay que dejar listo la noche antes: «los fríjoles en agua» */
   antes?: string;
   lleva: readonly Lleva[];
   pasos: readonly Paso[];

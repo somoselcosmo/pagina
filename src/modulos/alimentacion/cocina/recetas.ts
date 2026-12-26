@@ -1,3 +1,4 @@
+import { ANTES, NOMBRES, type IdReceta } from './nombres';
 import { deLaApp, deMia, type Escrita, type Receta } from './receta';
 import type { DatosCocina } from './tipos';
 
@@ -5,11 +6,12 @@ import type { DatosCocina } from './tipos';
  * Las recetas de la app. Lo que llevan y sus calorías salen de alimentos/recetas.txt, con los datos del USDA; al ajiaco
  * se le sumaron las guascas, y a los espaguetis el agua y la sal para cocinarlos. Los pasos están escritos para la app.
  *
- * `lleva` son los gramos de una tanda y `queda`, lo que sale de ella. `plato`, lo que se sirve uno.
+ * `lleva` son los gramos de una tanda y `queda`, lo que sale de ella. `plato`, lo que se sirve uno. Los nombres están en nombres.ts.
  */
-const ESCRITAS: readonly Escrita[] = [
+type SinNombre = Omit<Escrita, 'id' | 'nombre' | 'antes'> & { id: IdReceta };
+const ESCRITAS: readonly SinNombre[] = [
   {
-    id: 'ajiaco', nombre: 'Ajiaco con pollo', corto: 'el ajiaco', grupo: 'sopas', comida: 'almuerzo', minutos: 60,
+    id: 'ajiaco', corto: 'el ajiaco', grupo: 'sopas', comida: 'almuerzo', minutos: 60,
     nutre: [67, 4.8, 9.8, 1.1], plato: 500, queda: 580, dibujo: 'ajiaco', color: '#f0cc5c', asoma: ['papa', 'mazorca', 'criolla', 'guascas', 'papa', 'mazorca'],
     lleva: { pechuga: 90, criolla: 120, papa: 150, mazorca: 50, cebollal: 15, guascas: 1, crema: 15, alcaparras: 6, sal: 3, agua: 200 },
     pasos: [
@@ -21,7 +23,7 @@ const ESCRITAS: readonly Escrita[] = [
     ],
   },
   {
-    id: 'frijoles', nombre: 'Fríjoles guisados', corto: 'los fríjoles', grupo: 'granos', comida: 'almuerzo', minutos: 80, antes: 'deja los fríjoles en agua',
+    id: 'frijoles', corto: 'los fríjoles', grupo: 'granos', comida: 'almuerzo', minutos: 80,
     nutre: [128, 5.9, 19.9, 3.1], plato: 300, queda: 420, dibujo: 'frijoles', color: '#7c2f22', asoma: ['platano', 'frijol', 'zanahoria', 'platano', 'frijol', 'zanahoria'],
     lleva: { frijol: 100, platano: 50, zanahoria: 20, hogao: 50, aceite: 6, sal: 4, agua: 330 },
     pasos: [
@@ -32,7 +34,7 @@ const ESCRITAS: readonly Escrita[] = [
     ],
   },
   {
-    id: 'calentado', nombre: 'Calentado', corto: 'el calentado', grupo: 'desayunos', comida: 'desayuno', minutos: 15, sarten: true,
+    id: 'calentado', corto: 'el calentado', grupo: 'desayunos', comida: 'desayuno', minutos: 15, sarten: true,
     nutre: [142, 4.2, 23.4, 3.5], plato: 300, queda: 300, dibujo: 'calentado', color: '#b98a5c', asoma: ['arroz', 'frijolh', 'hogao', 'arroz', 'frijolh', 'hogao'],
     lleva: { frijolh: 150, arrozh: 140, hogao: 15 },
     pasos: [
@@ -42,7 +44,7 @@ const ESCRITAS: readonly Escrita[] = [
     ],
   },
   {
-    id: 'sudado', nombre: 'Pollo sudado con papa y yuca', corto: 'el sudado', grupo: 'secos', comida: 'almuerzo', minutos: 50,
+    id: 'sudado', corto: 'el sudado', grupo: 'secos', comida: 'almuerzo', minutos: 50,
     nutre: [148, 7.2, 12.4, 7.7], plato: 400, queda: 400, dibujo: 'sudado', color: '#d9722f', asoma: ['muslo', 'papa', 'yuca', 'muslo', 'papa', 'yuca'],
     lleva: { contra: 150, papa: 110, yuca: 70, hogao: 50, sal: 3, agua: 90 },
     pasos: [
@@ -52,7 +54,7 @@ const ESCRITAS: readonly Escrita[] = [
     ],
   },
   {
-    id: 'lentejas', nombre: 'Lentejas guisadas', corto: 'las lentejas', grupo: 'granos', comida: 'almuerzo', minutos: 50,
+    id: 'lentejas', corto: 'las lentejas', grupo: 'granos', comida: 'almuerzo', minutos: 50,
     nutre: [114, 5.9, 17.6, 2.6], plato: 300, queda: 450, dibujo: 'lentejas', color: '#8d5d2c', asoma: ['papa', 'lenteja', 'zanahoria', 'papa', 'lenteja', 'zanahoria'],
     lleva: { lenteja: 100, papa: 60, zanahoria: 30, hogao: 40, aceite: 6, sal: 4, agua: 330 },
     pasos: [
@@ -62,7 +64,7 @@ const ESCRITAS: readonly Escrita[] = [
     ],
   },
   {
-    id: 'espaguetis', nombre: 'Espaguetis con carne', corto: 'los espaguetis', grupo: 'secos', comida: 'cena', minutos: 30,
+    id: 'espaguetis', corto: 'los espaguetis', grupo: 'secos', comida: 'cena', minutos: 30,
     nutre: [160, 8, 20, 5], plato: 350, queda: 345, dibujo: 'espaguetis', color: '#c93f2b', asoma: ['pasta', 'tomate', 'queso', 'carne', 'pasta', 'tomate'],
     lleva: { pasta: 87, molida: 70, salsap: 90, parmesano: 5, aceite: 4, sal: 4, agua: 480 },
     pasos: [
@@ -73,7 +75,7 @@ const ESCRITAS: readonly Escrita[] = [
     ],
   },
   {
-    id: 'arrozpollo', nombre: 'Arroz con pollo', corto: 'el arroz con pollo', grupo: 'secos', comida: 'almuerzo', minutos: 50,
+    id: 'arrozpollo', corto: 'el arroz con pollo', grupo: 'secos', comida: 'almuerzo', minutos: 50,
     nutre: [141, 7, 20, 3.4], plato: 350, queda: 475, dibujo: 'arrozpollo', color: '#f3b845', asoma: ['arroz', 'arveja', 'pechuga', 'pimenton', 'arroz', 'zanahoria'],
     lleva: { arroz: 100, pechuga: 110, zanahoria: 30, arveja: 25, habichuela: 20, pimenton: 20, cebolla: 20, salsat: 15, aceite: 12, sal: 3, agua: 190 },
     pasos: [
@@ -84,7 +86,7 @@ const ESCRITAS: readonly Escrita[] = [
     ],
   },
   {
-    id: 'sancocho', nombre: 'Sancocho de pollo', corto: 'el sancocho', grupo: 'sopas', comida: 'almuerzo', minutos: 70,
+    id: 'sancocho', corto: 'el sancocho', grupo: 'sopas', comida: 'almuerzo', minutos: 70,
     nutre: [103, 4.5, 13.6, 3.5], plato: 500, queda: 570, dibujo: 'sancocho', color: '#dcc561', asoma: ['mazorca', 'yuca', 'platano', 'muslo', 'papa', 'mazorca'],
     lleva: { pollo: 110, papa: 80, yuca: 80, platano: 60, mazorca: 50, hogao: 20, cilantro: 3, sal: 3, agua: 220 },
     pasos: [
@@ -94,7 +96,7 @@ const ESCRITAS: readonly Escrita[] = [
     ],
   },
   {
-    id: 'ahuyama', nombre: 'Crema de ahuyama', corto: 'la crema', grupo: 'sopas', comida: 'cena', minutos: 35,
+    id: 'ahuyama', corto: 'la crema', grupo: 'sopas', comida: 'cena', minutos: 35,
     nutre: [57, 1.5, 7.6, 2.7], plato: 300, queda: 370, dibujo: 'ahuyama', color: '#f29a35', asoma: ['ahuyama', 'cebolla', 'papa', 'ahuyama', 'cebolla', 'papa'],
     lleva: { ahuyama: 180, papa: 40, cebolla: 15, leche: 80, crema: 15, mantequilla: 5, sal: 2, agua: 60 },
     pasos: [
@@ -105,7 +107,7 @@ const ESCRITAS: readonly Escrita[] = [
     ],
   },
   {
-    id: 'mojarra', nombre: 'Mojarra frita', corto: 'la mojarra', grupo: 'secos', comida: 'almuerzo', minutos: 25, sarten: true,
+    id: 'mojarra', corto: 'la mojarra', grupo: 'secos', comida: 'almuerzo', minutos: 25, sarten: true,
     nutre: [205, 24.5, 3.2, 10.5], plato: 150, queda: 142, dibujo: 'mojarra', color: '#d99a48', asoma: ['pescado', 'pescado', 'pescado', 'pescado'],
     lleva: { tilapia: 170, harina: 6, aceite: 12, sal: 2 },
     pasos: [
@@ -116,7 +118,7 @@ const ESCRITAS: readonly Escrita[] = [
     ],
   },
   {
-    id: 'pericos', nombre: 'Huevos pericos', corto: 'los pericos', grupo: 'desayunos', comida: 'desayuno', minutos: 10, sarten: true,
+    id: 'pericos', corto: 'los pericos', grupo: 'desayunos', comida: 'desayuno', minutos: 10, sarten: true,
     nutre: [159, 10.1, 2.3, 12], plato: 130, queda: 130, dibujo: 'pericos', color: '#ffd65a', asoma: ['huevo', 'tomate', 'cebollal', 'huevo', 'tomate', 'cebollal'],
     lleva: { huevo: 100, tomate: 30, cebollal: 15, aceite: 6, sal: 1 },
     pasos: [
@@ -125,7 +127,7 @@ const ESCRITAS: readonly Escrita[] = [
     ],
   },
   {
-    id: 'changua', nombre: 'Changua', corto: 'la changua', grupo: 'desayunos', comida: 'desayuno', minutos: 12,
+    id: 'changua', corto: 'la changua', grupo: 'desayunos', comida: 'desayuno', minutos: 12,
     nutre: [58, 3.5, 4.4, 2.9], plato: 400, queda: 395, dibujo: 'changua', color: '#f8f4e4', asoma: ['leche', 'huevo', 'cebollal', 'calado', 'huevo', 'cilantro'],
     lleva: { leche: 180, agua: 150, huevo: 50, cebollal: 15, cilantro: 3, calado: 10, sal: 2 },
     pasos: [
@@ -136,7 +138,7 @@ const ESCRITAS: readonly Escrita[] = [
   },
 ];
 
-export const RECETAS: readonly Receta[] = ESCRITAS.map(deLaApp);
+export const RECETAS: readonly Receta[] = ESCRITAS.map((r) => deLaApp({ ...r, nombre: NOMBRES[r.id], antes: ANTES[r.id] }));
 
 export type Recetario = ReadonlyMap<string, Receta>;
 /** Todas, por id: primero las propias. */

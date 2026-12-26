@@ -7,6 +7,8 @@ export interface EnMenu {
   personas: number;
   /** 'cocinado': ya se hizo; 'anotado': y además quedó en el diario */
   hecho: '' | 'cocinado' | 'anotado';
+  /** Ya se dejó listo lo de la noche antes: los fríjoles en agua */
+  listo?: true;
   /** Lo que ya se le pidió a Mercado para este plato: cuánto de cada cosa (compras.ts) */
   pedido: Record<string, number>;
 }

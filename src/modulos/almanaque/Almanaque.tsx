@@ -104,9 +104,9 @@ export default function Almanaque({ vista: v, alCambiarVista, alSalir, alIrA, an
     },
     vista,
     ir,
-    irA(id) {
+    irA(id, vista) {
       dondeIba = dia;
-      alIrA(id);
+      alIrA(id, vista);
     },
     volver: () => (vista === 'hoja' ? alSalir() : ir('hoja')),
     abrir,

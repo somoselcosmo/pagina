@@ -326,6 +326,20 @@ prueba('traer Avocado sin dar el permiso del peso deja por fuera el cuerpo y con
   igual(await guardado(p, 'alimentacion'), undefined);
 });
 
+prueba('dejar solo lo de una copia de Avocado no se lleva la Cocina, y lo dice', { comida }, async ({ p, tocar }) => {
+  const antes = await guardado(p, 'alimentacion');
+  await tocar('Ajustes');
+  await tocar('Escoger un archivo');
+  await escogerArchivo(p, tocar, 'Escoger el archivo', JSON.stringify(comoAvocado({ ...comida, registros: comida.registros.slice(0, 2).map((r) => ({ ...r, id: `otro-${r.id}` })) }, `${HOY}T12:00:00.000Z`)), 'avocado-copia.json');
+  await p.getByText('Lo de la Cocina se queda: el archivo no la trae.').waitFor();
+  await p.getByRole('radio', { name: /^Dejar solo lo del archivo/ }).locator('xpath=following-sibling::span').first().tap();
+  for (const c of await p.locator('.casilla').all()) await c.tap();
+  await tocar('Dejar solo lo del archivo');
+  await p.getByText('Tus datos ya están aquí').waitFor();
+  const quedo = await guardado(p, 'alimentacion');
+  igual([quedo.registros.length, quedo.cocina], [2, antes.cocina]);
+});
+
 prueba('borrar los datos de un módulo no toca los del otro', { datos, comida }, async ({ p, tocar, aviso }) => {
   const [f, a] = [await guardado(p, 'finanzas'), await guardado(p, 'alimentacion')];
   await tocar('Tienda');

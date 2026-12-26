@@ -19,6 +19,7 @@ function leerPlato(crudo: unknown): EnMenu[] {
     personas: entre(x.personas, 1, TOPE.personas),
     hecho: x.hecho === 'cocinado' || x.hecho === 'anotado' ? x.hecho : '',
     pedido: Object.fromEntries(pedido),
+    ...(x.listo === true && { listo: true }),
   }];
 }
 

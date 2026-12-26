@@ -38,7 +38,7 @@ export function loQueHay(d: DatosAlimentacion): string[] {
 export function filasTotales(d: DatosAlimentacion, hoy: string): [string, string][] {
   const t = totales(d);
   const meta = metaKcalDe(d);
-  const o = (n: number) => (n ? entero(n) : 'Ninguno');
+  const o = (n: number, nada = 'Ninguno') => (n ? entero(n) : nada);
   return [
     ['Alimentos anotados', o(t.registros)],
     ...(t.registros
@@ -52,7 +52,7 @@ export function filasTotales(d: DatosAlimentacion, hoy: string): [string, string
     ['Días con agua', o(t.agua)],
     ['Pesos', o(t.pesos)],
     ['Suplementos', o(t.suplementos)],
-    ['Recetas tuyas', o(t.recetas)],
+    ['Recetas tuyas', o(t.recetas, 'Ninguna')],
     ['Días con menú', o(t.menu)],
   ];
 }

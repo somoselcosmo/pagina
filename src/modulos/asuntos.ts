@@ -9,6 +9,9 @@ import type { Clima } from './dibujos/Cometa';
 /** Solo textos, números y sí o no: se puede comparar y guardar, y por ahí nadie llega a los datos del otro módulo. */
 type Cosa<X extends Record<string, string | number | boolean>> = Readonly<{ id: string } & X>;
 
+/** En qué vista del módulo se ve, si no es en su entrada. */
+type EnVista = { readonly en?: string };
+
 export interface Asuntos {
   /** La plata que salió o entró. Pasarla de una cuenta a otra no cuenta. `cuenta` es el id de una de las de «cuentas», o '' */
   movimientos: Cosa<{ fecha: string; tipo: 'gasto' | 'ingreso'; monto: number; categoria: string; nota: string; cuenta: string }>;
@@ -18,10 +21,10 @@ export interface Asuntos {
   pagos: Cosa<{ fecha: string; nombre: string; tipo: 'gasto' | 'ingreso'; monto: number }>;
   /** Dónde está la plata, si está separada. Sin decir cuánta hay. */
   cuentas: Cosa<{ nombre: string; clase: 'efectivo' | 'banco' | 'ahorro' | 'tarjeta' }>;
-  /** Lo que hay que hacer, con el día en que toca o en que tocaba, o '' si no tiene uno. `dato` es algo más que se sabe: «12 cosas», o '' */
-  tareas: Cosa<{ fecha: string; nombre: string; dato: string }>;
+  /** Lo que hay que hacer, con el día en que toca o en que tocaba, o '' si no tiene uno. `dato` es algo más que se sabe: «12 cosas», o ''. `soloEseDia`: si no se hizo, ya no se hace */
+  tareas: Cosa<{ fecha: string; nombre: string; dato: string }> & EnVista & { readonly soloEseDia?: true };
   /** Lo que ya se hizo, el día en que se hizo. El nombre es el mismo que tenía cuando faltaba: «Lavar el tanque» */
-  hechos: Cosa<{ fecha: string; nombre: string }>;
+  hechos: Cosa<{ fecha: string; nombre: string }> & EnVista;
   /** De los hábitos que tocaban cada día, cuántos se cumplieron. Sin decir cuáles. */
   cumplidos: Cosa<{ fecha: string; hechos: number; total: number }>;
 

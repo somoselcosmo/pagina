@@ -303,6 +303,7 @@ function ComoTraerlo({ plan: { partes }, modo, alCambiar }: { plan: Plan; modo: 
   /** Cuánto hay anotado en cada módulo, en pocas palabras. */
   const loAnotado = (de: 'aqui' | 'archivo') => enLista(partes.map((p) => p.m.cuanto(p[de])));
   const comoQueda = (datos: (p: PlanModulo) => unknown) => partes.map((p) => p.m.comoQueda?.(datos(p)) ?? '').join('');
+  const seQueda = partes.flatMap((p) => p.m.seQueda?.(p.aqui, p.archivo) || []);
   return (
     <section className="tarjeta">
       <h2>Aquí ya hay datos. ¿Qué hacemos con ellos?</h2>
@@ -330,7 +331,7 @@ function ComoTraerlo({ plan: { partes }, modo, alCambiar }: { plan: Plan; modo: 
           {
             valor: 'reemplazar',
             titulo: 'Dejar solo lo del archivo',
-            detalle: `Quita lo que hay aquí (${loAnotado('aqui')}) y deja lo del archivo (${loAnotado('archivo')}).${comoQueda((p) => p.archivo)}`,
+            detalle: `Quita lo que hay aquí (${loAnotado('aqui')}) y deja lo del archivo (${loAnotado('archivo')}).${comoQueda((p) => p.archivo)}${seQueda.map((x) => ` ${x}`).join('')}`,
           },
         ]}
       />

@@ -107,6 +107,19 @@
   --co-barra: 0px;
 }
 
+/* Sin perfil no hay barra: llega hasta abajo. */
+.co-sola {
+  --co-barra: 0px;
+}
+
+.co-sola > :last-child {
+  padding-bottom: calc(env(safe-area-inset-bottom) + 28px);
+}
+
+.co-sola > .co-pie {
+  padding-bottom: calc(env(safe-area-inset-bottom) + 12px);
+}
+
 /* La rueda ocupa todo el ancho, y lo de adentro se queda del ancho de Avocado. */
 .co-rueda {
   flex: 1;
@@ -130,12 +143,23 @@
   padding-bottom: 14px;
 }
 
+.co-titulo {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.co-titulo .boton-icono {
+  margin-left: -10px;
+}
+
 .co-arriba h1 {
   font-size: 1.75rem;
 }
 
 .co-cabeza .boton-texto,
 .co-escribir .boton-texto,
+.co-nota .boton-texto,
 .co-centrado,
 .co-marcables .chip,
 .co-arriba .segmentado button,
@@ -208,6 +232,11 @@
   font-size: 0.9375rem;
   font-weight: 600;
   line-height: 1.35;
+}
+
+.co-nota p {
+  flex: 1;
+  margin: 0;
 }
 
 .co-nota .icono {

@@ -13,16 +13,17 @@ import { cambiarCocina } from '../puente';
 import type { Comida, DatosAlimentacion } from '../tipos';
 import { anotarPlato, desanotarPlato, type Servido } from './anotar';
 import { aMiManera, deReceta, nuevoBorrador, type Borrador } from './borrador';
-import { borrarReceta, cambiarPersonas, guardarReceta, marcarHecho, platosDe, ponerPlato, quitarPlato, sinCambio } from './cambios';
+import { borrarReceta, cambiarPersonas, guardarReceta, loDeHoy, marcarHecho, platosDe, ponerPlato, quitarPlato, sinCambio } from './cambios';
 import { ponerCoccion, useCoccion } from './coccion';
 import Cocinando from './Cocinando';
 import { anotarPedido, enTexto, loQueSePide } from './compras';
 import { cualDia, datosDe, tituloDia } from './decir';
 import { Plato, Trazo } from './Dibujos';
 import Escribir from './Escribir';
+import { entro } from './lugar';
 import type { Receta } from './receta';
 import { recetario } from './recetas';
-import Servir from './Servir';
+import Servir, { AComer } from './Servir';
 import { Taller, useTaller, type Taller as LoDelTaller } from './taller';
 import type { DatosCocina } from './tipos';
 import VerCompras, { PieCompras } from './VerCompras';
@@ -37,14 +38,21 @@ interface Props {
   alLlenar: (llena: boolean) => void;
   /** Quedó en el diario: se muestra ahí */
   alAnotar: (comida: Comida) => void;
+  /** Cerrarla: queda Avocado, que está debajo */
   alCerrar: () => void;
+  /** Se entró derecho aquí, sin pasar por Avocado: esto la cierra y sale del módulo */
+  alSalir?: () => void;
+  /** No hay perfil: Avocado, con su barra y su diario, no está */
+  sola: boolean;
+  /** Empieza cocinando: lo que ya se tenía al fuego, o lo de hoy */
+  cocinarYa: boolean;
 }
 
 const PARTES = [['menu', 'Menú', 'El menú de la semana'], ['recetas', 'Recetas', 'Recetas'], ['comprar', 'Comprar', 'Lo que falta']] as const;
 type Parte = (typeof PARTES)[number][0];
 
 /** La Cocina: el menú de la semana, las recetas, lo que falta comprar y cocinar paso a paso. */
-export default function Cocina({ guardar, alLlenar, alAnotar, alCerrar }: Props) {
+export default function Cocina({ guardar, alLlenar, alAnotar, alCerrar, alSalir, sola, cocinarYa }: Props) {
   const { cocina: datos, cuerpo } = useCajon(alimentacion);
   const hoy = useHoy();
   const avisar = useAviso();
@@ -70,13 +78,21 @@ export default function Cocina({ guardar, alLlenar, alAnotar, alCerrar }: Props)
   const lista = useMemo(() => loQueSePide(datos, hoy, recetas), [datos, hoy, recetas]);
   const faltan = lista.filter((x) => x.como === 'falta');
 
-  useCapa(true, alCerrar);
+  useEffect(entro, []);
+  // Si se entró derecho, «atrás» sale del módulo: de eso se encarga la app.
+  useCapa(!alSalir, alCerrar);
   useCapa(para !== null, () => setPara(null));
   useLayoutEffect(() => alLlenar(llena), [llena]);
   // Si los datos se borraron en otra pestaña, Avocado está otra vez en la bienvenida.
   useEffect(() => {
-    if (!cuerpo) alCerrar();
+    if (!cuerpo && !alSalir) alCerrar();
   }, [cuerpo]);
+  useLayoutEffect(() => {
+    if (!cocinarYa) return;
+    const toca = loDeHoy(datos, hoy, recetas);
+    if (cociendo) setCocina('cocinando');
+    else if (toca) cocinar(toca.receta, toca.personas, hoy);
+  }, []);
   useLayoutEffect(() => {
     rueda.current?.scrollTo(0, 0);
   }, [parte, para]);
@@ -152,6 +168,13 @@ export default function Cocina({ guardar, alLlenar, alAnotar, alCerrar }: Props)
     });
   };
 
+  const sinAnotar = () => {
+    const { dia: suDia, receta } = coccion!;
+    terminar();
+    irA('menu');
+    if (suDia) void cambiar((c) => marcarHecho(c, suDia, receta, 'cocinado'));
+  };
+
   const pasarAMercado = async () => {
     const claves = faltan.map((x) => x.clave);
     let [antes, despues] = [datos, datos];
@@ -168,12 +191,19 @@ export default function Cocina({ guardar, alLlenar, alAnotar, alCerrar }: Props)
 
   return (
     <Taller.Provider value={taller}>
-      <div className="co-cocina" inert={llena}>
+      <div className={`co-cocina${sola ? ' co-sola' : ''}`} inert={llena}>
         <div className="co-rueda co-baldosas" ref={rueda}>
           <header className="co-arriba">
-            <h1 ref={titulo} tabIndex={-1}>
-              {PARTES.find(([id]) => id === parte)![2]}
-            </h1>
+            <div className="co-titulo">
+              {alSalir && (
+                <button className="boton-icono" onClick={alSalir} aria-label="Volver">
+                  <Icono nombre="atras" />
+                </button>
+              )}
+              <h1 ref={titulo} tabIndex={-1}>
+                {PARTES.find(([id]) => id === parte)![2]}
+              </h1>
+            </div>
             <div className="segmentado" role="group" aria-label="Partes de la cocina">
               {PARTES.map(([id, nombre]) => (
                 <button key={id} className={parte === id ? 'activa' : ''} aria-pressed={parte === id} onClick={() => irA(id)}>
@@ -272,20 +302,7 @@ export default function Cocina({ guardar, alLlenar, alAnotar, alCerrar }: Props)
           alCerrar={() => setCocina('no')}
         />
       )}
-      {cocina === 'sirviendo' && cociendo && (
-        <Servir
-          receta={cociendo}
-          dia={coccion.dia}
-          alAnotar={(x) => void anotar(x)}
-          alNo={() => {
-            const { dia: suDia, receta } = coccion;
-            terminar();
-            irA('menu');
-            if (suDia) void cambiar((c) => marcarHecho(c, suDia, receta, 'cocinado'));
-          }}
-          alCerrar={() => setCocina('cocinando')}
-        />
-      )}
+      {cocina === 'sirviendo' && cociendo && (sola ? <AComer receta={cociendo} alListo={sinAnotar} alCerrar={() => setCocina('cocinando')} /> : <Servir receta={cociendo} dia={coccion.dia} alAnotar={(x) => void anotar(x)} alNo={sinAnotar} alCerrar={() => setCocina('cocinando')} />)}
     </Taller.Provider>
   );
 }

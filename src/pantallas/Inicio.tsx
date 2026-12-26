@@ -8,6 +8,7 @@ import { instalar, useInstalar } from '../base/instalar';
 import { useHoy } from '../base/useHoy';
 import { MODULOS, type IdModulo } from '../modulos/catalogo';
 import Personaje from '../modulos/dibujos/Personaje';
+import type { PropsTarjeta } from '../modulos/ficha';
 import { usePaquete } from '../modulos/paquetes';
 import FaltaBajar from '../piezas/FaltaBajar';
 import Icono from '../piezas/Icono';
@@ -18,13 +19,13 @@ import { useCopia } from '../piezas/useCopia';
 const DE_MUESTRA = MODULOS.slice(0, 8);
 
 /** Lo que se ve de cada módulo sin entrar. */
-function Tarjeta({ id, ...props }: { id: IdModulo; hoy: string; alAbrir: () => void; alAnotar: () => void }) {
+function Tarjeta({ id, ...props }: { id: IdModulo } & PropsTarjeta) {
   const p = usePaquete(id);
   return p ? <p.Tarjeta {...props} /> : <FaltaBajar id={id} />;
 }
 
 interface Props {
-  alAbrir: (id: IdModulo) => void;
+  alAbrir: (id: IdModulo, vista?: string) => void;
   alAnotar: (id: IdModulo) => void;
   alIrATienda: () => void;
   /** En un celular nuevo: recuperar lo que hay en una copia */
@@ -44,7 +45,7 @@ export default function Inicio({ alAbrir, alAnotar, alIrATienda, alTraer }: Prop
         <AvisoInstalar />
         <AvisoCopia hoy={hoy} />
         {a.modulos.map((id) => (
-          <Tarjeta key={id} id={id} hoy={hoy} alAbrir={() => alAbrir(id)} alAnotar={() => alAnotar(id)} />
+          <Tarjeta key={id} id={id} hoy={hoy} alAbrir={() => alAbrir(id)} alAbrirEn={(vista) => alAbrir(id, vista)} alAnotar={() => alAnotar(id)} />
         ))}
         {vacio && (
           <section className="tarjeta comienzo">

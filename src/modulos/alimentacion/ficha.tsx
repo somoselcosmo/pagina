@@ -2,6 +2,7 @@ import { mayuscula } from '../../base/fechas';
 import { cuantos, enLista } from '../../base/formato';
 import Aguacate from '../dibujos/Aguacate';
 import type { Ficha } from '../ficha';
+import { cocinaVacia } from './cocina/leer';
 import { comparte } from './comparte';
 import { alimentacion } from './datos';
 import { juntar, type Junta } from './juntar';
@@ -44,8 +45,14 @@ export const ficha: Ficha<DatosAlimentacion, Descartados> = {
 
   vieneDe: 'avocado',
   juntar,
-  // El permiso que ya se dio aquí sigue valiendo.
-  reemplazar: (aqui, archivo) => ({ ...archivo, permiso: archivo.permiso || aqui.permiso, permisoPeso: archivo.permisoPeso || aqui.permisoPeso }),
+  // El permiso que ya se dio aquí sigue valiendo. Y si el archivo no trae nada de la Cocina, como los de Avocado, la de aquí se queda.
+  reemplazar: (aqui, archivo) => ({
+    ...archivo,
+    permiso: archivo.permiso || aqui.permiso,
+    permisoPeso: archivo.permisoPeso || aqui.permisoPeso,
+    cocina: cocinaVacia(archivo.cocina) ? aqui.cocina : archivo.cocina,
+  }),
+  seQueda: (aqui, archivo) => (cocinaVacia(archivo.cocina) && !cocinaVacia(aqui.cocina) ? 'Lo de la Cocina se queda: el archivo no la trae.' : ''),
   loNuevo: (j) => loNuevo((j as Junta).nuevos),
   loDanado,
   filas: filasTotales,

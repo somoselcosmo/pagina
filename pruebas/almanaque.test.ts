@@ -2,6 +2,7 @@ import 'fake-indexeddb/auto';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { DatosMasNuevos } from '../src/base/cajon';
 import { diasEntre, sumarDias } from '../src/base/fechas';
+import { porHacer } from '../src/modulos/almanaque/aviso';
 import { DIAS, diaSemana, enRojo, festivos, hojasQueQuedan, proximoFestivo, puente } from '../src/modulos/almanaque/calendario';
 import { arrancar, corregir, hastaAhi, nuevaNota, pasarA, ponerNota, ponerSello, quitarNota, quitarVez, tachar } from '../src/modulos/almanaque/cambios';
 import { alPie, caraDe, conSello, deLaHoja, esPesado, laDeEncima, laDelDia, laSemana, loQuePasa, loQueSigue, loQueViene, NADIE, paraInicio, pone, porDetras, type DeOtros } from '../src/modulos/almanaque/cuentas';
@@ -192,6 +193,22 @@ describe('qué va en cada hoja', () => {
     // No se repite ningún id, aunque dos módulos usen el mismo.
     const ids = deLaHoja(d, o, HOY, HOY).map((c) => c.id);
     expect(new Set(ids).size).toBe(ids.length);
+  });
+});
+
+describe('lo que solo se hace en su día', () => {
+  const o = otros({
+    tareas: [{ id: 'a', fecha: HOY, nombre: 'Cocinar ajiaco', dato: 'para 3', en: 'cocina', soloEseDia: true, de: 'alimentacion' }, { id: 'b', fecha: dia(2), nombre: 'Cocinar mojarra', dato: '', en: 'cocina', soloEseDia: true, de: 'alimentacion' }],
+    hechos: [{ id: 'c', fecha: dia(-1), nombre: 'Cocinar sancocho', en: 'cocina', de: 'alimentacion' }],
+  });
+  it('no pasa a la hoja que sigue, y dice en qué vista de su módulo está', () => {
+    expect(deLaHoja(datos(), o, HOY, HOY).map((c) => [c.que, c.en, c.viene])).toEqual([['Cocinar ajiaco', 'cocina', '']]);
+    expect(enLaHoja(arrancar(datos(), dia(1)), dia(1), o)).toEqual([]);
+    expect(porDetras(datos(), o, dia(-1)).map((l) => [l.dice, l.en])).toEqual([['Cocinaste sancocho', 'cocina']]);
+  });
+  it('en el aviso sale solo el día que toca', () => {
+    const dias = porHacer(datos(), o, HOY);
+    expect(Object.entries(dias).map(([f, l]) => [f, l.map((x) => x.dice)])).toEqual([[HOY, ['Cocinar ajiaco']], [dia(2), ['Cocinar mojarra']]]);
   });
 });
 

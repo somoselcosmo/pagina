@@ -976,6 +976,28 @@ async function deEstanteria(t, letra) {
   await cerrar();
   terminar();
 }
+/** La Cocina entrando derecho desde Inicio, sin haber creado el perfil: no tiene la barra de Avocado debajo. */
+async function deCocinaSola(t, letra) {
+  const { p, tocar } = t;
+  const { mirar, subir, terminar } = await recorrer(t, letra);
+  await mirar('Inicio, con el plato de hoy');
+  await subir();
+  await p.locator('.co-en-inicio button').first().tap();
+  await mirar('La Cocina sola');
+  await tocar('Volver');
+  await subir();
+  await p.locator('.co-en-inicio button').last().tap();
+  const sigue = p.locator('.co-sigue');
+  await sigue.waitFor();
+  while ((await sigue.innerText()) !== 'Servir') await sigue.tap();
+  await sigue.tap();
+  await mirar('¡A comer!, sin diario');
+  await p.locator('.hoja').last().getByRole('button', { name: 'Cerrar' }).first().tap();
+  await tocar('Salir de cocinar');
+  await tocar('Volver');
+  await mirar('Inicio, con algo al fuego');
+  terminar();
+}
 const hojaGuardar = (p) => p.locator('.hoja-fondo:not(.saliendo) .hoja').last().getByRole('button', { name: 'Guardar', exact: true });
 
 /** Lo que se ve la primera vez, y traer los datos de Avocado desde los Ajustes. */
@@ -1126,6 +1148,7 @@ for (const [tamano, medidas] of TAMANOS) {
     const opciones = { ...medidas, tema: letra === 16 ? 'light' : 'dark' };
     prueba(`Finanzas en ${tamano}${variante}`, { ...opciones, ...lleno }, (t) => finanzas(t, letra));
     prueba(`La Cocina en ${tamano}${variante}`, { ...opciones, ...lleno, comida: { ...comida, cocina: lleno.comida.cocina }, ajustes: undefined }, (t) => deCocina(t, letra));
+    prueba(`La Cocina sin perfil en ${tamano}${variante}`, { ...opciones, comida: { version: 2, cocina: lleno.comida.cocina }, almanaque: lleno.almanaque, ajustes: { version: 1, nombre: '', modulos: ['alimentacion', 'almanaque'], desde: new Date().toISOString(), ultimaCopia: new Date().toISOString() } }, (t) => deCocinaSola(t, letra));
     prueba(`Mercado en ${tamano}${variante}`, { ...opciones, ...lleno }, (t) => deMercado(t, letra));
     prueba(`Hábitos en ${tamano}${variante}`, { ...opciones, ...lleno }, (t) => deHabitos(t, letra));
     prueba(`Ánimo en ${tamano}${variante}`, { ...opciones, ...lleno }, (t) => deAnimo(t, letra));
