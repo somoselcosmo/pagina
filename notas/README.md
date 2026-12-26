@@ -29,6 +29,8 @@ mejoran uno a uno ([el orden](02-modulos.md#el-orden-primero-muchos-módulos)). 
   - [La cartelera](17-la-cartelera.md): una herramienta que no se ve, con la que los módulos comparten datos y
     se enteran de lo que cambia en otro.
 - **Me toca probarla en mi celular:** qué mirar está al final de esas notas.
+- **En la rama `novedades`, esperando que yo diga «pásalo a main»:** la 0.18.0, con [la campana](26-la-campana.md) de Inicio, que
+  cuenta qué trae cada versión.
 - **De últimas:** [El pueblito](modulos-finales.md).
 - **Por decidir:** [qué módulo sigue](07-decisiones-abiertas.md), si el carro y la moto van dentro de La casa, y si
   conectamos la app con [Google Drive](15-proteger-mis-datos.md).
@@ -65,6 +67,7 @@ mejoran uno a uno ([el orden](02-modulos.md#el-orden-primero-muchos-módulos)). 
 | [23-el-almanaque.md](23-el-almanaque.md) | El almanaque: qué hace, qué mira en los otros, el aviso, los festivos, cómo se probó y qué reviso yo |
 | [24-la-estanteria.md](24-la-estanteria.md) | La estantería: qué hace, qué cambió del boceto, cómo se probó, qué falta probar y qué reviso yo |
 | [25-la-cocina.md](25-la-cocina.md) | La Cocina, dentro de Alimentación: recetas, menú de la semana y lo que falta comprar. Qué cambió del boceto, cómo se probó y qué reviso yo |
+| [26-la-campana.md](26-la-campana.md) | La campana de Inicio: qué trae cada versión. Dónde se escribe, cómo se probó y qué reviso yo |
 | [modulos-finales.md](modulos-finales.md) | Ideas que me gustan para el final, cuando ya haya muchos módulos. La primera: El pueblito |
 | [bitacora.md](bitacora.md) | Lo que ya se decidió, con fecha |
 

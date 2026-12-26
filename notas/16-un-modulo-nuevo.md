@@ -45,7 +45,8 @@ traer datos, devolverse y borrar.
    por hacer, dibujarle su sello en [El almanaque](23-el-almanaque.md): `dibujos.tsx` y `estilos/papel.css`. Sin eso sale igual,
    con un sello liso.
 4. **Al terminar,** además de su nota y la bitácora: ponerlo como programado en
-   [la lista](02-modulos.md#lista-de-módulos) y tachar su decisión en [07](07-decisiones-abiertas.md).
+   [la lista](02-modulos.md#lista-de-módulos), tachar su decisión en [07](07-decisiones-abiertas.md), y contar qué trae en
+   `src/novedades.ts`, que es lo que se ve en [la campana](26-la-campana.md).
 
 El código que usen varios módulos va en `src/base/` o en `src/piezas/`: si uno usa el de otro, la app no se arma.
 Ahí ya están el teclado de la plata, los campos, las cuentas y «Deshacer», con sus estilos y sus colores.
