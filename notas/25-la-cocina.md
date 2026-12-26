@@ -1,6 +1,6 @@
 # La Cocina: recetas y menú de la semana (0.17.0)
 
-**Está en la rama `recetas`.** Falta que yo diga «pásalo a main». Quedó como el boceto que vi, con los cambios de
+**Está en `main` desde el 26 de diciembre de 2026.** Quedó como el boceto que vi, con los cambios de
 [abajo](#qué-cambió-del-boceto).
 
 ## Dónde está

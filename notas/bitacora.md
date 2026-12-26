@@ -92,3 +92,4 @@ las otras notas hasta que las apruebe.
 | 2026-12-26 | **Decidida la 40: las recetas se programan como están en el boceto.** Lo vi, dije «dale, prográmalo» y no pedí cambios ([25](25-la-cocina.md)). |
 | 2026-12-26 | Programada la versión 0.17.0, en la rama: **la Cocina**, dentro de Alimentación ([25](25-la-cocina.md)). Falta que yo diga «pásalo a main». |
 | 2026-12-26 | **Tres mejoras antes de publicarla.** Claude las propuso y dije «haz las tres»: el plato de hoy sale en Inicio y en El almanaque, la Cocina se puede usar sin dar mi peso, y una copia de Avocado ya no se lleva mis recetas. Están en la misma 0.17.0, en la rama. Quedaron para después: acomodar Inicio, que con ocho módulos ya es largo, y poner más recetas. |
+| 2026-12-26 | **La 0.17.0 pasa a `main`,** con la Cocina y sus tres mejoras ([25](25-la-cocina.md)). Me toca probarla en mi celular. |
