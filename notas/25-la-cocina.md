@@ -8,10 +8,21 @@
 Dentro de **Alimentación**, en un botón nuevo de la barra de abajo: **Cocina**. No es un módulo aparte. Lo demás de
 Alimentación sigue siendo Avocado tal cual ([12](12-recuperar-avocado.md)).
 
+**También se entra derecho desde Inicio,** en la tarjeta de Alimentación:
+
+- **Si hoy hay algo en el menú,** dice «Hoy: ajiaco con pollo» y tiene un botón para cocinarlo.
+- **Si ya estoy cocinando,** dice en qué paso voy, y «Seguir».
+- **Si no he puesto mis datos,** dice «Recetas y el menú de la semana». Así puedo usar la Cocina sin dar mi peso ni mi edad.
+  Avocado no cambió: si toco «Abrir», me sigue pidiendo los datos para empezar.
+- **Si ya los puse y hoy no toca nada,** la tarjeta queda como siempre.
+
+Cuando entro por ahí, «atrás» y la flecha me devuelven a Inicio.
+
 ## Qué es
 
 1. **El menú.** Siete días, desde hoy. Cada plato va en una coca, y la arrastro para cambiarla de día. Si no se me ocurre
-   nada, toco «Lléname la semana» y cambio lo que no me suene. Si mañana hay fríjoles, me recuerda dejarlos en remojo.
+   nada, toco «Lléname la semana» y cambio lo que no me suene. Si mañana hay fríjoles, me recuerda dejarlos en
+   agua, y toco «Listo» cuando ya los dejé.
 2. **Las recetas.** Doce de la app: ajiaco, fríjoles, calentado, pollo sudado, lentejas, espaguetis con carne, arroz con
    pollo, sancocho, crema de ahuyama, mojarra, huevos pericos y changua. Digo para cuántos y las cantidades cambian solas.
 3. **Con lo que tengo.** Marco lo que hay en mi casa y me dice qué puedo hacer, y qué le falta a cada receta.
@@ -21,14 +32,19 @@ Alimentación sigue siendo Avocado tal cual ([12](12-recuperar-avocado.md)).
    [Mercado](18-mercado.md). Si después cambio el menú, solo pasa lo nuevo.
 6. **Cocinar.** Un paso a la vez, en grande. Cada cosa está en la tabla y la echo a la olla, o a la sartén, con el dedo.
    Si hay que esperar, le doy cuerda al reloj de la cocina y él me avisa. La pantalla no se apaga mientras tanto.
-7. **A comer.** Digo cuánto me serví y queda en mi diario, con sus calorías.
+7. **A comer.** Digo cuánto me serví y queda en mi diario, con sus calorías. Si no he puesto mis datos no hay diario: solo
+   queda como cocinado.
 
 ## Con los otros módulos
 
 - **Mercado** recibe lo que falta: es un [encargo](17-la-cartelera.md#los-encargos-que-un-módulo-anote-en-otro-0110) nuevo,
   «esto por comprar». Se suma a lo que ya estaba en la lista, en su pasillo, y se puede deshacer. Si no lo tengo, veo la
   lista en la Cocina.
-- **De los demás no mira nada,** y a [El almanaque](23-el-almanaque.md) todavía no le cuenta el menú.
+- **[El almanaque](23-el-almanaque.md)** muestra cada plato en su día, y la noche antes, «Dejar los fríjoles en agua». Si lo
+  toco, me lleva derecho a la Cocina. También salen en el aviso del día, si lo tengo prendido.
+- **Lo que no cociné en su día no queda atrasado:** no pasa a la hoja siguiente. Lo que sí, queda tachado, y por detrás dice
+  «Cocinaste ajiaco con pollo».
+- **De los demás no mira nada.**
 
 ## Qué cambió del boceto
 
@@ -57,8 +73,9 @@ Alimentación sigue siendo Avocado tal cual ([12](12-recuperar-avocado.md)).
   vuelvo a entrar a Alimentación.
 - **La copia de seguridad de Colmena lleva la Cocina.** La que saca Avocado por dentro («Guardar una copia», en los ajustes
   de Alimentación) no, porque Avocado no la conoce.
-- Si con «Traer datos» reemplazo Alimentación por una copia vieja o de Avocado, la Cocina queda como en esa copia: vacía.
-  Con «Agregar lo que falta» no se pierde.
+- **Si traigo una copia de Avocado, o una de antes de la Cocina, mis recetas y mi menú se quedan,** aunque escoja «Dejar solo lo
+  del archivo». Ahí mismo lo dice.
+- **Si paso los fríjoles para otro día** después de marcar que los dejé en agua, me lo vuelve a recordar.
 
 ## Lo que no hace
 
@@ -68,7 +85,6 @@ Alimentación sigue siendo Avocado tal cual ([12](12-recuperar-avocado.md)).
 
 ## Para después
 
-- Que El almanaque muestre qué se cocina hoy.
 - Más recetas. Hay 152 platos con sus ingredientes en [`alimentos/recetas.txt`](../alimentos/recetas.txt), pero sin los pasos.
 
 ## Qué cambió en lo demás
@@ -78,15 +94,19 @@ Alimentación sigue siendo Avocado tal cual ([12](12-recuperar-avocado.md)).
 - **Mercado** se ve igual.
 - **Una copia de la 0.17.0 no se abre en la 0.16.0:** pide actualizar la app. Al revés sí se puede.
 
+- **Inicio, El almanaque y Traer datos** cambiaron lo que está arriba. Los otros módulos se ven igual.
+
 ## Cómo se probó
 
 Solo en celulares simulados, y con datos inventados.
 
-- **La app completa en celulares simulados:** 424 pruebas. En la vuelta completa fallaron dos. Una encontró un error de verdad:
-  si el tiempo del reloj se cumplía con la app cerrada, al volver no lo decía. Se arregló, y con la versión final pasaron
-  otra vez las de la Cocina y sus pantallas. La otra es la de cómo se pintan los dibujos de la Tienda, que no cambié: el
-  computador estaba ocupado y no alcanzó a mirar todos los cuadros. Repetida sola, pasa.
-- **Las cuentas, el guardado y los colores:** 1.494 pruebas; 69 son solo de la Cocina. En este computador falla una, que ya
+- **La app completa en celulares simulados,** con las tres mejoras: 443 pruebas. En la vuelta completa fallaron tres, de cosas que
+  no cambié: el aviso del día, y dos que cierran la app a la fuerza mientras guarda. El computador estaba ocupado: repetidas
+  solas, pasan. En una vuelta anterior salió un error de verdad, ya arreglado: si el tiempo del reloj se cumplía con la app
+  cerrada, al volver no lo decía.
+- **Entrar por Inicio:** con perfil y sin él, cocinar hasta servir, salirse a la mitad y seguir, y volver con «atrás» y con la
+  flecha. Desde El almanaque también. Y traer una copia de Avocado sin perder las recetas.
+- **Las cuentas, el guardado y los colores:** 1.503 pruebas; 76 son solo de la Cocina. En este computador falla una, que ya
   fallaba antes, porque Windows escribe distinto las carpetas.
 - **Las pantallas de la Cocina,** en celulares de 320, 360 y 412 puntos y con el celular acostado; con letra grande, y con
   recetas de nombres larguísimos y catorce ingredientes. Aquí salieron varios arreglos: letras que se cortaban, botones muy

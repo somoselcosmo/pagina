@@ -48,7 +48,7 @@ Es el que más mira a los demás, pero **no les cambia nada**. Si no tengo ningu
 | Módulo | Por delante | Por detrás |
 |---|---|---|
 | Finanzas | Lo que toca pagar y lo que me va a entrar | Cuánto gasté y cuánto me entró |
-| Alimentación | | El agua y las comidas que anoté |
+| Alimentación | Desde la 0.17.0, lo que voy a cocinar y lo que hay que dejar en agua ([25](25-la-cocina.md)) | El agua, las comidas que anoté y lo que cociné |
 | Mercado | El día de mercar y cuántas cosas faltan | Dónde merqué |
 | Hábitos | | Cuántos cumplí, sin decir cuáles |
 | La casa | Lo que toca hacer | Lo que hice |

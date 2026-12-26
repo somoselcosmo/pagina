@@ -25,7 +25,7 @@ Y de Alimentación mira qué como más, para proponerme qué comprar.
 | Módulo | Lo que cuelga |
 |---|---|
 | Finanzas | Los gastos e ingresos. Cómo va este mes el límite de cada categoría. El próximo pago fijo o de deuda, y los que ya hice. Cómo se llaman mis cuentas, sin decir cuánta plata hay |
-| Alimentación | Lo que comí, el agua y el peso de cada día |
+| Alimentación | Lo que comí, el agua y el peso de cada día. Desde la 0.17.0, también el menú de [la Cocina](25-la-cocina.md): qué se cocina cada día, para cuántos, y qué ya se cocinó. No lo que lleva cada receta |
 | Mercado | Cuántas cosas faltan, sin decir cuáles, qué día suelo mercar y cuándo merqué. No lo que costó: ese gasto ya lo cuelga Finanzas, y se contaría dos veces |
 | Hábitos | Cuántos cumplí cada día, sin decir cuáles |
 | La casa | Lo que toca hacer y lo que ya hice |

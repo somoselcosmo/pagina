@@ -84,7 +84,7 @@ programados dentro de Alimentación: [la Cocina](25-la-cocina.md).
 - **Es Avocado** ✅ ([12](12-recuperar-avocado.md)): diario de comidas, meta de calorías que sale
   sola, agua, peso, suplementos, progreso y alimentos propios.
 - **Y la Cocina** ✅ ([25](25-la-cocina.md)), que Avocado no tiene: recetas paso a paso, el menú de la semana y lo que falta
-  comprar.
+  comprar. Se puede usar sin poner los datos del cuerpo.
 - **Ya cumple** ✅: avisa que no reemplaza a un profesional, y anota suplementos sin
   recomendarlos.
 - **Falta antes de que la use otra persona:** el permiso para los datos de salud, que sirva sin

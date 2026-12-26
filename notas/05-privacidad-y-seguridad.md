@@ -61,7 +61,8 @@ el principio.
 **Lo que le falta desde que Alimentación es Avocado tal cual** ([12](12-recuperar-avocado.md)). Hoy
 no hace falta, porque solo la uso yo. **Todo esto vuelve antes de que la use otra persona:**
 - La pantalla que pide permiso antes de guardar nada.
-- Usarla sin dar el peso ni la edad: Avocado pide todos los datos para empezar.
+- Usar el diario sin dar el peso ni la edad: Avocado pide todos los datos para empezar. Desde la 0.17.0,
+  [la Cocina](25-la-cocina.md) sí se puede usar sin darlos.
 - Solo para mayores de 18: Avocado deja desde los 14.
 - El nombre opcional, y un botón para borrar de una vez solo el peso.
 
