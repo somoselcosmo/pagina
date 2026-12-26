@@ -81,8 +81,9 @@ son las portadas de verdad: esas tienen dueño, y habría que pedirlas por inter
 
 Solo en celulares simulados, y con datos inventados.
 
-- **La app completa en celulares simulados:** 399 pruebas. Pasan todas menos una, de Ánimo, que también falla en la 0.15.0:
-  a esa prueba se le enreda el reloj simulado. Claude lo miró en vivo, y el cielo sí se queda quieto a los 20 segundos.
+- **La app completa en celulares simulados:** 399 pruebas, y pasan todas. Una de Ánimo fallaba en este
+  computador desde antes: adelantaba el reloj sin esperar a que se cerrara lo de abajo. Se corrigió la prueba; la app estaba
+  bien.
 - **Las cuentas, el guardado y los colores:** 1.392 pruebas; 52 son solo de La estantería. En este computador falla una, que
   ya fallaba antes, porque Windows escribe distinto las carpetas.
 - **Las pantallas:** todas las de La estantería, en celulares de 320, 360 y 412 puntos y con el celular acostado; con

@@ -686,6 +686,8 @@ prueba('en Ánimo, al guardar se teje la hilera de hoy, y el cielo se queda quie
   cierto(va > antes + 60, `la lanzadera pasó de ${antes} a ${va}`);
   await p.clock.runFor(900);
   await p.waitForFunction(() => !document.querySelector('.a-telar').dataset.teje && !document.querySelector('.a-mas').dataset.abierto);
+  // Lo de abajo se cierra a su paso, no al del reloj de mentira. Mientras tanto el cielo crece, y eso lo despierta.
+  await quieta(p);
   // Despierto se mueve; a los veinte segundos ya no gasta batería, y con un toque vuelve.
   const enElCielo = () => p.evaluate(() => document.getAnimations().filter((a) => a.playState === 'running' && a.effect.target?.closest('.a-cielo')).length);
   cierto((await enElCielo()) > 0, 'el cielo no se mueve');
