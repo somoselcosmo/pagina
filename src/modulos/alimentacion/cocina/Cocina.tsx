@@ -122,7 +122,10 @@ export default function Cocina({ guardar, alLlenar, alAnotar, alCerrar }: Props)
 
   const cocinar = (receta: string, personas: number, delDia: string) => {
     // Si ya la estaba cocinando, sigue donde iba.
-    if (coccion?.receta !== receta) ponerCoccion({ receta, personas, dia: delDia, paso: 0, echado: [], termina: 0, quedan: null, tocado: 0 });
+    if (coccion?.receta !== receta) {
+      if (cociendo) dejar();
+      ponerCoccion({ receta, personas, dia: delDia, paso: 0, echado: [], termina: 0, quedan: null, avisado: 0, tocado: 0 });
+    }
     setDia(null);
     setCocina('cocinando');
   };

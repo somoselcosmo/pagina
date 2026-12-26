@@ -29,7 +29,8 @@ traer datos, devolverse y borrar.
 ### Los pasos para agregar uno
 
 **Antes que nada:** si la idea cabe dentro de un módulo que ya existe, no se hace aparte. Se anota en
-[lo que está esperando](02-modulos.md#el-orden-primero-muchos-módulos) y se deja para después.
+[lo que está esperando](02-modulos.md#el-orden-primero-muchos-módulos) y se deja para después. Así se hizo con
+[las recetas](25-la-cocina.md).
 
 1. **Hacer su carpeta,** `src/modulos/<módulo>/`, con:
    - `ficha.tsx`: su nombre, qué hace, qué guarda, su dibujo, y cómo se leen, se juntan y se borran sus datos.

@@ -225,6 +225,26 @@ prueba('si se sale o se cierra la app, se sigue en el mismo paso; y el reloj avi
   await barra(p, 'Cocina').tap();
   await p.locator('.co-sigue-ahi button').first().tap();
   await dice(p.locator('.co-reloj'), /Ya está\. Mira cómo quedó y sigue\./);
+  // Se cumple con la app cerrada: se dice al volver, y una sola vez.
+  await p.evaluate(() => {
+    const c = JSON.parse(localStorage.getItem('alimentacion.cocinando'));
+    localStorage.setItem('alimentacion.cocinando', JSON.stringify({ ...c, termina: Date.now() - 60_000 }));
+  });
+  await p.reload();
+  await tocar('Abrir Alimentación');
+  await aviso('Se cumplió el tiempo de la cocina');
+  await p.reload();
+  await abrir(t);
+  await p.waitForTimeout(500);
+  igual(await p.locator('.aviso').count(), 0, 'lo dijo dos veces');
+  // Al ponerse a cocinar otra cosa, se puede volver a la de antes.
+  await parte(p, 'Recetas');
+  await p.getByRole('button', { name: /^Lentejas guisadas/ }).tap();
+  await tocar('Cocinar');
+  await aviso('Dejaste de cocinar «Garbanzos de la abuela»');
+  await tocar('Deshacer');
+  await dice(p.locator('.co-reloj'), /Ya está\. Mira cómo quedó y sigue\./);
+  await atras();
   await atras();
   await tocar('Dejar de cocinar «Garbanzos de la abuela»');
   igual(await p.locator('.co-sigue-ahi').count(), 0);

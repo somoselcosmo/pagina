@@ -47,6 +47,8 @@ el principio.
 
 ### Lo que la app ya hace ✅
 - El peso, las comidas y el nombre se quedan en el celular.
+- Las recetas y el menú de [la Cocina](25-la-cocina.md) también se quedan en el celular. A Mercado solo le pasa lo que falta
+  comprar, cuando yo lo toco.
 - Lo que un módulo deja ver a otro tampoco sale del celular ([17](17-la-cartelera.md)). Hoy solo lo hace
   [Mercado](18-mercado.md), y la Tienda lo dice: mira lo que más como, cuánto queda para mercado y cómo se llaman mis
   cuentas. Cuando la use otra persona, el permiso también tiene que decir qué módulo mira la comida, el agua o el

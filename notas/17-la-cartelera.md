@@ -68,7 +68,12 @@ La cartelera solo deja mirar. Para que al terminar la compra el gasto quede tamb
 4. **«Deshacer» quita solo eso,** aunque yo haya anotado otras cosas mientras tanto.
 5. **Si Finanzas no está agregada,** esa opción no sale.
 
-Hoy hay un solo encargo: anotar un gasto. Lo usan Mercado y [La casa](22-la-casa.md).
+Hoy hay dos encargos:
+
+| Encargo | Quién lo pide | Quién lo recibe |
+|---|---|---|
+| Anotar un gasto | Mercado y [La casa](22-la-casa.md) | Finanzas |
+| Poner algo por comprar, desde la 0.17.0 | [La Cocina](25-la-cocina.md), en Alimentación | Mercado: lo suma a lo que ya estaba en la lista |
 
 ## Cómo se usa al programar
 

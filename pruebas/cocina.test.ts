@@ -313,7 +313,7 @@ describe('lo guardado', () => {
 });
 
 describe('el reloj de la cocina', () => {
-  const c: Coccion = { receta: 'ajiaco', personas: 2, dia: HOY, paso: 2, echado: ['papa'], termina: 0, quedan: null, tocado: 1000 };
+  const c: Coccion = { receta: 'ajiaco', personas: 2, dia: HOY, paso: 2, echado: ['papa'], termina: 0, quedan: null, avisado: 0, tocado: 1000 };
   it('cuenta, se detiene y sigue', () => {
     expect(loQueQueda(c, 30, 0)).toBe(1_800_000);
     expect(loQueQueda({ ...c, termina: 60_000 }, 30, 45_000)).toBe(15_000);
@@ -324,7 +324,7 @@ describe('el reloj de la cocina', () => {
     expect(leerCoccion(JSON.stringify(c), 2000)).toEqual(c);
     expect(leerCoccion(JSON.stringify(c), 13 * 3_600_000)).toBeNull();
     for (const x of [null, '', '{', '5', '{"tocado":1}', '{}']) expect(leerCoccion(x, 2000)).toBeNull();
-    expect(leerCoccion('{"receta":"ajiaco","tocado":1500,"paso":-3,"personas":0,"dia":"ayer","echado":"x"}', 2000)).toEqual({ receta: 'ajiaco', personas: 1, dia: '', paso: 0, echado: [], termina: 0, quedan: null, tocado: 1500 });
+    expect(leerCoccion('{"receta":"ajiaco","tocado":1500,"paso":-3,"personas":0,"dia":"ayer","echado":"x"}', 2000)).toEqual({ receta: 'ajiaco', personas: 1, dia: '', paso: 0, echado: [], termina: 0, quedan: null, avisado: 0, tocado: 1500 });
   });
 });
 

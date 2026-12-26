@@ -14,7 +14,7 @@ la [bitácora](bitacora.md).
 | ~~25~~ | ~~¿Mercado se programa como está en el boceto?~~ ([18](18-mercado.md)) | **Decidido:** sí. Después de verlo dije «pásalo a main», sin pedir cambios |
 | ~~26~~ | ~~¿Qué módulo sigue después de Mercado?~~ ([19](19-habitos.md)) | **Decidido:** Hábitos. Quedó en la versión 0.12.0 |
 | ~~27~~ | ~~¿Mejorar los módulos que hay, o crear más?~~ ([02](02-modulos.md#el-orden-primero-muchos-módulos)) | **Decidido:** primero crear todos los que se pueda. Después se mejoran, uno a uno |
-| ~~28~~ | ~~¿Las recetas van en un módulo aparte?~~ ([02](02-modulos.md#el-orden-primero-muchos-módulos)) | **Decidido:** no. Van dentro de Alimentación, cuando ya haya muchos más módulos |
+| ~~28~~ | ~~¿Las recetas van en un módulo aparte?~~ ([02](02-modulos.md#el-orden-primero-muchos-módulos)) | **Decidido:** no. Van dentro de Alimentación, cuando ya haya muchos más módulos. Les llegó el turno el 26 de diciembre ([25](25-la-cocina.md)) |
 | ~~29~~ | ~~¿Qué módulo sigue después de Hábitos?~~ ([20](20-animo.md)) | **Decidido:** Ánimo, cómo me siento como si fuera el clima. Quedó en la versión 0.13.0 |
 | ~~30~~ | ~~¿Qué módulo sigue después de Ánimo?~~ ([22](22-la-casa.md)) | **Decidido:** La casa, lo que toca hacerle cada tanto |
 | ~~31~~ | ~~¿La casa se programa como está en el boceto?~~ ([22](22-la-casa.md)) | **Decidido:** sí, sin cambios. Quedó en la versión 0.14.0 |
@@ -24,6 +24,7 @@ la [bitácora](bitacora.md).
 | ~~36~~ | ~~¿Probamos los avisos con la app cerrada?~~ ([23](23-el-almanaque.md#el-aviso)) | **Decidido:** sí, uno al día y sin hora exacta. Falta ver si mi celular lo deja salir |
 | ~~37~~ | ~~¿Qué módulo sigue después de El almanaque?~~ ([24](24-la-estanteria.md)) | **Decidido:** La estantería, los libros y otras cosas |
 | ~~38~~ | ~~¿La estantería se programa como está en el boceto?~~ ([24](24-la-estanteria.md)) | **Decidido:** sí, sin cambios. Quedó en la versión 0.16.0 |
+| ~~40~~ | ~~¿Las recetas se programan como están en el boceto?~~ ([25](25-la-cocina.md)) | **Decidido:** sí, sin cambios. Quedó en la versión 0.17.0 |
 
 Lo demás es probar en mi celular y decir qué cambia.
 

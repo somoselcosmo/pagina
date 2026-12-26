@@ -3,8 +3,8 @@
 **Decidido el 23 de diciembre de 2026:** Alimentación es **la misma app Avocado**. Su código se
 copia y se pega, sin agregarle funciones. Si no es lo mismo, no quiero nada.
 
-**Desde el 25 de diciembre de 2026:** más adelante sí va a tener algo nuevo, [las recetas](02-modulos.md#el-orden-primero-muchos-módulos).
-Hasta que yo diga que empecemos, sigue siendo Avocado tal cual.
+**Desde el 26 de diciembre de 2026** tiene algo nuevo, porque yo dije que empezáramos: [la Cocina](25-la-cocina.md), con las
+recetas y el menú de la semana. Es un botón más en la barra de abajo. Todo lo demás sigue siendo Avocado tal cual.
 
 ## Cómo llegamos aquí
 
@@ -23,8 +23,9 @@ Hasta que yo diga que empecemos, sigue siendo Avocado tal cual.
 - **La meta sale sola** al terminar la bienvenida: con mi peso, mi altura, mi edad, el ejercicio
   que hago y lo que quiero lograr.
 - **El aguacate se llena** con cada comida.
-- Son 43 archivos de Avocado 0.6.1. En 41 no cambió ni una letra. En los otros dos cambió un
-  renglón: dónde se guardan los datos y quién maneja el botón «atrás».
+- Son 43 archivos de Avocado 0.6.1. En 40 no cambió ni una letra. En los otros tres cambió un
+  renglón: dónde se guardan los datos, quién maneja el botón «atrás» y, desde la 0.17.0, de dónde sale la barra de
+  abajo, para que tenga [la Cocina](25-la-cocina.md).
 - Si alguien cambia la copia, una prueba falla y no se publica. Si un día mejoro Avocado, se
   vuelve a copiar con una sola orden.
 

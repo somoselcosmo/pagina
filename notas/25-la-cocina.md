@@ -1,0 +1,79 @@
+# La Cocina: recetas y menú de la semana (0.17.0)
+
+**Está en la rama `recetas`.** Falta que yo diga «pásalo a main». Quedó como el boceto que vi, con los cambios de
+[abajo](#qué-cambió-del-boceto).
+
+## Dónde está
+
+Dentro de **Alimentación**, en un botón nuevo de la barra de abajo: **Cocina**. No es un módulo aparte. Lo demás de
+Alimentación sigue siendo Avocado tal cual ([12](12-recuperar-avocado.md)).
+
+## Qué es
+
+1. **El menú.** Siete días, desde hoy. Cada plato va en una coca, y la arrastro para cambiarla de día. Si no se me ocurre
+   nada, toco «Lléname la semana» y cambio lo que no me suene. Si mañana hay fríjoles, me recuerda dejarlos en remojo.
+2. **Las recetas.** Doce de la app: ajiaco, fríjoles, calentado, pollo sudado, lentejas, espaguetis con carne, arroz con
+   pollo, sancocho, crema de ahuyama, mojarra, huevos pericos y changua. Digo para cuántos y las cantidades cambian solas.
+3. **Con lo que tengo.** Marco lo que hay en mi casa y me dice qué puedo hacer, y qué le falta a cada receta.
+4. **Las mías.** Escribo la receta como la diría: «2 tazas de garbanzos», una cosa por renglón, y los pasos. Tiene los
+   mismos dibujos y la misma cocina que las otras. Las de la app también las puedo hacer a mi manera.
+5. **Comprar.** Junta lo que llevan todos los platos del menú, le quita lo que hay en mi casa y, con un toque, lo pasa a
+   [Mercado](18-mercado.md). Si después cambio el menú, solo pasa lo nuevo.
+6. **Cocinar.** Un paso a la vez, en grande. Cada cosa está en la tabla y la echo a la olla, o a la sartén, con el dedo.
+   Si hay que esperar, le doy cuerda al reloj de la cocina y él me avisa. La pantalla no se apaga mientras tanto.
+7. **A comer.** Digo cuánto me serví y queda en mi diario, con sus calorías.
+
+## Con los otros módulos
+
+- **Mercado** recibe lo que falta: es un [encargo](17-la-cartelera.md#los-encargos-que-un-módulo-anote-en-otro-0110) nuevo,
+  «esto por comprar». Se suma a lo que ya estaba en la lista, en su pasillo, y se puede deshacer. Si no lo tengo, veo la
+  lista en la Cocina.
+- **De los demás no mira nada,** y a [El almanaque](23-el-almanaque.md) todavía no le cuenta el menú.
+
+## Qué cambió del boceto
+
+| Qué | Por qué |
+|---|---|
+| «Hacerla a mi manera» copia una receta de la app a las mías | Para corregir una cantidad sin escribirla toda |
+| Lo que marco como que hay en mi casa y es fresco se desmarca solo a la semana | Un tomate no dura para siempre. El arroz y la sal se quedan |
+| Si me salgo cocinando, el menú muestra «Seguir con…» y el reloj sigue contando. Si empiezo otra receta, puedo volver a la de antes con «Deshacer» | Uno sale a mirar otra cosa mientras hierve |
+| Con el celular acostado, la olla queda a un lado y el paso al otro | Para dejarlo parado en el mesón |
+| Si un paso lleva muchas cosas, la tabla se acomoda | En una receta mía puedo echarlo todo de una vez |
+
+## Cómo decidió Claude que funcionara
+
+| Qué | Por qué |
+|---|---|
+| Las calorías de una receta mía son opcionales | Si no las sé, se anota en el diario sin sumar. No las inventa |
+| Lo que me sirvo queda también en mis alimentos | Para corregirlo o volverlo a anotar desde el diario |
+| Si borro una receta mía, lo que ya anoté en el diario se queda | Eso ya me lo comí |
+| Nada pasa a Mercado ni al diario sin un toque mío | Es la regla de los encargos |
+
+## Para saber
+
+- **Las cantidades y las calorías son un cálculo** 🧮, y **los pasos los escribió Claude**. Nadie ha cocinado estas doce
+  recetas con la app en la mano.
+- **El reloj solo suena con Colmena abierta.** Si cierro la app, sigue contando; si se cumple mientras tanto, me lo dice cuando
+  vuelvo a entrar a Alimentación.
+- **La copia de seguridad de Colmena lleva la Cocina.** La que saca Avocado por dentro («Guardar una copia», en los ajustes
+  de Alimentación) no, porque Avocado no la conoce.
+- Si con «Traer datos» reemplazo Alimentación por una copia vieja o de Avocado, la Cocina queda como en esa copia: vacía.
+  Con «Agregar lo que falta» no se pierde.
+
+## Lo que no hace
+
+- No trae recetas de internet ni fotos.
+- No sabe cuánto queda en la nevera: solo si hay o no hay.
+- No escoge el menú según mi meta de calorías.
+
+## Para después
+
+- Que El almanaque muestre qué se cocina hoy.
+- Más recetas. Hay 152 platos con sus ingredientes en [`alimentos/recetas.txt`](../alimentos/recetas.txt), pero sin los pasos.
+
+## Qué cambió en lo demás
+
+- **De la copia de Avocado** cambió un renglón más: el que trae la barra de abajo, que ahora tiene «Cocina». Ya son tres.
+  Lo nuevo está aparte, en `src/modulos/alimentacion/cocina/`.
+- **Mercado** se ve igual.
+- **Una copia de la 0.17.0 no se abre en la 0.16.0:** pide actualizar la app. Al revés sí se puede.

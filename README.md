@@ -5,7 +5,7 @@ que necesita. Funciona sin internet y guarda los datos en el celular.
 
 - Notas y decisiones del proyecto: [`notas/`](notas/README.md)
 - Estado: programados la Tienda, [Finanzas](notas/13-finanzas-completa.md), Alimentación, que
-  [es Avocado tal cual](notas/12-recuperar-avocado.md), [Mercado](notas/18-mercado.md),
+  [es Avocado tal cual](notas/12-recuperar-avocado.md) y tiene [la Cocina](notas/25-la-cocina.md), [Mercado](notas/18-mercado.md),
   [Hábitos](notas/19-habitos.md), [Ánimo](notas/20-animo.md), [La casa](notas/22-la-casa.md),
   [El almanaque](notas/23-el-almanaque.md) y [La estantería](notas/24-la-estanteria.md), con
   [un mismo estilo](notas/14-mismo-estilo.md).
@@ -41,6 +41,7 @@ y `AVOCADO`. Si no están, se saltan. Con `SITIO=github` todo se prueba como en 
 | `src/pantallas/` | Inicio, Tienda, Ajustes y Traer datos |
 | `src/modulos/` | El catálogo de la Tienda, la cartelera, los encargos y una carpeta por módulo |
 | `src/modulos/alimentacion/avocado/` | El código de Avocado, copiado. **No se edita aquí:** se cambia en Avocado y se copia otra vez |
+| `src/modulos/alimentacion/cocina/` | Las recetas y el menú de la semana. Esto sí es de aquí, y se edita |
 | `alimentos/` | La base propia de alimentos y [cómo se hizo](alimentos/LEEME.md). Hoy la app no la usa |
 | `src/nombre.ts` | El nombre de la app: se cambia solo ahí |
 | `public/_headers` | Reglas de seguridad de la página |

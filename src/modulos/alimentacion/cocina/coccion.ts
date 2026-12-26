@@ -17,6 +17,8 @@ export interface Coccion extends Donde {
   termina: number;
   /** Lo que queda en el reloj parado, en milisegundos. null: no se ha puesto a andar en este paso */
   quedan: number | null;
+  /** El `termina` que ya se avisó, para decirlo una sola vez */
+  avisado: number;
   /** La última vez que se tocó */
   tocado: number;
 }
@@ -42,6 +44,7 @@ export function leerCoccion(crudo: string | null, ahora: number): Coccion | null
     echado: lista(x.echado).map(texto),
     termina: numero(x.termina),
     quedan: x.quedan === null || x.quedan === undefined ? null : numero(x.quedan),
+    avisado: numero(x.avisado),
     tocado,
   };
 }
@@ -77,9 +80,11 @@ export function loQueQueda(c: Coccion, minutos: number, ahora = Date.now()): num
 const alCumplirse = new Set<() => void>();
 export function escucharTimbre(avisar: () => void) {
   alCumplirse.add(avisar);
-  // Si la app se había cerrado con el reloj andando, sigue contando.
-  laCoccion();
-  programar();
+  const termina = laCoccion()?.termina;
+  // Sonó mientras se estaba en otra parte de la app: se dice al volver.
+  if (termina && termina === puesta && termina <= Date.now()) decir();
+  // Si la app se había cerrado con el reloj andando, sigue contando. Y si ya se cumplió, se dice.
+  else programar();
   return () => void alCumplirse.delete(avisar);
 }
 
@@ -91,11 +96,16 @@ function programar() {
   if (termina === puesta) return;
   clearTimeout(alarma);
   puesta = termina;
-  if (termina > Date.now()) alarma = window.setTimeout(cumplir, termina - Date.now());
+  if (termina && termina !== actual!.avisado) alarma = window.setTimeout(cumplir, Math.max(0, termina - Date.now()));
 }
 function cumplir() {
   sonar();
+  decir();
+}
+function decir() {
+  if (!alCumplirse.size || actual?.avisado === puesta) return;
   for (const avisar of alCumplirse) avisar();
+  cambiarCoccion({ avisado: puesta });
 }
 
 let audio: AudioContext | null = null;

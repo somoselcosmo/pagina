@@ -27,7 +27,7 @@ Si dejo oprimido el ícono de la app, sale **Agregar al mercado**.
 | Módulo | Qué mira | Qué cambia |
 |---|---|---|
 | Finanzas | Cuánto queda en el límite de «Mercado». Y qué cuentas tengo, para decir con cuál pagué | **Anota el gasto** al terminar, si dejo prendido «Anotarlo en Finanzas». Se puede deshacer |
-| Alimentación | Lo que más comí en las últimas tres semanas, para proponerlo | Nada |
+| Alimentación | Lo que más comí en las últimas tres semanas, para proponerlo | Nada. Desde la 0.17.0, [la Cocina](25-la-cocina.md) le pasa a esta lista lo que falta para el menú, si yo lo toco |
 
 Si no tengo alguno de los dos, esa parte no sale y lo demás sirve igual. Del celular no sale nada, salvo la
 lista si yo la mando.

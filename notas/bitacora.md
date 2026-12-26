@@ -88,3 +88,6 @@ las otras notas hasta que las apruebe.
 | 2026-12-26 | **Inicio vacío se queda con ocho dibujos.** Aunque después haya más módulos, ahí no salen más ([16](16-un-modulo-nuevo.md)). |
 | 2026-12-26 | Encontré que, al salir de un módulo, Inicio volvía arriba en vez de quedarse donde estaba. Arreglado en la 0.16.0, en la rama ([24](24-la-estanteria.md#qué-cambió-en-lo-demás)). |
 | 2026-12-26 | **La 0.16.0 pasa a `main`,** con La estantería: lo que leo, veo y oigo, en su repisa ([24](24-la-estanteria.md)). Me toca probarla en mi celular. |
+| 2026-12-26 | **Les llegó el turno a las recetas y el menú de la semana,** dentro de Alimentación, como se decidió en la 28. Primero veo cómo quedarían. Claude hizo un boceto ([25](25-la-cocina.md)): no está en la app. |
+| 2026-12-26 | **Decidida la 40: las recetas se programan como están en el boceto.** Lo vi, dije «dale, prográmalo» y no pedí cambios ([25](25-la-cocina.md)). |
+| 2026-12-26 | Programada la versión 0.17.0, en la rama: **la Cocina**, dentro de Alimentación ([25](25-la-cocina.md)). Falta que yo diga «pásalo a main». |
