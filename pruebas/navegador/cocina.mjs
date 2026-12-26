@@ -149,6 +149,51 @@ prueba('lo que falta pasa a Mercado, sumado a lo que ya estaba, y se deshace', c
   await boton(`Pasar ${faltan} cosas a Mercado`).waitFor();
 });
 
+prueba('el menú lleva a lo que falta comprar', con({}, { mercado: MERCADO }), async (t) => {
+  const { p, tocar } = t;
+  await abrir(t);
+  igual(await p.locator('.co-faltan').count(), 0, 'sin platos no falta nada');
+  await tocar('Lléname la semana');
+  await dice(p.locator('.co-faltan'), /^Te faltan \d+ cosas Ver y pasar a Mercado$/);
+  await p.locator('.co-faltan').tap();
+  await dice(p.locator('.co-arriba h1'), 'Lo que falta');
+  await p.locator('.co-pie').getByRole('button', { name: /^Pasar \d+ cosas a Mercado$/ }).waitFor();
+});
+
+prueba('desde una receta se pasa a Mercado solo lo suyo, sin repetirlo, y se deshace', con({}, { mercado: MERCADO }), async (t) => {
+  const { p, tocar, aviso, atras } = t;
+  await abrir(t);
+  await parte(p, 'Recetas');
+  await p.getByRole('button', { name: /^Mojarra frita/ }).tap();
+  const lleva = p.locator('.co-llena .co-lista');
+  const pasar = p.locator('.co-pasar');
+  const antes = await texto(pasar);
+  await lleva.getByRole('button').first().tap();
+  await dice(lleva.getByRole('button').first(), /Hay en casa$/);
+  cierto((await texto(pasar)) !== antes, 'lo marcado sigue faltando');
+  const enLista = async () => (await guardado(p, 'mercado')).cosas.filter((c) => c.lista);
+  await pasar.tap();
+  await aviso(/pas(ó|aron) a Mercado/);
+  await p.getByText('Lo que falta ya está en Mercado.').waitFor();
+  const pasaron = (await enLista()).length;
+  cierto(pasaron > 1, 'no llegó nada a Mercado');
+  igual(await pasar.count(), 0);
+  await tocar('Deshacer');
+  await pasar.waitFor();
+  await esperar(p, 'Mercado quedó como estaba', async () => (await enLista()).length === 1);
+  // Se pasa otra vez, y al ponerla en el menú no se vuelve a pedir.
+  await pasar.tap();
+  await p.getByText('Lo que falta ya está en Mercado.').waitFor();
+  await tocar('Al menú');
+  await hoja(p).getByRole('button', { name: /^Lunes 28/ }).tap();
+  await aviso('Mojarra frita: el lunes');
+  await p.getByText('Lo que falta ya está en Mercado.').waitFor();
+  await atras();
+  await parte(p, 'Menú');
+  await coca(p, LUN).waitFor();
+  igual(await p.locator('.co-faltan').count(), 0, 'lo volvió a pedir');
+});
+
 prueba('sin Mercado, la lista se ve igual pero no ofrece pasarla', con({ menu: { [HOY]: [plato('ajiaco')] } }), async (t) => {
   const { p, boton } = t;
   await abrir(t);

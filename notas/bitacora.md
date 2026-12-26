@@ -95,3 +95,4 @@ las otras notas hasta que las apruebe.
 | 2026-12-26 | **La 0.17.0 pasa a `main`,** con la Cocina y sus tres mejoras ([25](25-la-cocina.md)). Me toca probarla en mi celular. |
 | 2026-12-26 | Pedí una campanita con las notas de cada actualización. Programada en la versión 0.18.0 ([26](26-la-campana.md)). |
 | 2026-12-26 | **La 0.18.0 pasa a `main`,** con la campana: dije que la subiera ([26](26-la-campana.md)). Me toca mirarla en mi celular. |
+| 2026-12-26 | Pedí que lo que falta de una receta pase a Mercado. Ya se podía, pero estaba escondido. Claude propuso ponerlo a la vista en el menú y en cada receta, y dije «dale, prográmalo». Es la versión 0.19.0, en la rama ([25](25-la-cocina.md#del-menú-y-de-la-receta-a-mercado-0190)). Falta que yo diga «pásalo a main». |

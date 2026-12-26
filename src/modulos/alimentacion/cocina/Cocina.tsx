@@ -16,7 +16,7 @@ import { aMiManera, deReceta, nuevoBorrador, type Borrador } from './borrador';
 import { borrarReceta, cambiarPersonas, guardarReceta, loDeHoy, marcarHecho, platosDe, ponerPlato, quitarPlato, sinCambio } from './cambios';
 import { ponerCoccion, useCoccion } from './coccion';
 import Cocinando from './Cocinando';
-import { anotarPedido, enTexto, loQueSePide } from './compras';
+import { anotarEnUno, anotarPedido, conPedido, enElMenu, enTexto, loDeUno, loQueSePide, type Falta } from './compras';
 import { cualDia, datosDe, tituloDia } from './decir';
 import { Plato, Trazo } from './Dibujos';
 import Escribir from './Escribir';
@@ -25,9 +25,9 @@ import type { Receta } from './receta';
 import { recetario } from './recetas';
 import Servir, { AComer } from './Servir';
 import { Taller, useTaller, type Taller as LoDelTaller } from './taller';
-import type { DatosCocina } from './tipos';
+import type { DatosCocina, EnMenu } from './tipos';
 import VerCompras, { PieCompras } from './VerCompras';
-import VerMenu from './VerMenu';
+import VerMenu, { PieMenu } from './VerMenu';
 import VerReceta from './VerReceta';
 import VerRecetas, { EnCasa, type Busqueda } from './VerRecetas';
 
@@ -65,7 +65,8 @@ export default function Cocina({ guardar, alLlenar, alAnotar, alCerrar, alSalir,
   const [cae, setCae] = useState<string | null>(null);
   const [dia, setDia] = useState<string | null>(null);
   const [enCasa, setEnCasa] = useState(false);
-  const [abierta, setAbierta] = useState<{ receta: string; personas: number; dia: string } | null>(null);
+  /** `pedido`: lo que se pasó a Mercado desde la receta, si no está en el menú. Al ponerla en un día, se va con ella */
+  const [abierta, setAbierta] = useState<{ receta: string; personas: number; dia: string; pedido?: EnMenu['pedido'] } | null>(null);
   const [escribe, setEscribe] = useState<Borrador | null>(null);
   const [cocina, setCocina] = useState<'no' | 'cocinando' | 'sirviendo'>('no');
   const rueda = useRef<HTMLDivElement>(null);
@@ -77,6 +78,11 @@ export default function Cocina({ guardar, alLlenar, alAnotar, alCerrar, alSalir,
   const llena = !!recetaAbierta || !!escribe || (cocina !== 'no' && !!cociendo);
   const lista = useMemo(() => loQueSePide(datos, hoy, recetas), [datos, hoy, recetas]);
   const faltan = lista.filter((x) => x.como === 'falta');
+  const deLaAbierta = useMemo(() => {
+    if (!abierta || !recetaAbierta) return [];
+    const pedido = enElMenu(datos, hoy, abierta.dia, abierta.receta)?.plato.pedido ?? abierta.pedido ?? {};
+    return loDeUno(datos, hoy, recetaAbierta, { personas: abierta.personas, pedido });
+  }, [datos, hoy, recetaAbierta, abierta]);
 
   useEffect(entro, []);
   // Si se entró derecho, «atrás» sale del módulo: de eso se encarga la app.
@@ -124,8 +130,8 @@ export default function Cocina({ guardar, alLlenar, alAnotar, alCerrar, alSalir,
     setParte('recetas');
     setPara(cual);
   };
-  const ponerEn = async (cual: string, r: Receta, personas: number) => {
-    if (await cambiar((c) => ({ ...ponerPlato(c, hoy, cual, r.id, personas), personas }), `${r.nombre}: ${cualDia(cual, hoy)}`)) return true;
+  const ponerEn = async (cual: string, r: Receta, personas: number, pedido?: EnMenu['pedido']) => {
+    if (await cambiar((c) => ({ ...ponerPlato(c, hoy, cual, r.id, personas, pedido), personas }), `${r.nombre}: ${cualDia(cual, hoy)}`)) return true;
     return false;
   };
   const alAbrir = async (r: Receta) => {
@@ -175,18 +181,31 @@ export default function Cocina({ guardar, alLlenar, alAnotar, alCerrar, alSalir,
     if (suDia) void cambiar((c) => marcarHecho(c, suDia, receta, 'cocinado'));
   };
 
-  const pasarAMercado = async () => {
-    const claves = faltan.map((x) => x.clave);
+  /** Pasa eso a Mercado, y en la Cocina deja anotado que ya se pidió. Responde cómo quedó, o false */
+  const pasar = async (van: readonly Falta[], anotado: (c: DatosCocina, claves: readonly string[]) => DatosCocina, alDeshacer?: () => void) => {
+    const claves = van.map((x) => x.clave);
     let [antes, despues] = [datos, datos];
     let deshacer: ((alReves: (d: DatosAlimentacion) => DatosAlimentacion) => Promise<void>) | undefined;
     const conCocina = (hacer: (c: DatosCocina) => DatosCocina) => (d: DatosAlimentacion) => ({ ...d, cocina: hacer(d.cocina) });
-    const pedir = conCocina((c) => (despues = anotarPedido((antes = c), hoy, recetas, claves)));
-    if (!(await guardar(async () => (deshacer = await encargar(alimentacion, pedir, 'porComprar', { id: nuevoId(), lista: enTexto(faltan) }))))) return;
+    const pedir = conCocina((c) => (despues = anotado((antes = c), claves)));
+    if (!(await guardar(async () => (deshacer = await encargar(alimentacion, pedir, 'porComprar', { id: nuevoId(), lista: enTexto(van) }))))) return false;
     vibrar();
     avisar({
       texto: claves.length === 1 ? 'Una cosa pasó a Mercado' : `${claves.length} cosas pasaron a Mercado`,
-      deshacer: () => void guardar(() => deshacer!(conCocina((c) => sinCambio(c, antes, despues)))),
+      deshacer: () => void guardar(() => deshacer!(conCocina((c) => sinCambio(c, antes, despues)))).then((quedo) => quedo && alDeshacer?.()),
     });
+    return true;
+  };
+  const pasarAMercado = () => pasar(faltan, (c, claves) => anotarPedido(c, hoy, recetas, claves));
+  /** Solo lo de la receta abierta. */
+  const pasarLaAbierta = async () => {
+    const { receta: id, personas, dia: suDia, pedido = {} } = abierta!;
+    const r = recetaAbierta!;
+    const van = deLaAbierta.filter((x) => x.como === 'falta');
+    const queda = (l: EnMenu['pedido']) => setAbierta((a) => (a?.receta === id ? { ...a, pedido: l } : a));
+    const suelta = !enElMenu(datos, hoy, suDia, id);
+    if (!(await pasar(van, (c, claves) => anotarEnUno(c, hoy, suDia, r, personas, claves), suelta ? () => queda(pedido) : undefined))) return;
+    if (suelta) queda(conPedido({ personas, pedido }, r, van.map((x) => x.clave)));
   };
 
   return (
@@ -238,6 +257,16 @@ export default function Cocina({ guardar, alLlenar, alAnotar, alCerrar, alSalir,
             <VerCompras lista={lista} recetas={recetas} alPasar={conMercado ? () => void pasarAMercado() : null} alMenu={() => irA('menu')} />
           )}
         </div>
+        {parte === 'menu' && faltan.length > 0 && (
+          <PieMenu
+            faltan={faltan.length}
+            conMercado={conMercado}
+            alComprar={() => {
+              irA('comprar');
+              titulo.current?.focus({ preventScroll: true });
+            }}
+          />
+        )}
         {parte === 'comprar' && conMercado && lista.length > 0 && <PieCompras faltan={faltan.length} alPasar={() => void pasarAMercado()} />}
       </div>
 
@@ -265,7 +294,9 @@ export default function Cocina({ guardar, alLlenar, alAnotar, alCerrar, alSalir,
             setAbierta({ ...abierta, personas });
             if (abierta.dia) void cambiar((c) => cambiarPersonas(c, abierta.dia, abierta.receta, personas));
           }}
-          alPonerEn={(d) => void ponerEn(d, recetaAbierta, abierta.personas)}
+          lista={deLaAbierta}
+          alPasar={conMercado ? () => void pasarLaAbierta() : null}
+          alPonerEn={(d) => void ponerEn(d, recetaAbierta, abierta.personas, abierta.pedido).then((quedo) => quedo && setAbierta((a) => a && { ...a, pedido: {} }))}
           alCocinar={() => cocinar(abierta.receta, abierta.personas, abierta.dia || (platosDe(datos, hoy).some((p) => p.receta === abierta.receta && !p.hecho) ? hoy : ''))}
           alCambiar={() => setEscribe(recetaAbierta.mia ? deReceta(recetaAbierta.mia) : aMiManera(recetaAbierta, abierta.personas))}
           alCerrar={() => setAbierta(null)}

@@ -201,3 +201,18 @@ function arrastrar(e: PointerEvent<HTMLElement>, lista: HTMLElement, desde: numb
   agarre.addEventListener('pointermove', mueve);
   for (const que of ['pointerup', 'pointercancel'] as const) agarre.addEventListener(que, suelta);
 }
+
+/** El botón fijo de abajo: lleva a lo que falta comprar. Va fijo porque con la semana llena, debajo de las cocas no se vería. */
+export function PieMenu({ faltan, conMercado, alComprar }: { faltan: number; conMercado: boolean; alComprar: () => void }) {
+  return (
+    <div className="co-pie">
+      <button className="boton-principal co-faltan" onClick={alComprar}>
+        <Trazo nombre="bolsa" />
+        <span>
+          {faltan === 1 ? 'Te falta una cosa' : `Te faltan ${faltan} cosas`}
+          <small>{conMercado ? 'Ver y pasar a Mercado' : 'Ver qué hay que comprar'}</small>
+        </span>
+      </button>
+    </div>
+  );
+}

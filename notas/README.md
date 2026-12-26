@@ -8,6 +8,7 @@ mejoran uno a uno ([el orden](02-modulos.md#el-orden-primero-muchos-módulos)). 
   [es Avocado](12-recuperar-avocado.md), Finanzas [revisada completa](13-finanzas-completa.md),
   [Mercado](18-mercado.md), [Hábitos](19-habitos.md), [Ánimo](20-animo.md), [La casa](22-la-casa.md),
   [El almanaque](23-el-almanaque.md), [La estantería](24-la-estanteria.md), y también Inicio y la Tienda con [el mismo estilo](14-mismo-estilo.md).
+- **En la rama está la 0.19.0:** [del menú y de cada receta, lo que falta pasa a Mercado](25-la-cocina.md#del-menú-y-de-la-receta-a-mercado-0190).
 - **Lo último que llegó a `main`:** [la campana](26-la-campana.md) de Inicio, que cuenta qué trae cada versión.
 - **Lo que llegó antes, el mismo 26 de diciembre:**
   - [La Cocina](25-la-cocina.md), dentro de Alimentación: recetas paso a paso, el menú de la semana y lo que falta comprar. El

@@ -574,6 +574,22 @@
   text-wrap: balance;
 }
 
+.co-faltan {
+  min-height: 60px;
+  padding-block: 8px;
+  line-height: 1.25;
+}
+
+.co-faltan span {
+  text-align: left;
+}
+
+.co-faltan small {
+  display: block;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
 /* ---------- Las recetas ---------- */
 
 .co-para {
@@ -867,10 +883,10 @@
   text-decoration: line-through;
 }
 
-.co-hay {
-  font-size: 0.875rem;
-  font-weight: 800;
-  color: var(--principal-texto);
+.co-pasar {
+  width: 100%;
+  min-height: 54px;
+  margin-top: 12px;
 }
 
 .co-pasos {

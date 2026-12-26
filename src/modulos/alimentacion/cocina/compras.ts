@@ -30,6 +30,9 @@ export interface Falta {
   pide: Pedido;
 }
 
+/** Para cuántos es, y lo que ya se le pidió a Mercado. */
+type Plato = Pick<EnMenu, 'personas' | 'pedido'>;
+
 /** Los platos que todavía se van a cocinar, con su receta. Si la receta ya no existe, no cuentan. */
 const porCocinar = (c: DatosCocina, hoy: string, recetas: Recetario) =>
   losDias(hoy).flatMap((dia) => platosDe(c, dia).flatMap((plato) => {
@@ -48,15 +51,21 @@ function loSuyo(receta: Receta, personas: number) {
 }
 
 /** Lo que falta por pedir para un plato: null si ya está todo. Lo que no se sabe cuánto es se pide una sola vez. */
-function sinPedir({ pedido }: EnMenu, { clave, cantidad }: Pedido): number | null {
+function sinPedir({ pedido }: Plato, { clave, cantidad }: Pedido): number | null {
   if (!Object.hasOwn(pedido, clave)) return cantidad;
   const falta = cantidad - pedido[clave];
   return falta >= 0.5 ? falta : null;
 }
 
-export function loQueSePide(c: DatosCocina, hoy: string, recetas: Recetario): Falta[] {
+/** Lo de todos los platos que se van a cocinar. */
+export const loQueSePide = (c: DatosCocina, hoy: string, recetas: Recetario) => sumar(c, hoy, porCocinar(c, hoy, recetas));
+
+/** Lo de un solo plato, esté o no en el menú. */
+export const loDeUno = (c: DatosCocina, hoy: string, receta: Receta, plato: Plato) => sumar(c, hoy, [{ plato, receta }]);
+
+function sumar(c: DatosCocina, hoy: string, platos: readonly { plato: Plato; receta: Receta }[]): Falta[] {
   const l = new Map<string, { x: Pedido & { pasillo: Pasillo }; toda: number; falta: number; faltan: Set<string>; todos: Set<string> }>();
-  for (const { plato, receta } of porCocinar(c, hoy, recetas)) {
+  for (const { plato, receta } of platos) {
     for (const x of loSuyo(receta, plato.personas)) {
       const y = l.get(x.clave) ?? { x, toda: 0, falta: 0, faltan: new Set(), todos: new Set() };
       y.toda += x.cantidad;
@@ -87,14 +96,36 @@ export const enTexto = (l: readonly Falta[]) =>
     return suyos.length ? [`${nombre}:`, ...suyos] : [];
   }).join('\n');
 
+/** Lo pedido de un plato, con lo que se acaba de pedir. El mismo, si no se pidió nada nuevo. */
+export function conPedido(plato: Plato, receta: Receta, claves: readonly string[]): EnMenu['pedido'] {
+  const suyo = loSuyo(receta, plato.personas).filter((x) => claves.includes(x.clave) && sinPedir(plato, x) !== null);
+  // Lo que no se sabe cuánto es queda con una marca.
+  return suyo.length ? { ...plato.pedido, ...Object.fromEntries(suyo.map((x) => [x.clave, x.cantidad || 1])) } : plato.pedido;
+}
+
+/** El plato del menú que es esa receta: el de ese día o, sin día, el primero que falta por cocinar. */
+export function enElMenu(c: DatosCocina, hoy: string, dia: string, receta: string): { dia: string; plato: EnMenu } | null {
+  for (const d of dia ? [dia] : losDias(hoy)) {
+    const plato = platosDe(c, d).find((p) => p.receta === receta && !p.hecho);
+    if (plato) return { dia: d, plato };
+  }
+  return null;
+}
+
+/** Lo que se pidió desde la receta queda en su plato del menú. Si no está en el menú, no cambia nada. */
+export function anotarEnUno(c: DatosCocina, hoy: string, dia: string, receta: Receta, personas: number, claves: readonly string[]): DatosCocina {
+  const suyo = enElMenu(c, hoy, dia, receta.id);
+  if (!suyo) return c;
+  const pedido = conPedido({ personas, pedido: suyo.plato.pedido }, receta, claves);
+  return { ...c, menu: { ...c.menu, [suyo.dia]: c.menu[suyo.dia].map((p) => (p === suyo.plato ? { ...p, pedido } : p)) } };
+}
+
 /** Deja anotado en cada plato lo que se pidió, para no pedirlo otra vez. Solo lo de `claves`. */
 export function anotarPedido(c: DatosCocina, hoy: string, recetas: Recetario, claves: readonly string[]): DatosCocina {
   const menu = { ...c.menu };
   for (const { dia, plato, receta } of porCocinar(c, hoy, recetas)) {
-    const suyo = loSuyo(receta, plato.personas).filter((x) => claves.includes(x.clave) && sinPedir(plato, x) !== null);
-    if (!suyo.length) continue;
-    // Lo que no se sabe cuánto es queda con una marca.
-    const pedido = { ...plato.pedido, ...Object.fromEntries(suyo.map((x) => [x.clave, x.cantidad || 1])) };
+    const pedido = conPedido(plato, receta, claves);
+    if (pedido === plato.pedido) continue;
     menu[dia] = menu[dia].map((p) => (p === plato ? { ...plato, pedido } : p));
   }
   return { ...c, menu };

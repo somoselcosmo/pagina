@@ -8,7 +8,7 @@ import {
 } from '../src/modulos/alimentacion/cocina/cambios';
 import { enLaCocina, quebrado } from '../src/modulos/alimentacion/cocina/cantidades';
 import { leerCoccion, loQueQueda, type Coccion } from '../src/modulos/alimentacion/cocina/coccion';
-import { anotarPedido, enTexto, hayEnCasa, leFalta, loQueSePide } from '../src/modulos/alimentacion/cocina/compras';
+import { anotarEnUno, anotarPedido, conPedido, enTexto, hayEnCasa, loDeUno, leFalta, loQueSePide } from '../src/modulos/alimentacion/cocina/compras';
 import { COSAS } from '../src/modulos/alimentacion/cocina/cosas';
 import { cocinaVacia, leerCocina } from '../src/modulos/alimentacion/cocina/leer';
 import { adentro, colorDe, flotan, porEchar } from '../src/modulos/alimentacion/cocina/olla';
@@ -242,6 +242,23 @@ describe('lo que falta comprar', () => {
     // Cambiarlo de día no hace pedirlo otra vez, y lo que ya se cocinó no se compra.
     expect(loQueSePide(cambiarDias(c, HOY, A, losDias(HOY)[4]), HOY, recetas).every((x) => x.como === 'pedido')).toBe(true);
     expect(papa(marcarHecho(menu, A, 'ajiaco', 'cocinado')).para).toEqual(['el sancocho']);
+  });
+  it('de una sola receta: lo que se pide queda en su plato, y el menú no lo repite', () => {
+    const uno = loDeUno(menu, HOY, ajiaco, { personas: 2, pedido: {} });
+    const claves = uno.map((x) => x.clave);
+    const c = anotarEnUno(ponerPlato(vacia(), HOY, A, 'ajiaco', 2), HOY, '', ajiaco, 2, claves);
+    expect(loQueSePide(c, HOY, recetas).every((x) => x.como === 'pedido')).toBe(true);
+    // Para más gente, solo la diferencia.
+    const mas = loDeUno(c, HOY, ajiaco, { personas: 4, pedido: c.menu[A][0].pedido }).find((x) => x.clave === 'papa')!;
+    expect([mas.como, mas.pide.cantidad]).toEqual(['falta', uno.find((x) => x.clave === 'papa')!.pide.cantidad]);
+  });
+  it('si no está en el menú, el menú no cambia; y al ponerla en un día se lleva lo pedido', () => {
+    const c = vacia();
+    const claves = loDeUno(c, HOY, ajiaco, { personas: 2, pedido: {} }).map((x) => x.clave);
+    expect(anotarEnUno(c, HOY, '', ajiaco, 2, claves)).toBe(c);
+    const pedido = conPedido({ personas: 2, pedido: {} }, ajiaco, claves);
+    expect(loDeUno(c, HOY, ajiaco, { personas: 2, pedido }).every((x) => x.como === 'pedido')).toBe(true);
+    expect(loQueSePide(ponerPlato(c, HOY, A, 'ajiaco', 2, pedido), HOY, recetas).every((x) => x.como === 'pedido')).toBe(true);
   });
   it('Mercado entiende toda la lista, con sus pasillos', () => {
     let c = con({ recetas: [mia] });

@@ -35,6 +35,20 @@ Cuando entro por ahí, «atrás» y la flecha me devuelven a Inicio.
 7. **A comer.** Digo cuánto me serví y queda en mi diario, con sus calorías. Si no he puesto mis datos no hay diario: solo
    queda como cocinado.
 
+## Del menú y de la receta a Mercado (0.19.0)
+
+**Está en la rama. Falta que yo diga «pásalo a main».** Pasar lo que falta a Mercado ya se podía, en «Comprar», pero no se veía:
+yo lo pedí sin saber que estaba.
+
+- **En el menú,** un botón fijo abajo dice cuántas cosas faltan. Lleva a «Comprar», para marcar lo que hay en la casa antes de pasarlas.
+- **En cada receta** marco ahí mismo lo que hay en mi casa, y «Pasar a Mercado» manda solo lo de esa receta, sin ponerla en
+  el menú.
+- **No se pide dos veces.** Si la receta está en el menú, «Comprar» ya sabe qué se pidió. Si la pongo en un día después de pedir,
+  sin cerrarla, también. Si la cierro sin ponerla en el menú, se olvida: Mercado la sumaría otra vez.
+- **Sigue sin pasar nada solo.** La app no sabe qué hay en mi cocina hasta que lo marco.
+- **Se probó** solo en celulares simulados: 446 pruebas de pantalla y 1.513 de cuentas, todas bien. Las que comparan con las apps
+  viejas se saltaron, porque esos proyectos no estaban en el computador.
+
 ## Con los otros módulos
 
 - **Mercado** recibe lo que falta: es un [encargo](17-la-cartelera.md#los-encargos-que-un-módulo-anote-en-otro-0110) nuevo,

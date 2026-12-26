@@ -21,8 +21,8 @@ function conDias(c: DatosCocina, hoy: string, dias: Record<string, readonly EnMe
 export const platosDe = (c: DatosCocina, dia: string): readonly EnMenu[] => c.menu[dia] ?? [];
 export const conPersonas = (n: number) => Math.min(TOPE.personas, Math.max(1, n));
 
-export const ponerPlato = (c: DatosCocina, hoy: string, dia: string, receta: string, personas: number) =>
-  conDias(c, hoy, { [dia]: [...platosDe(c, dia), { receta, personas: conPersonas(personas), hecho: '', pedido: {} }] });
+export const ponerPlato = (c: DatosCocina, hoy: string, dia: string, receta: string, personas: number, pedido: EnMenu['pedido'] = {}) =>
+  conDias(c, hoy, { [dia]: [...platosDe(c, dia), { receta, personas: conPersonas(personas), hecho: '', pedido }] });
 
 export const quitarPlato = (c: DatosCocina, hoy: string, dia: string, cual: number) => conDias(c, hoy, { [dia]: platosDe(c, dia).filter((_, i) => i !== cual) });
 
