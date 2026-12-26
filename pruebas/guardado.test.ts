@@ -9,6 +9,7 @@ import {
 } from '../src/base/copia';
 import { ALIMENTOS } from '../src/modulos/alimentacion/avocado/datos/alimentos';
 import { metaKcalDe } from '../src/modulos/alimentacion/cuentas';
+import { PERSONAS } from '../src/modulos/alimentacion/cocina/leer';
 import { alimentacion } from '../src/modulos/alimentacion/datos';
 import { estaVacio, leerAlimentacion, tienePeso } from '../src/modulos/alimentacion/leer';
 import type { DatosAlimentacion } from '../src/modulos/alimentacion/tipos';
@@ -216,8 +217,8 @@ describe('traer datos de Avocado', () => {
     expect(planear(datosDeAqui(), listo)).toMatchObject({ deUna: true, partes: [{ m: { id: 'alimentacion' } }] });
     await traer(listo, 'reemplazar');
     expect(ajustes.valor()).toMatchObject({ modulos: ['alimentacion'], nombre: 'Persona Inventada' });
-    // Lo mismo que había, con el permiso de ahora.
-    expect(alimentacion.valor()).toEqual({ ...comida(), permiso: AHORA, permisoPeso: AHORA });
+    // Lo mismo que había, con el permiso de ahora. Avocado no tiene cocina, así que llega sin nada.
+    expect(alimentacion.valor()).toEqual({ ...comida(), cocina: { menu: {}, recetas: [], casa: {}, personas: PERSONAS }, permiso: AHORA, permisoPeso: AHORA });
     expect(JSON.stringify(await leerCajon('alimentacion'))).not.toContain('Persona Inventada');
   });
   it('sin el permiso del peso, no se guarda nada del cuerpo y la meta queda con el mismo número', async () => {
