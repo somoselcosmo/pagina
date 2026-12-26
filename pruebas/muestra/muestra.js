@@ -24,7 +24,8 @@ function traerAHoy(d) {
   if (dias <= 0) return null;
   const correr = (fecha) => new Date(Date.parse(fecha) + dias * 86_400_000).toISOString().slice(0, 10);
   const claves = (x) => Object.fromEntries(Object.entries(x).map(([fecha, v]) => [correr(fecha), v]));
-  return { ...d, registros: d.registros.map((r) => ({ ...r, fecha: correr(r.fecha) })), agua: claves(d.agua), pesos: claves(d.pesos), tomas: claves(d.tomas) };
+  const cocina = d.cocina && { ...d.cocina, menu: claves(d.cocina.menu), casa: Object.fromEntries(Object.entries(d.cocina.casa).map(([cosa, fecha]) => [cosa, correr(fecha)])) };
+  return { ...d, registros: d.registros.map((r) => ({ ...r, fecha: correr(r.fecha) })), agua: claves(d.agua), pesos: claves(d.pesos), tomas: claves(d.tomas), ...(cocina && { cocina }) };
 }
 
 const abrir = () =>

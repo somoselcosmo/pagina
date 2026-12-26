@@ -77,3 +77,34 @@ Alimentación sigue siendo Avocado tal cual ([12](12-recuperar-avocado.md)).
   Lo nuevo está aparte, en `src/modulos/alimentacion/cocina/`.
 - **Mercado** se ve igual.
 - **Una copia de la 0.17.0 no se abre en la 0.16.0:** pide actualizar la app. Al revés sí se puede.
+
+## Cómo se probó
+
+Solo en celulares simulados, y con datos inventados.
+
+- **La app completa en celulares simulados:** 424 pruebas. En la vuelta completa fallaron dos. Una encontró un error de verdad:
+  si el tiempo del reloj se cumplía con la app cerrada, al volver no lo decía. Se arregló, y con la versión final pasaron
+  otra vez las de la Cocina y sus pantallas. La otra es la de cómo se pintan los dibujos de la Tienda, que no cambié: el
+  computador estaba ocupado y no alcanzó a mirar todos los cuadros. Repetida sola, pasa.
+- **Las cuentas, el guardado y los colores:** 1.494 pruebas; 69 son solo de la Cocina. En este computador falla una, que ya
+  fallaba antes, porque Windows escribe distinto las carpetas.
+- **Las pantallas de la Cocina,** en celulares de 320, 360 y 412 puntos y con el celular acostado; con letra grande, y con
+  recetas de nombres larguísimos y catorce ingredientes. Aquí salieron varios arreglos: letras que se cortaban, botones muy
+  bajitos para el dedo y la barra de abajo, que con letra grande no dejaba tocar «Cocina».
+- **Usarla:** llenar la semana, arrastrar un plato a otro día, pasar la lista a Mercado y deshacer, cocinar hasta servir,
+  anotar en el diario, escribir una receta, corregirla y borrarla, y salirse a la mitad.
+- **El teclado** no tapa ningún campo ni botón. **Sin internet** abre completa.
+- **Los datos de la 0.16.0** pasan a esta sin perder nada.
+
+No corrieron las pruebas que comparan Alimentación con Avocado foto por foto: necesitan ese repositorio, y en este computador
+no está. La que cuida que nadie cambie su copia sí corrió.
+
+**Falta:** usarla en un celular de verdad, y en iPhone, con las manos mojadas. Y cocinar las recetas.
+
+## Qué reviso yo
+
+1. ¿Las cantidades y los tiempos son como en mi casa? Si no, «Hacerla a mi manera», y se lo digo a Claude.
+2. ¿Echar las cosas a la olla ayuda, o cansa?
+3. ¿El reloj suena duro en mi celular?
+4. ¿La lista que llega a Mercado es la que yo escribiría?
+5. ¿Faltan recetas que hago cada semana?
