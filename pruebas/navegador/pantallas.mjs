@@ -4,7 +4,7 @@
  * para el dedo y botones tapados. Las de Alimentación no van aquí: son las de Avocado, y
  * igual-a-avocado.mjs revisa que salgan iguales.
  */
-import { comoAvocado, ejemplo, ejemploAlmanaque, ejemploAnimo, ejemploCasa, ejemploComida, ejemploCompleto, ejemploHabitos, ejemploMercado, marcaDe, nota } from '../ejemplo.mjs';
+import { comoAvocado, ejemplo, ejemploAlmanaque, ejemploAnimo, ejemploCasa, ejemploComida, ejemploCompleto, ejemploEstanteria, ejemploHabitos, ejemploMercado, marcaDe, nota } from '../ejemplo.mjs';
 import { ALIMENTOS, correr, HOY, prueba } from './ayuda.mjs';
 
 const sencillo = ejemplo(HOY);
@@ -15,6 +15,7 @@ const habitos = ejemploHabitos(HOY);
 const animo = ejemploAnimo(HOY, { deHoy: ['ventarron'] });
 const casa = ejemploCasa(HOY);
 const almanaque = ejemploAlmanaque(HOY);
+const estanteria = ejemploEstanteria(HOY);
 
 /** Lo más grande y largo que la app deja escribir. */
 function exagerado() {
@@ -137,6 +138,29 @@ function almanaqueExagerado() {
     ],
     pegada: HOY, sellos: { animo: true },
   };
+}
+
+/** Una estantería con los títulos, los nombres y los números más largos que se dejan escribir. */
+function estanteriaExagerada() {
+  const d = structuredClone(estanteria);
+  const largo = 'Supercalifragilisticoespialidosamentedeliciosoconquesoyarroz'.repeat(2).slice(0, 80);
+  const frase = 'Historia verdadera de los que se fueron por el río y nunca volvieron a contar nada'.slice(0, 80);
+  const persona = 'Hermenegildodelossantosr';
+  const de = (en) => d.cosas.filter((x) => x.en === en);
+  const [libro, serie, otro] = de('voy');
+  Object.assign(libro, { titulo: largo, de: largo.slice(0, 50), largo: 9999, va: 9998, reco: persona, ajeno: { de: persona, para: '2024-09-30' } });
+  Object.assign(serie, { temporadas: Array(40).fill(30), largo: 1200, va: 1199 });
+  Object.assign(otro, { titulo: frase, de: frase.slice(0, 50), largo: 9999, va: 1, reco: 'Don Álvaro de los Santos' });
+  de('repisa').forEach((x, i) => {
+    x.titulo = i % 2 ? frase.slice(i) : largo.slice(0, 80 - i * 4);
+    if (x.prestado) x.prestado.a = persona;
+    x.finales.at(-1).dejo = largo.repeat(2).slice(0, 120);
+  });
+  de('pila').forEach((x, i) => Object.assign(x, { titulo: i % 2 ? frase.slice(i) : largo, reco: persona }));
+  const [dejada] = de('caja');
+  dejada.titulo = largo;
+  d.cosas.push({ ...structuredClone(dejada), id: 'g-1', titulo: frase });
+  return d;
 }
 
 /**
@@ -278,11 +302,11 @@ const TAMANOS = [
   ['412×915', { ancho: 412, alto: 915 }],
   ['acostado, 740×360', { ancho: 740, alto: 360 }],
 ];
-const NOMBRE_LARGO = { version: 1, modulos: ['finanzas', 'alimentacion', 'mercado', 'habitos', 'animo', 'casa', 'almanaque'], desde: `${HOY}T05:00:00.000Z`, ultimaCopia: `${HOY}T05:00:00.000Z`, nombre: 'Supercalifragilisticoespialido' };
+const NOMBRE_LARGO = { version: 1, modulos: ['finanzas', 'alimentacion', 'mercado', 'habitos', 'animo', 'casa', 'almanaque', 'estanteria'], desde: `${HOY}T05:00:00.000Z`, ultimaCopia: `${HOY}T05:00:00.000Z`, nombre: 'Supercalifragilisticoespialido' };
 const VARIANTES = [
-  ['', { datos: sencillo, comida, mercado, habitos, animo, casa, almanaque }, 16],
-  [', datos exagerados', { datos: exagerado(), comida: comidaExagerada(), mercado: mercadoExagerado(), habitos: habitosExagerados(), animo: animoExagerado(), casa: casaExagerada(), almanaque: almanaqueExagerado(), ajustes: NOMBRE_LARGO }, 16],
-  [', letra grande', { datos: completo, comida, mercado, habitos, animo, casa, almanaque }, 22],
+  ['', { datos: sencillo, comida, mercado, habitos, animo, casa, almanaque, estanteria }, 16],
+  [', datos exagerados', { datos: exagerado(), comida: comidaExagerada(), mercado: mercadoExagerado(), habitos: habitosExagerados(), animo: animoExagerado(), casa: casaExagerada(), almanaque: almanaqueExagerado(), estanteria: estanteriaExagerada(), ajustes: NOMBRE_LARGO }, 16],
+  [', letra grande', { datos: completo, comida, mercado, habitos, animo, casa, almanaque, estanteria }, 22],
 ];
 
 /** Lo que se desliza hacia abajo en cada pantalla. */
@@ -786,6 +810,82 @@ async function deAlmanaque(t, letra) {
   await cerrar();
   terminar();
 }
+async function deEstanteria(t, letra) {
+  const { p, tocar } = t;
+  const { mirar, ir, subir, cerrar, cerrarUna, terminar } = await recorrer(t, letra);
+  const deLaHoja = (nombre) => p.locator('.hoja-fondo:not(.saliendo) .hoja').last().getByRole('button', { name: nombre, exact: true });
+  /** Una cosa, por cómo se lee. */
+  const cosa = (nombre) => p.locator('.e-cosa > button, .e-pila button').and(p.getByRole('button', { name: nombre }));
+  await tocar('Abrir La estantería');
+  await mirar('La estantería');
+  await subir();
+  for (const [i, que] of ['un libro', 'una serie', 'otro libro'].entries()) {
+    await p.locator('.e-fila[data-voy] button').nth(i).tap();
+    await mirar(`La cinta de ${que}`);
+    if (!i) {
+      await p.locator('.e-donde > button').first().tap();
+      await mirar('Al mover la cinta');
+      await tocar('Corregir');
+      await mirar('Corregir');
+      await cerrarUna();
+    }
+    await cerrar();
+    // Lo que se movió sin guardar se avisa: que se vaya antes de seguir mirando.
+    if (!i) await p.locator('.aviso').waitFor({ state: 'detached', timeout: 12_000 });
+  }
+  await p.locator('.e-fila[data-voy] button').first().tap();
+  await p.locator('.hoja-pie button').first().tap();
+  await mirar('Qué tal estuvo');
+  await cerrarUna();
+  await cerrar();
+  for (const clase of ['Libro', 'Película', 'Serie', 'Disco', 'Juego', 'Otra cosa']) {
+    await cosa(new RegExp(`^${clase}: (?!.*Vas en)`)).first().tap();
+    await mirar(`En su repisa: ${clase}`);
+    if (clase === 'Libro') {
+      await p.locator('.hoja-pie button').first().tap();
+      await mirar('A quién se presta');
+      await deLaHoja('Prestarlo').tap();
+      await mirar('Prestarlo sin decir a quién');
+      await cerrarUna();
+    }
+    await cerrar();
+  }
+  await cosa(/^El hueco de /).tap();
+  await mirar('Lo que alguien tiene');
+  await cerrar();
+  await p.locator('.e-caja').tap();
+  await mirar('Lo que se dejó');
+  await cerrar();
+  await subir();
+  await tocar('Buscar');
+  await p.getByRole('textbox', { name: 'Buscar en la estantería' }).fill('de');
+  await mirar('Al buscar');
+  await subir();
+  await tocar('Dejar de buscar');
+  await ir('La pila');
+  await mirar('La pila');
+  await subir();
+  await p.locator('.e-pila button').first().tap();
+  await mirar('Algo de la pila');
+  await cerrar();
+  await tocar('Escoge por mí');
+  await p.locator('.hoja').waitFor();
+  await mirar('Lo que salió');
+  await cerrar();
+  await ir('Agregar');
+  for (const clase of ['Libro', 'Serie', 'Disco', 'Otra cosa']) {
+    await deLaHoja(clase).tap();
+    for (const donde of ['Ya empecé', 'Ya acabé']) {
+      await t.escoger(donde);
+      await mirar(`Poner: ${clase}, ${donde}`);
+    }
+  }
+  await p.locator('.hoja').getByRole('switch').tap();
+  await p.locator('.hoja-pie .boton').tap();
+  await mirar('Poner sin decir qué ni de quién');
+  await cerrar();
+  terminar();
+}
 const hojaGuardar = (p) => p.locator('.hoja-fondo:not(.saliendo) .hoja').last().getByRole('button', { name: 'Guardar', exact: true });
 
 /** Lo que se ve la primera vez, y traer los datos de Avocado desde los Ajustes. */
@@ -910,6 +1010,24 @@ async function primeraVez(t, letra, suyo) {
   await mirar('El mes sin nada');
   await ir('Semana');
   await mirar('La semana, con lo de los otros');
+  await tocar('Volver');
+  await p.locator('.al-taco').waitFor();
+  await tocar('Volver');
+  await agregar('La estantería');
+  await mirar('Inicio, con La estantería sin nada');
+  await tocar('Abrir La estantería');
+  await mirar('La estantería sin nada');
+  await ir('La pila');
+  await mirar('La pila sin nada');
+  await tocar('Poner algo en la pila');
+  await mirar('Poner lo primero');
+  await p.getByLabel('¿Cómo se llama?').fill('La vorágine');
+  await tocar('Ponerlo');
+  await t.sinHoja();
+  await abrirOtraVez('La estantería');
+  await mirar('Inicio, con lo primero de La estantería');
+  await tocar('Abrir La estantería');
+  await mirar('La estantería, con algo solo en la pila');
   terminar();
 }
 
@@ -922,6 +1040,7 @@ for (const [tamano, medidas] of TAMANOS) {
     prueba(`Ánimo en ${tamano}${variante}`, { ...opciones, ...lleno }, (t) => deAnimo(t, letra));
     prueba(`La casa en ${tamano}${variante}`, { ...opciones, ...lleno }, (t) => deCasa(t, letra));
     prueba(`El almanaque en ${tamano}${variante}`, { ...opciones, ...lleno }, (t) => deAlmanaque(t, letra));
+    prueba(`La estantería en ${tamano}${variante}`, { ...opciones, ...lleno }, (t) => deEstanteria(t, letra));
     prueba(`Por primera vez en ${tamano}${variante}`, opciones, (t) => primeraVez(t, letra, lleno.comida));
   }
 }

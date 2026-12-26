@@ -20,6 +20,7 @@ const QUE_PONE: Partial<Record<IdModulo, string>> = {
   mercado: 'El día de mercar y cuántas cosas faltan',
   habitos: 'Por detrás, cuántos cumpliste',
   casa: 'Lo que toca limpiar o revisar',
+  estanteria: 'Lo que hay que devolver y, por detrás, lo que terminaste',
 };
 const DE_ANIMO = 'Por detrás, cómo estuvo tu cielo; y a veces, al pie, algo de tu paraguas. Solo lo ve esta pantalla: no sale en Inicio ni en el aviso';
 

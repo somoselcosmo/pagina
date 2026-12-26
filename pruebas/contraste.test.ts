@@ -14,7 +14,12 @@ import deLaBolsa from '../src/modulos/dibujos/bolsa.css?raw';
 import deLaCasita from '../src/modulos/dibujos/casita.css?raw';
 import deLaCometa from '../src/modulos/dibujos/cometa.css?raw';
 import delMarranito from '../src/modulos/dibujos/marranito.css?raw';
+import delLibrito from '../src/modulos/dibujos/librito.css?raw';
 import deLaMatera from '../src/modulos/dibujos/matera.css?raw';
+import cosas from '../src/modulos/estanteria/estilos/cosas.css?raw';
+import mueble from '../src/modulos/estanteria/estilos/mueble.css?raw';
+import deEstanteria from '../src/modulos/estanteria/porFuera.css?raw';
+import { TELA_IDS } from '../src/modulos/estanteria/tipos';
 import deFinanzas from '../src/modulos/finanzas/estilos/colores.css?raw';
 import deHabitos from '../src/modulos/habitos/porFuera.css?raw';
 import deMercado from '../src/modulos/mercado/porFuera.css?raw';
@@ -151,9 +156,26 @@ it.each([['claro', '.n-nevera {'], ['oscuro', ":root[data-tema='oscuro'] .n-neve
   for (const fondo of lata) for (const letra of ['rotulo', 'rotulo-2']) expect(contraste(c[letra], fondo), `${letra} sobre ${fondo}`).toBeGreaterThanOrEqual(4.5);
 });
 
+// ---------- La estantería ----------
+
+const TEXTOS_ESTANTERIA: Pares = [
+  ['sobre-pared', 'pared'], ['sobre-pared', 'pared-2'], ['sobre-pared', 'suelo'], ['sobre-adentro', 'adentro'], ['sobre-adentro', 'adentro-2'], ['sobre-placa', 'placa'], ['sobre-hoja', 'hoja'],
+];
+const FORMAS_ESTANTERIA: Pares = [['vivo', 'panel'], ['l-vivo', 'l-pista'], ['l-tinta', 'l-tela'], ['l-tinta', 'l-lomo'], ['peligro', 'panel-suave'], ['alerta', 'fondo'], ['mango', 'adentro']];
+const telaClara = { ...claro, ...bloque(deEstanteria, '.modulo-estanteria {'), ...bloque(mueble, '.modulo-estanteria {'), ...bloque(delLibrito, '.librito {') };
+const telaOscura = {
+  ...telaClara, ...oscuro, ...bloque(deEstanteria, ":root[data-tema='oscuro'] .modulo-estanteria {"), ...bloque(mueble, ":root[data-tema='oscuro'] .modulo-estanteria {"),
+  ...bloque(delLibrito, ":root[data-tema='oscuro'] :where(.librito) {"),
+};
+for (const [tema, colores] of [['claro', telaClara], ['oscuro', telaOscura]] as const) medir(`La estantería, ${tema}`, colores, [...TEXTOS, ...TEXTOS_ESTANTERIA], [...FORMAS, ...FORMAS_ESTANTERIA]);
+it.each(TELA_IDS)('el título se lee en la tela de color %s', (tela) => {
+  const c = bloque(cosas, `[data-tela='${tela}'] {`);
+  expect(contraste(c.tinta, c.tela)).toBeGreaterThanOrEqual(4.5);
+});
+
 // ---------- El almanaque ----------
 
-const QUIENES = ['finanzas', 'alimentacion', 'mercado', 'habitos', 'animo', 'casa'];
+const QUIENES = ['finanzas', 'alimentacion', 'mercado', 'habitos', 'animo', 'casa', 'estanteria'];
 /** Cómo queda un color encima de otro, si solo tapa una parte. */
 const mezcla = (a: string, b: string, parte: number) => `#${[1, 3, 5].map((i) => Math.round(parseInt(a.slice(i, i + 2), 16) * parte + parseInt(b.slice(i, i + 2), 16) * (1 - parte)).toString(16).padStart(2, '0')).join('')}`;
 /** La tinta con que cada módulo pone su sello: sobre el papel, o por fuera de él. */

@@ -6,7 +6,7 @@
  * Se prueba cada campo de cada hoja. En Alimentación, que es Avocado tal cual, se cuidan los botones;
  * que el campo quede donde lo deja Avocado lo revisa igual-a-avocado.mjs.
  */
-import { ejemploAlmanaque, ejemploAnimo, ejemploCasa, ejemploComida, ejemploCompleto, ejemploHabitos, ejemploMercado } from '../ejemplo.mjs';
+import { ejemploAlmanaque, ejemploAnimo, ejemploCasa, ejemploComida, ejemploCompleto, ejemploEstanteria, ejemploHabitos, ejemploMercado } from '../ejemplo.mjs';
 import { ALIMENTOS, cierto, correr, HOY, igual, prueba } from './ayuda.mjs';
 
 const datos = ejemploCompleto(HOY);
@@ -16,6 +16,7 @@ const conHabitos = { datos, habitos: ejemploHabitos(HOY) };
 const conAnimo = { datos, animo: ejemploAnimo(HOY) };
 const conCasa = { datos, casa: ejemploCasa(HOY) };
 const conAlmanaque = { datos, almanaque: ejemploAlmanaque(HOY) };
+const conEstanteria = { datos, estanteria: ejemploEstanteria(HOY) };
 
 const CELULARES = [
   { nombre: 'Android de 360×640', ancho: 360, alto: 640, teclado: 280, sistema: 'android' },
@@ -424,6 +425,32 @@ async function almanaque(t, c) {
   terminar(3);
 }
 
+async function estanteria(t, c) {
+  const { p, tocar, escoger } = t;
+  const { campos, alFaltar, ir, cerrar, cerrarUna, terminar } = await recorrer(t, c);
+  await tocar('Abrir La estantería');
+  await tocar(/^Libro: Cien años de soledad/);
+  await campos('La cinta');
+  await tocar('Lo terminé');
+  await campos('Qué te dejó');
+  await cerrarUna();
+  await cerrar();
+  await tocar(/^Libro: Satanás/);
+  await tocar('Prestarlo');
+  await campos('Prestar');
+  await alFaltar(p.getByLabel('O escribe el nombre'), p.locator('.hoja').last().getByRole('button', { name: 'Prestarlo', exact: true }), 'Escribe un nombre.');
+  await cerrarUna();
+  await cerrar();
+  await ir('Agregar');
+  await escoger('Ya acabé');
+  await p.getByRole('switch').tap();
+  await campos('Poner');
+  await alFaltar(p.getByLabel('¿Cómo se llama?'), 'Ponerlo', 'Escribe cómo se llama.');
+  await cerrar();
+  cierto(await p.locator('.barra-abajo').isVisible(), 'la barra de abajo no volvió');
+  terminar(4);
+}
+
 async function casa(t, c) {
   const { p, tocar } = t;
   const { campos, alFaltar, ir, cerrar, cerrarUna, terminar } = await recorrer(t, c);
@@ -481,6 +508,7 @@ for (const c of CELULARES) {
   prueba(`Ánimo en ${c.nombre}`, { ...opciones, ...conAnimo }, (t) => animo(t, c));
   prueba(`La casa en ${c.nombre}`, { ...opciones, ...conCasa }, (t) => casa(t, c));
   prueba(`El almanaque en ${c.nombre}`, { ...opciones, ...conAlmanaque }, (t) => almanaque(t, c));
+  prueba(`La estantería en ${c.nombre}`, { ...opciones, ...conEstanteria }, (t) => estanteria(t, c));
 }
 
 await correr({ aLaVez: 5 });

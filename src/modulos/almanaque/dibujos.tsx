@@ -34,7 +34,7 @@ const FLOR = (
   </>
 );
 /** El dibujo del sello de cada módulo. Uno que no esté aquí pone un chulo. */
-const SELLOS: Partial<Record<IdModulo, NombreIcono>> = { finanzas: 'ahorro', alimentacion: 'aguacate', mercado: 'mercado', animo: 'cometa', casa: 'casa' };
+const SELLOS: Partial<Record<IdModulo, NombreIcono>> = { finanzas: 'ahorro', alimentacion: 'aguacate', mercado: 'mercado', animo: 'cometa', casa: 'casa', estanteria: 'estante' };
 
 /** Cada cosa lleva su sello torcido distinto, pero siempre igual. */
 const torcido = (id: string) => ([...id].reduce((s, c) => (s * 31 + c.charCodeAt(0)) % 997, 7) % 17) - 8;

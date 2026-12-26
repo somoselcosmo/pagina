@@ -1,0 +1,279 @@
+/* Las hojas de La estantería: la cosa afuera de su sitio, y lo que se sabe de ella. */
+
+.e-cabeza-hoja {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.e-cabeza-hoja > div {
+  flex: 1;
+  min-width: 0;
+}
+
+.modulo-estanteria.hoja .hoja-cuerpo > * + * {
+  margin-top: 16px;
+}
+
+.e-sacada {
+  display: grid;
+  place-items: center;
+  padding: 18px 0;
+  border-radius: 22px;
+  background: var(--panel-suave);
+  perspective: 900px;
+}
+
+.e-grande {
+  --ancho: min(148px, 46vw);
+
+  transform-origin: 0 50%;
+  animation: e-voltea 0.5s 0.1s cubic-bezier(0.2, 0.9, 0.3, 1.15) backwards;
+}
+
+/* Con la pantalla bajita, como con el teclado abierto o el celular de lado, la tapa no se come la hoja. */
+@media (max-height: 620px) {
+  .e-grande {
+    --ancho: 112px;
+  }
+}
+
+@keyframes e-voltea {
+  from { transform: rotateY(-82deg); }
+}
+
+.e-grande .e-cinta {
+  right: 13%;
+  width: 20.5%;
+  min-height: 40px;
+  border-width: 0 3px 3px;
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% calc(100% - 13px), 0 100%);
+  transition: none;
+}
+
+/* Lo que se agarra es más grande que la punta: donde cabe el dedo. */
+.e-agarre {
+  position: absolute;
+  z-index: 2;
+  top: calc(var(--va) * 100% - 34px);
+  right: calc(23.25% - 28px);
+  width: 56px;
+  height: 56px;
+  border-radius: 14px;
+  cursor: grab;
+  touch-action: none;
+}
+
+.e-agarre[data-agarrada] {
+  cursor: grabbing;
+}
+
+/* ---- Hasta dónde va ---- */
+
+.e-donde {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) 44px;
+  align-items: center;
+  gap: 8px;
+  text-align: center;
+}
+
+.e-donde > .boton-icono {
+  background: var(--principal-suave);
+  color: var(--principal-texto);
+}
+
+.e-donde > .boton-icono:disabled {
+  opacity: 0.45;
+}
+
+.e-donde :is(strong, .e-numero) {
+  display: block;
+  font-size: 1.375rem;
+  font-weight: 900;
+  line-height: 1.2;
+  text-wrap: balance;
+}
+
+.e-numero {
+  min-height: 44px;
+  line-height: 44px;
+}
+
+.e-numero input {
+  width: calc(var(--cifras) * 1ch + 4px);
+  min-width: 2ch;
+  height: 34px;
+  padding: 0;
+  border: 0;
+  border-bottom: 2px dashed var(--borde);
+  border-radius: 0;
+  background: none;
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+  line-height: 32px;
+  text-align: center;
+}
+
+.e-numero input:focus {
+  border-bottom: 2px solid var(--principal-texto);
+  outline: none;
+}
+
+/* ---- Lo que se sabe ---- */
+
+.e-datos {
+  display: grid;
+  gap: 10px;
+}
+
+.e-dato {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: 18px;
+  background: var(--fondo);
+  font-size: 0.9375rem;
+  overflow-wrap: break-word;
+}
+
+.e-dato > .icono {
+  margin-top: 1px;
+  color: var(--principal-texto);
+}
+
+.e-dato[data-ojo] > .icono {
+  color: var(--alerta);
+}
+
+.e-dato .enlace {
+  margin-bottom: -10px;
+  text-align: left;
+}
+
+/* La frase que dejó, en un papelito. */
+.e-dejo {
+  padding: 14px 16px;
+  rotate: -0.8deg;
+  border-radius: 4px;
+  background: var(--hoja);
+  box-shadow: 0 0 0 1.5px var(--linea-fuerte);
+  color: var(--sobre-hoja);
+  font: 400 1.375rem/1.2 'A mano', 'Nunito App', sans-serif;
+  overflow-wrap: break-word;
+}
+
+.e-salio {
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.e-salio h3 {
+  font-size: 1.25rem;
+}
+
+/* ---- Cómo pareció ---- */
+
+.e-parecio {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.e-parecio button {
+  min-height: 74px;
+  padding: 10px 14px;
+  border-radius: 20px;
+  box-shadow: inset 0 0 0 1.5px var(--linea-fuerte);
+  line-height: 1.25;
+  text-align: left;
+}
+
+.e-parecio :is(strong, small) {
+  display: block;
+}
+
+.e-parecio small {
+  color: var(--texto-2);
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.e-parecio [aria-pressed='true'] {
+  background: var(--principal-suave);
+  box-shadow: inset 0 0 0 2px var(--principal-texto);
+}
+
+/* ---- Poner algo ---- */
+
+.e-muestra {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+}
+
+.e-muestra > div {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 16px;
+  width: 100%;
+  min-height: 182px;
+  padding: 14px 12px 0;
+  border-bottom: 12px solid var(--madera);
+  border-radius: 22px 22px 8px 8px;
+  background: var(--adentro);
+}
+
+.e-muestra .e-lomo {
+  transition: width 0.3s var(--suave);
+}
+
+.e-temporadas {
+  min-width: 0;
+  margin-inline: 0;
+  padding: 0;
+  border: 0;
+}
+
+.e-temporadas legend {
+  margin-bottom: 6px;
+  padding: 0;
+  font-size: 0.9375rem;
+  font-weight: 700;
+}
+
+.e-temporadas > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+.e-temporadas label {
+  width: 60px;
+  margin: 0;
+  text-align: center;
+}
+
+.e-temporadas input {
+  padding-inline: 4px;
+  text-align: center;
+}
+
+.e-temporadas .boton-icono {
+  margin-bottom: 4px;
+  background: var(--principal-suave);
+  color: var(--principal-texto);
+}
+
+/* ---- En Inicio ---- */
+
+.e-en-inicio {
+  display: block;
+  font-size: 1.0625rem;
+  font-weight: 800;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}

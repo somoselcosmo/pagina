@@ -14,6 +14,9 @@ import Icono from '../piezas/Icono';
 import Recado from '../piezas/Recado';
 import { useCopia } from '../piezas/useCopia';
 
+/** Los dibujos de cuando todavía no hay nada. Son ocho y ahí se quedan, aunque después haya más módulos. */
+const DE_MUESTRA = MODULOS.slice(0, 8);
+
 /** Lo que se ve de cada módulo sin entrar. */
 function Tarjeta({ id, ...props }: { id: IdModulo; hoy: string; alAbrir: () => void; alAnotar: () => void }) {
   const p = usePaquete(id);
@@ -46,12 +49,12 @@ export default function Inicio({ alAbrir, alAnotar, alIrATienda, alTraer }: Prop
         {vacio && (
           <section className="tarjeta comienzo">
             <div className="comienzo-dibujos">
-              {MODULOS.map((m) => (
+              {DE_MUESTRA.map((m) => (
                 <Personaje key={m.id} de={m.id} />
               ))}
             </div>
             <h2>Aquí van tus módulos</h2>
-            <p>Cada módulo hace una cosa: llevar la plata, las comidas, el mercado, los hábitos, el ánimo, la casa o lo que toca hoy. En la Tienda escoges solo los que vas a usar.</p>
+            <p>Cada módulo hace una cosa: llevar la plata, las comidas, el mercado, los hábitos, el ánimo, la casa, los libros o lo que toca hoy. En la Tienda escoges solo los que vas a usar.</p>
             <button type="button" className="boton" onClick={alIrATienda}>
               Abrir la Tienda
             </button>

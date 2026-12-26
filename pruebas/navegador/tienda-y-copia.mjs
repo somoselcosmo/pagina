@@ -1,6 +1,6 @@
 /* Agregar y quitar módulos, guardar una copia, traer datos y devolverse. */
 import { readFile } from 'node:fs/promises';
-import { comoAvocado, ejemplo, ejemploAlmanaque, ejemploAnimo, ejemploCasa, ejemploComida, ejemploCompleto, ejemploHabitos, ejemploMercado } from '../ejemplo.mjs';
+import { comoAvocado, ejemplo, ejemploAlmanaque, ejemploAnimo, ejemploCasa, ejemploComida, ejemploCompleto, ejemploEstanteria, ejemploHabitos, ejemploMercado } from '../ejemplo.mjs';
 import { ALIMENTOS, cierto, correr, dice, guardado, HOY, igual, prueba, texto } from './ayuda.mjs';
 
 /** Como lo guarda Mis Finanzas, y como lo guardaba esta app hasta la versión 0.6.0. */
@@ -11,6 +11,7 @@ const habitos = ejemploHabitos(HOY);
 const animo = ejemploAnimo(HOY);
 const casa = ejemploCasa(HOY);
 const almanaque = ejemploAlmanaque(HOY);
+const estanteria = ejemploEstanteria(HOY);
 /** Los mismos movimientos, con todo lo que Finanzas sabe guardar. */
 const lleno = { datos: ejemploCompleto(HOY, 2_600_000) };
 
@@ -23,7 +24,7 @@ prueba('la primera vez: Inicio invita a la Tienda, se agrega Finanzas y queda en
   await p.getByText('Aquí van tus módulos').waitFor();
   await tocar('Abrir la Tienda');
   igual(await p.locator('.personaje.puesto').count(), 0);
-  igual(await boton(/^Agregar /).allInnerTexts(), Array(7).fill('Agregar'));
+  igual(await boton(/^Agregar /).allInnerTexts(), Array(8).fill('Agregar'));
   await tocar('Agregar Finanzas');
   await aviso('Finanzas ya está en Inicio');
   igual(await p.locator('.modulo-finanzas .personaje.puesto').count(), 1);
@@ -40,7 +41,7 @@ prueba('la primera vez: Inicio invita a la Tienda, se agrega Finanzas y queda en
   igual((await guardado(p, 'ajustes')).modulos, ['finanzas', 'alimentacion']);
 });
 
-prueba('la tarjeta de un módulo se abre tocándola en cualquier parte, y «Anotar» va directo a anotar', { ...lleno, comida, mercado, habitos, animo, casa, almanaque }, async ({ p, tocar, sinHoja }) => {
+prueba('la tarjeta de un módulo se abre tocándola en cualquier parte, y «Anotar» va directo a anotar', { ...lleno, comida, mercado, habitos, animo, casa, almanaque, estanteria }, async ({ p, tocar, sinHoja }) => {
   /** Toca en la mitad de algo de la tarjeta, ya quieta. */
   const tocarEn = async (m, que) => {
     const sitio = p.locator(`.tarjeta-modulo.modulo-${m} ${que}`);
@@ -79,6 +80,10 @@ prueba('la tarjeta de un módulo se abre tocándola en cualquier parte, y «Anot
     await p.locator('.al-taco').waitFor();
     await p.goBack();
     await p.locator('#t-almanaque').waitFor();
+    await tocarEn('estanteria', que === '.cifra' ? '.e-en-inicio' : que === '> p' ? '.suave >> nth=0' : que);
+    await p.locator('.e-mueble').waitFor();
+    await p.goBack();
+    await p.locator('#t-estanteria').waitFor();
   }
   await p.locator('.modulo-finanzas').getByRole('button', { name: 'Anotar' }).tap();
   await p.locator('.hoja').getByRole('button', { name: 'Anotar gasto' }).waitFor();
@@ -87,6 +92,25 @@ prueba('la tarjeta de un módulo se abre tocándola en cualquier parte, y «Anot
   await tocar('Volver a Inicio');
   await p.locator('.modulo-alimentacion').getByRole('button', { name: 'Anotar' }).tap();
   await p.getByRole('searchbox', { name: 'Buscar alimento' }).waitFor();
+});
+
+prueba('al salir de un módulo, Inicio sigue donde estaba; y si se pasa por la Tienda, empieza arriba', { ...lleno, comida, mercado, habitos, animo, casa, almanaque, estanteria }, async ({ p, tocar, atras }) => {
+  const bajado = () => p.locator('.contenido').evaluate((e) => Math.round(e.scrollTop));
+  // El primero es de los que van aparte, en su propia página.
+  for (const cual of ['alimentacion', 'casa', 'estanteria']) {
+    const tarjeta = p.locator(`.tarjeta-modulo.modulo-${cual}`);
+    await tarjeta.evaluate((e) => e.scrollIntoView({ block: 'start' }));
+    const iba = await bajado();
+    cierto(iba > 100, `${cual} estaba muy arriba para probarlo`);
+    await tarjeta.getByRole('button', { name: /^Abrir/ }).tap();
+    await tarjeta.waitFor({ state: 'detached' });
+    await atras();
+    await tarjeta.waitFor();
+    igual(await bajado(), iba, `al volver de ${cual}`);
+  }
+  await tocar('Tienda');
+  await tocar('Inicio');
+  igual(await bajado(), 0);
 });
 
 prueba('quitar un módulo no borra sus datos', lleno, async ({ p, tocar, aviso }) => {
@@ -118,8 +142,8 @@ prueba('borrar los datos pregunta, borra de verdad y se puede deshacer en el mom
   igual(await guardado(p, 'finanzas'), eran);
 });
 
-prueba('la copia baja al celular y al traerla en uno nuevo queda todo igual', { ...lleno, comida, mercado, habitos, animo, casa, almanaque }, async ({ p, contexto, navegador, url, tocar, aviso }) => {
-  const todo = async (q) => [await guardado(q, 'finanzas'), await guardado(q, 'alimentacion'), await guardado(q, 'mercado'), await guardado(q, 'habitos'), await guardado(q, 'animo'), await guardado(q, 'casa'), await guardado(q, 'almanaque')];
+prueba('la copia baja al celular y al traerla en uno nuevo queda todo igual', { ...lleno, comida, mercado, habitos, animo, casa, almanaque, estanteria }, async ({ p, contexto, navegador, url, tocar, aviso }) => {
+  const todo = async (q) => [await guardado(q, 'finanzas'), await guardado(q, 'alimentacion'), await guardado(q, 'mercado'), await guardado(q, 'habitos'), await guardado(q, 'animo'), await guardado(q, 'casa'), await guardado(q, 'almanaque'), await guardado(q, 'estanteria')];
   const eran = await todo(p);
   await tocar('Ajustes');
   const [bajada] = await Promise.all([p.waitForEvent('download'), tocar('Guardar una copia')]);
@@ -139,7 +163,7 @@ prueba('la copia baja al celular y al traerla en uno nuevo queda todo igual', { 
   await tocarQ('Traer estos datos');
   await q.getByText('Tus datos ya están aquí').waitFor();
   igual(await todo(q), eran);
-  igual((await guardado(q, 'ajustes')).modulos, ['finanzas', 'alimentacion', 'mercado', 'habitos', 'animo', 'casa', 'almanaque']);
+  igual((await guardado(q, 'ajustes')).modulos, ['finanzas', 'alimentacion', 'mercado', 'habitos', 'animo', 'casa', 'almanaque', 'estanteria']);
   // El permiso va en la copia: el diario abre de una vez.
   await tocarQ('Ir a Inicio');
   await tocarQ('Abrir Alimentación');

@@ -1,0 +1,493 @@
+/* El mueble: la pared con su papel, las repisas de madera y las placas. */
+
+.modulo-estanteria {
+  --pared: #d9dfa0;
+  --pared-2: #ccd38c;
+  --pared-papel: #c3cb7f;
+  --sobre-pared: #2b2f0d;
+  --suelo: #a9b065;
+  --madera: #b57a4b;
+  --madera-luz: #cf9765;
+  --madera-raya: #5a351b;
+  --adentro: #744628;
+  --adentro-2: #613a20;
+  --sobre-adentro: #f7e6cf;
+  --placa: #f3d98b;
+  --sobre-placa: #46310a;
+  --hoja: #fffaf0;
+  --sobre-hoja: #3c2d12;
+}
+
+:root[data-tema='oscuro'] .modulo-estanteria {
+  --pared: #2a2e13;
+  --pared-2: #1f220d;
+  --pared-papel: #363b1a;
+  --sobre-pared: #f3f5e0;
+  --suelo: #15170a;
+  --madera: #6e4529;
+  --madera-luz: #87593a;
+  --madera-raya: #24130a;
+  --adentro: #38210f;
+  --adentro-2: #2b190b;
+  --placa: #c9a654;
+  --sobre-placa: #2a1c04;
+  --hoja: #efe6d0;
+}
+
+.e-pantalla,
+.e-vista {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.e-cabeza {
+  background: var(--pared);
+  color: var(--sobre-pared);
+}
+
+/* Va de orilla a orilla, y el suelo llega hasta abajo. */
+.e-contenido {
+  display: flex;
+  flex-direction: column;
+  padding-inline: 0;
+  container-type: inline-size;
+  background: var(--pared);
+  color: var(--sobre-pared);
+}
+
+.e-contenido > * {
+  flex: none;
+}
+
+.e-contenido::after {
+  flex: none;
+  background: var(--suelo);
+}
+
+.e-vista .e-filtros {
+  margin-inline: 0;
+  padding: 2px var(--lado) 12px;
+}
+
+.e-contenido .opcion {
+  border-color: transparent;
+  background: color-mix(in srgb, var(--panel), transparent 35%);
+  color: var(--sobre-pared);
+}
+
+.e-contenido .opcion > .icono {
+  color: inherit;
+}
+
+.e-contenido .opcion[aria-pressed='true'] {
+  background: var(--principal);
+  color: var(--sobre-principal);
+}
+
+.e-buscar {
+  display: grid;
+  gap: 8px;
+  padding: 4px var(--lado) 12px;
+}
+
+.e-buscar > p {
+  min-height: 1.45em;
+  padding-inline: 4px;
+  font-size: 0.9375rem;
+  font-weight: 700;
+}
+
+/* ---- Encima del mueble: el librito y la lámpara ---- */
+
+.e-encima {
+  position: relative;
+  display: grid;
+  grid-template-columns: 108px minmax(0, 1fr) 74px;
+  align-items: end;
+  gap: 4px;
+  padding: 4px 14px 0;
+  background: linear-gradient(var(--pared), var(--pared-2));
+}
+
+.e-encima::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  opacity: 0.55;
+  background:
+    radial-gradient(circle at 50% 50%, var(--pared-papel) 0 3px, transparent 3.5px) 0 0 / 28px 28px,
+    radial-gradient(circle at 50% 50%, var(--pared-papel) 0 3px, transparent 3.5px) 14px 14px / 28px 28px;
+}
+
+.e-encima > * {
+  position: relative;
+}
+
+.e-dice {
+  align-self: center;
+  margin-bottom: 14px;
+  padding: 10px 12px;
+  border-radius: 18px 18px 18px 5px;
+  background: var(--panel);
+  color: var(--texto);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.3;
+  overflow-wrap: break-word;
+}
+
+.e-lampara {
+  display: block;
+  width: 100%;
+  overflow: visible;
+}
+
+/* Si no hay campo, la lámpara se quita: lo que dice el librito necesita ancho para una palabra larga. */
+@container (width < 22rem) {
+  .e-encima {
+    grid-template-columns: 108px minmax(0, 1fr);
+  }
+
+  .e-lampara {
+    display: none;
+  }
+}
+
+.e-luz {
+  fill: #ffe59a;
+  fill-opacity: 0;
+  transition: fill-opacity 0.4s;
+}
+
+:root[data-tema='oscuro'] .e-luz {
+  fill-opacity: 0.34;
+}
+
+.e-pata {
+  fill: none;
+  stroke: var(--madera-raya);
+  stroke-width: 6px;
+  stroke-linecap: round;
+}
+
+.e-pantalla-lampara,
+.e-base {
+  stroke: var(--madera-raya);
+  stroke-width: 3px;
+  stroke-linejoin: round;
+}
+
+.e-pantalla-lampara {
+  fill: #c5533a;
+}
+
+.e-base {
+  fill: var(--madera-luz);
+}
+
+.e-reflejo {
+  stroke: #f0a285;
+  stroke-width: 4px;
+  stroke-linecap: round;
+}
+
+/* ---- El mueble ---- */
+
+.e-mueble {
+  position: relative;
+  margin-inline: 6px;
+  border: solid var(--madera);
+  border-width: 0 11px;
+  background: linear-gradient(90deg, var(--adentro-2), var(--adentro) 14% 86%, var(--adentro-2));
+  box-shadow: 0 0 0 2px var(--madera-raya);
+}
+
+.e-mueble::before {
+  content: '';
+  position: absolute;
+  z-index: 2;
+  top: -2px;
+  left: -16px;
+  right: -16px;
+  height: 16px;
+  border: 2px solid var(--madera-raya);
+  border-radius: 7px;
+  background: linear-gradient(var(--madera-luz) 4px, var(--madera) 4px);
+}
+
+.e-repisa {
+  position: relative;
+  padding-top: 26px;
+}
+
+.e-repisa:first-child {
+  padding-top: 32px;
+}
+
+.e-fila {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  min-height: 160px;
+  padding-inline: 5px;
+}
+
+.e-fila[data-voy] {
+  justify-content: space-evenly;
+  gap: 6px;
+}
+
+.e-tabla {
+  position: relative;
+  z-index: 1;
+  height: 26px;
+  margin-inline: -1px;
+  border-block: 2px solid var(--madera-raya);
+  background: linear-gradient(var(--madera-luz) 4px, var(--madera) 4px);
+}
+
+.e-placa {
+  position: absolute;
+  top: 1px;
+  display: grid;
+  place-items: center;
+  height: 20px;
+  padding: 0 8px;
+  border-radius: 5px;
+  background: var(--placa);
+  color: var(--sobre-placa);
+  font-size: min(0.8125rem, 14px);
+  font-weight: 800;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.e-tabla[data-voy] {
+  display: grid;
+  grid-template-columns: repeat(var(--de), minmax(0, 1fr));
+  justify-items: center;
+  align-items: start;
+  padding-top: 1px;
+}
+
+.e-tabla[data-voy] .e-placa {
+  position: static;
+}
+
+.e-zocalo {
+  height: 20px;
+  border-top: 2px solid var(--madera-raya);
+  background: var(--madera);
+}
+
+.e-suelo {
+  flex: 1 0 44px;
+  margin-top: -2px;
+  border-top: 2px solid var(--madera-raya);
+  background: var(--suelo);
+}
+
+/* ---- Una cosa en su sitio ---- */
+
+.e-cosa {
+  flex: none;
+  position: relative;
+  transition: opacity 0.25s, scale 0.25s;
+}
+
+.e-cosa > button {
+  position: relative;
+  display: block;
+  transition: translate 0.12s ease;
+}
+
+.e-cosa > button:active {
+  translate: 0 -5px;
+}
+
+.e-cosa > button:focus-visible {
+  z-index: 3;
+  outline-color: var(--mango);
+}
+
+/* Lo que no sale al buscar. */
+[data-fuera] {
+  opacity: 0.2;
+  scale: 0.95;
+}
+
+/* Al lado de un hueco, se recuesta. */
+[data-recostada] .e-lomo {
+  transform-origin: 0 100%;
+  rotate: -6.5deg;
+}
+
+.e-cosa > .e-hueco {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  width: 70px;
+  height: 150px;
+}
+
+.e-hueco span {
+  width: 64px;
+  padding: 10px 4px 8px;
+  rotate: -3deg;
+  border: 2px solid var(--hondo);
+  border-radius: 2px;
+  background: var(--hoja);
+  color: var(--sobre-hoja);
+  font: 400 17px/1.05 'A mano', 'Nunito App', sans-serif;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+/* ---- La caja de lo que se dejó ---- */
+
+.e-abajo {
+  display: flex;
+  align-items: flex-end;
+  gap: 14px;
+  min-height: 124px;
+  padding: 26px 10px 0;
+}
+
+.e-caja {
+  width: 148px;
+  height: 92px;
+}
+
+.e-caja svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.e-asoma {
+  fill: var(--tela);
+  stroke: var(--hondo);
+  stroke-width: 3px;
+}
+
+.e-carton,
+.e-solapa {
+  fill: #d9a56c;
+  stroke: #5a351b;
+  stroke-width: 3px;
+  stroke-linejoin: round;
+}
+
+.e-solapa {
+  fill: #c08a52;
+}
+
+.e-asa {
+  fill: #5a351b;
+}
+
+.e-abajo > p {
+  flex: 1;
+  min-width: 0;
+  align-self: center;
+  color: var(--sobre-adentro);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+/* ---- Vacía: todo a lápiz ---- */
+
+.e-nada {
+  gap: 10px;
+  padding-inline: 12px;
+}
+
+.e-nada > * {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  height: 140px;
+  border: 2.5px dashed var(--sobre-adentro);
+  border-radius: 6px 6px 2px 2px;
+  color: var(--sobre-adentro);
+}
+
+.e-baja {
+  min-height: 90px;
+}
+
+.e-primero {
+  padding: 18px 18px 28px;
+  text-align: center;
+}
+
+.e-primero p {
+  margin: 6px 0 16px;
+}
+
+.e-sin-pila {
+  flex: 1 0 auto;
+  display: flex;
+  flex-direction: column;
+  padding: 40px 0 0;
+  background: linear-gradient(var(--pared), var(--pared-2));
+}
+
+.e-sin-pila > * {
+  margin-inline: 18px;
+}
+
+.e-sin-pila > .boton {
+  width: auto;
+}
+
+.e-sin-pila > .e-butaco {
+  margin: auto auto 0;
+  padding-top: 40px;
+}
+
+[data-vacia] :is(.e-cabeza, .e-contenido) {
+  background: var(--fondo);
+  color: var(--texto);
+}
+
+[data-vacia] .e-contenido::after {
+  background: none;
+}
+
+[data-vacia] .e-mueble {
+  margin-top: 18px;
+  border-color: transparent;
+  background: none;
+  box-shadow: none;
+  outline: 2.5px dashed var(--borde);
+  outline-offset: -3px;
+}
+
+[data-vacia] .e-mueble::before,
+[data-vacia] .e-tabla {
+  border-color: var(--borde);
+  border-style: dashed;
+  background: none;
+}
+
+[data-vacia] .e-mueble::before {
+  background: var(--fondo);
+}
+
+[data-vacia] .e-zocalo {
+  display: none;
+}
+
+[data-vacia] .e-nada > * {
+  border-color: var(--borde);
+  color: var(--principal-texto);
+}
+
+[data-vacia] .e-primero p {
+  color: var(--texto-2);
+}

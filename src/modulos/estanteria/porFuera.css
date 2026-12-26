@@ -1,0 +1,37 @@
+/* Los colores de La estantería: tela de encuadernar, verde oliva. Adentro, en su tarjeta de Inicio, en la Tienda y en sus hojas. */
+
+.modulo-estanteria {
+  --fondo: #f4f5e1;
+  --panel: #ffffff;
+  --panel-suave: #e8ebc8;
+  --texto: #23260c;
+  --texto-2: #585d34;
+  --linea: #e6e9cb;
+  --linea-fuerte: #c3c98c;
+  --borde: #7a804d;
+  --principal: #565e0f;
+  --sobre-principal: #ffffff;
+  --principal-texto: #4e560c;
+  --principal-suave: #e6eab8;
+  --vivo: #737d18;
+  --segmento: #ffffff;
+
+  color: var(--texto);
+}
+
+:root[data-tema='oscuro'] .modulo-estanteria {
+  --fondo: #12140a;
+  --panel: #1e2112;
+  --panel-suave: #31361e;
+  --texto: #f3f5e0;
+  --texto-2: #bcc197;
+  --linea: #323720;
+  --linea-fuerte: #5a6238;
+  --borde: #8b9262;
+  --principal: #d3dc74;
+  --sobre-principal: #1f2304;
+  --principal-texto: #dbe38b;
+  --principal-suave: #3c4318;
+  --vivo: #d3dc74;
+  --segmento: #4c5429;
+}

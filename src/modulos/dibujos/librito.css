@@ -1,0 +1,129 @@
+/*
+ * El libro de La estantería: sale encima de la repisa, en Inicio y en la Tienda. Su contorno es hasta dónde va la cinta
+ * de lo que se está leyendo. El dibujo está en Librito.tsx.
+ */
+
+.librito {
+  --l-pista: #dfe4ab;
+  --l-vivo: #737d18;
+  --l-tela: #a9b53a;
+  --l-lomo: #7b861f;
+  --l-doblez: #69731a;
+  --l-tinta: #2f340c;
+  --l-hoja: #fffdf0;
+  --l-renglon: #c9c7ab;
+  --l-mejilla: #f0a285;
+  --l-cinta: #ffb91f;
+  --l-cinta-borde: #d98e00;
+}
+
+:root[data-tema='oscuro'] :where(.librito) {
+  --l-pista: #454c22;
+  --l-vivo: #d3dc74;
+  --l-tela: #707a22;
+  --l-lomo: #535b17;
+  --l-doblez: #454c12;
+  --l-tinta: #f3f5d3;
+  --l-hoja: #e9e3c8;
+  --l-renglon: #b3ae90;
+  --l-mejilla: #c77a5e;
+  --l-cinta: #ffc44a;
+  --l-cinta-borde: #c98a0c;
+}
+
+.librito svg {
+  display: block;
+  width: 100%;
+  overflow: visible;
+}
+
+.l-libro {
+  transform-origin: 150px 262px;
+}
+
+.l-tapa {
+  fill: var(--l-tela);
+}
+
+.l-lomo {
+  fill: var(--l-lomo);
+}
+
+.l-pista,
+.l-avance,
+.l-tinta,
+.l-doblez,
+.l-adorno,
+.l-renglones {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.l-pista,
+.l-avance {
+  stroke-width: 13px;
+}
+
+.l-pista {
+  stroke: var(--l-pista);
+}
+
+.l-avance {
+  stroke: var(--l-vivo);
+  transition: stroke-dasharray 0.7s var(--suave);
+}
+
+.l-doblez {
+  stroke: var(--l-doblez);
+  stroke-width: 3px;
+}
+
+.l-adorno {
+  stroke: var(--l-lomo);
+  stroke-width: 5px;
+}
+
+.l-hojas {
+  fill: var(--l-hoja);
+}
+
+.l-renglones {
+  stroke: var(--l-renglon);
+  stroke-width: 2.5px;
+}
+
+.l-cinta {
+  fill: var(--l-cinta);
+  stroke: var(--l-cinta-borde);
+  stroke-width: 4px;
+  stroke-linejoin: round;
+}
+
+.l-tinta {
+  stroke: var(--l-tinta);
+  stroke-width: 5px;
+}
+
+.l-ojo {
+  fill: var(--l-tinta);
+}
+
+.l-brillo {
+  fill: var(--l-tela);
+}
+
+.l-mejilla {
+  fill: var(--l-mejilla);
+}
+
+/* Parpadea dos veces al llegar, y se queda quieto. */
+.l-ojo {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: l-parpadea 0.32s calc(var(--espera, 0s) + 0.9s) ease-in-out 2;
+}
+
+@keyframes l-parpadea {
+  50% { scale: 1 0.1; }
+}

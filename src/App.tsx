@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import { ajustes, ponerModulo } from './base/ajustes';
 import { yaSeVioVolver } from './base/atras';
 import { pasarEncima } from './base/movimiento';
@@ -75,7 +75,12 @@ export default function App() {
   const [{ lugar, paso }, setDonde] = useState<{ lugar: Lugar; paso: Paso }>(() => ({ lugar: lugarInicial(), paso: 'arranca' }));
   /** El alto de la pantalla donde se tocó por última vez: de ahí sale lo que se abre. */
   const toque = useRef<string>(undefined);
+  const pantalla = useRef<HTMLDivElement>(null);
+  const rueda = () => pantalla.current?.querySelector(':scope > .contenido');
+  /** Hasta dónde se había bajado al entrar a algo desde Inicio o Ajustes: al volver ahí, sigue igual. */
+  const bajado = useRef<{ en: Lugar['en']; y: number }>(undefined);
   const setLugar = (a: Lugar) => {
+    if (!hondo(lugar) && hondo(a)) bajado.current = { en: lugar.en, y: rueda()?.scrollTop ?? 0 };
     const ir = (yaSeMueve: boolean) => setDonde(({ lugar: de }) => ({ lugar: a, paso: yaSeMueve ? 'cambia' : pasoDe(de, a) }));
     const [sale, entra] = [lugar, a].map((l) => (enModulo(l) ? modulo(l.en) : null));
     // Una hoja abierta, como la de la Tienda, se va bajando mientras tanto: debajo de ella, el módulo entra solo.
@@ -92,6 +97,12 @@ export default function App() {
       pasarEncima(ir, { va: 'vuelve', dibujo: { antes: sale.dibujoAdentro, despues: dibujoAfuera(sale) } });
     } else ir(yaSeVioVolver());
   };
+  // Antes de que se vea: así el dibujo que viaja de vuelta encuentra su tarjeta donde estaba.
+  useLayoutEffect(() => {
+    if (hondo(lugar)) return;
+    if (bajado.current?.en === lugar.en) rueda()?.scrollTo({ top: bajado.current.y, behavior: 'instant' });
+    bajado.current = undefined;
+  }, [lugar]);
   const aqui = enModulo(lugar) ? lugar : null;
   const paquete = usePaquete(aqui && aqui.en);
 
@@ -116,7 +127,7 @@ export default function App() {
   return (
     // Adentro de un módulo todo va con sus colores. Uno que va aparte trae su propia página.
     <div className={`app${aqui && !modulo(aqui.en).aparte ? ` modulo-${aqui.en}` : ''}`} onPointerDownCapture={(e) => (toque.current = `${Math.round(e.clientY)}px`)}>
-      <div className="pantalla" key={hondo(lugar) ? lugar.en : 'base'} data-paso={paso} style={{ '--toque': toque.current } as CSSProperties}>
+      <div ref={pantalla} className="pantalla" key={hondo(lugar) ? lugar.en : 'base'} data-paso={paso} style={{ '--toque': toque.current } as CSSProperties}>
         {aqui && paquete && (
           <paquete.Pantalla
             vista={aqui.vista}

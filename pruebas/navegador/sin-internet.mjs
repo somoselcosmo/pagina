@@ -6,7 +6,7 @@ import { createHash } from 'node:crypto';
 import { cp, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { ejemplo, ejemploAlmanaque, ejemploAnimo, ejemploCasa, ejemploComida, ejemploHabitos, ejemploMercado } from '../ejemplo.mjs';
+import { ejemplo, ejemploAlmanaque, ejemploAnimo, ejemploCasa, ejemploComida, ejemploEstanteria, ejemploHabitos, ejemploMercado } from '../ejemplo.mjs';
 import { servir } from '../servidor.mjs';
 import { ALIMENTOS, cierto, correr, guardado, guardarApp, HOY, igual, prueba, sembrar, texto } from './ayuda.mjs';
 
@@ -17,6 +17,7 @@ const habitos = ejemploHabitos(HOY);
 const animo = ejemploAnimo(HOY);
 const casa = ejemploCasa(HOY);
 const almanaque = ejemploAlmanaque(HOY);
+const estanteria = ejemploEstanteria(HOY);
 const IPHONE = 'Mozilla/5.0 (iPhone; CPU iPhone OS 26_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Mobile/15E148 Safari/604.1';
 
 const huellaDe = (cuerpo) => createHash('sha256').update(cuerpo).digest('hex');
@@ -47,7 +48,7 @@ prueba('sin internet abre, anota, agrega módulos y guarda la copia', { sinInter
   const s = await sitioPropio();
   await p.goto(`${s.url}/`);
   await p.locator('.app').waitFor();
-  await sembrar(p, { finanzas: datos, alimentacion: comida, mercado, habitos, animo, casa, almanaque });
+  await sembrar(p, { finanzas: datos, alimentacion: comida, mercado, habitos, animo, casa, almanaque, estanteria });
   await guardarApp(p);
   // Sin internet de verdad: el sitio ya no existe.
   await s.cerrar();
@@ -122,6 +123,14 @@ prueba('sin internet abre, anota, agrega módulos y guarda la copia', { sinInter
   await sinHoja();
   igual(await p.evaluate(() => ['Almanaque', 'Lapiz'].map((l) => [...document.fonts].some((f) => f.family === l && f.status === 'loaded'))), [true, true], 'las letras de El almanaque no quedaron guardadas');
   await tocar('Volver');
+  await tocar('Abrir La estantería');
+  await tocar('Agregar');
+  await p.getByLabel('¿Cómo se llama?').fill('La vorágine, otra vez');
+  await tocar('Ponerlo');
+  await aviso('Quedó en la repisa de arriba');
+  await sinHoja();
+  igual(await p.evaluate(() => ['Lomo', 'A mano'].map((l) => [...document.fonts].some((f) => f.family === l && f.status === 'loaded'))), [true, true], 'las letras de los títulos no quedaron guardadas');
+  await tocar('Volver');
   await tocar('Ajustes');
   const [bajada] = await Promise.all([p.waitForEvent('download'), tocar('Guardar una copia')]);
   const copia = JSON.parse(await readFile(await bajada.path(), 'utf8')).datos;
@@ -131,6 +140,7 @@ prueba('sin internet abre, anota, agrega módulos y guarda la copia', { sinInter
   igual(copia.animo.marcas.length, animo.marcas.length + 1);
   igual(copia.casa.tareas[0].veces.length, casa.tareas[0].veces.length + 1);
   igual(copia.almanaque.notas.length, almanaque.notas.length + 1);
+  igual(copia.estanteria.cosas.length, estanteria.cosas.length + 1);
   igual(fallaron, [], 'pidió cosas a internet');
   await s.borrar();
 });

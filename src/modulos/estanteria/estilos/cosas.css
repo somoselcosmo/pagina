@@ -1,0 +1,325 @@
+/* Las cosas de la estantería: de lomo, de frente y con su cinta. Los colores salen de la tela que tengan. */
+
+/* Son de la base porque El almanaque también las usa. Sus licencias están en public/letra. */
+@font-face {
+  font-family: 'Lomo';
+  src: url('/letra/caprasimo.woff2') format('woff2');
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'A mano';
+  src: url('/letra/patrick-hand.woff2') format('woff2');
+  font-display: swap;
+}
+
+/* La tela, lo escrito, lo hondo y el acento. Son los mismos de día y de noche. */
+.modulo-estanteria [data-tela='rojo'] {
+  --tela: #b93b36;
+  --tinta: #fff1e6;
+  --hondo: #7c211f;
+  --acento: #f6b98f;
+}
+
+.modulo-estanteria [data-tela='azul'] {
+  --tela: #2f5f9e;
+  --tinta: #eef5ff;
+  --hondo: #1b3c6b;
+  --acento: #f3c45c;
+}
+
+.modulo-estanteria [data-tela='mostaza'] {
+  --tela: #e3a92c;
+  --tinta: #352203;
+  --hondo: #a16b0c;
+  --acento: #fff0c2;
+}
+
+.modulo-estanteria [data-tela='verde'] {
+  --tela: #2f7a4e;
+  --tinta: #f1fff3;
+  --hondo: #1a4c2f;
+  --acento: #c6e08a;
+}
+
+.modulo-estanteria [data-tela='crema'] {
+  --tela: #f1e3c2;
+  --tinta: #46321a;
+  --hondo: #c0a468;
+  --acento: #c5533a;
+}
+
+.modulo-estanteria [data-tela='morado'] {
+  --tela: #6d4f9c;
+  --tinta: #f8f1ff;
+  --hondo: #443069;
+  --acento: #f0a9c0;
+}
+
+.modulo-estanteria [data-tela='rosado'] {
+  --tela: #e9929f;
+  --tinta: #450f1b;
+  --hondo: #b0506a;
+  --acento: #fff0ea;
+}
+
+.modulo-estanteria [data-tela='turquesa'] {
+  --tela: #1f7c84;
+  --tinta: #effeff;
+  --hondo: #0f4c52;
+  --acento: #ffd27a;
+}
+
+.modulo-estanteria [data-tela='negro'] {
+  --tela: #2e2a34;
+  --tinta: #fbeccb;
+  --hondo: #15121a;
+  --acento: #d9803a;
+}
+
+.modulo-estanteria [data-tela='naranja'] {
+  --tela: #dc7a30;
+  --tinta: #2f1401;
+  --hondo: #99480f;
+  --acento: #ffe3b0;
+}
+
+/* Con estas mismas se mide si el título cabe (medirLetra.ts). */
+[data-letra='cuento'] {
+  --familia: 400 1em/1.06 'Lomo', Georgia, serif;
+}
+
+[data-letra='mano'] {
+  --familia: 400 1em/1.06 'A mano', 'Nunito App', sans-serif;
+}
+
+[data-letra='recta'] {
+  --familia: 900 1em/1.06 'Nunito App', system-ui, sans-serif;
+}
+
+/* ---- Lo dibujado en las tapas (motivos.tsx) ---- */
+
+.e-tela { fill: var(--tela); }
+.e-tinta { fill: var(--tinta); }
+.e-hondo { fill: var(--hondo); }
+.e-acento { fill: var(--acento); }
+
+.e-raya {
+  fill: none;
+  stroke: var(--hondo);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.e-raya-clara { stroke: var(--tela); }
+.e-raya-tinta { stroke: var(--tinta); }
+.e-raya-acento { stroke: var(--acento); }
+
+/* ---- De lomo ---- */
+
+.e-titulo {
+  display: block;
+  font: var(--familia);
+  font-size: var(--letra);
+  white-space: nowrap;
+}
+
+.e-lomo {
+  position: relative;
+  display: block;
+  width: var(--ancho);
+  height: var(--alto);
+  overflow: hidden;
+  border: 2px solid var(--hondo);
+  border-radius: 6px 6px 2px 2px;
+  background: linear-gradient(90deg, rgb(255 255 255 / 0.2) 3px, transparent 3px calc(100% - 5px), rgb(0 0 0 / 0.16) calc(100% - 5px)) var(--tela);
+  color: var(--tinta);
+}
+
+.e-lomo::before,
+.e-lomo::after {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  height: 4px;
+  background: var(--acento);
+}
+
+.e-lomo::before { top: 9px; }
+.e-lomo::after { bottom: 9px; }
+
+.e-lomo .e-titulo {
+  position: absolute;
+  inset: 0;
+  align-content: center;
+  text-align: center;
+  writing-mode: vertical-rl;
+  rotate: 180deg;
+}
+
+/* Una película lleva los huequitos de la cinta de cine a los lados. */
+.e-lomo[data-clase='pelicula'] {
+  border-radius: 4px;
+  background: var(--tela);
+}
+
+.e-lomo[data-clase='pelicula']::before,
+.e-lomo[data-clase='pelicula']::after {
+  inset: 0 auto 0 2px;
+  width: 4px;
+  height: auto;
+  background: repeating-linear-gradient(var(--acento) 0 5px, transparent 5px 10px);
+}
+
+.e-lomo[data-clase='pelicula']::after {
+  inset: 0 2px 0 auto;
+}
+
+.e-lomo[data-clase='serie'] {
+  border-radius: 4px;
+  background: var(--tela);
+}
+
+.e-lomo[data-clase='serie']::before,
+.e-lomo[data-clase='serie']::after {
+  display: none;
+}
+
+.e-lomo[data-clase='serie'] .e-titulo {
+  right: var(--cajas);
+}
+
+.e-cajas {
+  position: absolute;
+  inset: 0 0 0 auto;
+  display: flex;
+}
+
+.e-cajas i {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  width: 13px;
+  padding-bottom: 5px;
+  border-left: 2px solid var(--hondo);
+  background: var(--tela);
+  font-size: 11px;
+  font-style: normal;
+  font-weight: 800;
+  line-height: 1;
+}
+
+/* ---- De frente: en lo que se va, y lo que más gustó ---- */
+
+.e-tapa {
+  position: relative;
+  display: block;
+  width: var(--ancho);
+  aspect-ratio: 120 / 172;
+  overflow: hidden;
+  border: 2px solid var(--hondo);
+  border-radius: 3px 7px 7px 3px;
+  background: var(--tela);
+  color: var(--tinta);
+  text-align: center;
+  container-type: inline-size;
+}
+
+.e-tapa > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* Si el dibujo le pasa por detrás, un borde de la tela lo separa. */
+.e-tapa .e-titulo {
+  position: absolute;
+  inset: 7cqw 7cqw auto 9cqw;
+  text-shadow: 0 0 1.5cqw var(--tela), 1cqw 0 1cqw var(--tela), -1cqw 0 1cqw var(--tela), 0 1cqw 1cqw var(--tela), 0 -1cqw 1cqw var(--tela);
+}
+
+/* El título se arrima, para que la cinta no lo tape. */
+.e-con-cinta > .e-tapa .e-titulo {
+  right: 36cqw;
+}
+
+.e-tapa[data-clase='libro']::after {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 5cqw;
+  background: linear-gradient(90deg, rgb(0 0 0 / 0.22), rgb(0 0 0 / 0.08) 70%, rgb(255 255 255 / 0.2));
+}
+
+.e-tapa[data-clase='pelicula'] {
+  border-width: 5px;
+  border-radius: 5px;
+}
+
+.e-tapa[data-clase='serie'] {
+  border-radius: 5px;
+}
+
+.e-tapa[data-clase='disco'] {
+  aspect-ratio: 1;
+  border-radius: 3px;
+}
+
+.e-tapa[data-clase='juego'] {
+  aspect-ratio: 100 / 112;
+  border-width: 3px;
+  border-radius: 12px 12px 5px 5px;
+}
+
+/* Lo demás es una foto, con su borde de papel. */
+.e-tapa[data-clase='otra'] {
+  aspect-ratio: 140 / 104;
+  border: 5px solid #fffaf0;
+  border-radius: 3px;
+  box-shadow: 0 0 0 2px var(--hondo);
+}
+
+/* El vinilo se asoma por un lado. */
+.e-disco {
+  position: relative;
+  display: block;
+  padding-right: calc(var(--ancho) * var(--asoma));
+}
+
+.e-disco::before {
+  content: '';
+  position: absolute;
+  top: 4%;
+  right: 0;
+  width: calc(var(--ancho) * 0.92);
+  aspect-ratio: 1;
+  border: 2px solid #0f0d12;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle, #0f0d12 0 5%, var(--acento) 5.5% 17%, transparent 17.5%),
+    repeating-radial-gradient(circle, #27232c 0 3px, #1a171e 3px 5px);
+}
+
+/* ---- La cinta ---- */
+
+.e-con-cinta {
+  position: relative;
+  display: block;
+  width: var(--ancho);
+}
+
+.e-cinta {
+  position: absolute;
+  z-index: 1;
+  top: -5px;
+  right: 13%;
+  width: 15px;
+  height: calc(var(--va) * 100% + 8px);
+  min-height: 18px;
+  border: solid var(--mango-borde);
+  border-width: 0 2px 2px;
+  background: var(--mango);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% calc(100% - 8px), 0 100%);
+  transition: height 0.5s var(--suave);
+}

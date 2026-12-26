@@ -1,0 +1,107 @@
+/* La pila: unos encima de otros, en un butaco. */
+
+.e-pregunta {
+  padding: 2px 18px 10px;
+  font-weight: 700;
+}
+
+.e-escena {
+  padding-top: 8px;
+  background: linear-gradient(var(--pared), var(--pared-2) 78%);
+}
+
+.e-pila {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-inline: 14px;
+}
+
+.e-pila > li {
+  width: var(--ancho);
+  margin-top: -2px;
+  margin-left: var(--corrido);
+  transition: opacity 0.25s;
+}
+
+.e-pila > li[data-fuera] {
+  opacity: 0.35;
+  scale: none;
+}
+
+.e-acostado {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: var(--alto, 60px);
+  padding: 7px 18px 7px 21px;
+  border: 2px solid var(--hondo);
+  border-radius: 5px;
+  background: linear-gradient(rgb(255 255 255 / 0.2) 3px, transparent 3px calc(100% - 4px), rgb(0 0 0 / 0.15) calc(100% - 4px)) var(--tela);
+  color: var(--tinta);
+  text-align: left;
+}
+
+.e-acostado::before,
+.e-acostado::after {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  width: 4px;
+  background: var(--acento);
+}
+
+.e-acostado::before { left: 9px; }
+.e-acostado::after { right: 8px; }
+
+.e-acostado b {
+  display: block;
+  font: var(--familia);
+  font-size: 1.0625rem;
+  overflow-wrap: anywhere;
+}
+
+.e-acostado[data-letra='mano'] b {
+  font-size: 1.25rem;
+}
+
+.e-acostado small {
+  display: block;
+  margin-top: 2px;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.e-butaco {
+  display: block;
+  width: min(88%, 320px);
+  margin: -2px auto 0;
+}
+
+.e-asiento,
+.e-pata-butaco {
+  fill: var(--madera-luz);
+  stroke: var(--madera-raya);
+  stroke-width: 3px;
+}
+
+.e-pata-butaco {
+  fill: var(--madera);
+}
+
+.e-contenido > .e-pie-pila {
+  flex: 1 0 auto;
+  padding: 14px var(--lado) 0;
+  background: var(--suelo);
+}
+
+.e-en-caja {
+  display: grid;
+  gap: 8px;
+}

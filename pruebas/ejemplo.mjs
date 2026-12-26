@@ -1,8 +1,8 @@
 /*
  * Datos INVENTADOS para probar la app: seis meses de gastos e ingresos, límites, metas y
  * deudas, con la misma forma que guarda Mis Finanzas; seis semanas de comidas, agua, peso y
- * suplementos; dos meses de mercado; siete meses de hábitos; diez meses de ánimo, y una casa con once cosas, seis
- * teléfonos y dos garantías. Siempre salen iguales para una misma fecha.
+ * suplementos; dos meses de mercado; siete meses de hábitos; diez meses de ánimo; una casa con once cosas, seis
+ * teléfonos y dos garantías, y una estantería con 26 cosas. Siempre salen iguales para una misma fecha.
  */
 
 const dos = (n) => String(n).padStart(2, '0');
@@ -404,4 +404,45 @@ export function comoAvocado(d, fecha) {
     alimentosPropios: propios,
     agua, pesos, suplementos, tomas,
   };
+}
+
+/** Algo de La estantería, con todo en el orden en que la app lo guarda. */
+export const cosa = (id, clase, titulo, de, largo, [tela, letra, motivo], { temporadas, finales = [], ...x } = {}) => ({
+  id: `es-${id}`, clase, titulo, de, largo, ...(temporadas && { temporadas }), tapa: { tela, letra, motivo }, en: 'pila', va: x.en === 'repisa' ? largo : 0, desde: '', desdeVa: 0, movida: '', reco: '', ...x, finales,
+});
+
+/** Una estantería: tres cosas empezadas, quince terminadas en dos años, una en la caja y siete en la pila. La gente no existe; los libros sí. */
+export function ejemploEstanteria(hoy) {
+  const dia = (n) => correr(hoy, n);
+  const voy = (va, dias, x) => ({ en: 'voy', va, desde: dia(-dias), movida: dia(x?.movida ?? 0), ...x, ...(x?.movida !== undefined && { movida: dia(x.movida) }) });
+  const lista = (id, hace, parecio, x) => ({ en: 'repisa', finales: [{ id: `fi-${id}`, fecha: dia(-hace), parecio, dejo: x?.dejo ?? '' }], ...x, dejo: undefined });
+  const l = [
+    cosa('cien', 'libro', 'Cien años de soledad', 'Gabriel García Márquez', 471, ['mostaza', 'cuento', 'mariposas'], voy(212, 20, { reco: 'Laura' })),
+    cosa('dark', 'serie', 'Dark', 'En la casa de Camila', 26, ['negro', 'recta', 'tunel'], voy(14, 14, { temporadas: [10, 8, 8], movida: -1 })),
+    cosa('voragine', 'libro', 'La vorágine', 'José Eustasio Rivera', 352, ['verde', 'cuento', 'selva'], voy(40, 6, { ajeno: { de: 'la biblioteca', para: dia(13) }, movida: -2 })),
+    cosa('satanas', 'libro', 'Satanás', 'Mario Mendoza', 284, ['rojo', 'recta', 'ojo'], lista('satanas', 36, 'gusto')),
+    cosa('verdor', 'libro', 'Un verdor terrible', 'Benjamín Labatut', 216, ['turquesa', 'mano', 'estrella'], lista('verdor', 58, 'gusto', { prestado: { a: 'Camila', desde: dia(-53) } })),
+    cosa('delirio', 'libro', 'Delirio', 'Laura Restrepo', 342, ['morado', 'cuento', 'luna'], lista('delirio', 103, 'gusto')),
+    cosa('olvido', 'libro', 'El olvido que seremos', 'Héctor Abad Faciolince', 274, ['crema', 'cuento', 'corazon'], lista('olvido', 146, 'encanto', { dejo: 'Llamar más a mi papá.', reco: 'Don Álvaro' })),
+    cosa('abrazo', 'pelicula', 'El abrazo de la serpiente', 'Ciro Guerra', 125, ['negro', 'recta', 'olas'], lista('abrazo', 160, 'gusto')),
+    cosa('clandestino', 'disco', 'Clandestino', 'Manu Chao', 46, ['naranja', 'cuento', 'sol'], lista('clandestino', 181, 'encanto', { dejo: 'Para lavar los platos.' })),
+    cosa('coco', 'pelicula', 'Coco', 'Lee Unkrich', 105, ['azul', 'mano', 'estrella'], lista('coco', 230, 'gusto', { dejo: 'La vi con mi mamá y lloramos.' })),
+    cosa('stardew', 'juego', 'Stardew Valley', 'En el computador', 60, ['verde', 'mano', 'gallina'], lista('stardew', 268, 'encanto')),
+    cosa('paramo', 'libro', 'Pedro Páramo', 'Juan Rulfo', 132, ['naranja', 'recta', 'monte'], lista('paramo', 321, 'gusto')),
+    cosa('rayuela', 'libro', 'Rayuela', 'Julio Cortázar', 736, ['azul', 'mano', 'rayuela'], lista('rayuela', 376, 'asi', { dejo: 'Brinqué capítulos, como dice él.' })),
+    cosa('oro', 'otra', 'Museo del Oro', 'Un paseo', 3, ['mostaza', 'cuento', 'sol'], lista('oro', 441, 'encanto')),
+    cosa('breaking', 'serie', 'Breaking Bad', '', 62, ['verde', 'recta', 'estrella'], lista('breaking', 452, 'gusto', { temporadas: [7, 13, 13, 13, 16] })),
+    cosa('principito', 'libro', 'El principito', 'Antoine de Saint-Exupéry', 96, ['azul', 'mano', 'luna'], lista('principito', 573, 'gusto')),
+    cosa('espiritus', 'libro', 'La casa de los espíritus', 'Isabel Allende', 456, ['rosado', 'cuento', 'casa'], lista('espiritus', 615, 'gusto')),
+    cosa('relatos', 'pelicula', 'Relatos salvajes', 'Damián Szifron', 122, ['rojo', 'recta', 'ojo'], lista('relatos', 658, 'gusto')),
+    cosa('ulises', 'libro', 'Ulises', 'James Joyce', 732, ['turquesa', 'cuento', 'olas'], { en: 'caja', va: 61 }),
+    cosa('aura', 'libro', 'Aura', 'Carlos Fuentes', 62, ['morado', 'cuento', 'ojo'], { reco: 'Camila' }),
+    cosa('perfect', 'pelicula', 'Perfect Days', 'Wim Wenders', 124, ['turquesa', 'recta', 'sol'], { reco: 'Laura' }),
+    cosa('buena', 'disco', 'Buena Vista Social Club', 'Buena Vista Social Club', 60, ['crema', 'cuento', 'casa'], { reco: 'mi papá' }),
+    cosa('huracanes', 'libro', 'Temporada de huracanes', 'Fernanda Melchor', 222, ['rojo', 'mano', 'olas']),
+    cosa('severance', 'serie', 'Severance', '', 19, ['azul', 'recta', 'tunel'], { reco: 'Camila', temporadas: [9, 10] }),
+    cosa('junco', 'libro', 'El infinito en un junco', 'Irene Vallejo', 452, ['mostaza', 'mano', 'selva'], { reco: 'Don Álvaro' }),
+    cosa('detectives', 'libro', 'Los detectives salvajes', 'Roberto Bolaño', 609, ['negro', 'cuento', 'estrella']),
+  ];
+  return JSON.parse(JSON.stringify({ version: 1, cosas: l }));
 }

@@ -19,9 +19,11 @@ interface PropsTexto {
   campo?: RefObject<HTMLInputElement | null>;
   /** Sale el teclado de marcar */
   esTelefono?: boolean;
+  /** Sale el teclado de números, y solo se escriben cifras */
+  esNumero?: boolean;
 }
 
-export function CampoTexto({ etiqueta, valor, alCambiar, maximo, ejemplo, error, campo, esTelefono }: PropsTexto) {
+export function CampoTexto({ etiqueta, valor, alCambiar, maximo, ejemplo, error, campo, esTelefono, esNumero }: PropsTexto) {
   const id = useId();
   return (
     <div className="campo">
@@ -30,6 +32,7 @@ export function CampoTexto({ etiqueta, valor, alCambiar, maximo, ejemplo, error,
         id={id}
         ref={campo}
         type={esTelefono ? 'tel' : 'text'}
+        inputMode={esNumero ? 'numeric' : undefined}
         value={valor}
         maxLength={maximo}
         placeholder={ejemplo}
@@ -38,7 +41,7 @@ export function CampoTexto({ etiqueta, valor, alCambiar, maximo, ejemplo, error,
         enterKeyHint="done"
         aria-invalid={!!error}
         aria-describedby={error ? `${id}-e` : undefined}
-        onChange={(e) => alCambiar(e.target.value)}
+        onChange={(e) => alCambiar(esNumero ? e.target.value.replace(/\D/g, '') : e.target.value)}
         onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()}
       />
       <Debajo id={`${id}-e`} error={error} />

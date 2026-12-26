@@ -4,13 +4,14 @@ Aquí pulimos cada idea **antes** de escribir código.
 
 **En qué vamos:** etapa 1 ([01-vision.md](01-vision.md)), **creando módulos**: primero muchos, y después se
 mejoran uno a uno ([el orden](02-modulos.md#el-orden-primero-muchos-módulos)). Por ahora no se piensa en vender.
-- **En `main` está la 0.15.0**, [publicada en GitHub Pages](08-publicar.md). Trae Alimentación, que
+- **En `main` está la 0.16.0**, [publicada en GitHub Pages](08-publicar.md). Trae Alimentación, que
   [es Avocado](12-recuperar-avocado.md), Finanzas [revisada completa](13-finanzas-completa.md),
   [Mercado](18-mercado.md), [Hábitos](19-habitos.md), [Ánimo](20-animo.md), [La casa](22-la-casa.md),
-  [El almanaque](23-el-almanaque.md), y también Inicio y la Tienda con [el mismo estilo](14-mismo-estilo.md).
-- **Lo último que llegó a `main`:** [El almanaque](23-el-almanaque.md), qué toca hoy en hojas que se arrancan, con un aviso
-  al día. Qué mirar está al final de su nota.
-- **Lo que llegó antes, el mismo 25 de diciembre:**
+  [El almanaque](23-el-almanaque.md), [La estantería](24-la-estanteria.md), y también Inicio y la Tienda con [el mismo estilo](14-mismo-estilo.md).
+- **Lo último que llegó a `main`:** [La estantería](24-la-estanteria.md), lo que leo, veo y oigo, en su repisa. Y al salir
+  de un módulo, Inicio sigue donde estaba. Qué mirar está al final de su nota.
+- **Lo que llegó antes, el 25 de diciembre:**
+  - [El almanaque](23-el-almanaque.md): qué toca hoy en hojas que se arrancan, con un aviso al día.
   - [La casa](22-la-casa.md): lo que toca hacerle cada tanto.
   - [El nombre Colmena y su logo](21-nombre-y-logo.md).
   - [Ánimo](20-animo.md): cómo me siento, como si fuera el clima.
@@ -61,6 +62,7 @@ mejoran uno a uno ([el orden](02-modulos.md#el-orden-primero-muchos-módulos)). 
 | [21-nombre-y-logo.md](21-nombre-y-logo.md) | El nombre Colmena, su riesgo, el logo y qué pasa con el ícono que ya tengo en el celular |
 | [22-la-casa.md](22-la-casa.md) | La casa: qué hace, cada cuánto toca cada cosa y de dónde sale, cómo se probó y qué reviso yo |
 | [23-el-almanaque.md](23-el-almanaque.md) | El almanaque: qué hace, qué mira en los otros, el aviso, los festivos, cómo se probó y qué reviso yo |
+| [24-la-estanteria.md](24-la-estanteria.md) | La estantería: qué hace, qué cambió del boceto, cómo se probó, qué falta probar y qué reviso yo |
 | [modulos-finales.md](modulos-finales.md) | Ideas que me gustan para el final, cuando ya haya muchos módulos. La primera: El pueblito |
 | [bitacora.md](bitacora.md) | Lo que ya se decidió, con fecha |
 

@@ -17,7 +17,7 @@ import { leerFinanzas } from '../src/modulos/finanzas/leer';
 import type { DatosFinanzas, Movimiento } from '../src/modulos/finanzas/tipos';
 import { proximaCompra } from '../src/modulos/mercado/comparte';
 import type { DatosMercado } from '../src/modulos/mercado/tipos';
-import { ejemplo, ejemploAlmanaque, ejemploAnimo, ejemploCasa, ejemploComida, ejemploCompleto, ejemploHabitos, ejemploMercado } from './ejemplo.mjs';
+import { ejemplo, ejemploAlmanaque, ejemploAnimo, ejemploCasa, ejemploComida, ejemploCompleto, ejemploEstanteria, ejemploHabitos, ejemploMercado } from './ejemplo.mjs';
 
 /** Los módulos se cuentan cosas por la cartelera: qué se ve, cuándo avisa y que ninguno dañe a otro. */
 
@@ -148,7 +148,7 @@ describe('lo que se ve', () => {
   it('todo lo que se comparte es plano, con un id que no se repite, y se puede guardar', async () => {
     const lleno: Record<string, unknown> = {
       finanzas: ejemploCompleto(HOY), alimentacion: ejemploComida(HOY, ALIMENTOS), mercado: ejemploMercado(HOY), habitos: ejemploHabitos(HOY), animo: ejemploAnimo(HOY), casa: ejemploCasa(HOY),
-      almanaque: ejemploAlmanaque(HOY), compras: [{ id: 'c1', monto: 1 }],
+      almanaque: ejemploAlmanaque(HOY), estanteria: ejemploEstanteria(HOY), compras: [{ id: 'c1', monto: 1 }],
     };
     for (const m of MODULOS) await m.cajon.cambiar(() => m.leer(lleno[m.id])!.datos);
     await agregar(...MODULOS.map((m) => m.id));

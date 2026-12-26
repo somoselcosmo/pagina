@@ -67,7 +67,7 @@
   width: clamp(104px, 36%, 148px);
 }
 
-.tarjeta-dibujo :is(.marranito, .casita, .almanaquito) {
+.tarjeta-dibujo :is(.marranito, .casita, .almanaquito, .librito) {
   width: 100%;
 }
 
@@ -153,7 +153,7 @@
   justify-content: center;
   align-items: end;
   gap: 18px calc(var(--alto) * 0.24);
-  max-width: calc(var(--alto) * 4.27);
+  max-width: calc(var(--alto) * 4.5);
 }
 
 .comienzo-dibujos > .personaje {

@@ -82,3 +82,9 @@ las otras notas hasta que las apruebe.
 | 2026-12-25 | **Decidida la 33: el próximo módulo es El almanaque,** qué toca hoy, en hojas que se arrancan. Primero veo cómo quedaría y después se programa. Claude hizo un boceto ([23](23-el-almanaque.md)): no está en la app. |
 | 2026-12-25 | **Decididas la 34, la 35 y la 36:** El almanaque se programa como el boceto, lo de Ánimo lo ve solo si yo lo prendo, y lleva un aviso al día, sin hora exacta. Lo vi y dije «dale, prográmalo así y lo pasas a main» ([23](23-el-almanaque.md)). |
 | 2026-12-25 | **La 0.15.0 pasa a `main`,** con El almanaque: qué toca hoy, en hojas que se arrancan ([23](23-el-almanaque.md)). Me toca probarla en mi celular, y ver si el aviso llega. |
+| 2026-12-26 | **Decidida la 37: el próximo módulo es La estantería,** los libros y otras cosas. Primero veo cómo quedaría y después se programa. Claude hizo un boceto ([24](24-la-estanteria.md)): no está en la app. |
+| 2026-12-26 | **Decidida la 38: La estantería se programa como está en el boceto.** Lo vi, dije «dale, prográmalo así» y no pedí cambios ([24](24-la-estanteria.md)). |
+| 2026-12-26 | Programada la versión 0.16.0, en la rama: **La estantería**, como el boceto ([24](24-la-estanteria.md)). Falta que yo diga «pásalo a main». |
+| 2026-12-26 | **Inicio vacío se queda con ocho dibujos.** Aunque después haya más módulos, ahí no salen más ([16](16-un-modulo-nuevo.md)). |
+| 2026-12-26 | Encontré que, al salir de un módulo, Inicio volvía arriba en vez de quedarse donde estaba. Arreglado en la 0.16.0, en la rama ([24](24-la-estanteria.md#qué-cambió-en-lo-demás)). |
+| 2026-12-26 | **La 0.16.0 pasa a `main`,** con La estantería: lo que leo, veo y oigo, en su repisa ([24](24-la-estanteria.md)). Me toca probarla en mi celular. |

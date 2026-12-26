@@ -44,7 +44,7 @@ const listaDe = (carpeta) => JSON.parse(readFileSync(join(carpeta, 'index.html')
 /** Un sitio propio: anota lo que le piden, puede fallar a propósito y publicar otra versión. */
 async function abrirSitio(cual = actual) {
   const carpeta = join(await mkdtemp(join(temporales, 'sitio-')), 'publicada');
-  await symlink(cual, carpeta);
+  await symlink(cual, carpeta, 'junction'); // así también deja Windows
   const s = { pedidos: [], falla: null, esperan: [] };
   const responder = (ruta, r) => {
     const nombre = ruta.replace(/^\/pagina/, '').slice(1);
@@ -73,7 +73,8 @@ async function abrirSitio(cual = actual) {
   const sitio = await servir(carpeta, 0, null, responder);
   /** Publica de una sola vez, como lo hacen los servicios de publicación. */
   s.publicar = async (cual) => {
-    await symlink(cual, `${carpeta}-nueva`);
+    await symlink(cual, `${carpeta}-nueva`, 'junction');
+    if (process.platform === 'win32') await rm(carpeta); // Windows no deja poner una encima de la otra
     await rename(`${carpeta}-nueva`, carpeta);
   };
   s.modulosPedidos = () => [...new Set(s.pedidos.filter((x) => x.startsWith('modulos/')).map((x) => x.split('/')[1]))];
@@ -191,6 +192,9 @@ prueba('la primera vez baja solo la base, y cada módulo baja al agregarlo', { s
   await tocar('Agregar El almanaque');
   await aviso('El almanaque ya está en Inicio');
   igual(s.modulosPedidos().toSorted(), [...DOS, 'mercado', 'habitos', 'animo', 'casa', 'almanaque'].toSorted());
+  await tocar('Agregar La estantería');
+  await aviso('La estantería ya está en Inicio');
+  igual(s.modulosPedidos().toSorted(), [...DOS, 'mercado', 'habitos', 'animo', 'casa', 'almanaque', 'estanteria'].toSorted());
   // Apenas dice que ya está, ya sirve sin internet: no hay que esperar nada más.
   const q = await abrirSinInternet(p, contexto, s);
   const d = dedos(q);
@@ -207,6 +211,9 @@ prueba('la primera vez baja solo la base, y cada módulo baja al agregarlo', { s
   await d.tocar('Volver a Inicio');
   await d.tocar('Abrir El almanaque');
   await q.locator('.al-taco').waitFor();
+  await d.tocar('Volver');
+  await d.tocar('Abrir La estantería');
+  await q.locator('.e-mueble').waitFor();
   await d.tocar('Volver');
   await d.tocar('Abrir Alimentación');
   await alimentacionAbierta(q);

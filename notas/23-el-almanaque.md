@@ -52,6 +52,7 @@ Es el que más mira a los demás, pero **no les cambia nada**. Si no tengo ningu
 | Mercado | El día de mercar y cuántas cosas faltan | Dónde merqué |
 | Hábitos | | Cuántos cumplí, sin decir cuáles |
 | La casa | Lo que toca hacer | Lo que hice |
+| [La estantería](24-la-estanteria.md), desde la 0.16.0 | Lo que hay que devolver | Lo que terminé |
 | Ánimo, **solo si lo prendo** | Al pie, a veces, algo de mi paraguas o cómo suele irme ese día | Cómo estuvo mi cielo |
 
 - **Escojo quién pone su sello** con el botón de arriba a la derecha. Todos empiezan prendidos, menos Ánimo.
