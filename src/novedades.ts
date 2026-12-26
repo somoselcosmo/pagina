@@ -1,0 +1,146 @@
+import type { IdModulo } from './modulos/catalogo';
+import type { NombreIcono } from './piezas/Icono';
+
+/** Lo que trajo una versión, dicho para quien la usa. */
+export type Novedad = {
+  version: string;
+  /** El día que se publicó */
+  fecha: string;
+  titulo: string;
+  cosas: readonly string[];
+  /** Lleva el dibujo de su módulo o, si es de toda la app, un ícono */
+} & ({ modulo: IdModulo; icono?: never } | { icono: NombreIcono; modulo?: never });
+
+/**
+ * Las novedades que se ven en la campana de Inicio, de la más nueva a la más vieja. Van las versiones que se publicaron: lo de
+ * una que no salió sola se cuenta en la que la trajo. Cada versión nueva se escribe aquí arriba; sin eso no pasan las pruebas.
+ */
+export const NOVEDADES: readonly [Novedad, ...Novedad[]] = [
+  {
+    version: '0.18.0',
+    fecha: '2026-12-26',
+    titulo: 'La campana',
+    icono: 'campana',
+    cosas: ['En Inicio, una campana con lo que trae cada versión.', 'Un punto azul avisa cuando hay algo que no has visto.'],
+  },
+  {
+    version: '0.17.0',
+    fecha: '2026-12-26',
+    titulo: 'La Cocina',
+    modulo: 'alimentacion',
+    cosas: ['Recetas paso a paso, dentro de Alimentación.', 'El menú de la semana. El plato de hoy sale en Inicio y en El almanaque.', 'Lo que falta comprar pasa a Mercado con un toque.'],
+  },
+  {
+    version: '0.16.0',
+    fecha: '2026-12-26',
+    titulo: 'La estantería',
+    modulo: 'estanteria',
+    cosas: ['Un módulo nuevo: lo que lees, ves y oyes, en su repisa.', 'Una cinta marca por dónde vas y te dice cuándo acabas.', 'Al salir de cualquier módulo, Inicio sigue donde estaba.'],
+  },
+  {
+    version: '0.15.0',
+    fecha: '2026-12-25',
+    titulo: 'El almanaque',
+    modulo: 'almanaque',
+    cosas: ['Un módulo nuevo: qué toca hoy, en hojas que se arrancan.', 'Junta lo de los otros módulos con lo que escribas a lápiz.', 'Si lo prendes, manda un aviso al día.'],
+  },
+  {
+    version: '0.14.0',
+    fecha: '2026-12-25',
+    titulo: 'La casa',
+    modulo: 'casa',
+    cosas: ['Un módulo nuevo: lo que toca hacerle a la casa cada tanto.', 'Las cosas se empolvan, y les pasas el trapo con el dedo.', 'En la nevera quedan los teléfonos y las garantías.'],
+  },
+  {
+    version: '0.13.1',
+    fecha: '2026-12-25',
+    titulo: 'La app se llama Colmena',
+    icono: 'etiqueta',
+    cosas: ['Tiene nombre propio, y una C hecha de celdas como ícono.'],
+  },
+  {
+    version: '0.13.0',
+    fecha: '2026-12-25',
+    titulo: 'Ánimo',
+    modulo: 'animo',
+    cosas: ['Un módulo nuevo: cómo te sientes, como si fuera el clima.', 'Mueves una cometa y el cielo cambia con ella.', 'El paraguas guarda lo bueno para los ratos malos.'],
+  },
+  {
+    version: '0.12.0',
+    fecha: '2026-12-25',
+    titulo: 'Hábitos',
+    modulo: 'habitos',
+    cosas: ['Un módulo nuevo: lo que quieres hacer cada día, en una matera.', 'Cada hábito es una flor, y se marca sin salir de Inicio.'],
+  },
+  {
+    version: '0.11.0',
+    fecha: '2026-12-25',
+    titulo: 'Mercado',
+    modulo: 'mercado',
+    cosas: ['Un módulo nuevo: lo que falta en la casa y cuánto vas a gastar.', 'Al terminar la compra, el gasto puede quedar en Finanzas.'],
+  },
+  {
+    version: '0.10.0',
+    fecha: '2026-12-24',
+    titulo: 'Detalles arreglados',
+    icono: 'listo',
+    cosas: [
+      '«Atrás» te lleva a los módulos, y ya no te saca de la app.',
+      'El aviso de la copia sale cada semana y la manda a Drive.',
+      'En un celular nuevo, Inicio te ofrece traer tu copia.',
+      'En modo oscuro ya no sale la franja clara de abajo.',
+    ],
+  },
+  {
+    version: '0.8.0',
+    fecha: '2026-12-24',
+    titulo: 'Un mismo estilo',
+    icono: 'inicio',
+    cosas: ['Inicio, la Tienda y Ajustes se ven como los módulos.', 'El borde de cada dibujo dice cómo vas.'],
+  },
+  {
+    version: '0.7.0',
+    fecha: '2026-12-23',
+    titulo: 'Finanzas completa',
+    modulo: 'finanzas',
+    cosas: ['Cuentas, pagos fijos y un tope para el mes.', 'Busca en todos los meses, y puedes esconder las cifras.', 'Alimentación pasa a ser Avocado, la misma aplicación.'],
+  },
+  {
+    version: '0.5.0',
+    fecha: '2026-12-23',
+    titulo: 'Más movimiento',
+    modulo: 'alimentacion',
+    cosas: ['Las pantallas de Avocado llegan a Alimentación.', 'Hay movimiento en toda la app.'],
+  },
+  {
+    version: '0.4.0',
+    fecha: '2026-12-23',
+    titulo: 'La app va por piezas',
+    icono: 'descargar',
+    cosas: ['Cada módulo se baja solo cuando lo agregas.', 'El diario de comidas cambia de diseño.'],
+  },
+  {
+    version: '0.2.0',
+    fecha: '2026-12-22',
+    titulo: 'Alimentación',
+    modulo: 'alimentacion',
+    cosas: ['Un módulo nuevo: comidas, agua, suplementos y peso.', 'Una sola copia guarda lo de todos los módulos.'],
+  },
+  {
+    version: '0.1.0',
+    fecha: '2026-12-22',
+    titulo: 'La primera',
+    icono: 'tienda',
+    cosas: ['Empieza la app, con Inicio, la Tienda y Finanzas.'],
+  },
+];
+
+/** Más de 0 si `a` es más nueva que `b`. */
+export function comparar(a: string, b: string): number {
+  const [x, y] = [a, b].map((v) => v.split('.').map(Number));
+  return x[0] - y[0] || x[1] - y[1] || x[2] - y[2];
+}
+
+/** Las que salieron después de la última que se vio. Si nunca se ha visto ninguna, solo la de ahora: no todas de una vez. */
+export const sinVer = (vista: string | null): string[] =>
+  vista ? NOVEDADES.filter((n) => comparar(n.version, vista) > 0).map((n) => n.version) : [NOVEDADES[0].version];

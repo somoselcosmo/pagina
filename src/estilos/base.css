@@ -277,6 +277,11 @@ label {
   font-size: min(1.5rem, 6.4vw);
 }
 
+/* Ahí la fecha comparte el renglón con la campana. */
+.cabeza-inicio h1 {
+  font-size: min(1.5rem, 5.7vw);
+}
+
 /* Con flecha de volver: el dibujo queda alineado con el borde del texto. */
 .cabeza > .boton-icono:first-child {
   margin-left: -12px;

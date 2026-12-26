@@ -41,6 +41,54 @@ prueba('la primera vez: Inicio invita a la Tienda, se agrega Finanzas y queda en
   igual((await guardado(p, 'ajustes')).modulos, ['finanzas', 'alimentacion']);
 });
 
+prueba('la campana dice qué trajo cada versión: tiene un punto si hay algo sin ver, y se quita al abrirla', lleno, async ({ p, tocar, boton, atras, sinHoja }) => {
+  // Quien empieza de cero no tiene nada nuevo que ver.
+  await boton('Novedades').waitFor();
+  const conPunto = () => p.locator('.campana.con-nuevas').count();
+  igual(await conPunto(), 0);
+  const vista = await p.evaluate(() => localStorage.getItem('novedades-vistas'));
+  cierto(/^\d+\.\d+\.\d+$/.test(vista), `quedó «${vista}»`);
+
+  // Se quedó en una versión vieja, y se actualizó.
+  const volverConVista = async (v) => {
+    await p.evaluate((v) => (v ? localStorage.setItem('novedades-vistas', v) : localStorage.removeItem('novedades-vistas')), v);
+    await p.reload();
+    await p.locator('.campana').waitFor();
+  };
+  await volverConVista('0.15.0');
+  igual(await conPunto(), 1);
+  await tocar('Novedades: hay algo que no has visto');
+  const version = (t) => hoja.locator('details').filter({ has: p.getByText(t, { exact: true }) });
+  const hoja = p.getByRole('dialog', { name: 'Novedades' });
+  const abiertas = () => hoja.locator('details[open] b').evaluateAll((l) => l.map((b) => b.firstChild.textContent));
+  const primeras = await abiertas();
+  igual(primeras.slice(-2), ['La Cocina', 'La estantería']);
+  igual(await hoja.locator('.nuevo').count(), primeras.length);
+  // Una vieja se abre con un toque, y se recoge con otro.
+  const deMercado = version('Mercado').getByText('Un módulo nuevo: lo que falta en la casa y cuánto vas a gastar.');
+  igual(await deMercado.isVisible(), false);
+  await version('Mercado').locator('summary').tap();
+  await deMercado.waitFor();
+  await version('Mercado').locator('summary').tap();
+  await deMercado.waitFor({ state: 'hidden' });
+  await atras();
+  await sinHoja();
+  await p.getByRole('heading', { level: 1 }).waitFor(); // «atrás» cerró la hoja, y sigue en Inicio
+  igual([await conPunto(), await p.evaluate(() => localStorage.getItem('novedades-vistas'))], [0, vista]);
+
+  // Ya vistas, no vuelve a decir «Nuevo»: queda abierta solo la última.
+  await p.reload();
+  await tocar('Novedades');
+  igual([await hoja.locator('.nuevo').count(), (await abiertas()).length], [0, 1]);
+  await tocar('Cerrar');
+  await sinHoja();
+
+  // Ya usaba la app cuando llegó la campana: solo se le cuenta lo último.
+  await volverConVista(null);
+  await tocar('Novedades: hay algo que no has visto');
+  igual(await hoja.locator('.nuevo').count(), 1);
+});
+
 prueba('la tarjeta de un módulo se abre tocándola en cualquier parte, y «Anotar» va directo a anotar', { ...lleno, comida, mercado, habitos, animo, casa, almanaque, estanteria }, async ({ p, tocar, sinHoja }) => {
   /** Toca en la mitad de algo de la tarjeta, ya quieta. */
   const tocarEn = async (m, que) => {

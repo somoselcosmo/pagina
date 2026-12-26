@@ -10,6 +10,7 @@ import { MODULOS, type IdModulo } from '../modulos/catalogo';
 import Personaje from '../modulos/dibujos/Personaje';
 import type { PropsTarjeta } from '../modulos/ficha';
 import { usePaquete } from '../modulos/paquetes';
+import Campana from '../piezas/Campana';
 import FaltaBajar from '../piezas/FaltaBajar';
 import Icono from '../piezas/Icono';
 import Recado from '../piezas/Recado';
@@ -38,8 +39,9 @@ export default function Inicio({ alAbrir, alAnotar, alIrATienda, alTraer }: Prop
   const vacio = a.modulos.length === 0;
   return (
     <>
-      <header className="cabeza">
+      <header className="cabeza cabeza-inicio">
         <h1>{nombreDia(hoy)}</h1>
+        <Campana estrena={vacio} />
       </header>
       <main className="contenido pila">
         <AvisoInstalar />

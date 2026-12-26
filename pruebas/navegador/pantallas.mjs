@@ -466,6 +466,11 @@ async function finanzas(t, letra) {
   const { p, tocar, boton, escoger } = t;
   const { mirar, ir, subir, cerrar, cerrarUna, terminar } = await recorrer(t, letra);
   await mirar('Inicio');
+  await tocar('Novedades');
+  await mirar('Novedades');
+  await p.locator('.novedades details').evaluateAll((l) => l.forEach((d) => (d.open = true)));
+  await mirar('Novedades, todas abiertas');
+  await cerrar();
   await tocar('Tienda');
   await mirar('Tienda');
   for (const m of ['Finanzas', 'Alimentación', 'Mercado', 'Hábitos', 'Ánimo', 'La casa', 'El almanaque']) {
