@@ -1,6 +1,6 @@
 # La campana: qué trae cada versión (0.18.0)
 
-**Está en la rama `novedades`.** Falta que yo la vea y diga «pásalo a main».
+**Está en `main` desde el 26 de diciembre de 2026.**
 
 ## Qué es
 
