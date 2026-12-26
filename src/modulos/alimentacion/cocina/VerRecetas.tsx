@@ -1,7 +1,6 @@
 import { cuantos, enLista, sinTildes } from '../../../base/formato';
 import Hoja from '../avocado/componentes/Hoja';
 import Icono from '../avocado/componentes/Icono';
-import { marcarEnCasa } from './cambios';
 import { hayEnCasa, leFalta } from './compras';
 import { COSAS, PASILLOS, type IdCosa } from './cosas';
 import { cualDia, datosDe } from './decir';
@@ -100,9 +99,9 @@ export default function VerRecetas({ busqueda: { texto, filtro }, alBuscar, para
 
 /** Lo que hay en la casa, de lo que llevan las recetas. */
 export function EnCasa({ alCerrar }: { alCerrar: () => void }) {
-  const { datos, hoy, cambiar } = useTaller();
+  const { datos, hoy, marcar } = useTaller();
   return (
-    <Hoja titulo="¿Qué hay en tu casa?" subtitulo="Lo fresco se desmarca solo a la semana." alCerrar={alCerrar} pie={<button className="boton-principal" onClick={alCerrar}>Listo</button>}>
+    <Hoja titulo="¿Qué hay en tu casa?" subtitulo="Lo que compras en Mercado se marca solo. Lo fresco se desmarca a la semana." alCerrar={alCerrar} pie={<button className="boton-principal" onClick={alCerrar}>Listo</button>}>
       {PASILLOS.map(([pasillo, nombre]) => {
         const suyas = (Object.keys(COSAS) as IdCosa[]).filter((id) => COSAS[id].pasillo === pasillo);
         return suyas.length ? (
@@ -112,7 +111,7 @@ export function EnCasa({ alCerrar }: { alCerrar: () => void }) {
               {suyas.map((id) => {
                 const hay = hayEnCasa(datos, { clave: id, pasillo }, hoy);
                 return (
-                  <button key={id} className={`chip ${hay ? 'activa' : ''}`} aria-pressed={hay} onClick={() => void cambiar((c) => marcarEnCasa(c, id, hay ? null : hoy))}>
+                  <button key={id} className={`chip ${hay ? 'activa' : ''}`} aria-pressed={hay} onClick={() => marcar([id], !hay)}>
                     {COSAS[id].nombre}
                   </button>
                 );

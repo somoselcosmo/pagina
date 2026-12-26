@@ -21,7 +21,7 @@ export const NOVEDADES: readonly [Novedad, ...Novedad[]] = [
     fecha: '2026-12-26',
     titulo: 'Del menú a Mercado',
     modulo: 'alimentacion',
-    cosas: ['El menú de la semana dice cuántas cosas te faltan, y de ahí pasan a Mercado.', 'En cada receta marcas lo que ya tienes, y lo demás pasa a Mercado.'],
+    cosas: ['El menú de la semana dice cuántas cosas te faltan, y de ahí pasan a Mercado.', 'En cada receta marcas lo que ya tienes, y lo demás pasa a Mercado.', 'Lo que compras en Mercado queda como «Hay en casa».', 'Lo que siempre tienes, como la sal, se marca todo de una vez.'],
   },
   {
     version: '0.18.0',

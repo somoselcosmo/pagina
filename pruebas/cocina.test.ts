@@ -9,12 +9,13 @@ import {
 import { enLaCocina, quebrado } from '../src/modulos/alimentacion/cocina/cantidades';
 import { leerCoccion, loQueQueda, type Coccion } from '../src/modulos/alimentacion/cocina/coccion';
 import { anotarEnUno, anotarPedido, conPedido, enTexto, hayEnCasa, loDeUno, leFalta, loQueSePide } from '../src/modulos/alimentacion/cocina/compras';
+import { conCompras, marcarCosas, ultimas } from '../src/modulos/alimentacion/cocina/despensa';
 import { COSAS } from '../src/modulos/alimentacion/cocina/cosas';
 import { cocinaVacia, leerCocina } from '../src/modulos/alimentacion/cocina/leer';
 import { adentro, colorDe, flotan, porEchar } from '../src/modulos/alimentacion/cocina/olla';
 import { deMia, kcalDe } from '../src/modulos/alimentacion/cocina/receta';
 import { RECETAS, recetario } from '../src/modulos/alimentacion/cocina/recetas';
-import { entenderRenglon, nombreDe, porVeces } from '../src/modulos/alimentacion/cocina/renglon';
+import { claveDe, entenderRenglon, nombreDe, porVeces } from '../src/modulos/alimentacion/cocina/renglon';
 import { ficha } from '../src/modulos/alimentacion/ficha';
 import { TOPE, type DatosCocina, type RecetaMia } from '../src/modulos/alimentacion/cocina/tipos';
 import { COSA, PLATO } from '../src/modulos/alimentacion/cocina/trazos';
@@ -271,6 +272,44 @@ describe('lo que falta comprar', () => {
   it('de una receta propia se pide lo que se vende, y lo demás sin decir cuánto', () => {
     const l = loQueSePide(ponerPlato(con({ recetas: [mia] }), HOY, A, 'm1', 8), HOY, recetas);
     expect(l.map((x) => [x.nombre, x.cuanto])).toEqual([['Papa', '2 libras'], ['Chorizo', '2'], ['Garbanzos', ''], ['Sal', expect.any(String)]]);
+  });
+});
+
+describe('lo que se compró en Mercado', () => {
+  const recetas = recetario({ recetas: [mia] });
+  const x = (nombre: string, fecha = HOY, compra = 'c1') => ({ nombre, fecha, compra });
+  const como = (c: DatosCocina, clave: string) => loQueSePide(c, HOY, recetas).find((y) => y.clave === clave)?.como;
+  const pedido = () => {
+    const c = ponerPlato(vacia(), HOY, HOY, 'ajiaco', 2);
+    return anotarPedido(c, HOY, recetas, loQueSePide(c, HOY, recetas).map((y) => y.clave));
+  };
+  it.each(Object.entries(COSAS).filter(([, y]) => y.pasillo))('%s: lo que se manda a Mercado se reconoce al comprarlo', (clave, { nombre }) => {
+    const pide = { clave, nombre, cantidad: 700 };
+    expect(entender(enTexto([{ clave, nombre, pasillo: 'otros', como: 'falta', cuanto: '', para: [], pide }]), []).map((y) => claveDe(y.nombre))).toEqual([clave]);
+  });
+  it('también si se escribió de otra forma; lo que es otra cosa, no', () => {
+    expect(['Papas', 'Leche deslactosada', 'Aceite de girasol', 'Huevos AA', 'Cebolla junca', 'Garbanzos'].map(claveDe)).toEqual(['papa', 'leche', 'aceite', 'huevo', 'cebollal', claveDe('garbanzo')]);
+    for (const n of ['Leche condensada', 'Leche de coco', 'Sal de frutas', 'Harina de maíz', 'Pasta de dientes', 'Jabón']) expect(COSAS, n).not.toHaveProperty(claveDe(n));
+    expect(loDeUno(vacia(), HOY, deMia(mia), { personas: 4, pedido: {} }).map((y) => y.clave)).toContain(claveDe('Garbanzos'));
+  });
+  it('queda en la casa sin guardarlo aparte; lo fresco una semana, y lo demás un mes', () => {
+    const c = pedido();
+    expect([como(c, 'papa'), como(conCompras(c, ultimas([x('Papa')]), HOY), 'papa')]).toEqual(['pedido', 'casa']);
+    expect(conCompras(c, ultimas([]), HOY)).toEqual(c);
+    const arroz = [...recetas.values()].find((r) => ['arroz', 'zanahoria'].every((id) => r.lleva.some((y) => y.id === id)))!;
+    const con2 = (nombre: string, fecha: string) => como(conCompras(ponerPlato(vacia(), HOY, HOY, arroz.id, 2), ultimas([x(nombre, fecha)]), HOY), claveDe(nombre));
+    expect([con2('Zanahoria', '2026-12-20'), con2('Zanahoria', '2026-12-19'), con2('Arroz', '2026-12-01'), con2('Arroz', '2026-11-20')]).toEqual(['casa', 'falta', 'casa', 'falta']);
+  });
+  it('si ya se acabó, se vuelve a pedir; y la próxima compra cuenta otra vez, aunque sea el mismo día', () => {
+    const una = ultimas([x('Papa')]);
+    const sin = marcarCosas(pedido(), ['papa'], false, una, HOY);
+    expect([como(conCompras(sin, una, HOY), 'papa'), como(conCompras(sin, una, HOY), 'cebollal')]).toEqual(['falta', 'pedido']);
+    expect(como(conCompras(sin, ultimas([x('Papa'), x('Papa', HOY, 'c2')]), HOY), 'papa')).toBe('casa');
+    expect(leerCocina(JSON.parse(JSON.stringify(sin)))).toEqual(sin);
+    expect(sinCambio(sin, pedido(), sin)).toEqual(pedido());
+    // Lo que no se ha comprado sigue pedido, aunque se marque y se desmarque.
+    const nada = marcarCosas(marcarCosas(pedido(), ['papa'], true, ultimas([]), HOY), ['papa'], false, ultimas([]), HOY);
+    expect(como(nada, 'papa')).toBe('pedido');
   });
 });
 

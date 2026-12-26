@@ -590,6 +590,25 @@
   font-weight: 600;
 }
 
+/* La pregunta de lo que siempre hay, arriba de la lista. */
+.co-basico {
+  display: grid;
+  gap: 10px;
+  margin-bottom: 16px;
+  padding: 16px;
+  border-radius: 22px;
+  background: var(--tarjeta);
+  border: 1px solid var(--linea);
+}
+
+.co-basico h2 {
+  font-size: 1.1875rem;
+}
+
+.co-basico p {
+  margin: 0;
+}
+
 /* ---------- Las recetas ---------- */
 
 .co-para {

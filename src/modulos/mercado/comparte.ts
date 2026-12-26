@@ -18,11 +18,12 @@ export function proximaCompra(d: Pick<DatosMercado, 'compras'>, hoy: string): st
   return toca >= hoy ? toca : '';
 }
 
-/** Lo que Mercado les deja ver a los demás módulos: cuántas cosas faltan, sin decir cuáles, y cuándo se compró. */
+/** Lo que Mercado les deja ver a los demás módulos: cuántas cosas faltan, sin decir cuáles, y qué se compró y cuándo. No lo que costó. */
 export const comparte: Comparte<DatosMercado> = {
   tareas: (d, hoy) => {
     const { faltan } = cuentas(d);
     return faltan.length ? [{ id: 'mercado', fecha: proximaCompra(d, hoy), nombre: 'Hacer mercado', dato: cuantos(faltan.length, 'cosa', 'cosas') }] : [];
   },
   hechos: (d) => d.compras.map((c) => ({ id: c.id, fecha: c.fecha, nombre: `Hacer mercado${c.lugar && ` en ${c.lugar}`}` })),
+  comprado: (d) => d.compras.flatMap((c) => c.cosas.map(({ nombre }, i) => ({ id: `${c.id} ${i}`, fecha: c.fecha, nombre, compra: c.id }))),
 };

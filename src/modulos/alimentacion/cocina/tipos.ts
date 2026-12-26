@@ -46,6 +46,10 @@ export interface DatosCocina {
   recetas: RecetaMia[];
   /** Lo que ya hay en la casa, y el día en que se marcó */
   casa: Record<string, string>;
+  /** Lo que se compró en Mercado y ya se acabó: de cada cosa, la última compra que ya no cuenta (despensa.ts) */
+  acabado: Record<string, string>;
+  /** Ya se preguntó qué hay siempre en la casa */
+  basico: boolean;
   /** Para cuántos se cocina casi siempre */
   personas: number;
 }

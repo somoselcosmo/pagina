@@ -106,5 +106,7 @@ export const sinCambio = (ahora: DatosCocina, antes: DatosCocina, despues: Datos
   menu: dePares(ahora.menu, antes.menu, despues.menu),
   recetas: deLista(ahora.recetas, antes.recetas, despues.recetas),
   casa: dePares(ahora.casa, antes.casa, despues.casa),
+  acabado: dePares(ahora.acabado, antes.acabado, despues.acabado),
+  basico: antes.basico === despues.basico ? ahora.basico : antes.basico,
   personas: antes.personas === despues.personas ? ahora.personas : antes.personas,
 });

@@ -45,8 +45,14 @@ yo lo pedí sin saber que estaba.
   el menú.
 - **No se pide dos veces.** Si la receta está en el menú, «Comprar» ya sabe qué se pidió. Si la pongo en un día después de pedir,
   sin cerrarla, también. Si la cierro sin ponerla en el menú, se olvida: Mercado la sumaría otra vez.
+- **Lo que compro en Mercado queda como «Hay en casa».** Al terminar la compra, la Cocina ya lo sabe y ninguna receta lo vuelve a pedir.
+  Lo fresco cuenta una semana, y lo demás un mes. Si se acaba antes, lo desmarco y se puede volver a pedir. Si deshago la
+  compra, también se quita. No sabe cuánto queda: solo si hay o no hay.
+- **Lo que siempre hay se marca una sola vez.** La primera vez que abro «Comprar» me pregunta por diez cosas de la despensa, con el
+  arroz, el aceite y la sal ya marcados. No se piden hasta que yo los desmarque.
 - **Sigue sin pasar nada solo.** La app no sabe qué hay en mi cocina hasta que lo marco.
-- **Se probó** solo en celulares simulados: 446 pruebas de pantalla y 1.513 de cuentas, todas bien. Las que comparan con las apps
+- **Se probó** solo en celulares simulados: 448 pruebas de pantalla y 1.552 de cuentas, todas bien. La del aviso
+  del día falló una vez con el computador ocupado; repetida cuatro veces, pasó. Las que comparan con las apps
   viejas se saltaron, porque esos proyectos no estaban en el computador.
 
 ## Con los otros módulos
@@ -58,7 +64,7 @@ yo lo pedí sin saber que estaba.
   toco, me lleva derecho a la Cocina. También salen en el aviso del día, si lo tengo prendido.
 - **Lo que no cociné en su día no queda atrasado:** no pasa a la hoja siguiente. Lo que sí, queda tachado, y por detrás dice
   «Cocinaste ajiaco con pollo».
-- **De los demás no mira nada.**
+- **De Mercado también mira qué compré y cuándo,** desde la 0.19.0, por la [cartelera](17-la-cartelera.md). De los demás no mira nada.
 
 ## Qué cambió del boceto
 

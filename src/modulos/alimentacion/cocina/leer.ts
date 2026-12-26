@@ -69,6 +69,8 @@ export function leerCocina(crudo: unknown, alDescartar: () => void = () => {}): 
       return r ? [r] : [];
     }),
     casa: Object.fromEntries(Object.entries(objeto(x.casa)).filter((y): y is [string, string] => esFecha(y[1]))),
+    acabado: Object.fromEntries(Object.entries(objeto(x.acabado)).filter((y): y is [string, string] => typeof y[1] === 'string' && !!y[1])),
+    basico: x.basico === true,
     personas: entre(numero(x.personas) || PERSONAS, 1, TOPE.personas),
   };
 }

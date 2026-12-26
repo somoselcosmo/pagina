@@ -25,6 +25,8 @@ export interface Asuntos {
   tareas: Cosa<{ fecha: string; nombre: string; dato: string }> & EnVista & { readonly soloEseDia?: true };
   /** Lo que ya se hizo, el día en que se hizo. El nombre es el mismo que tenía cuando faltaba: «Lavar el tanque» */
   hechos: Cosa<{ fecha: string; nombre: string }> & EnVista;
+  /** Cada cosa que se compró para la casa, como se llama en la lista, y el día. Las de una compra comparten `compra`. De la más vieja a la más nueva */
+  comprado: Cosa<{ fecha: string; nombre: string; compra: string }>;
   /** De los hábitos que tocaban cada día, cuántos se cumplieron. Sin decir cuáles. */
   cumplidos: Cosa<{ fecha: string; hechos: number; total: number }>;
 

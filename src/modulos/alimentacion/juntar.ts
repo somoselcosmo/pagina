@@ -86,6 +86,8 @@ export function juntar(aqui: DatosAlimentacion, archivo: DatosAlimentacion): Jun
         menu: juntarDias('menu', aqui.cocina.menu, archivo.cocina.menu),
         recetas: juntarLista('recetas', aqui.cocina.recetas, archivo.cocina.recetas),
         casa: { ...archivo.cocina.casa, ...aqui.cocina.casa },
+        acabado: { ...archivo.cocina.acabado, ...aqui.cocina.acabado },
+        basico: aqui.cocina.basico || archivo.cocina.basico,
         personas: (cocinaVacia(aqui.cocina) ? archivo : aqui).cocina.personas,
       },
     },

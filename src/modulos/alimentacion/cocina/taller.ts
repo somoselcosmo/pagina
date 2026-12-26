@@ -7,6 +7,8 @@ export interface Taller {
   datos: DatosCocina;
   recetas: Recetario;
   hoy: string;
+  /** Marca lo que hay en la casa, o lo que ya no hay */
+  marcar: (claves: readonly string[], hay: boolean) => void;
   /** Guarda un cambio. Con `aviso`, lo dice y deja deshacerlo. */
   cambiar: (hacer: (c: DatosCocina) => DatosCocina, aviso?: string) => Promise<boolean>;
 }

@@ -24,7 +24,7 @@ export const ficha: Ficha<DatosMercado, Descartados> = {
     'Tus compras guardadas: dónde fue, qué llevaste y cuánto costó',
   ],
   guarda:
-    'Tu lista, tus compras y los precios que escribas. Si también tienes Finanzas, mira cuánto te queda para mercado y en qué cuentas tienes la plata; y si tienes Alimentación, qué es lo que más comes, para proponértelo. Nada de eso sale de tu celular.',
+    'Tu lista, tus compras y los precios que escribas. Si también tienes Finanzas, mira cuánto te queda para mercado y en qué cuentas tienes la plata; y si tienes Alimentación, qué es lo que más comes, para proponértelo. Lo que compras se lo cuenta a la Cocina de Alimentación, para saber qué hay en tu casa. Nada de eso sale de tu celular.',
 
   Dibujo: ({ aLapiz, parte, veces }) => (aLapiz ? <Bolsa parte={parte} /> : <Bolsa parte={1} desde={1} dentro={BOLSA_LLENA} veces={veces} />),
   forma: '300 / 330',

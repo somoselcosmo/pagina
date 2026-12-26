@@ -211,7 +211,7 @@ export function ejemploComida(hoy, alimentos) {
           pasos: [{ texto: 'Sofríe la cebolla y los chorizos.', minutos: 6, echa: ['g3', 'g2'] }, { texto: 'Echa los garbanzos ya blandos y la sal.', minutos: 15, echa: ['g1', 'g4'] }],
         },
       ],
-      casa: { sal: hoy, arroz: hoy },
+      casa: { sal: hoy, arroz: hoy }, acabado: {}, basico: false,
       personas: 3,
     },
   };

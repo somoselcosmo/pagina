@@ -26,13 +26,13 @@ Y de Alimentación mira qué como más, para proponerme qué comprar.
 |---|---|
 | Finanzas | Los gastos e ingresos. Cómo va este mes el límite de cada categoría. El próximo pago fijo o de deuda, y los que ya hice. Cómo se llaman mis cuentas, sin decir cuánta plata hay |
 | Alimentación | Lo que comí, el agua y el peso de cada día. Desde la 0.17.0, también el menú de [la Cocina](25-la-cocina.md): qué se cocina cada día, para cuántos, y qué ya se cocinó. No lo que lleva cada receta |
-| Mercado | Cuántas cosas faltan, sin decir cuáles, qué día suelo mercar y cuándo merqué. No lo que costó: ese gasto ya lo cuelga Finanzas, y se contaría dos veces |
+| Mercado | Cuántas cosas faltan, sin decir cuáles, qué día suelo mercar y cuándo merqué. Desde la 0.19.0, también qué compré: lo mira [la Cocina](25-la-cocina.md). No lo que costó: ese gasto ya lo cuelga Finanzas, y se contaría dos veces |
 | Hábitos | Cuántos cumplí cada día, sin decir cuáles |
 | La casa | Lo que toca hacer y lo que ya hice |
 | La estantería | Lo que hay que devolver y lo que terminé. No los nombres de la gente, ni qué me pareció |
 | Ánimo | Cómo estuvo el cielo y lo que guardé en el paraguas. **Es íntimo:** quien lo quiera ver me pide permiso antes, con un interruptor que empieza apagado |
 
-Lo de Mercado, Hábitos, La casa y Ánimo llegó en la 0.15.0, y lo de La estantería en la 0.16.0, con [El almanaque](23-el-almanaque.md), que por ahora es el único que lo mira.
+Lo de Mercado, Hábitos, La casa y Ánimo llegó en la 0.15.0, y lo de La estantería en la 0.16.0, con [El almanaque](23-el-almanaque.md), que era el único que lo miraba. Desde la 0.19.0, la Cocina también mira lo de Mercado.
 
 Lo demás no sale: cuánto hay en cada cuenta, las metas, las deudas, los suplementos, los teléfonos, qué me trajo cada
 clima. Si un módulo nuevo necesita algo más, se agrega entonces.

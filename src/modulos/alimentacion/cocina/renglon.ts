@@ -163,5 +163,14 @@ export function dibujoDe({ cosa, que }: Dicho): string {
 /** En qué pasillo se busca: en el de lo que se le parece. */
 export const pasilloDe = (d: Dicho): Pasillo => Object.values(COSAS).find((x) => x.pasillo && x.dibujo === dibujoDe(d))?.pasillo ?? 'otros';
 
+/** Cómo viene, si no cambia para qué sirve: «leche deslactosada» es leche, pero «leche condensada» no. */
+const CLASE = /\s+(enter[ao]|deslactosad[ao]|(?:semi)?descremad[ao]|en polvo|en bolsa|en caja|blanc[ao]|refinad[ao]|marina|vegetal|a{1,3}|roj[ao]s?|de (?:girasol|oliva|canola|cocina|mesa)|chont[ao]s?|pastusas?|sabaneras?)$/i;
+
+/** La misma clave para lo que pide una receta y para lo que se compró, aunque se haya escrito distinto en Mercado. */
+export function claveDe(nombre: string): string {
+  const cosa = cosaDe(nombre) ?? cosaDe(nombre.replace(CLASE, ''));
+  return cosa ?? `~${raiz(nombreDe({ cantidad: 0, que: nombre }))}`;
+}
+
 /** El nombre con que se compra: «garbanzos cocidos» → «Garbanzos» */
 export const nombreDe = ({ cosa, que }: Dicho) => (cosa ? COSAS[cosa].nombre : mayuscula(que.replace(COMO_VA, '') || que));

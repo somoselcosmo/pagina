@@ -194,6 +194,43 @@ prueba('desde una receta se pasa a Mercado solo lo suyo, sin repetirlo, y se des
   igual(await p.locator('.co-faltan').count(), 0, 'lo volvió a pedir');
 });
 
+const LLEVA = { ...MERCADO, cosas: [{ ...MERCADO.cosas[0], lista: 'lleva' }] };
+prueba('lo que se compra en Mercado queda como que hay en casa; si se acabó, se vuelve a pedir', con({ basico: true, menu: { [HOY]: [plato('ajiaco')] } }, { mercado: LLEVA }), async (t) => {
+  const { p, tocar, aviso, sinHoja, atras } = t;
+  await tocar('Abrir Mercado');
+  await tocar('Terminar');
+  await tocar('Guardar la compra');
+  await aviso('Compra guardada');
+  await sinHoja();
+  await atras();
+  await abrir(t);
+  await parte(p, /^Comprar/);
+  const papa = p.locator('.co-lista').getByRole('button', { name: /^Papa (?!criolla)/ });
+  await dice(papa, 'Papa Ya hay en casa');
+  igual((await cocina(p)).casa, {}, 'no se copia');
+  await papa.tap();
+  await dice(papa, /^Papa .*para el ajiaco$/);
+  await papa.tap();
+  await dice(papa, 'Papa Ya hay en casa');
+});
+
+prueba('lo que siempre hay se marca una sola vez, todo junto, y se deshace', con({ menu: { [HOY]: [plato('mojarra')] } }), async (t) => {
+  const { p, tocar, aviso } = t;
+  await abrir(t);
+  await parte(p, /^Comprar/);
+  const pregunta = p.locator('.co-basico');
+  await pregunta.getByRole('button', { name: 'Harina de trigo' }).tap();
+  await pregunta.getByRole('button', { name: 'Arroz' }).tap();
+  await tocar('Esto siempre hay');
+  await aviso('Listo: 3 cosas que siempre hay');
+  await pregunta.waitFor({ state: 'detached' });
+  igual((await cocina(p)).casa, { aceite: HOY, sal: HOY, harina: HOY });
+  igual(await p.locator('.co-arriba em').innerText(), '1', 'solo falta la mojarra');
+  await tocar('Deshacer');
+  await pregunta.waitFor();
+  igual((await cocina(p)).casa, {});
+});
+
 prueba('sin Mercado, la lista se ve igual pero no ofrece pasarla', con({ menu: { [HOY]: [plato('ajiaco')] } }), async (t) => {
   const { p, boton } = t;
   await abrir(t);

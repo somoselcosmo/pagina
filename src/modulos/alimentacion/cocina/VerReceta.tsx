@@ -3,7 +3,7 @@ import Icono from '../avocado/componentes/Icono';
 import Hoja from '../avocado/componentes/Hoja';
 import { entero } from '../avocado/lib/formato';
 import { useCapa } from '../avocado/lib/useCapa';
-import { conPersonas, losDias, marcarEnCasa, platosDe } from './cambios';
+import { conPersonas, losDias, platosDe } from './cambios';
 import { juntas, tituloDia } from './decir';
 import { Cosita, Plato, Trazo } from './Dibujos';
 import type { Falta } from './compras';
@@ -31,7 +31,7 @@ interface Props {
 
 /** Una receta: para cuántos, lo que lleva y cómo se hace. */
 export default function VerReceta({ receta: r, personas: n, dia, lista, alCambiarPersonas, alPasar, alPonerEn, alCocinar, alCambiar, alCerrar }: Props) {
-  const { datos, hoy, cambiar } = useTaller();
+  const { datos, hoy, marcar } = useTaller();
   const [escoge, setEscoge] = useState(false);
   const titulo = useRef<HTMLHeadingElement>(null);
   useTitulo(titulo);
@@ -88,7 +88,7 @@ export default function VerReceta({ receta: r, personas: n, dia, lista, alCambia
                 return (
                   <li key={x.id}>
                     {claves.length ? (
-                      <button aria-pressed={hay} onClick={() => void cambiar((c) => claves.reduce((d, y) => marcarEnCasa(d, y, hay ? null : hoy), c))}>
+                      <button aria-pressed={hay} onClick={() => marcar(claves, !hay)}>
                         <Cosita dibujo={x.dibujo} />
                         <span className="co-n">
                           {x.cuanto(n)}

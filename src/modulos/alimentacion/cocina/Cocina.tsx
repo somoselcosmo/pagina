@@ -3,6 +3,7 @@ import { useCajon } from '../../../base/cajon';
 import { laHora, mayuscula } from '../../../base/fechas';
 import { nuevoId } from '../../../base/formato';
 import { useHoy } from '../../../base/useHoy';
+import { useCartelera } from '../../cartelera';
 import { encargar, useHayQuien } from '../../encargos';
 import Hoja from '../avocado/componentes/Hoja';
 import Icono from '../avocado/componentes/Icono';
@@ -18,6 +19,7 @@ import { ponerCoccion, useCoccion } from './coccion';
 import Cocinando from './Cocinando';
 import { anotarEnUno, anotarPedido, conPedido, enElMenu, enTexto, loDeUno, loQueSePide, type Falta } from './compras';
 import { cualDia, datosDe, tituloDia } from './decir';
+import { conCompras, marcarCosas, ultimas } from './despensa';
 import { Plato, Trazo } from './Dibujos';
 import Escribir from './Escribir';
 import { entro } from './lugar';
@@ -53,8 +55,12 @@ type Parte = (typeof PARTES)[number][0];
 
 /** La Cocina: el menú de la semana, las recetas, lo que falta comprar y cocinar paso a paso. */
 export default function Cocina({ guardar, alLlenar, alAnotar, alCerrar, alSalir, sola, cocinarYa }: Props) {
-  const { cocina: datos, cuerpo } = useCajon(alimentacion);
+  const { cocina: guardados, cuerpo } = useCajon(alimentacion);
   const hoy = useHoy();
+  const comprado = useCartelera('comprado');
+  const compradas = useMemo(() => ultimas(comprado ?? []), [comprado]);
+  /** Con lo que se compró en Mercado ya puesto en la casa */
+  const datos = useMemo(() => conCompras(guardados, compradas, hoy), [guardados, compradas, hoy]);
   const avisar = useAviso();
   const coccion = useCoccion();
   const recetas = useMemo(() => recetario({ recetas: datos.recetas }), [datos.recetas]);
@@ -117,7 +123,13 @@ export default function Cocina({ guardar, alLlenar, alAnotar, alCerrar, alSalir,
     }
     return quedo;
   };
-  const taller: LoDelTaller = { datos, recetas, hoy, cambiar };
+  const marcar: LoDelTaller['marcar'] = (claves, hay) => void cambiar((c) => marcarCosas(c, claves, hay, compradas, hoy));
+  const alBasico = (hay: readonly string[], no: readonly string[]) =>
+    void cambiar(
+      (c) => ({ ...marcarCosas(marcarCosas(c, hay, true, compradas, hoy), no, false, compradas, hoy), basico: true }),
+      hay.length ? `Listo: ${hay.length === 1 ? 'una cosa' : `${hay.length} cosas`} que siempre hay` : 'Listo. Nada quedó marcado',
+    );
+  const taller: LoDelTaller = { datos, recetas, hoy, marcar, cambiar };
 
   const irA = (cual: Parte) => {
     setParte(cual);
@@ -254,7 +266,7 @@ export default function Cocina({ guardar, alLlenar, alAnotar, alCerrar, alSalir,
             <VerRecetas busqueda={busqueda} alBuscar={setBusqueda} para={para} alNoEscoger={() => irA('menu')} alAbrir={(r) => void alAbrir(r)} alEscribir={() => setEscribe(nuevoBorrador(datos.personas))} alMarcar={() => setEnCasa(true)} />
           )}
           {parte === 'comprar' && (
-            <VerCompras lista={lista} recetas={recetas} alPasar={conMercado ? () => void pasarAMercado() : null} alMenu={() => irA('menu')} />
+            <VerCompras alBasico={alBasico} lista={lista} recetas={recetas} alPasar={conMercado ? () => void pasarAMercado() : null} alMenu={() => irA('menu')} />
           )}
         </div>
         {parte === 'menu' && faltan.length > 0 && (
