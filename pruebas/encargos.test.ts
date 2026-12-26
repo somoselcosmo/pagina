@@ -10,6 +10,8 @@ import { ponerCuenta, ponerMovimiento, quitarCategoria } from '../src/modulos/fi
 import { saldo } from '../src/modulos/finanzas/cuentas';
 import { finanzas } from '../src/modulos/finanzas/datos';
 import { LARGO, PRINCIPAL, type DatosFinanzas } from '../src/modulos/finanzas/tipos';
+import { cambiarCosa, marcar } from '../src/modulos/mercado/cambios';
+import { mercado } from '../src/modulos/mercado/datos';
 
 /** Un módulo le pide a otro que anote algo. Se guarda en los dos o en ninguno, y se deshace sin tocar lo demás. */
 
@@ -25,7 +27,7 @@ const enFinanzas = () => finanzas.valor().movimientos;
 
 beforeEach(async () => {
   vi.stubGlobal('document', new EventTarget());
-  await cambiarVarios(['ajustes', 'finanzas', compras.clave], () => ({ ajustes: undefined, finanzas: undefined, [compras.clave]: undefined }));
+  await cambiarVarios(['ajustes', 'finanzas', 'mercado', compras.clave], () => ({ ajustes: undefined, finanzas: undefined, mercado: undefined, [compras.clave]: undefined }));
   await ajustes.cambiar((a) => ponerModulo(a, 'finanzas'));
 });
 afterEach(() => {
@@ -65,6 +67,45 @@ describe('encargarle un gasto a Finanzas', () => {
     await encargar(compras, poner('c'), 'gasto', gasto({ nota: `  Plaza   de ${'mercado '.repeat(40)}` }));
     expect(enFinanzas()[0].nota).toMatch(/^Plaza de mercado/);
     expect(enFinanzas()[0].nota).toHaveLength(LARGO.nota);
+  });
+});
+
+describe('pedirle a Mercado lo que falta', () => {
+  const pedir = (lista: string) => encargar(compras, poner('c'), 'porComprar', { id: 'p', lista });
+  const enLista = () => mercado.valor().cosas.filter((c) => c.lista).map((c) => [c.nombre, c.cantidad, c.unidad, c.nota]);
+  beforeEach(() => ajustes.cambiar((a) => ponerModulo(a, 'mercado')));
+
+  it('queda como si se hubiera escrito allá, cada cosa en su pasillo', async () => {
+    await pedir('Frutas y verduras:\n2 libras de papa\n3 tomate\nOtras cosas:\ngarbanzos');
+    expect(mercado.valor().cosas.map((c) => [c.nombre, c.pasillo, c.cantidad, c.unidad, c.lista])).toEqual([
+      ['Papa', 'verduras', 2, 'lb', 'falta'], ['Tomate', 'verduras', 3, '', 'falta'], ['Garbanzos', 'despensa', 0, 'lb', 'falta'],
+    ]);
+    expect((await leerCajon('mercado'))!.valor).toEqual(mercado.valor());
+  });
+
+  it('se suma a lo que ya estaba, en la unidad que tenía; lo que no se puede sumar queda en la nota', async () => {
+    await pedir('1 kilo de papa\n1 bolsa de arroz\n2 tomate\ncilantro (fresco)');
+    await pedir('1 libra de papa\n1 libra de arroz\n3 tomate\ncilantro');
+    expect(enLista()).toEqual([['Papa', 1.5, 'kg', ''], ['Arroz', 1, 'bolsa', '1\u00a0libra'], ['Tomate', 5, '', ''], ['Cilantro', 0, 'atado', 'fresco']]);
+  });
+
+  it('lo que ya iba en la bolsa vuelve a faltar, y lo que se había comprado empieza de cero', async () => {
+    await pedir('2 libras de papa\n2 tomate');
+    const [papa, tomate] = mercado.valor().cosas;
+    await mercado.cambiar((d) => cambiarCosa(marcar(d, papa.id, true), tomate.id, { lista: '', precio: 500 }));
+    await pedir('1 libra de papa\n1 tomate');
+    expect(mercado.valor().cosas.map((c) => [c.nombre, c.cantidad, c.precio, c.lista])).toEqual([['Papa', 3, 0, 'falta'], ['Tomate', 1, 500, 'falta']]);
+  });
+
+  it('deshacerlo deja la lista como estaba, sin tocar lo que se hizo después', async () => {
+    await pedir('1 libra de papa');
+    const antes = mercado.valor().cosas;
+    const deshacer = await encargar(compras, poner('d'), 'porComprar', { id: 'q', lista: '2 libras de papa\nleche' });
+    expect(enLista().map(([n, c]) => [n, c])).toEqual([['Papa', 3], ['Leche', 0]]);
+    await mercado.cambiar((d) => ({ ...d, cosas: [...d.cosas, { ...antes[0], id: 'pan', nombre: 'Pan' }] }));
+    await deshacer(quitar('d'));
+    expect(mercado.valor().cosas).toEqual([...antes, { ...antes[0], id: 'pan', nombre: 'Pan' }]);
+    expect(compras.valor()).toEqual(['c']);
   });
 });
 

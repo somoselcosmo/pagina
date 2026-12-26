@@ -89,7 +89,7 @@ function revisar({ alto, teclado, sistema }) {
   }
   const hoja = [...document.querySelectorAll('.hoja-fondo:not(.saliendo) .hoja')].at(-1);
   // Al escribir una nota se guardan los números de Finanzas: solo se revisan los botones que quedan.
-  const pie = [...(hoja ?? document).querySelectorAll('.hoja-pie button, .bienvenida-pie button, .pie-fijo button')];
+  const pie = [...(hoja ?? document).querySelectorAll('.hoja-pie button, .bienvenida-pie button, .pie-fijo button, .co-llena .co-pie button')];
   const botones = pie.filter((b) => b.checkVisibility());
   if (pie.length && !botones.length) malas.push('no quedó ningún botón para guardar');
   for (const b of botones) seVe(b, `el botón «${b.getAttribute('aria-label') ?? b.textContent}»`);
@@ -111,7 +111,8 @@ async function recorrer({ p, tocar, sinHoja }, c) {
     async campos(donde) {
       await p.waitForTimeout(260);
       const hojas = p.locator('.hoja-fondo:not(.saliendo) .hoja');
-      const capa = (await hojas.count()) ? hojas.last() : p.locator('#root, .app');
+      const llena = p.locator('.co-llena');
+      const capa = (await hojas.count()) ? hojas.last() : (await llena.count()) ? llena.last() : p.locator('#root, .app');
       const todos = capa.locator('input:not([type=date]):not([type=time]):not([type=month]):not([type=radio]):not([type=checkbox]):not([type=file]):not([inputmode=none]), textarea');
       for (let i = 0; i < (await todos.count()); i++) {
         const campo = todos.nth(i);
@@ -251,6 +252,17 @@ async function alimentacion(t, c) {
   await p.locator('.registros button').first().tap();
   await campos('Cambiar lo anotado');
   await cerrar();
+
+  // La Cocina: buscar una receta, y escribir la propia.
+  await ir('Cocina');
+  await p.locator('.co-arriba').getByRole('button', { name: 'Recetas' }).tap();
+  await campos('Recetas');
+  await tocar('Escribir una receta mía');
+  await p.getByLabel(/¿Qué lleva\?/).fill('2 tazas de garbanzos\n1 chorizo\n1 cebolla cabezona\nsal al gusto\n2 tomates\n1 pimentón\ncilantro');
+  await campos('Escribir una receta');
+  await tocar('Cerrar');
+  await tocar('Salir sin guardar');
+
   await ir('Ajustes');
   await tocar(/^Nombre/);
   await campos('Tu nombre');

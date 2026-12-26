@@ -3,6 +3,8 @@ import { abrirCapa as abrirCapaDeLaApp } from '../../base/atras';
 import { borrarDatos, tomarFoto } from '../../base/copia';
 import { cambiarTema, temaElegido, type Tema } from '../../base/tema';
 import { perfilDe } from './cuentas';
+import { leerCocina } from './cocina/leer';
+import type { DatosCocina } from './cocina/tipos';
 import { alimentacion } from './datos';
 import { estaVacio, leerAlimentacion, leerAvocado } from './leer';
 import type { DatosAlimentacion } from './tipos';
@@ -109,9 +111,9 @@ async function guardar(de: Map<string, string | null>) {
       nombre = leerNombre(crudo?.nombre);
     }
   }
-  // Solo reemplaza todo de una vez al borrar los datos o al restaurar una copia.
+  // Solo reemplaza todo de una vez al borrar los datos o al restaurar una copia. Al borrar se va también la Cocina, que Avocado no conoce.
   if (de.size === TODO) {
-    if (estaVacio({ ...alimentacion.valor(), ...cambios })) {
+    if (estaVacio({ ...alimentacion.valor(), ...cambios, cocina: leerCocina(undefined) })) {
       suyos = null;
       return borrarDatos('alimentacion');
     }
@@ -123,6 +125,9 @@ async function guardar(de: Map<string, string | null>) {
     (d) => (suyos = { ...d, ...cambios, permiso: d.permiso || ahora, permisoPeso: d.permisoPeso || (cambios.cuerpo ? ahora : '') }),
   );
 }
+
+/** Cambia lo de la Cocina. Como Avocado no lo usa, no hay que abrirlo otra vez: se queda donde estaba. */
+export const cambiarCocina = (hacer: (c: DatosCocina) => DatosCocina) => alimentacion.cambiar((d) => (suyos = { ...d, cocina: hacer(d.cocina) }));
 
 /** El lugar donde Avocado cree que guarda. */
 export const localStorage = {

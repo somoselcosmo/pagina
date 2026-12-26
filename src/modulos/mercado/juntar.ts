@@ -1,4 +1,4 @@
-import { raiz } from './raiz';
+import { raiz } from '../../base/raiz';
 import type { Compra, Cosa, DatosMercado } from './tipos';
 
 /*

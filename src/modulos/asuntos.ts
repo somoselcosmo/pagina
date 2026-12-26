@@ -56,14 +56,16 @@ export type Comparte<D> = { [T in Asunto]?: Colgar<D, T>['de'] };
 export interface Encargos {
   /** Plata que se gastó. `cuenta` es el id de una de las de «cuentas», o '' si no se escogió. */
   gasto: Cosa<{ fecha: string; monto: number; categoria: string; nota: string; cuenta: string }>;
+  /** Cosas que hay que comprar, como las escribiría una persona: una por renglón, y el nombre del pasillo con dos puntos. */
+  porComprar: Cosa<{ lista: string }>;
 }
 
 export type Encargo = keyof Encargos;
 
 interface Recibir<D, E extends Encargo> {
   anotar(datos: D, x: Encargos[E]): D;
-  /** Lo quita, si sigue ahí. Lo demás queda igual. */
-  quitar(datos: D, id: string): D;
+  /** Lo quita, si sigue ahí. `antes` y `despues` son los datos suyos cuando lo anotó: lo que se haya hecho luego queda igual. */
+  quitar(datos: D, x: Encargos[E], antes: D, despues: D): D;
 }
 /** Los encargos que recibe un módulo. Va en su ficha. */
 export type Recibe<D> = { [E in Encargo]?: Recibir<D, E> };

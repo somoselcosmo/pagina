@@ -1,4 +1,5 @@
 import { sinTildes } from '../../base/formato';
+import { cocinaVacia } from './cocina/leer';
 import type { Cuerpo, DatosAlimentacion, PorDia } from './tipos';
 
 /*
@@ -9,7 +10,7 @@ import type { Cuerpo, DatosAlimentacion, PorDia } from './tipos';
 export interface Junta {
   datos: DatosAlimentacion;
   /** Lo que el archivo agrega */
-  nuevos: Record<'registros' | 'propios' | 'agua' | 'pesos' | 'suplementos' | 'tomas' | 'metas', number>;
+  nuevos: Record<'registros' | 'propios' | 'agua' | 'pesos' | 'suplementos' | 'tomas' | 'metas' | 'recetas' | 'menu', number>;
   /** Cosas que están en los dos lados con datos distintos: se dejan como están aquí */
   distintos: number;
 }
@@ -19,7 +20,7 @@ const igual = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b
 const sinKilos = (c: Cuerpo | null) => c && { ...c, pesoKg: 0 };
 
 export function juntar(aqui: DatosAlimentacion, archivo: DatosAlimentacion): Junta {
-  const nuevos: Junta['nuevos'] = { registros: 0, propios: 0, agua: 0, pesos: 0, suplementos: 0, tomas: 0, metas: 0 };
+  const nuevos: Junta['nuevos'] = { registros: 0, propios: 0, agua: 0, pesos: 0, suplementos: 0, tomas: 0, metas: 0, recetas: 0, menu: 0 };
   let distintos = 0;
 
   /** Agrega al final los que no están aquí. */
@@ -69,7 +70,7 @@ export function juntar(aqui: DatosAlimentacion, archivo: DatosAlimentacion): Jun
 
   return {
     datos: {
-      version: 1,
+      version: 2,
       permiso: aqui.permiso || archivo.permiso,
       permisoPeso: aqui.permisoPeso || archivo.permisoPeso,
       cuerpo,
@@ -81,6 +82,12 @@ export function juntar(aqui: DatosAlimentacion, archivo: DatosAlimentacion): Jun
       pesos: juntarDias('pesos', aqui.pesos, archivo.pesos),
       suplementos: juntarLista('suplementos', aqui.suplementos, archivo.suplementos.filter((s) => !mismo.has(s.id))),
       tomas,
+      cocina: {
+        menu: juntarDias('menu', aqui.cocina.menu, archivo.cocina.menu),
+        recetas: juntarLista('recetas', aqui.cocina.recetas, archivo.cocina.recetas),
+        casa: { ...archivo.cocina.casa, ...aqui.cocina.casa },
+        personas: (cocinaVacia(aqui.cocina) ? archivo : aqui).cocina.personas,
+      },
     },
     nuevos,
     distintos,

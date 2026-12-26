@@ -5,7 +5,7 @@ import { useMercado } from './contexto';
 import Dibujo from './Dibujo';
 import type { Entendido } from './entender';
 import { pasilloDe } from './pasillos';
-import { raiz } from './raiz';
+import { raiz } from '../../base/raiz';
 import type { Sugerida } from './sugerencias';
 
 /** Cosas que se ponen en la lista con un toque, y se quitan con otro. Se quedan en su sitio: así se pueden tocar varias seguidas. */

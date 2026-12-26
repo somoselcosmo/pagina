@@ -2,7 +2,7 @@ import { nuevoId } from '../../base/formato';
 import { poner, quitar } from '../../base/listas';
 import type { Entendido } from './entender';
 import { enOtraUnidad, sinDecir } from './pasillos';
-import { raiz } from './raiz';
+import { raiz } from '../../base/raiz';
 import type { Compra, Cosa, DatosMercado } from './tipos';
 
 /** Cada cambio devuelve otros datos: los de antes quedan iguales, para poder deshacer. */

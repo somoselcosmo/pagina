@@ -18,7 +18,7 @@ import { ficha } from '../src/modulos/mercado/ficha';
 import { juntar } from '../src/modulos/mercado/juntar';
 import { estaVacio, leerMercado } from '../src/modulos/mercado/leer';
 import { cuanto, enOtraUnidad, pasilloDe, seguida, UNIDADES } from '../src/modulos/mercado/pasillos';
-import { raiz } from '../src/modulos/mercado/raiz';
+import { raiz } from '../src/base/raiz';
 import { deTodasLasCasas, IGUALES, loDeSiempre, loQueMasComes, SE_COMPRA } from '../src/modulos/mercado/sugerencias';
 import { buscarEnSurtido, ES_LO_MISMO, esDelSurtido, TODO } from '../src/modulos/mercado/surtido';
 import type { Compra, Cosa, DatosMercado, Unidad } from '../src/modulos/mercado/tipos';

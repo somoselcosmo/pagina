@@ -1,6 +1,6 @@
 // Copia Avocado aquí, tal cual, cuando él cambie:   npm run avocado -- ../fitness-
 //
-// Trae su carpeta src/ a avocado/, le cambia solo los dos renglones de CAMBIOS y anota en copiado.json su versión
+// Trae su carpeta src/ a avocado/, le cambia solo los tres renglones de CAMBIOS y anota en copiado.json su versión
 // y la huella de cada archivo. A la carpeta de donde copia no le cambia nada. pruebas/copiado.test.mjs cuida que
 // después nadie cambie la copia.
 
@@ -16,10 +16,11 @@ export const LOGO = join(import.meta.dirname, '../../../public/logos/clasico.svg
 /** Lo que aquí ya hace la app: arrancar y manejar el botón «atrás». */
 const SIN_COPIAR = ['main.tsx', 'global.d.ts', 'lib/atras.ts'];
 
-/** Lo único distinto: el sitio para guardar y el botón «atrás» salen de puente.ts. [en Avocado, aquí] */
+/** Lo único distinto: el sitio para guardar y el botón «atrás» salen de puente.ts, y la barra de abajo trae «Cocina». [en Avocado, aquí] */
 export const CAMBIOS = {
   'lib/almacen.ts': ["Tomas } from './tipos';\n", "Tomas } from './tipos';\nimport { localStorage } from '../../puente';\n"],
   'lib/useCapa.ts': ["import { abrirCapa } from './atras';\n", "import { abrirCapa } from '../../puente';\n"],
+  'App.tsx': ["type Pestana } from './componentes/BarraNavegacion';\n", "type Pestana } from '../cocina/BarraNavegacion';\n"],
 };
 
 export const huella = (contenido) => createHash('sha256').update(contenido).digest('hex');

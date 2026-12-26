@@ -43,6 +43,10 @@ export interface Totales {
   agua: number;
   pesos: number;
   suplementos: number;
+  /** Las que escribió la persona */
+  recetas: number;
+  /** Días con algo en el menú */
+  menu: number;
 }
 
 export function totales(d: DatosAlimentacion): Totales {
@@ -56,5 +60,7 @@ export function totales(d: DatosAlimentacion): Totales {
     agua: Object.keys(d.agua).length,
     pesos: Object.keys(d.pesos).length,
     suplementos: d.suplementos.length,
+    recetas: d.cocina.recetas.length,
+    menu: Object.keys(d.cocina.menu).length,
   };
 }

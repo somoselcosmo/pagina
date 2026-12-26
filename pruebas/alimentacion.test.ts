@@ -62,7 +62,7 @@ describe('leer lo guardado', () => {
     expect(datos.pesos).toEqual({ '2026-12-01': 78.5 });
     expect(datos.suplementos).toEqual([{ id: 'c', nombre: 'Creatina', cantidad: '5 g' }, { id: 'v', nombre: 'Vitamina D', cantidad: '' }]);
     expect(datos.tomas).toEqual({ [HOY]: ['c'] });
-    expect(descartados).toEqual({ registros: 6, propios: 2, agua: 3, pesos: 3, suplementos: 2 });
+    expect(descartados).toEqual({ registros: 6, propios: 2, agua: 3, pesos: 3, suplementos: 2, recetas: 0 });
   });
   it('sin todos los datos del cuerpo no hay con qué calcular', () => {
     const leer = (c: unknown) => leerAlimentacion({ cuerpo: c }).datos.cuerpo;
@@ -73,7 +73,7 @@ describe('leer lo guardado', () => {
     }
   });
   it('no abre datos de una versión más nueva', () => {
-    expect(() => leerAlimentacion({ version: 2 })).toThrow(DatosMasNuevos);
+    expect(() => leerAlimentacion({ version: 3 })).toThrow(DatosMasNuevos);
   });
   it('leer lo ya leído no cambia nada', () => {
     const lleno = con({
@@ -130,7 +130,7 @@ describe('traer una copia de Avocado', () => {
     }));
     expect(JSON.stringify(datos)).not.toContain('Persona');
     expect(Object.values(descartados).every((n) => n === 0)).toBe(true);
-    expect(totales(datos)).toEqual({ registros: 2, kcal: 395.4, primera: '2026-12-20', ultima: '2026-12-20', propios: 2, agua: 1, pesos: 1, suplementos: 1 });
+    expect(totales(datos)).toEqual({ registros: 2, kcal: 395.4, primera: '2026-12-20', ultima: '2026-12-20', propios: 2, agua: 1, pesos: 1, suplementos: 1, recetas: 0, menu: 0 });
   });
   it('las copias viejas se leen sin lo que no tenían', () => {
     expect(leerAvocado({ app: 'avocado', version: 1, perfil: { ...cuerpo, ritmo: undefined } }).datos).toEqual(con({ cuerpo }));
@@ -169,7 +169,7 @@ describe('juntar con un archivo', () => {
   it('en una app vacía entra todo', () => {
     const j = juntar(con({ permiso: 'x' }), archivo);
     expect(j.datos).toEqual({ ...archivo, permiso: 'x' });
-    expect(j.nuevos).toEqual({ registros: 2, propios: 1, agua: 2, pesos: 1, suplementos: 1, tomas: 2, metas: 1 });
+    expect(j.nuevos).toEqual({ registros: 2, propios: 1, agua: 2, pesos: 1, suplementos: 1, tomas: 2, metas: 1, recetas: 0, menu: 0 });
     expect(j.distintos).toBe(0);
   });
   it('lo de aquí manda y no se duplica nada', () => {

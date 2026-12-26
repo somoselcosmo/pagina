@@ -182,7 +182,7 @@ export function ejemploComida(hoy, alimentos) {
   }
   const cuando = `${correr(hoy, -42)}T12:00:00.000Z`;
   return {
-    version: 1,
+    version: 2,
     permiso: cuando,
     permisoPeso: cuando,
     cuerpo: { sexo: 'hombre', nacimiento: '1994-05-17', alturaCm: 172, pesoKg: 77, actividad: 'ligero', objetivo: 'bajar', ritmo: 'despacio' },
@@ -197,6 +197,23 @@ export function ejemploComida(hoy, alimentos) {
     pesos,
     suplementos: [{ id: 'su-1', nombre: 'Creatina', cantidad: '5 g' }, { id: 'su-2', nombre: 'Vitamina D', cantidad: '1 cápsula' }],
     tomas,
+    cocina: {
+      menu: {
+        [correr(hoy, -1)]: [{ receta: 'sancocho', personas: 3, hecho: 'anotado', pedido: {} }],
+        [hoy]: [{ receta: 'ajiaco', personas: 3, hecho: '', pedido: {} }],
+        [correr(hoy, 1)]: [{ receta: 'frijoles', personas: 3, hecho: '', pedido: {} }],
+        [correr(hoy, 3)]: [{ receta: 're-1', personas: 3, hecho: '', pedido: {} }],
+      },
+      recetas: [
+        {
+          id: 're-1', nombre: 'Garbanzos con chorizo', personas: 4, sarten: false, kcal: 520,
+          lleva: [{ id: 'g1', texto: '1 libra de garbanzos' }, { id: 'g2', texto: '2 chorizos' }, { id: 'g3', texto: '1 cebolla cabezona' }, { id: 'g4', texto: 'sal al gusto' }],
+          pasos: [{ texto: 'Sofríe la cebolla y los chorizos.', minutos: 6, echa: ['g3', 'g2'] }, { texto: 'Echa los garbanzos ya blandos y la sal.', minutos: 15, echa: ['g1', 'g4'] }],
+        },
+      ],
+      casa: { sal: hoy, arroz: hoy },
+      personas: 3,
+    },
   };
 }
 

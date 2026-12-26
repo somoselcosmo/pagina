@@ -189,7 +189,7 @@ describe('traer datos de Mis Finanzas', () => {
     ['de Avocado sin nada', '{"app":"avocado","version":1}', /no tiene nada anotado/],
     ['de un Avocado más nuevo', '{"app":"avocado","version":5}', /Actualiza la app/],
     ['de una versión más nueva', '{"formato":"copia-de-modulos","version":3}', /Actualiza la app/],
-    ['con datos más nuevos adentro', '{"formato":"copia-de-modulos","version":2,"datos":{"alimentacion":{"version":2}}}', /Actualiza la app/],
+    ['con datos más nuevos adentro', '{"formato":"copia-de-modulos","version":2,"datos":{"alimentacion":{"version":3}}}', /Actualiza la app/],
     ['de Mis Finanzas, pero más nuevo', '{"version":3,"movimientos":[]}', /Actualiza la app/],
   ])('un archivo %s se rechaza con una explicación', (_, texto, mensaje) => {
     expect(() => leerArchivo(texto)).toThrow(ArchivoNoSirve);
@@ -345,7 +345,7 @@ describe('borrar datos de salud', () => {
     await alimentacion.cambiar((d) => ponerAgua(aceptar(d), HOY, 500));
     const texto = copiaDeAqui();
     await traer(leerArchivo(texto), 'reemplazar');
-    expect(antes.valor()).toMatchObject({ finanzas: { version: 2 }, alimentacion: { version: 1 } });
+    expect(antes.valor()).toMatchObject({ finanzas: { version: 2 }, alimentacion: { version: 2 } });
     await borrarDatos('alimentacion');
     expect(await leerCajon('alimentacion')).toBeUndefined();
     expect(antes.valor()).not.toHaveProperty('alimentacion');

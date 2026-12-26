@@ -1,8 +1,8 @@
 /*
  * Recorre todas las pantallas en varios tamaños de celular, con letra normal y grande, y
  * con datos exagerados. Busca cosas que se salen, textos cortados, botones muy pequeños
- * para el dedo y botones tapados. Las de Alimentación no van aquí: son las de Avocado, y
- * igual-a-avocado.mjs revisa que salgan iguales.
+ * para el dedo y botones tapados. De Alimentación solo va la Cocina: las demás son las de Avocado,
+ * e igual-a-avocado.mjs revisa que salgan iguales.
  */
 import { comoAvocado, ejemplo, ejemploAlmanaque, ejemploAnimo, ejemploCasa, ejemploComida, ejemploCompleto, ejemploEstanteria, ejemploHabitos, ejemploMercado, marcaDe, nota } from '../ejemplo.mjs';
 import { ALIMENTOS, correr, HOY, prueba } from './ayuda.mjs';
@@ -41,6 +41,7 @@ function exagerado() {
   return d;
 }
 
+const correrDia = (n) => new Date(Date.parse(`${HOY}T12:00:00Z`) + n * 864e5).toISOString().slice(0, 10);
 function comidaExagerada() {
   const d = structuredClone(comida);
   const nombre = 'Supercalifragilisticoespialidosamentedeliciosoconquesoyarroz';
@@ -54,7 +55,18 @@ function comidaExagerada() {
   );
   d.suplementos.push({ id: 'g-4', nombre: 'Multivitamínicoconmineralesyantioxidante', cantidad: '12345678901234567890' });
   for (const dia of Object.keys(d.tomas)) d.tomas[dia].push('g-4');
-  return { ...d, metaKcal: 6000, metaAguaMl: 5000, agua: { ...d.agua, [HOY]: 9750 }, pesos: { ...d.pesos, [HOY]: 399.9 } };
+  const palabra = nombre.slice(0, 50);
+  const receta = (id, suyo, x) => ({
+    id, nombre: suyo, personas: 1, sarten: false, kcal: 5000, lleva: Array.from({ length: 14 }, (_, i) => ({ id: `r${i}`, texto: i % 2 ? `${nombre}ycilantropicado`.slice(0, 80) : `99 libras de ${nombre.slice(0, 40)} con cáscara` })),
+    pasos: [{ texto: 'Pica todo muy menudito y déjalo listo en la tabla, porque esto va rápido y no hay tiempo de estar buscando nada en la nevera. '.repeat(3).slice(0, 300), minutos: 600, echa: ['r0', 'r1', 'r2', 'r3', 'r4', 'r5', 'r6'] }, { texto: nombre.repeat(5), minutos: 0, echa: ['r7'] }], ...x,
+  });
+  const enMenu = (r) => ({ receta: r, personas: 10, hecho: '', pedido: {} });
+  const cocina = {
+    menu: { [HOY]: ['g-r1', 'g-r2', 'ajiaco', 'frijoles'].map(enMenu), [correrDia(1)]: ['frijoles', 'g-r1'].map(enMenu), [correrDia(2)]: [enMenu('g-r2')], [correrDia(3)]: ['mojarra', 'sudado', 'lentejas', 'sancocho', 'crema'].map(enMenu) },
+    recetas: [receta('g-r1', palabra), receta('g-r2', 'Arroz con pollo de la abuela con mucha verdura y p', { sarten: true, pasos: [] })],
+    casa: { papa: HOY }, personas: 10,
+  };
+  return { ...d, cocina, metaKcal: 6000, metaAguaMl: 5000, agua: { ...d.agua, [HOY]: 9750 }, pesos: { ...d.pesos, [HOY]: 399.9 } };
 }
 
 function mercadoExagerado() {
@@ -169,7 +181,7 @@ function estanteriaExagerada() {
  */
 function revisar([SE_DESLIZA, soloEncimados]) {
   const malas = new Set();
-  const capa = [...document.querySelectorAll('.hoja-fondo:not(.saliendo) .hoja')].at(-1) ?? document.querySelector('.app');
+  const capa = [...document.querySelectorAll('.hoja-fondo:not(.saliendo) .hoja')].at(-1) ?? [...document.querySelectorAll('.co-llena:not([inert])')].at(-1) ?? document.querySelector('.co-cocina') ?? document.querySelector('.app');
   const marco = capa.getBoundingClientRect();
   const nombre = (el) => `<${el.tagName.toLowerCase()} class="${el.className?.baseVal ?? el.className}"> «${(el.getAttribute('aria-label') || el.textContent || '').trim().slice(0, 50)}»`;
   const seVe = (el) => {
@@ -181,8 +193,8 @@ function revisar([SE_DESLIZA, soloEncimados]) {
   if (document.scrollingElement.scrollWidth > innerWidth + 1) malas.add('la página se corre hacia los lados');
 
   for (const el of soloEncimados ? [] : todos) {
-    // Esos se corren hacia los lados. El cuadro del trapo y los dibujos de El almanaque recortan lo suyo.
-    if (el.parentElement.closest('.filtros, .v-oficios, .t-cuadro, .al-paisaje, .al-tendedero')) continue;
+    // Esos se corren hacia los lados. El cuadro del trapo, los dibujos de El almanaque y las cocas del menú recortan lo suyo.
+    if (el.parentElement.closest('.filtros, .co-chips, .v-oficios, .t-cuadro, .al-paisaje, .al-tendedero, .co-dentro')) continue;
     const r = el.getBoundingClientRect();
     if (r.right > marco.right + 1 || r.left < marco.left - 1) malas.add(`se sale de la pantalla: ${nombre(el)}`);
     const textos = [...el.childNodes].filter((n) => n.nodeType === 3 && n.textContent.trim());
@@ -196,7 +208,7 @@ function revisar([SE_DESLIZA, soloEncimados]) {
     // Una palabra de las que caben en un renglón no se parte en dos.
     for (const t of textos) {
       for (const { 0: palabra, index } of t.textContent.matchAll(/[\p{L}\p{N}]+/gu)) {
-        if (palabra.length > 20) continue; // esas no caben
+        if (palabra.length > 20 || (palabra.length > 11 && getComputedStyle(el).hyphens === 'auto')) continue; // esas no caben, o se parten con su guion
         const rango = document.createRange();
         rango.setStart(t, index);
         rango.setEnd(t, index + palabra.length);
@@ -277,10 +289,10 @@ function revisar([SE_DESLIZA, soloEncimados]) {
     const r = el.getBoundingClientRect();
     if (r.height < 43.5 || r.width < 43.5) malas.add(`muy pequeño para el dedo: ${nombre(el)} (${Math.round(r.width)}×${Math.round(r.height)})`);
     // ¿Hay algo encima? Solo si su centro está dentro de la parte que se ve.
-    const caja = el.closest(SE_DESLIZA)?.getBoundingClientRect() ?? { top: 0, bottom: innerHeight };
+    const caja = (el.closest('.co-tabla') ?? el.closest(SE_DESLIZA))?.getBoundingClientRect() ?? { top: 0, bottom: innerHeight };
     const [x, y] = [r.left + r.width / 2, r.top + r.height / 2];
     if (y <= caja.top + 1 || y >= Math.min(caja.bottom, moneda ?? caja.bottom) - 1) continue;
-    const deLado = el.closest('.filtros, .v-oficios')?.getBoundingClientRect(); // lo que falta por correr hacia un lado no se ve
+    const deLado = el.closest('.filtros, .co-chips, .v-oficios')?.getBoundingClientRect(); // lo que falta por correr hacia un lado no se ve
     if (deLado && (x <= deLado.left || x >= deLado.right)) continue;
     const encima = document.elementFromPoint(x, y);
     if (pegado.has(encima) && (lista?.scrollTop > 4 || sePuedeBajar)) continue; // va pasando por debajo del título de su día
@@ -288,7 +300,7 @@ function revisar([SE_DESLIZA, soloEncimados]) {
   }
 
   // Lo de abajo siempre a la vista.
-  for (const el of capa.querySelectorAll('.hoja-pie button, .barra-abajo button, .pie-fijo button')) {
+  for (const el of capa.querySelectorAll('.hoja-pie button, .barra-abajo button, .pie-fijo button, .co-pie button')) {
     if (el.closest('[inert]')) continue;
     const r = el.getBoundingClientRect();
     if (r.bottom > innerHeight + 1 || r.top < 0) malas.add(`no se ve completo: ${nombre(el)}`);
@@ -310,7 +322,7 @@ const VARIANTES = [
 ];
 
 /** Lo que se desliza hacia abajo en cada pantalla. */
-const SE_DESLIZA = '.hoja-cuerpo, .contenido';
+const SE_DESLIZA = '.hoja-cuerpo, .contenido, .co-rueda';
 
 /** Lo que comparten los recorridos: mirar cada pantalla, moverse y, al final, decir los problemas. */
 async function recorrer({ p, sinHoja }, letra) {
@@ -335,7 +347,7 @@ async function recorrer({ p, sinHoja }, letra) {
   const quieto = async () => {
     await p.waitForTimeout(60);
     // El cielo de Ánimo, la ropa de La casa y lo de El almanaque se mueven un rato, y no corren nada de su sitio.
-    await p.waitForFunction(() => !document.querySelector('button:active') && !document.getAnimations().some((a) => a.playState === 'running' && !a.effect.target?.closest('.a-cielo, .a-abrigo') && !(a.effect.target?.closest('.o-casa, .al-contenido') && a.effect.getComputedTiming().endTime === Infinity)));
+    await p.waitForFunction(() => !document.querySelector('button:active') && !document.getAnimations().some((a) => a.playState === 'running' && !a.effect.target?.closest('.a-cielo, .a-abrigo, .co-vapor, .co-fogon') && !(a.effect.target?.closest('.o-casa, .al-contenido') && a.effect.getComputedTiming().endTime === Infinity)));
   };
   return {
     async mirar(donde) {
@@ -369,6 +381,84 @@ async function recorrer({ p, sinHoja }, letra) {
 async function escogerCopia(p, suyo) {
   await p.locator('input[type=file]').setInputFiles({ name: 'avocado-copia.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(comoAvocado(suyo, `${HOY}T12:00:00.000Z`))) });
   await p.getByText('Esto trae tu copia de Avocado').waitFor();
+}
+
+/** La Cocina, dentro de Alimentación. */
+async function deCocina(t, letra) {
+  const { p, tocar, boton, atras } = t;
+  const { mirar, subir, cerrar, terminar } = await recorrer(t, letra);
+  const parte = (n) => p.locator('.co-arriba').getByRole('button', { name: n }).tap();
+  await tocar('Abrir Alimentación');
+  await p.locator('#root nav').getByRole('button', { name: 'Cocina', exact: true }).tap();
+  await mirar('El menú');
+  await subir();
+  await p.locator('.co-hoy .co-abre').tap();
+  await mirar('Un día del menú');
+  await tocar('Otro plato');
+  await mirar('Escoger un plato');
+  await tocar('Ya no');
+  await parte('Recetas');
+  await mirar('Recetas');
+  await subir();
+  await tocar('Con lo que tengo');
+  await mirar('Con lo que tengo');
+  await subir();
+  await tocar(/^En tu casa hay/);
+  await mirar('Lo que hay en mi casa');
+  await cerrar();
+  await p.getByLabel('Buscar recetas').fill('nada que ver');
+  await mirar('Buscar sin suerte');
+  await p.getByLabel('Buscar recetas').fill('');
+  await tocar('Las mías');
+  await mirar('Las mías');
+  await subir();
+  await p.locator('.co-platos button').first().tap();
+  await mirar('Una receta mía');
+  await tocar('Al menú');
+  await mirar('Qué día se cocina');
+  await cerrar();
+  await tocar('Cambiarla');
+  await mirar('Cambiar una receta');
+  await atras();
+  await p.locator('.co-escribir').waitFor({ state: 'detached' });
+  await atras();
+  await tocar('Escribir una receta mía');
+  await mirar('Escribir una receta');
+  await tocar('Cerrar');
+  await parte(/^Comprar/);
+  await mirar('Lo que falta');
+  await tocar(/^Pasar/);
+  await p.locator('.aviso').waitFor();
+  await p.locator('.aviso').waitFor({ state: 'detached', timeout: 8000 });
+  await mirar('Lo que ya se pidió');
+  // Se cocina el primer plato del día, y en datos exagerados es una receta propia con de todo.
+  await parte('Menú');
+  await p.locator('.co-hoy .co-abre').tap();
+  await tocar(/^Cocinar/);
+  const sigue = p.locator('.co-sigue');
+  for (let paso = 1; ; paso++) {
+    await mirar(`Cocinando, paso ${paso}`);
+    const faltan = p.locator('.co-tabla button:enabled');
+    while (await faltan.count()) {
+      await faltan.first().tap();
+      await p.waitForFunction(() => !document.querySelector('.co-volando'));
+    }
+    if (await p.locator('.co-perilla').count()) {
+      await mirar(`Cocinando, el reloj del paso ${paso}`);
+      await p.locator('.co-perilla').tap();
+      await mirar(`Cocinando, el reloj del paso ${paso} andando`);
+    }
+    if ((await sigue.innerText()) === 'Servir') break;
+    await sigue.tap();
+  }
+  await sigue.tap();
+  await mirar('Servir');
+  await cerrar();
+  await tocar('Salir de cocinar');
+  await subir();
+  await mirar('El menú, con algo en la olla');
+  await boton(/^Dejar de cocinar/).tap();
+  terminar();
 }
 
 /** Lo que hay por fuera de los módulos, y Finanzas. */
@@ -1035,6 +1125,7 @@ for (const [tamano, medidas] of TAMANOS) {
   for (const [variante, lleno, letra] of VARIANTES) {
     const opciones = { ...medidas, tema: letra === 16 ? 'light' : 'dark' };
     prueba(`Finanzas en ${tamano}${variante}`, { ...opciones, ...lleno }, (t) => finanzas(t, letra));
+    prueba(`La Cocina en ${tamano}${variante}`, { ...opciones, ...lleno, comida: { ...comida, cocina: lleno.comida.cocina }, ajustes: undefined }, (t) => deCocina(t, letra));
     prueba(`Mercado en ${tamano}${variante}`, { ...opciones, ...lleno }, (t) => deMercado(t, letra));
     prueba(`Hábitos en ${tamano}${variante}`, { ...opciones, ...lleno }, (t) => deHabitos(t, letra));
     prueba(`Ánimo en ${tamano}${variante}`, { ...opciones, ...lleno }, (t) => deAnimo(t, letra));

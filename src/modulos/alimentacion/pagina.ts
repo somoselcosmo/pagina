@@ -1,4 +1,5 @@
 import css from './avocado/estilos.css?inline';
+import deLaCocina from './cocina/cocina.css?inline';
 
 /*
  * Avocado fue hecho para ser toda la página: pone sus reglas en `body`, corre la ventana completa y usa los
@@ -6,8 +7,11 @@ import css from './avocado/estilos.css?inline';
  * lo de la app se esconde, con sus estilos, y al salir vuelve.
  */
 
-const estilos = new CSSStyleSheet();
-estilos.replaceSync(css);
+const [estilos, cocina] = [css, deLaCocina].map((texto) => {
+  const hoja = new CSSStyleSheet();
+  hoja.replaceSync(texto);
+  return hoja;
+});
 
 // Su letra se abre desde ya, con la app: así, al entrar, las palabras no cambian de forma un momento después.
 const siempre = new CSSStyleSheet();
@@ -31,14 +35,14 @@ export function prestarPagina(lugar: HTMLElement) {
   });
   vigia.observe(document.head, { childList: true });
   quitar();
-  document.adoptedStyleSheets.push(estilos);
+  document.adoptedStyleSheets.push(estilos, cocina);
   for (const parte of deLaApp()) parte.hidden = true;
   document.body.append(lugar);
   return () => {
     vigia.disconnect();
     lugar.remove();
     for (const parte of deLaApp()) parte.hidden = false;
-    document.adoptedStyleSheets = document.adoptedStyleSheets.filter((hoja) => hoja !== estilos);
+    document.adoptedStyleSheets = document.adoptedStyleSheets.filter((hoja) => hoja !== estilos && hoja !== cocina);
     ponerEstilosDeLaApp(true);
     window.scrollTo(0, 0);
   };

@@ -1,8 +1,9 @@
 import type { Alimento, Perfil, Pesos, Registro, Ritmo, Suplemento as SuplementoDeAvocado, Tomas } from './avocado/lib/tipos';
+import type { DatosCocina } from './cocina/tipos';
 
 export type { Alimento, Comida, Nutrientes, Perfil, Porcion, Registro } from './avocado/lib/tipos';
 
-/** Los datos del módulo de Alimentación: los de Avocado, juntos en un solo cajón. El nombre de la persona va en los ajustes de la app. */
+/** Los datos del módulo de Alimentación: los de Avocado y los de la Cocina, juntos en un solo cajón. El nombre de la persona va en los ajustes de la app. */
 
 /** Lo que pide la fórmula para calcular la meta. */
 export interface Cuerpo extends Omit<Perfil, 'nombre' | 'metaManualKcal' | 'metaAguaMl'> {
@@ -18,7 +19,8 @@ export interface Suplemento extends SuplementoDeAvocado {
 export type PorDia<T> = Record<string, T>;
 
 export interface DatosAlimentacion {
-  version: 1;
+  /** La 2 trae la Cocina */
+  version: 2;
   /** Desde cuándo se guarda lo que come, o ''. Son datos de salud. */
   permiso: string;
   /** Desde cuándo se guarda también su peso y lo demás de su cuerpo, o ''. */
@@ -40,6 +42,8 @@ export interface DatosAlimentacion {
   suplementos: Suplemento[];
   /** Los suplementos marcados cada día, por id */
   tomas: Tomas;
+  /** El menú y las recetas. Avocado no se entera de esto */
+  cocina: DatosCocina;
 }
 
 /** Lo que se acepta en cada campo: caben todos los valores que deja poner Avocado. */

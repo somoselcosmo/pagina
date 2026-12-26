@@ -2,6 +2,7 @@ import { DatosMasNuevos } from '../../base/cajon';
 import { lista, numero, objeto, repartidorDeIds, texto, type Suelto } from '../../base/crudo';
 import { esFecha } from '../../base/fechas';
 import { limpiar } from '../../base/formato';
+import { cocinaVacia, leerCocina } from './cocina/leer';
 import {
   dentro, LIMITES, type Alimento, type Cuerpo, type DatosAlimentacion, type Nutrientes, type PorDia, type Registro, type Suplemento,
 } from './tipos';
@@ -13,7 +14,7 @@ import {
  */
 
 /** Cuántas cosas del archivo venían dañadas y se dejaron por fuera. */
-export type Descartados = Record<'registros' | 'propios' | 'agua' | 'pesos' | 'suplementos', number>;
+export type Descartados = Record<'registros' | 'propios' | 'agua' | 'pesos' | 'suplementos' | 'recetas', number>;
 
 export interface Leido {
   datos: DatosAlimentacion;
@@ -142,7 +143,7 @@ const enLimites = (x: unknown, limites: readonly [number, number]) => (typeof x 
 
 /** Lo que tienen igual los datos de esta app y las copias de Avocado. */
 function leerDiario(d: Suelto, propios: unknown) {
-  const descartados: Descartados = { registros: 0, propios: 0, agua: 0, pesos: 0, suplementos: 0 };
+  const descartados: Descartados = { registros: 0, propios: 0, agua: 0, pesos: 0, suplementos: 0, recetas: 0 };
   const contar = (cual: keyof Descartados) => () => void descartados[cual]++;
   /** Lee uno por uno; lo que no sirve se cuenta. */
   const cada = <T>(crudos: unknown, cual: keyof Descartados, leer: (x: unknown) => T | null): T[] =>
@@ -169,17 +170,18 @@ function leerDiario(d: Suelto, propios: unknown) {
 
 export function leerAlimentacion(crudo: unknown): Leido {
   const d = objeto(crudo);
-  if (numero(d.version) > 1) throw new DatosMasNuevos();
+  if (numero(d.version) > 2) throw new DatosMasNuevos();
   const { diario, descartados } = leerDiario(d, d.propios);
   return {
     datos: {
-      version: 1,
+      version: 2,
       permiso: texto(d.permiso),
       permisoPeso: texto(d.permisoPeso),
       cuerpo: leerCuerpo(d.cuerpo),
       metaKcal: enLimites(d.metaKcal, LIMITES.metaKcal),
       metaAguaMl: leerMl(d.metaAguaMl),
       ...diario,
+      cocina: leerCocina(d.cocina, () => void descartados.recetas++),
     },
     descartados,
   };
@@ -200,13 +202,14 @@ export function leerAvocado(crudo: unknown): Leido {
   const { diario, descartados } = leerDiario(d, d.alimentosPropios);
   return {
     datos: {
-      version: 1,
+      version: 2,
       permiso: '',
       permisoPeso: '',
       cuerpo: leerCuerpo(perfil),
       metaKcal: enLimites(perfil.metaManualKcal, LIMITES.metaKcal),
       metaAguaMl: leerMl(perfil.metaAguaMl),
       ...diario,
+      cocina: leerCocina(undefined),
     },
     descartados,
   };
@@ -215,7 +218,7 @@ export function leerAvocado(crudo: unknown): Leido {
 /** No hay nada anotado (aunque ya haya aceptado guardar sus datos). */
 export const estaVacio = (d: DatosAlimentacion) =>
   !d.registros.length && !d.propios.length && !d.suplementos.length && !d.cuerpo && !d.metaKcal && !d.metaAguaMl &&
-  [d.agua, d.pesos, d.tomas].every((x) => Object.keys(x).length === 0);
+  [d.agua, d.pesos, d.tomas].every((x) => Object.keys(x).length === 0) && cocinaVacia(d.cocina);
 
 /** Hay algo de lo que pide el permiso aparte: el peso y lo demás del cuerpo. */
 export const tienePeso = (d: DatosAlimentacion) => !!d.cuerpo || Object.keys(d.pesos).length > 0;

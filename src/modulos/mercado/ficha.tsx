@@ -9,6 +9,7 @@ import { juntar } from './juntar';
 import { estaVacio, leerMercado, type Descartados } from './leer';
 import { enPartes, filasTotales, loQueHay } from './paraTraer';
 import './porFuera.css';
+import { recibe } from './recibe';
 import type { DatosMercado } from './tipos';
 
 export const ficha: Ficha<DatosMercado, Descartados> = {
@@ -37,6 +38,7 @@ export const ficha: Ficha<DatosMercado, Descartados> = {
   leer: leerMercado,
   vacio: estaVacio,
   comparte,
+  recibe,
 
   juntar,
   loNuevo: ({ nuevos }) => enPartes(nuevos as Record<'cosas' | 'compras', number>),

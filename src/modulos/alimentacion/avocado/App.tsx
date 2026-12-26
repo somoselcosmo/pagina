@@ -20,7 +20,7 @@ import Ajustes from './componentes/Ajustes';
 import Agregar from './componentes/Agregar';
 import DetalleAlimento from './componentes/DetalleAlimento';
 import Hoja from './componentes/Hoja';
-import BarraNavegacion, { type Pestana } from './componentes/BarraNavegacion';
+import BarraNavegacion, { type Pestana } from '../cocina/BarraNavegacion';
 import { ProveedorAvisos, useAviso } from './componentes/aviso';
 
 export default function App() {

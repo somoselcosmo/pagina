@@ -12,7 +12,7 @@ import { aMedias, entender, type Entendido } from '../entender';
 import Dibujo from '../Dibujo';
 import { cuanto, PASILLOS, pasilloDe } from '../pasillos';
 import Pastillas from '../Pastillas';
-import { raiz } from '../raiz';
+import { raiz } from '../../../base/raiz';
 import { deTodasLasCasas, loDeSiempre, loQueMasComes } from '../sugerencias';
 import { TODO } from '../surtido';
 import type { Pasillo } from '../tipos';

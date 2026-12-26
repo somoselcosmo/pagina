@@ -1,6 +1,6 @@
 import type { CSSProperties, ReactNode } from 'react';
 import { DibujoPasillo } from '../dibujos/Bolsa';
-import { raiz } from './raiz';
+import { raiz } from '../../base/raiz';
 import { buscarEnSurtido } from './surtido';
 import type { Pasillo } from './tipos';
 

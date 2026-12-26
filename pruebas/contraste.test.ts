@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import css from '../src/estilos/base.css?raw';
 import deTodos from '../src/estilos/colores.css?raw';
 import deAvocado from '../src/modulos/alimentacion/avocado/estilos.css?raw';
+import deCocina from '../src/modulos/alimentacion/cocina/cocina.css?raw';
 import porFuera from '../src/modulos/alimentacion/porFuera.css?raw';
 import papel from '../src/modulos/almanaque/estilos/papel.css?raw';
 import { CIELOS } from '../src/modulos/almanaque/paisajes';
@@ -26,7 +27,7 @@ import deMercado from '../src/modulos/mercado/porFuera.css?raw';
 
 /*
  * Que todo se pueda leer, en claro y en oscuro: 4,5 a 1 para textos y 3 a 1 para barras y bordes (WCAG AA).
- * De Alimentación solo se mira lo que sale en Inicio y en la Tienda: por dentro es Avocado, sin cambios.
+ * De Alimentación se mira lo que sale en Inicio y en la Tienda, y la Cocina. Lo demás, por dentro, es Avocado sin cambios.
  */
 
 type Colores = Record<string, string>;
@@ -68,6 +69,23 @@ const claro: Colores = { ...bloque(css, ':root {'), blanco: '#ffffff' };
 const oscuro: Colores = { ...claro, ...bloque(css, ":root[data-tema='oscuro'] {") };
 medir('claro', claro, TEXTOS, FORMAS);
 medir('oscuro', oscuro, TEXTOS, FORMAS);
+
+// ---------- La Cocina, con los colores de Avocado ----------
+
+const TEXTOS_COCINA: Pares = [
+  ['texto', 'co-peltre'], ['suave', 'co-peltre'], ['principal-texto', 'co-peltre'], ['sobre-principal', 'principal'], ['texto', 'pulpa'],
+  ['co-sobre-madera', 'co-madera'], ['co-sobre-madera', 'co-madera-luz'], ['texto', 'co-baldosa'], ['suave', 'co-baldosa'], ['principal-texto', 'fondo'],
+];
+const FORMAS_COCINA: Pares = [
+  ['co-peltre-raya', 'co-peltre'], ['co-peltre-raya', 'co-baldosa'], ['co-metal-raya', 'co-baldosa'], ['principal-texto', 'co-baldosa'],
+];
+const cocinaClara: Colores = { ...bloque(deAvocado, ':root {'), ...bloque(deCocina, ':root {') };
+const cocinaOscura: Colores = { ...cocinaClara, ...bloque(deAvocado, ":root[data-tema='oscuro'] {"), ...bloque(deCocina, "\n:root[data-tema='oscuro'] {") };
+medir('la Cocina, claro', cocinaClara, TEXTOS_COCINA, FORMAS_COCINA);
+medir('la Cocina, oscuro', cocinaOscura, TEXTOS_COCINA, FORMAS_COCINA);
+it('la Cocina se ve igual si el oscuro lo pide el celular o la persona', () => {
+  expect(bloque(deCocina, ":root:not([data-tema='claro']) {")).toEqual(bloque(deCocina, "\n:root[data-tema='oscuro'] {"));
+});
 
 // ---------- Finanzas ----------
 

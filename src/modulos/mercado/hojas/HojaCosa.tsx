@@ -11,7 +11,7 @@ import { useMercado } from '../contexto';
 import { precioDe } from '../cuentas';
 import Dibujo from '../Dibujo';
 import { cuanto, enOtraUnidad, esMenuda, PASILLOS, pasilloDe, seguida, sinDecir, UNIDADES } from '../pasillos';
-import { raiz } from '../raiz';
+import { raiz } from '../../../base/raiz';
 import { LARGO, type Cosa, type Unidad } from '../tipos';
 
 const OPCIONES = (Object.entries(UNIDADES) as [Unidad, [string, string]][]).map(([valor, [una]]) => ({ valor, texto: mayuscula(una) || 'Unidad' }));

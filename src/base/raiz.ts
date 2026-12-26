@@ -1,4 +1,4 @@
-import { sinTildes } from '../../base/formato';
+import { sinTildes } from './formato';
 
 /** Palabras que no cambian lo que es: «crema para manos» es crema de manos. */
 const NO_DICEN = new Set(['de', 'del', 'la', 'el', 'las', 'los', 'para', 'con', 'en', 'al']);

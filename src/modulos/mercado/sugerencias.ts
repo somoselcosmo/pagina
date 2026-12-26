@@ -2,7 +2,7 @@ import { diasEntre, sumarDias } from '../../base/fechas';
 import type { Asuntos } from '../asuntos';
 import type { Entendido } from './entender';
 import { enOtraUnidad } from './pasillos';
-import { raiz } from './raiz';
+import { raiz } from '../../base/raiz';
 import { buscarEnSurtido } from './surtido';
 import type { Comprado, DatosMercado } from './tipos';
 

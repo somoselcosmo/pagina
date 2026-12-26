@@ -4,7 +4,7 @@ import type { Encargo, Encargos } from './asuntos';
 import { MODULOS, type Modulo } from './catalogo';
 
 /*
- * Los encargos: un módulo le pide a otro que anote algo, como el gasto de una compra. Mirar lo de otro es por la
+ * Los encargos: un módulo le pide a otro que anote algo, como el gasto de una compra o lo que falta para cocinar. Mirar lo de otro es por la
  * cartelera (cartelera.ts); esto es para cuando la persona pide que algo quede en los dos.
  *
  * - Nadie entra a los datos de otro: quien recibe el encargo lo anota él mismo (su recibe.ts).
@@ -32,6 +32,7 @@ export async function encargar<D, E extends Encargo>(mio: Cajon<D>, cambio: (d: 
   const otro = quien(que, ajustes.valor().modulos);
   if (!otro) throw new Error(`No hay un módulo agregado que reciba «${que}»`);
   const { anotar, quitar } = otro.recibe![que]!;
-  await enLosDos(mio, cambio, otro, (d) => anotar(d, x));
-  return (alReves) => enLosDos(mio, alReves, otro, (d) => quitar(d, x.id));
+  let [antes, despues]: unknown[] = [];
+  await enLosDos(mio, cambio, otro, (d) => (despues = anotar((antes = d), x)));
+  return (alReves) => enLosDos(mio, alReves, otro, (d) => quitar(d, x, antes, despues));
 }

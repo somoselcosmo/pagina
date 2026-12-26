@@ -13,23 +13,26 @@ const creados = (n: number) => (n ? [cuantos(n, 'alimento creado por ti', 'alime
 const deAgua = (n: number) => (n ? [cuantos(n, 'día de agua', 'días de agua')] : []);
 const dePeso = (n: number) => (n ? [cuantos(n, 'peso', 'pesos')] : []);
 const suplementos = (n: number) => (n ? [cuantos(n, 'suplemento', 'suplementos')] : []);
+const recetas = (n: number) => (n ? [cuantos(n, 'receta tuya', 'recetas tuyas')] : []);
+const deMenu = (n: number) => (n ? [cuantos(n, 'día de menú', 'días de menú')] : []);
 
 /** Lo que el archivo agrega. */
 export const loNuevo = (n: Junta['nuevos']): string[] => [
   ...anotados(n.registros), ...creados(n.propios), ...deAgua(n.agua), ...dePeso(n.pesos), ...suplementos(n.suplementos),
   ...(n.tomas ? [cuantos(n.tomas, 'toma de un suplemento', 'tomas de suplementos')] : []),
   ...(n.metas ? [cuantos(n.metas, 'meta', 'metas')] : []),
+  ...recetas(n.recetas), ...deMenu(n.menu),
 ];
 
 /** Lo que venía dañado y no se puede traer. */
 export const loDanado = (d: Descartados): string[] => [
-  ...anotados(d.registros), ...creados(d.propios), ...deAgua(d.agua), ...dePeso(d.pesos), ...suplementos(d.suplementos),
+  ...anotados(d.registros), ...creados(d.propios), ...deAgua(d.agua), ...dePeso(d.pesos), ...suplementos(d.suplementos), ...recetas(d.recetas),
 ];
 
 /** Todo lo que hay guardado, para decir qué se borra. */
 export function loQueHay(d: DatosAlimentacion): string[] {
   const t = totales(d);
-  return [...anotados(t.registros), ...creados(t.propios), ...deAgua(t.agua), ...dePeso(t.pesos), ...suplementos(t.suplementos)];
+  return [...anotados(t.registros), ...creados(t.propios), ...deAgua(t.agua), ...dePeso(t.pesos), ...suplementos(t.suplementos), ...recetas(t.recetas), ...deMenu(t.menu)];
 }
 
 export function filasTotales(d: DatosAlimentacion, hoy: string): [string, string][] {
@@ -49,5 +52,7 @@ export function filasTotales(d: DatosAlimentacion, hoy: string): [string, string
     ['Días con agua', o(t.agua)],
     ['Pesos', o(t.pesos)],
     ['Suplementos', o(t.suplementos)],
+    ['Recetas tuyas', o(t.recetas)],
+    ['Días con menú', o(t.menu)],
   ];
 }

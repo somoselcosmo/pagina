@@ -16,6 +16,6 @@ export const recibe: Recibe<DatosFinanzas> = {
         nota: limpiar(nota).slice(0, LARGO.nota),
         ...(cuenta !== PRINCIPAL && d.cuentas.some((c) => c.id === cuenta) && { cuenta }),
       }),
-    quitar: quitarMovimiento,
+    quitar: (d, { id }) => quitarMovimiento(d, id),
   },
 };

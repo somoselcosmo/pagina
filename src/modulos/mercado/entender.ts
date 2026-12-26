@@ -1,7 +1,7 @@
 import { mayuscula } from '../../base/fechas';
 import { limpiar, sinTildes } from '../../base/formato';
 import { enOtraUnidad, esMenuda, PASILLOS, sinDecir } from './pasillos';
-import { raiz } from './raiz';
+import { raiz } from '../../base/raiz';
 import { buscarEnSurtido, esDelSurtido } from './surtido';
 import { LARGO, type Cosa, type Pasillo, type Unidad } from './tipos';
 
