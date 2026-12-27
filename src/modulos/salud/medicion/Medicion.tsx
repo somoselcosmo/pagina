@@ -1,6 +1,5 @@
 /* La medición guiada, un paso a la vez. Cada medida se guarda al terminarla: si se sale a la mitad, lo que ya se midió queda. */
 import { useEffect, useRef, useState } from 'react';
-import { useSinApagarse } from '../../../base/despierta';
 import Icono from '../../../piezas/Icono';
 import { medir } from '../cambios';
 import { useSalud } from '../contexto';
@@ -14,8 +13,6 @@ const LISTO = 'Quedaron tus medidas de hoy';
 
 export default function Medicion({ ids }: { ids: Id[] }) {
   const { datos, hoy, tapar, ir, cambiar } = useSalud();
-  // En la silla y en la plancha nadie toca la pantalla: si se apaga, tampoco suena.
-  useSinApagarse();
   useEffect(() => callar, []);
   const [lista, setLista] = useState(ids);
   const [paso, setPaso] = useState(ids.length > 1 ? -1 : 0);

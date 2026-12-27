@@ -1,5 +1,5 @@
 /* La semana de antes y esta, como una carrera contra uno mismo. Lo largo de cada estela son los minutos. */
-import { useEffect, useId, useMemo, useRef, useState, type CSSProperties } from 'react';
+import { useId, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { sinMovimiento } from '../../base/movimiento';
 import { camino, type Camino } from './camino';
 import { cifra, minutos, type Dia } from './cuentas';
@@ -48,7 +48,7 @@ export default function Carrera({ antes, ahora, meta }: Props) {
   }, [w, antes, ahora, meta]);
 
   const [yo, otro, minYo, minOtro, raya] = [useRef<SVGGElement>(null), useRef<SVGGElement>(null), useRef<SVGTSpanElement>(null), useRef<SVGTSpanElement>(null), useRef<SVGRectElement>(null)];
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!plan) return;
     const svg = caja.current!.querySelector('svg')!;
     const lineas = [...svg.querySelectorAll<SVGPathElement>('.sa-estela path')];

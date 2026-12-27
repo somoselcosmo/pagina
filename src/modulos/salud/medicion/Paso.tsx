@@ -1,5 +1,6 @@
 /* Una medida, de principio a fin: se lee cómo es, corre el tiempo y queda el número. */
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { useSinApagarse } from '../../../base/despierta';
 import { conMetro, conPulso, laSilla, plancha, silla, type Actividad } from '../actividades';
 import { compara } from '../cuentas';
 import { Quieto } from '../Dibujo';
@@ -44,6 +45,8 @@ export default function Paso({ id, antes, ultimo, dice, alSeguir }: Props) {
   const [pocos, setPocos] = useState(false);
   const [toques, setToques] = useState(0);
   const empezo = useRef(0);
+  // En la silla y en la plancha nadie toca la pantalla: si se apaga, tampoco suena.
+  useSinApagarse(fase === 'cuenta' || fase === 'corre');
   const veces = antes?.n;
   const viva = useMemo((): Pick<Actividad, 'en' | 'cosas' | 'foto' | 'avanza' | 'soloEje'> => {
     const quieta = { foto: 0, avanza: 0, soloEje: true };

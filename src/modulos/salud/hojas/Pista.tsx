@@ -1,5 +1,5 @@
 /* Los minutos como una pista: se corre el cuerpo con el dedo hasta donde llegó. */
-import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
+import { useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import { sinMovimiento } from '../../../base/movimiento';
 import { ACTIVIDADES } from '../actividades';
 import { useDeLado } from '../deLado';
@@ -30,7 +30,8 @@ export default function Pista({ que, min, max, alMin }: { que: Que; min: number;
   const en = useMemo(() => (px: number) => Math.max(0, a.foto + (px - X0) / (ALTO * (a.avanza || 0.8))), [a]);
   const estela = useMemo(() => (cabe > 0 ? Array.from({ length: Math.floor(cabe / CADA) + 1 }, (_, i) => X0 + i * CADA).map((px) => ({ px, d: figura(a.en(en(px)), 2).estela.map((l) => curva(l, ALTO, px, PISO)).join('') })) : []), [cabe, a, en]);
 
-  useEffect(() => {
+  // Con «useLayoutEffect» se apaga en el mismo momento en que se quita el dibujo, sin alcanzar a pintar un cuadro de más.
+  useLayoutEffect(() => {
     if (!w) return;
     const meta = X0 + min * k;
     let id = 0;

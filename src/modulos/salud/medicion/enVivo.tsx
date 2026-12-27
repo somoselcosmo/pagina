@@ -1,5 +1,5 @@
 /* Lo que se ve mientras corre el tiempo de cada medida. */
-import { useEffect, useRef, useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import { useAncho } from '../Dibujo';
 import { pulsoDe } from '../cuentas';
 import { avisa } from './senal';
@@ -16,7 +16,7 @@ export interface Antes {
 function useCuadros(alCuadro: (s: number) => boolean | void) {
   const ultimo = useRef(alCuadro);
   ultimo.current = alCuadro;
-  useEffect(() => {
+  useLayoutEffect(() => {
     const desde = performance.now();
     let id = requestAnimationFrame(function cuadro() {
       if (!ultimo.current((performance.now() - desde) / 1000)) id = requestAnimationFrame(cuadro);

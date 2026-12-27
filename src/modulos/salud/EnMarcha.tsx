@@ -1,5 +1,5 @@
 /* Mientras me muevo: el tiempo grande y el cuerpo avanzando. El tiempo va con el reloj del celular: sigue aunque la app se cierre. */
-import { useEffect, useRef } from 'react';
+import { useLayoutEffect, useRef } from 'react';
 import { sinMovimiento } from '../../base/movimiento';
 import { useAviso } from '../../piezas/avisos';
 import Icono from '../../piezas/Icono';
@@ -37,7 +37,7 @@ export default function EnMarcha({ marcha }: { marcha: Marcha }) {
   const alto = Math.min(w * 0.56, piso / 1.26);
   const cabe = Math.max(meta, llevaba) * 1.3;
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!w) return;
     const a = ACTIVIDADES[que];
     if (motor.current?.caja !== `${w} ${h}`) motor.current = { caja: `${w} ${h}`, m: new Motor(g.current!, alto, w * 0.52, piso) };

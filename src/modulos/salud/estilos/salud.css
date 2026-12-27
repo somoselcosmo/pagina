@@ -197,6 +197,16 @@
   animation: sa-late calc(60s / 72) ease-out infinite;
 }
 
+/* En Inicio late dos veces y descansa. Adentro, descansa si nadie toca la pantalla (base/dormir.ts). */
+.tarjeta-modulo .sa-cuerpo .late {
+  animation-iteration-count: 2;
+}
+
+[data-dormida] .sa-cuerpo.yo .late,
+[data-dormida] .yo .sa-cuerpo .late {
+  animation: none;
+}
+
 @keyframes sa-late {
   0% {
     transform: scale(1);

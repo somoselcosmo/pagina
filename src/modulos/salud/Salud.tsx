@@ -1,5 +1,6 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useCajon } from '../../base/cajon';
+import { useSeDuerme } from '../../base/dormir';
 import { useGiro } from '../../base/movimiento';
 import { useColorDeBarra } from '../../base/tema';
 import { useHoy } from '../../base/useHoy';
@@ -95,9 +96,9 @@ export default function Salud({ vista: v, alCambiarVista, alSalir, anotar }: Pro
         </button>
         <h1>Salud</h1>
       </header>
-      <main className="contenido" key={vista} data-giro={giro}>
+      <Contenido key={vista} giro={giro}>
         {vista === 'mover' ? <Moverme /> : vista === 'medir' ? <Medirme /> : <Voy />}
-      </main>
+      </Contenido>
       <BarraAbajo etiqueta="Secciones de Salud" botones={SECCIONES} actual={vista} alIr={alCambiarVista} central={{ texto: 'Anotar', icono: 'mas', accion: () => abrir({ que: 'anotar' }) }} />
       {encima?.que === 'marcha' && datos.marcha && <EnMarcha marcha={datos.marcha} />}
       {encima?.que === 'medicion' && <Medicion ids={encima.ids} />}
@@ -110,5 +111,16 @@ export default function Salud({ vista: v, alCambiarVista, alSalir, anotar }: Pro
         return <HojaAnotar key={n} {...h} alCerrar={alCerrar} />;
       })}
     </Contexto>
+  );
+}
+
+/** El corazón late mientras alguien mire: si un rato nadie toca la pantalla, descansa. */
+function Contenido({ giro, children }: { giro?: string; children: ReactNode }) {
+  const yo = useRef<HTMLElement>(null);
+  useSeDuerme(yo);
+  return (
+    <main className="contenido" ref={yo} data-giro={giro}>
+      {children}
+    </main>
   );
 }

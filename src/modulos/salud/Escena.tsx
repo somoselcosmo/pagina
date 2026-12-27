@@ -1,5 +1,5 @@
 /* Un cuerpo haciendo algo. Al cambiar de actividad pasa de una a otra, la hace un momento y se queda quieto. */
-import { useEffect, useRef, type ReactNode } from 'react';
+import { useLayoutEffect, useRef, type ReactNode } from 'react';
 import { sinMovimiento } from '../../base/movimiento';
 import type { Actividad } from './actividades';
 import type { Cuerpo } from './cuerpo';
@@ -25,7 +25,7 @@ export default function Escena({ que, alto, cielo = 1.24, en = 0.5, sigue = fals
   const w = useAncho(caja);
   const piso = Math.round(alto * cielo);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!w) return;
     const motor = new Motor(g.current!, alto, w * en, piso);
     const foto = Math.max(0, que.foto);

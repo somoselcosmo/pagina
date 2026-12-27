@@ -42,7 +42,7 @@ export function leerSalud(crudo: unknown): { datos: DatosSalud; descartados: Des
     const x = objeto(y);
     const suyas = Object.fromEntries(IDS.flatMap((id) => (numero(x[id]) > 0 ? [[id, redondo(id, entre(x[id], TOPE[id]))]] : [])));
     // Dos del mismo día son una sola.
-    if (esDia(x.fecha) && Object.keys(suyas).length) tomas.set(x.fecha, { ...tomas.get(x.fecha), ...suyas, id: x.fecha, fecha: x.fecha });
+    if (esDia(x.fecha) && Object.keys(suyas).length) tomas.set(x.fecha, { id: x.fecha, fecha: x.fecha, ...tomas.get(x.fecha), ...suyas });
     else descartados.tomas++;
   }
 

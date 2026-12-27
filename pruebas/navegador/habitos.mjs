@@ -87,7 +87,7 @@ prueba('se escribe como se dice, se ve cómo va a quedar, y lo que se toca manda
   await campo(p).press('Enter');
   await sinHoja();
   const [h] = await lista(p);
-  igual([h.nombre, h.rato, h.forma, h.color, h.solo, h.planes], ['Trotar en el parque', 'noche', 'sol', 'dorado', '', [{ desde: HOY, dias: [], veces: 4, meta: 1 }]]);
+  igual([h.nombre, h.rato, h.forma, h.color, h.solo, h.planes], ['Trotar en el parque', 'noche', 'sol', 'dorado', 'ejercicio', [{ desde: HOY, dias: [], veces: 4, meta: 1 }]]);
   // El que sigue propone una flor de otro color.
   await tocar('Nuevo');
   await campo(p).fill('meditar');

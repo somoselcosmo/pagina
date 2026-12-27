@@ -1,6 +1,6 @@
 /* Cómo se mueve la app: lo que entra, lo que sale y lo que se llena. Que se vea, que no estorbe y que se pueda apagar. */
 import { mesDe, sumarMeses } from '../../src/base/fechas.ts';
-import { ejemplo, ejemploAlmanaque, ejemploAnimo, ejemploCasa, ejemploComida, ejemploEstanteria, ejemploHabitos, habitoDelAgua, ejemploMercado, nota } from '../ejemplo.mjs';
+import { ejemplo, ejemploAlmanaque, ejemploAnimo, ejemploCasa, ejemploComida, ejemploEstanteria, ejemploHabitos, habitoDelAgua, ejemploMercado, ejemploSalud, nota } from '../ejemplo.mjs';
 import { ALIMENTOS, arrastrar, cierto, correr, guardado, HOY, igual, prueba, sembrar, texto } from './ayuda.mjs';
 
 const comida = ejemploComida(HOY, ALIMENTOS);
@@ -11,6 +11,7 @@ const conAnimo = { animo: ejemploAnimo(HOY) };
 const conCasa = { casa: ejemploCasa(HOY) };
 const conAlmanaque = { almanaque: ejemploAlmanaque(HOY) };
 const conEstanteria = { estanteria: ejemploEstanteria(HOY) };
+const conSalud = { salud: ejemploSalud(HOY) };
 const ir = (p, n) => p.locator('nav').getByRole('button', { name: n, exact: true }).tap();
 const numero = (t) => Number(t.replace(/\./g, '').replace(/[−$\s]/g, (c) => (c === '−' ? '-' : '')));
 
@@ -29,11 +30,11 @@ const anotarLoQueDice = (p, donde) =>
 const loQueDijo = async (p) => (await p.evaluate(() => window.dijo)).map(numero);
 /**
  * Para usar dentro de la página. Las que ya terminaron pueden seguir en la lista: esas no se mueven. El cielo de Ánimo
- * y la lluvia que se ve al abrir el paraguas no cuentan, ni la ropa colgada de La casa, ni los dibujos de El almanaque:
- * se mueven un rato y se quedan quietos solos (abajo hay una prueba de cada uno).
+ * y la lluvia que se ve al abrir el paraguas no cuentan, ni la ropa colgada de La casa, ni los dibujos de El almanaque,
+ * ni el corazón de Salud: se mueven un rato y se quedan quietos solos (abajo hay una prueba de cada uno).
  */
 const preparar = (p) => p.evaluate(() => {
-  const suya = (a) => a.effect.target?.closest('.a-cielo, .a-abrigo') || (a.effect.target?.closest('.o-casa, .al-contenido') && a.effect.getComputedTiming().endTime === Infinity);
+  const suya = (a) => a.effect.target?.closest('.a-cielo, .a-abrigo') || (a.effect.target?.closest('.o-casa, .al-contenido, .late') && a.effect.getComputedTiming().endTime === Infinity);
   window.seMueven = () => document.getAnimations().filter((a) => a.playState === 'running' && !suya(a));
 });
 /** Nada abierto, nada a medio salir y todo se puede volver a tocar. */
@@ -147,6 +148,22 @@ for (const [id, nombre, conQue, boton, holgura] of [
   });
 }
 
+prueba('Salud también crece desde donde se tocó; sus dibujos son otros adentro, así que ninguno viaja', conSalud, async ({ p }) => {
+  await preparar(p);
+  const entra = await pasar(p, '[aria-label="Abrir Salud"]');
+  igual([entra.nueva, entra.vieja, entra.paso, entra.ancho, entra.sale], [['encima-aparece', 'encima-crece'], [], 'cambia', 0, undefined]);
+  igual(...entra.toque, 'de dónde sale');
+  await quieta(p);
+  await ir(p, 'Moverme');
+  await quieta(p);
+  await ir(p, 'Cómo voy');
+  await quieta(p);
+  const sale = await pasar(p);
+  igual([sale.nueva, sale.vieja, sale.paso, sale.ancho, sale.llega], [[], ['encima-se-va', 'encima-se-encoge'], 'cambia', 0, undefined]);
+  await quieta(p);
+  igual(await sinNombres(p), 0);
+});
+
 prueba('con la cortina cerrada, la cometa no sale volando: se vería cómo está el cielo', { animo: ejemploAnimo(HOY, { cortina: true }) }, async ({ p }) => {
   await preparar(p);
   await quieta(p);
@@ -247,7 +264,7 @@ prueba('al agregar un módulo su dibujo se pinta y al marranito le cae una moned
     }
     return va;
   };
-  const TODOS = [['finanzas', 'Finanzas'], ['alimentacion', 'Alimentación'], ['mercado', 'Mercado'], ['habitos', 'Hábitos'], ['animo', 'Ánimo'], ['casa', 'La casa'], ['almanaque', 'El almanaque'], ['estanteria', 'La estantería']];
+  const TODOS = [['finanzas', 'Finanzas'], ['alimentacion', 'Alimentación'], ['mercado', 'Mercado'], ['habitos', 'Hábitos'], ['animo', 'Ánimo'], ['casa', 'La casa'], ['almanaque', 'El almanaque'], ['estanteria', 'La estantería'], ['salud', 'Salud']];
   for (const [m, nombre] of TODOS) igual(await falta(m), 100, nombre);
   for (const [m, nombre] of TODOS) {
     const va = await alTocar(`Agregar ${nombre}`, m, 'puesto');
@@ -738,6 +755,23 @@ prueba('en El almanaque, el dibujo del mes y la semana colgada se quedan quietos
     await p.locator(toque).first().tap();
     igual(await p.locator('.al-contenido[data-dormida]').count(), 0);
     if (donde === '.al-tendedero') cierto((await seMueven(donde)) > 1, 'la semana no despertó');
+  }
+});
+
+prueba('en Salud, el corazón descansa si nadie toca, y con un toque vuelve; en Inicio late dos veces y ya', { ...conSalud, antesDeAbrir: (p) => p.clock.install() }, async ({ p, tocar }) => {
+  const laten = () => p.evaluate(() => document.getAnimations().filter((a) => a.playState === 'running' && a.animationName === 'sa-late').map((a) => a.effect.getComputedTiming().iterations));
+  igual((await laten()).every((n) => n === 2), true);
+  await tocar('Abrir Salud');
+  for (const donde of ['.sa-carrera', '.sa-ahora']) {
+    if (donde === '.sa-ahora') await ir(p, 'Moverme');
+    await p.locator(donde).waitFor();
+    await p.waitForFunction(() => document.querySelector('.contenido .yo .late, .contenido .yo.sa-cuerpo .late'));
+    cierto((await laten()).includes(Infinity), `el corazón no late en ${donde}`);
+    await p.clock.runFor(21_000);
+    igual([await p.locator('.contenido[data-dormida]').count(), await laten()], [1, []], donde);
+    await p.locator('.contenido h3').first().tap();
+    igual(await p.locator('.contenido[data-dormida]').count(), 0);
+    cierto((await laten()).includes(Infinity), `el corazón no despertó en ${donde}`);
   }
 });
 
