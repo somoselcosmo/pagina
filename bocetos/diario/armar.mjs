@@ -15,25 +15,40 @@ const { output } = [await build({
 const letra = (await readFile(join(aqui, '../../public/letra/nunito.woff2'))).toString('base64');
 const css = output.filter((x) => x.fileName.endsWith('.css')).map((x) => x.source).join('').replace(/url\([^)]*nunito[^)]*\)/, `url(data:font/woff2;base64,${letra})`);
 const js = output.find((x) => x.type === 'chunk').code.replaceAll('</script', '<\\/script');
-const pagina = join(salida, 'diario-primera-pantalla.html');
-await writeFile(pagina, `<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Ánimo, el diario</title><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content"><style>${css}</style></head><body><div id="raiz"></div><script type="module">${js}</script></body></html>`);
+const pagina = join(salida, 'diario-boceto.html');
+await writeFile(pagina, `<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Ánimo, el diario</title><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content"><style>${css}</style></head><body><div id="raiz"></div><div id="hojas"></div><div id="avisos"></div><script type="module">${js}</script></body></html>`);
 
 const { chromium } = createRequire(import.meta.url)('playwright');
 const nav = await chromium.launch();
-for (const [k, pide, w, h] of [['dia', 'tema=claro', 360, 740], ['noche', 'tema=oscuro', 360, 740], ['duro', 'tema=claro&dia=2026-12-23', 360, 740], ['vacio', 'tema=claro&dia=2026-12-25', 320, 658]]) {
-  const p = await (await nav.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, locale: 'es-CO' })).newPage();
+const FOTOS = {
+  hoja: ['', 740], todas: ['vista=todas', 740], busca: ['vista=todas&busca=hermano', 740], frase: ['frase', 740], paraguas: ['', 740],
+  estrena: ['vacio', 740], todasvacio: ['vista=todas&vacio', 740], viejo: ['dia=2026-11-22', 740], hoy: ['vista=hoy', 740],
+};
+const TEMA = process.env.TEMA ?? 'claro';
+const W = Number(process.env.ANCHO ?? 360);
+for (const [k, [pide, h]] of Object.entries(FOTOS)) {
+  const p = await (await nav.newContext({ viewport: { width: W, height: h }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, locale: 'es-CO' })).newPage();
   p.on('pageerror', (e) => console.log('ERROR', k, e.message));
   p.on('console', (m) => ['error', 'warning'].includes(m.type()) && console.log('CONSOLA', k, m.text()));
-  await p.goto(`file://${pagina}#${pide}`);
-  await p.waitForTimeout(1200);
-  if (k === 'vacio') await p.getByText('Dame una pregunta').tap();
-  await p.waitForTimeout(300);
-  console.log(k, 'se sale:', await p.evaluate(() => document.documentElement.scrollWidth > innerWidth));
-  await p.screenshot({ path: join(salida, `${k}.png`) });
+  await p.goto(`file://${pagina}#tema=${TEMA}&${pide}`);
+  await p.waitForTimeout(700);
+  if (k === 'frase') await p.locator('.d-frases button').nth(1).tap();
+  if (k === 'paraguas') {
+    await p.getByText('Guardar frase').tap();
+    await p.locator('.d-frases button').nth(1).tap();
+    await p.getByText('Guardar', { exact: true }).tap();
+    await p.waitForTimeout(700);
+    await p.locator('.barra-abajo').getByText('Paraguas').tap();
+    for (let i = 0; i < 9 && !(await p.locator('blockquote').innerText()).includes('marzo'); i++) await p.getByText('Ver otra').tap();
+    console.log('la frase llegó:', (await p.locator('blockquote').innerText()).includes('marzo'));
+  }
+  await p.waitForTimeout(900);
+  if (await p.evaluate(() => document.documentElement.scrollWidth > innerWidth || [...document.querySelectorAll('.contenido')].some((c) => c.scrollWidth > c.clientWidth))) console.log('SE SALE', k);
+  await p.screenshot({ path: join(salida, `${k}-${TEMA}.png`) });
+  await p.context().close();
 }
-// Las cuatro fotos juntas
-const junta = await nav.newPage({ viewport: { width: 1540, height: 780 }, deviceScaleFactor: 1.5 });
-const f = async (k) => `<img height=740 style="flex:none" src="data:image/png;base64,${(await readFile(join(salida, `${k}.png`))).toString('base64')}">`;
-await junta.setContent(`<body style="margin:20px;display:flex;gap:20px;background:#8b9599">${(await Promise.all(['dia', 'noche', 'duro', 'vacio'].map(f))).join('')}`);
-await junta.screenshot({ path: join(salida, 'juntas.png') });
+const junta = await nav.newPage({ viewport: { width: 5 * (W + 20) + 20, height: 1540 }, deviceScaleFactor: 1.2 });
+const f = async (k) => `<img height=740 src="data:image/png;base64,${(await readFile(join(salida, `${k}-${TEMA}.png`))).toString('base64')}">`;
+await junta.setContent(`<body style="margin:20px;display:flex;flex-wrap:wrap;gap:20px;background:#8b9599">${(await Promise.all(Object.keys(FOTOS).map(f))).join('')}`);
+await junta.screenshot({ path: join(salida, `juntas-${TEMA}.png`) });
 await nav.close();

@@ -18,8 +18,10 @@
 @keyframes d-pasa { from { opacity: 0; transform: translateY(6px); } }
 
 .d-marcas { margin: 12px 0 0; padding: 0; list-style: none; }
-.d-marcas li { position: relative; padding: 0 0 10px 18px; font-size: 0.9375rem; line-height: 1.4; }
-.d-marcas li::before { content: ''; position: absolute; inset: 4px auto 4px 0; width: 6px; border-radius: 3px; background: var(--lana); }
+.d-marcas li { position: relative; font-size: 0.9375rem; line-height: 1.4; }
+.d-marcas button { width: 100%; min-height: 44px; padding: 4px 0 10px 18px; text-align: left; }
+.d-marcas em { display: block; font-style: normal; overflow-wrap: anywhere; }
+.d-marcas li::before { content: ''; position: absolute; inset: 6px auto 8px 0; width: 6px; border-radius: 3px; background: var(--lana); }
 .d-marcas span { color: var(--texto-2); }
 
 .d-pregunta { margin-top: 10px; color: var(--principal-texto); font-weight: 700; line-height: 1.4; text-wrap: balance; }
@@ -30,3 +32,38 @@
 .d-pie span { color: var(--texto-2); font-size: 0.875rem; line-height: 1.25; text-align: right; }
 /* El valle se asoma apenas por debajo del título. */
 .d-cielo .a-abajo { bottom: -84px; }
+.d-app .a-vista { background: var(--panel); }
+.d-pie .enlace { display: flex; align-items: center; gap: 6px; }
+.d-estrena { margin-top: 6px; line-height: 1.45; }
+.d-guardado { min-height: 1.4em; font-size: 0.875rem; }
+
+/* Escoger frases */
+.d-frases { margin: 0; padding: 0; list-style: none; }
+.d-frases button { display: flex; align-items: flex-start; gap: 12px; width: 100%; min-height: 48px; padding: 12px 14px; margin-bottom: 8px; border-radius: 16px; box-shadow: inset 0 0 0 1.5px var(--linea-fuerte); font-size: 1.0625rem; line-height: 1.4; text-align: left; transition: background-color 0.15s ease, box-shadow 0.15s ease; }
+.d-frases span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.d-frases i { flex: none; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; box-shadow: inset 0 0 0 2px var(--borde); }
+.d-frases [aria-pressed='true'] { background: var(--principal-suave); box-shadow: inset 0 0 0 2px var(--principal-texto); }
+.d-frases [aria-pressed='true'] i { background: var(--principal); box-shadow: none; color: var(--sobre-principal); }
+
+/* Todas las hojas */
+.d-mes { display: flex; align-items: center; justify-content: space-between; margin: 10px -10px 2px; }
+.d-mes h2 { font-size: 1.25rem; text-align: center; }
+.d-tejido { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px 4px; margin-bottom: 14px; text-align: center; animation: d-pasa 0.24s ease-out; }
+.d-tejido small { color: var(--texto-2); font-size: 0.8125rem; font-weight: 700; }
+.d-tejido :is(button, span) { display: flex; flex-direction: column; align-items: center; min-height: 44px; font-size: 0.875rem; line-height: 1.2; }
+.d-tejido span { padding-top: 23px; color: var(--texto-2); opacity: 0.55; }
+.d-tejido i { position: relative; overflow: hidden; width: 100%; height: 20px; margin-bottom: 3px; border-radius: 6px; }
+.d-tejido [data-hoy] b { color: var(--principal-texto); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; }
+.d-tejido em { width: 5px; height: 5px; margin-top: 4px; border-radius: 50%; }
+.d-tejido em[data-si] { background: var(--texto); }
+.d-cuantas { margin: 14px 0 6px; line-height: 1.45; }
+.d-lista { margin: 0; padding: 0; list-style: none; }
+.d-lista li { border-top: 1px solid var(--linea); }
+.d-lista button { position: relative; display: block; width: 100%; padding: 12px 0 13px 20px; text-align: left; }
+.d-lista i { position: absolute; overflow: hidden; inset: 14px auto 14px 0; width: 9px; border-radius: 4px; }
+.d-lista span { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; margin-top: 1px; line-height: 1.45; overflow-wrap: anywhere; }
+.d-lista mark { border-radius: 4px; background: var(--principal-suave); color: var(--principal-texto); font-weight: 800; }
+
+/* Con el teclado abierto, el sitio es para lo que se está escribiendo. */
+.teclado-abierto .d-cielo { height: calc(60px + var(--seguro-arriba)); }
+.teclado-abierto .d-semana { display: none; }

@@ -7,7 +7,8 @@ la [bitácora](bitacora.md).
 
 | N.º | Decisión | Recomendación |
 |---|---|---|
-| 50 | ¿Me gusta la primera pantalla del diario de Ánimo? ([30](30-el-diario.md)) | Si sí, sigue el boceto de las otras pantallas |
+| 52 | ¿El diario se programa como está en el boceto? ([30](30-el-diario.md)) | Sí. Sería la versión 0.25.0 |
+| ~~50~~ | ~~¿Me gusta la primera pantalla del diario?~~ ([30](30-el-diario.md)) | **Decidido:** sí. Dije «sigue con las otras pantallas» |
 | 51 | ¿El diario lleva clave? ([30](30-el-diario.md#por-decidir)) | Primero sin clave: solo taparía la pantalla |
 | ~~49~~ | ~~¿Qué módulo sigue después de Salud?~~ ([30](30-el-diario.md)) | **Decidido:** ninguno por ahora. Sigue un diario dentro de Ánimo. La vaca no va: la menciono yo si algún día la considero |
 | 32 | ¿Carro y moto va dentro de La casa, en un garaje? ([22](22-la-casa.md#para-después)) | Sí, después de estrenar La casa. SOAT, tecnomecánica y aceite también se repiten cada tanto |

@@ -118,3 +118,4 @@ las otras notas hasta que las apruebe.
 | 2026-12-27 | Programada la versión 0.24.0: **el nuevo Inicio** ([29](29-inicio.md)). Dije «si todo pasa, súbela a main»: todo pasó y se subió. |
 | 2026-12-27 | Pedí que en Inicio, **si no caben todos los hábitos, salgan los que faltan en el puesto de los que ya cumplí.** Programado en la versión 0.24.1 ([29](29-inicio.md)), y en `main` con mi permiso. |
 | 2026-12-27 | **Decidido qué sigue después de Salud: un diario dentro de Ánimo** ([30](30-el-diario.md)), no un módulo aparte. La vaca no va por ahora: yo la menciono si algún día la considero. |
+| 2026-12-27 | **Decidida la 50: el estilo del diario me gustó.** Pedí las otras pantallas y ya está el boceto completo ([30](30-el-diario.md)). Falta decir si se programa así. |
