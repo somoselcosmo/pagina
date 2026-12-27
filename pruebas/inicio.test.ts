@@ -15,7 +15,7 @@ import { paraHoy as deEstanteria } from '../src/modulos/estanteria/paraHoy';
 import type { DatosEstanteria } from '../src/modulos/estanteria/tipos';
 import { paraHoy as deFinanzas, recienPasados } from '../src/modulos/finanzas/paraHoy';
 import type { DatosFinanzas } from '../src/modulos/finanzas/tipos';
-import { porMarcar } from '../src/modulos/habitos/cuentas';
+import { delDia, losQueSalen, porMarcar } from '../src/modulos/habitos/cuentas';
 import type { DatosHabitos } from '../src/modulos/habitos/tipos';
 import { paraHoy as deMercado } from '../src/modulos/mercado/paraHoy';
 import type { DatosMercado } from '../src/modulos/mercado/tipos';
@@ -215,6 +215,18 @@ describe('lo de Hábitos', () => {
     const d = con('todo');
     const [uno, ...mas] = d.habitos;
     expect(porMarcar({ ...d, habitos: [{ ...uno, hechos: {} }, ...mas] }, HOY)).toBe('Solo te falta un hábito.');
+  });
+  it('si no caben todos, los que faltan toman el puesto de los cumplidos, y los demás no se mueven', () => {
+    const [uno] = con('todo').habitos;
+    /** Una letra por hábito: en mayúscula, ya se cumplió. */
+    const filas = (l: string) => delDia({ version: 1, habitos: [...l].map((x) => ({ ...uno, id: x.toLowerCase(), solo: '', hechos: x === x.toLowerCase() ? {} : { [HOY]: 99 }, vistos: {} })) } as DatosHabitos, HOY, HOY).filas;
+    const salen = (l: string, antes = '') => losQueSalen(filas(l), 5, [...antes]).join('');
+    // Al llegar: todos si caben; si no, los que faltan y, si sobra puesto, los cumplidos. Van en su orden.
+    expect([salen(''), salen('aBc'), salen('aBcDe'), salen('ABcdefg'), salen('ABCdefg'), salen('abcdef'), salen('ABCDEFG')]).toEqual(['', 'abc', 'abcde', 'cdefg', 'adefg', 'abcd', 'abcde']);
+    // Se cumple «b»: su puesto es del primero que no se ve. Si los que faltan ya caben, sale también el último.
+    expect([salen('aBcdefg', 'abcd'), salen('aBcdef', 'abcd'), salen('aBcDefg', 'abcd'), salen('aBcde', 'abcde')]).toEqual(['aecd', 'aecdf', 'aecfg', 'abcde']);
+    // Quieto el que ya está, aunque se desmarque uno que no se ve; si ya no caben, el último sale.
+    expect([salen('aBCdef', 'aecdf'), salen('abcdef', 'aecdf'), salen('acde', 'abcde')]).toEqual(['aecdf', 'aecd', 'acde']);
   });
 });
 

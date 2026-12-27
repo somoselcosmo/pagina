@@ -116,3 +116,4 @@ las otras notas hasta que las apruebe.
 | 2026-12-27 | **Salud (0.23.0) y el agua como hábito (0.21.0) ya están en `main`.** |
 | 2026-12-27 | **Decidida la 49: Inicio se programa como está en el boceto,** con lo de hoy, el panal y el botón de anotar. Lo vi y dije «dale, prográmalo». «Mi panal», el de los logros, lo decido después. |
 | 2026-12-27 | Programada la versión 0.24.0: **el nuevo Inicio** ([29](29-inicio.md)). Dije «si todo pasa, súbela a main»: todo pasó y se subió. |
+| 2026-12-27 | Pedí que en Inicio, **si no caben todos los hábitos, salgan los que faltan en el puesto de los que ya cumplí.** Programado en la versión 0.24.1, en la rama ([29](29-inicio.md)). Falta que yo diga «pásalo a main». |

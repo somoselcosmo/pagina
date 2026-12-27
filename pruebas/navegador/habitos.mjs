@@ -278,18 +278,44 @@ prueba('desde Inicio se marca sin entrar, y si son muchos salen primero los que 
   await p.getByRole('button', { name: /^Tomar agua: 5 de 8/ }).tap();
   await p.getByRole('button', { name: /^Tomar agua: 6 de 8/ }).waitFor();
   igual((await suyo(p, 'Tomar agua')).hechos[HOY], 6);
-  // Con siete, caben cuatro y lo demás se cuenta.
+  // Con diez faltan siete: caben cuatro, y los otros se cuentan.
   const d = habitos('hoy');
-  for (const [i, nombre] of ['Meditar', 'Estirar'].entries()) d.habitos.push({ ...structuredClone(d.habitos[4]), id: `x-${i}`, nombre, forma: 'cinco', color: 'turquesa' });
+  for (const [i, nombre] of ['Meditar', 'Estirar', 'Escribir', 'Barrer', 'Regar'].entries()) d.habitos.push({ ...structuredClone(d.habitos[4]), id: `x-${i}`, nombre, forma: 'cinco', color: 'turquesa' });
   await sembrar(p, { habitos: d });
   await p.reload();
-  await dice(suCelda, 'Hábitos 3 de 7');
-  const marcas = p.locator('.h-marcas button');
-  igual(await marcas.evaluateAll((l) => l.map((b) => b.getAttribute('aria-label').split(':')[0])), ['Tomar agua', 'Leer 20 minutos', 'Meditar', 'Estirar', 'Ver 3 más']);
-  await p.getByRole('checkbox', { name: 'Meditar' }).tap();
-  await dice(suCelda, 'Hábitos 4 de 7');
-  igual(await marcas.count(), 5);
-  await tocar('Ver 3 más');
+  await dice(suCelda, 'Hábitos 3 de 10');
+  const marcas = () => p.locator('.h-marcas button').evaluateAll((l) => l.map((b) => b.getAttribute('aria-label').split(':')[0]));
+  const quedan = async (l) => {
+    await p.waitForFunction((cuales) => [...document.querySelectorAll('.h-marcas button')].map((b) => b.getAttribute('aria-label').split(':')[0]).join() === cuales, l.join()).catch(() => {});
+    igual(await marcas(), l);
+  };
+  igual(await marcas(), ['Tomar agua', 'Leer 20 minutos', 'Meditar', 'Estirar', 'Ver los otros 3 que faltan']);
+  // El que se marca se queda mientras se abre su flor, y después le da su puesto a uno que falta. Los demás no se mueven.
+  const meditar = p.getByRole('checkbox', { name: 'Meditar' });
+  await meditar.tap();
+  await dice(suCelda, 'Hábitos 4 de 10');
+  igual(await meditar.getAttribute('aria-checked'), 'true');
+  igual(await marcas(), ['Tomar agua', 'Leer 20 minutos', 'Meditar', 'Estirar', 'Ver los otros 3 que faltan']);
+  await quedan(['Tomar agua', 'Leer 20 minutos', 'Escribir', 'Estirar', 'Ver los otros 2 que faltan']);
+  // Con el teclado se sigue en el mismo puesto.
+  await p.getByRole('checkbox', { name: 'Leer 20 minutos' }).focus();
+  await p.keyboard.press('Space');
+  // Ya faltan cinco, y esos caben: el último toma el puesto de la cuenta.
+  await quedan(['Tomar agua', 'Barrer', 'Escribir', 'Estirar', 'Regar']);
+  igual(await p.evaluate(() => document.activeElement.getAttribute('aria-label')), 'Barrer');
+  // Si no queda ninguno por fuera, el cumplido se queda en su sitio.
+  await p.getByRole('checkbox', { name: 'Estirar' }).tap();
+  await dice(suCelda, 'Hábitos 6 de 10');
+  await p.waitForTimeout(2500);
+  await quedan(['Tomar agua', 'Barrer', 'Escribir', 'Estirar', 'Regar']);
+  // Al volver a abrir, los que faltan y uno cumplido.
+  await p.reload();
+  await dice(suCelda, 'Hábitos 6 de 10');
+  igual([(await marcas()).length, await p.locator('.h-marcas [aria-checked=true]').count()], [5, 1]);
+  // Si vuelven a faltar muchos, por la cuenta se entra a verlos todos.
+  await sembrar(p, { habitos: d });
+  await p.reload();
+  await tocar('Ver los otros 3 que faltan');
   await p.getByRole('heading', { name: 'Hábitos', exact: true }).waitFor();
 });
 

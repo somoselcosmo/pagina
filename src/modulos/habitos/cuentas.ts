@@ -112,6 +112,24 @@ export function delDia(d: DatosHabitos, fecha: string, hoy: string): UnDia {
 /** Ese día se hizo todo lo que tocaba. */
 export const todoListo = (d: UnDia) => d.total > 0 && d.hechos === d.total;
 
+/**
+ * Los que salen en Inicio, si no caben todos: primero los que faltan. `antes` son los que ya se están viendo: uno cumplido le da su
+ * puesto a uno que falta, y los demás no se mueven. Si faltan más de los que caben, el último puesto es para decir cuántos son.
+ */
+export function losQueSalen(filas: readonly DelDia[], caben: number, antes: readonly string[] = []): string[] {
+  const ids = (l: readonly DelDia[]) => l.map((x) => x.h.id);
+  const faltan = ids(filas.filter((x) => x.estado !== 'hecho'));
+  const puestos = faltan.length > caben ? caben - 1 : caben;
+  const siguen = antes.filter((id) => filas.some((x) => x.h.id === id));
+  const afuera = faltan.filter((id) => !siguen.includes(id));
+  const salen = siguen.map((id) => (faltan.includes(id) ? id : (afuera.shift() ?? id)));
+  // Si sobra uno, se va el último de los cumplidos o, si no hay, el último.
+  while (salen.length > puestos) salen.splice(salen.findLastIndex((id) => !faltan.includes(id)), 1);
+  const nuevos = [...afuera, ...ids(filas).filter((id) => !faltan.includes(id) && !salen.includes(id))].slice(0, puestos - salen.length);
+  // Al llegar van en el orden del día.
+  return antes.length ? [...salen, ...nuevos] : ids(filas).filter((id) => nuevos.includes(id));
+}
+
 /** Lo que se dice en Inicio cuando lo demás ya está. '' si hoy no falta ninguno. */
 export function porMarcar(d: DatosHabitos, hoy: string): string {
   const { hechos, total } = delDia(d, hoy, hoy);

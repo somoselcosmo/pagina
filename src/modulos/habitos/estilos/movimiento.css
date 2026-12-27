@@ -10,6 +10,11 @@
   transform: scale(0.86);
 }
 
+/* En Inicio, uno que falta llega al puesto del que se cumplió. */
+.h-marcas > .h-llega {
+  animation: brotar 0.3s cubic-bezier(0.3, 1.4, 0.5, 1);
+}
+
 .h-aro {
   transition: transform 0.15s ease, opacity 0.15s ease;
 }

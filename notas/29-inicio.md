@@ -11,7 +11,8 @@ Ahora cabe en una pantalla de celular.
 1. **Lo de hoy,** arriba. Lo que falta hoy, de todos los módulos, con un botón para resolverlo ahí mismo.
    - Se ven dos o tres cosas. Las demás salen con «Ver las otras».
    - Lo que se marca se puede deshacer.
-   - Debajo van los hábitos: toco uno y su flor vuela a la matera.
+   - Debajo van los hábitos: toco uno y su flor vuela a la matera. Se ven hasta cinco. Si son más, el que marco se queda un momento y
+     le da su puesto a uno que falta, sin mover los demás. El «+2» del final cuenta solo los que faltan (0.24.1).
    - Si ya está todo, dice «No falta nada por hoy».
 2. **El panal.** Una celda por módulo, con su dibujo, su nombre y un solo dato. Se toca y se abre.
 3. **El orden lo pongo yo.** Dejo el dedo quieto en una celda y la arrastro. También está «Cambiar el orden», y ahí basta con tocar
