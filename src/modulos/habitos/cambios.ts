@@ -59,6 +59,10 @@ export const marcar = (d: DatosHabitos, id: string, fecha: string, veces: number
     vistos: h.solo || !(fecha in h.vistos) ? h.vistos : sinEse(h.vistos, fecha),
   }));
 
+/** Ese día quedó con tantos vasos en Alimentación: aquí ya no hay nada marcado aparte. */
+export const conVasos = (d: DatosHabitos, id: string, fecha: string, vasos: number): DatosHabitos =>
+  cambiarUno(d, id, (h) => ({ ...h, hechos: sinEse(h.hechos, fecha), vistos: vasos > 0 ? { ...h.vistos, [fecha]: vasos } : sinEse(h.vistos, fecha) }));
+
 /** Una vez más, o una menos. Cuenta desde lo que hay guardado: así ningún toque se pierde, por seguidos que vayan. */
 export function sumar(d: DatosHabitos, id: string, fecha: string, cuanto: 1 | -1): DatosHabitos {
   const h = d.habitos.find((x) => x.id === id);

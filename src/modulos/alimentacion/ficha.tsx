@@ -9,21 +9,22 @@ import { juntar, type Junta } from './juntar';
 import { estaVacio, leerAlimentacion, type Descartados } from './leer';
 import { filasTotales, loDanado, loNuevo, loQueHay } from './paraTraer';
 import './porFuera.css';
+import { recibe } from './recibe';
 import type { DatosAlimentacion } from './tipos';
 
 export const ficha: Ficha<DatosAlimentacion, Descartados> = {
   nombre: 'Alimentación',
-  frase: 'Anota lo que comes y mira cómo van tus calorías, el agua y el peso.',
+  frase: 'Anota lo que comes y mira cómo van tus calorías y tu peso.',
   estado: 'listo',
   hace: [
     'Diario de comidas, con más de 100 alimentos y platos colombianos',
     'Tu meta de calorías, que sale de tu peso, tu altura, tu edad y tu ejercicio',
-    'Agua, peso y suplementos',
+    'Peso y suplementos, y el agua si siembras ese hábito en Hábitos',
     'Tus propios alimentos, con los datos de la etiqueta',
     'Tu progreso de la semana',
     'Recetas paso a paso, el menú de la semana y la lista de lo que falta',
   ],
-  guarda: 'Lo que comes, el agua, los suplementos, tu peso y los datos con que se calcula tu meta; también tus recetas, tu menú y lo que hay en tu casa. Si tienes Mercado, mira qué compraste, para no volvértelo a pedir. Son datos de salud: se quedan en tu celular y los puedes borrar cuando quieras.',
+  guarda: 'Lo que comes, el agua, los suplementos, tu peso y los datos con que se calcula tu meta; también tus recetas, tu menú y lo que hay en tu casa. Si tienes Mercado, mira qué compraste, para no volvértelo a pedir; si tienes Hábitos, mira cuántos vasos de agua te propusiste. Son datos de salud: se quedan en tu celular y los puedes borrar cuando quieras.',
 
   Dibujo: ({ aLapiz, parte }) => (aLapiz ? <Aguacate parte={parte} /> : <Aguacate parte={1} desde={1} />),
   forma: '264 / 364',
@@ -42,6 +43,7 @@ export const ficha: Ficha<DatosAlimentacion, Descartados> = {
   conNombre: true,
 
   comparte,
+  recibe,
 
   vieneDe: 'avocado',
   juntar,

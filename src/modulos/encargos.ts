@@ -14,6 +14,8 @@ import { MODULOS, type Modulo } from './catalogo';
 
 const quien = (que: Encargo, agregados: readonly string[]) => MODULOS.find((m) => m.recibe?.[que] && agregados.includes(m.id));
 
+/** Si ahora hay un módulo que reciba ese encargo. */
+export const hayQuien = (que: Encargo): boolean => !!quien(que, ajustes.valor().modulos);
 /** Para una pantalla: si hay un módulo que reciba ese encargo. */
 export const useHayQuien = (que: Encargo): boolean => !!quien(que, useCajon(ajustes).modulos);
 

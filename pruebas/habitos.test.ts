@@ -260,7 +260,7 @@ describe('lo que se marca solo', () => {
   it('cuenta los vasos de Alimentación desde el día en que se sembró', () => {
     const d = conLoVisto(datos(deAgua()), agua(['2026-12-10', 3000], ['2026-12-24', 2000], [HOY, 1250]), HOY);
     expect(d.habitos[0].vistos).toEqual({ '2026-12-24': 8, [HOY]: 5 });
-    expect(notaDe(delDia(d, HOY, HOY).filas[0], HOY, true, 0)).toBe('5 de 8 vasos, según Alimentación');
+    expect(notaDe(delDia(d, HOY, HOY).filas[0], HOY, true, 0)).toBe('5 de 8 vasos');
     expect(seMarcoSolo(d.habitos[0], '2026-12-24')).toBe(true);
     // Si no hay nada nuevo, son los mismos datos: no se guarda otra vez.
     expect(conLoVisto(d, agua(['2026-12-10', 3000], ['2026-12-24', 2000], [HOY, 1250]), HOY)).toBe(d);

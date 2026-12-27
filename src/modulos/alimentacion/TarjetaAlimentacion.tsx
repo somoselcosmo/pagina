@@ -5,7 +5,8 @@ import Cifra from '../../piezas/Cifra';
 import TarjetaModulo from '../../piezas/TarjetaModulo';
 import Aguacate from '../dibujos/Aguacate';
 import type { PropsTarjeta } from '../ficha';
-import { metaAgua, VASO_ML } from './avocado/lib/agua';
+import { useMetaDeAgua } from './metaDeAgua';
+import { VASO_ML } from './avocado/lib/agua';
 import { calcularMeta } from './avocado/lib/calculos';
 import { decimal, entero } from './avocado/lib/formato';
 import { sumar } from './avocado/lib/nutricion';
@@ -32,6 +33,7 @@ export default function TarjetaAlimentacion({ hoy, alAbrirEn, ...botones }: Prop
   const parte = meta && (faltan < 0 ? 1 : kcal / meta);
   const comias = useLoVisto('alimentacion.kcal', Math.round(kcal));
   const iba = useLoVisto('alimentacion.parte', parte, 0);
+  const metaMl = useMetaDeAgua(hoy);
   const vacio = sinDiario(datos);
   return (
     <TarjetaModulo
@@ -51,10 +53,15 @@ export default function TarjetaAlimentacion({ hoy, alAbrirEn, ...botones }: Prop
     >
       {!vacio && perfil && (
         <p>
-          <strong>{loQueQueda(faltan)}.</strong>{' '}
-          <span className="junto">
-            Agua: {decimal((datos.agua[hoy] ?? 0) / VASO_ML)} de {Math.round(metaAgua(perfil).ml / VASO_ML)} vasos.
-          </span>
+          <strong>{loQueQueda(faltan)}.</strong>
+          {metaMl > 0 && (
+            <>
+              {' '}
+              <span className="junto">
+                Agua: {decimal((datos.agua[hoy] ?? 0) / VASO_ML)} de {metaMl / VASO_ML} {metaMl === VASO_ML ? 'vaso' : 'vasos'}.
+              </span>
+            </>
+          )}
         </p>
       )}
       <LoDeCocina cocina={datos.cocina} hoy={hoy} conPerfil={!!perfil && !!nombre} alAbrirEn={alAbrirEn} />

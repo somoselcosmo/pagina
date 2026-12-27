@@ -16,6 +16,6 @@ it('están todos sus archivos, y ninguno de más', () => {
 
 it.each(Object.entries(copiado.archivos))('%s es igual al de Avocado', (ruta, suya) => {
   const contenido = readFileSync(join(COPIA, ruta));
-  const [alla, aqui] = CAMBIOS[ruta] ?? [];
-  expect(huella(alla ? cambiar(contenido.toString(), aqui, alla) : contenido)).toBe(suya);
+  const suyos = CAMBIOS[ruta];
+  expect(huella(suyos ? suyos.reduceRight((t, [alla, aqui]) => cambiar(t, aqui, alla), contenido.toString()) : contenido)).toBe(suya);
 });

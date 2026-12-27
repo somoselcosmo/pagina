@@ -1,6 +1,6 @@
 // Copia Avocado aquí, tal cual, cuando él cambie:   npm run avocado -- ../fitness-
 //
-// Trae su carpeta src/ a avocado/, le cambia solo los tres renglones de CAMBIOS y anota en copiado.json su versión
+// Trae su carpeta src/ a avocado/, le cambia solo los renglones de CAMBIOS y anota en copiado.json su versión
 // y la huella de cada archivo. A la carpeta de donde copia no le cambia nada. pruebas/copiado.test.mjs cuida que
 // después nadie cambie la copia.
 
@@ -16,11 +16,20 @@ export const LOGO = join(import.meta.dirname, '../../../public/logos/clasico.svg
 /** Lo que aquí ya hace la app: arrancar y manejar el botón «atrás». */
 const SIN_COPIAR = ['main.tsx', 'global.d.ts', 'lib/atras.ts'];
 
-/** Lo único distinto: el sitio para guardar y el botón «atrás» salen de puente.ts, y la barra de abajo trae «Cocina». [en Avocado, aquí] */
+/** Lo único distinto: el sitio para guardar y el botón «atrás» salen de puente.ts, la barra de abajo trae «Cocina», y el agua es la del hábito (Agua.tsx). [en Avocado, aquí], uno o varios */
 export const CAMBIOS = {
-  'lib/almacen.ts': ["Tomas } from './tipos';\n", "Tomas } from './tipos';\nimport { localStorage } from '../../puente';\n"],
-  'lib/useCapa.ts': ["import { abrirCapa } from './atras';\n", "import { abrirCapa } from '../../puente';\n"],
-  'App.tsx': ["type Pestana } from './componentes/BarraNavegacion';\n", "type Pestana } from '../cocina/BarraNavegacion';\n"],
+  'lib/almacen.ts': [["Tomas } from './tipos';\n", "Tomas } from './tipos';\nimport { localStorage } from '../../puente';\n"]],
+  'lib/useCapa.ts': [["import { abrirCapa } from './atras';\n", "import { abrirCapa } from '../../puente';\n"]],
+  'App.tsx': [["type Pestana } from './componentes/BarraNavegacion';\n", "type Pestana } from '../cocina/BarraNavegacion';\n"]],
+  'componentes/Hoy.tsx': [
+    ["import { metaAgua } from '../lib/agua';\n", "import TarjetaAgua from '../../Agua';\n"],
+    ["import BarraMacro from './BarraMacro';\nimport TarjetaAgua from './Agua';\n", "import BarraMacro from './BarraMacro';\n"],
+    ['<TarjetaAgua ml={aguaMl} metaMl={metaAgua(perfil).ml} ', '<TarjetaAgua fecha={fecha} ml={aguaMl} '],
+  ],
+  'componentes/Ajustes.tsx': [
+    ["import { metaAgua, textoVasos, VASO_ML } from '../lib/agua';\n", "import { metaAgua, textoVasos, VASO_ML } from '../lib/agua';\nimport { AguaEnAjustes } from '../../Agua';\n"],
+    ['<section className="grupo" aria-labelledby="titulo-agua">', '<AguaEnAjustes />\n      <section hidden className="grupo" aria-labelledby="titulo-agua">'],
+  ],
 };
 
 export const huella = (contenido) => createHash('sha256').update(contenido).digest('hex');
@@ -43,7 +52,7 @@ if (process.argv[1] === import.meta.filename) {
   const archivos = archivosDe(suya).filter((ruta) => !SIN_COPIAR.includes(ruta));
   rmSync(COPIA, { recursive: true, force: true });
   for (const ruta of archivos) cpSync(join(suya, ruta), join(COPIA, ruta));
-  for (const [ruta, [alla, aqui]] of Object.entries(CAMBIOS)) writeFileSync(join(COPIA, ruta), cambiar(readFileSync(join(COPIA, ruta), 'utf8'), alla, aqui));
+  for (const [ruta, suyos] of Object.entries(CAMBIOS)) writeFileSync(join(COPIA, ruta), suyos.reduce((t, [alla, aqui]) => cambiar(t, alla, aqui), readFileSync(join(COPIA, ruta), 'utf8')));
   copyFileSync(join(avocado, 'public/logos/clasico.svg'), LOGO);
   const copiado = {
     de: 'https://github.com/somoselcosmo/fitness-',

@@ -17,6 +17,13 @@ export type Novedad = {
  */
 export const NOVEDADES: readonly [Novedad, ...Novedad[]] = [
   {
+    version: '0.21.0',
+    fecha: '2026-12-27',
+    titulo: 'El agua es un hábito',
+    modulo: 'habitos',
+    cosas: ['El agua sale en Alimentación solo si siembras «Tomar agua» en Hábitos.', 'La marcas en cualquiera de los dos, y los vasos son los mismos.', 'La meta de vasos ahora se pone en Hábitos.', 'El agua que ya habías anotado sigue guardada.'],
+  },
+  {
     version: '0.20.0',
     fecha: '2026-12-26',
     titulo: 'Empezar de cero',

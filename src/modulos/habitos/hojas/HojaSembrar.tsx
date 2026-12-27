@@ -26,7 +26,8 @@ export function HojaSembrar({ texto: yaDice = '', alCerrar }: { texto?: string; 
   const [flores] = useState(() => floresLibres(datos));
   const campo = useRef<HTMLInputElement>(null);
   const dicho = entender(texto);
-  const suyo: LoSuyo | null = dicho && { ...dicho, ...flores[0], ...escogido, solo: escogido.solo ?? (solos.includes(dicho.solo) ? dicho.solo : '') };
+  // El agua queda lista aunque todavía no esté Alimentación: si se agrega después, ya sale allá.
+  const suyo: LoSuyo | null = dicho && { ...dicho, ...flores[0], ...escogido, solo: escogido.solo ?? (dicho.solo === 'agua' || solos.includes(dicho.solo) ? dicho.solo : '') };
   /** Dos toques seguidos siembran uno solo. */
   const guardando = useRef(false);
   const guardar = async () => {
@@ -185,8 +186,8 @@ function Escoger({ suyo, alCambiar, flores, sePuedeSolo, arriba }: PropsEscoger)
       {sePuedeSolo && (
         <label className="interruptor h-solo">
           <span>
-            Se marca solo
-            <small>{sePuedeSolo === 'agua' ? 'Con el agua que anotas en Alimentación' : 'Cuando anotas algo en Finanzas'}</small>
+            {sePuedeSolo === 'agua' ? 'Marcarla también en Alimentación' : 'Se marca solo'}
+            <small>{sePuedeSolo === 'agua' ? 'Allá sale la tarjeta de agua, con estos mismos vasos' : 'Cuando anotas algo en Finanzas'}</small>
           </span>
           <input type="checkbox" role="switch" checked={suyo.solo !== ''} onChange={(e) => alCambiar({ solo: e.target.checked ? sePuedeSolo : '' })} />
         </label>

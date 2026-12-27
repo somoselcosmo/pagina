@@ -1,10 +1,10 @@
 /* Cómo se mueve la app: lo que entra, lo que sale y lo que se llena. Que se vea, que no estorbe y que se pueda apagar. */
 import { mesDe, sumarMeses } from '../../src/base/fechas.ts';
-import { ejemplo, ejemploAlmanaque, ejemploAnimo, ejemploCasa, ejemploComida, ejemploEstanteria, ejemploHabitos, ejemploMercado, nota } from '../ejemplo.mjs';
+import { ejemplo, ejemploAlmanaque, ejemploAnimo, ejemploCasa, ejemploComida, ejemploEstanteria, ejemploHabitos, habitoDelAgua, ejemploMercado, nota } from '../ejemplo.mjs';
 import { ALIMENTOS, arrastrar, cierto, correr, guardado, HOY, igual, prueba, sembrar, texto } from './ayuda.mjs';
 
 const comida = ejemploComida(HOY, ALIMENTOS);
-const lleno = { datos: ejemplo(HOY), comida };
+const lleno = { datos: ejemplo(HOY), comida, habitos: habitoDelAgua(HOY) };
 const conMercado = { mercado: ejemploMercado(HOY) };
 const conHabitos = { habitos: ejemploHabitos(HOY) };
 const conAnimo = { animo: ejemploAnimo(HOY) };
