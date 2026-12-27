@@ -6,6 +6,8 @@ copia y se pega, sin agregarle funciones. Si no es lo mismo, no quiero nada.
 **Desde el 26 de diciembre de 2026** tiene algo nuevo, porque yo dije que empezáramos: [la Cocina](25-la-cocina.md), con las
 recetas y el menú de la semana. Es un botón más en la barra de abajo. Todo lo demás sigue siendo Avocado tal cual.
 
+**Desde la 0.21.0,** porque yo lo pedí, la tarjeta del agua sale solo si siembro [ese hábito](19-habitos.md#el-agua-es-un-hábito-0210).
+
 ## Cómo llegamos aquí
 
 | Versión | Qué pasó |
@@ -23,9 +25,9 @@ recetas y el menú de la semana. Es un botón más en la barra de abajo. Todo lo
 - **La meta sale sola** al terminar la bienvenida: con mi peso, mi altura, mi edad, el ejercicio
   que hago y lo que quiero lograr.
 - **El aguacate se llena** con cada comida.
-- Son 43 archivos de Avocado 0.6.1. En 40 no cambió ni una letra. En los otros tres cambió un
-  renglón: dónde se guardan los datos, quién maneja el botón «atrás» y, desde la 0.17.0, de dónde sale la barra de
-  abajo, para que tenga [la Cocina](25-la-cocina.md).
+- Son 43 archivos de Avocado 0.6.1. En 38 no cambió ni una letra. En los otros cinco cambiaron
+  unos pocos renglones: dónde se guardan los datos, quién maneja el botón «atrás», de dónde sale la barra de abajo, para que
+  tenga [la Cocina](25-la-cocina.md), y desde la 0.21.0, el agua, en Hoy y en Ajustes.
 - Si alguien cambia la copia, una prueba falla y no se publica. Si un día mejoro Avocado, se
   vuelve a copiar con una sola orden.
 

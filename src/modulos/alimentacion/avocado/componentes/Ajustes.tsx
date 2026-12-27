@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react';
 import { metaAgua, textoVasos, VASO_ML } from '../lib/agua';
+import { AguaEnAjustes } from '../../Agua';
 import {
   aplicarRespaldo, contenidoCopia, crearRespaldo, guardarUltimaCopia, leerRespaldo, leerUltimaCopia,
   type DatosRestaurados,
@@ -162,7 +163,8 @@ export default function Ajustes({
         </div>
       </section>
 
-      <section className="grupo" aria-labelledby="titulo-agua">
+      <AguaEnAjustes />
+      <section hidden className="grupo" aria-labelledby="titulo-agua">
         <h2 id="titulo-agua">Agua</h2>
         <ul className="filas">
           <li>

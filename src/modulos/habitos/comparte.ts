@@ -6,7 +6,7 @@ import type { DatosHabitos } from './tipos';
 /** Hasta dónde se mira hacia atrás. */
 const DIAS = 400;
 
-/** Lo que Hábitos les deja ver a los demás módulos: cuántos se cumplieron cada día, sin decir cuáles. */
+/** Lo que Hábitos les deja ver a los demás módulos: cuántos se cumplieron cada día, sin decir cuáles, y cuánta agua se propuso tomar. */
 export const comparte: Comparte<DatosHabitos> = {
   cumplidos: (d, hoy) => {
     const empezo = d.habitos.map((h) => h.planes[0].desde).sort()[0];
@@ -18,4 +18,15 @@ export const comparte: Comparte<DatosHabitos> = {
     }
     return l;
   },
+  // Con eso Alimentación sabe si muestra el agua, y hasta dónde se llena.
+  vasos: (d, hoy) =>
+    d.habitos.flatMap((h) =>
+      h.solo !== 'agua'
+        ? []
+        : h.planes.flatMap((p, i) => {
+            // Si se sembró con la fecha del celular adelantada, vale desde hoy.
+            const desde = i === 0 && p.desde > hoy ? hoy : p.desde;
+            return p.pausa ? [] : [{ id: `${h.id} ${p.desde}`, desde, hasta: h.planes[i + 1]?.desde ?? h.hasta, meta: p.meta }];
+          }),
+    ),
 };

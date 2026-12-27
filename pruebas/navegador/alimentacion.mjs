@@ -4,11 +4,11 @@
  * pierda aunque algo falle, que «atrás» sirva, y que al salir la app siga como estaba.
  */
 import { readFile } from 'node:fs/promises';
-import { comoAvocado, ejemplo, ejemploComida } from '../ejemplo.mjs';
+import { comoAvocado, ejemplo, ejemploComida, habitoDelAgua } from '../ejemplo.mjs';
 import { abierta, ALIMENTOS, cierto, correr, girar, guardado, HOY, igual, prueba as probar, sembrar, texto } from './ayuda.mjs';
 
 const comida = ejemploComida(HOY, ALIMENTOS);
-const lleno = { comida };
+const lleno = { comida, habitos: habitoDelAgua(HOY) };
 const SIN_PERFIL = { cuerpo: null, pesos: {}, agua: {}, suplementos: [], tomas: {}, propios: [], permisoPeso: '' };
 /** Acaba de agregar el módulo. */
 const nuevo = { ajustes: { version: 1, modulos: ['alimentacion'], desde: '', ultimaCopia: '' } };
@@ -115,7 +115,7 @@ prueba('después de poner los datos, la meta sale sola y el aguacate se llena co
   igual(await leerTodo(p), dicen);
 });
 
-prueba('la primera vez empieza por la bienvenida, y salirse antes de terminar no deja nada', nuevo, async (t) => {
+prueba('la primera vez empieza por la bienvenida, y salirse antes de terminar no deja nada', { ajustes: { ...nuevo.ajustes, modulos: ['alimentacion', 'habitos'] }, habitos: habitoDelAgua(HOY) }, async (t) => {
   const { p, tocar, opcion } = t;
   await tocar('Anotar'); // sin perfil, también empieza por la bienvenida
   await p.getByRole('heading', { name: 'Avocado' }).waitFor();

@@ -25,10 +25,31 @@ Sirve solo. Si tengo los otros, los mira en la [cartelera](17-la-cartelera.md) y
 
 | Módulo | Qué mira |
 |---|---|
-| Alimentación | Los vasos de agua de cada día. «Tomar agua» se marca solo al llegar a la meta, que se pone en Hábitos |
+| Alimentación | Los vasos de agua de cada día. Desde la 0.21.0 [son una sola cuenta](#el-agua-es-un-hábito-0210) |
 | Finanzas | Si ese día anoté algo, sin mirar cuánto. «Anotar mis gastos» se marca solo |
 
 Los dos se pueden apagar en cada hábito. La Tienda dice qué se guarda. Nada sale del celular.
+
+## El agua es un hábito (0.21.0)
+
+**Está en la rama.** Falta que yo diga «pásalo a `main`».
+
+Pedí que tomar agua sea un hábito, y que en Alimentación salga solo si lo creo en Hábitos.
+
+- **Se crea en Hábitos,** sembrando «Tomar agua». Ahí se pone cuántos vasos. Si no digo cuántos, son 8.
+- **Entonces sale en Alimentación,** en la misma tarjeta de siempre. Sin el hábito no sale, tampoco en Inicio.
+- **Se marca en cualquiera de los dos,** y los vasos son los mismos. También desde Inicio.
+- **Si lo pauso o lo quito,** la tarjeta deja de salir. El agua que ya anoté sigue guardada.
+- **En los días de antes de sembrarlo** la tarjeta no sale.
+- **Si no quiero que salga allá,** se apaga en el hábito, en «Marcarla también en Alimentación».
+- **La meta es una sola,** la de Hábitos. La de Alimentación, que salía de mi peso, ya no se usa: en sus ajustes dice dónde
+  se cambia.
+
+Los vasos se guardan en Alimentación, y Hábitos se los [encarga](17-la-cartelera.md). Si no tengo Alimentación, se guardan
+en Hábitos.
+
+**Cómo se probó:** en celulares simulados y con datos inventados. No corrió la comparación con Avocado, que necesita su
+repositorio. **Falta** probarlo en un celular de verdad.
 
 ## Cómo decidió Claude que funcionara
 
@@ -36,7 +57,7 @@ Los dos se pueden apagar en cada hábito. La Tienda dice qué se guarda. Nada sa
 |---|---|
 | Un fallo se perdona, dos seguidos no | Perder una racha larga por un solo día da ganas de dejarlo |
 | Los de «3 veces por semana» solo salen como pendientes cuando ya no quedan días de sobra | Para que no se sientan como una deuda desde el lunes |
-| Lo que marcó otro módulo no se devuelve aquí | Se corrige donde lo anoté. La app lo dice |
+| Lo que marcó otro módulo no se devuelve aquí. El agua, desde la 0.21.0, sí | Se corrige donde lo anoté. La app lo dice |
 | Al cambiar un hábito, lo que ya pasó se mide como era | Si le subo la meta, los días de antes siguen cumplidos |
 | Al quitar un hábito, sigue en las materas de los meses de antes | Eso ya lo hice. Se puede deshacer en el momento |
 

@@ -39,7 +39,7 @@ export const deRacha = (van: number, en: 'dias' | 'semanas') => `${van} ${en ===
 export function notaDe({ h, estado, lleva, meta }: DelDia, hoy: string, esHoy: boolean, enLaSemana: number): string {
   if (estado === 'pausa') return 'En pausa';
   if (estado === 'descansa') return cadaCuanto(planActual(h));
-  if (meta > 1) return `${lleva} de ${deCuantas(h, meta)}${h.solo === 'agua' && (h.vistos[hoy] ?? 0) > 0 && esHoy ? ', según Alimentación' : ''}`;
+  if (meta > 1) return `${lleva} de ${deCuantas(h, meta)}`;
   if (h.solo === 'gastos') {
     if (seMarcoSolo(h, hoy) && esHoy) return 'Se marcó solo, con Finanzas';
     if (estado !== 'hecho' && esHoy) return 'Se marca solo cuando anotes algo en Finanzas';

@@ -105,3 +105,4 @@ las otras notas hasta que las apruebe.
 | 2026-12-26 | Pensé en llamar la app **Mi Panal**. Claude revisó: se confunde con «Mi Pañal», y propone dejarlo como nombre del lugar de los logros ([21](21-nombre-y-logo.md#y-si-se-llama-mi-panal)). Sin decidir: sigue siendo Colmena. |
 | 2026-12-26 | **«Mi panal» es el nombre del lugar de los logros,** y la app sigue siendo Colmena ([módulos finales](modulos-finales.md#los-logros-mi-panal)). No está programado. |
 | 2026-12-26 | Pedí un botón para reiniciar la aplicación y pasar todo a `main`. **La 0.20.0 pasa a `main`,** con ese botón ([27](27-reiniciar.md)) y las ideas anotadas en [módulos finales](modulos-finales.md). |
+| 2026-12-27 | Pedí que **tomar agua sea un hábito:** se crea en Hábitos, se marca ahí o en Alimentación, y en Alimentación sale solo si lo creé. Programado en la versión 0.21.0, en la rama ([19](19-habitos.md#el-agua-es-un-hábito-0210)). Falta que yo diga «pásalo a main». |

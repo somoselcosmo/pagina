@@ -6,29 +6,32 @@ import { useAviso, vibrar } from '../../../piezas/avisos';
 import Hoja from '../../../piezas/Hoja';
 import Icono from '../../../piezas/Icono';
 import Flor, { Petalos } from '../../dibujos/Flor';
+import { useAnotar, useJuntos } from '../agua';
 import { marcar, pausar, sumar } from '../cambios';
 import { useHabitos } from '../contexto';
-import { cuantoLleva, cumplido, diaDeLaSemana, estadoEn, planActual, planEn, rachaDe, seMarcoSolo } from '../cuentas';
+import { cuantoLleva, cumplido, diaDeLaSemana, estadoEn, planActual, noSeDevuelve, noSeDevuelveElDia, planEn, rachaDe } from '../cuentas';
 import { cuando, deCuantas, LETRAS } from '../textos';
 import type { Habito } from '../tipos';
 
 /** Cómo va un hábito: su racha y el mes, día por día. Se toca un día para corregirlo. */
 export default function HojaHabito({ h, alCerrar }: { h: Habito; alCerrar: () => void }) {
   const { hoy, abrir, cambiar } = useHabitos();
+  const anotar = useAnotar(cambiar);
+  const juntos = useJuntos(h);
   const plan = planActual(h);
   const { meta } = plan;
   const lleva = cuantoLleva(h, hoy);
   const hecho = cumplido(h, hoy);
   const racha = rachaDe(h, hoy);
   const enSemanas = racha.en === 'semanas';
-  /** A mano no se puede bajar de lo que ya vio en el otro módulo. */
-  const deAlla = h.solo ? (h.vistos[hoy] ?? 0) : 0;
+  /** A mano no se puede bajar de lo que ya vio en el otro módulo, si la cuenta no es la misma. */
+  const deAlla = h.solo && !juntos ? (h.vistos[hoy] ?? 0) : 0;
   const contar = (cuanto: 1 | -1) => {
-    cambiar((d) => sumar(d, h.id, hoy, cuanto));
+    anotar(h, hoy, (d) => sumar(d, h.id, hoy, cuanto));
     vibrar();
   };
   const alternar = () => {
-    cambiar((d) => marcar(d, h.id, hoy, hecho ? 0 : 1));
+    anotar(h, hoy, (d) => marcar(d, h.id, hoy, hecho ? 0 : 1));
     vibrar();
   };
   return (
@@ -64,7 +67,7 @@ export default function HojaHabito({ h, alCerrar }: { h: Habito; alCerrar: () =>
               </button>
             </div>
           ) : (
-            <button type="button" className={`boton${hecho ? ' boton-suave h-ya' : ''}`} aria-pressed={hecho} disabled={seMarcoSolo(h, hoy)} onClick={alternar}>
+            <button type="button" className={`boton${hecho ? ' boton-suave h-ya' : ''}`} aria-pressed={hecho} disabled={noSeDevuelve(h, hoy, juntos)} onClick={alternar}>
               {hecho && <Icono nombre="listo" tamano={22} grosor={2.8} />}
               {hecho ? 'Hecho hoy' : 'Ya lo hice hoy'}
             </button>
@@ -145,15 +148,17 @@ function LaRacha({ h }: { h: Habito }) {
 function ElMes({ h }: { h: Habito }) {
   const { hoy, cambiar } = useHabitos();
   const avisar = useAviso();
+  const anotar = useAnotar(cambiar);
+  const juntos = useJuntos(h);
   const [mes, setMes] = useState(mesDe(hoy));
   const giro = useGiro(mes);
   const primero = [h.planes[0].desde, ...Object.keys(h.hechos), ...Object.keys(h.vistos)].reduce((a, b) => (a < b ? a : b));
   const dias = Array.from({ length: diasDelMes(mes) }, (_, i) => `${mes}-${String(i + 1).padStart(2, '0')}`);
   const hechos = dias.filter((f) => f <= hoy && cumplido(h, f)).length;
   const tocarDia = (f: string) => {
-    if (seMarcoSolo(h, f)) return avisar({ texto: h.solo === 'agua' ? 'El agua de ese día se corrige en Alimentación.' : 'Ese día se marcó solo, con lo que anotaste en Finanzas.' });
+    if (noSeDevuelveElDia(h, f, juntos)) return avisar({ texto: h.solo === 'agua' ? 'El agua de ese día se corrige en Alimentación.' : 'Ese día se marcó solo, con lo que anotaste en Finanzas.' });
     const si = !cumplido(h, f);
-    cambiar((d) => marcar(d, h.id, f, si ? (planEn(h, f) ?? h.planes[0]).meta : 0));
+    anotar(h, f, (d) => marcar(d, h.id, f, si ? (planEn(h, f) ?? h.planes[0]).meta : 0));
     vibrar();
   };
   return (

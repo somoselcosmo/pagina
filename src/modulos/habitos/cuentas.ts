@@ -29,6 +29,13 @@ export const cuantoLleva = (h: Habito, fecha: string) => Math.max(h.hechos[fecha
 export const cumplido = (h: Habito, fecha: string) => cuantoLleva(h, fecha) >= metaEn(h, fecha);
 /** Lo cumplió el otro módulo: a mano no se puede devolver. */
 export const seMarcoSolo = (h: Habito, fecha: string) => h.solo !== '' && (h.vistos[fecha] ?? 0) >= metaEn(h, fecha);
+/**
+ * Lo cumplió el otro módulo, y con un toque aquí no se puede devolver. El agua sí, si es una sola cuenta con la de
+ * Alimentación (`juntos`): se quita un vaso. Pero si se pide uno solo y van varios, quitar uno no cambia nada.
+ */
+export const noSeDevuelve = (h: Habito, fecha: string, juntos: boolean) => seMarcoSolo(h, fecha) && !(juntos && (metaEn(h, fecha) > 1 || cuantoLleva(h, fecha) === 1));
+/** Lo mismo, si el toque borra el día completo: solo si van justo los que otro toque vuelve a poner. */
+export const noSeDevuelveElDia = (h: Habito, fecha: string, juntos: boolean) => seMarcoSolo(h, fecha) && !(juntos && cuantoLleva(h, fecha) === metaEn(h, fecha));
 
 export type Estado =
   | 'hecho'

@@ -267,14 +267,10 @@ async function alimentacion(t, c) {
   await tocar(/^Nombre/);
   await campos('Tu nombre');
   await cerrar();
-  for (const meta of ['Cambiar la meta', /^Meta de agua/]) {
-    await tocar(meta);
-    await opcion(/^Poner mi propia meta/);
-    await campos(`${meta}, a mano`);
-    // Las ruedas nunca abren el teclado.
-    if (meta !== 'Cambiar la meta') cierto((await p.locator('.hoja input').count()) === 0, 'la meta de agua abriría el teclado');
-    await cerrar();
-  }
+  await tocar('Cambiar la meta');
+  await opcion(/^Poner mi propia meta/);
+  await campos('Cambiar la meta, a mano');
+  await cerrar();
   await tocar('Agregar un suplemento');
   await campos('Suplemento');
   await cerrar();

@@ -29,6 +29,8 @@ export interface Asuntos {
   comprado: Cosa<{ fecha: string; nombre: string; compra: string }>;
   /** De los hábitos que tocaban cada día, cuántos se cumplieron. Sin decir cuáles. */
   cumplidos: Cosa<{ fecha: string; hechos: number; total: number }>;
+  /** Los vasos de agua que la persona se propuso tomar al día, desde un día y hasta antes de otro, o '' si sigue. Los días en pausa no salen */
+  vasos: Cosa<{ desde: string; hasta: string; meta: number }>;
 
   // Los que siguen son datos de salud: el módulo que los mire lo dice en la Tienda.
   /** Lo que se comió */
@@ -63,6 +65,8 @@ export interface Encargos {
   gasto: Cosa<{ fecha: string; monto: number; categoria: string; nota: string; cuenta: string }>;
   /** Cosas que hay que comprar, como las escribiría una persona: una por renglón, y el nombre del pasillo con dos puntos. */
   porComprar: Cosa<{ lista: string }>;
+  /** Los vasos de agua que van en un día: queda con esos, no se suman. */
+  agua: Cosa<{ fecha: string; vasos: number }>;
 }
 
 export type Encargo = keyof Encargos;

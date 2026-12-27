@@ -288,6 +288,9 @@ export function ejemploHabitos(hoy, { como = 'hoy' } = {}) {
   return { version: 1, habitos };
 }
 
+/** Solo el de tomar agua: con él, el agua sale en Alimentación. */
+export const habitoDelAgua = (hoy) => ({ version: 1, habitos: ejemploHabitos(hoy).habitos.filter((h) => h.solo === 'agua') });
+
 // ---------- Ánimo ----------
 
 const DE_BUENOS = [

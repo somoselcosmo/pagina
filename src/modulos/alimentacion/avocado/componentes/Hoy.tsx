@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { metaAgua } from '../lib/agua';
+import TarjetaAgua from '../../Agua';
 import { calcularMeta, REPARTO_COMIDAS } from '../lib/calculos';
 import { saludo, sumarDias } from '../lib/fechas';
 import { entero, textoPorcion } from '../lib/formato';
@@ -9,7 +9,6 @@ import Icono, { type NombreIcono } from './Icono';
 import MedidorAguacate from './MedidorAguacate';
 import TiraSemana from './TiraSemana';
 import BarraMacro from './BarraMacro';
-import TarjetaAgua from './Agua';
 import TarjetaSuplementos from './Suplementos';
 import { useAviso } from './aviso';
 
@@ -89,7 +88,7 @@ export default function Hoy({
         </div>
       </section>
 
-      <TarjetaAgua ml={aguaMl} metaMl={metaAgua(perfil).ml} alCambiar={alCambiarAgua} />
+      <TarjetaAgua fecha={fecha} ml={aguaMl} alCambiar={alCambiarAgua} />
 
       <section className="comidas" aria-label="Comidas del día">
         {COMIDAS.map((c) => {

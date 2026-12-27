@@ -171,30 +171,76 @@ prueba('lo que va por veces suma de a uno, y al completar se abre', { habitos: h
   await dice(p.locator('.hoja .h-contar p'), '4 de 3 veces hoy');
 });
 
-prueba('el agua de Alimentación lo marca solo, y si allá se corrige, aquí también', { comida, habitos: habitos('nada') }, async ({ p, tocar, sinHoja, aviso }) => {
+prueba('el agua sale en Alimentación solo si se siembra aquí, y los vasos son los mismos en los dos', { comida, habitos: habitos('nada') }, async ({ p, tocar, boton, sinHoja }) => {
+  const mas = boton('Agregar un vaso de agua de 250 ml');
+  const enAlimentacion = async () => (await guardado(p, 'alimentacion')).agua[HOY] / 250;
+  const tarjeta = p.locator('.tarjeta-modulo.modulo-alimentacion');
+  const abrirla = async () => {
+    await tocar('Abrir Alimentación');
+    await p.locator('#root .resumen').waitFor();
+  };
+  // Sin el hábito, el agua no sale en ninguna parte, y los ajustes dicen cómo ponerla.
+  cierto(!(await texto(tarjeta)).includes('Agua'), 'el agua sale en Inicio sin el hábito');
+  await abrirla();
+  igual([await mas.count(), await p.locator('#root .agua').count()], [0, 0]);
+  await p.locator('#root nav').getByRole('button', { name: 'Ajustes', exact: true }).tap();
+  await dice(p.locator('section', { has: p.locator('#titulo-agua-de-habitos') }), /^Agua Sin activar Siembra «Tomar agua» en Hábitos/);
+  igual(await boton(/^Meta de agua/).count(), 0);
+  await p.goBack();
+  await p.goBack();
+
   await tocar('Abrir Hábitos');
   await tocar('Tomar agua');
-  const solo = p.getByRole('switch', { name: /Se marca solo/ });
-  igual(await solo.isChecked(), true);
+  igual(await p.getByRole('switch', { name: /Marcarla también en Alimentación/ }).isChecked(), true);
   await tocar('Sembrar');
   await sinHoja();
   const vasos = comida.agua[HOY] / 250;
-  await dice(marca(p, 'Tomar agua'), `Tomar agua ${vasos} de 8 vasos, según Alimentación`);
-  igual((await suyo(p, 'Tomar agua')).vistos, { [HOY]: vasos });
-  // Lo que se suma a mano va encima.
-  await marca(p, 'Tomar agua').tap();
-  await dice(marca(p, 'Tomar agua'), new RegExp(`^Tomar agua ${vasos + 1} de 8`));
-  // En Alimentación se completa: aquí queda hecho, y se guarda.
-  await sembrar(p, { alimentacion: { ...comida, agua: { ...comida.agua, [HOY]: 2250 } }, habitos: await guardado(p, 'habitos') });
+  await dice(marca(p, 'Tomar agua'), `Tomar agua ${vasos} de 8 vasos`);
+  // Lo que se toca aquí queda allá, aunque los toques vayan seguidos.
+  await marca(p, 'Tomar agua').evaluate((b) => (b.click(), b.click()));
+  await dice(marca(p, 'Tomar agua'), `Tomar agua ${vasos + 2} de 8 vasos`);
+  igual([await enAlimentacion(), (await suyo(p, 'Tomar agua')).hechos], [vasos + 2, {}]);
+  await tocar('Volver a Inicio');
+  cierto((await texto(tarjeta)).includes(`Agua: ${vasos + 2} de 8 vasos.`), 'Inicio no dice los mismos vasos');
+
+  // Y lo que se toca allá queda aquí.
+  await abrirla();
+  await dice(p.locator('#root .agua p'), new RegExp(`${vasos + 2} de 8 vasos`));
+  if (process.env.FOTOS) await p.screenshot({ path: `${process.env.FOTOS}/alimentacion.png` });
+  await tocar('Agregar un vaso de agua de 250 ml');
+  await dice(p.locator('#root .agua p'), /8 de 8 vasos/);
+  await p.goBack();
+  await tocar('Abrir Hábitos');
   await dice(frente(p), /^¡Todo listo por hoy!/);
-  await p.waitForTimeout(100);
-  igual((await suyo(p, 'Tomar agua')).vistos, { [HOY]: 9 });
-  // Eso no se puede devolver aquí: se dice dónde.
+  if (process.env.FOTOS) await p.screenshot({ path: `${process.env.FOTOS}/habitos.png` });
+  // Completo, también se devuelve aquí.
+  await p.locator('.h-recogido').tap();
   await marca(p, 'Tomar agua').tap();
-  await aviso('El agua se corrige en Alimentación');
-  igual((await suyo(p, 'Tomar agua')).vistos, { [HOY]: 9 });
-  await sembrar(p, { alimentacion: { ...comida, agua: { ...comida.agua, [HOY]: 500 } }, habitos: await guardado(p, 'habitos') });
-  await dice(frente(p), /^Hoy llevas 0 de 1/);
+  await dice(marca(p, 'Tomar agua'), 'Tomar agua 7 de 8 vasos');
+  igual(await enAlimentacion(), 7);
+  await tocar('Ver Tomar agua');
+  await p.getByRole('button', { name: 'Quitar uno', exact: true }).tap();
+  await dice(p.locator('.hoja .h-contar p'), '6 de 8 vasos hoy');
+  igual(await enAlimentacion(), 6);
+
+  // En pausa deja de salir allá. Los vasos siguen guardados.
+  await tocar('Pausar');
+  await p.keyboard.press('Escape');
+  await sinHoja();
+  await tocar('Volver a Inicio');
+  await abrirla();
+  igual([await mas.count(), await enAlimentacion()], [0, 6]);
+});
+
+prueba('sin Alimentación, el agua se marca solo en Hábitos', { habitos: habitos('nada') }, async ({ p, tocar, sinHoja }) => {
+  await tocar('Abrir Hábitos');
+  await tocar('Tomar agua');
+  igual(await p.getByRole('switch').count(), 0);
+  await tocar('Sembrar');
+  await sinHoja();
+  await marca(p, 'Tomar agua').tap();
+  await dice(marca(p, 'Tomar agua'), 'Tomar agua 1 de 8 vasos');
+  igual([(await suyo(p, 'Tomar agua')).hechos, await guardado(p, 'alimentacion')], [{ [HOY]: 1 }, undefined]);
 });
 
 prueba('anotar en Finanzas marca el día, también si se ve desde Inicio', { datos: { ...ejemplo(HOY), movimientos: [] }, habitos: habitos('nada') }, async ({ p, tocar, teclear, sinHoja, aviso }) => {
