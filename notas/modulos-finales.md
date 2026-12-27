@@ -90,6 +90,32 @@ esperar al pueblito. Las propuso Claude al terminar la 0.19.0; conviene usar la 
   - **Hoy:** qué toca hoy. Se parece mucho a El almanaque y necesita que esté agregado.
 - Conviene pensarla junto con la 3, porque las dos cambian cómo se llega a cada módulo. Primero veo un boceto.
 
+## Los logros: el panal
+
+**Se me ocurrió el 26 de diciembre de 2026:** que la app dé una medalla o un logro, por ejemplo cuando ya tengo todos los módulos.
+Lo que sigue es la propuesta de Claude; no la he decidido.
+
+- **En vez de medallas, celdas.** La app se llama Colmena y su logo es una C hecha de celdas: cada logro es una celda de mi panal, que
+  se llena de miel. El panal se va armando con lo que hago.
+- **Tres clases:**
+
+| Clase | Ejemplo | Cómo se ve antes de ganarla |
+|---|---|---|
+| **De los módulos** | Agrego uno y sale su celda. Cuando lo uso unos días, se llena. Con todos, «Colmena completa» | La celda vacía, con su dibujo a lápiz |
+| **De lo que hago** | La primera compra, el primer libro terminado, una meta de ahorro cumplida, un mes de hábitos | La celda vacía, y qué hay que hacer |
+| **Secretas** | Los [Easter eggs](#easter-eggs-sorpresas-escondidas): el de madrugada, la mojarra secreta | Un «?». No se dice qué es |
+
+- **Por qué premiar también el uso:** agregar todos los módulos son ocho toques. Si solo con eso se gana todo, se acaba el primer día.
+- **Las reglas:** no se pierden, no castigan si dejo de usar la app y nadie más las ve. Nada de premiar el peso, comer menos, estar de buen
+  ánimo ni gastar.
+- **Si sale un módulo nuevo,** «Colmena completa» se queda ganada, y aparece otra celda vacía.
+- **Dónde se ve:** por decidir. Puede ser en Ajustes, o el botón que ocupe el puesto de la Tienda cuando ya no haga falta
+  ([la barra de abajo](#4-la-barra-de-abajo-esconder-la-tienda-y-sumar-otro-botón)).
+- **Con el pueblito:** se parecen, porque los dos crecen con lo que hago. Hay que decidir si van los dos, o si el panal es el comienzo.
+- **Para hacerlo:** varias celdas salen de lo que ya está guardado. Las que cuentan veces, como la mojarra, necesitan empezar a contar
+  antes. Lo que cada módulo cuente va por la [cartelera](17-la-cartelera.md).
+- **Para empezar:** solo las de los módulos y unas pocas de lo que hago. Primero veo un boceto.
+
 ## Easter eggs: sorpresas escondidas
 
 **Empecé a pensarlos el 26 de diciembre de 2026.** Quiero que la app se acerque más a quien la usa, con jueguitos y sorpresas
