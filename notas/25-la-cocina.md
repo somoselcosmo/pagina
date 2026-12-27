@@ -37,7 +37,7 @@ Cuando entro por ahí, «atrás» y la flecha me devuelven a Inicio.
 
 ## Del menú y de la receta a Mercado (0.19.0)
 
-**Está en la rama. Falta que yo diga «pásalo a main».** Pasar lo que falta a Mercado ya se podía, en «Comprar», pero no se veía:
+**Está en `main` desde el 26 de diciembre de 2026.** Pasar lo que falta a Mercado ya se podía, en «Comprar», pero no se veía:
 yo lo pedí sin saber que estaba.
 
 - **En el menú,** un botón fijo abajo dice cuántas cosas faltan. Lleva a «Comprar», para marcar lo que hay en la casa antes de pasarlas.

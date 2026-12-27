@@ -4,13 +4,14 @@ Aquí pulimos cada idea **antes** de escribir código.
 
 **En qué vamos:** etapa 1 ([01-vision.md](01-vision.md)), **creando módulos**: primero muchos, y después se
 mejoran uno a uno ([el orden](02-modulos.md#el-orden-primero-muchos-módulos)). Por ahora no se piensa en vender.
-- **En `main` está la 0.18.0**, [publicada en GitHub Pages](08-publicar.md). Trae Alimentación, que
+- **En `main` está la 0.19.0**, [publicada en GitHub Pages](08-publicar.md). Trae Alimentación, que
   [es Avocado](12-recuperar-avocado.md), Finanzas [revisada completa](13-finanzas-completa.md),
   [Mercado](18-mercado.md), [Hábitos](19-habitos.md), [Ánimo](20-animo.md), [La casa](22-la-casa.md),
   [El almanaque](23-el-almanaque.md), [La estantería](24-la-estanteria.md), y también Inicio y la Tienda con [el mismo estilo](14-mismo-estilo.md).
-- **En la rama está la 0.19.0:** [del menú y de cada receta, lo que falta pasa a Mercado](25-la-cocina.md#del-menú-y-de-la-receta-a-mercado-0190).
-- **Lo último que llegó a `main`:** [la campana](26-la-campana.md) de Inicio, que cuenta qué trae cada versión.
+- **Lo último que llegó a `main`:** [del menú y de cada receta, lo que falta pasa a Mercado](25-la-cocina.md#del-menú-y-de-la-receta-a-mercado-0190),
+  y lo que compro queda como «Hay en casa».
 - **Lo que llegó antes, el mismo 26 de diciembre:**
+  - [La campana](26-la-campana.md) de Inicio, que cuenta qué trae cada versión.
   - [La Cocina](25-la-cocina.md), dentro de Alimentación: recetas paso a paso, el menú de la semana y lo que falta comprar. El
     plato de hoy sale en Inicio y en El almanaque. Qué mirar está al final de su nota.
   - [La estantería](24-la-estanteria.md), lo que leo, veo y oigo, en su repisa. Y al salir de un módulo, Inicio sigue donde estaba.
