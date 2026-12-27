@@ -3,7 +3,7 @@
 Ideas que me gustan y que van **de últimas**, cuando ya haya muchos módulos
 ([el orden](02-modulos.md#el-orden-primero-muchos-módulos)). Se guardan aquí para que no se olviden.
 
-También están aquí las [mejoras a lo que ya existe](#mejoras-a-lo-que-ya-existe) que quedaron para más adelante.
+También están aquí las [mejoras a lo que ya existe](#mejoras-a-lo-que-ya-existe) que quedaron para más adelante, y los [Easter eggs](#easter-eggs-sorpresas-escondidas).
 
 **Nada de esto está programado.** Cuando le toque a una, primero veo un boceto y digo «dale».
 
@@ -73,3 +73,20 @@ esperar al pueblito. Las propuso Claude al terminar la 0.19.0; conviene usar la 
 
 - **Hoy:** ya son ocho módulos, y toca bajar mucho para llegar a los últimos.
 - **La idea:** está sin definir. Primero veo un boceto.
+
+## Easter eggs: sorpresas escondidas
+
+**Empecé a pensarlos el 26 de diciembre de 2026.** Quiero que la app se acerque más a quien la usa, con jueguitos y sorpresas
+que uno se encuentra sin buscarlas. La lista sigue abierta.
+
+### 1. El que tiene el celular en automático
+
+- **La idea:** la app viene en modo automático, claro u oscuro según el celular. Si la persona también tiene su celular en
+  automático, y no siempre en claro o siempre en oscuro, se encuentra la sorpresa: «Eres del tanto por ciento de personas que lo
+  tienen en automático».
+- **Lo que se puede:** la app no puede leer ese ajuste. Solo sabe si el celular está en claro o en oscuro en ese momento. Pero lo
+  puede deducir: si varios días lo ve claro de día y oscuro de noche, casi seguro está en automático. Por eso no saldría el
+  primer día, sino después de unos días de uso. Quien lo cambie a mano todos los días también la vería.
+- **El porcentaje:** la app no lo puede calcular, porque los datos de cada persona se quedan en su celular. Hay que buscar una cifra
+  publicada y decir de dónde sale, o decirlo sin número: «Eres de los que dejan que el sol decida».
+- **Solo si la app también está en automático.** Si la persona escogió claro u oscuro en los Ajustes, no sale.
