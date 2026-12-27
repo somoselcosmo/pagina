@@ -14,10 +14,11 @@ esta ley no aplica: deja por fuera lo que uno guarda para uso personal ✅.
 |---|---|
 | Peso, estatura, sexo, fecha de nacimiento, comidas, suplementos | Como **datos de salud: sensibles**. Opcionales y con permiso aparte |
 | Cómo me siento, qué lo trajo y lo que escribo en [Ánimo](20-animo.md) | Igual: **sensibles**. Mientras solo la uso yo no pide permiso; antes de que la use otra persona, sí |
+| Lo que me mido, mis citas, lo que tomo, lo que he sentido y mis datos para una emergencia, en [Salud](28-salud.md) | Igual: **sensibles**. Los otros módulos solo ven el ejercicio y que hay una cita, sin decir con quién. Antes de que la use otra persona, pide permiso aparte |
 | Gastos, ingresos, metas y deudas | Privados. Con permiso; nunca se venden ni se comparten |
 | Lo que leo, veo y oigo, qué me pareció y a quién le presté algo, en [La estantería](24-la-estanteria.md) | Privado: se queda en el celular y en mi copia. Lo que uno lee dice mucho de uno, así que nunca se vende ni se comparte. El botón de WhatsApp solo abre el mensaje escrito: escojo a quién va, y nada sale hasta que yo lo mande |
 | Nombres y teléfonos de otras personas, en [La casa](22-la-casa.md) | Privados: se quedan en el celular y en mi copia. No se leen de los contactos del celular: los escribo yo |
-| Lo que escribo en [El almanaque](23-el-almanaque.md) | Privado. **Su aviso se puede leer con la pantalla bloqueada:** por eso empieza apagado, y no dice plata ni nada de Ánimo. Sí puede decir el título de algo que toca devolver; eso se quita con el sello de La estantería |
+| Lo que escribo en [El almanaque](23-el-almanaque.md) | Privado. **Su aviso se puede leer con la pantalla bloqueada:** por eso empieza apagado, y no dice plata ni nada de Ánimo. Sí puede decir el título de algo que toca devolver; eso se quita con el sello de La estantería. De Salud solo dice que toca medirse o que hay una cita |
 | Correo | Solo para la cuenta y los recibos |
 | Compras | Se guardan para la contabilidad |
 | Tarjeta | **Nunca pasa por la app.** Se escribe en la página de Wompi |

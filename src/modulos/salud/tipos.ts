@@ -54,7 +54,7 @@ export interface Cita {
   donde: string;
   /** Lo que quiere preguntar ese día */
   preguntas: string[];
-  /** El gasto que se anotó con ella en otro módulo (conFinanzas.ts) */
+  /** El gasto que se anotó con ella en otro módulo (conOtros.ts) */
   gasto?: string;
 }
 

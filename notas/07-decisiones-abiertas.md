@@ -7,7 +7,7 @@ la [bitácora](bitacora.md).
 
 | N.º | Decisión | Recomendación |
 |---|---|---|
-| 48 | ¿Salud se programa como está en el boceto? ([28](28-salud.md#el-boceto)) | Sí, en dos entregas: primero moverme y medirme, con Alimentación y Hábitos. Después, lo del médico |
+| 49 | ¿Qué módulo sigue después de Salud? ([02](02-modulos.md#lista-de-módulos)) | La vaca: repartir lo que se paga entre varios. En Finanzas quedaría solo mi parte |
 | 32 | ¿Carro y moto va dentro de La casa, en un garaje? ([22](22-la-casa.md#para-después)) | Sí, después de estrenar La casa. SOAT, tecnomecánica y aceite también se repiten cada tanto |
 | 23 | ¿Conectamos la app con Google Drive? ([15](15-proteger-mis-datos.md)) | Todavía no. El aviso ya sale cada semana y manda la copia a Drive. Conectarla, si escoger Drive cada vez me cansa |
 | ~~24~~ | ~~¿Cuál es el próximo módulo?~~ ([18](18-mercado.md)) | **Decidido:** la lista de mercado. Quedó en la versión 0.11.0 |
@@ -30,9 +30,10 @@ la [bitácora](bitacora.md).
 | ~~42~~ | ~~¿Cómo cuenta Alimentación el ejercicio que anote?~~ ([28](28-salud.md#el-ejercicio-y-la-comida)) | **Decidido:** la meta sigue los días que de verdad me moví. Más adelante, también mi propio peso |
 | ~~43~~ | ~~¿Salud es solo para mí, o también para mi familia?~~ ([28](28-salud.md)) | **Decidido:** solo para mí |
 | ~~44~~ | ~~¿Las pesas, con series y repeticiones, van desde el comienzo?~~ ([28](28-salud.md)) | **Decidido:** van después |
-| ~~45~~ | ~~¿Salud se programa como está en el boceto?~~ ([28](28-salud.md#qué-falló-en-el-primer-boceto)) | **Decidido:** no. El ejercicio se queda, y lo demás se repiensa |
-| ~~46~~ | ~~¿Cuál es la idea de Salud?~~ ([28](28-salud.md#la-idea-estoy-en-mejor-forma-que-hace-un-mes)) | **Decidido:** «¿Estoy en mejor forma que hace un mes?»: me muevo, me mido una vez al mes y veo qué cambió |
-| ~~47~~ | ~~¿Me gusta el estilo de la primera pantalla de Salud?~~ ([28](28-salud.md#el-boceto)) | **Decidido:** sí. Con ese estilo se hizo el boceto completo |
+| ~~45~~ | ~~¿Salud se programa como está en el boceto?~~ ([28](28-salud.md#cómo-se-escogió-la-idea)) | **Decidido:** no. El ejercicio se queda, y lo demás se repiensa |
+| ~~46~~ | ~~¿Cuál es la idea de Salud?~~ ([28](28-salud.md#qué-es)) | **Decidido:** «¿Estoy en mejor forma que hace un mes?»: me muevo, me mido una vez al mes y veo qué cambió |
+| ~~47~~ | ~~¿Me gusta el estilo de la primera pantalla de Salud?~~ ([28](28-salud.md)) | **Decidido:** sí. Con ese estilo se hizo el boceto completo |
+| ~~48~~ | ~~¿Salud se programa como está en el boceto?~~ ([28](28-salud.md)) | **Decidido:** sí, sin cambios. Quedó en la versión 0.23.0 |
 
 Lo demás es probar en mi celular y decir qué cambia.
 

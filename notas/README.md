@@ -8,6 +8,9 @@ mejoran uno a uno ([el orden](02-modulos.md#el-orden-primero-muchos-módulos)). 
   [es Avocado](12-recuperar-avocado.md), Finanzas [revisada completa](13-finanzas-completa.md),
   [Mercado](18-mercado.md), [Hábitos](19-habitos.md), [Ánimo](20-animo.md), [La casa](22-la-casa.md),
   [El almanaque](23-el-almanaque.md), [La estantería](24-la-estanteria.md), y también Inicio y la Tienda con [el mismo estilo](14-mismo-estilo.md).
+- **En la rama, listo para `main`:** falta que yo diga «pásalo a main».
+  - [Salud](28-salud.md) (0.23.0): el ejercicio, si estoy en mejor forma que hace un mes, y lo del médico.
+  - [El agua es un hábito](19-habitos.md#el-agua-es-un-hábito-0210) (0.21.0).
 - **Lo último que llegó a `main`:** [el botón de reiniciar la aplicación](27-reiniciar.md), al final de Ajustes. Y antes, [del menú y de cada receta, lo que falta pasa a Mercado](25-la-cocina.md#del-menú-y-de-la-receta-a-mercado-0190),
   y lo que compro queda como «Hay en casa».
 - **Lo que llegó antes, el mismo 26 de diciembre:**
@@ -32,11 +35,10 @@ mejoran uno a uno ([el orden](02-modulos.md#el-orden-primero-muchos-módulos)). 
   - [La cartelera](17-la-cartelera.md): una herramienta que no se ve, con la que los módulos comparten datos y
     se enteran de lo que cambia en otro.
 - **Me toca probarla en mi celular:** qué mirar está al final de esas notas.
-- **En boceto:** [Salud](28-salud.md). Ya tiene todas las pantallas. Falta que yo diga «dale, prográmalo».
 - **Mejoras anotadas para más adelante:** [el menú con lo que hay en la casa, más recetas, acomodar Inicio y la barra de abajo](modulos-finales.md#mejoras-a-lo-que-ya-existe).
 - **De últimas:** [El pueblito](modulos-finales.md).
-- **Por decidir:** [si Salud se programa como está en el boceto](07-decisiones-abiertas.md), si el carro y la moto
-  van dentro de La casa, y si conectamos la app con [Google Drive](15-proteger-mis-datos.md).
+- **Por decidir:** [qué módulo sigue después de Salud](07-decisiones-abiertas.md), si el carro y la moto van dentro de La
+  casa, y si conectamos la app con [Google Drive](15-proteger-mis-datos.md).
 
 > La idea: una app para el celular con una tienda de módulos adentro. Cada persona agrega
 > solo los que necesita. Primero la uso yo; después se vende. Se llama **Colmena**.
@@ -72,7 +74,7 @@ mejoran uno a uno ([el orden](02-modulos.md#el-orden-primero-muchos-módulos)). 
 | [25-la-cocina.md](25-la-cocina.md) | La Cocina, dentro de Alimentación: recetas, menú de la semana y lo que falta comprar. Qué cambió del boceto, cómo se probó y qué reviso yo |
 | [26-la-campana.md](26-la-campana.md) | La campana de Inicio: qué trae cada versión. Dónde se escribe, cómo se probó y qué reviso yo |
 | [27-reiniciar.md](27-reiniciar.md) | El botón que deja la app como recién instalada |
-| [28-salud.md](28-salud.md) | Salud, el módulo que sigue: la idea escogida, el boceto con todas las pantallas y cómo cuenta el ejercicio en Alimentación |
+| [28-salud.md](28-salud.md) | Salud: qué hace, cómo se toma cada medida, cómo cuenta el ejercicio en Alimentación, qué cambió del boceto, cómo se probó y qué reviso yo |
 | [modulos-finales.md](modulos-finales.md) | Ideas que me gustan para el final, cuando ya haya muchos módulos. La primera: El pueblito. También las mejoras a lo que ya existe, los logros («Mi panal») y los Easter eggs |
 | [bitacora.md](bitacora.md) | Lo que ya se decidió, con fecha |
 

@@ -21,10 +21,10 @@ export const ficha: Ficha<DatosSalud, Descartados> = {
     'Cuatro medidas al mes, sin aparatos, y una respuesta en letras grandes: en qué estás mejor y en qué no',
     'Lo del médico: tus citas, lo que tomas, lo que has sentido y una hoja lista para llevar',
     'Si tienes Alimentación, te dice cuándo tu meta de comida ya no cuadra con lo que te mueves',
-    'Lo que se está acabando se pide en Mercado, y las citas salen en El almanaque',
+    'Lo que se está acabando se pide en Mercado, lo que pagaste queda en Finanzas y las citas salen en El almanaque, si los tienes',
   ],
   guarda:
-    'Qué ejercicio haces, lo que te midas (el pulso, la silla, la plancha y la cintura) y lo del médico: tus citas, lo que tomas, lo que has sentido y tus datos para una emergencia. Los otros módulos ven el ejercicio y qué día tienes una cita, sin decir con quién. Salud mira tu peso y tus suplementos en Alimentación, para la hoja del médico, y en Mercado, si ya compraste lo que pediste. Nada de eso sale de tu celular.',
+    'Qué ejercicio haces, lo que te midas (el pulso, la silla, la plancha y la cintura) y lo del médico: tus citas, lo que tomas, lo que has sentido y tus datos para una emergencia. Los otros módulos ven el ejercicio y qué día tienes una cita, sin decir con quién. Salud mira tu peso y tus suplementos en Alimentación, para la hoja del médico; en Mercado, si ya compraste lo que pediste; y en Finanzas, tus cuentas, para decir con cuál pagaste. Nada de eso sale de tu celular.',
 
   Dibujo: ({ aLapiz, parte, veces }) => (aLapiz ? <Corredor parte={parte} /> : <Corredor veces={veces} />),
   forma: '300 / 300',

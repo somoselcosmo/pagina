@@ -27,8 +27,9 @@ Sirve solo. Si tengo los otros, los mira en la [cartelera](17-la-cartelera.md) y
 |---|---|
 | Alimentación | Los vasos de agua de cada día. Desde la 0.21.0 [son una sola cuenta](#el-agua-es-un-hábito-0210) |
 | Finanzas | Si ese día anoté algo, sin mirar cuánto. «Anotar mis gastos» se marca solo |
+| Salud | El ejercicio de cada día. Desde la 0.23.0 [es una sola cuenta](#el-ejercicio-también-es-uno-solo-0230) |
 
-Los dos se pueden apagar en cada hábito. La Tienda dice qué se guarda. Nada sale del celular.
+Los tres se pueden apagar en cada hábito. La Tienda dice qué se guarda. Nada sale del celular.
 
 ## El agua es un hábito (0.21.0)
 
@@ -50,6 +51,17 @@ en Hábitos.
 
 **Cómo se probó:** en celulares simulados y con datos inventados. No corrió la comparación con Avocado, que necesita su
 repositorio. **Falta** probarlo en un celular de verdad.
+
+## El ejercicio también es uno solo (0.23.0)
+
+**Está en la rama.** Trabaja como el agua, pero con [Salud](28-salud.md).
+
+- **Se une solo** al sembrar algo de moverse: «Caminar 20 minutos», «Ir al gimnasio 3 veces por semana», «Hacer ejercicio».
+- **Si ya lo tenía,** lo uno en «Cambiar», con «Marcarlo también en Salud».
+- **Lo que marco aquí** queda anotado en Salud, con los minutos si el hábito los dice.
+- **Lo que anoto en Salud** marca el hábito, si es de lo mismo. «Hacer ejercicio» lo cumple cualquiera. Eso se corrige allá, y la
+  app lo dice.
+- **Sin Salud,** es un hábito como los demás.
 
 ## Cómo decidió Claude que funcionara
 

@@ -1,99 +1,46 @@
-# Salud: cómo va a funcionar
+# Salud (0.23.0)
 
-**La idea y el estilo ya están escogidos,** y [el boceto](#el-boceto) tiene todas las pantallas. Falta que yo diga «dale,
-prográmalo» ([decisión 48](07-decisiones-abiertas.md)). No hay nada programado.
+**Está en la rama.** Falta que yo diga «pásalo a `main`». Quedó como el boceto que vi, con los cambios de
+[abajo](#qué-cambió-del-boceto). Se agrega desde la Tienda.
 
-## Lo que ya dije
+## Qué es
 
-- Se llama **Salud** y es el módulo que sigue ([decisión 39](07-decisiones-abiertas.md)).
-- **El ejercicio se queda.** Mover el cuerpo es salud, y así el módulo no es solo para cosas del médico.
-- **Alimentación tiene que tener en cuenta el ejercicio que anote.** La meta sigue los días que de verdad me moví
-  ([decisión 42](07-decisiones-abiertas.md)).
-- Puede ser un módulo diferente, más informativo.
-- Es solo para mí, y las pesas van después.
-- **Lo de poner dónde me duele parece mucho una aplicación infantil.**
-- **Vamos con la idea nueva:** estar en mejor forma que hace un mes ([decisión 46](07-decisiones-abiertas.md)).
-- **El estilo de la primera pantalla sirve,** y con ese se hacen las otras ([decisión 47](07-decisiones-abiertas.md)).
+Contesta una sola pregunta: **¿estoy en mejor forma que hace un mes?** Para eso me muevo, me mido una vez al mes y veo qué
+cambió. Es solo para mí, y me compara conmigo, no con los demás.
 
-Lo demás son propuestas de Claude.
+1. **Cómo voy.** Contesta en letras grandes: «Sí, en tres de cuatro». Debajo corro contra mí de hace un mes, hasta la raya de
+   la meta, y están las cuatro medidas. Toco una y salen todos sus meses, qué muestra y de dónde sale.
+2. **Moverme.** Escojo qué voy a hacer y prendo el cronómetro, que sigue contando aunque cierre la app. Debajo está lo de cada
+   semana, y ahí corrijo o anoto lo que me faltó.
+3. **Anotar** (la moneda). Escojo qué hice y llevo el cuerpo con el dedo hasta los minutos. Digo qué tan duro fue y qué día.
+4. **Medirme.** Una vez al mes y sin aparatos: me lleva [paso a paso](#cómo-se-toma-cada-medida). Puedo saltarme una,
+   repetirla o hacer solo esa.
+5. **Médico** (arriba a la derecha).
+   - **Las citas** se escriben como se dicen: «Odontología el jueves a las 3».
+   - **Lo que tomo** se marca con un toque. Me dice cuántas quedan y cuándo se están acabando.
+   - **Lo que he sentido** es un renglón, con su fecha.
+   - **En una emergencia:** mi sangre, mis alergias, mi EPS y a quién avisar. Toco el teléfono y llama.
+   - **La hoja para llevar** se arma sola con todo eso y mis medidas. Le pongo mis preguntas, y se comparte o se imprime.
+6. **En Inicio** dice cuánto llevo en la semana, y si hoy o mañana tengo una cita. No dice con quién, porque Inicio lo ve
+   cualquiera que esté al lado.
 
-## Qué falló en el primer boceto
+**El estilo:** gris grafito, una letra seria (Archivo) y un cuerpo hecho de líneas, sin cara. Lo único rojo es el corazón. En
+todas partes se compara igual: el trazo delgado y gris es de hace un mes, y el grueso, de hoy.
 
-Juntaba muchas cosas sin una idea que las uniera, y se veía infantil. Cosa por cosa:
-
-| Lo que tenía | Qué haría Claude |
-|---|---|
-| Anotar el ejercicio, la meta y la conexión con Alimentación | **Se queda** |
-| El muñeco con curitas | **Fuera.** Un dolor se escribe en un renglón, con su fecha |
-| El corazón con cara y tenis | **Fuera** |
-| La tira con ejercicio, sueño, comida y ánimo | **Fuera.** Eran cuatro cosas sueltas, y anotar el sueño todos los días cansa |
-| El pastillero, las citas y los datos de emergencia | **Una lista sencilla,** sin dibujos |
-| La hoja para el médico | **Se queda,** y llevaría también lo que me mido |
-
-Ese boceto ya no está en la carpeta. Quedó en el historial del repositorio, en el cambio `5855872`.
-
-## La idea: ¿estoy en mejor forma que hace un mes?
-
-Todo el módulo contesta esa pregunta, en tres pasos:
-
-1. **Me muevo.** Anoto el ejercicio y sigo mi meta de la semana. Cada vez me cuenta qué le hace eso al cuerpo, con fuentes
-   oficiales: una sola sesión ya ayuda a dormir mejor y baja la ansiedad 🔎.
-2. **Me mido.** Una vez al mes y sin aparatos. El celular lleva el tiempo y la cuenta.
-3. **Veo qué cambió.** Cada medida contra la mía de antes, y al lado lo que hice. Por ejemplo: «Tu pulso bajó de 78 a 72. Ese
-   mes te moviste 11 horas».
-
-### Qué me mediría
+## Cómo se toma cada medida
 
 | Medida | Cómo | Qué muestra |
 |---|---|---|
-| **Pulso en reposo** | Toco la pantalla con cada latido, después de descansar 10 minutos | Lo normal es de 60 a 100, y en deportistas de 40 a 60 🔎. Con el ejercicio tiende a bajar 🔎 |
-| **Piernas** | Cuántas veces me paro de una silla en 30 segundos | Fuerza y aguante. La prueba es del CDC de Estados Unidos, que la usa con personas mayores 🔎 |
-| **Abdomen y espalda** | Cuánto aguanto en plancha | Cuánto aguantan. Un estudio con 84 adultos la encontró confiable 🔎 |
+| **Pulso en reposo** | Descanso 10 minutos, pongo dos dedos en el cuello y toco la pantalla con cada latido, por 30 segundos | Lo normal es de 60 a 100, y en deportistas de 40 a 60 🔎. Con el ejercicio tiende a bajar 🔎 |
+| **Pararme de una silla** | Las veces que me paro en 30 segundos. Las manos van cruzadas en los hombros: cuento en voz alta y el celular suena al final | Fuerza y aguante de las piernas. La prueba es del CDC de Estados Unidos, que la usa con personas mayores 🔎 |
+| **Aguantar en plancha** | El celular va en el piso, y lo toco cuando paro. Avisa cuando paso lo de hace un mes | Cuánto aguantan el abdomen y la espalda. Un estudio con 84 adultos la encontró confiable 🔎 |
 | **Cintura** | Con un metro, justo encima del hueso de la cadera y después de botar el aire 🔎 | Puede cambiar aunque el peso siga igual ❓ |
-| **Peso** | Sale de Alimentación | Ya se anota allá |
 
-- **Me comparo conmigo,** no con los demás.
-- **No dice si estoy enfermo.** Si un número se sale de lo normal, dice que lo hable con el médico.
-- **Primero pregunta** si el médico me pidió no hacer esfuerzo. Si algo duele o me mareo, se para.
-
-### Otras dos ideas que no van
-
-| Idea | Lo bueno | Lo malo |
-|---|---|---|
-| **El entrenador:** me dice qué hacer hoy y me guía con un cronómetro | Sirve mientras hago ejercicio, no solo después | Es mucho más trabajo: rutinas, dibujos y cuidado con las lesiones |
-| **La carpeta médica:** remedios, citas, exámenes y vacunas | Todo en un solo lugar | Se usa muy de vez en cuando, y el ejercicio queda suelto |
-
-Del entrenador se tomó una sola cosa: el cronómetro para usar mientras me muevo.
-
-## El boceto
-
-Tiene datos inventados y no está conectado a la app. El código está en `bocetos/salud/`, y se arma con
-`node bocetos/salud/armar.mjs`.
-
-**El estilo:** gris grafito, una letra seria (Archivo) y un cuerpo hecho de líneas, sin cara de muñeco. Lo único rojo es el
-corazón. En todas partes se compara igual: el trazo delgado y gris es de hace un mes, y el grueso, de hoy.
-
-| Pantalla | Qué hace |
-|---|---|
-| **Cómo voy** | Arriba contesta: «Sí, en tres de cuatro». Después corro contra mí de hace un mes, con la raya de la meta. Abajo, las cuatro medidas. Al tocar una salen todos sus meses, qué muestra, cómo se mide y de dónde sale el dato |
-| **Moverme** | Escojo qué voy a hacer y el cuerpo lo hace. «Empezar ahora» abre el cronómetro. Debajo, lo de esta semana, cinco semanas seguidas y lo que eso cambia en mi comida |
-| **El cronómetro** | El tiempo en grande, el cuerpo avanzando y cuánto llevo en la semana. Si me salgo sin querer, me deja anotarlo |
-| **Anotar** (la moneda) | Escojo qué hice y llevo el cuerpo con el dedo hasta los minutos. Digo qué tan duro fue y qué día |
-| **Medirme** | Dice cuándo toca otra vez y lleva la medición paso a paso. Puedo saltarme una, repetirla o hacer solo esa |
-| **Médico** (arriba a la derecha) | Una lista: la cita, lo que tomo, lo que he sentido y lo de una emergencia. Con eso se arma la hoja para llevar |
-| **La primera vez** | Todavía no contesta: me espera en la salida e invita a medirme o a anotar algo |
-
-### Cómo se toma cada medida
-
-- **El pulso:** dos dedos en el cuello, y con la otra mano toco la pantalla en cada latido, por 30 segundos. La cuenta sale del
-  tiempo que pasa entre uno y otro: si se me pasa un latido o toco dos veces, no se daña. Si hay muy pocos, pide repetir y no
-  inventa un número.
-- **La silla:** las manos van cruzadas en los hombros, así que no puedo tocar nada. Cuento en voz alta, el celular suena a los 30
-  segundos y ahí anoto cuántas fueron. Mientras tanto, un cuerpo gris se para al ritmo que yo llevaba hace un mes.
-- **La plancha:** el celular va en el piso y lo toco cuando paro. Avisa cuando paso lo de hace un mes.
-- **La cintura:** muevo un metro dibujado hasta mi número.
-
-Mientras me mido, la pantalla no se apaga. Si se apagara en la silla o en la plancha, el celular no sonaría.
+- **Antes de empezar avisa:** si el médico me pidió no hacer esfuerzo, solo el pulso y la cintura. Y que pare si algo me duele,
+  me mareo o me falta el aire.
+- **El pulso no se daña** si se me pasa un latido o toco dos veces. Si hay muy pocos, pide repetir y no inventa un número.
+- **La pantalla se queda prendida** mientras corre una medida. Si se apagara, el celular no sonaría.
+- **No dice si estoy enfermo.** Si el pulso siempre se sale de lo normal, dice que lo hable con el médico.
 
 ### Cuándo dice que mejoré
 
@@ -107,37 +54,15 @@ Medir a mano no es exacto, y una diferencia pequeña no quiere decir nada. Estos
 | Cintura | 1 centímetro |
 
 - **Si empeoré, lo dice:** «En una sí, en dos no», o «Esta vez no».
-- **Solo compara lo que medí las dos veces.** Si no hay con qué, dice «En un mes te cuento».
+- **Solo compara lo que medí las dos veces,** cada una con la suya más cercana a un mes antes. Tienen que haber pasado 20 días,
+  y si fue más de un mes, dice cuánto. Si no hay con qué, dice «En un mes te cuento».
 - **Para la meta, todos los minutos valen lo mismo,** suaves o duros. Es más fácil de entender, aunque la OMS habla de 150
-  minutos moderados o 75 vigorosos 🔎.
-
-### Qué se probó
-
-Con toques simulados en tres tamaños de pantalla, de día y de noche: 7.570 comprobaciones y ninguna falla. Ahí van el teclado
-abierto y el celular con las animaciones apagadas. Con un procesador seis veces más lento también se mueve bien.
-
-**Falta un celular de verdad:** ver si suena y vibra al terminar, si la pantalla se queda prendida y si es cómodo contar los
-latidos con el dedo.
-
-## La regla: cada cosa se anota una sola vez
-
-| Lo que anoto | Dónde | Quién más lo usa | ¿Ya hay con qué? |
-|---|---|---|---|
-| Ejercicio | Salud o Hábitos: lo marco en uno y queda en los dos | **Alimentación**, para mi meta. **El almanaque**, en la hoja del día | En parte: así trabaja el agua desde la 0.21.0, que está en otra rama. Lo de Alimentación es nuevo |
-| Peso | Alimentación | Salud | Sí, en [la cartelera](17-la-cartelera.md) |
-| Suplementos | Alimentación | Salud, para la hoja del médico | No: hoy Alimentación no los deja ver |
-| Citas | Salud | El almanaque: «Tienes una cita», sin decir de qué | Sí |
-| Un remedio que se acaba | Salud | Mercado, con un toque mío | Sí, con un encargo |
-| Lo que pagué por una cita o un remedio | Salud | Finanzas, con un toque mío | Sí, con un encargo |
-
-Si alguno de los otros módulos no está, Salud sirve igual y no muestra esa parte.
+  minutos moderados o 75 vigorosos 🔎. La meta empieza en 150 y la puedo cambiar.
 
 ## El ejercicio y la comida
 
-**Cómo es hoy** ✅. Al comenzar, Alimentación pregunta cuántos días a la semana **voy a hacer** ejercicio, y con eso calcula
-la meta. O sea que ya me da esas calorías, haga el ejercicio o no.
-
-**Un ejemplo** (persona inventada: hombre, 30 años, 1,70 m, 70 kg, quiere mantener su peso; la cuenta es la de la app):
+Alimentación ya pregunta cuántos días a la semana **voy a hacer** ejercicio, y con eso calcula la meta ✅. O sea que ya me da
+esas calorías, haga el ejercicio o no. Un ejemplo (persona inventada: hombre, 30 años, 1,70 m, 70 kg, quiere mantener su peso):
 
 | Lo que hace | Su meta |
 |---|---|
@@ -145,71 +70,119 @@ la meta. O sea que ya me da esas calorías, haga el ejercicio o no.
 | De verdad hace 1 o 2 | 2.224 kcal |
 | **Le sobran cada día** | **283 kcal:** cerca de un kilo de más al mes 🧮 |
 
-| Opción | Lo bueno | Lo malo |
-|---|---|---|
-| **A. Sumarle a la meta de hoy lo que quemé** | Se ve el mismo día | **Cuenta doble:** la meta ya trae ese ejercicio. Y lo quemado es muy aproximado: en un estudio de Stanford, la mejor de siete pulseras se equivocaba en un 27 % 🔎 |
-| **B. Que la meta siga los días que de verdad me moví** ✔ | No cuenta doble, no brinca cada día, y Avocado queda igual por dentro | Se acomoda en semanas, no el mismo día |
-| **C. Sacar la cuenta de mi propio peso** | La más precisa: con lo que comí y lo que cambió mi peso se ve cuánto gasto de verdad | Hay que anotar todas las comidas y pesarse seguido, por lo menos un mes |
-
-**Decidido:** se empieza con la **B**, y la **C** se suma cuando haya datos.
-
-### Cómo trabajaría la B
+**Por eso la meta sigue los días que de verdad me moví** ([decisión 42](07-decisiones-abiertas.md)). No le suma lo que quemé
+hoy, porque contaría doble. Además, lo quemado es muy aproximado: en un estudio de Stanford, la mejor de siete pulseras se
+equivocaba en un 27 % 🔎.
 
 1. Un día cuenta si me moví 20 minutos o más ❓, o si marqué el hábito de hacer ejercicio.
-2. Mira las últimas cuatro semanas. Si no cuadra con lo que dije, lo muestra en la tarjeta de Alimentación.
-3. **La meta la cambio yo,** con un toque. Nunca cambia sola.
+2. Mira las últimas cuatro semanas completas. Si por lo menos tres no cuadran con lo que dije, lo muestra en la tarjeta de
+   Alimentación y en Moverme.
+3. **La meta la cambio yo,** con un toque. Si toco «Dejarla», no vuelve a preguntar en cuatro semanas.
 4. **No anotar no es lo mismo que no moverse.** Si una semana está vacía, primero pregunta cuál de las dos fue.
-5. El mismo día la tarjeta lo reconoce: «Hoy te moviste 45 minutos. Ya está en tu meta».
+5. El mismo día lo reconoce: «Hoy te moviste 45 minutos. Ya está en tu meta».
 6. No toca la meta si la puse a mano, ni si dije «Todos los días y trabajo físico», porque ahí también cuenta mi trabajo.
-7. Los mínimos de Avocado siguen: 1.200 kcal para mujeres y 1.500 para hombres.
+7. Los mínimos de Avocado siguen: 1.200 kcal para mujeres y 1.500 para hombres. Por dentro, Avocado no cambió.
 
-En el boceto se ve el caso contrario al del ejemplo: dije 1 o 2 días, hice 3, 4, 4 y 5, y Moverme me ofrece subir la meta de
-2.224 a 2.507 kcal.
+## Qué usa de los otros módulos
 
-## Para que sea informativo sin inventar
+Cada cosa se anota una sola vez. Si alguno no está, Salud sirve igual y no muestra esa parte.
 
-- **Mi meta de movimiento** empieza en 150 minutos por semana, que es lo mínimo que recomienda la OMS para adultos, si el
-  ejercicio es moderado 🔎. La puedo cambiar.
-- **Cuenta lo que pasó junto,** no que una cosa causó la otra.
-- **Si faltan datos, lo dice.** Un día sin anotar no vale cero.
+| Módulo | Qué pasa |
+|---|---|
+| Hábitos | Si siembro uno de hacer ejercicio, lo marco allá o en Salud y es [una sola cuenta](19-habitos.md#el-ejercicio-también-es-uno-solo-0230). Si ya lo tenía, lo uno en «Cambiar» |
+| Alimentación | Le deja ver mis días de ejercicio, para la meta. Y mira mi peso y mis suplementos, para la hoja del médico |
+| El almanaque | Muestra el ejercicio que hice, cuándo me toca medirme y que tengo una cita, con su hora y sin decir con quién. Si tengo prendido [su aviso](23-el-almanaque.md#el-aviso), también lo dice ahí |
+| Mercado | Lo que se está acabando se pide con un toque. Cuando lo compro allá, Salud pregunta si suma las nuevas |
+| Finanzas | Lo que costó una cita o un remedio queda allá, si yo quiero. Dice «Cita médica» o «Droguería», no con quién ni qué |
+
+## Qué cambió del boceto
+
+| Qué | Por qué |
+|---|---|
+| Cada cosa que tomo dice cuántas van al día | Para saber cuándo se acaba lo que se toma más de una vez |
+| Contar cuántas quedan se puede apagar | Unas gotas o un jarabe no se cuentan |
+| Una cita también se arregla con el dedo: el día, la hora y dónde es | Por si lo escrito no se entendió |
+| Todo se puede corregir, borrar y deshacer | En el boceto no |
+| Al salir de una cita, y hasta dos días después, pregunta si costó algo | Solo si tengo Finanzas |
+| El corazón descansa si nadie toca la pantalla, y en Inicio late dos veces y ya | Para no gastar batería |
+| La letra pesa 51 KB, y no 92 | Se le quitó lo que no se usa. Su licencia está en `src/modulos/salud/letra/` |
+
+## Cómo decidió Claude que funcionara
+
+| Qué | Por qué |
+|---|---|
+| El cronómetro no anota menos de un minuto, y con más de cinco horas pregunta cuánto fue | Casi seguro se quedó prendido |
+| «Se está acabando» es que queda para cinco días o menos 🧮 | Da tiempo de comprar |
+| La hoja lleva lo que sentí en los últimos 90 días | Lo de antes ya no ayuda |
+| Las citas no se repiten solas | Un control casi nunca cae el mismo día. Si escribo «cada mes», me lo dice |
+| Si solo hay una semana o dos anotadas, corro contra esa | Para no esperar un mes a que haya carrera |
+
+## Lo que no hace
+
 - **No dice qué tengo ni qué tomar.** Eso le toca al médico ([05](05-privacidad-y-seguridad.md#alimentación-con-cuidado)).
-
-## Lo que no puede hacer
-
-- **Contar pasos ni leer el reloj.** Android solo les da esos datos a las apps hechas para Android, y esta es una página
-  🔎. El ejercicio lo anoto yo.
-- **Sonar a la hora exacta de un remedio** con la app cerrada ([el aviso](23-el-almanaque.md#el-aviso)). Para eso, la alarma
-  del celular.
-- **Llevar una cruz roja.** Ese símbolo está protegido por la Ley 875 de 2004 🔎.
+- **No cuenta pasos ni lee el reloj.** Android solo les da esos datos a las apps hechas para Android, y esta es una página 🔎.
+- **No suena a la hora de un remedio** con la app cerrada ([el aviso](23-el-almanaque.md#el-aviso)). Para eso, la alarma del
+  celular.
+- **No se ve con el celular bloqueado.** Lo de una emergencia hay que ponerlo también en los ajustes del celular: Android lo
+  muestra sin desbloquearlo, y el camino cambia según la marca 🔎. La app lo dice.
+- **No lleva una cruz roja.** Ese símbolo está protegido por la Ley 875 de 2004 🔎.
+- **No tiene botón para llamar al 123.** Es el único del país (Decreto 4366 de 2006) 🔎, pero sirve solo donde esté habilitado 🔎.
 
 ## Mis datos
 
 Son **datos de salud**, los más delicados. Se quedan en el celular, y van en la misma copia que mando a Drive. Antes de que la
 use otra persona, Salud tiene que pedir permiso aparte ([05](05-privacidad-y-seguridad.md)).
 
-## El orden
+## Para después
 
-1. ~~Escoger la idea.~~ Hecho.
-2. ~~Una sola pantalla, para ver el estilo.~~ Hecho.
-3. ~~El boceto completo.~~ Hecho.
-4. **Programarlo,** cuando yo diga «dale» ([decisión 48](07-decisiones-abiertas.md)). Claude propone dos entregas: primero
-   moverme y medirme, con Alimentación y Hábitos. Después, lo del médico, con Mercado, El almanaque y Finanzas.
+- Rutinas, y pesas con series ([decisión 44](07-decisiones-abiertas.md)).
+- Sacar la meta de comida de mi propio peso: con lo que comí y lo que cambió se ve cuánto gasto de verdad. Hay que anotar todas
+  las comidas y pesarse seguido, por lo menos un mes.
+- Que el celular cuente solo las veces que me paro de la silla, apretado contra el pecho. Hay que probar si se puede.
+- Medidas como la presión, exámenes, vacunas y el botiquín.
 
-## Al programarlo
+## Qué cambió en lo demás
 
-- El ejercicio y Hábitos trabajan como el agua en la 0.21.0, que todavía no está en `main`. Hay que empezar desde ahí.
-- Lo de la meta va en la tarjeta de Alimentación, por fuera de Avocado.
-- El cronómetro tiene que seguir contando con la pantalla apagada.
-- Cada medida se compara con la suya de hace un mes, aunque no las tome todas el mismo día. Si pasó más tiempo, que lo diga.
-- Que el letrero de la meta no choque con el cuerpo de hace un mes, cuando ese mes me moví más.
-- La letra Archivo pesa 92 KB: recortarla. Es de uso libre, y su licencia está en `bocetos/salud/letra/`.
-- Que Alimentación deje ver los suplementos, para la hoja del médico.
-- Que al tocar «Avisar a» el celular llame.
-- El boceto no lleva botón para llamar al 123. Si se le pone, el número se tiene que poder cambiar: es el único del país
-  (Decreto 4366 de 2006) 🔎, pero sirve solo donde esté habilitado 🔎.
+- **La Tienda** tiene un módulo más. Inicio vacío sigue con ocho dibujos.
+- **El almanaque** pone a su hora lo que cuelga otro módulo, si la trae.
+- **«Deshacer», en toda la app:** si algo volvió a cambiar después, solo devuelve su parte y se queda lo nuevo.
+- **Por dentro,** lo que usan varios quedó en un solo lugar: entender lo que escribo, decir la hora, anotar lo que costó y
+  que la pantalla no se apague. La casa, El almanaque y Ánimo se ven y funcionan igual.
 
-**Para después:** que el celular cuente solo las veces que me paro, apretado contra el pecho (hay que probar si se puede),
-rutinas y pesas con series, medidas como la presión, exámenes y vacunas, y el botiquín.
+## Cómo se probó
+
+Solo en celulares simulados, y con datos inventados.
+
+- **La app completa:** 511 pruebas en celulares simulados, 30 de ellas solo de Salud, y 1.780 de cuentas, guardado y colores.
+  Pasan todas.
+- **Las pantallas,** de 320 a 412 puntos de ancho y con el celular acostado, de día y de noche, con la letra grande y con
+  textos larguísimos.
+- **El teclado** no tapa ningún campo, botón ni aviso de lo que falta.
+- **Sin internet:** anotar ejercicio y una cita, y guardar la copia.
+- **Actualizar desde la 0.20.0,** la que está publicada: los datos de los otros ocho módulos quedan idénticos. Devolverse
+  tampoco daña nada, y lo de Salud sigue guardado.
+- **Que lo demás siga igual:** 329 fotos de Inicio, la Tienda, los Ajustes y los otros ocho módulos, contra las de la 0.21.0,
+  también después de tocar casi todos los botones de su primera pantalla. Solo cambia lo que tenía que cambiar: el número de la
+  versión, las novedades, la Tienda y el «Agregar otro módulo» de Inicio.
+
+No corrieron las pruebas que comparan Alimentación con Avocado, y Finanzas con Mis Finanzas: necesitan esos repositorios, y en
+este chat no están. A Avocado por dentro no se le cambió nada.
+
+## Qué reviso yo
+
+1. **Medirme de verdad:** ¿suena y vibra al terminar? ¿La pantalla se queda prendida? ¿Es cómodo contar los latidos con el dedo?
+2. ¿El cronómetro sigue bien con la pantalla apagada?
+3. ¿La respuesta de «Cómo voy» se siente justa?
+4. Con una cita de verdad: ¿entendió cómo la escribí? ¿La hoja le sirve al médico?
+5. ¿Compartir e imprimir la hoja abren lo que espero?
+
+## Cómo se escogió la idea
+
+- **El primer boceto no me gustó** ([decisión 45](07-decisiones-abiertas.md)). Juntaba muchas cosas sin una idea que las
+  uniera, y se veía infantil: un muñeco con curitas y un corazón con cara. Quedaron el ejercicio y la hoja para el médico. Está
+  en el historial del repositorio, en el cambio `5855872`.
+- **Otras dos ideas que no fueron:** un entrenador que me dice qué hacer hoy (es mucho más trabajo) y una carpeta médica (se usa
+  muy de vez en cuando, y el ejercicio queda suelto). Del entrenador quedó el cronómetro.
 
 ## Fuentes
 
@@ -217,6 +190,7 @@ rutinas y pesas con series, medidas como la presión, exámenes y vacunas, y el 
 - Calorías de las pulseras: [Stanford, 2017](https://med.stanford.edu/news/all-news/2017/05/fitness-trackers-accurately-measure-heart-rate-but-not-calories-burned.html) y [el estudio](https://pubmed.ncbi.nlm.nih.gov/28538708/)
 - Calcular con la comida y el peso: [Sanghvi y otros, 2015](https://pmc.ncbi.nlm.nih.gov/articles/PMC4515869)
 - Datos de salud del celular: [Android, Health Connect](https://developer.android.com/health-and-fitness/health-connect/comparison-guide)
+- La información de emergencia con el celular bloqueado: [Motorola](https://help.motorola.com/hc/1792/11/global/es-us/CGT2002042918.html), [Samsung Colombia](https://www.samsung.com/co/support/mobile-devices/galaxy-s10-how-can-you-add-medical-information-to-the-lock-screen)
 - El 123: [Decreto 4366 de 2006, Función Pública](https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=22391) y [la CRC, sobre dónde funciona](https://www.crcom.gov.co/es/noticias/comunicado-prensa/crc-recuerda-las-medidas-para-garantizar-las-comunicaciones-durante)
 - La cruz roja: [Ley 875 de 2004, Senado](http://www.secretariasenado.gov.co/senado/basedoc/ley_0875_2004.html)
 - El pulso en reposo: [MedlinePlus](https://medlineplus.gov/spanish/ency/article/003399.htm), y [cómo lo baja el ejercicio](https://pubmed.ncbi.nlm.nih.gov/30513777/), un estudio de 2018
