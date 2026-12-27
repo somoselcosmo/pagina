@@ -13,6 +13,49 @@
   margin-top: 16px;
 }
 
+/* Lo que se agrega o se quita mientras se mira abre su sitio, o lo cierra. */
+.sa-medico [data-llega] {
+  animation: sa-llega 0.35s var(--suave);
+}
+
+.sa-medico .saliendo {
+  overflow: clip;
+  animation: sa-sale 0.3s var(--suave) forwards;
+}
+
+.sa-medico .saliendo * {
+  animation: none;
+}
+
+@keyframes sa-llega {
+  from {
+    max-height: 0;
+    margin-block: 0;
+    padding-block: 0;
+    opacity: 0;
+    clip-path: inset(0 -20px);
+  }
+  to {
+    max-height: var(--alto-entero);
+    clip-path: inset(0 -20px);
+  }
+}
+
+@keyframes sa-sale {
+  from {
+    max-height: var(--alto-entero);
+  }
+  60% {
+    opacity: 0;
+  }
+  to {
+    max-height: 0;
+    margin-block: 0;
+    padding-block: 0;
+    opacity: 0;
+  }
+}
+
 /* Un renglón que se toca entero. */
 .sa-filas li {
   display: flex;

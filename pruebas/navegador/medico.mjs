@@ -92,7 +92,7 @@ prueba('las otras citas y las de antes: cada una abre lo suyo', DE_HOY, async (t
   await tocar('Cerrar');
   await sinHoja();
   await p.getByRole('button', { name: /^Citas de antes \(1\)/ }).tap();
-  await dice(p.locator('.sa-filas.aparece li'), 'Odontología Lunes 16 de noviembre, 9:30 a. m.');
+  await dice(p.locator('.sa-abrir + .sa-filas li'), 'Odontología Lunes 16 de noviembre, 9:30 a. m.');
 });
 
 prueba('la hoja para llevar se arma sola, lleva las preguntas, y se comparte o se imprime', { ...DE_HOY, comida: ejemploComida(SABADO, ALIMENTOS), quieto: true }, async (t) => {
@@ -267,7 +267,7 @@ prueba('lo que costó la cita o el remedio queda en Finanzas, sin decir de qué,
   await aviso('El gasto quedó en Finanzas');
   await sinHoja();
   igual((await gastos(p)).filter((g) => !antes.some((a) => a.join() === g.join())), [[SABADO, 4700, 'Cita médica']]);
-  igual(await p.locator('.sa-costo').count(), 0);
+  await p.locator('.sa-costo').waitFor({ state: 'detached' });
   await tocar('Deshacer');
   await p.locator('.sa-costo').waitFor();
   igual(await gastos(p), antes);

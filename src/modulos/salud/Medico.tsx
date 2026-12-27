@@ -1,7 +1,8 @@
 /* Lo del médico: la cita que sigue, lo que toma, lo que ha sentido y lo de una emergencia. */
-import { useRef, useState, type FormEvent } from 'react';
+import { useLayoutEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { fechaCercana, horaDe } from '../../base/fechas';
 import { limpiar, paraLlamar } from '../../base/formato';
+import { useContando, useDespedir } from '../../base/movimiento';
 import { useGuardar, vibrar } from '../../piezas/avisos';
 import Icono from '../../piezas/Icono';
 import { useCartelera } from '../cartelera';
@@ -18,14 +19,35 @@ import { LARGO, type Cita, type Remedio } from './tipos';
 
 export default function Medico() {
   return (
-    <>
+    <div className="sa-medico">
       <Citas />
       <LoQueToma />
       <LoQueSiente />
       <EnEmergencia />
-    </>
+    </div>
   );
 }
+
+/** Lo que se agrega o se quita mientras se mira abre su sitio, o lo cierra, para que lo de abajo no salte. */
+function useSitio<T extends HTMLElement>() {
+  const ref = useRef<T>(null);
+  // Lo que ya estaba al entrar llega con la pantalla: ahí todavía no hay dónde.
+  const [llega] = useState(() => !!document.querySelector('.sa-medico'));
+  useLayoutEffect(() => {
+    if (!llega) return;
+    const yo = ref.current!;
+    yo.style.setProperty('--alto-entero', `${yo.offsetHeight}px`);
+    yo.dataset.llega = '';
+  }, [llega]);
+  useDespedir(ref, () => true);
+  return ref;
+}
+const Fila = ({ children }: { children: ReactNode }) => <li ref={useSitio()}>{children}</li>;
+const Parrafo = ({ clase, children }: { clase: string; children: ReactNode }) => (
+  <p ref={useSitio()} className={clase}>
+    {children}
+  </p>
+);
 
 function Citas() {
   const { datos, hoy, abrir } = useSalud();
@@ -33,10 +55,11 @@ function Citas() {
   const { vienen, pasaron } = lasCitas(datos, hoy);
   const [cita, ...otras] = vienen;
   const cambiar = (c: Cita) => abrir({ que: 'cita', id: c.id });
+  const grande = cita ? enGrande(cita, hoy) : ['Sin citas'];
   return (
     <section>
       <h2 className="sa-pregunta">{!cita ? 'Lo del médico, en un solo lugar' : cita.fecha === hoy ? 'Tu cita' : 'Tu próxima cita'}</h2>
-      <Grande en={cita ? enGrande(cita, hoy) : ['Sin citas']} />
+      <Grande key={grande.join()} en={grande} abre />
       {cita ? (
         <>
           <p className="sa-bajo">
@@ -66,7 +89,7 @@ function Citas() {
       {otras.length > 0 && (
         <ul className="sa-filas sa-citas">
           {otras.map((c) => (
-            <li key={c.id}>
+            <Fila key={c.id}>
               <button type="button" className="sa-fila" onClick={() => abrir({ que: 'llevar', id: c.id })}>
                 <strong>{c.que}</strong>
                 {cuandoEs(c, hoy)}
@@ -74,7 +97,7 @@ function Citas() {
               <button type="button" className="boton-icono" onClick={() => cambiar(c)} aria-label={`Cambiar la cita: ${c.que}`}>
                 <Icono nombre="lapiz" tamano={20} />
               </button>
-            </li>
+            </Fila>
           ))}
         </ul>
       )}
@@ -85,14 +108,14 @@ function Citas() {
             <Icono nombre="abrir" tamano={18} grosor={2.4} />
           </button>
           {conLasDeAntes && (
-            <ul className="sa-filas aparece">
+            <ul className="sa-filas">
               {pasaron.map((c) => (
-                <li key={c.id}>
+                <Fila key={c.id}>
                   <button type="button" className="sa-fila" onClick={() => cambiar(c)}>
                     <strong>{c.que}</strong>
                     {cuandoEs(c, hoy)}
                   </button>
-                </li>
+                </Fila>
               ))}
             </ul>
           )}
@@ -112,12 +135,12 @@ function Costo() {
     if (p.costo) conOtro(() => pagarCita(cita, p), 'El gasto quedó en Finanzas');
   };
   return (
-    <p className="sa-bajo sa-costo">
+    <Parrafo clase="sa-bajo sa-costo">
       ¿Costó algo la cita de {cita.que}?{' '}
       <button type="button" className="enlace" onClick={() => abrir({ que: 'costo', pago: { costo: 0, cuenta: conQue.ultima }, alListo })}>
         Anotar cuánto
       </button>
-    </p>
+    </Parrafo>
   );
 }
 
@@ -152,12 +175,13 @@ function UnRemedio({ r }: { r: Remedio }) {
   const esta = hayMercado ? pedida(r, comprado, hoy) : 'no';
   const lleva = llevaHoy(r, hoy);
   const listo = lleva >= r.alDia;
+  const quedan = useContando(r.quedan ?? 0);
   const marcar = async () => {
     if ((await guardar(() => salud.cambiar((d) => tomar(d, r.id, hoy)))) && !listo) vibrar();
   };
   const compre = () => abrir({ que: 'compre', id: r.id });
   return (
-    <li>
+    <Fila>
       <button type="button" role="checkbox" aria-checked={listo || (lleva ? 'mixed' : false)} className="sa-tomar" onClick={marcar}>
         <i aria-hidden>{listo || !lleva ? <Icono nombre="listo" tamano={18} grosor={3} /> : lleva}</i>
         <span>
@@ -166,10 +190,10 @@ function UnRemedio({ r }: { r: Remedio }) {
         </span>
       </button>
       <button type="button" className="sa-quedan" onClick={() => abrir({ que: 'remedio', id: r.id })} aria-label={`Cambiar ${r.nombre}${r.quedan === null ? '' : `. ${cuantasQuedan(r.quedan)}`}`}>
-        {r.quedan === null ? <Icono nombre="lapiz" tamano={20} /> : cuantasQuedan(r.quedan)}
+        {r.quedan === null ? <Icono nombre="lapiz" tamano={20} /> : cuantasQuedan(quedan)}
       </button>
       {(esta !== 'no' || seAcaba(r)) && (
-        <p className="sa-acaba">
+        <Parrafo clase="sa-acaba">
           {esta === 'comprada' ? 'Ya lo compraste.' : esta === 'falta' && 'En tu lista de Mercado.'}
           {esta === 'no' && hayMercado && (
             <button type="button" className="enlace" onClick={() => conOtro(() => pedirEnMercado(r, hoy), `${r.nombre} quedó en tu lista de Mercado`)}>
@@ -179,9 +203,9 @@ function UnRemedio({ r }: { r: Remedio }) {
           <button type="button" className="enlace" onClick={compre}>
             {esta === 'comprada' ? 'Sumar las nuevas' : 'Compré más'}
           </button>
-        </p>
+        </Parrafo>
       )}
-    </li>
+    </Fila>
   );
 }
 
@@ -217,12 +241,12 @@ function LoQueSiente() {
       {senti.length > 0 && (
         <ul className="sa-filas">
           {(todas ? senti : senti.slice(0, SE_VEN)).map((s) => (
-            <li key={s.id}>
+            <Fila key={s.id}>
               <button type="button" className="sa-fila sa-sentido" onClick={() => abrir({ que: 'senti', id: s.id })}>
                 {fechaCercana(s.fecha, hoy)}
                 <strong>{s.que}</strong>
               </button>
-            </li>
+            </Fila>
           ))}
         </ul>
       )}
