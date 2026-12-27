@@ -1,11 +1,10 @@
 import { useRef, useState } from 'react';
-import { limpiar, nuevoId } from '../../../base/formato';
+import { limpiar, nuevoId, paraLlamar } from '../../../base/formato';
 import { CampoTexto } from '../../../piezas/Campo';
 import Hoja from '../../../piezas/Hoja';
 import Pie from '../../../piezas/Pie';
 import { ponerContacto, quitarContacto } from '../cambios';
 import { useCasa } from '../contexto';
-import { paraLlamar } from '../cuentas';
 import { Iman } from '../Imanes';
 import { OFICIOS } from '../surtido';
 import { LARGO, OFICIO_IDS, type IdOficio } from '../tipos';

@@ -1,13 +1,13 @@
 import 'fake-indexeddb/auto';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { DatosMasNuevos } from '../src/base/cajon';
+import { entender, esFiesta } from '../src/base/entender';
 import { diasEntre, sumarDias } from '../src/base/fechas';
 import { porHacer } from '../src/modulos/almanaque/aviso';
 import { DIAS, diaSemana, enRojo, festivos, hojasQueQuedan, proximoFestivo, puente } from '../src/modulos/almanaque/calendario';
 import { arrancar, corregir, hastaAhi, nuevaNota, pasarA, ponerNota, ponerSello, quitarNota, quitarVez, tachar } from '../src/modulos/almanaque/cambios';
 import { alPie, caraDe, conSello, deLaHoja, esPesado, laDeEncima, laDelDia, laSemana, loQuePasa, loQueSigue, loQueViene, NADIE, paraInicio, pone, porDetras, type DeOtros } from '../src/modulos/almanaque/cuentas';
 import { sinCambio } from '../src/modulos/almanaque/deshacer';
-import { entender, esFiesta } from '../src/modulos/almanaque/entender';
 import { juntar } from '../src/modulos/almanaque/juntar';
 import { estaVacio, leerAlmanaque } from '../src/modulos/almanaque/leer';
 import { luna } from '../src/modulos/almanaque/luna';
@@ -205,6 +205,13 @@ describe('lo que solo se hace en su día', () => {
     expect(deLaHoja(datos(), o, HOY, HOY).map((c) => [c.que, c.en, c.viene])).toEqual([['Cocinar ajiaco', 'cocina', '']]);
     expect(enLaHoja(arrancar(datos(), dia(1)), dia(1), o)).toEqual([]);
     expect(porDetras(datos(), o, dia(-1)).map((l) => [l.dice, l.en])).toEqual([['Cocinaste sancocho', 'cocina']]);
+  });
+  it('si trae hora, va en su puesto entre lo que tiene hora, y al pasar ya no sale en Inicio', () => {
+    const cita = otros({ tareas: [{ id: 'cita', fecha: HOY, hora: '15:00', nombre: 'Tienes una cita', dato: '', en: 'medico', soloEseDia: true, de: 'salud' }] });
+    const d = datos([nota('suelta'), nota('tarde', HOY, { hora: '16:00' }), nota('temprano', HOY, { hora: '08:00' })]);
+    expect(enLaHoja(d, HOY, cita)).toEqual(['temprano', 'Tienes una cita', 'tarde', 'suelta']);
+    const l = deLaHoja(d, cita, HOY, HOY);
+    expect(['14:59', '15:01'].map((ahora) => paraInicio(l, ahora).map((c) => c.que))).toEqual([['Tienes una cita', 'Cosa tarde', 'Cosa suelta'], ['Cosa tarde', 'Cosa suelta']]);
   });
   it('en el aviso sale solo el día que toca', () => {
     const dias = porHacer(datos(), o, HOY);

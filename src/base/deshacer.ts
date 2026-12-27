@@ -6,13 +6,14 @@ import type { ConId } from './listas';
  * cambios.ts), así que basta con mirar cuáles piezas son otras.
  */
 
-/** Una lista de cosas con id. */
-export function deLista<T extends ConId>(ahora: T[], antes: T[], despues: T[]): T[] {
+/** Una lista de cosas con id. La que volvió a cambiar entretanto queda como estaba o, con `una`, como diga: ver dePartes. */
+export function deLista<T extends ConId>(ahora: T[], antes: T[], despues: T[], una?: (ahora: T, antes: T, despues: T) => T): T[] {
   const [eran, quedaron] = [antes, despues].map((l) => new Map(l.map((x) => [x.id, x])));
   const l = ahora.flatMap((x) => {
-    const era = eran.get(x.id);
-    if (!era) return quedaron.has(x.id) ? [] : [x];
-    return [era !== quedaron.get(x.id) && quedaron.has(x.id) ? era : x];
+    const [era, quedo] = [eran.get(x.id), quedaron.get(x.id)];
+    if (!era) return quedo ? [] : [x];
+    if (!quedo || era === quedo) return [x];
+    return [una && x !== quedo ? una(x, era, quedo) : era];
   });
   // Lo que se había quitado vuelve a su lugar.
   antes.forEach((x, i) => {
@@ -20,6 +21,15 @@ export function deLista<T extends ConId>(ahora: T[], antes: T[], despues: T[]): 
   });
   return enOrden(l, antes, (x) => x.id);
 }
+
+/** De una sola cosa, solo las partes que cambiaron. */
+export const dePartes = <T extends object>(ahora: T, antes: T, despues: T): T => {
+  const l = Object.entries({ ...ahora, ...antes }).map(([k]): [string, unknown] => {
+    const [es, era, quedo] = [ahora, antes, despues].map((x) => (x as Record<string, unknown>)[k]);
+    return [k, era === quedo ? es : era];
+  });
+  return Object.fromEntries(l.filter(([, v]) => v !== undefined)) as T;
+};
 
 /** Si son los mismos de antes, en el orden en que estaban. */
 function enOrden<T>(l: T[], antes: T[], clave: (x: T) => string): T[] {

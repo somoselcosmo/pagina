@@ -1,12 +1,12 @@
 import { mayuscula } from '../../base/fechas';
-import { cuantos, enLista } from '../../base/formato';
+import { enLista } from '../../base/formato';
 import Corredor from '../dibujos/Corredor';
 import type { Ficha } from '../ficha';
 import { comparte } from './comparte';
 import { salud } from './datos';
 import { juntar } from './juntar';
 import { estaVacio, leerSalud, sinNada, type Descartados } from './leer';
-import { enPartes, filasTotales, loQueHay } from './paraTraer';
+import { enPartes, filasTotales, loQueHay, type Cuanto } from './paraTraer';
 import './porFuera.css';
 import { recibe } from './recibe';
 import type { DatosSalud } from './tipos';
@@ -18,11 +18,13 @@ export const ficha: Ficha<DatosSalud, Descartados> = {
   hace: [
     'Tu semana contra la de hace un mes, como una carrera contra ti',
     'Un cronómetro para cuando te mueves. Lo que ya hiciste se anota corriendo el dedo',
-    'Cuatro medidas al mes, sin aparatos: el pulso, pararte de una silla, la plancha y la cintura',
-    'Una respuesta en letras grandes: en qué estás mejor y en qué no',
+    'Cuatro medidas al mes, sin aparatos, y una respuesta en letras grandes: en qué estás mejor y en qué no',
+    'Lo del médico: tus citas, lo que tomas, lo que has sentido y una hoja lista para llevar',
     'Si tienes Alimentación, te dice cuándo tu meta de comida ya no cuadra con lo que te mueves',
+    'Lo que se está acabando se pide en Mercado, y las citas salen en El almanaque',
   ],
-  guarda: 'Qué ejercicio haces, cuánto y qué tan duro, y lo que te midas: el pulso, las veces que te paras de una silla, la plancha y la cintura. Se queda en tu celular. Los otros módulos ven el ejercicio, pero no tus medidas.',
+  guarda:
+    'Qué ejercicio haces, lo que te midas (el pulso, la silla, la plancha y la cintura) y lo del médico: tus citas, lo que tomas, lo que has sentido y tus datos para una emergencia. Los otros módulos ven el ejercicio y qué día tienes una cita, sin decir con quién. Salud mira tu peso y tus suplementos en Alimentación, para la hoja del médico, y en Mercado, si ya compraste lo que pediste. Nada de eso sale de tu celular.',
 
   Dibujo: ({ aLapiz, parte, veces }) => (aLapiz ? <Corredor parte={parte} /> : <Corredor veces={veces} />),
   forma: '300 / 300',
@@ -41,10 +43,11 @@ export const ficha: Ficha<DatosSalud, Descartados> = {
   recibe,
 
   juntar,
-  loNuevo: ({ nuevos }) => enPartes(nuevos as Descartados),
+  loNuevo: ({ nuevos }) => enPartes(nuevos as Cuanto),
   loDanado: enPartes,
   filas: filasTotales,
-  cuanto: (d) => cuantos(d.movs.length, 'vez que te moviste', 'veces que te moviste'),
+  // Quien solo lleva lo del médico no se ha movido ninguna vez.
+  cuanto: (d) => loQueHay(d)[0] ?? 'nada anotado',
   enUnaLinea: (d) => mayuscula(enLista(loQueHay(d))),
   ver: 'Ver cómo voy',
 

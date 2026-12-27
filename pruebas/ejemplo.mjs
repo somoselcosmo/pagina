@@ -488,6 +488,19 @@ export function ejemploSalud(hoy, x = {}) {
     meta: 150,
     marcha: null,
     vacias: {},
+    citas: [
+      { id: 'c-antes', que: 'Odontología', fecha: de(40), hora: '09:30', donde: '', preguntas: [] },
+      { id: 'c-sigue', que: 'Medicina general', fecha: de(-3), hora: '15:00', donde: 'Consultorio 204', preguntas: ['¿Puedo seguir trotando?'] },
+    ],
+    remedios: [
+      { id: 'r-1', nombre: 'Omeprazol 20 mg', dice: 'Una en ayunas', alDia: 1, quedan: 8, trae: 30, fecha: hoy, veces: 1, pedido: '' },
+      { id: 'r-2', nombre: 'Loratadina 10 mg', dice: 'Una antes de dormir', alDia: 1, quedan: 3, trae: 30, fecha: de(1), veces: 1, pedido: '' },
+    ],
+    senti: [
+      { id: 's-1', fecha: de(17), que: 'Dolor de cabeza toda la tarde' },
+      { id: 's-2', fecha: de(4), que: 'Dolor en la espalda baja al levantarme' },
+    ],
+    emergencia: { sangre: 'O+', alergias: 'Penicilina', eps: 'EPS de ejemplo', avisar: 'Mamá', telefono: '300 000 0000' },
     ...x,
   };
 }

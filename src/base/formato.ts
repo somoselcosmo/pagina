@@ -55,5 +55,8 @@ export const sinTildes = (t: string) => t.normalize('NFD').replace(/\p{Diacritic
 /** Quita espacios de más: '  Fondo   de viaje ' → 'Fondo de viaje' */
 export const limpiar = (t: string) => t.replace(/\s+/g, ' ').trim();
 
+/** Para marcar un teléfono: solo las cifras y, si lo trae, el más del indicativo. */
+export const paraLlamar = (telefono: string): string => (telefono.trim().startsWith('+') ? '+' : '') + telefono.replace(/[^\d*#]/g, '');
+
 export const nuevoId = (): string =>
   crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2);

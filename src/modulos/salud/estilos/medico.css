@@ -1,0 +1,392 @@
+/* Médico: la cita, lo que toma, lo que siente, la emergencia y la hoja para llevar. */
+
+.sa-de-cita {
+  align-items: center;
+  margin-top: 14px;
+}
+
+.sa-de-cita .enlace {
+  padding-inline: 12px;
+}
+
+.sa-costo {
+  margin-top: 16px;
+}
+
+/* Un renglón que se toca entero. */
+.sa-filas li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border-top: 1px solid var(--linea);
+}
+
+.sa-citas {
+  margin-top: 20px;
+}
+
+.sa-citas .boton-icono {
+  margin-right: -10px;
+  color: var(--texto-2);
+}
+
+.sa-fila {
+  flex: 1;
+  min-width: 0;
+  min-height: 52px;
+  padding-block: 10px;
+  color: var(--texto-2);
+  font-size: 0.9375rem;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.sa-fila strong {
+  display: block;
+  color: var(--texto);
+  font-size: 1.0625rem;
+  line-height: 1.3;
+}
+
+.sa-sentido strong {
+  font-size: 1rem;
+  font-weight: 500;
+}
+
+:is(.sa-fila, .sa-tomar, .sa-quedan):active {
+  background: color-mix(in srgb, var(--texto) 7%, transparent);
+}
+
+/* Muestra lo que está guardado más abajo. */
+.sa-abrir {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 6px;
+}
+
+.sa-abrir .icono {
+  transition: transform 0.2s var(--suave);
+}
+
+.sa-abrir[aria-expanded='true'] .icono {
+  transform: rotate(180deg);
+}
+
+/* ---- Lo que toma ---- */
+
+.sa-titulo .enlace {
+  margin-block: -8px;
+}
+
+.sa-filas li:has(.sa-tomar) {
+  flex-wrap: wrap;
+}
+
+.sa-tomar {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  min-height: 66px;
+  padding-block: 8px;
+}
+
+.sa-tomar i {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border: 1.5px solid var(--borde);
+  border-radius: 50%;
+  color: transparent;
+  font-size: 0.9375rem;
+  font-style: normal;
+  font-weight: 700;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.sa-tomar[aria-checked='mixed'] i {
+  border-color: var(--principal);
+  color: var(--texto);
+}
+
+.sa-tomar[aria-checked='true'] i {
+  border-color: var(--principal);
+  background: var(--principal);
+  color: var(--sobre-principal);
+}
+
+.sa-tomar[aria-checked='true'] .icono {
+  animation: sa-chulea 0.25s var(--suave);
+}
+
+@keyframes sa-chulea {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+}
+
+.sa-tomar span {
+  min-width: 0;
+  color: var(--texto-2);
+  font-size: 0.9375rem;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.sa-tomar strong {
+  display: block;
+  color: var(--texto);
+  font-size: 1.0625rem;
+}
+
+.sa-quedan {
+  flex: none;
+  align-self: stretch;
+  display: grid;
+  place-items: center end;
+  min-width: 52px;
+  color: var(--texto-2);
+  font-size: 0.9375rem;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.sa-acaba {
+  flex-basis: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 18px;
+  margin-top: -8px;
+  padding: 0 0 4px 40px;
+  color: var(--texto-2);
+  font-size: 0.9375rem;
+}
+
+/* ---- Escribir y agregar ---- */
+
+.sa-escribe {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.sa-escribe input {
+  flex: 1;
+  min-width: 0;
+  min-height: 48px;
+  padding: 8px 2px;
+  border: 0;
+  border-bottom: 1.5px solid var(--borde);
+  border-radius: 0;
+  background: none;
+  font-weight: 500;
+  scroll-margin-block: 60px 24px;
+}
+
+.sa-escribe input:focus {
+  border-color: var(--texto);
+  outline: 0;
+  box-shadow: 0 1.5px var(--texto);
+}
+
+.sa-como {
+  color: var(--texto-2);
+  font-weight: 500;
+}
+
+.sa-como b {
+  color: var(--texto);
+}
+
+/* Con la letra grande no caben los dos en un renglón: queda uno debajo del otro. */
+.sa-dia-y-hora {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.5rem), 1fr));
+  gap: 16px 8px;
+}
+
+.sa-escrito {
+  width: 100%;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 14px;
+  background: none;
+  font-size: 3.5rem;
+  font-weight: 740;
+  font-stretch: 88%;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+  text-align: center;
+}
+
+.sa-costo-fila {
+  position: relative;
+  width: 100%;
+  padding-right: 40px;
+  border-block: 1px solid var(--linea);
+}
+
+.sa-costo-fila .icono {
+  position: absolute;
+  top: calc(50% - 10px);
+  right: 8px;
+}
+
+/* ---- En una emergencia ---- */
+
+.sa-datos > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding-block: 11px;
+  border-top: 1px solid var(--linea);
+}
+
+.sa-datos dt {
+  flex: none;
+  color: var(--texto-2);
+}
+
+.sa-datos dd {
+  min-width: 0;
+  font-weight: 650;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+.sa-datos a {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+  min-height: 44px;
+  margin-bottom: -11px;
+  color: inherit;
+  text-underline-offset: 4px;
+}
+
+/* ---- La hoja para llevar ---- */
+
+.sa-papel h3 {
+  margin-bottom: 4px;
+  font-size: 1.0625rem;
+  font-weight: 700;
+}
+
+.sa-papel li {
+  position: relative;
+  padding: 4px 0 4px 16px;
+  overflow-wrap: anywhere;
+}
+
+.sa-papel li::before {
+  content: '';
+  position: absolute;
+  top: calc(4px + 0.7em);
+  left: 0;
+  width: 8px;
+  border-top: 1.5px solid var(--texto);
+}
+
+.sa-papel li span {
+  display: block;
+  color: var(--texto-2);
+  font-size: 0.9375rem;
+}
+
+.sa-papel li[data-cuanto] {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0 12px;
+}
+
+.sa-papel li[data-cuanto] span {
+  grid-column: 1 / -1;
+}
+
+.sa-papel .sa-una-pregunta {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  padding-block: 10px;
+}
+
+.sa-papel .sa-una-pregunta::before {
+  top: calc(10px + 0.7em);
+}
+
+.sa-una-pregunta .boton-icono {
+  flex: none;
+  margin: -10px -10px -10px 0;
+  color: var(--texto-2);
+}
+
+.sa-papel .sa-escribe {
+  margin-bottom: 0;
+}
+
+/* En el papel va solo la hoja, en negro: sin la app, sin botones y sin lo que se escribe. */
+@media print {
+  :root:has(.sa-papel) {
+    color-scheme: light;
+
+    &,
+    body {
+      height: auto;
+      overflow: visible;
+      background: #ffffff;
+    }
+
+    /* El papel no espera: sin esto podría salir con los colores de la pantalla. */
+    &,
+    * {
+      animation: none !important;
+      transition: none !important;
+    }
+
+    #raiz,
+    #avisos,
+    .hoja-fondo:not(:has(.sa-papel)),
+    .hoja-fondo::before,
+    .hoja-cabeza::before,
+    .sa-papel :is(button, form, .hoja-pie, .sa-no-sale, [data-sin-nada]) {
+      display: none;
+    }
+
+    .hoja-fondo {
+      position: static;
+      display: block;
+      height: auto;
+    }
+
+    .sa-papel {
+      --texto: #000000;
+      --texto-2: #333333;
+
+      max-width: none;
+      max-height: none;
+      background: none;
+      color: #000000;
+      overflow: visible;
+    }
+
+    .sa-papel .hoja-cuerpo {
+      overflow: visible;
+    }
+
+    .sa-papel h2 {
+      font-size: 1.75rem;
+    }
+
+    .sa-papel section {
+      break-inside: avoid;
+    }
+  }
+}

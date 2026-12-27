@@ -2,6 +2,7 @@
 import './estilos/salud.css';
 import './estilos/moverme.css';
 import './estilos/medirme.css';
+import './estilos/medico.css';
 
 export { default as Pantalla } from './Salud';
 export { default as Tarjeta } from './TarjetaSalud';

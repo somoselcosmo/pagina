@@ -24,8 +24,8 @@ export interface Asuntos {
   pagos: Cosa<{ fecha: string; nombre: string; tipo: 'gasto' | 'ingreso'; monto: number }>;
   /** Dónde está la plata, si está separada. Sin decir cuánta hay. */
   cuentas: Cosa<{ nombre: string; clase: 'efectivo' | 'banco' | 'ahorro' | 'tarjeta' }>;
-  /** Lo que hay que hacer, con el día en que toca o en que tocaba, o '' si no tiene uno. `dato` es algo más que se sabe: «12 cosas», o ''. `soloEseDia`: si no se hizo, ya no se hace */
-  tareas: Cosa<{ fecha: string; nombre: string; dato: string }> & EnVista & { readonly soloEseDia?: true };
+  /** Lo que hay que hacer, con el día en que toca o en que tocaba, o '' si no tiene uno. `dato` es algo más que se sabe: «12 cosas», o ''. `hora`: '15:00', si tiene una. `soloEseDia`: si no se hizo, ya no se hace */
+  tareas: Cosa<{ fecha: string; nombre: string; dato: string }> & EnVista & { readonly hora?: string; readonly soloEseDia?: true };
   /** Lo que ya se hizo, el día en que se hizo. El nombre es el mismo que tenía cuando faltaba: «Lavar el tanque» */
   hechos: Cosa<{ fecha: string; nombre: string }> & EnVista;
   /** Cada cosa que se compró para la casa, como se llama en la lista, y el día. Las de una compra comparten `compra`. De la más vieja a la más nueva */
@@ -42,6 +42,8 @@ export interface Asuntos {
   agua: Cosa<{ fecha: string; ml: number }>;
   /** El peso de cada día en que se anotó */
   peso: Cosa<{ fecha: string; kg: number }>;
+  /** Los suplementos que toma. `cantidad` es como la escribió, «5 g», o '' */
+  suplementos: Cosa<{ nombre: string; cantidad: string }>;
   /** El ejercicio que se hizo. `min` es 0 si no se sabe cuánto. `deHabito`: está como lo dejó el hábito que lo marcó, y su id es el del encargo */
   ejercicio: Cosa<{ fecha: string; que: Ejercicio; min: number; deHabito: boolean }>;
   /** En las cuatro semanas completas de antes, cuántos días se movió. Las que no se saben no salen: no anotar no es lo mismo que no moverse */

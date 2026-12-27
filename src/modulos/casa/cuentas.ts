@@ -89,9 +89,6 @@ export const nombreDe = (d: DatosCasa, v: Pick<Vez, 'quien' | 'era'>): string =>
 export const trabajosDe = (d: DatosCasa, contacto: string): { tarea: Tarea; vez: Vez }[] =>
   d.tareas.flatMap((tarea) => tarea.veces.filter((v) => v.quien === contacto).map((vez) => ({ tarea, vez }))).toSorted((a, b) => (a.vez.fecha < b.vez.fecha ? 1 : a.vez.fecha > b.vez.fecha ? -1 : 0));
 
-/** Para marcar: solo las cifras y, si lo trae, el más del indicativo. */
-export const paraLlamar = (telefono: string): string => (telefono.trim().startsWith('+') ? '+' : '') + telefono.replace(/[^\d*#]/g, '');
-
 /** El número como lo pide WhatsApp: con el indicativo del país y sin signos. '' si no parece un celular. */
 export function paraWhatsapp(telefono: string): string {
   const cifras = telefono.replace(/\D/g, '');

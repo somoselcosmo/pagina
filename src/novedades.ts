@@ -17,11 +17,11 @@ export type Novedad = {
  */
 export const NOVEDADES: readonly [Novedad, ...Novedad[]] = [
   {
-    version: '0.22.0',
+    version: '0.23.0',
     fecha: '2026-12-27',
     titulo: 'Salud',
     modulo: 'salud',
-    cosas: ['Un módulo nuevo: te mueves, te mides y ves si estás en mejor forma.', 'Tu semana corre contra la de hace un mes.', 'Alimentación avisa si tu meta de comida no cuadra con lo que te mueves.', 'Si ya tenías un hábito de ejercicio, únelo con Salud en «Cambiar».'],
+    cosas: ['Un módulo nuevo: te mueves, te mides y ves si estás en mejor forma.', 'Lo del médico: tus citas, lo que tomas y una hoja lista para llevar.', 'Alimentación avisa si tu meta de comida no cuadra con lo que te mueves.', 'Si ya tenías un hábito de ejercicio, únelo con Salud en «Cambiar».'],
   },
   {
     version: '0.21.0',

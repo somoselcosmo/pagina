@@ -8,7 +8,7 @@ export const MESES = [
   'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre',
 ];
 const MESES_CORTOS = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
-const DIAS = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
+export const DIAS = ['lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado', 'domingo'];
 
 const p2 = (n: number) => String(n).padStart(2, '0');
 export const mayuscula = (t: string) => t.charAt(0).toLocaleUpperCase('es') + t.slice(1);
@@ -26,11 +26,19 @@ export function fechaDe(iso: string): Date {
 
 export const esFecha = (f: unknown): f is string => typeof f === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(f);
 
+/** '09:05', de '00:00' a '23:59' */
+export const esHora = (h: unknown): h is string => typeof h === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(h);
+
 export function sumarDias(iso: string, dias: number): string {
   const d = fechaDe(iso);
   d.setDate(d.getDate() + dias);
   return isoDe(d);
 }
+
+/** 0 es lunes y 6, domingo. */
+export const diaSemana = (iso: string) => (fechaDe(iso).getDay() + 6) % 7;
+/** 'martes' */
+export const nombreDe = (iso: string) => DIAS[diaSemana(iso)];
 
 export const mesDe = (iso: string) => iso.slice(0, 7);
 
@@ -73,7 +81,7 @@ export const mesCorto = (mes: string) => MESES_CORTOS[fechaDe(mes).getMonth()];
 /** 'Martes, 22 de diciembre' */
 export function nombreDia(iso: string): string {
   const d = fechaDe(iso);
-  return `${mayuscula(DIAS[d.getDay()])}, ${d.getDate()} de ${MESES[d.getMonth()]}`;
+  return `${mayuscula(nombreDe(iso))}, ${d.getDate()} de ${MESES[d.getMonth()]}`;
 }
 
 /** 'Hoy', 'Ayer' o 'Lunes, 21 de diciembre' */

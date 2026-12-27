@@ -1,6 +1,6 @@
 import { DatosMasNuevos } from '../../base/cajon';
 import { lista, numero, objeto, repartidorDeIds, texto } from '../../base/crudo';
-import { esFecha, sumarDias } from '../../base/fechas';
+import { esFecha, esHora, sumarDias } from '../../base/fechas';
 import { diaSemana } from './calendario';
 import { REPITE_IDS, type DatosAlmanaque, type Nota, type Sellos } from './tipos';
 
@@ -25,7 +25,7 @@ export function leerAlmanaque(crudo: unknown): { datos: DatosAlmanaque; descarta
     }
     const repite = REPITE_IDS.find((r) => r === n.repite) ?? '';
     const dias = [...new Set(lista(n.dias).map(Number).filter((i) => Number.isInteger(i) && i >= 0 && i < 7))].sort();
-    const hora = /^([01]\d|2[0-3]):[0-5]\d$/.test(texto(n.hora)) ? texto(n.hora) : '';
+    const hora = esHora(n.hora) ? n.hora : '';
     const hechas = diasDe(n.hechas);
     notas.push({
       id: deNota(n.id, `sin-id-${n.fecha}-${que}`),

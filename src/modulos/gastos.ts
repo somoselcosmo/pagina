@@ -9,6 +9,12 @@ import { encargar, useHayQuien } from './encargos';
  * la vez. No sabe qué módulo lleva la plata (cartelera.ts y encargos.ts). El interruptor está en src/piezas/EnFinanzas.tsx.
  */
 
+/** Lo que costó algo, y con qué cuenta queda en Finanzas: null si no se anota allá. */
+export interface Pago {
+  costo: number;
+  cuenta: string | null;
+}
+
 /** Las cuentas para decir con qué se pagó, y con cuál fue la última vez en esa categoría. null si nadie puede anotar el gasto. */
 export function useConQuePagar(categoria: string) {
   const [anota, cuentas, movimientos] = [useHayQuien('gasto'), useCartelera('cuentas') ?? [], useCartelera('movimientos')];

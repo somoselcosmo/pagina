@@ -1,14 +1,9 @@
 import { createContext, useContext } from 'react';
+import type { Pago } from '../gastos';
 import type { Nueva } from './nueva';
 import type { DatosCasa, IdCosa } from './tipos';
 
 export type VistaCasa = 'casa' | 'agregar' | 'nevera';
-
-/** Lo que costó algo, y con qué cuenta queda en Finanzas: null si no se anota allá. */
-export interface Pago {
-  costo: number;
-  cuenta: string | null;
-}
 
 /** Lo que se dice después de pasarle el trapo, sin guardar todavía. */
 export interface Borrador extends Pago {

@@ -176,8 +176,9 @@ function estanteriaExagerada() {
   return d;
 }
 
-/** Más de un año moviéndose todos los días, con los números más grandes que se dejan poner y un cronómetro que va en horas. */
+/** Más de un año moviéndose todos los días, con los números más grandes que se dejan poner y un cronómetro que va en horas; y del médico, los textos más largos que caben. */
 function saludExagerada() {
+  const largo = (t, n) => t.repeat(Math.ceil(n / t.length)).slice(0, n).trim();
   const que = ['caminar', 'correr', 'bici', 'bailar', 'futbol', 'gimnasio', 'casa', 'nadar', 'otro'];
   const hace3h = Date.now() - 3.2 * 3_600_000;
   return {
@@ -187,6 +188,15 @@ function saludExagerada() {
     meta: 2000,
     marcha: { que: 'gimnasio', empezo: hace3h, desde: hace3h, lleva: 0, corre: true },
     vacias: {},
+    citas: [-400, -30, 0, 2, 3, 40, 400].map((dias, i) => ({
+      id: `ci-${i}`, que: largo('Otorrinolaringología pediátrica y ', 60), fecha: correrDia(dias), hora: dias ? '12:30' : '00:00', donde: largo('Consultorio 1204, torre de especialistas, ', 60),
+      preguntas: Array.from({ length: 5 }, (_, n) => largo(`¿${n} y qué hago si me vuelve a doler cuando hago ejercicio? `, 160)),
+    })),
+    remedios: Array.from({ length: 6 }, (_, i) => ({
+      id: `re-${i}`, nombre: largo('Hidroclorotiazida con losartán potásico 100 mg ', 60), dice: largo('Una después de cada comida, con bastante agua, ', 80), alDia: i ? 24 : 1, quedan: [999, 0, null, 1, 120, 5][i], trae: 999, fecha: HOY, veces: [1, 23, 24, 0, 2, 0][i], pedido: i === 4 ? HOY : '',
+    })),
+    senti: Array.from({ length: 30 }, (_, i) => ({ id: `se-${i}`, fecha: correrDia(-i * 5), que: largo('Dolor en la espalda baja al levantarme, que se me pasa caminando. ', 200) })).reverse(),
+    emergencia: { sangre: 'AB−', alergias: largo('Penicilina, sulfas, mariscos, ', 160), eps: largo('Entidad Promotora de Salud de ejemplo ', 60), avisar: largo('María Alejandra Restrepo Villavicencio ', 60), telefono: '+57 (300) 000 0000 ext. 12' },
   };
 }
 
@@ -1074,6 +1084,60 @@ async function deSalud(t, letra) {
   await cerrar();
   terminar();
 }
+
+async function deMedico(t, letra) {
+  const { p, tocar } = t;
+  const { mirar, subir, cerrar, cerrarUna, terminar } = await recorrer(t, letra);
+  const parte = (titulo) => p.locator('section').filter({ has: p.getByRole('heading', { name: titulo, exact: true }) });
+  await tocar('Abrir Salud');
+  await tocar('Médico');
+  await mirar('Médico');
+  await subir();
+  await tocar('Ver la hoja para llevar');
+  await mirar('La hoja para llevar');
+  await cerrar();
+  await tocar('Otra cita');
+  await mirar('Una cita');
+  await tocar('Guardar');
+  await p.getByText('Escribe con quién es.').waitFor();
+  await mirar('Una cita a la que le falta todo');
+  await p.getByLabel('Con quién y cuándo').fill('odontología cada martes a las 3');
+  await mirar('Una cita a medio escribir');
+  await cerrar();
+  await p.getByRole('button', { name: 'Cambiar', exact: true }).first().tap();
+  await mirar('Cambiar la cita');
+  await cerrar();
+  await p.getByRole('button', { name: /^Citas de antes/ }).tap();
+  const costo = p.locator('.sa-costo button');
+  if (await costo.count()) {
+    await costo.tap();
+    await mirar('Cuánto costó la cita');
+    await cerrar();
+  }
+  await parte('Lo que tomas').getByRole('button', { name: 'Agregar' }).tap();
+  await mirar('Algo que toma');
+  await cerrar();
+  await p.locator('.sa-quedan').first().tap();
+  await mirar('Cambiar lo que toma');
+  await cerrar();
+  await p.getByRole('button', { name: /^(Compré más|Sumar las nuevas)$/ }).first().tap();
+  await mirar('Compró más');
+  await p.locator('.sa-costo-fila').tap();
+  await mirar('Cuánto costó lo que compró');
+  await cerrarUna();
+  await cerrar();
+  await p.locator('.sa-sentido').first().tap();
+  await mirar('Lo que sintió');
+  await cerrar();
+  await parte('En una emergencia').getByRole('button', { name: 'Cambiar' }).tap();
+  await mirar('Lo de una emergencia');
+  await cerrar();
+  const todas = p.getByRole('button', { name: /^Ver todo/ });
+  if (await todas.count()) await todas.tap();
+  await p.locator('.aviso').waitFor({ state: 'detached', timeout: 12_000 });
+  await mirar('Médico, con todo abierto');
+  terminar();
+}
 /** La Cocina entrando derecho desde Inicio, sin haber creado el perfil: no tiene la barra de Avocado debajo. */
 async function deCocinaSola(t, letra) {
   const { p, tocar } = t;
@@ -1257,6 +1321,8 @@ async function primeraVez(t, letra, suyo) {
   await tocar('Abrir Salud');
   await p.locator('.sa-carrera svg').waitFor();
   await mirar('Cómo voy, con la primera medida');
+  await tocar('Médico');
+  await mirar('Médico sin nada');
   terminar();
 }
 
@@ -1273,6 +1339,7 @@ for (const [tamano, medidas] of TAMANOS) {
     prueba(`El almanaque en ${tamano}${variante}`, { ...opciones, ...lleno }, (t) => deAlmanaque(t, letra));
     prueba(`La estantería en ${tamano}${variante}`, { ...opciones, ...lleno }, (t) => deEstanteria(t, letra));
     prueba(`Salud en ${tamano}${variante}`, { ...opciones, ...lleno }, (t) => deSalud(t, letra));
+    prueba(`Lo del médico en ${tamano}${variante}`, { ...opciones, ...lleno }, (t) => deMedico(t, letra));
     prueba(`Por primera vez en ${tamano}${variante}`, opciones, (t) => primeraVez(t, letra, lleno.comida));
   }
 }

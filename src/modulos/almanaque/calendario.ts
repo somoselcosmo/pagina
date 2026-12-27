@@ -1,11 +1,8 @@
-import { diasEntre, fechaDe, sumarDias } from '../../base/fechas';
+import { diasEntre, diaSemana, sumarDias } from '../../base/fechas';
+
+export { DIAS, diaSemana, nombreDe } from '../../base/fechas';
 
 /* Los festivos de Colombia, los puentes y qué día es cuál. Todo se calcula en el celular, sin internet. */
-
-export const DIAS = ['lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado', 'domingo'];
-/** 0 es lunes y 6, domingo. */
-export const diaSemana = (fecha: string) => (fechaDe(fecha).getDay() + 6) % 7;
-export const nombreDe = (fecha: string) => DIAS[diaSemana(fecha)];
 
 /** El Domingo de Pascua, del que salen cinco festivos. Es la cuenta de siempre, la de Meeus, Jones y Butcher. */
 function pascua(ano: number): string {

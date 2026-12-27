@@ -138,6 +138,13 @@ prueba('sin internet abre, anota, agrega módulos y guarda la copia', { sinInter
   await aviso(/minutos hoy/);
   await sinHoja();
   cierto(await p.evaluate(() => [...document.fonts].some((f) => f.family === 'Archivo App' && f.status === 'loaded')), 'la letra de Salud no quedó guardada');
+  await tocar('Médico');
+  await tocar('Otra cita');
+  await p.getByLabel('Con quién y cuándo').fill('odontología mañana a las 3');
+  await tocar('Guardar');
+  await aviso('Cita anotada');
+  await sinHoja();
+  await tocar('Volver');
   await tocar('Volver');
   await tocar('Ajustes');
   const [bajada] = await Promise.all([p.waitForEvent('download'), tocar('Guardar una copia')]);
@@ -149,7 +156,7 @@ prueba('sin internet abre, anota, agrega módulos y guarda la copia', { sinInter
   igual(copia.casa.tareas[0].veces.length, casa.tareas[0].veces.length + 1);
   igual(copia.almanaque.notas.length, almanaque.notas.length + 1);
   igual(copia.estanteria.cosas.length, estanteria.cosas.length + 1);
-  igual(copia.salud.movs.length, salud.movs.length + 1);
+  igual([copia.salud.movs.length, copia.salud.citas.length], [salud.movs.length + 1, salud.citas.length + 1]);
   igual(fallaron, [], 'pidió cosas a internet');
   await s.borrar();
 });

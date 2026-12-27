@@ -1,3 +1,4 @@
+import { esFiesta } from '../../base/entender';
 import { diasEntre, mayuscula, sumarDias } from '../../base/fechas';
 import { cuantos, dinero, enLista } from '../../base/formato';
 import type { Colgado } from '../cartelera';
@@ -5,7 +6,6 @@ import type { IdModulo } from '../catalogo';
 import type { Cara } from '../dibujos/Almanaquito';
 import type { Clima } from '../dibujos/Cometa';
 import { enRojo, festivo, hojasQueQuedan, nombreDe, proximoFestivo, puente } from './calendario';
-import { esFiesta } from './entender';
 import { cosas as cuantasCosas, elDia, minuscula, yaHecho } from './textos';
 import type { Cosa, DatosAlmanaque, De, Nota, Sellos } from './tipos';
 import { laAnterior, laQueSigue, leToca, tachadaEn } from './veces';
@@ -73,8 +73,8 @@ function aLapiz(notas: readonly Nota[], hoja: string, llega: boolean): Cosa[] {
 /** Lo que ponen los otros módulos en una hoja. */
 function conTinta(o: DeOtros, hoja: string, llega: boolean): Cosa[] {
   const va = (x: { fecha: string; soloEseDia?: true }) => x.fecha === hoja || (llega && x.fecha < hoja && !x.soloEseDia);
-  const cosa = (x: { id: string; de: IdModulo; fecha: string; nombre: string; en?: string }): Cosa => ({
-    id: `${x.de} ${x.id}`, de: x.de, que: x.nombre, hora: '', hecha: false, viene: x.fecha < hoja ? x.fecha : '', ...(!x.fecha && { sinDia: true }), ...(x.en && { en: x.en }),
+  const cosa = (x: { id: string; de: IdModulo; fecha: string; hora?: string; nombre: string; en?: string }): Cosa => ({
+    id: `${x.de} ${x.id}`, de: x.de, que: x.nombre, hora: x.hora ?? '', hecha: false, viene: x.fecha < hoja ? x.fecha : '', ...(!x.fecha && { sinDia: true }), ...(x.en && { en: x.en }),
   });
   return [
     ...(o.pagos ?? []).filter(va).map((p) => ({ ...cosa(p), cuanto: p.monto, ...(p.tipo === 'ingreso' && { entra: true }) })),

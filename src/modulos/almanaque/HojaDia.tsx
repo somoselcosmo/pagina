@@ -1,4 +1,5 @@
 import type { CSSProperties } from 'react';
+import { esFiesta } from '../../base/entender';
 import { mayuscula, sumarDias } from '../../base/fechas';
 import Icono from '../../piezas/Icono';
 import { usePlata } from '../../piezas/plata';
@@ -7,7 +8,6 @@ import { enRojo, festivo, hojasQueQuedan, nombreDe, puente } from './calendario'
 import { useAlmanaque } from './contexto';
 import { alPie, laDeEncima, laDelDia, loQueSigue, porDetras } from './cuentas';
 import { Cuadrito, Luna, Sello, Torta } from './dibujos';
-import { esFiesta } from './entender';
 import { luna } from './luna';
 import { aLaHora, cadaCuanto, deDonde, elDia, laHora } from './textos';
 import type { Cosa } from './tipos';

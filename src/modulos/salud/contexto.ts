@@ -1,8 +1,12 @@
 import { createContext, useContext } from 'react';
-import type { LoSuyo } from './cambios';
-import type { DatosSalud, Id, Que } from './tipos';
+import type { Pago } from '../gastos';
+import type { LoDeCita, LoDeRemedio, LoDeSentido, LoSuyo } from './cambios';
+import type { DatosSalud, Emergencia, Id, Que } from './tipos';
 
-export type VistaSalud = 'voy' | 'mover' | 'medir';
+export type VistaSalud = 'voy' | 'mover' | 'medir' | 'medico';
+
+/** Una cita a medio escribir: lo escrito, y lo que se escogió con el dedo. */
+export type CitaAMedias = { texto: string; donde: string } & Partial<Pick<LoDeCita, 'fecha' | 'hora'>>;
 
 export type HojaSalud =
   /** Anotar algo o, con `id`, corregirlo. `borrador` es lo que ya se había escogido, y `cronometro`, si se quedó prendido */
@@ -13,7 +17,20 @@ export type HojaSalud =
   /** Una medida, mes por mes */
   | { que: 'medida'; id: Id }
   /** Corregir lo que se midió un día */
-  | { que: 'corregir'; id: Id; fecha: string };
+  | { que: 'corregir'; id: Id; fecha: string }
+  /** Anotar una cita o, con `id`, cambiarla */
+  | { que: 'cita'; id?: string; borrador?: CitaAMedias }
+  /** La hoja para llevar a una cita */
+  | { que: 'llevar'; id: string; borrador?: string }
+  /** Cuánto costó algo, para que quede como un gasto en otro módulo */
+  | { que: 'costo'; pago: Pago; alListo: (p: Pago) => void }
+  /** Algo que toma: agregarlo o, con `id`, cambiarlo */
+  | { que: 'remedio'; id?: string; borrador?: LoDeRemedio }
+  /** Compró más de algo que toma */
+  | { que: 'compre'; id: string; borrador?: { trae: number; pago: Pago } }
+  /** Corregir algo que sintió */
+  | { que: 'senti'; id: string; borrador?: LoDeSentido }
+  | { que: 'emergencia'; borrador?: Emergencia };
 
 /** Lo que tapa toda la pantalla: el cronómetro, o la medición. */
 export type LoDeEncima = { que: 'marcha' } | { que: 'medicion'; ids: Id[] };
@@ -32,6 +49,8 @@ export interface EnSalud {
   dejar: (h: HojaSalud) => void;
   /** Guarda un cambio. Con `aviso`, lo dice y deja deshacerlo: vuelve a como estaba o, si fueron varios, a `desde`. Devuelve true solo si quedó guardado. */
   cambiar: (hacer: (d: DatosSalud) => DatosSalud, aviso?: string, desde?: DatosSalud) => Promise<boolean>;
+  /** Guarda algo que también queda en otro módulo (conOtros.ts). `hacer` devuelve cómo deshacerlo en los dos. */
+  conOtro: (hacer: () => Promise<() => Promise<unknown>>, aviso: string) => Promise<boolean>;
 }
 
 export const Contexto = createContext<EnSalud>(null!);

@@ -1,12 +1,13 @@
-import { diasDelMes, mayuscula, mesDe, MESES, sumarDias, sumarMeses } from '../../base/fechas';
-import { limpiar, sinTildes } from '../../base/formato';
-import { DIAS, diaSemana } from './calendario';
-import type { Repite } from './tipos';
+import { DIAS, diaSemana, diasDelMes, mayuscula, mesDe, MESES, sumarDias, sumarMeses } from './fechas';
+import { limpiar, sinTildes } from './formato';
 
 /*
  * Entiende lo que se escribe como se habla: «Odontólogo el jueves a las 3» es odontólogo, ese jueves, a las 15:00. Todo
  * pasa en el celular. Lo que no entiende lo deja escrito, y la persona ve cómo queda antes de guardar.
  */
+
+/** Cada cuánto se repite: `dos` es cada dos semanas. */
+export type Repite = 'dia' | 'semana' | 'dos' | 'mes' | 'ano';
 
 export interface Entendido {
   /** Lo que hay que hacer, ya sin el día ni la hora */

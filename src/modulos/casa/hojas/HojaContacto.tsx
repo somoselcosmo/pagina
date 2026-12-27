@@ -1,10 +1,10 @@
 import { fechaCorta, mayuscula } from '../../../base/fechas';
-import { dinero } from '../../../base/formato';
+import { dinero, paraLlamar } from '../../../base/formato';
 import Hoja from '../../../piezas/Hoja';
 import Icono from '../../../piezas/Icono';
 import { useCasa } from '../contexto';
 import { Suelta } from '../Cosas';
-import { paraLlamar, paraWhatsapp, trabajosDe } from '../cuentas';
+import { paraWhatsapp, trabajosDe } from '../cuentas';
 import { Iman } from '../Imanes';
 import { OFICIOS } from '../surtido';
 import { masOMenos } from '../textos';

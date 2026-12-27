@@ -6,6 +6,7 @@ import { useDeNoche, useHoy } from '../../base/useHoy';
 import { useAviso, useGuardar } from '../../piezas/avisos';
 import BarraAbajo from '../../piezas/BarraAbajo';
 import type { PropsPantalla } from '../ficha';
+import HojaCosto from '../HojaCosto';
 import Adentro from './Adentro';
 import { Contexto, type EnCasita, type HojaCasa, type VistaCasa } from './contexto';
 import { laQueSigue } from './cuentas';
@@ -13,7 +14,6 @@ import { casa } from './datos';
 import { sinCambio } from './deshacer';
 import HojaCambiar from './hojas/HojaCambiar';
 import HojaContacto from './hojas/HojaContacto';
-import HojaCosto from './hojas/HojaCosto';
 import HojaGarantia from './hojas/HojaGarantia';
 import HojaLimpiar from './hojas/HojaLimpiar';
 import HojaPegar from './hojas/HojaPegar';
@@ -141,7 +141,7 @@ export default function Casa({ vista: v, alCambiarVista, alSalir, anotar }: Prop
           return tarea && vez && <HojaVez key={n} tarea={tarea} vez={vez} alCerrar={alCerrar} />;
         }
         if (h.que === 'varias') return <HojaVarias key={n} cosa={h.cosa} alCerrar={alCerrar} />;
-        if (h.que === 'costo') return <HojaCosto key={n} {...h} alCerrar={alCerrar} />;
+        if (h.que === 'costo') return <HojaCosto key={n} clase="modulo-casa" {...h} alCerrar={alCerrar} />;
         if (h.que === 'quien') return <HojaQuien key={n} {...h} alCerrar={alCerrar} />;
         if (h.que === 'contacto') {
           const contacto = datos.contactos.find((c) => c.id === h.id);

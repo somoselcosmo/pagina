@@ -10,8 +10,13 @@ import { ponerCuenta, ponerMovimiento, quitarCategoria } from '../src/modulos/fi
 import { saldo } from '../src/modulos/finanzas/cuentas';
 import { finanzas } from '../src/modulos/finanzas/datos';
 import { LARGO, PRINCIPAL, type DatosFinanzas } from '../src/modulos/finanzas/tipos';
-import { cambiarCosa, marcar } from '../src/modulos/mercado/cambios';
+import { cambiarCosa, marcar, terminar } from '../src/modulos/mercado/cambios';
 import { mercado } from '../src/modulos/mercado/datos';
+import { agregarRemedio, ponerCita, tomar } from '../src/modulos/salud/cambios';
+import { guardarCompra, pagarCita, pedirEnMercado } from '../src/modulos/salud/conOtros';
+import { pedida, porPagar } from '../src/modulos/salud/consulta';
+import { salud } from '../src/modulos/salud/datos';
+import { NADA } from '../src/modulos/salud/tipos';
 
 /** Un módulo le pide a otro que anote algo. Se guarda en los dos o en ninguno, y se deshace sin tocar lo demás. */
 
@@ -27,7 +32,7 @@ const enFinanzas = () => finanzas.valor().movimientos;
 
 beforeEach(async () => {
   vi.stubGlobal('document', new EventTarget());
-  await cambiarVarios(['ajustes', 'finanzas', 'mercado', compras.clave], () => ({ ajustes: undefined, finanzas: undefined, mercado: undefined, [compras.clave]: undefined }));
+  await cambiarVarios(['ajustes', 'finanzas', 'mercado', 'salud', compras.clave], () => ({ ajustes: undefined, finanzas: undefined, mercado: undefined, salud: undefined, [compras.clave]: undefined }));
   await ajustes.cambiar((a) => ponerModulo(a, 'finanzas'));
 });
 afterEach(() => {
@@ -106,6 +111,56 @@ describe('pedirle a Mercado lo que falta', () => {
     await deshacer(quitar('d'));
     expect(mercado.valor().cosas).toEqual([...antes, { ...antes[0], id: 'pan', nombre: 'Pan' }]);
     expect(compras.valor()).toEqual(['c']);
+  });
+});
+
+describe('lo del médico, en Mercado y en Finanzas', () => {
+  const remedios = () => salud.valor().remedios;
+  const comprarTodo = (fecha = HOY) => mercado.cambiar((d) => terminar(d, { id: `compra ${fecha}`, fecha, lugar: '', total: 1, cosas: d.cosas.filter((c) => c.lista) }));
+  beforeEach(async () => {
+    await ajustes.cambiar((a) => ponerModulo(ponerModulo(a, 'mercado'), 'salud'));
+    await salud.cambiar(() => NADA);
+  });
+
+  it.each([
+    ['Loratadina 10 mg', 'Loratadina 10 mg'],
+    ['Losartán 50 mg / hidroclorotiazida 12,5 mg', 'Losartán 50 mg / hidroclorotiazida 12 5 mg'],
+    ['Vitamina C y zinc', 'Vitamina C y zinc'],
+    ['Amoxicilina + ácido clavulánico (875)', 'Amoxicilina ácido clavulánico 875'],
+    ['Vitamina D 2.000 UI', 'Vitamina D 2.000 UI'],
+  ])('«%s» queda en la lista como una sola cosa, y al comprarla Salud se entera', async (nombre, queda) => {
+    await salud.cambiar((d) => agregarRemedio(d, { nombre, dice: '', alDia: 1, quedan: 3 }));
+    await pedirEnMercado(remedios()[0], HOY);
+    expect(mercado.valor().cosas.map((c) => [c.nombre, c.cantidad, c.unidad, c.nota, c.lista])).toEqual([[queda, 1, 'caja', '', 'falta']]);
+    const esta = () => pedida(remedios()[0], verCartelera('comprado'), HOY);
+    expect([remedios()[0].pedido, esta()]).toEqual([HOY, 'falta']);
+    await comprarTodo();
+    expect(esta()).toBe('comprada');
+  });
+
+  it('deshacer lo quita de la lista, y no devuelve lo que se tomó entretanto', async () => {
+    await salud.cambiar((d) => agregarRemedio(d, { nombre: 'Loratadina', dice: '', alDia: 1, quedan: 3 }));
+    const deshacer = await pedirEnMercado(remedios()[0], HOY);
+    await salud.cambiar((d) => tomar(d, remedios()[0].id, HOY));
+    await deshacer();
+    expect(mercado.valor().cosas).toEqual([]);
+    expect(remedios()[0]).toMatchObject({ pedido: '', quedan: 2, veces: 1 });
+  });
+
+  it('lo que costó queda en Finanzas sin decir qué se compró ni con quién fue la cita', async () => {
+    await salud.cambiar((d) => ponerCita(agregarRemedio(d, { nombre: 'Loratadina', dice: '', alDia: 1, quedan: 3 }), 'c', { que: 'Psicología', fecha: '2026-12-21', hora: '', donde: 'Sede norte' }));
+    const [{ id }] = remedios();
+    const deshacer = await guardarCompra(id, 20, HOY, { costo: 18_000, cuenta: PRINCIPAL });
+    expect(remedios()[0]).toMatchObject({ quedan: 23, trae: 20 });
+    await pagarCita(salud.valor().citas[0], { costo: 4_700, cuenta: null });
+    expect(porPagar(salud.valor(), HOY, '12:00')).toBeUndefined();
+    expect(enFinanzas().map((m) => [m.fecha, m.monto, m.categoria, m.nota])).toEqual([[HOY, 18_000, 'Salud', 'Droguería'], ['2026-12-21', 4_700, 'Salud', 'Cita médica']]);
+    expect(JSON.stringify(enFinanzas())).not.toMatch(/Loratadina|Psicología|norte/);
+    await deshacer();
+    expect([remedios()[0].quedan, enFinanzas().map((m) => m.nota)]).toEqual([3, ['Cita médica']]);
+    // Sin decir cuánto costó, no hay gasto.
+    await guardarCompra(id, 30, HOY, null);
+    expect([remedios()[0].quedan, enFinanzas().length]).toEqual([33, 1]);
   });
 });
 

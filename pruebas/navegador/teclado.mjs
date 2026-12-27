@@ -6,7 +6,7 @@
  * Se prueba cada campo de cada hoja. En Alimentación, que es Avocado tal cual, se cuidan los botones;
  * que el campo quede donde lo deja Avocado lo revisa igual-a-avocado.mjs.
  */
-import { ejemploAlmanaque, ejemploAnimo, ejemploCasa, ejemploComida, ejemploCompleto, ejemploEstanteria, ejemploHabitos, ejemploMercado } from '../ejemplo.mjs';
+import { ejemploAlmanaque, ejemploAnimo, ejemploCasa, ejemploComida, ejemploCompleto, ejemploEstanteria, ejemploHabitos, ejemploMercado, ejemploSalud } from '../ejemplo.mjs';
 import { ALIMENTOS, cierto, correr, HOY, igual, prueba } from './ayuda.mjs';
 
 const datos = ejemploCompleto(HOY);
@@ -17,6 +17,7 @@ const conAnimo = { datos, animo: ejemploAnimo(HOY) };
 const conCasa = { datos, casa: ejemploCasa(HOY) };
 const conAlmanaque = { datos, almanaque: ejemploAlmanaque(HOY) };
 const conEstanteria = { datos, estanteria: ejemploEstanteria(HOY) };
+const conSalud = { datos, salud: ejemploSalud(HOY) };
 
 const CELULARES = [
   { nombre: 'Android de 360×640', ancho: 360, alto: 640, teclado: 280, sistema: 'android' },
@@ -507,6 +508,53 @@ async function casa(t, c) {
   }
 }
 
+async function salud(t, c) {
+  const { p, tocar } = t;
+  const { malas, campos, alFaltar, cerrar, terminar } = await recorrer(t, c);
+  const enHoja = (nombre) => p.locator('.hoja-fondo:not(.saliendo) .hoja').last().getByRole('button', { name: nombre, exact: true });
+  const parte = (titulo) => p.locator('section').filter({ has: p.getByRole('heading', { name: titulo, exact: true }) });
+  await tocar('Abrir Salud');
+  await tocar('Médico');
+  await campos('Lo que ha sentido');
+  await tocar('Ver la hoja para llevar');
+  await campos('La hoja para llevar');
+  await cerrar();
+  await tocar('Otra cita');
+  await campos('Una cita');
+  await alFaltar(p.getByLabel('Con quién y cuándo'), enHoja('Guardar'), 'Escribe con quién es.');
+  // Mientras se escribe se ve cómo va quedando.
+  const campo = p.getByLabel('Con quién y cuándo');
+  await campo.tap();
+  await abrirTeclado(p, c);
+  for (const que of ['odontología', ' el jueves a las 3']) {
+    await campo.pressSequentially(que);
+    await p.waitForTimeout(120);
+    for (const m of await p.evaluate(revisar, c)) malas.push(`Una cita, al escribir «${que}»: ${m}`);
+    const seVe = await p.evaluate(() => {
+      const [queda, cuerpo, pie] = ['.sa-como', '.hoja-cuerpo', '.hoja-pie'].map((x) => document.querySelector(`.hoja ${x}`).getBoundingClientRect());
+      return queda.top >= cuerpo.top - 1 && queda.bottom <= pie.top + 1;
+    });
+    if (!seVe) malas.push(`Una cita, al escribir «${que}»: no se ve cómo va quedando`);
+  }
+  await cerrarTeclado(p, c);
+  await cerrar();
+  await parte('Lo que tomas').getByRole('button', { name: 'Agregar' }).tap();
+  await campos('Algo que toma');
+  await alFaltar(p.getByLabel('Cómo se llama'), enHoja('Guardar'), 'Escribe cómo se llama.');
+  await cerrar();
+  await p.locator('.sa-acaba .enlace').first().tap();
+  await campos('Compró más');
+  await cerrar();
+  await p.locator('.sa-sentido').first().tap();
+  await campos('Lo que sintió');
+  await cerrar();
+  await parte('En una emergencia').getByRole('button', { name: 'Cambiar' }).tap();
+  await campos('En una emergencia');
+  await cerrar();
+  cierto(await p.locator('.barra-abajo').isVisible(), 'la barra de abajo no volvió');
+  terminar(13);
+}
+
 for (const c of CELULARES) {
   const opciones = { ancho: c.ancho, alto: c.alto, tema: c.sistema === 'iphone' ? 'dark' : 'light' };
   prueba(`Finanzas en ${c.nombre}`, { ...opciones, datos }, (t) => finanzas(t, c));
@@ -517,6 +565,7 @@ for (const c of CELULARES) {
   prueba(`La casa en ${c.nombre}`, { ...opciones, ...conCasa }, (t) => casa(t, c));
   prueba(`El almanaque en ${c.nombre}`, { ...opciones, ...conAlmanaque }, (t) => almanaque(t, c));
   prueba(`La estantería en ${c.nombre}`, { ...opciones, ...conEstanteria }, (t) => estanteria(t, c));
+  prueba(`Salud en ${c.nombre}`, { ...opciones, ...conSalud }, (t) => salud(t, c));
 }
 
 await correr({ aLaVez: 5 });

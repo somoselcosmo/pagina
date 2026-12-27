@@ -49,9 +49,11 @@ interface PropsMasMenos {
   paso?: number;
   min?: number;
   max?: number;
+  /** Si el número también se puede escribir, cómo se llama: «Cuántas te quedan» */
+  escribir?: string;
 }
 /** Más y menos, con el número en la mitad. */
-export function MasMenos({ n, de, que, alCambiar, paso = 1, min = 0, max = 999 }: PropsMasMenos) {
+export function MasMenos({ n, de, que, alCambiar, paso = 1, min = 0, max = 999, escribir }: PropsMasMenos) {
   // Si no va en un número redondo, el primer toque lo lleva al que sigue: de 32, a 35 o a 30.
   const va = (d: number) => alCambiar(Math.min(max, Math.max(min, (d > 0 ? Math.floor(n / paso) + 1 : Math.ceil(n / paso) - 1) * paso)));
   return (
@@ -59,13 +61,41 @@ export function MasMenos({ n, de, que, alCambiar, paso = 1, min = 0, max = 999 }
       <button type="button" onClick={() => va(-1)} disabled={n <= min} aria-label={`Quitar ${que}`}>
         <Icono nombre="menos" grosor={2.4} />
       </button>
-      <p aria-live="polite">
-        <b>{cifra(n)}</b> {de}
-      </p>
+      {escribir ? (
+        <Escrito n={n} etiqueta={escribir} alCambiar={(x) => alCambiar(Math.min(max, Math.max(min, x)))} cifras={String(max).length} />
+      ) : (
+        <p aria-live="polite">
+          <b>{cifra(n)}</b> {de}
+        </p>
+      )}
       <button type="button" onClick={() => va(1)} disabled={n >= max} aria-label={`Sumar ${que}`}>
         <Icono nombre="mas" grosor={2.4} />
       </button>
     </div>
+  );
+}
+
+/** El número de la mitad, para escribirlo: de 30 a 120 no se llega de a uno. */
+function Escrito({ n, etiqueta, alCambiar, cifras }: { n: number; etiqueta: string; alCambiar: (n: number) => void; cifras: number }) {
+  // Mientras se escribe puede quedar vacío; al salir vuelve a mostrar el que quedó.
+  const [texto, setTexto] = useState<string>();
+  return (
+    <input
+      className="sa-escrito"
+      inputMode="numeric"
+      autoComplete="off"
+      enterKeyHint="done"
+      aria-label={etiqueta}
+      value={texto ?? n}
+      onFocus={(e) => e.currentTarget.select()}
+      onChange={(e) => {
+        const t = e.target.value.replace(/\D/g, '').slice(0, cifras);
+        setTexto(t);
+        alCambiar(Number(t));
+      }}
+      onBlur={() => setTexto(undefined)}
+      onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()}
+    />
   );
 }
 

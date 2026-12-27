@@ -1,4 +1,5 @@
 import { useRef, useState, type ReactNode } from 'react';
+import { entender } from '../../../base/entender';
 import { diasEntre, mayuscula, mesCorto, mesDe, MESES, sumarDias } from '../../../base/fechas';
 import { enLista, limpiar } from '../../../base/formato';
 import Hoja from '../../../piezas/Hoja';
@@ -9,7 +10,6 @@ import { DIAS, diaSemana, enRojo, nombreDe } from '../calendario';
 import { corregir, enLimpio, hastaAhi, nuevaNota, ponerNota, quitarNota, quitarVez, type Escrita } from '../cambios';
 import { useAlmanaque, type Borrador, type Toque } from '../contexto';
 import { deLaHoja, laDeEncima } from '../cuentas';
-import { entender } from '../entender';
 import { aLaHora, cadaCuanto, cosas as cuantasCosas, elDia, laHora } from '../textos';
 import { LARGO, type Repite } from '../tipos';
 

@@ -1,9 +1,11 @@
 import { useMemo } from 'react';
 import { useCajon } from '../../base/cajon';
-import { diasEntre } from '../../base/fechas';
+import { aLaHora } from '../../base/cuando';
+import { diasEntre, sumarDias } from '../../base/fechas';
 import { useContando, useLoVisto } from '../../base/movimiento';
 import TarjetaModulo from '../../piezas/TarjetaModulo';
 import { cifra, laDeAntes, minutos, proxima, respuesta, semanas } from './cuentas';
+import { conPunto } from './consulta';
 import { cuerpo } from './cuerpo';
 import { salud } from './datos';
 import { Quieto } from './Dibujo';
@@ -18,12 +20,14 @@ const [CHICO, GRANDE]: [number, number][] = [
 
 /** Lo de Salud que se ve en Inicio: cuánto va en la semana y si está en mejor forma. */
 export default function TarjetaSalud({ hoy, ...botones }: { hoy: string; alAbrir: () => void; alAnotar: () => void }) {
-  const { movs, tomas, meta, marcha } = useCajon(salud);
+  const { movs, tomas, meta, marcha, citas } = useCajon(salud);
   const l = useMemo(() => semanas(movs, hoy), [movs, hoy]);
   const llevo = minutos(l.at(-1)!.dias);
   const cuenta = useContando(llevo, useLoVisto('salud', llevo));
   const r = respuesta(tomas, hoy);
   const cuando = proxima(tomas);
+  // Inicio lo ve cualquiera que esté al lado: no dice con quién es.
+  const cita = citas.find((c) => c.fecha >= hoy && c.fecha <= sumarDias(hoy, 1));
   return (
     <TarjetaModulo
       id="salud"
@@ -52,6 +56,10 @@ export default function TarjetaSalud({ hoy, ...botones }: { hoy: string; alAbrir
               <Reloj marcha={marcha} />
             </strong>
           </>
+        ) : cita ? (
+          <strong>
+            {cita.fecha === hoy ? 'Hoy' : 'Mañana'} tienes una cita{cita.hora ? ` ${conPunto(aLaHora(cita.hora))}` : '.'}
+          </strong>
         ) : !cuando ? (
           'Mídete hoy y en un mes sabes si estás en mejor forma.'
         ) : diasEntre(hoy, cuando) <= 0 ? (
