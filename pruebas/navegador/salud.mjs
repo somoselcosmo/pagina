@@ -171,11 +171,14 @@ prueba('las cuatro medidas, una por una, y con ellas cambia la respuesta', { sal
   await p.getByRole('heading', { name: 'Pulso en reposo' }).waitFor();
   await tocar('Empezar los 30 segundos');
   const pantalla = p.locator('.sa-toque');
+  // El reloj solo anda lo que se le diga: si no, un computador ocupado cuenta menos latidos.
+  await p.clock.pauseAt(await p.evaluate(() => Date.now() + 50));
   for (let i = 0; i < 12; i++) {
     await pantalla.tap();
     await p.clock.fastForward(840);
   }
   await p.clock.fastForward('00:25');
+  await p.clock.resume();
   const latidos = Number(await texto(encima(p).locator('.sa-masmenos b')));
   cierto(latidos > 55 && latidos < 75, `contó ${latidos} latidos por minuto`);
   await tocar('Guardar y seguir');

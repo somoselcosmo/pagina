@@ -4,13 +4,12 @@ Aquí pulimos cada idea **antes** de escribir código.
 
 **En qué vamos:** etapa 1 ([01-vision.md](01-vision.md)), **creando módulos**: primero muchos, y después se
 mejoran uno a uno ([el orden](02-modulos.md#el-orden-primero-muchos-módulos)). Por ahora no se piensa en vender.
-- **En `main` está la 0.23.0**, [publicada en GitHub Pages](08-publicar.md). Trae Alimentación, que
+- **En `main` está la 0.24.0**, [publicada en GitHub Pages](08-publicar.md). Trae Alimentación, que
   [es Avocado](12-recuperar-avocado.md), Finanzas [revisada completa](13-finanzas-completa.md),
   [Mercado](18-mercado.md), [Hábitos](19-habitos.md), [Ánimo](20-animo.md), [La casa](22-la-casa.md),
   [El almanaque](23-el-almanaque.md), [La estantería](24-la-estanteria.md), [Salud](28-salud.md), y también Inicio y la Tienda con [el mismo estilo](14-mismo-estilo.md).
-- **En la rama, listo para `main`:** falta que yo diga «pásalo a main».
-  - [El nuevo Inicio](29-inicio.md) (0.24.0): lo que falta hoy, los módulos en un panal y el botón de anotar.
-- **Lo último que llegó a `main`:** [Salud](28-salud.md), con el ejercicio, si estoy en mejor forma que hace un mes y lo del médico; y
+- **Lo último que llegó a `main`:** [el nuevo Inicio](29-inicio.md), con lo que falta hoy, los módulos en un panal y el botón de
+  anotar. Antes, [Salud](28-salud.md), con el ejercicio, si estoy en mejor forma que hace un mes y lo del médico; y
   [el agua como hábito](19-habitos.md#el-agua-es-un-hábito-0210). Y antes, [el botón de reiniciar la aplicación](27-reiniciar.md), al final de Ajustes. Y antes, [del menú y de cada receta, lo que falta pasa a Mercado](25-la-cocina.md#del-menú-y-de-la-receta-a-mercado-0190),
   y lo que compro queda como «Hay en casa».
 - **Lo que llegó antes, el mismo 26 de diciembre:**

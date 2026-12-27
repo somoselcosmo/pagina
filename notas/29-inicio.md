@@ -1,6 +1,6 @@
 # Inicio: lo de hoy y el panal (0.24.0)
 
-**Está en la rama.** Falta que yo diga «pásalo a `main`». Quedó como el boceto que vi, con los cambios de
+**Está en `main` desde el 27 de diciembre de 2026.** Quedó como el boceto que vi, con los cambios de
 [abajo](#qué-cambió-del-boceto).
 
 **Por qué se cambió:** con nueve módulos, Inicio era una fila larga de tarjetas y tocaba bajar mucho para llegar a las últimas.
@@ -61,7 +61,15 @@ otro día, el agua escrita con palabras y lo que me queda de calorías.
 
 ## Cómo se probó
 
-PRUEBAS
+- **En celulares simulados:** las 526 pruebas de pantalla pasan. Quince son nuevas, solo de Inicio: resolver y deshacer, marcar un
+  hábito, arrastrar las celdas, ordenarlas con toques o con el teclado, bajar la pantalla sin agarrar una, anotar, y que la Tienda
+  salga de la barra y vuelva.
+- **Todas las pantallas** en varios tamaños, de día y de noche, con la letra grande y con datos exagerados. Así salió que en un celular
+  angosto se partían las palabras largas en «Lo de hoy»: corregido.
+- **Las cuentas:** 1.839 de 1.840. La que falta solo falla en Windows, por cómo escribe las carpetas, y no es de este cambio.
+- **Tres pruebas fallaron la primera vez.** Dos dependían de qué tan ocupado estuviera el computador, el reloj de la Cocina y el pulso
+  de Salud, y se corrigieron. La otra, borrar en El almanaque, no se volvió a repetir. En la app no hubo que cambiar nada por ellas.
+- **No se hizo:** la comparación con Avocado y con Mis Finanzas originales, porque no están en este computador.
 
 **Falta mirarlo en un celular de verdad,** sobre todo arrastrar las celdas.
 
