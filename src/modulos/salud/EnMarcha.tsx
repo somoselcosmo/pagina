@@ -6,7 +6,7 @@ import Icono from '../../piezas/Icono';
 import { ACTIVIDADES } from './actividades';
 import { descartar, loAnotado, pausar, seguir, terminar } from './cambios';
 import { useSalud } from './contexto';
-import { DEMASIADO, loQueVa, minutos, reloj, semanas } from './cuentas';
+import { cifra, DEMASIADO, loQueVa, minutos, reloj, semanas } from './cuentas';
 import { CuerpoVivo, useCaja } from './Dibujo';
 import { Motor } from './motor';
 import { Encima } from './piezas';
@@ -52,7 +52,7 @@ export default function EnMarcha({ marcha }: { marcha: Marcha }) {
       regla.current!.setAttribute('d', Array.from({ length: Math.ceil(w / CADA) + 1 }, (_, i) => `M${(i * CADA - corrida).toFixed(1)} ${piso + 1}v7`).join(''));
       tiempo.current!.textContent = reloj(ms);
       tiempo.current!.dataset.largo = String(ms >= 3_600_000);
-      total.current!.textContent = String(llevaba + Math.floor(ms / 60_000));
+      total.current!.textContent = cifra(llevaba + Math.floor(ms / 60_000));
       va.current!.style.width = `${Math.min(100, ((llevaba + ms / 60_000) / cabe) * 100)}%`;
     };
     pintar(0);
@@ -120,12 +120,12 @@ export default function EnMarcha({ marcha }: { marcha: Marcha }) {
         </div>
         <div className="sa-van">
           <p>
-            Van <b ref={total}>{llevaba}</b> min esta semana
+            Van <b ref={total}>{cifra(llevaba)}</b> min esta semana
           </p>
           <div className="sa-barra">
             <i ref={va} />
             <em style={{ left: `${(meta / cabe) * 100}%` }}>
-              <span>meta, {meta}</span>
+              <span>meta, {cifra(meta)}</span>
             </em>
           </div>
         </div>

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { fechaCorta } from '../../../base/fechas';
 import Hoja from '../../../piezas/Hoja';
+import Pie from '../../../piezas/Pie';
 import { borrarMedida, medir } from '../cambios';
 import { useSalud } from '../contexto';
 import Metro from '../Metro';
@@ -26,16 +27,7 @@ export default function HojaCorregir({ id, fecha, alCerrar }: { id: Id; fecha: s
       subtitulo={`Lo que te mediste el ${fechaCorta(fecha, hoy)}`}
       clase="modulo-salud"
       alCerrar={alCerrar}
-      pie={
-        <>
-          <button type="button" className="boton" onClick={guardar}>
-            Guardar
-          </button>
-          <button type="button" className="enlace sa-borrar" onClick={quitar}>
-            Borrar
-          </button>
-        </>
-      }
+      pie={<Pie texto="Guardar" alGuardar={guardar} eliminar={{ etiqueta: 'Borrar', accion: quitar }} />}
     >
       <MasMenos n={n} de={m.unidad} que={m.toque} paso={id === 'cintura' ? 0.5 : 1} min={TOPE[id][0]} max={TOPE[id][1]} alCambiar={setN} />
       {id === 'cintura' && <Metro n={n} alCambiar={setN} />}

@@ -7,7 +7,7 @@ import { CuerpoVivo, useAncho } from './Dibujo';
 import { alPasar, Motor, pasa } from './motor';
 
 interface Props {
-  que: Pick<Actividad, 'en' | 'cosas' | 'foto' | 'avanza'>;
+  que: Pick<Actividad, 'en' | 'cosas' | 'foto' | 'avanza' | 'soloEje'>;
   alto: number;
   /** El alto del cuadro, en estaturas. */
   cielo?: number;
@@ -43,7 +43,7 @@ export default function Escena({ que, alto, cielo = 1.24, en = 0.5, sigue = fals
       if (primero && ms < PASA) c = pasa(primero, c, alPasar(ms / PASA));
       if (sale) c = pasa((deja ??= c), que.en(que.foto), sale);
       iba.current = c;
-      motor.cuadro(c, que.cosas?.(sale > 0.5 ? que.foto : t), que.avanza * alto * dt * (1 - sale), ms, sale < 0.6);
+      motor.cuadro(c, que.cosas?.(sale > 0.5 ? que.foto : t), que.avanza * alto * dt * (1 - sale), ms, sale < 0.6, que.soloEje);
       if (sale < 1) id = requestAnimationFrame(cuadro);
     };
     id = requestAnimationFrame(cuadro);

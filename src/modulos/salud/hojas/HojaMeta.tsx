@@ -2,6 +2,7 @@ import { useState } from 'react';
 import Hoja from '../../../piezas/Hoja';
 import { conMeta } from '../cambios';
 import { useSalud } from '../contexto';
+import { cifra } from '../cuentas';
 import { Fuente, MasMenos } from '../piezas';
 import { LA_OMS } from '../textos';
 import { TOPE } from '../tipos';
@@ -11,7 +12,7 @@ export default function HojaMeta({ alCerrar }: { alCerrar: () => void }) {
   const { datos, cambiar } = useSalud();
   const [meta, setMeta] = useState(datos.meta);
   const guardar = async () => {
-    if (meta === datos.meta || (await cambiar((d) => conMeta(d, meta), `Tu meta quedó en ${meta} minutos`))) alCerrar();
+    if (meta === datos.meta || (await cambiar((d) => conMeta(d, meta), `Tu meta quedó en ${cifra(meta)} minutos`))) alCerrar();
   };
   return (
     <Hoja

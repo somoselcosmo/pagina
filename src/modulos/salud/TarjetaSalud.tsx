@@ -3,7 +3,7 @@ import { useCajon } from '../../base/cajon';
 import { diasEntre } from '../../base/fechas';
 import { useContando, useLoVisto } from '../../base/movimiento';
 import TarjetaModulo from '../../piezas/TarjetaModulo';
-import { laDeAntes, minutos, proxima, respuesta, semanas } from './cuentas';
+import { cifra, laDeAntes, minutos, proxima, respuesta, semanas } from './cuentas';
 import { cuerpo } from './cuerpo';
 import { salud } from './datos';
 import { Quieto } from './Dibujo';
@@ -39,7 +39,7 @@ export default function TarjetaSalud({ hoy, ...botones }: { hoy: string; alAbrir
         <>
           <p className="suave">Esta semana</p>
           <p className="sa-en-inicio">
-            <b>{cuenta}</b> de {meta} min
+            <b>{cifra(cuenta)}</b> <span>de {cifra(meta)} min</span>
           </p>
         </>
       }

@@ -5,7 +5,7 @@ import { despedir } from '../../base/movimiento';
 import { volverA } from '../../base/pantalla';
 import { useCapa } from '../../base/useCapa';
 import Icono from '../../piezas/Icono';
-import { loQueVa, reloj } from './cuentas';
+import { cifra, loQueVa, reloj } from './cuentas';
 import type { Marcha } from './tipos';
 
 /** Tapa toda la pantalla: el cronómetro y la medición. Se deja con «atrás» o con Escape, además de con su botón. */
@@ -60,7 +60,7 @@ export function MasMenos({ n, de, que, alCambiar, paso = 1, min = 0, max = 999 }
         <Icono nombre="menos" grosor={2.4} />
       </button>
       <p aria-live="polite">
-        <b>{String(n).replace('.', ',')}</b> {de}
+        <b>{cifra(n)}</b> {de}
       </p>
       <button type="button" onClick={() => va(1)} disabled={n >= max} aria-label={`Sumar ${que}`}>
         <Icono nombre="mas" grosor={2.4} />

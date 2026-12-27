@@ -8,7 +8,9 @@ export const diaDe = (f: string) => nombreDia(f).split(',')[0].toLowerCase();
 export const diaMes = (f: string) => `${fechaDe(f).getDate()} de ${MESES[fechaDe(f).getMonth()]}`;
 /** '26 ene' */
 export const diaCorto = (f: string) => `${fechaDe(f).getDate()} ${MESES[fechaDe(f).getMonth()].slice(0, 3)}`;
-export const cifra = (n: number) => String(n).replace('.', ',');
+const numero = new Intl.NumberFormat('es-CO', { maximumFractionDigits: 1, useGrouping: 'always' });
+/** '88,5' o '1.780' */
+export const cifra = (n: number) => numero.format(n);
 
 // ---------- Las semanas ----------
 
@@ -160,15 +162,15 @@ export interface Cambio {
 /** Una diferencia de esto o menos no cuenta como cambio: medir a mano no es tan exacto. Son cálculo propio (notas/28-salud.md). */
 const CASI: Record<Id, number> = { pulso: 2, silla: 1, plancha: 3, cintura: 1 };
 const UNIDAD: Record<Id, (n: number, mas: string) => string> = {
-  pulso: (n, mas) => `${n} ${n === 1 ? 'latido' : 'latidos'} ${mas} por minuto`,
-  silla: (n, mas) => `${n} ${n === 1 ? 'vez' : 'veces'} ${mas} en 30 segundos`,
-  plancha: (n, mas) => `${n} ${n === 1 ? 'segundo' : 'segundos'} ${mas}`,
-  cintura: (n, mas) => `${n} ${n === 1 ? 'centímetro' : 'centímetros'} ${mas}`,
+  pulso: (n, mas) => `${cifra(n)} ${n === 1 ? 'latido' : 'latidos'} ${mas} por minuto`,
+  silla: (n, mas) => `${cifra(n)} ${n === 1 ? 'vez' : 'veces'} ${mas} en 30 segundos`,
+  plancha: (n, mas) => `${cifra(n)} ${n === 1 ? 'segundo' : 'segundos'} ${mas}`,
+  cintura: (n, mas) => `${cifra(n)} ${n === 1 ? 'centímetro' : 'centímetros'} ${mas}`,
 };
 export function compara(id: Id, antes: number, ahora: number): Cambio {
   const d = Math.round((ahora - antes) * 10) / 10;
-  if (!d) return { queda: 'igual', dice: { pulso: `Los mismos ${ahora} latidos por minuto`, silla: ahora === 1 ? 'La misma vez' : `Las mismas ${ahora} veces`, plancha: ahora === 1 ? 'El mismo segundo' : `Los mismos ${ahora} segundos`, cintura: `Los mismos ${cifra(ahora)} centímetros` }[id] };
-  const dice = UNIDAD[id](Math.abs(d), d > 0 ? 'más' : 'menos').replace('.', ',');
+  if (!d) return { queda: 'igual', dice: { pulso: `Los mismos ${ahora} latidos por minuto`, silla: ahora === 1 ? 'La misma vez' : `Las mismas ${ahora} veces`, plancha: ahora === 1 ? 'El mismo segundo' : `Los mismos ${cifra(ahora)} segundos`, cintura: `Los mismos ${cifra(ahora)} centímetros` }[id] };
+  const dice = UNIDAD[id](Math.abs(d), d > 0 ? 'más' : 'menos');
   if (Math.abs(d) <= CASI[id]) return { queda: 'casi', dice };
   return { queda: d > 0 === (id === 'silla' || id === 'plancha') ? 'mejor' : 'peor', dice };
 }

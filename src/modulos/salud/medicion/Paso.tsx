@@ -16,12 +16,14 @@ import { avisa } from './senal';
 type Fase = 'lee' | 'cuenta' | 'corre' | 'queda';
 /** Lo que se propone la primera vez. */
 const EMPIEZA: Record<Id, number> = { pulso: 72, silla: 14, plancha: 30, cintura: 85 };
-/** Qué parte de la pantalla ocupa el cuerpo, hasta cuántos pixeles, y cuánto aire lleva encima. */
+/** Lo que ocupan la barra de arriba y el botón de abajo. */
+const LO_FIJO = 130;
+/** Qué parte de lo que queda ocupa el cuerpo, hasta cuántos pixeles, y cuánto aire lleva encima. */
 const CUADRO: Record<Id, { parte: number; tope: number; cielo: number; en: number }> = {
-  pulso: { parte: 0.28, tope: 216, cielo: 0.86, en: 0.46 },
-  silla: { parte: 0.28, tope: 216, cielo: 1.06, en: 0.46 },
-  plancha: { parte: 0.36, tope: 270, cielo: 0.42, en: 0.5 },
-  cintura: { parte: 0.25, tope: 190, cielo: 1, en: 0.5 },
+  pulso: { parte: 0.3, tope: 216, cielo: 0.86, en: 0.46 },
+  silla: { parte: 0.3, tope: 216, cielo: 1.06, en: 0.46 },
+  plancha: { parte: 0.46, tope: 270, cielo: 0.42, en: 0.5 },
+  cintura: { parte: 0.265, tope: 190, cielo: 1, en: 0.5 },
 };
 /** De 0 a 1 y de vuelta. */
 const vaiven = (t: number, dura: number) => (1 - Math.cos((2 * Math.PI * t) / dura)) / 2;
@@ -43,8 +45,8 @@ export default function Paso({ id, antes, ultimo, dice, alSeguir }: Props) {
   const [toques, setToques] = useState(0);
   const empezo = useRef(0);
   const veces = antes?.n;
-  const viva = useMemo((): Pick<Actividad, 'en' | 'cosas' | 'foto' | 'avanza'> => {
-    const quieta = { foto: 0, avanza: 0 };
+  const viva = useMemo((): Pick<Actividad, 'en' | 'cosas' | 'foto' | 'avanza' | 'soloEje'> => {
+    const quieta = { foto: 0, avanza: 0, soloEje: true };
     if (id === 'pulso') return { ...quieta, en: conPulso, cosas: laSilla };
     if (id === 'plancha') return { ...quieta, en: (t) => plancha(Math.sin(t * 1.9)) };
     if (id === 'cintura') return { ...quieta, en: conMetro };
@@ -73,7 +75,7 @@ export default function Paso({ id, antes, ultimo, dice, alSeguir }: Props) {
   };
   const cambio = antes && compara(id, antes.n, n);
   const { parte, tope, cielo, en } = CUADRO[id];
-  const alto = Math.min(window.innerHeight * parte, tope);
+  const alto = Math.min((window.innerHeight - LO_FIJO) * parte, tope);
   return (
     <>
       <div className="sa-paso" data-sombra={(fase === 'corre' && id === 'silla' && !!antes) || undefined} data-par={fase === 'corre' && id === 'pulso' ? toques % 2 : undefined}>

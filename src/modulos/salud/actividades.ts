@@ -14,6 +14,8 @@ export interface Actividad {
   en: (t: number) => Cuerpo;
   /** El momento en que mejor se ve quieto. */
   foto: number;
+  /** Los brazos van cruzados: su estela sería un enredo. */
+  soloEje?: boolean;
   cosas?: (t: number) => Cosas;
 }
 

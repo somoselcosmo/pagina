@@ -2,7 +2,7 @@
 import { useEffect, useId, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { sinMovimiento } from '../../base/movimiento';
 import { camino, type Camino } from './camino';
-import { minutos, type Dia } from './cuentas';
+import { cifra, minutos, type Dia } from './cuentas';
 import { cuerpo } from './cuerpo';
 import { CuerpoVivo, pinta, useAncho } from './Dibujo';
 import { figura } from './figura';
@@ -59,8 +59,8 @@ export default function Carrera({ antes, ahora, meta }: Props) {
       for (const l of lineas) l.classList.toggle('ya', Number(l.dataset.x) <= (l.parentElement!.classList.contains('otro') ? a : b));
       raya.current!.setAttribute('width', String(b));
       svg.classList.toggle('llego', minutos(ahora) >= meta && b >= plan.meta - 0.5);
-      if (plan.antes) minOtro.current!.textContent = String(Math.round(plan.antes.en(t).min));
-      minYo.current!.textContent = String(Math.round(plan.ahora.en(t).min));
+      if (plan.antes) minOtro.current!.textContent = cifra(Math.round(plan.antes.en(t).min));
+      minYo.current!.textContent = cifra(Math.round(plan.ahora.en(t).min));
     };
     if (sinMovimiento() || !(minutos(ahora) + minutos(antes?.dias ?? []))) return cuadro(dias);
     let id = 0;
@@ -78,7 +78,7 @@ export default function Carrera({ antes, ahora, meta }: Props) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [plan, vez]);
 
-  const contra = antes ? `${antes.dice}, ${minutos(antes.dias)} minutos. ` : '';
+  const contra = antes ? `${antes.dice}, ${cifra(minutos(antes.dias))} minutos. ` : '';
   return (
     <button
       type="button"
@@ -86,7 +86,7 @@ export default function Carrera({ antes, ahora, meta }: Props) {
       className="sa-carrera"
       onClick={() => setVez(vez + 1)}
       data-solo={!antes || undefined}
-      aria-label={`${contra}Esta semana, ${minutos(ahora)}. La meta es ${meta}. Tocar para repetir la carrera.`}
+      aria-label={`${contra}Esta semana, ${cifra(minutos(ahora))}. La meta es ${cifra(meta)}. Tocar para repetir la carrera.`}
     >
       {plan && (
         <svg width={w} height={plan.h} viewBox={`0 0 ${w} ${plan.h}`} aria-hidden="true">
@@ -98,7 +98,7 @@ export default function Carrera({ antes, ahora, meta }: Props) {
           <g className="meta">
             <path d={`M${plan.meta} ${ARRIBA}V${plan.ahora.piso}`} />
             <text x={plan.rotulo} y={ARRIBA - 5} textAnchor="middle">
-              meta, {meta} min
+              {`meta, ${cifra(meta)} min`}
             </text>
           </g>
           {plan.antes && (
@@ -110,7 +110,8 @@ export default function Carrera({ antes, ahora, meta }: Props) {
               </g>
               <CuerpoVivo ref={otro} className="otro" alto={plan.antes.alto} />
               <text className="dice" x="16" y={plan.antes.piso + 18}>
-                {antes!.dice}, <tspan ref={minOtro} className="cifra" /> min
+                {`${antes!.dice}, `}
+                <tspan ref={minOtro} className="cifra" /> min
               </text>
             </>
           )}

@@ -3,6 +3,7 @@ import { useLayoutEffect, useRef, useState } from 'react';
 import { mayuscula, sumarDias } from '../../../base/fechas';
 import { CampoFecha } from '../../../piezas/Campo';
 import Hoja from '../../../piezas/Hoja';
+import Pie from '../../../piezas/Pie';
 import Segmento from '../../../piezas/Segmento';
 import { anotar, borrar, corregir, descartar, loAnotado, terminar, type LoSuyo } from '../cambios';
 import { useSalud } from '../contexto';
@@ -78,12 +79,10 @@ export default function HojaAnotar({ id, fecha, borrador, cronometro, alCerrar }
       aMedias={aMedias}
       pie={
         <>
-          <button type="button" className="boton" onClick={guardar}>
-            {era ? 'Guardar' : `Anotar ${x.min} min`}
-          </button>
-          {(era || marcha) && (
-            <button type="button" className={`enlace${era ? ' sa-borrar' : ''}`} onClick={quitar}>
-              {era ? 'Borrar' : 'No anotarlo'}
+          <Pie texto={era ? 'Guardar' : `Anotar ${x.min} min`} alGuardar={guardar} eliminar={era && { etiqueta: 'Borrar', accion: quitar }} />
+          {marcha && (
+            <button type="button" className="enlace" onClick={quitar}>
+              No anotarlo
             </button>
           )}
         </>

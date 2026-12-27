@@ -1,7 +1,7 @@
 import { sumarDias } from '../../../base/fechas';
 import Hoja from '../../../piezas/Hoja';
 import { useSalud } from '../contexto';
-import { diaMes, lunesDe } from '../cuentas';
+import { cifra, diaMes, lunesDe } from '../cuentas';
 import Hechos from '../Hechos';
 
 /** Lo que se hizo en una semana: ahí se corrige, o se anota lo que faltó. */
@@ -13,7 +13,7 @@ export default function HojaSemana({ lunes, alCerrar }: { lunes: string; alCerra
   return (
     <Hoja
       titulo={esta ? 'Esta semana' : `Semana del ${diaMes(lunes)}`}
-      subtitulo={`${min} de ${datos.meta} minutos`}
+      subtitulo={`${cifra(min)} de ${cifra(datos.meta)} minutos`}
       clase="modulo-salud"
       alCerrar={alCerrar}
       pie={

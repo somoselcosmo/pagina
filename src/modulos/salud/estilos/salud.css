@@ -107,6 +107,11 @@
   fill: var(--texto-2);
   font-size: 13.5px;
   font-weight: 500;
+  /* La raya de la meta se corta donde pasa un letrero. */
+  paint-order: stroke;
+  stroke: var(--detras);
+  stroke-width: 6px;
+  stroke-linejoin: round;
 }
 
 .sa-carrera .llego .meta path {
@@ -454,13 +459,17 @@
 
 .sa-en-inicio {
   color: var(--texto-2);
-  font-size: 1.0625rem;
+  font-size: min(1.0625rem, 4.8vw);
   font-weight: 700;
+}
+
+.sa-en-inicio span {
+  white-space: nowrap;
 }
 
 .sa-en-inicio b {
   color: var(--texto);
-  font-size: 2.25rem;
+  font-size: min(2.25rem, 10vw);
   font-weight: 800;
   line-height: 1.12;
 }

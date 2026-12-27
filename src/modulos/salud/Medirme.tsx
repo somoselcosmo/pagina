@@ -32,21 +32,20 @@ export default function Medirme() {
       </button>
       <ul className="sa-poses">
         {IDS.map((id) => {
+          const { titulo, dura, unidad } = MEDIDA[id];
           const par = pares.find((p) => p.id === id);
           return (
             <li key={id}>
-              <button type="button" onClick={() => tapar({ que: 'medicion', ids: [id] })}>
+              <button type="button" onClick={() => tapar({ que: 'medicion', ids: [id] })} aria-label={`Medir solo: ${titulo}. ${dura}.${par ? ` La última, ${cifra(par.ahora)} ${unidad}` : ''}`}>
                 <Quieto {...POSE[id]} cuadro={CUADRO} lineas={5} />
                 <span className="sa-pose-dice">
-                  <span className="oculto">Medir solo: </span>
-                  <strong>{MEDIDA[id].titulo}</strong>
-                  {MEDIDA[id].dura}
+                  <strong>{titulo}</strong>
+                  {dura}
                 </span>
                 {par ? (
                   <span className="sa-pose-va">
-                    <span className="oculto">La última, </span>
                     <b>{cifra(par.ahora)}</b>
-                    {MEDIDA[id].unidad}
+                    {unidad}
                   </span>
                 ) : (
                   <Icono nombre="adelante" tamano={18} grosor={2.4} />

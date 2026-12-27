@@ -2,7 +2,7 @@
 import { useMemo, useRef } from 'react';
 import { camino } from './camino';
 import { useSalud } from './contexto';
-import { diaCorto, diaMes, minutos, type Semana } from './cuentas';
+import { cifra, diaCorto, diaMes, minutos, type Semana } from './cuentas';
 import { cuerpo } from './cuerpo';
 import { CuerpoVivo, pinta, useAncho } from './Dibujo';
 import { figura } from './figura';
@@ -48,7 +48,7 @@ export default function Semanas({ semanas, meta }: { semanas: readonly Semana[];
                   }}
                 />
                 <text x={w} y={c.piso - 24} textAnchor="end" className="sa-numero">
-                  {minutos(dias)}
+                  {cifra(minutos(dias))}
                 </text>
                 <text x={w} y={c.piso - 8} textAnchor="end" className="dice">
                   {esta ? 'esta semana' : `desde el ${diaCorto(lunes)}`}
@@ -65,7 +65,7 @@ export default function Semanas({ semanas, meta }: { semanas: readonly Semana[];
               type="button"
               style={{ top: ARRIBA + ALTO - FILA + i * FILA + 3, height: FILA - 3 }}
               onClick={() => abrir({ que: 'semana', lunes })}
-              aria-label={`${i === semanas.length - 1 ? 'Esta semana' : `Semana del ${diaMes(lunes)}`}: ${minutos(dias)} minutos de ${meta}. Ver qué hiciste`}
+              aria-label={`${i === semanas.length - 1 ? 'Esta semana' : `Semana del ${diaMes(lunes)}`}: ${cifra(minutos(dias))} minutos de ${cifra(meta)}. Ver qué hiciste`}
             />
           </li>
         ))}

@@ -21,8 +21,8 @@ export class Motor {
   /** `g` lleva tres cosas: lo que no es el cuerpo, la estela y el cuerpo. */
   constructor(private g: SVGGElement, private alto: number, private x: number, private piso: number) {}
 
-  /** `dx` es lo que avanzó desde el cuadro anterior. Sin `deja`, no suelta estela nueva. */
-  cuadro(c: Cuerpo, cosas: Cosas | undefined, dx: number, ms: number, deja = true) {
+  /** `dx` es lo que avanzó desde el cuadro anterior. Sin `deja`, no suelta estela nueva; con `soloEje`, el brazo no la deja. */
+  cuadro(c: Cuerpo, cosas: Cosas | undefined, dx: number, ms: number, deja = true, soloEje = false) {
     const [otras, estela, vivo] = this.g.children as unknown as [SVGPathElement, SVGGElement, SVGGElement];
     const f = figura(c);
     this.camara += dx;
@@ -31,7 +31,7 @@ export class Motor {
     const n = estela.children.length;
     if (deja && (dx > 0 ? this.camara - (this.fotos[0]?.x ?? -1e9) >= this.alto * 0.06 : ms - this.hora >= 80)) {
       const el = estela.children[this.sigue++ % n] as SVGPathElement;
-      el.setAttribute('d', f.estela.map((l) => curva(l, this.alto, this.x, this.piso)).join(''));
+      el.setAttribute('d', f.estela.slice(0, soloEje ? 1 : 2).map((l) => curva(l, this.alto, this.x, this.piso)).join(''));
       this.fotos = [{ el, x: this.camara }, ...this.fotos.filter((q) => q.el !== el)].slice(0, n);
       this.hora = ms;
     }

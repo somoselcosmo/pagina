@@ -4,7 +4,7 @@
  * para el dedo y botones tapados. De Alimentación solo va la Cocina: las demás son las de Avocado,
  * e igual-a-avocado.mjs revisa que salgan iguales.
  */
-import { comoAvocado, ejemplo, ejemploAlmanaque, ejemploAnimo, ejemploCasa, ejemploComida, ejemploCompleto, ejemploEstanteria, ejemploHabitos, ejemploMercado, marcaDe, nota } from '../ejemplo.mjs';
+import { comoAvocado, ejemplo, ejemploAlmanaque, ejemploAnimo, ejemploCasa, ejemploComida, ejemploCompleto, ejemploEstanteria, ejemploHabitos, ejemploMercado, ejemploSalud, marcaDe, nota } from '../ejemplo.mjs';
 import { ALIMENTOS, correr, HOY, prueba } from './ayuda.mjs';
 
 const sencillo = ejemplo(HOY);
@@ -16,6 +16,7 @@ const animo = ejemploAnimo(HOY, { deHoy: ['ventarron'] });
 const casa = ejemploCasa(HOY);
 const almanaque = ejemploAlmanaque(HOY);
 const estanteria = ejemploEstanteria(HOY);
+const salud = ejemploSalud(HOY);
 
 /** Lo más grande y largo que la app deja escribir. */
 function exagerado() {
@@ -175,13 +176,27 @@ function estanteriaExagerada() {
   return d;
 }
 
+/** Más de un año moviéndose todos los días, con los números más grandes que se dejan poner y un cronómetro que va en horas. */
+function saludExagerada() {
+  const que = ['caminar', 'correr', 'bici', 'bailar', 'futbol', 'gimnasio', 'casa', 'nadar', 'otro'];
+  const hace3h = Date.now() - 3.2 * 3_600_000;
+  return {
+    version: 1,
+    movs: Array.from({ length: 400 }, (_, i) => ({ id: `g-${i}`, fecha: correrDia(i - 399), que: que[i % 9], min: [600, 5, 285][i % 3], como: ['suave', 'medio', 'fuerte'][i % 3] })),
+    tomas: Array.from({ length: 14 }, (_, i) => ({ id: correrDia(-31 * (13 - i)), fecha: correrDia(-31 * (13 - i)), pulso: i % 2 ? 250 : 25, silla: i % 2 ? 1 : 200, plancha: i % 2 ? 3600 : 1, cintura: i % 2 ? 249.5 : 30.5 })),
+    meta: 2000,
+    marcha: { que: 'gimnasio', empezo: hace3h, desde: hace3h, lleva: 0, corre: true },
+    vacias: {},
+  };
+}
+
 /**
  * Corre dentro de la página: devuelve la lista de problemas de lo que se está viendo.
  * A mitad de una pantalla larga basta con soloEncimados: lo demás se mide aunque no se vea.
  */
 function revisar([SE_DESLIZA, soloEncimados]) {
   const malas = new Set();
-  const capa = [...document.querySelectorAll('.hoja-fondo:not(.saliendo) .hoja')].at(-1) ?? [...document.querySelectorAll('.co-llena:not([inert])')].at(-1) ?? document.querySelector('.co-cocina') ?? document.querySelector('.app');
+  const capa = [...document.querySelectorAll('.hoja-fondo:not(.saliendo) .hoja')].at(-1) ?? [...document.querySelectorAll('.co-llena:not([inert])')].at(-1) ?? document.querySelector('.sa-encima:not(.saliendo)') ?? document.querySelector('.co-cocina') ?? document.querySelector('.app');
   const marco = capa.getBoundingClientRect();
   const nombre = (el) => `<${el.tagName.toLowerCase()} class="${el.className?.baseVal ?? el.className}"> «${(el.getAttribute('aria-label') || el.textContent || '').trim().slice(0, 50)}»`;
   const seVe = (el) => {
@@ -193,8 +208,8 @@ function revisar([SE_DESLIZA, soloEncimados]) {
   if (document.scrollingElement.scrollWidth > innerWidth + 1) malas.add('la página se corre hacia los lados');
 
   for (const el of soloEncimados ? [] : todos) {
-    // Esos se corren hacia los lados. El cuadro del trapo, los dibujos de El almanaque y las cocas del menú recortan lo suyo.
-    if (el.parentElement.closest('.filtros, .co-chips, .v-oficios, .t-cuadro, .al-paisaje, .al-tendedero, .co-dentro')) continue;
+    // Esos se corren hacia los lados. El cuadro del trapo, los dibujos de El almanaque y las cocas del menú recortan lo suyo, y la estela de Salud se pierde por el borde.
+    if (el.parentElement.closest('.filtros, .co-chips, .v-oficios, .t-cuadro, .al-paisaje, .al-tendedero, .co-dentro, .sa-chips, .sa-ques, .sa-escena, .sa-pista, .sa-metro')) continue;
     const r = el.getBoundingClientRect();
     if (r.right > marco.right + 1 || r.left < marco.left - 1) malas.add(`se sale de la pantalla: ${nombre(el)}`);
     const textos = [...el.childNodes].filter((n) => n.nodeType === 3 && n.textContent.trim());
@@ -292,7 +307,7 @@ function revisar([SE_DESLIZA, soloEncimados]) {
     const caja = (el.closest('.co-tabla') ?? el.closest(SE_DESLIZA))?.getBoundingClientRect() ?? { top: 0, bottom: innerHeight };
     const [x, y] = [r.left + r.width / 2, r.top + r.height / 2];
     if (y <= caja.top + 1 || y >= Math.min(caja.bottom, moneda ?? caja.bottom) - 1) continue;
-    const deLado = el.closest('.filtros, .co-chips, .v-oficios')?.getBoundingClientRect(); // lo que falta por correr hacia un lado no se ve
+    const deLado = el.closest('.filtros, .co-chips, .v-oficios, .sa-chips, .sa-ques')?.getBoundingClientRect(); // lo que falta por correr hacia un lado no se ve
     if (deLado && (x <= deLado.left || x >= deLado.right)) continue;
     const encima = document.elementFromPoint(x, y);
     if (pegado.has(encima) && (lista?.scrollTop > 4 || sePuedeBajar)) continue; // va pasando por debajo del título de su día
@@ -314,15 +329,15 @@ const TAMANOS = [
   ['412×915', { ancho: 412, alto: 915 }],
   ['acostado, 740×360', { ancho: 740, alto: 360 }],
 ];
-const NOMBRE_LARGO = { version: 1, modulos: ['finanzas', 'alimentacion', 'mercado', 'habitos', 'animo', 'casa', 'almanaque', 'estanteria'], desde: `${HOY}T05:00:00.000Z`, ultimaCopia: `${HOY}T05:00:00.000Z`, nombre: 'Supercalifragilisticoespialido' };
+const NOMBRE_LARGO = { version: 1, modulos: ['finanzas', 'alimentacion', 'mercado', 'habitos', 'animo', 'casa', 'almanaque', 'estanteria', 'salud'], desde: `${HOY}T05:00:00.000Z`, ultimaCopia: `${HOY}T05:00:00.000Z`, nombre: 'Supercalifragilisticoespialido' };
 const VARIANTES = [
-  ['', { datos: sencillo, comida, mercado, habitos, animo, casa, almanaque, estanteria }, 16],
-  [', datos exagerados', { datos: exagerado(), comida: comidaExagerada(), mercado: mercadoExagerado(), habitos: habitosExagerados(), animo: animoExagerado(), casa: casaExagerada(), almanaque: almanaqueExagerado(), estanteria: estanteriaExagerada(), ajustes: NOMBRE_LARGO }, 16],
-  [', letra grande', { datos: completo, comida, mercado, habitos, animo, casa, almanaque, estanteria }, 22],
+  ['', { datos: sencillo, comida, mercado, habitos, animo, casa, almanaque, estanteria, salud }, 16],
+  [', datos exagerados', { datos: exagerado(), comida: comidaExagerada(), mercado: mercadoExagerado(), habitos: habitosExagerados(), animo: animoExagerado(), casa: casaExagerada(), almanaque: almanaqueExagerado(), estanteria: estanteriaExagerada(), salud: saludExagerada(), ajustes: NOMBRE_LARGO }, 16],
+  [', letra grande', { datos: completo, comida, mercado, habitos, animo, casa, almanaque, estanteria, salud }, 22],
 ];
 
 /** Lo que se desliza hacia abajo en cada pantalla. */
-const SE_DESLIZA = '.hoja-cuerpo, .contenido, .co-rueda';
+const SE_DESLIZA = '.hoja-cuerpo, .contenido, .co-rueda, .sa-paso';
 
 /** Lo que comparten los recorridos: mirar cada pantalla, moverse y, al final, decir los problemas. */
 async function recorrer({ p, sinHoja }, letra) {
@@ -346,8 +361,8 @@ async function recorrer({ p, sinHoja }, letra) {
   /** Que termine de abrir o de moverse, y que lo que se acaba de tocar vuelva a su tamaño. */
   const quieto = async () => {
     await p.waitForTimeout(60);
-    // El cielo de Ánimo, la ropa de La casa y lo de El almanaque se mueven un rato, y no corren nada de su sitio.
-    await p.waitForFunction(() => !document.querySelector('button:active') && !document.getAnimations().some((a) => a.playState === 'running' && !a.effect.target?.closest('.a-cielo, .a-abrigo, .co-vapor, .co-fogon') && !(a.effect.target?.closest('.o-casa, .al-contenido') && a.effect.getComputedTiming().endTime === Infinity)));
+    // El cielo de Ánimo, la ropa de La casa, lo de El almanaque y el corazón de Salud se mueven un rato, y no corren nada de su sitio.
+    await p.waitForFunction(() => !document.querySelector('button:active') && !document.getAnimations().some((a) => a.playState === 'running' && !a.effect.target?.closest('.a-cielo, .a-abrigo, .co-vapor, .co-fogon, .late') && !(a.effect.target?.closest('.o-casa, .al-contenido') && a.effect.getComputedTiming().endTime === Infinity)));
   };
   return {
     async mirar(donde) {
@@ -984,6 +999,81 @@ async function deEstanteria(t, letra) {
   await cerrar();
   terminar();
 }
+
+async function deSalud(t, letra) {
+  const { p, tocar, boton } = t;
+  const { mirar, ir, subir, cerrar, cerrarUna, terminar } = await recorrer(t, letra);
+  await tocar('Abrir Salud');
+  await p.locator('.sa-carrera svg').waitFor();
+  await mirar('Cómo voy');
+  for (let i = 0; i < 4; i++) {
+    await p.locator('.sa-medidas button').nth(i).tap();
+    await mirar(`La hoja de la medida ${i + 1}`);
+    await subir();
+    await p.locator('.sa-meses button').first().tap();
+    await mirar(`Corregir la medida ${i + 1}`);
+    await cerrarUna();
+    await cerrar();
+  }
+  await ir('Moverme');
+  await p.locator('.sa-semanas svg').waitFor();
+  await mirar('Moverme');
+  await subir();
+  await tocar('Cambiar la meta');
+  await mirar('La meta de la semana');
+  await cerrar();
+  await p.locator('.sa-hechos button').first().tap();
+  await mirar('Corregir lo que hice');
+  await cerrar();
+  await p.locator('.sa-semanas button').first().tap();
+  await mirar('Una semana de antes');
+  await tocar('Anotar algo de esa semana');
+  await mirar('Anotar algo de esa semana');
+  await cerrarUna();
+  await cerrar();
+  await subir();
+  // Con los datos exagerados ya hay uno corriendo, y va en horas.
+  await boton(/^(Empezar ahora|Volver al cronómetro)$/).tap();
+  await p.locator('.sa-marcha svg').waitFor();
+  await mirar('En marcha');
+  await tocar('Pausar');
+  await mirar('En marcha, en pausa');
+  await tocar('Salir. El tiempo sigue');
+  await p.locator('.aviso').waitFor();
+  await p.locator('.aviso').waitFor({ state: 'detached', timeout: 12_000 });
+  await mirar('Moverme, con el cronómetro en pausa');
+  await ir('Medirme');
+  await mirar('Medirme');
+  await subir();
+  await p.locator('.sa-medir').tap();
+  await mirar('Antes de empezar');
+  await tocar('Ya descansé, empecemos');
+  await mirar('El pulso, cómo se mide');
+  await tocar('Empezar los 30 segundos');
+  await p.locator('.sa-en-vivo svg').waitFor();
+  await mirar('El pulso, contando');
+  await tocar('Saltar');
+  await mirar('La silla, cómo se mide');
+  await tocar('Empezar los 30 segundos');
+  await p.locator('.sa-en-vivo svg').waitFor();
+  await mirar('La silla, contando');
+  await tocar('Saltar');
+  await mirar('La plancha, cómo se mide');
+  await tocar('Empezar');
+  await p.locator('.sa-en-vivo svg').waitFor({ timeout: 9000 });
+  await mirar('La plancha, contando');
+  await tocar('Toca aquí cuando pares');
+  await mirar('La plancha, lo que quedó');
+  await tocar('Saltar');
+  await mirar('La cintura');
+  await tocar('Salir. Lo que ya mediste queda guardado');
+  await ir('Anotar');
+  await mirar('Anotar');
+  await tocar('Otro día');
+  await mirar('Anotar en otro día');
+  await cerrar();
+  terminar();
+}
 /** La Cocina entrando derecho desde Inicio, sin haber creado el perfil: no tiene la barra de Avocado debajo. */
 async function deCocinaSola(t, letra) {
   const { p, tocar } = t;
@@ -1148,6 +1238,25 @@ async function primeraVez(t, letra, suyo) {
   await mirar('Inicio, con lo primero de La estantería');
   await tocar('Abrir La estantería');
   await mirar('La estantería, con algo solo en la pila');
+  await tocar('Volver');
+  await agregar('Salud');
+  await mirar('Inicio, con Salud sin nada');
+  await tocar('Abrir Salud');
+  await p.locator('.sa-carrera svg').waitFor();
+  await mirar('Cómo voy sin nada');
+  await ir('Moverme');
+  await mirar('Moverme sin nada');
+  await ir('Medirme');
+  await mirar('Medirme sin nada');
+  await tocar(/^Medir solo: Cintura/);
+  await mirar('La cintura, la primera vez');
+  await tocar('Guardar');
+  await p.locator('.aviso', { hasText: 'Quedaron tus medidas de hoy' }).waitFor();
+  await abrirOtraVez('Salud');
+  await mirar('Inicio, con la primera medida');
+  await tocar('Abrir Salud');
+  await p.locator('.sa-carrera svg').waitFor();
+  await mirar('Cómo voy, con la primera medida');
   terminar();
 }
 
@@ -1163,6 +1272,7 @@ for (const [tamano, medidas] of TAMANOS) {
     prueba(`La casa en ${tamano}${variante}`, { ...opciones, ...lleno }, (t) => deCasa(t, letra));
     prueba(`El almanaque en ${tamano}${variante}`, { ...opciones, ...lleno }, (t) => deAlmanaque(t, letra));
     prueba(`La estantería en ${tamano}${variante}`, { ...opciones, ...lleno }, (t) => deEstanteria(t, letra));
+    prueba(`Salud en ${tamano}${variante}`, { ...opciones, ...lleno }, (t) => deSalud(t, letra));
     prueba(`Por primera vez en ${tamano}${variante}`, opciones, (t) => primeraVez(t, letra, lleno.comida));
   }
 }

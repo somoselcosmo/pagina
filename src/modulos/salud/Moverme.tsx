@@ -4,7 +4,7 @@ import { ACTIVIDADES } from './actividades';
 import Comida from './Comida';
 import { arrancar } from './cambios';
 import { useSalud } from './contexto';
-import { lunesDe, minutos, semanas as lasSemanas } from './cuentas';
+import { cifra, lunesDe, minutos, semanas as lasSemanas } from './cuentas';
 import Escena from './Escena';
 import Hechos from './Hechos';
 import { Chips, Fuente, Grande, Reloj } from './piezas';
@@ -24,9 +24,9 @@ export default function Moverme() {
   };
   return (
     <>
-      <Grande en={[`${llevo} min`]} />
+      <Grande en={[`${cifra(llevo)} min`]} />
       <p className="sa-bajo">
-        {llevo > meta ? `Esta semana, ${llevo - meta} más que tu meta.` : llevo === meta ? 'Esta semana. Justo tu meta.' : `Esta semana. Te ${meta - llevo === 1 ? 'falta 1' : `faltan ${meta - llevo}`} para la meta.`}{' '}
+        {llevo > meta ? `Esta semana, ${cifra(llevo - meta)} más que tu meta.` : llevo === meta ? 'Esta semana. Justo tu meta.' : `Esta semana. Te ${meta - llevo === 1 ? 'falta 1' : `faltan ${cifra(meta - llevo)}`} para la meta.`}{' '}
         <button type="button" className="enlace" onClick={() => abrir({ que: 'meta' })}>
           Cambiar la meta
         </button>
