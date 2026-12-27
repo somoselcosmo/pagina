@@ -90,10 +90,12 @@ esperar al pueblito. Las propuso Claude al terminar la 0.19.0; conviene usar la 
   - **Hoy:** qué toca hoy. Se parece mucho a El almanaque y necesita que esté agregado.
 - Conviene pensarla junto con la 3, porque las dos cambian cómo se llega a cada módulo. Primero veo un boceto.
 
-## Los logros: el panal
+## Los logros: «Mi panal»
 
 **Se me ocurrió el 26 de diciembre de 2026:** que la app dé una medalla o un logro, por ejemplo cuando ya tengo todos los módulos.
-Lo que sigue es la propuesta de Claude; no la he decidido.
+Claude propuso el panal y me gustó: el lugar de los
+logros se llama **«Mi panal»**. La colmena es la casa entera, la app; el panal son las celdas que uno va llenando. Los detalles que
+siguen son propuestas de Claude, y se deciden con el boceto.
 
 - **En vez de medallas, celdas.** La app se llama Colmena y su logo es una C hecha de celdas: cada logro es una celda de mi panal, que
   se llena de miel. El panal se va armando con lo que hago.

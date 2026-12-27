@@ -17,15 +17,14 @@ Es del sector financiero, y nuestra app tiene Finanzas. También hay otras apps 
 
 ### ¿Y si se llama «Mi Panal»?
 
-**Se me ocurrió el 26 de diciembre de 2026,** pensando en [los logros](modulos-finales.md#los-logros-el-panal). No está decidido: la app sigue
-llamándose Colmena.
+**Se me ocurrió el 26 de diciembre de 2026,** pensando en [los logros](modulos-finales.md#los-logros-mi-panal). **Quedó así:** la app sigue
+llamándose Colmena, y «Mi panal» es el lugar de los logros.
 
 - **A favor:** es más cercano, dice que es de uno, y se aleja de Colmena Seguros. En la App Store de Colombia no salió ninguna app con
   ese nombre ✅, y mipanal.app está libre ✅. mipanal.com tiene dueño ✅.
 - **En contra:** al escribirlo se confunde con **«Mi Pañal»**. No es un temor: al buscar «mi panal» en la App Store de Colombia salen puras
   apps de bebés y de pañales ✅. Además, el logo es la C de Colmena y habría que hacer otro.
-- **Lo que recomienda Claude:** dejar Colmena por ahora, y que «Mi panal» sea el nombre del lugar de los logros. Adentro de la app no hay
-  confusión.
+- **Por eso** va adentro de la app, donde no hay confusión: la colmena es la casa entera, y el panal, las celdas que uno llena.
 - **Falta** revisar los dos nombres en la SIC ❓. Si Colmena no se puede usar, hay que mirar también los de
   [la nota 07](07-decisiones-abiertas.md#nombres-propuestos).
 
