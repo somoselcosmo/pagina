@@ -17,6 +17,13 @@ export type Novedad = {
  */
 export const NOVEDADES: readonly [Novedad, ...Novedad[]] = [
   {
+    version: '0.20.0',
+    fecha: '2026-12-26',
+    titulo: 'Empezar de cero',
+    icono: 'ajustes',
+    cosas: ['Al final de Ajustes, un botón para dejar la app como recién instalada.', 'Antes de borrar, te ofrece guardar una copia.'],
+  },
+  {
     version: '0.19.0',
     fecha: '2026-12-26',
     titulo: 'Del menú a Mercado',

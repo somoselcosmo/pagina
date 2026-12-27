@@ -104,3 +104,4 @@ las otras notas hasta que las apruebe.
 | 2026-12-26 | Anoté la idea de los **logros**. Claude propone un panal que se llena de miel ([módulos finales](modulos-finales.md#los-logros-mi-panal)). Falta que yo la decida. |
 | 2026-12-26 | Pensé en llamar la app **Mi Panal**. Claude revisó: se confunde con «Mi Pañal», y propone dejarlo como nombre del lugar de los logros ([21](21-nombre-y-logo.md#y-si-se-llama-mi-panal)). Sin decidir: sigue siendo Colmena. |
 | 2026-12-26 | **«Mi panal» es el nombre del lugar de los logros,** y la app sigue siendo Colmena ([módulos finales](modulos-finales.md#los-logros-mi-panal)). No está programado. |
+| 2026-12-26 | Pedí un botón para reiniciar la aplicación y pasar todo a `main`. **La 0.20.0 pasa a `main`,** con ese botón ([27](27-reiniciar.md)) y las ideas anotadas en [módulos finales](modulos-finales.md). |

@@ -388,6 +388,25 @@ prueba('dejar solo lo de una copia de Avocado no se lleva la Cocina, y lo dice',
   igual([quedo.registros.length, quedo.cocina], [2, antes.cocina]);
 });
 
+prueba('reiniciar pregunta, borra todo lo de esta app y nada de las otras, y queda como la primera vez', { ...lleno, comida, mercado, tema: 'light' }, async ({ p, tocar, escoger }) => {
+  await tocar('Ajustes');
+  await escoger('Oscuro');
+  await p.evaluate(() => {
+    for (const k of ['finanzas.oculta', 'alimentacion.cocina', 'avocado.registros', 'mis-finanzas']) localStorage.setItem(k, 'si');
+  });
+  await tocar('Reiniciar la aplicación');
+  await p.getByText('Se borra todo lo que anotaste en Finanzas, Alimentación y Mercado.').waitFor();
+  await tocar('Cancelar');
+  cierto(await guardado(p, 'finanzas'), 'cancelar no borra');
+  await tocar('Reiniciar la aplicación');
+  await Promise.all([p.waitForEvent('load'), tocar('Borrar todo y reiniciar')]);
+  await p.getByRole('button', { name: 'Abrir la Tienda' }).waitFor();
+  for (const c of ['ajustes', 'finanzas', 'alimentacion', 'mercado', 'antes', 'aviso']) igual(await guardado(p, c), undefined, c);
+  // La campana, como en una instalación nueva, deja dicho que no hay nada por ver.
+  igual(await p.evaluate(() => Object.keys(localStorage).sort()), ['avocado.registros', 'mis-finanzas', 'novedades-vistas']);
+  igual(await p.evaluate(() => document.documentElement.dataset.tema), 'claro');
+});
+
 prueba('borrar los datos de un módulo no toca los del otro', { datos, comida }, async ({ p, tocar, aviso }) => {
   const [f, a] = [await guardado(p, 'finanzas'), await guardado(p, 'alimentacion')];
   await tocar('Tienda');

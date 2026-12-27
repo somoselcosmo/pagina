@@ -4,9 +4,12 @@ import { puedeCompartir } from '../base/archivos';
 import { useCajon } from '../base/cajon';
 import { antes, devolver, enLaFoto, useDatosDeAqui } from '../base/copia';
 import { momento } from '../base/fechas';
+import { enLista } from '../base/formato';
 import { instalar, useInstalar } from '../base/instalar';
+import { reiniciar } from '../base/reiniciar';
 import { cambiarTema, useTema, type Tema } from '../base/tema';
 import { useHoy } from '../base/useHoy';
+import { MODULOS, sinNada } from '../modulos/catalogo';
 import { NOMBRE } from '../nombre';
 import { useGuardar } from '../piezas/avisos';
 import Comparar from '../piezas/Comparar';
@@ -34,6 +37,8 @@ export default function Ajustes({ alTraer }: { alTraer: () => void }) {
   const mandar = puedeCompartir();
   const guardar = useGuardar();
   const [devolviendo, setDevolviendo] = useState(false);
+  const [reiniciando, setReiniciando] = useState(false);
+  const conDatos = MODULOS.filter((m) => !sinNada(m, aqui[m.id])).map((m) => m.nombre);
 
   return (
     <>
@@ -93,10 +98,30 @@ export default function Ajustes({ alTraer }: { alTraer: () => void }) {
           </Seccion>
         )}
 
+        <Seccion titulo="Empezar de cero">
+          <p>Borra todo lo que {NOMBRE} tiene en este celular y la deja como recién instalada.</p>
+          <button type="button" className="boton boton-suave texto-peligro" onClick={() => setReiniciando(true)}>
+            <Icono nombre="basura" tamano={20} /> Reiniciar la aplicación
+          </button>
+        </Seccion>
+
         <p className="pie-pagina">
           {NOMBRE}, versión {__VERSION_APP__}
         </p>
       </main>
+      {reiniciando && (
+        <Confirmar titulo="¿Reiniciar la aplicación?" accion="Borrar todo y reiniciar" peligro alCerrar={() => setReiniciando(false)} alAceptar={() => void guardar(reiniciar)}>
+          <p>{conDatos.length ? `Se borra todo lo que anotaste en ${enLista(conDatos)}.` : 'No hay nada anotado.'} También se quitan los módulos y lo que escogiste en Ajustes.</p>
+          <p>
+            <b>No se puede deshacer.</b> Solo vuelve si tienes una copia.
+          </p>
+          {conDatos.length > 0 && (
+            <button type="button" className="boton boton-suave" onClick={() => copiar()}>
+              Guardar una copia antes
+            </button>
+          )}
+        </Confirmar>
+      )}
       {devolviendo && foto && (
         <Confirmar
           titulo="Volver a como estaba antes"

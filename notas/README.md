@@ -4,11 +4,11 @@ Aquí pulimos cada idea **antes** de escribir código.
 
 **En qué vamos:** etapa 1 ([01-vision.md](01-vision.md)), **creando módulos**: primero muchos, y después se
 mejoran uno a uno ([el orden](02-modulos.md#el-orden-primero-muchos-módulos)). Por ahora no se piensa en vender.
-- **En `main` está la 0.19.0**, [publicada en GitHub Pages](08-publicar.md). Trae Alimentación, que
+- **En `main` está la 0.20.0**, [publicada en GitHub Pages](08-publicar.md). Trae Alimentación, que
   [es Avocado](12-recuperar-avocado.md), Finanzas [revisada completa](13-finanzas-completa.md),
   [Mercado](18-mercado.md), [Hábitos](19-habitos.md), [Ánimo](20-animo.md), [La casa](22-la-casa.md),
   [El almanaque](23-el-almanaque.md), [La estantería](24-la-estanteria.md), y también Inicio y la Tienda con [el mismo estilo](14-mismo-estilo.md).
-- **Lo último que llegó a `main`:** [del menú y de cada receta, lo que falta pasa a Mercado](25-la-cocina.md#del-menú-y-de-la-receta-a-mercado-0190),
+- **Lo último que llegó a `main`:** [el botón de reiniciar la aplicación](27-reiniciar.md), al final de Ajustes. Y antes, [del menú y de cada receta, lo que falta pasa a Mercado](25-la-cocina.md#del-menú-y-de-la-receta-a-mercado-0190),
   y lo que compro queda como «Hay en casa».
 - **Lo que llegó antes, el mismo 26 de diciembre:**
   - [La campana](26-la-campana.md) de Inicio, que cuenta qué trae cada versión.
@@ -70,6 +70,7 @@ mejoran uno a uno ([el orden](02-modulos.md#el-orden-primero-muchos-módulos)). 
 | [24-la-estanteria.md](24-la-estanteria.md) | La estantería: qué hace, qué cambió del boceto, cómo se probó, qué falta probar y qué reviso yo |
 | [25-la-cocina.md](25-la-cocina.md) | La Cocina, dentro de Alimentación: recetas, menú de la semana y lo que falta comprar. Qué cambió del boceto, cómo se probó y qué reviso yo |
 | [26-la-campana.md](26-la-campana.md) | La campana de Inicio: qué trae cada versión. Dónde se escribe, cómo se probó y qué reviso yo |
+| [27-reiniciar.md](27-reiniciar.md) | El botón que deja la app como recién instalada |
 | [modulos-finales.md](modulos-finales.md) | Ideas que me gustan para el final, cuando ya haya muchos módulos. La primera: El pueblito. También las mejoras a lo que ya existe, los logros («Mi panal») y los Easter eggs |
 | [bitacora.md](bitacora.md) | Lo que ya se decidió, con fecha |
 

@@ -480,6 +480,9 @@ async function finanzas(t, letra) {
   }
   await tocar('Ajustes');
   await mirar('Ajustes');
+  await tocar('Reiniciar la aplicación');
+  await mirar('Reiniciar');
+  await cerrar();
   await tocar('Escoger un archivo');
   await mirar('Traer datos');
   await escogerCopia(p, comida);
