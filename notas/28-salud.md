@@ -1,7 +1,7 @@
 # Salud: cómo va a funcionar
 
-**La idea ya está escogida** y la primera pantalla, dibujada. Falta que yo diga si el estilo me gusta
-([decisión 47](07-decisiones-abiertas.md)). No hay nada programado.
+**La idea y el estilo ya están escogidos,** y [el boceto](#el-boceto) tiene todas las pantallas. Falta que yo diga «dale,
+prográmalo» ([decisión 48](07-decisiones-abiertas.md)). No hay nada programado.
 
 ## Lo que ya dije
 
@@ -13,6 +13,7 @@
 - Es solo para mí, y las pesas van después.
 - **Lo de poner dónde me duele parece mucho una aplicación infantil.**
 - **Vamos con la idea nueva:** estar en mejor forma que hace un mes ([decisión 46](07-decisiones-abiertas.md)).
+- **El estilo de la primera pantalla sirve,** y con ese se hacen las otras ([decisión 47](07-decisiones-abiertas.md)).
 
 Lo demás son propuestas de Claude.
 
@@ -29,14 +30,14 @@ Juntaba muchas cosas sin una idea que las uniera, y se veía infantil. Cosa por 
 | El pastillero, las citas y los datos de emergencia | **Una lista sencilla,** sin dibujos |
 | La hoja para el médico | **Se queda,** y llevaría también lo que me mido |
 
-El código de ese boceto sigue en `bocetos/salud/`, para aprovechar lo del ejercicio.
+Ese boceto ya no está en la carpeta. Quedó en el historial del repositorio, en el cambio `5855872`.
 
 ## La idea: ¿estoy en mejor forma que hace un mes?
 
 Todo el módulo contesta esa pregunta, en tres pasos:
 
 1. **Me muevo.** Anoto el ejercicio y sigo mi meta de la semana. Cada vez me cuenta qué le hace eso al cuerpo, con fuentes
-   oficiales: una sola sesión ya ayuda a dormir mejor y calma la ansiedad ese mismo día 🔎.
+   oficiales: una sola sesión ya ayuda a dormir mejor y baja la ansiedad 🔎.
 2. **Me mido.** Una vez al mes y sin aparatos. El celular lleva el tiempo y la cuenta.
 3. **Veo qué cambió.** Cada medida contra la mía de antes, y al lado lo que hice. Por ejemplo: «Tu pulso bajó de 78 a 72. Ese
    mes te moviste 11 horas».
@@ -47,28 +48,13 @@ Todo el módulo contesta esa pregunta, en tres pasos:
 |---|---|---|
 | **Pulso en reposo** | Toco la pantalla con cada latido, después de descansar 10 minutos | Lo normal es de 60 a 100, y en deportistas de 40 a 60 🔎. Con el ejercicio tiende a bajar 🔎 |
 | **Piernas** | Cuántas veces me paro de una silla en 30 segundos | Fuerza y aguante. La prueba es del CDC de Estados Unidos, que la usa con personas mayores 🔎 |
-| **Abdomen** | Cuánto aguanto en plancha | Fuerza y aguante ❓ |
-| **Cintura** | Con un metro | Puede cambiar aunque el peso siga igual ❓ |
+| **Abdomen y espalda** | Cuánto aguanto en plancha | Cuánto aguantan. Un estudio con 84 adultos la encontró confiable 🔎 |
+| **Cintura** | Con un metro, justo encima del hueso de la cadera y después de botar el aire 🔎 | Puede cambiar aunque el peso siga igual ❓ |
 | **Peso** | Sale de Alimentación | Ya se anota allá |
 
 - **Me comparo conmigo,** no con los demás.
 - **No dice si estoy enfermo.** Si un número se sale de lo normal, dice que lo hable con el médico.
 - **Primero pregunta** si el médico me pidió no hacer esfuerzo. Si algo duele o me mareo, se para.
-
-### La primera pantalla
-
-Está dibujada, con datos inventados y sin conectar a la app, en `bocetos/salud-2/`. Se arma con
-`node bocetos/salud-2/armar.mjs`.
-
-- **Arriba, la respuesta:** «Sí, en tres de cuatro».
-- **Después, una carrera contra mí:** yo de hace un mes, yo de esta semana y la raya de la meta en 150 minutos. Lo largo de
-  cada estela son los minutos. Los días quietos, el cuerpo se para. Al tocarla se repite.
-- **Abajo, las cuatro medidas:** cada una con dos trazos en la misma escala. Arriba, hace un mes; abajo, hoy.
-- **El estilo:** gris grafito, una letra seria (Archivo) y un cuerpo hecho de líneas, sin cara de muñeco. Lo único rojo es el
-  corazón, que late al ritmo de mi pulso.
-
-Se probó con toques simulados en tres tamaños de pantalla, de día y de noche: 283 comprobaciones y ninguna falla. Falta verla en
-un celular de verdad.
 
 ### Otras dos ideas que no van
 
@@ -77,7 +63,61 @@ un celular de verdad.
 | **El entrenador:** me dice qué hacer hoy y me guía con un cronómetro | Sirve mientras hago ejercicio, no solo después | Es mucho más trabajo: rutinas, dibujos y cuidado con las lesiones |
 | **La carpeta médica:** remedios, citas, exámenes y vacunas | Todo en un solo lugar | Se usa muy de vez en cuando, y el ejercicio queda suelto |
 
-Del entrenador se puede tomar una sola cosa: un cronómetro para usar mientras me muevo.
+Del entrenador se tomó una sola cosa: el cronómetro para usar mientras me muevo.
+
+## El boceto
+
+Tiene datos inventados y no está conectado a la app. El código está en `bocetos/salud/`, y se arma con
+`node bocetos/salud/armar.mjs`.
+
+**El estilo:** gris grafito, una letra seria (Archivo) y un cuerpo hecho de líneas, sin cara de muñeco. Lo único rojo es el
+corazón. En todas partes se compara igual: el trazo delgado y gris es de hace un mes, y el grueso, de hoy.
+
+| Pantalla | Qué hace |
+|---|---|
+| **Cómo voy** | Arriba contesta: «Sí, en tres de cuatro». Después corro contra mí de hace un mes, con la raya de la meta. Abajo, las cuatro medidas. Al tocar una salen todos sus meses, qué muestra, cómo se mide y de dónde sale el dato |
+| **Moverme** | Escojo qué voy a hacer y el cuerpo lo hace. «Empezar ahora» abre el cronómetro. Debajo, lo de esta semana, cinco semanas seguidas y lo que eso cambia en mi comida |
+| **El cronómetro** | El tiempo en grande, el cuerpo avanzando y cuánto llevo en la semana. Si me salgo sin querer, me deja anotarlo |
+| **Anotar** (la moneda) | Escojo qué hice y llevo el cuerpo con el dedo hasta los minutos. Digo qué tan duro fue y qué día |
+| **Medirme** | Dice cuándo toca otra vez y lleva la medición paso a paso. Puedo saltarme una, repetirla o hacer solo esa |
+| **Médico** (arriba a la derecha) | Una lista: la cita, lo que tomo, lo que he sentido y lo de una emergencia. Con eso se arma la hoja para llevar |
+| **La primera vez** | Todavía no contesta: me espera en la salida e invita a medirme o a anotar algo |
+
+### Cómo se toma cada medida
+
+- **El pulso:** dos dedos en el cuello, y con la otra mano toco la pantalla en cada latido, por 30 segundos. La cuenta sale del
+  tiempo que pasa entre uno y otro: si se me pasa un latido o toco dos veces, no se daña. Si hay muy pocos, pide repetir y no
+  inventa un número.
+- **La silla:** las manos van cruzadas en los hombros, así que no puedo tocar nada. Cuento en voz alta, el celular suena a los 30
+  segundos y ahí anoto cuántas fueron. Mientras tanto, un cuerpo gris se para al ritmo que yo llevaba hace un mes.
+- **La plancha:** el celular va en el piso y lo toco cuando paro. Avisa cuando paso lo de hace un mes.
+- **La cintura:** muevo un metro dibujado hasta mi número.
+
+Mientras me mido, la pantalla no se apaga. Si se apagara en la silla o en la plancha, el celular no sonaría.
+
+### Cuándo dice que mejoré
+
+Medir a mano no es exacto, y una diferencia pequeña no quiere decir nada. Estos márgenes son de Claude 🧮:
+
+| Medida | Es «casi igual» si cambió hasta |
+|---|---|
+| Pulso | 2 latidos |
+| Silla | 1 vez |
+| Plancha | 3 segundos |
+| Cintura | 1 centímetro |
+
+- **Si empeoré, lo dice:** «En una sí, en dos no», o «Esta vez no».
+- **Solo compara lo que medí las dos veces.** Si no hay con qué, dice «En un mes te cuento».
+- **Para la meta, todos los minutos valen lo mismo,** suaves o duros. Es más fácil de entender, aunque la OMS habla de 150
+  minutos moderados o 75 vigorosos 🔎.
+
+### Qué se probó
+
+Con toques simulados en tres tamaños de pantalla, de día y de noche: 7.570 comprobaciones y ninguna falla. Ahí van el teclado
+abierto y el celular con las animaciones apagadas. Con un procesador seis veces más lento también se mueve bien.
+
+**Falta un celular de verdad:** ver si suena y vibra al terminar, si la pantalla se queda prendida y si es cómodo contar los
+latidos con el dedo.
 
 ## La regla: cada cosa se anota una sola vez
 
@@ -123,6 +163,9 @@ la meta. O sea que ya me da esas calorías, haga el ejercicio o no.
 6. No toca la meta si la puse a mano, ni si dije «Todos los días y trabajo físico», porque ahí también cuenta mi trabajo.
 7. Los mínimos de Avocado siguen: 1.200 kcal para mujeres y 1.500 para hombres.
 
+En el boceto se ve el caso contrario al del ejemplo: dije 1 o 2 días, hice 3, 4, 4 y 5, y Moverme me ofrece subir la meta de
+2.224 a 2.507 kcal.
+
 ## Para que sea informativo sin inventar
 
 - **Mi meta de movimiento** empieza en 150 minutos por semana, que es lo mínimo que recomienda la OMS para adultos, si el
@@ -147,22 +190,26 @@ use otra persona, Salud tiene que pedir permiso aparte ([05](05-privacidad-y-seg
 ## El orden
 
 1. ~~Escoger la idea.~~ Hecho.
-2. **Una sola pantalla.** Está dibujada: falta que yo diga si el estilo me gusta ([decisión 47](07-decisiones-abiertas.md)).
-3. **El boceto completo.** Se programa cuando yo diga «dale».
+2. ~~Una sola pantalla, para ver el estilo.~~ Hecho.
+3. ~~El boceto completo.~~ Hecho.
+4. **Programarlo,** cuando yo diga «dale» ([decisión 48](07-decisiones-abiertas.md)). Claude propone dos entregas: primero
+   moverme y medirme, con Alimentación y Hábitos. Después, lo del médico, con Mercado, El almanaque y Finanzas.
 
 ## Al programarlo
 
 - El ejercicio y Hábitos trabajan como el agua en la 0.21.0, que todavía no está en `main`. Hay que empezar desde ahí.
 - Lo de la meta va en la tarjeta de Alimentación, por fuera de Avocado.
-- Poder cambiar o borrar lo que ya anoté.
-- Qué dice la primera pantalla si todavía no me he medido, si empeoré o si esta semana voy en cero.
+- El cronómetro tiene que seguir contando con la pantalla apagada.
+- Cada medida se compara con la suya de hace un mes, aunque no las tome todas el mismo día. Si pasó más tiempo, que lo diga.
 - Que el letrero de la meta no choque con el cuerpo de hace un mes, cuando ese mes me moví más.
-- La letra Archivo pesa 92 KB: recortarla. Es de uso libre, y su licencia está en `bocetos/salud-2/letra/`.
+- La letra Archivo pesa 92 KB: recortarla. Es de uso libre, y su licencia está en `bocetos/salud/letra/`.
 - Que Alimentación deje ver los suplementos, para la hoja del médico.
-- El número de emergencias se tiene que poder cambiar: el 123 es el número único del país (Decreto 4366 de 2006) 🔎, pero
-  sirve solo donde esté habilitado 🔎.
+- Que al tocar «Avisar a» el celular llame.
+- El boceto no lleva botón para llamar al 123. Si se le pone, el número se tiene que poder cambiar: es el único del país
+  (Decreto 4366 de 2006) 🔎, pero sirve solo donde esté habilitado 🔎.
 
-**Para después:** rutinas y pesas con series, medidas como la presión, exámenes y vacunas, y el botiquín.
+**Para después:** que el celular cuente solo las veces que me paro, apretado contra el pecho (hay que probar si se puede),
+rutinas y pesas con series, medidas como la presión, exámenes y vacunas, y el botiquín.
 
 ## Fuentes
 
@@ -173,5 +220,9 @@ use otra persona, Salud tiene que pedir permiso aparte ([05](05-privacidad-y-seg
 - El 123: [Decreto 4366 de 2006, Función Pública](https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=22391) y [la CRC, sobre dónde funciona](https://www.crcom.gov.co/es/noticias/comunicado-prensa/crc-recuerda-las-medidas-para-garantizar-las-comunicaciones-durante)
 - La cruz roja: [Ley 875 de 2004, Senado](http://www.secretariasenado.gov.co/senado/basedoc/ley_0875_2004.html)
 - El pulso en reposo: [MedlinePlus](https://medlineplus.gov/spanish/ency/article/003399.htm), y [cómo lo baja el ejercicio](https://pubmed.ncbi.nlm.nih.gov/30513777/), un estudio de 2018
+- Cómo se toma el pulso: [Mayo Clinic](https://www.mayoclinic.org/es/healthy-lifestyle/adult-health/in-depth/how-to-take-pulse/art-20482581)
 - La prueba de la silla: [CDC](https://www.cdc.gov/steadi/media/pdfs/STEADI-Assessment-30Sec-508.pdf)
+- La plancha: [un estudio de 2025](https://www.mdpi.com/2076-3417/15/5/2722) con 84 adultos de 18 a 62 años
+- La cintura: [Penn State Health, con datos del CDC](https://prowellness.childrens.pennstatehealth.org/assessing-your-weight/)
+- Qué tan duro es, según si puedo hablar: [CDC](https://www.cdc.gov/physical-activity-basics/measuring/)
 - Lo que hace una sola sesión: [CDC](https://www.cdc.gov/physical-activity-basics/health-benefits/adults.html)

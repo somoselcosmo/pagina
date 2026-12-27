@@ -1,6 +1,6 @@
 /* El cuerpo con volumen, dibujado solo con líneas que bajan de la coronilla al tobillo. Cada parte es un eje que se dobla
    suave, con lo que mide por delante y por detrás. */
-import { cuerpo, type Lado, type Punto } from './cuerpo';
+import { MIDE, type Cuerpo, type Lado, type Punto } from './cuerpo';
 
 /** Lo que mide un miembro a lo largo de su eje: por delante y por detrás. */
 type Perfil = readonly (readonly [en: number, delante: number, detras: number])[];
@@ -78,24 +78,27 @@ export interface Figura {
   cuerpo: Parte;
   brazo: Parte;
   corazon: Punto;
+  /** Atrás y adelante, a la altura del metro. */
+  cintura: [Punto, Punto];
   /** Lo que deja a su paso: el eje del cuerpo con la pierna y el pie, y el del brazo. */
   estela: Punto[][];
 }
 
-export function figura(paso: number, brio: number, cuantas = 6): Figura {
-  const c = cuerpo(paso, brio);
-  const alza = ({ x, y }: Punto, cuanto: number): Punto => ({ x: x + Math.sin((c.inclina * 1.2 * Math.PI) / 180) * cuanto, y: y - Math.cos((c.inclina * 1.2 * Math.PI) / 180) * cuanto });
-  const corona = alza(c.cuello, 0.146);
-  const base = alza(c.cuello, 0.014);
-  const eje = [corona, base, c.hombros, c.cadera, c.cerca.rodilla, c.cerca.tobillo];
+export function figura(c: Cuerpo, cuantas = 6): Figura {
+  const alza = ({ x, y }: Punto, cuanto: number): Punto => ({ x: x + Math.sin((c.cabeza * Math.PI) / 180) * cuanto, y: y - Math.cos((c.cabeza * Math.PI) / 180) * cuanto });
+  const eje = [alza(c.cuello, 0.146), alza(c.cuello, 0.014), c.hombros, c.cadera, c.cerca.rodilla, c.cerca.tobillo];
   const redondos = [0, 0.4, 0.3, 0.32, 0.17];
   const brazo = (l: Lado): Parte => ({ lineas: lineas([l.hombro, l.codo, l.muneca, l.mano], BRAZO, 18, cuantas - 1) });
-  const t = 0.74;
+  const [tx, ty] = [(c.hombros.x - c.cadera.x) / MIDE.tronco, (c.hombros.y - c.cadera.y) / MIDE.tronco];
+  const cuerpo: Parte = { lineas: lineas(eje, ENTERO, 50, cuantas, redondos, true), pie: pie(c.cerca) };
   return {
     lejos: [brazo(c.lejos), { lineas: lineas([c.lejos.cadera, c.lejos.rodilla, c.lejos.tobillo], PIERNA, 20, cuantas), pie: pie(c.lejos) }],
-    cuerpo: { lineas: lineas(eje, ENTERO, 50, cuantas, redondos, true), pie: pie(c.cerca) },
+    cuerpo,
     brazo: brazo(c.cerca),
-    corazon: { x: c.cadera.x + (c.hombros.x - c.cadera.x) * t + 0.022, y: c.cadera.y + (c.hombros.y - c.cadera.y) * t },
+    // A tres cuartos del tronco, un poco hacia el pecho.
+    corazon: { x: c.cadera.x + tx * 0.213 - ty * 0.022, y: c.cadera.y + ty * 0.213 + tx * 0.022 },
+    // La cintura, donde va el metro: justo encima del hueso de la cadera.
+    cintura: [27, 27].map((k, i) => cuerpo.lineas.at(-i)![k]) as [Punto, Punto],
     estela: [
       [...Array.from({ length: 23 }, (_, k) => enEje(eje, 0.5 + (k / 22) * 4.5, redondos)), c.cerca.punta],
       [c.cerca.hombro, c.cerca.codo, c.cerca.mano],
