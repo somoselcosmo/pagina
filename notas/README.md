@@ -32,7 +32,7 @@ mejoran uno a uno ([el orden](02-modulos.md#el-orden-primero-muchos-módulos)). 
   - [La cartelera](17-la-cartelera.md): una herramienta que no se ve, con la que los módulos comparten datos y
     se enteran de lo que cambia en otro.
 - **Me toca probarla en mi celular:** qué mirar está al final de esas notas.
-- **Mejoras anotadas para más adelante:** [el menú con lo que hay en la casa, más recetas y acomodar Inicio](modulos-finales.md#mejoras-a-lo-que-ya-existe).
+- **Mejoras anotadas para más adelante:** [el menú con lo que hay en la casa, más recetas, acomodar Inicio y la barra de abajo](modulos-finales.md#mejoras-a-lo-que-ya-existe).
 - **De últimas:** [El pueblito](modulos-finales.md).
 - **Por decidir:** [qué módulo sigue](07-decisiones-abiertas.md), si el carro y la moto van dentro de La casa, y si
   conectamos la app con [Google Drive](15-proteger-mis-datos.md).

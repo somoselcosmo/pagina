@@ -74,6 +74,22 @@ esperar al pueblito. Las propuso Claude al terminar la 0.19.0; conviene usar la 
 - **Hoy:** ya son ocho módulos, y toca bajar mucho para llegar a los últimos.
 - **La idea:** está sin definir. Primero veo un boceto.
 
+### 4. La barra de abajo: esconder la Tienda y sumar otro botón
+
+**Se me ocurrió el 26 de diciembre de 2026.**
+
+- **Hoy:** abajo están Inicio, Tienda y Ajustes, siempre los tres.
+- **La idea:** cuando ya agregué todos los módulos, la Tienda sobra ahí y se quita. Y sumar otro botón, para que la barra no se sienta
+  vacía.
+- **Al quitar la Tienda hay que tener en cuenta:** ahí también se ve qué trae y qué guarda cada módulo, y se quitan. Eso pasaría a
+  Ajustes, en «Mis módulos». Si sale un módulo nuevo, o si quito uno, la Tienda vuelve a la barra.
+- **Qué botón poner,** según Claude. No he escogido:
+  - **Anotar** (el que recomienda): un «+» en el centro. Lo toco desde cualquier pantalla de las de afuera y escojo qué anotar: un
+    gasto, una comida, algo para Mercado. Es lo que más se hace en el día, y ayuda con lo largo que está Inicio.
+  - **Buscar:** encontrar un gasto, una receta o un libro sin saber en qué módulo está.
+  - **Hoy:** qué toca hoy. Se parece mucho a El almanaque y necesita que esté agregado.
+- Conviene pensarla junto con la 3, porque las dos cambian cómo se llega a cada módulo. Primero veo un boceto.
+
 ## Easter eggs: sorpresas escondidas
 
 **Empecé a pensarlos el 26 de diciembre de 2026.** Quiero que la app se acerque más a quien la usa, con jueguitos y sorpresas
