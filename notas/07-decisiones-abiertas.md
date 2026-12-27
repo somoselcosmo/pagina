@@ -7,10 +7,7 @@ la [bitácora](bitacora.md).
 
 | N.º | Decisión | Recomendación |
 |---|---|---|
-| 41 | ¿Salud es el módulo que junta todo y me cuenta cómo voy? ([28](28-salud.md)) | Sí. Solo pide lo que hoy no se anota en ninguna parte |
-| 42 | ¿Cómo cuenta Alimentación el ejercicio que anote? ([28](28-salud.md#el-ejercicio-y-la-comida)) | Que la meta siga los días que de verdad me moví. Sumar lo quemado cada día contaría doble |
-| 43 | ¿Salud es solo para mí, o también para mi familia? ([28](28-salud.md)) | Solo para mí. Cambiarlo después es difícil |
-| 44 | ¿Las pesas, con series y repeticiones, van desde el comienzo? ([28](28-salud.md)) | Después, a menos que vaya al gimnasio |
+| 45 | ¿Salud se programa como está en el boceto? ([28](28-salud.md)) | Sí, en dos entregas: primero Cómo voy y Moverme, después Cuidarme |
 | 32 | ¿Carro y moto va dentro de La casa, en un garaje? ([22](22-la-casa.md#para-después)) | Sí, después de estrenar La casa. SOAT, tecnomecánica y aceite también se repiten cada tanto |
 | 23 | ¿Conectamos la app con Google Drive? ([15](15-proteger-mis-datos.md)) | Todavía no. El aviso ya sale cada semana y manda la copia a Drive. Conectarla, si escoger Drive cada vez me cansa |
 | ~~24~~ | ~~¿Cuál es el próximo módulo?~~ ([18](18-mercado.md)) | **Decidido:** la lista de mercado. Quedó en la versión 0.11.0 |
@@ -29,6 +26,10 @@ la [bitácora](bitacora.md).
 | ~~38~~ | ~~¿La estantería se programa como está en el boceto?~~ ([24](24-la-estanteria.md)) | **Decidido:** sí, sin cambios. Quedó en la versión 0.16.0 |
 | ~~39~~ | ~~¿Qué módulo sigue después de La estantería?~~ ([28](28-salud.md)) | **Decidido:** Salud, con el ejercicio adentro. La vaca queda como idea |
 | ~~40~~ | ~~¿Las recetas se programan como están en el boceto?~~ ([25](25-la-cocina.md)) | **Decidido:** sí, sin cambios. Quedó en la versión 0.17.0 |
+| ~~41~~ | ~~¿Salud es el módulo que junta todo y me cuenta cómo voy?~~ ([28](28-salud.md)) | **Decidido:** sí. Solo pide lo que hoy no se anota en ninguna parte |
+| ~~42~~ | ~~¿Cómo cuenta Alimentación el ejercicio que anote?~~ ([28](28-salud.md#el-ejercicio-y-la-comida)) | **Decidido:** la meta sigue los días que de verdad me moví. Más adelante, también mi propio peso |
+| ~~43~~ | ~~¿Salud es solo para mí, o también para mi familia?~~ ([28](28-salud.md)) | **Decidido:** solo para mí |
+| ~~44~~ | ~~¿Las pesas, con series y repeticiones, van desde el comienzo?~~ ([28](28-salud.md)) | **Decidido:** van después |
 
 Lo demás es probar en mi celular y decir qué cambia.
 
