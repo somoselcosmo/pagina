@@ -294,13 +294,13 @@ prueba('si se sale o se cierra la app, se sigue en el mismo paso; y el reloj avi
   await p.locator('.co-sigue-ahi button').first().tap();
   igual(await p.locator('.co-tabla button:enabled').count(), 1, 'se le olvidó lo que ya había echado');
   await echarTodo(p);
-  // Faltan dos segundos.
+  // Se cumple dos segundos y medio después de volver a abrir: al recargar, el reloj simulado empieza otra vez en las 12:20.
   await tocar('Empezar a contar');
   await tocar(/^Parar el reloj/);
-  await p.evaluate(() => {
+  await p.evaluate((termina) => {
     const c = JSON.parse(localStorage.getItem('alimentacion.cocinando'));
-    localStorage.setItem('alimentacion.cocinando', JSON.stringify({ ...c, quedan: null, termina: Date.now() + 2500 }));
-  });
+    localStorage.setItem('alimentacion.cocinando', JSON.stringify({ ...c, quedan: null, termina }));
+  }, Date.parse(`${HOY}T12:20:00-05:00`) + 2500);
   await p.reload();
   await tocar('Abrir Alimentación');
   await aviso('Se cumplió el tiempo de la cocina');

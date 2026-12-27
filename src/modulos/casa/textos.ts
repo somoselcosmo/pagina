@@ -14,9 +14,6 @@ export const opcionesDeCada = (tiene: number) =>
 /** 'Lavar el tanque' → 'lavar el tanque', para seguir una frase. Una sigla se queda como está: 'SOAT del carro'. */
 export const minuscula = (t: string): string => (/^\p{Lu}\p{Lu}/u.test(t) ? t : t.charAt(0).toLocaleLowerCase('es') + t.slice(1));
 
-/** Es algo que se hace, como «lavar el tanque»; no una cosa, como «revisión del gas». */
-export const esVerbo = (t: string): boolean => /^\p{L}+[aei]r(l[aeo]s?)?( |$)/iu.test(t);
-
 /** 'marzo', y el año solo si queda a un año o más: en diciembre, el marzo que viene es «marzo». */
 const elMes = (fecha: string, hoy: string): string => mesEnFrase(mesDe(fecha), Math.abs(mesesEntre(hoy, fecha)) < 12 ? fecha : hoy);
 

@@ -15,7 +15,7 @@ import { juntar } from '../src/modulos/casa/juntar';
 import { estaVacio, leerCasa } from '../src/modulos/casa/leer';
 import { haceMas, nuevaDe, tareaDe, type Nueva } from '../src/modulos/casa/nueva';
 import { OFICIOS, SURTIDO } from '../src/modulos/casa/surtido';
-import { cadaCuanto, cuando, cuantoQueda, enFrase, esVerbo, laUltima, minuscula, opcionesDeCada } from '../src/modulos/casa/textos';
+import { cadaCuanto, cuando, cuantoQueda, enFrase, laUltima, minuscula, opcionesDeCada } from '../src/modulos/casa/textos';
 import { COSA_IDS, LARGO, OFICIO_IDS, type Contacto, type DatosCasa, type Tarea, type Vez } from '../src/modulos/casa/tipos';
 import { finanzas } from '../src/modulos/finanzas/datos';
 import { ejemploCasa } from './ejemplo.mjs';
@@ -110,7 +110,6 @@ describe('cómo se dice', () => {
 
   it('un nombre sigue una frase sin dañar las siglas', () => {
     expect(['Lavar el tanque', 'SOAT del carro', 'Óxido de la reja', ''].map(minuscula)).toEqual(['lavar el tanque', 'SOAT del carro', 'óxido de la reja', '']);
-    expect(['Lavar el tanque', 'Limpiarla', 'Fumigar', 'Barrer', 'Revisión del gas', 'Mantenimiento', 'Vacunas de Mota'].map(esVerbo)).toEqual([true, true, true, true, false, false, false]);
   });
 
   it('cuánto le queda a una garantía', () => {
