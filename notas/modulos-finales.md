@@ -3,6 +3,8 @@
 Ideas que me gustan y que van **de últimas**, cuando ya haya muchos módulos
 ([el orden](02-modulos.md#el-orden-primero-muchos-módulos)). Se guardan aquí para que no se olviden.
 
+También están aquí las [mejoras a lo que ya existe](#mejoras-a-lo-que-ya-existe) que quedaron para más adelante.
+
 **Nada de esto está programado.** Cuando le toque a una, primero veo un boceto y digo «dale».
 
 ## El pueblito
@@ -46,3 +48,28 @@ Son propuestas de Claude: no he decidido ninguna.
 
 1. ¿Es un módulo más, o se vuelve la pantalla de Inicio?
 2. ¿Es un solo pueblo para siempre, o uno cada año?
+
+## Mejoras a lo que ya existe
+
+**Las anoté el 26 de diciembre de 2026,** para hacerlas más adelante, en otro chat. No son módulos nuevos y no tienen que
+esperar al pueblito. Las propuso Claude al terminar la 0.19.0; conviene usar la app unos días antes, para ver cuál hace más falta.
+
+### 1. Que «Lléname la semana» prefiera lo que ya hay en la casa
+
+- **Hoy:** escoge al azar, y pone primero lo que hace más días no comemos. No mira qué hay en la casa.
+- **La idea:** entre lo que se puede poner, primero los platos a los que les falta menos. Sin repetir, y sin dos parecidos
+  seguidos, como ahora.
+- **Para programarlo:** `llenarSemana`, en `src/modulos/alimentacion/cocina/cambios.ts`. Qué le falta a cada receta ya lo dice
+  `leFalta`, en `compras.ts`, y desde la 0.19.0 cuenta también lo que se compró en Mercado ([25](25-la-cocina.md)).
+
+### 2. Más recetas
+
+- **Hoy:** la Cocina trae 12, y el menú no usa los desayunos. Por eso los platos se repiten rápido.
+- **La idea:** hay 152 platos con sus ingredientes en [`alimentos/recetas.txt`](../alimentos/recetas.txt), pero les faltan los
+  pasos. Claude los escribiría por tandas.
+- **Me toca a mí:** revisar que cada una sea como la hacemos en la casa.
+
+### 3. Acomodar Inicio
+
+- **Hoy:** ya son ocho módulos, y toca bajar mucho para llegar a los últimos.
+- **La idea:** está sin definir. Primero veo un boceto.
