@@ -26,9 +26,10 @@ la foto completa. Solo pide lo que hoy no se anota en ninguna parte.
 
 | Lo que anoto | Dónde | Quién más lo usa | ¿Ya hay con qué? |
 |---|---|---|---|
-| Ejercicio | Salud | **Alimentación**, para mi meta. **Hábitos**, que marca solo «Hacer ejercicio». **El almanaque**, en la hoja del día | En parte: Hábitos ya se marca solo con el agua y los gastos. Lo de Alimentación es nuevo |
+| Ejercicio | Salud o Hábitos: lo marco en uno y queda en los dos | **Alimentación**, para mi meta. **El almanaque**, en la hoja del día | En parte: así trabaja el agua desde la 0.21.0, que está en otra rama. Lo de Alimentación es nuevo |
 | Sueño | Salud | Cómo voy | Nuevo |
-| Comida, agua y peso | Alimentación | Salud | Sí, en [la cartelera](17-la-cartelera.md) |
+| Comida y peso | Alimentación | Salud | Sí, en [la cartelera](17-la-cartelera.md) |
+| Agua | Alimentación o Hábitos | Salud | Sí |
 | Suplementos | Alimentación | Salud, para la hoja del médico | No: hoy Alimentación no los deja ver |
 | Ánimo | Ánimo | Salud, **solo si yo lo prendo** | Sí |
 | Citas | Salud | El almanaque: «Tienes una cita», sin decir de qué | Sí |
@@ -60,7 +61,7 @@ la meta. O sea que ya me da esas calorías, haga el ejercicio o no.
 
 ### Cómo trabajaría la B
 
-1. Un día cuenta si me moví 20 minutos o más ❓.
+1. Un día cuenta si me moví 20 minutos o más ❓, o si marqué el hábito de hacer ejercicio.
 2. Mira las últimas cuatro semanas. Si no cuadra con lo que dije, lo muestra en la tarjeta de Alimentación.
 3. **La meta la cambio yo,** con un toque. Nunca cambia sola.
 4. **No anotar no es lo mismo que no moverse.** Si una semana está vacía, primero pregunta cuál de las dos fue.
