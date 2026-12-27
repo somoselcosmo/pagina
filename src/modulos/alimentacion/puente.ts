@@ -1,6 +1,7 @@
 import { ajustes, leerNombre } from '../../base/ajustes';
 import { abrirCapa as abrirCapaDeLaApp } from '../../base/atras';
 import { borrarDatos, tomarFoto } from '../../base/copia';
+import { hoyISO } from '../../base/fechas';
 import { cambiarTema, temaElegido, type Tema } from '../../base/tema';
 import { perfilDe } from './cuentas';
 import type { DatosCocina } from './cocina/tipos';
@@ -121,7 +122,14 @@ async function guardar(de: Map<string, string | null>) {
   if (nombre !== null && nombre !== ajustes.valor().nombre) await ajustes.cambiar((a) => ({ ...a, nombre: nombre! }));
   const ahora = new Date().toISOString();
   await alimentacion.cambiar(
-    (d) => (suyos = { ...d, ...cambios, permiso: d.permiso || ahora, permisoPeso: d.permisoPeso || (cambios.cuerpo ? ahora : '') }),
+    (d) =>
+      (suyos = {
+        ...d,
+        ...cambios,
+        permiso: d.permiso || ahora,
+        permisoPeso: d.permisoPeso || (cambios.cuerpo ? ahora : ''),
+        nivelVisto: cambios.cuerpo && cambios.cuerpo.actividad !== d.cuerpo?.actividad ? hoyISO() : d.nivelVisto,
+      }),
   );
 }
 

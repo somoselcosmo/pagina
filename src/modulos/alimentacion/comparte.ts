@@ -1,6 +1,7 @@
 import { sumarDias } from '../../base/fechas';
 import type { Comparte } from '../asuntos';
 import { ANTES, comoSeDice } from './cocina/nombres';
+import { losNiveles } from './nivelDeEjercicio';
 import type { DatosAlimentacion } from './tipos';
 
 /** Lo del menú: qué se cocina cada día, y lo que hay que dejar listo la noche antes. */
@@ -22,6 +23,7 @@ export const comparte: Comparte<DatosAlimentacion> = {
   comidas: (d) => d.registros.map(({ id, fecha, comida, nombre, gramos, kcal }) => ({ id, fecha, comida, nombre, gramos, kcal })),
   agua: (d) => Object.entries(d.agua).map(([fecha, ml]) => ({ id: fecha, fecha, ml })),
   peso: (d) => Object.entries(d.pesos).map(([fecha, kg]) => ({ id: fecha, fecha, kg })),
+  metasDeComida: losNiveles,
   // Lo que no se cocinó en su día ya no se hace: no queda atrasado.
   tareas: (d, hoy) => delMenu(d).flatMap(({ ya, ...x }) => (ya || x.fecha < hoy ? [] : [{ ...x, en: 'cocina', soloEseDia: true }])),
   // Lo de un día que no ha llegado se pudo adelantar: ese día ya no toca, y hoy no estaba en el menú.

@@ -1,7 +1,9 @@
 import { mayuscula } from '../../base/fechas';
 import { enLista, sinTildes } from '../../base/formato';
-import { planActual, rachaDe, seMarcoSolo, type DelDia } from './cuentas';
-import type { Habito, Plan, Rato } from './tipos';
+import { cuantoLleva, planActual, rachaDe, seMarcoSolo, type DelDia } from './cuentas';
+import type { Ejercicio } from '../asuntos';
+import { elDe } from './ejercicio';
+import type { Habito, Plan, Rato, Solo } from './tipos';
 
 /** Cómo se dicen las cosas de Hábitos. */
 
@@ -40,6 +42,7 @@ export function notaDe({ h, estado, lleva, meta }: DelDia, hoy: string, esHoy: b
   if (estado === 'pausa') return 'En pausa';
   if (estado === 'descansa') return cadaCuanto(planActual(h));
   if (meta > 1) return `${lleva} de ${deCuantas(h, meta)}`;
+  if (h.solo === 'ejercicio' && esHoy && cuantoLleva(h, hoy) > 1) return 'Lo anotaste en Salud';
   if (h.solo === 'gastos') {
     if (seMarcoSolo(h, hoy) && esHoy) return 'Se marcó solo, con Finanzas';
     if (estado !== 'hecho' && esHoy) return 'Se marca solo cuando anotes algo en Finanzas';
@@ -50,6 +53,25 @@ export function notaDe({ h, estado, lleva, meta }: DelDia, hoy: string, esHoy: b
   const { van, en, espera } = rachaDe(h, hoy);
   if (van < 2) return cadaCuanto(plan);
   return espera && estado === 'falta' ? `Racha de ${deRacha(van, en)}. Hoy no la sueltes.` : `Racha de ${deRacha(van, en)}`;
+}
+
+/** Lo que se marcó en otro módulo no se devuelve aquí. */
+export const SE_CORRIGE: Record<Exclude<Solo, ''>, { hoy: string; eseDia: string }> = {
+  agua: { hoy: 'El agua se corrige en Alimentación, donde la anotaste.', eseDia: 'El agua de ese día se corrige en Alimentación.' },
+  ejercicio: { hoy: 'Este se corrige en Salud, donde lo anotaste.', eseDia: 'El ejercicio de ese día se corrige en Salud.' },
+  gastos: { hoy: 'Este se marcó solo, con lo que anotaste en Finanzas.', eseDia: 'Ese día se marcó solo, con lo que anotaste en Finanzas.' },
+};
+
+const HICISTE: Record<Ejercicio, string> = {
+  caminar: 'que caminaste', correr: 'que trotaste', bici: 'que montaste en bici', bailar: 'que bailaste', futbol: 'que jugaste fútbol',
+  gimnasio: 'que fuiste al gimnasio', casa: 'ejercicio en casa', nadar: 'que nadaste', otro: 'cualquier ejercicio',
+};
+/** El interruptor que une un hábito con otro módulo, y qué pasa si se prende. */
+export function deUnirlo(solo: Exclude<Solo, ''>, nombre: string): { titulo: string; dice: string } {
+  if (solo === 'agua') return { titulo: 'Marcarla también en Alimentación', dice: 'Allá sale la tarjeta de agua, con estos mismos vasos' };
+  if (solo === 'gastos') return { titulo: 'Se marca solo', dice: 'Cuando anotas algo en Finanzas' };
+  const { que, cualquiera } = elDe(nombre);
+  return { titulo: 'Marcarlo también en Salud', dice: que === 'otro' && !cualquiera ? 'Allá queda anotado que hiciste ejercicio' : `Allá queda anotado. Y si allá anotas ${HICISTE[que]}, aquí se marca` };
 }
 
 /** 'Leer', 'Leer y Caminar', 'Leer, Caminar y 2 más' */

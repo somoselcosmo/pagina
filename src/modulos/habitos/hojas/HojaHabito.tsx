@@ -6,18 +6,18 @@ import { useAviso, vibrar } from '../../../piezas/avisos';
 import Hoja from '../../../piezas/Hoja';
 import Icono from '../../../piezas/Icono';
 import Flor, { Petalos } from '../../dibujos/Flor';
-import { useAnotar, useJuntos } from '../agua';
 import { marcar, pausar, sumar } from '../cambios';
 import { useHabitos } from '../contexto';
 import { cuantoLleva, cumplido, diaDeLaSemana, estadoEn, planActual, noSeDevuelve, noSeDevuelveElDia, planEn, rachaDe } from '../cuentas';
-import { cuando, deCuantas, LETRAS } from '../textos';
+import { useAnotar, useJuntos } from '../enLosDos';
+import { cuando, deCuantas, LETRAS, SE_CORRIGE } from '../textos';
 import type { Habito } from '../tipos';
 
 /** Cómo va un hábito: su racha y el mes, día por día. Se toca un día para corregirlo. */
 export default function HojaHabito({ h, alCerrar }: { h: Habito; alCerrar: () => void }) {
   const { hoy, abrir, cambiar } = useHabitos();
   const anotar = useAnotar(cambiar);
-  const juntos = useJuntos(h);
+  const juntos = useJuntos()(h);
   const plan = planActual(h);
   const { meta } = plan;
   const lleva = cuantoLleva(h, hoy);
@@ -149,14 +149,14 @@ function ElMes({ h }: { h: Habito }) {
   const { hoy, cambiar } = useHabitos();
   const avisar = useAviso();
   const anotar = useAnotar(cambiar);
-  const juntos = useJuntos(h);
+  const juntos = useJuntos()(h);
   const [mes, setMes] = useState(mesDe(hoy));
   const giro = useGiro(mes);
   const primero = [h.planes[0].desde, ...Object.keys(h.hechos), ...Object.keys(h.vistos)].reduce((a, b) => (a < b ? a : b));
   const dias = Array.from({ length: diasDelMes(mes) }, (_, i) => `${mes}-${String(i + 1).padStart(2, '0')}`);
   const hechos = dias.filter((f) => f <= hoy && cumplido(h, f)).length;
   const tocarDia = (f: string) => {
-    if (noSeDevuelveElDia(h, f, juntos)) return avisar({ texto: h.solo === 'agua' ? 'El agua de ese día se corrige en Alimentación.' : 'Ese día se marcó solo, con lo que anotaste en Finanzas.' });
+    if (h.solo && noSeDevuelveElDia(h, f, juntos)) return avisar({ texto: SE_CORRIGE[h.solo].eseDia });
     const si = !cumplido(h, f);
     anotar(h, f, (d) => marcar(d, h.id, f, si ? (planEn(h, f) ?? h.planes[0]).meta : 0));
     vibrar();

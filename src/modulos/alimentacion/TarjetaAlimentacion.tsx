@@ -14,6 +14,7 @@ import { perfilDe } from './cuentas';
 import { alimentacion } from './datos';
 import { sinDiario } from './leer';
 import LoDeCocina from './LoDeCocina';
+import LoDelEjercicio from './LoDelEjercicio';
 
 /** Cuánto falta para la meta del día, sin regaños si uno se pasó. */
 function loQueQueda(faltan: number): string {
@@ -64,6 +65,7 @@ export default function TarjetaAlimentacion({ hoy, alAbrirEn, ...botones }: Prop
           )}
         </p>
       )}
+      {!vacio && perfil && <LoDelEjercicio hoy={hoy} />}
       <LoDeCocina cocina={datos.cocina} hoy={hoy} conPerfil={!!perfil && !!nombre} alAbrirEn={alAbrirEn} />
     </TarjetaModulo>
   );

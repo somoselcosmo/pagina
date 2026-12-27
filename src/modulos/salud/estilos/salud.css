@@ -13,7 +13,12 @@
   --antes: #7a858d;
   --detras: var(--fondo); /* lo que hay detrás de un cuerpo, para taparlo */
   --tinta: var(--texto);
+}
 
+/* En la Tienda no: ahí todos van con la letra de la app. */
+.app.modulo-salud,
+.tarjeta-modulo.modulo-salud,
+.sa-letra {
   font-family: 'Archivo App', 'Nunito App', sans-serif;
 }
 

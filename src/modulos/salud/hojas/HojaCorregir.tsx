@@ -25,7 +25,7 @@ export default function HojaCorregir({ id, fecha, alCerrar }: { id: Id; fecha: s
     <Hoja
       titulo={m.titulo}
       subtitulo={`Lo que te mediste el ${fechaCorta(fecha, hoy)}`}
-      clase="modulo-salud"
+      clase="modulo-salud sa-letra"
       alCerrar={alCerrar}
       pie={<Pie texto="Guardar" alGuardar={guardar} eliminar={{ etiqueta: 'Borrar', accion: quitar }} />}
     >

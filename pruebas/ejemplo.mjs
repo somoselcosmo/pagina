@@ -469,9 +469,9 @@ export function ejemploEstanteria(hoy) {
 
 // ---------- Salud ----------
 
-/** Cinco semanas de moverse: cuántos días antes de hoy, qué y cuántos minutos. */
+/** Seis semanas de moverse: cuántos días antes de hoy, qué y cuántos minutos. */
 const DE_MOVERSE = [
-  [32, 'caminar', 25, 'suave'], [28, 'caminar', 35], [25, 'caminar', 30], [23, 'bailar', 35], [21, 'caminar', 30], [19, 'caminar', 30],
+  [39, 'caminar', 20, 'suave'], [32, 'caminar', 25, 'suave'], [28, 'caminar', 35], [25, 'caminar', 30], [23, 'bailar', 35], [21, 'caminar', 30], [19, 'caminar', 30],
   [17, 'correr', 25, 'fuerte'], [15, 'caminar', 40], [13, 'bici', 45], [12, 'caminar', 40], [10, 'correr', 30, 'fuerte'],
   [8, 'futbol', 60, 'fuerte'], [6, 'caminar', 35], [5, 'caminar', 35], [4, 'correr', 30, 'fuerte'], [2, 'bailar', 45], [1, 'caminar', 40], [0, 'correr', 40, 'fuerte'],
 ];

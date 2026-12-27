@@ -36,19 +36,20 @@ export const useHabitos = () => useContext(Contexto);
 export function useDatos(hoy: string): DatosHabitos {
   const guardados = useCajon(habitos);
   const agua = useCartelera('agua');
+  const ejercicio = useCartelera('ejercicio');
   const movimientos = useCartelera('movimientos');
-  const datos = useMemo(() => conLoVisto(guardados, { agua, movimientos }, hoy), [guardados, agua, movimientos, hoy]);
+  const datos = useMemo(() => conLoVisto(guardados, { agua, ejercicio, movimientos }, hoy), [guardados, agua, ejercicio, movimientos, hoy]);
   useEffect(() => {
     // Se ve de una vez, y se guarda para que siga ahí si el otro módulo se quita. Si no se pudo, se vuelve a mirar al abrir.
-    if (datos !== guardados) habitos.cambiar((d) => conLoVisto(d, { agua, movimientos }, hoy)).catch(console.error);
-  }, [datos, guardados, agua, movimientos, hoy]);
+    if (datos !== guardados) habitos.cambiar((d) => conLoVisto(d, { agua, ejercicio, movimientos }, hoy)).catch(console.error);
+  }, [datos, guardados, agua, ejercicio, movimientos, hoy]);
   return datos;
 }
 
 /** Lo que otro módulo agregado podría marcar solo. */
 export function useSolos(): readonly Solo[] {
-  const [agua, movimientos] = [useCartelera('agua') !== null, useCartelera('movimientos') !== null];
-  return useMemo(() => [...(agua ? (['agua'] as const) : []), ...(movimientos ? (['gastos'] as const) : [])], [agua, movimientos]);
+  const [agua, ejercicio, gastos] = [useCartelera('agua') !== null, useCartelera('ejercicio') !== null, useCartelera('movimientos') !== null];
+  return useMemo(() => [...(agua ? (['agua'] as const) : []), ...(ejercicio ? (['ejercicio'] as const) : []), ...(gastos ? (['gastos'] as const) : [])], [agua, ejercicio, gastos]);
 }
 
 /** Al marcar uno, el texto se acorta. Su sitio no se encoge con él: nada se corre debajo del dedo. */

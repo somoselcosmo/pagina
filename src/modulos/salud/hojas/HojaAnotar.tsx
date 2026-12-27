@@ -74,7 +74,7 @@ export default function HojaAnotar({ id, fecha, borrador, cronometro, alCerrar }
     <Hoja
       titulo={era ? 'Corregir lo que anotaste' : marcha ? '¿Cuánto fue?' : '¿Qué hiciste?'}
       subtitulo={marcha && `El cronómetro va en ${lleva}. Parece que se quedó prendido.`}
-      clase="modulo-salud"
+      clase="modulo-salud sa-letra"
       alCerrar={cerrar}
       aMedias={aMedias}
       pie={

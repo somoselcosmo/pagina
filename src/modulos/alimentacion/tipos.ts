@@ -29,6 +29,8 @@ export interface DatosAlimentacion {
   cuerpo: Cuerpo | null;
   /** Meta de calorías puesta a mano. Si no hay, es la que sale de `cuerpo`. */
   metaKcal: number | null;
+  /** El día en que dijo con cuánto ejercicio cuenta su meta, o en que contestó que la dejaba así. '' si todavía no */
+  nivelVisto: string;
   /** Meta de agua puesta a mano, en ml. Si no hay, se calcula. */
   metaAguaMl: number | null;
   /** En el orden en que se anotaron */

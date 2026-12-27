@@ -14,10 +14,10 @@ export type LoSuyo = Omit<Mov, 'id' | 'deHabito'>;
 const conMovs = (d: DatosSalud, movs: Mov[]): DatosSalud => ({ ...d, movs: porFecha(movs) });
 export const anotar = (d: DatosSalud, suyo: LoSuyo): DatosSalud => conMovs(d, [...d.movs, { id: nuevoId(), ...suyo }]);
 export const borrar = (d: DatosSalud, id: string): DatosSalud => ({ ...d, movs: quitar(d.movs, id) });
-/** Lo que marcó un hábito, al cambiarlo pasa a ser de aquí. Va con otro id: así el hábito ya no lo puede quitar. */
+/** Lo que marcó un hábito, al cambiarlo pasa a ser de aquí: allá ya no se quita. Si se le cambia el día va con otro id, para que ese día se pueda volver a marcar. */
 export function corregir(d: DatosSalud, id: string, suyo: LoSuyo): DatosSalud {
-  const eraDeHabito = d.movs.some((m) => m.id === id && m.deHabito);
-  return eraDeHabito ? anotar(borrar(d, id), suyo) : conMovs(d, poner(d.movs, { id, ...suyo }));
+  const era = d.movs.find((m) => m.id === id);
+  return era?.deHabito && era.fecha !== suyo.fecha ? anotar(borrar(d, id), suyo) : conMovs(d, poner(d.movs, { id, ...suyo }));
 }
 
 export const conMeta = (d: DatosSalud, meta: number): DatosSalud => ({ ...d, meta });

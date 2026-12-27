@@ -14,7 +14,7 @@ export default function HojaSemana({ lunes, alCerrar }: { lunes: string; alCerra
     <Hoja
       titulo={esta ? 'Esta semana' : `Semana del ${diaMes(lunes)}`}
       subtitulo={`${cifra(min)} de ${cifra(datos.meta)} minutos`}
-      clase="modulo-salud"
+      clase="modulo-salud sa-letra"
       alCerrar={alCerrar}
       pie={
         <button type="button" className="boton boton-suave" onClick={() => abrir({ que: 'anotar', fecha: esta ? hoy : lunes })}>

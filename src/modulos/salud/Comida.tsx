@@ -1,9 +1,10 @@
 /* Lo que la comida cuenta de moverse. Solo sale si Alimentación está agregada y su meta no se puso a mano. */
 import { conPuntos } from '../../base/formato';
 import { useGuardar } from '../../piezas/avisos';
-import { loQueDijo, loQueHizo, otraMeta, type Nivel } from '../comidaYEjercicio';
 import { useCartelera } from '../cartelera';
+import { loQueDijo, otraMeta, type Nivel } from '../comidaYEjercicio';
 import { encargar } from '../encargos';
+import OtraMeta from '../OtraMeta';
 import { contarSemana } from './cambios';
 import { comparte } from './comparte';
 import { useSalud } from './contexto';
@@ -20,9 +21,9 @@ export default function Comida() {
   const semanas = comparte.movidos!(datos, hoy);
   const vacia = porPreguntar(datos, hoy);
   const otra = otraMeta(niveles, semanas, hoy);
-  const contestar = (nivel: Nivel, texto: string) => {
+  const contestar = (nivel: Nivel, aviso: string) => {
     let alReves: Awaited<ReturnType<typeof encargar<typeof datos, 'metaDeComida'>>>;
-    guardar(async () => void (alReves = await encargar(salud, (d) => d, 'metaDeComida', { id: 'meta', nivel: nivel.id, fecha: hoy })), { texto, deshacer: () => alReves((d) => d) });
+    guardar(async () => void (alReves = await encargar(salud, (d) => d, 'metaDeComida', { id: 'meta', nivel: nivel.id, fecha: hoy })), { texto: aviso, deshacer: () => alReves((d) => d) });
   };
   return (
     <section className="sa-parte sa-comida">
@@ -46,17 +47,7 @@ export default function Comida() {
           </div>
         </>
       ) : otra ? (
-        <>
-          <p>
-            En Alimentación dijiste que {loQueDijo(otra.de)}. {loQueHizo(otra)} {otra.sube ? 'Puedes comer un poco más.' : 'Tu meta cuenta con más ejercicio del que haces ahora.'}
-          </p>
-          <button type="button" className="boton boton-suave" onClick={() => contestar(otra.a, `Tu meta de comida ${otra.sube ? 'subió' : 'bajó'} a ${conPuntos(otra.a.kcal)} kcal`)}>
-            {otra.sube ? 'Subir' : 'Bajar'} mi meta a {conPuntos(otra.a.kcal)} kcal
-          </button>
-          <button type="button" className="enlace" onClick={() => contestar(otra.de, `Tu meta de comida sigue en ${conPuntos(otra.de.kcal)} kcal`)}>
-            Dejarla en {conPuntos(otra.de.kcal)}
-          </button>
-        </>
+        <OtraMeta otra={otra} dijiste="En Alimentación dijiste" alContestar={contestar} />
       ) : (
         <p>
           Tu meta es de {conPuntos(de.kcal)} kcal y cuenta con que {loQueDijo(de, 'te mueves', 'no haces ejercicio')}. {semanas.length < 4 ? 'Con cuatro semanas anotadas te digo si toca cambiarla.' : 'Si eso cambia, aquí te aviso.'}

@@ -14,6 +14,7 @@ import delAguacate from '../src/modulos/dibujos/aguacate.css?raw';
 import deLaBolsa from '../src/modulos/dibujos/bolsa.css?raw';
 import deLaCasita from '../src/modulos/dibujos/casita.css?raw';
 import deLaCometa from '../src/modulos/dibujos/cometa.css?raw';
+import delCorredor from '../src/modulos/dibujos/corredor.css?raw';
 import delMarranito from '../src/modulos/dibujos/marranito.css?raw';
 import delLibrito from '../src/modulos/dibujos/librito.css?raw';
 import deLaMatera from '../src/modulos/dibujos/matera.css?raw';
@@ -24,6 +25,8 @@ import { TELA_IDS } from '../src/modulos/estanteria/tipos';
 import deFinanzas from '../src/modulos/finanzas/estilos/colores.css?raw';
 import deHabitos from '../src/modulos/habitos/porFuera.css?raw';
 import deMercado from '../src/modulos/mercado/porFuera.css?raw';
+import lineas from '../src/modulos/salud/estilos/salud.css?raw';
+import deSalud from '../src/modulos/salud/porFuera.css?raw';
 
 /*
  * Que todo se pueda leer, en claro y en oscuro: 4,5 a 1 para textos y 3 a 1 para barras y bordes (WCAG AA).
@@ -191,9 +194,23 @@ it.each(TELA_IDS)('el título se lee en la tela de color %s', (tela) => {
   expect(contraste(c.tinta, c.tela)).toBeGreaterThanOrEqual(4.5);
 });
 
+// ---------- Salud ----------
+
+/** El cuerpo de ahora, el de antes y el corazón, sobre la pantalla y en su tarjeta. */
+const FORMAS_SALUD: Pares = ['tinta', 'antes', 'sangre'].flatMap((x): Pares => [[x, 'fondo'], [x, 'panel']]);
+const DE_LINEAS: Pares = [['vivo', 'panel'], ['r-tinta', 'panel'], ['r-sangre', 'panel'], ['peligro', 'panel-suave']];
+const grafitoClaro = { ...claro, ...bloque(deSalud, '.modulo-salud {'), ...bloque(lineas, '.modulo-salud {'), ...bloque(delCorredor, '.corredor {') };
+const grafitoOscuro = {
+  ...grafitoClaro, ...oscuro, ...bloque(deSalud, ":root[data-tema='oscuro'] .modulo-salud {"), ...bloque(lineas, ":root[data-tema='oscuro'] .modulo-salud {"),
+  ...bloque(delCorredor, ":root[data-tema='oscuro'] :where(.corredor) {"),
+};
+for (const [tema, colores] of [['claro', grafitoClaro], ['oscuro', grafitoOscuro]] as const) {
+  medir(`Salud, ${tema}`, { ...colores, tinta: colores.texto }, TEXTOS, [...FORMAS, ...FORMAS_SALUD, ...DE_LINEAS]);
+}
+
 // ---------- El almanaque ----------
 
-const QUIENES = ['finanzas', 'alimentacion', 'mercado', 'habitos', 'animo', 'casa', 'estanteria'];
+const QUIENES = ['finanzas', 'alimentacion', 'mercado', 'habitos', 'animo', 'casa', 'estanteria', 'salud'];
 /** Cómo queda un color encima de otro, si solo tapa una parte. */
 const mezcla = (a: string, b: string, parte: number) => `#${[1, 3, 5].map((i) => Math.round(parseInt(a.slice(i, i + 2), 16) * parte + parseInt(b.slice(i, i + 2), 16) * (1 - parte)).toString(16).padStart(2, '0')).join('')}`;
 /** La tinta con que cada módulo pone su sello: sobre el papel, o por fuera de él. */

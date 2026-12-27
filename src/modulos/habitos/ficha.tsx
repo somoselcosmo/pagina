@@ -18,11 +18,11 @@ export const ficha: Ficha<DatosHabitos, Descartados> = {
     'Escribes como hablas, «leer 20 minutos de noche», y queda en su momento del día',
     'Lo tocas y ya: se marca también desde Inicio, sin entrar',
     'Si fallas un día, la racha te espera. Solo vuelve a empezar si fallas dos seguidos',
-    'El agua se marca aquí o en Alimentación, y los gastos de Finanzas se marcan solos',
+    'El agua se marca aquí o en Alimentación, el ejercicio aquí o en Salud, y los gastos de Finanzas se marcan solos',
     'Cada mes siembras una matera, y la anterior queda en tu repisa',
   ],
   guarda:
-    'Tus hábitos y los días en que los cumples. Si siembras el de tomar agua y tienes Alimentación, los vasos se anotan allá, y aquí se mira y se guarda cuántos van cada día. Si pones el de tus gastos, mira si ese día anotaste algo en Finanzas, sin mirar cuánto. Nada de eso sale de tu celular.',
+    'Tus hábitos y los días en que los cumples. Si siembras el de tomar agua y tienes Alimentación, los vasos se anotan allá, y aquí se mira y se guarda cuántos van cada día. Lo mismo con los de hacer ejercicio y Salud: quedan anotados allá, y aquí se mira qué días los hiciste. Si pones el de tus gastos, mira si ese día anotaste algo en Finanzas, sin mirar cuánto. Nada de eso sale de tu celular.',
 
   Dibujo: ({ aLapiz, parte, veces }) => (aLapiz ? <Matera flores={FLORECIDA} parte={parte} /> : <Matera flores={FLORECIDA} parte={1} desde={1} cara="feliz" veces={veces} />),
   forma: '300 / 400',

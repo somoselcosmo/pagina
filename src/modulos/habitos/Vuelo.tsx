@@ -5,11 +5,11 @@ import { sinMovimiento } from '../../base/movimiento';
 import { useAviso, vibrar } from '../../piezas/avisos';
 import Flor, { type CualFlor } from '../dibujos/Flor';
 import type { ControlMatera } from '../dibujos/Matera';
-import { useHayQuien } from '../encargos';
-import { useAnotar } from './agua';
 import { tocar } from './cambios';
 import type { Cambiar } from './contexto';
 import { noSeDevuelve, type DelDia } from './cuentas';
+import { useAnotar, useJuntos } from './enLosDos';
+import { SE_CORRIGE } from './textos';
 
 const VUELA_MS = 520;
 const LADO = 44;
@@ -61,7 +61,7 @@ function UnVuelo({ viaje: { flor, desde: a, hasta: b }, alCaer, alAcabar }: { vi
 export function useMarcar(fecha: string, cambiar: Cambiar, sitio: RefObject<HTMLElement | null>) {
   const avisar = useAviso();
   const anotar = useAnotar(cambiar);
-  const conAgua = useHayQuien('agua');
+  const juntos = useJuntos();
   const control = useRef<ControlMatera>(null);
   const [viajes, setViajes] = useState<Viaje[]>([]);
   const [sonrie, setSonrie] = useState(0);
@@ -76,9 +76,7 @@ export function useMarcar(fecha: string, cambiar: Cambiar, sitio: RefObject<HTML
   }, []);
 
   const marcar = ({ h, lleva, meta }: DelDia, boton: HTMLElement) => {
-    if (noSeDevuelve(h, fecha, conAgua && h.solo === 'agua')) {
-      return avisar({ texto: h.solo === 'agua' ? 'El agua se corrige en Alimentación, donde la anotaste.' : 'Este se marcó solo, con lo que anotaste en Finanzas.' });
-    }
+    if (h.solo && noSeDevuelve(h, fecha, juntos(h))) return avisar({ texto: SE_CORRIGE[h.solo].hoy });
     anotar(h, fecha, (d) => tocar(d, h.id, fecha));
     vibrar();
     if (lleva + 1 !== meta) return;

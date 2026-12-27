@@ -1,0 +1,55 @@
+import { useCallback } from 'react';
+import { hoyISO } from '../../base/fechas';
+import { useGuardar } from '../../piezas/avisos';
+import { verCartelera } from '../cartelera';
+import { encargar, hayQuien, useHayQuien } from '../encargos';
+import { quedoAlla } from './cambios';
+import type { Cambiar } from './contexto';
+import { cuantoLleva, seMarcoSolo } from './cuentas';
+import { habitos } from './datos';
+import { elDe } from './ejercicio';
+import type { DatosHabitos, Habito, Solo } from './tipos';
+import { conLoVisto, idAlla } from './vistos';
+
+/*
+ * Lo que se marca aquí o en otro módulo, y es una sola cuenta: la del otro. El agua es la de Alimentación, y el ejercicio,
+ * el de Salud. Lo que se toca en Hábitos se le encarga a él. Si no está agregado, o en un día de antes de sembrarlo, se
+ * guarda aquí como lo de cualquier hábito.
+ */
+
+type EnDos = 'agua' | 'ejercicio';
+const enDos = (solo: Solo): solo is EnDos => solo === 'agua' || solo === 'ejercicio';
+const vaAlla = (h: Habito, fecha: string) => enDos(h.solo) && fecha >= h.planes[0].desde && hayQuien(h.solo);
+
+/** Cada toque cuenta desde lo que dejó el anterior, por seguidos que vayan. */
+let cola: Promise<unknown> = Promise.resolve();
+
+export function anotarAlla(id: string, fecha: string, hacer: (d: DatosHabitos) => DatosHabitos): Promise<unknown> {
+  const este = cola.then(() => {
+    const ahora = conLoVisto(habitos.valor(), { agua: verCartelera('agua'), ejercicio: verCartelera('ejercicio'), movimientos: null }, hoyISO());
+    const veces = hacer(ahora).habitos.find((h) => h.id === id)?.hechos[fecha] ?? 0;
+    const h = ahora.habitos.find((x) => x.id === id);
+    if (h?.solo !== 'ejercicio') return encargar(habitos, (d) => quedoAlla(d, id, fecha, veces), 'agua', { id: fecha, fecha, vasos: veces });
+    // Lo que se anotó allá, allá se corrige.
+    if (seMarcoSolo(h, fecha) && cuantoLleva(h, fecha) > 1) return;
+    const { que, min } = elDe(h.nombre);
+    return encargar(habitos, (d) => quedoAlla(d, id, fecha, Math.min(1, veces)), 'ejercicio', { id: idAlla(id, fecha), fecha, que, min, hecho: veces > 0 });
+  });
+  cola = este.catch(() => {});
+  return este;
+}
+
+/** Para marcar un hábito desde una pantalla. `hacer` es el cambio, como si todo se guardara aquí. */
+export function useAnotar(cambiar: Cambiar) {
+  const guardar = useGuardar({ seguidos: true });
+  return useCallback(
+    (h: Habito, fecha: string, hacer: (d: DatosHabitos) => DatosHabitos) => (vaAlla(h, fecha) ? guardar(() => anotarAlla(h.id, fecha, hacer)) : cambiar(hacer)),
+    [guardar, cambiar],
+  );
+}
+
+/** Dice si lo de un hábito es una sola cuenta con otro módulo que esté agregado. */
+export function useJuntos(): (h: Pick<Habito, 'solo'>) => boolean {
+  const hay: Record<EnDos, boolean> = { agua: useHayQuien('agua'), ejercicio: useHayQuien('ejercicio') };
+  return ({ solo }) => enDos(solo) && hay[solo];
+}

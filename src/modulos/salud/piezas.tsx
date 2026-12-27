@@ -32,7 +32,7 @@ export function Encima({ titulo, alSalir, children }: { titulo: string; alSalir:
     return () => despedir(yo);
   }, []);
   return createPortal(
-    <div className="modulo-salud sa-encima" ref={caja} tabIndex={-1} role="dialog" aria-modal="true" aria-label={titulo}>
+    <div className="modulo-salud sa-letra sa-encima" ref={caja} tabIndex={-1} role="dialog" aria-modal="true" aria-label={titulo}>
       {children}
     </div>,
     document.getElementById('hojas')!,

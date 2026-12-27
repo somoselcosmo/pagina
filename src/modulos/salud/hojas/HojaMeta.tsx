@@ -17,7 +17,7 @@ export default function HojaMeta({ alCerrar }: { alCerrar: () => void }) {
   return (
     <Hoja
       titulo="Tu meta de la semana"
-      clase="modulo-salud"
+      clase="modulo-salud sa-letra"
       alCerrar={alCerrar}
       pie={
         <button type="button" className="boton" onClick={guardar}>

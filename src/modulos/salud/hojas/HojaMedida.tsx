@@ -25,7 +25,7 @@ export default function HojaMedida({ id, alCerrar }: { id: Id; alCerrar: () => v
     <Hoja
       titulo={m.titulo}
       subtitulo={m.enQue}
-      clase="modulo-salud"
+      clase="modulo-salud sa-letra"
       alCerrar={alCerrar}
       pie={
         <button type="button" className="boton" onClick={() => tapar({ que: 'medicion', ids: [id] })}>

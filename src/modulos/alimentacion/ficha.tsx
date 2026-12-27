@@ -23,8 +23,9 @@ export const ficha: Ficha<DatosAlimentacion, Descartados> = {
     'Tus propios alimentos, con los datos de la etiqueta',
     'Tu progreso de la semana',
     'Recetas paso a paso, el menú de la semana y la lista de lo que falta',
+    'Si tienes Salud, tu meta tiene en cuenta los días que de verdad te mueves',
   ],
-  guarda: 'Lo que comes, el agua, los suplementos, tu peso y los datos con que se calcula tu meta; también tus recetas, tu menú y lo que hay en tu casa. Si tienes Mercado, mira qué compraste, para no volvértelo a pedir; si tienes Hábitos, mira cuántos vasos de agua te propusiste. Son datos de salud: se quedan en tu celular y los puedes borrar cuando quieras.',
+  guarda: 'Lo que comes, el agua, los suplementos, tu peso y los datos con que se calcula tu meta; también tus recetas, tu menú y lo que hay en tu casa. Si tienes Mercado, mira qué compraste, para no volvértelo a pedir; si tienes Hábitos, mira cuántos vasos de agua te propusiste; y si tienes Salud, mira qué días hiciste ejercicio, para tu meta. Son datos de salud: se quedan en tu celular y los puedes borrar cuando quieras.',
 
   Dibujo: ({ aLapiz, parte }) => (aLapiz ? <Aguacate parte={parte} /> : <Aguacate parte={1} desde={1} />),
   forma: '264 / 364',

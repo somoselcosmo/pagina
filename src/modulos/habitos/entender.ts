@@ -1,5 +1,6 @@
 import { mayuscula } from '../../base/fechas';
 import { limpiar, sinTildes } from '../../base/formato';
+import { deMoverse } from './ejercicio';
 import { LARGO, MAX_META, TODOS_LOS_DIAS, type Rato, type Solo } from './tipos';
 
 /*
@@ -109,6 +110,6 @@ export function entender(escrito: string): Entendido | null {
     dias: veces ? [] : dias?.length ? dias : [...TODOS_LOS_DIAS],
     veces: veces === 7 ? 0 : veces,
     meta: Math.min(MAX_META, Math.max(1, meta || (nombre === 'Tomar agua' ? 8 : 1))),
-    solo: deAgua ? 'agua' : deGastos ? 'gastos' : '',
+    solo: deAgua ? 'agua' : deGastos ? 'gastos' : meta < 2 && deMoverse(nombre) ? 'ejercicio' : '',
   };
 }

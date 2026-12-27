@@ -255,7 +255,7 @@ describe('los meses y la repisa', () => {
 });
 
 describe('lo que se marca solo', () => {
-  const agua = (...l: [string, number][]) => ({ agua: l.map(([fecha, ml]) => ({ id: fecha, fecha, ml, de: 'alimentacion' as const })), movimientos: null });
+  const agua = (...l: [string, number][]) => ({ agua: l.map(([fecha, ml]) => ({ id: fecha, fecha, ml, de: 'alimentacion' as const })), ejercicio: null, movimientos: null });
   const deAgua = (vistos: Record<string, number> = {}) => uno([], { meta: 8, desde: '2026-12-20' }, { solo: 'agua', nombre: 'Tomar agua', vistos });
   it('cuenta los vasos de Alimentación desde el día en que se sembró', () => {
     const d = conLoVisto(datos(deAgua()), agua(['2026-12-10', 3000], ['2026-12-24', 2000], [HOY, 1250]), HOY);
@@ -268,7 +268,7 @@ describe('lo que se marca solo', () => {
   it('si allá se corrige, aquí también; y si el módulo se quita, lo cumplido se queda', () => {
     const d = conLoVisto(datos(deAgua()), agua(['2026-12-24', 2000], [HOY, 1250]), HOY);
     expect(conLoVisto(d, agua(['2026-12-24', 2000]), HOY).habitos[0].vistos).toEqual({ '2026-12-24': 8 });
-    expect(conLoVisto(d, { agua: null, movimientos: null }, HOY)).toBe(d);
+    expect(conLoVisto(d, { agua: null, ejercicio: null, movimientos: null }, HOY)).toBe(d);
     expect(conLoVisto(d, agua([HOY, 500]), HOY).habitos[0].vistos).toEqual({ '2026-12-24': 8, [HOY]: 2 });
   });
   it('lo que se suma a mano va encima, y no se descuenta lo de allá', () => {
@@ -279,7 +279,7 @@ describe('lo que se marca solo', () => {
   });
   it('anotar en Finanzas marca el día', () => {
     const movimientos = [{ id: 'm', fecha: HOY, tipo: 'gasto' as const, monto: 5000, categoria: 'Mercado', nota: '', cuenta: '', de: 'finanzas' as const }];
-    const d = conLoVisto(datos(uno([], {}, { solo: 'gastos', nombre: 'Anotar mis gastos' })), { agua: null, movimientos }, HOY);
+    const d = conLoVisto(datos(uno([], {}, { solo: 'gastos', nombre: 'Anotar mis gastos' })), { agua: null, ejercicio: null, movimientos }, HOY);
     expect(estadoEn(d.habitos[0], HOY, HOY)).toBe('hecho');
     expect(notaDe(delDia(d, HOY, HOY).filas[0], HOY, true, 0)).toBe('Se marcó solo, con Finanzas');
   });

@@ -230,9 +230,9 @@ describe('juntar con lo que trae un archivo', () => {
     expect([d.meta, d.vacias, nuevos, distintos]).toEqual([200, { '2026-12-07': 'quieto', '2026-12-14': 'olvido' }, { movs: 1, tomas: 2 }, 2]);
   });
   it('dice qué hay', () => {
-    expect(loQueHay(lleno)).toEqual(['18 veces que te moviste', '4 días con tus medidas']);
+    expect(loQueHay(lleno)).toEqual(['19 veces que te moviste', '4 días con tus medidas']);
     expect(enPartes({ movs: 1, tomas: 1 })).toEqual(['1 vez que te moviste', '1 día con tus medidas']);
-    expect(filasTotales(lleno)).toEqual([['Veces que te moviste', '18'], ['Minutos en total', '650'], ['Días con tus medidas', '4']]);
+    expect(filasTotales(lleno)).toEqual([['Veces que te moviste', '19'], ['Minutos en total', '670'], ['Días con tus medidas', '4']]);
     expect([estaVacio(NADA), estaVacio(lleno), loQueHay(NADA)]).toEqual([true, false, []]);
   });
 });
@@ -259,7 +259,7 @@ describe('lo que Salud les cuenta a los demás', () => {
     expect([tareas('2027-02-09').length, tareas('2027-02-10').length, comparte.tareas!(NADA, HOY).length]).toEqual([1, 0, 0]);
   });
   it('de las semanas, solo las que se saben', () => {
-    expect(comparte.movidos!(lleno, HOY)).toEqual([['2026-11-30', 3], ['2026-12-07', 4], ['2026-12-14', 4]].map(([semana, dias]) => ({ id: semana, semana, dias })));
+    expect(comparte.movidos!(lleno, HOY)).toEqual([['2026-11-23', 2], ['2026-11-30', 3], ['2026-12-07', 4], ['2026-12-14', 4]].map(([semana, dias]) => ({ id: semana, semana, dias })));
     expect(comparte.movidos!(datos({ movs: [mov('2026-12-01'), mov(HOY)] }), HOY)).toEqual([]);
   });
 });

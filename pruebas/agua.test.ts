@@ -7,10 +7,10 @@ import { alimentacion } from '../src/modulos/alimentacion/datos';
 import { metaDelHabito } from '../src/modulos/alimentacion/metaDeAgua';
 import { recibe } from '../src/modulos/alimentacion/recibe';
 import { verCartelera } from '../src/modulos/cartelera';
-import { anotarAgua } from '../src/modulos/habitos/agua';
 import { cambiarHabito, marcar, nuevoHabito, pausar, quitarHabito, sembrar, sumar, tocar, type LoSuyo } from '../src/modulos/habitos/cambios';
 import { cuantoLleva, noSeDevuelve, noSeDevuelveElDia } from '../src/modulos/habitos/cuentas';
 import { habitos } from '../src/modulos/habitos/datos';
+import { anotarAlla } from '../src/modulos/habitos/enLosDos';
 
 /** El agua es un hábito: sale en Alimentación solo si se sembró, y los vasos son una sola cuenta. */
 
@@ -71,29 +71,29 @@ describe('marcar el agua desde Hábitos', () => {
 
   it('queda en Alimentación, y se suma a lo que ya había allá', async () => {
     await alimentacion.cambiar((d) => ({ ...d, agua: { [HOY]: 750, [dia(-1)]: 500 } }));
-    await anotarAgua('agua', HOY, (d) => tocar(d, 'agua', HOY));
+    await anotarAlla('agua', HOY, (d) => tocar(d, 'agua', HOY));
     expect([ml(), ml(dia(-1)), lleva(), habitos.valor().habitos[0].hechos]).toEqual([1000, 500, 4, {}]);
   });
   it('cada toque cuenta, por seguidos que vayan, y también se devuelven', async () => {
-    await Promise.all([1, 1, 1, -1, 1].map((n) => anotarAgua('agua', HOY, (d) => sumar(d, 'agua', HOY, n as 1 | -1))));
+    await Promise.all([1, 1, 1, -1, 1].map((n) => anotarAlla('agua', HOY, (d) => sumar(d, 'agua', HOY, n as 1 | -1))));
     expect([ml(), lleva()]).toEqual([750, 3]);
-    await Promise.all([1, 2, 3, 4].map(() => anotarAgua('agua', HOY, (d) => sumar(d, 'agua', HOY, -1))));
+    await Promise.all([1, 2, 3, 4].map(() => anotarAlla('agua', HOY, (d) => sumar(d, 'agua', HOY, -1))));
     expect([alimentacion.valor().agua, lleva()]).toEqual([{}, 0]);
   });
   it('lo que se había marcado solo aquí pasa allá con el primer toque', async () => {
     await habitos.cambiar((d) => marcar(d, 'agua', HOY, 3));
-    await anotarAgua('agua', HOY, (d) => sumar(d, 'agua', HOY, 1));
+    await anotarAlla('agua', HOY, (d) => sumar(d, 'agua', HOY, 1));
     expect([ml(), lleva()]).toEqual([1000, 4]);
   });
   it('un día completo se pone y se quita', async () => {
-    await anotarAgua('agua', dia(-2), (d) => marcar(d, 'agua', dia(-2), 8));
+    await anotarAlla('agua', dia(-2), (d) => marcar(d, 'agua', dia(-2), 8));
     expect([ml(dia(-2)), lleva(dia(-2))]).toEqual([2000, 8]);
-    await anotarAgua('agua', dia(-2), (d) => marcar(d, 'agua', dia(-2), 0));
+    await anotarAlla('agua', dia(-2), (d) => marcar(d, 'agua', dia(-2), 0));
     expect([ml(dia(-2)), lleva(dia(-2))]).toEqual([undefined, 0]);
   });
   it('si un toque falla, el siguiente sí se guarda', async () => {
-    await expect(anotarAgua('agua', HOY, () => { throw new Error('a propósito'); })).rejects.toThrow('a propósito');
-    await anotarAgua('agua', HOY, (d) => sumar(d, 'agua', HOY, 1));
+    await expect(anotarAlla('agua', HOY, () => { throw new Error('a propósito'); })).rejects.toThrow('a propósito');
+    await anotarAlla('agua', HOY, (d) => sumar(d, 'agua', HOY, 1));
     expect(ml()).toBe(250);
   });
 });

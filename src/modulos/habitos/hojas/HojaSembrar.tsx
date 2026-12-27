@@ -13,7 +13,7 @@ import { entender } from '../entender';
 import { floresLibres } from '../flores';
 import { Propuestas } from '../Hoy';
 import Redondel from '../Redondel';
-import { cuando, deCuantas, DIAS, esDeVasos, LETRAS } from '../textos';
+import { cuando, deCuantas, deUnirlo, DIAS, esDeVasos, LETRAS } from '../textos';
 import { LARGO, MAX_META, TODOS_LOS_DIAS, type Habito } from '../tipos';
 
 /** Uno nuevo: se escribe como se dice y se ve cómo va a quedar. */
@@ -26,8 +26,8 @@ export function HojaSembrar({ texto: yaDice = '', alCerrar }: { texto?: string; 
   const [flores] = useState(() => floresLibres(datos));
   const campo = useRef<HTMLInputElement>(null);
   const dicho = entender(texto);
-  // El agua queda lista aunque todavía no esté Alimentación: si se agrega después, ya sale allá.
-  const suyo: LoSuyo | null = dicho && { ...dicho, ...flores[0], ...escogido, solo: escogido.solo ?? (dicho.solo === 'agua' || solos.includes(dicho.solo) ? dicho.solo : '') };
+  // El agua y el ejercicio quedan listos aunque el otro módulo todavía no esté: si se agrega después, ya se marcan allá.
+  const suyo: LoSuyo | null = dicho && { ...dicho, ...flores[0], ...escogido, solo: escogido.solo ?? (dicho.solo !== 'gastos' || solos.includes('gastos') ? dicho.solo : '') };
   /** Dos toques seguidos siembran uno solo. */
   const guardando = useRef(false);
   const guardar = async () => {
@@ -180,16 +180,24 @@ function Escoger({ suyo, alCambiar, flores, sePuedeSolo, arriba }: PropsEscoger)
     </button>
   );
   const vasos = esDeVasos(suyo);
+  const unir = sePuedeSolo && deUnirlo(sePuedeSolo, suyo.nombre);
+  /** El ejercicio de un día se marca una sola vez, aquí o en Salud. */
+  const unaSola = sePuedeSolo === 'ejercicio' && suyo.solo === 'ejercicio';
   return (
     <>
       {arriba}
-      {sePuedeSolo && (
+      {unir && (
         <label className="interruptor h-solo">
           <span>
-            {sePuedeSolo === 'agua' ? 'Marcarla también en Alimentación' : 'Se marca solo'}
-            <small>{sePuedeSolo === 'agua' ? 'Allá sale la tarjeta de agua, con estos mismos vasos' : 'Cuando anotas algo en Finanzas'}</small>
+            {unir.titulo}
+            <small>{unir.dice}</small>
           </span>
-          <input type="checkbox" role="switch" checked={suyo.solo !== ''} onChange={(e) => alCambiar({ solo: e.target.checked ? sePuedeSolo : '' })} />
+          <input
+            type="checkbox"
+            role="switch"
+            checked={suyo.solo !== ''}
+            onChange={(e) => alCambiar({ solo: e.target.checked ? sePuedeSolo : '', ...(sePuedeSolo === 'ejercicio' && { meta: 1 }) })}
+          />
         </label>
       )}
       <div>
@@ -231,10 +239,12 @@ function Escoger({ suyo, alCambiar, flores, sePuedeSolo, arriba }: PropsEscoger)
           ))}
         </div>
       </div>
-      <div>
-        <h3>{vasos ? 'Cuántos vasos al día' : 'Cuántas veces al día'}</h3>
-        <Paso valor={meta} desde={1} hasta={MAX_META} alCambiar={(n) => alCambiar({ meta: n })} dice={deCuantas(suyo, meta)} que={vasos ? 'vasos' : 'veces'} />
-      </div>
+      {!unaSola && (
+        <div>
+          <h3>{vasos ? 'Cuántos vasos al día' : 'Cuántas veces al día'}</h3>
+          <Paso valor={meta} desde={1} hasta={MAX_META} alCambiar={(n) => alCambiar({ meta: n })} dice={deCuantas(suyo, meta)} que={vasos ? 'vasos' : 'veces'} />
+        </div>
+      )}
     </>
   );
 }

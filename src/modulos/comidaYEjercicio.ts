@@ -32,7 +32,8 @@ export function otraMeta(niveles: readonly Nivel[] | null, semanas: readonly Asu
   const dias = semanas.map((s) => s.dias);
   const medio = Math.round(dias.reduce((t, n) => t + n, 0) / SEMANAS);
   const a = niveles!.find((n) => n.desde <= medio && medio <= n.hasta);
-  if (!a || a === de) return undefined;
+  // Con los mínimos de Avocado, dos niveles pueden dar la misma meta.
+  if (!a || a === de || a.kcal === de.kcal) return undefined;
   const sube = a.desde > de.desde;
   const conEl = dias.filter((n) => (sube ? n > de.hasta : n < de.desde)).length;
   return conEl >= PARA_EL_MISMO_LADO ? { de, a, sube, dias } : undefined;
