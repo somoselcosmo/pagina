@@ -78,10 +78,10 @@ export default function Animo({ vista: v, alCambiarVista, alSalir, anotar }: Pro
   const cerrar = (n: number) => setHojas((l) => l.filter((x) => x.n !== n));
 
   const cambiar = useCallback(
-    (hacer: (d: DatosAnimo) => DatosAnimo, aviso: string) => {
+    (hacer: (d: DatosAnimo) => DatosAnimo, aviso?: string) => {
       let antes: DatosAnimo;
       let despues: DatosAnimo;
-      return guardar(() => animo.cambiar((d) => (despues = hacer((antes = d)))), { texto: aviso, deshacer: () => animo.cambiar((d) => sinCambio(d, antes, despues)) });
+      return guardar(() => animo.cambiar((d) => (despues = hacer((antes = d)))), aviso ? { texto: aviso, deshacer: () => animo.cambiar((d) => sinCambio(d, antes, despues)) } : undefined);
     },
     [guardar],
   );

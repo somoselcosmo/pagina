@@ -1,4 +1,5 @@
 /* Lo que la comida cuenta de moverse. Solo sale si Alimentación está agregada y su meta no se puso a mano. */
+import { useEffect, useRef } from 'react';
 import { conPuntos } from '../../base/formato';
 import { useGuardar } from '../../piezas/avisos';
 import { useCartelera } from '../cartelera';
@@ -7,7 +8,7 @@ import { encargar } from '../encargos';
 import OtraMeta from '../OtraMeta';
 import { contarSemana } from './cambios';
 import { comparte } from './comparte';
-import { useSalud } from './contexto';
+import { alLlegar, useSalud } from './contexto';
 import { diaMes, porPreguntar } from './cuentas';
 import { salud } from './datos';
 
@@ -15,9 +16,16 @@ export default function Comida() {
   const { datos, hoy, abrir, cambiar } = useSalud();
   const niveles = useCartelera('metasDeComida');
   const guardar = useGuardar();
+  const yo = useRef<HTMLElement>(null);
+  useEffect(() => {
+    if (alLlegar.enComida) yo.current?.scrollIntoView({ block: 'center', behavior: 'instant' });
+    delete alLlegar.enComida;
+  }, []);
   const de = niveles?.find((n) => n.es);
   if (!de || !datos.movs.length) return null;
 
+  // Lo de hoy ya se le sumó a la comida: se dice, para que no se anote dos veces.
+  const min = datos.movs.reduce((t, m) => t + (m.fecha === hoy ? m.min : 0), 0);
   const semanas = comparte.movidos!(datos, hoy);
   const vacia = porPreguntar(datos, hoy);
   const otra = otraMeta(niveles, semanas, hoy);
@@ -26,8 +34,13 @@ export default function Comida() {
     guardar(async () => void (alReves = await encargar(salud, (d) => d, 'metaDeComida', { id: 'meta', nivel: nivel.id, fecha: hoy })), { texto: aviso, deshacer: () => alReves((d) => d) });
   };
   return (
-    <section className="sa-parte sa-comida">
+    <section ref={yo} className="sa-parte sa-comida">
       <h3>Tu comida lo tiene en cuenta</h3>
+      {min > 0 && de.hasta > 0 && (
+        <p>
+          Hoy te moviste {min} {min === 1 ? 'minuto' : 'minutos'}. Ya está en tu meta.
+        </p>
+      )}
       {vacia ? (
         <>
           <p>De la semana del {diaMes(vacia)} no hay nada. ¿No te moviste, o no lo anotaste?</p>

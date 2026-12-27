@@ -1,9 +1,6 @@
-import type { CSSProperties } from 'react';
-import Icono, { type NombreIcono } from '../../piezas/Icono';
-import type { IdModulo } from '../catalogo';
 import { luna } from './luna';
 
-/* Los dibujos chicos de la hoja: la luna, los sellos de tinta y lo que se hace a lápiz. */
+/* Los dibujos chicos de la hoja: la luna y lo que se hace a lápiz. Los sellos están en src/modulos/Sello.tsx. */
 
 /** Como en los almanaques de papel: lo oscuro va en tinta y lo alumbrado se ve. */
 export function Luna({ fecha }: { fecha: string }) {
@@ -24,27 +21,6 @@ export function Luna({ fecha }: { fecha: string }) {
     </svg>
   );
 }
-
-const FLOR = (
-  <>
-    {[0, 72, 144, 216, 288].map((g) => (
-      <path key={g} transform={`rotate(${g} 12 12)`} d="M10.4 9.3C7.6 6.6 8.9 2.7 12 2.7S16.4 6.6 13.6 9.3" />
-    ))}
-    <circle cx="12" cy="12" r="2.9" />
-  </>
-);
-/** El dibujo del sello de cada módulo. Uno que no esté aquí pone un chulo. */
-const SELLOS: Partial<Record<IdModulo, NombreIcono>> = { finanzas: 'ahorro', alimentacion: 'aguacate', mercado: 'mercado', animo: 'cometa', casa: 'casa', estanteria: 'estante', salud: 'corriendo' };
-
-/** Cada cosa lleva su sello torcido distinto, pero siempre igual. */
-const torcido = (id: string) => ([...id].reduce((s, c) => (s * 31 + c.charCodeAt(0)) % 997, 7) % 17) - 8;
-
-/** El sello de tinta de un módulo, un poco torcido y con la tinta gastada. Su color está en estilos/papel.css. */
-export const Sello = ({ de, id = '' }: { de: IdModulo; id?: string }) => (
-  <i className="al-sello" data-de={de} style={{ '--giro': `${id && torcido(id)}deg` } as CSSProperties} aria-hidden="true">
-    {de === 'habitos' ? <Icono tamano={21} grosor={2.1}>{FLOR}</Icono> : <Icono nombre={SELLOS[de] ?? 'listo'} tamano={20} grosor={2.3} />}
-  </i>
-);
 
 /** El cuadrito para marcar, hecho a mano. */
 export const Cuadrito = () => (

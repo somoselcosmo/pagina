@@ -273,18 +273,10 @@
 
 /* ---- En Inicio ---- */
 
-.h-faltan {
-  margin-top: 5px;
-  font-size: 0.9375rem;
-  line-height: 1.4;
-  overflow-wrap: break-word;
-}
-
 .h-marcas {
   display: flex;
   justify-content: space-between;
-  margin-inline: -4px;
-  padding-top: 8px;
+  padding-block: 6px 2px;
   border-top: 1px solid var(--linea);
 }
 

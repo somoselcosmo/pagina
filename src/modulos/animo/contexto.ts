@@ -32,7 +32,7 @@ export interface EnAnimo {
   noche: boolean;
   abrir: (h: HojaAnimo) => void;
   /** Guarda un cambio, lo dice y deja deshacerlo. Devuelve true solo si quedó guardado. */
-  cambiar: (hacer: (d: DatosAnimo) => DatosAnimo, aviso: string) => Promise<boolean>;
+  cambiar: (hacer: (d: DatosAnimo) => DatosAnimo, aviso?: string) => Promise<boolean>;
   ir: (v: VistaAnimo) => void;
   /** Vuelve a donde estaba: a la pantalla de antes o, desde la principal, a Inicio */
   volver: () => void;

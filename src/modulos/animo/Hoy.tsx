@@ -3,7 +3,7 @@ import { hoyISO } from '../../base/fechas';
 import { sinMovimiento } from '../../base/movimiento';
 import Icono from '../../piezas/Icono';
 import type { Clima } from '../dibujos/Cometa';
-import { marcar } from './cambios';
+import { correrCortina, marcar } from './cambios';
 import Cielo, { type ControlCielo } from './Cielo';
 import { climaDe, CLIMAS, esBueno, esDuro, lanaDe } from './climas';
 import { moverA, useAnimo } from './contexto';
@@ -147,6 +147,12 @@ export default function Hoy() {
               </button>
             </div>
           </div>
+        </div>
+        <div className="a-tapar" data-abierto={borrador ? undefined : ''} inert={!!borrador}>
+          <label className="interruptor">
+            <span>Tapar mi cielo en Inicio</span>
+            <input type="checkbox" role="switch" checked={datos.cortina} onChange={() => cambiar((d) => correrCortina(d, !d.cortina))} />
+          </label>
         </div>
       </div>
     </main>

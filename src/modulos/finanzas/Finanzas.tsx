@@ -7,7 +7,7 @@ import { useGuardar } from '../../piezas/avisos';
 import BarraAbajo from '../../piezas/BarraAbajo';
 import Icono from '../../piezas/Icono';
 import type { PropsPantalla } from '../ficha';
-import { Contexto, SIN_FILTRO, type EnFinanzas, type HojaFinanzas, type VistaFinanzas } from './contexto';
+import { alLlegar, Contexto, SIN_FILTRO, type EnFinanzas, type HojaFinanzas, type VistaFinanzas } from './contexto';
 import { filtrar, type Buscado } from './cuentas';
 import { finanzas } from './datos';
 import { sinCambio } from './deshacer';
@@ -47,7 +47,11 @@ export default function Finanzas({ vista: v, alCambiarVista, alSalir, alTraer, a
 
   /** Las hojas abiertas, una encima de otra. */
   const numero = useRef(0);
-  const [hojas, setHojas] = useState<{ n: number; hoja: HojaFinanzas }[]>(() => (anotar ? [{ n: 0, hoja: { que: 'anotar' } }] : []));
+  const [hojas, setHojas] = useState<{ n: number; hoja: HojaFinanzas }[]>(() => {
+    const hoja = alLlegar.hoja ?? (anotar && { que: 'anotar' });
+    return hoja ? [{ n: 0, hoja }] : [];
+  });
+  useEffect(() => void delete alLlegar.hoja, []);
   const abrir = useCallback((hoja: HojaFinanzas) => setHojas((l) => [...l, { n: ++numero.current, hoja }]), []);
   const cerrar = (n: number) => setHojas((l) => l.filter((x) => x.n !== n));
   // Lo que se eliminó se lleva sus hojas.

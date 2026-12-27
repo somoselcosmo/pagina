@@ -5,7 +5,7 @@ import { QUE } from './ques';
 import type { DatosSalud } from './tipos';
 
 /** Después de tantos días sin medirse, deja de salir en la lista de lo que hay que hacer. */
-const SE_CALLA = 14;
+export const SE_CALLA = 14;
 
 /** Lo que Salud les deja ver a los demás módulos: qué ejercicio se hizo, cuándo toca medirse y qué día hay una cita. No dice lo que se midió, ni con quién es la cita, ni nada más de lo del médico. */
 export const comparte: Comparte<DatosSalud> = {

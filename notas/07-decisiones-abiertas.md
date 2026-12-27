@@ -34,6 +34,7 @@ la [bitácora](bitacora.md).
 | ~~46~~ | ~~¿Cuál es la idea de Salud?~~ ([28](28-salud.md#qué-es)) | **Decidido:** «¿Estoy en mejor forma que hace un mes?»: me muevo, me mido una vez al mes y veo qué cambió |
 | ~~47~~ | ~~¿Me gusta el estilo de la primera pantalla de Salud?~~ ([28](28-salud.md)) | **Decidido:** sí. Con ese estilo se hizo el boceto completo |
 | ~~48~~ | ~~¿Salud se programa como está en el boceto?~~ ([28](28-salud.md)) | **Decidido:** sí, sin cambios. Quedó en la versión 0.23.0 |
+| ~~49~~ | ~~¿Inicio se programa como está en el boceto, con el panal y el botón de anotar?~~ ([29](29-inicio.md)) | **Decidido:** sí. Quedó en la versión 0.24.0 |
 
 Lo demás es probar en mi celular y decir qué cambia.
 

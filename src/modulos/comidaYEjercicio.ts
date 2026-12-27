@@ -1,6 +1,6 @@
 /*
  * La meta de comida cuenta con que la persona se mueve ciertos días a la semana. Aquí se compara eso con los que de
- * verdad se movió. Lo dicen igual Salud y la tarjeta de Alimentación, y la meta solo cambia si la persona lo toca.
+ * verdad se movió. Lo dicen igual Salud e Inicio, y la meta solo cambia si la persona lo toca.
  * Cómo se decidió está en notas/28-salud.md.
  */
 import { diasEntre } from '../base/fechas';

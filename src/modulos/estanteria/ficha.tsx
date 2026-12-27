@@ -22,6 +22,8 @@ export const ficha: Ficha<DatosEstanteria, Descartados> = {
     'Una pila con lo que quieres leer o ver. Si no te decides, escoge por ti',
   ],
   guarda: 'Lo que lees, ves y oyes, hasta dónde vas, qué te pareció, y los nombres que escribas de quien te recomienda, te presta o tiene algo tuyo. Se queda en tu celular.',
+  anota: 'Por dónde voy',
+  sello: 'estante',
 
   Dibujo: ({ aLapiz, parte, veces }) => (aLapiz ? <Librito parte={parte} /> : <Librito cara="feliz" veces={veces} />),
   forma: '300 / 300',

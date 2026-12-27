@@ -23,6 +23,8 @@ export const ficha: Ficha<DatosHabitos, Descartados> = {
   ],
   guarda:
     'Tus hábitos y los días en que los cumples. Si siembras el de tomar agua y tienes Alimentación, los vasos se anotan allá, y aquí se mira y se guarda cuántos van cada día. Lo mismo con los de hacer ejercicio y Salud: quedan anotados allá, y aquí se mira qué días los hiciste. Si pones el de tus gastos, mira si ese día anotaste algo en Finanzas, sin mirar cuánto. Nada de eso sale de tu celular.',
+  anota: 'Un hábito nuevo',
+  sello: 'florecida',
 
   Dibujo: ({ aLapiz, parte, veces }) => (aLapiz ? <Matera flores={FLORECIDA} parte={parte} /> : <Matera flores={FLORECIDA} parte={1} desde={1} cara="feliz" veces={veces} />),
   forma: '300 / 400',

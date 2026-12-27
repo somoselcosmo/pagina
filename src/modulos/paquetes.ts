@@ -1,4 +1,4 @@
-import { useSyncExternalStore } from 'react';
+import { useMemo, useSyncExternalStore } from 'react';
 import { ajustes, ponerModulo } from '../base/ajustes';
 import { completar, conTurno, NoAbrio, NoBajo, NoEsElMismo, sePuedeGuardar, type Archivo } from '../base/bajar';
 import { actualizarYSeguir, completarLaNueva, hayOtraVersion } from '../base/version';
@@ -116,4 +116,10 @@ export const useAgregando = () => useSyncExternalStore(suscribir, () => agregand
 /** El módulo, solo si ya está listo. */
 export function usePaquete(id: IdModulo | null): Paquete | null {
   return useEstado(id) === 'listo' ? listos.get(id!)! : null;
+}
+/** De varios módulos, los que ya están listos. */
+export function usePaquetes(ids: readonly IdModulo[]): ReadonlyMap<IdModulo, Paquete> {
+  const cuales = useSyncExternalStore(suscribir, () => ids.filter((id) => estados.get(id) === 'listo').join());
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  return useMemo(() => new Map(ids.flatMap((id) => (estados.get(id) === 'listo' ? [[id, listos.get(id)!] as const] : []))), [cuales, ids]);
 }

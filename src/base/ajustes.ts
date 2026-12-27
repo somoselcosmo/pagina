@@ -10,7 +10,7 @@ export interface Ajustes {
   version: 1;
   /** Cómo saludar a la persona ('' si no lo ha dicho: es opcional) */
   nombre: string;
-  /** Módulos agregados, en el orden en que se agregaron */
+  /** Módulos agregados, en el orden en que se ven en Inicio */
   modulos: IdModulo[];
   /** Cuándo se agregó el primer módulo ('' si ninguno) */
   desde: string;
@@ -39,3 +39,9 @@ export const ponerModulo = (a: Ajustes, id: IdModulo): Ajustes =>
 
 /** Quitar un módulo no borra sus datos: se quedan en su cajón. */
 export const quitarModulo = (a: Ajustes, id: IdModulo): Ajustes => ({ ...a, modulos: a.modulos.filter((m) => m !== id) });
+
+/** Los mismos módulos en otro orden. Si entretanto se agregó o se quitó alguno en otra ventana, eso no se pierde. */
+export const ordenarModulos = (a: Ajustes, orden: readonly IdModulo[]): Ajustes => ({
+  ...a,
+  modulos: [...new Set([...orden, ...a.modulos])].filter((m) => a.modulos.includes(m)),
+});

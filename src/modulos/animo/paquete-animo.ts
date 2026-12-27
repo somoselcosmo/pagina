@@ -6,4 +6,4 @@ import './estilos/hojas.css';
 import './estilos/afuera.css';
 
 export { default as Pantalla } from './Animo';
-export { default as Tarjeta } from './TarjetaAnimo';
+export { default as Celda } from './CeldaAnimo';

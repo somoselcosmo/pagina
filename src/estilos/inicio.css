@@ -1,0 +1,372 @@
+/* Inicio: lo de hoy, el panal con una celda por módulo, y la hoja de «¿Qué anotas?». */
+
+.inicio {
+  container-type: inline-size;
+}
+
+.inicio.pila > * + * {
+  margin-top: 12px;
+}
+
+.inicio::after {
+  height: 1rem;
+}
+
+/* ---- Lo de hoy ---- */
+
+.lo-de-hoy {
+  padding: 4px 12px 6px 14px;
+  /* Mientras se ordena se apaga, pero no se quita: así el panal no se corre debajo del dedo. */
+  transition: opacity 0.2s;
+}
+
+.lo-de-hoy[inert] {
+  opacity: 0.35;
+}
+
+.lo-de-hoy > * + * {
+  margin-top: 0;
+}
+
+.tarjeta.lo-de-hoy > .filas {
+  margin: 0;
+}
+
+/* Si al lado del botón no cabe ni la palabra más larga, el botón baja: ninguna se parte. */
+.lo-de-hoy li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  min-height: 58px;
+  padding-block: 6px;
+}
+
+.lo-de-hoy li + li::before {
+  inset-inline: 46px 0;
+}
+
+.lo-de-hoy li > :first-child {
+  flex: none;
+  width: 34px;
+}
+
+.lo-de-hoy li > div {
+  flex: 1 1 min-content;
+  min-width: 0;
+  max-width: calc(100% - 46px);
+  overflow-wrap: break-word;
+}
+
+.lo-de-hoy li > :last-child {
+  margin-left: auto;
+}
+
+.lo-de-hoy li b {
+  display: block;
+  font-weight: 800;
+  line-height: 1.22;
+}
+
+.lo-de-hoy li small {
+  display: block;
+  color: var(--texto-2);
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.lo-de-hoy li small.mal {
+  color: var(--peligro);
+  font-weight: 800;
+}
+
+.lo-de-hoy li .boton {
+  padding-inline: 14px;
+}
+
+.nada-hoy {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 52px;
+  font-weight: 800;
+}
+
+.nada-hoy svg {
+  flex: none;
+  color: var(--bien);
+}
+
+.ver-otras {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  width: 100%;
+  min-height: 44px;
+  border-top: 1px solid var(--linea);
+  color: var(--principal-texto);
+  font-size: 0.9375rem;
+  font-weight: 800;
+}
+
+.ver-otras svg {
+  transition: rotate 0.2s;
+}
+
+.ver-otras[aria-expanded='true'] svg {
+  rotate: 180deg;
+}
+
+/* ---- El panal ---- */
+
+.panal-celdas {
+  --ancho-panal: min(100cqi, 420px);
+  --cera: 6px; /* lo que queda entre una celda y otra */
+  --ancho-celda: calc((var(--ancho-panal) - (var(--columnas) - 1) * var(--cera)) / var(--columnas));
+  --alto-celda: calc(var(--ancho-celda) * 1.1547);
+  --paso-celda: calc(var(--ancho-celda) + var(--cera));
+
+  position: relative;
+  width: var(--ancho-panal);
+  margin-inline: auto;
+  height: calc(var(--alto-celda) + (var(--filas) - 1) * var(--paso-celda) * 0.866);
+}
+
+.celda {
+  position: absolute;
+  top: calc(var(--fila) * var(--paso-celda) * 0.866);
+  left: calc(var(--columna) * var(--paso-celda));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: var(--ancho-celda);
+  height: var(--alto-celda);
+  padding: calc(var(--alto-celda) * 0.09) 3px 0;
+  /* Solo se toca adentro del hexágono: lo de las puntas es de la vecina. */
+  clip-path: polygon(50% -2%, 102% 24%, 102% 76%, 50% 102%, -2% 76%, -2% 24%);
+  color: var(--texto);
+  text-align: center;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  transition: left 0.28s var(--suave), top 0.28s var(--suave), scale 0.16s;
+}
+
+.celda:active {
+  scale: 0.96;
+}
+
+.celda-forma {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: var(--principal-suave);
+  stroke: var(--linea-fuerte);
+  stroke-width: 1.6;
+}
+
+.celda:focus-visible {
+  outline: none;
+}
+
+.celda:focus-visible .celda-forma {
+  stroke: var(--principal-texto);
+  stroke-width: 5;
+}
+
+.celda b {
+  max-width: 100%;
+  font-size: min(0.875rem, var(--ancho-celda) * 0.148);
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+
+/* El dato: una plata larga se encoge hasta caber (piezas/EnCelda.tsx). */
+.celda small {
+  max-width: 100%;
+  color: var(--principal-texto);
+  font-size: min(0.8125rem, var(--ancho-celda) * 0.138, var(--ancho-celda) * 0.9 / max(var(--em), 1));
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+/* Todos del mismo alto: cada uno trae su forma en su ficha. */
+.celda-dibujo {
+  --espera: 0.25s; /* primero se acomoda la pantalla */
+
+  display: block;
+  height: calc(var(--alto-celda) * 0.4);
+  aspect-ratio: var(--forma);
+  margin-bottom: 2px;
+  pointer-events: none;
+}
+
+.celda-dibujo > *,
+.celda-dibujo > span > svg {
+  display: block;
+  width: 100%;
+}
+
+.celda-dibujo > .personaje {
+  display: grid;
+  height: 100%;
+}
+
+.celda-libre {
+  justify-content: center;
+  gap: 2px;
+  padding-top: 0;
+  color: var(--principal-texto);
+}
+
+.celda-libre .celda-forma {
+  fill: none;
+  stroke: var(--borde);
+  stroke-dasharray: 5 5;
+}
+
+/* ---- Cambiar el orden ---- */
+
+.inicio .cambiar-orden {
+  display: block;
+  margin: 4px auto 0;
+  padding-inline: 16px;
+}
+
+.inicio .ordena-ayuda {
+  margin-top: 14px;
+  padding-inline: 4px;
+  font-weight: 700;
+  text-align: center;
+  text-wrap: balance;
+}
+
+.ordenando .celda {
+  touch-action: none;
+  cursor: grab;
+}
+
+.ordenando .celda:not(.en-la-mano) .celda-dibujo {
+  /* Unos segundos, para que se note que se despegaron; después se quedan quietas. */
+  animation: celda-tiembla 0.6s ease-in-out 4;
+}
+
+.ordenando .celda:nth-child(even):not(.en-la-mano) .celda-dibujo {
+  animation-direction: reverse;
+}
+
+@keyframes celda-tiembla {
+  25% {
+    rotate: -3deg;
+  }
+  75% {
+    rotate: 3deg;
+  }
+}
+
+.escogida .celda-forma {
+  stroke: var(--principal-texto);
+  stroke-width: 5;
+}
+
+.en-la-mano {
+  z-index: 3;
+  scale: 1.1;
+  cursor: grabbing;
+  transition: scale 0.16s;
+}
+
+.en-la-mano .celda-forma {
+  stroke: var(--principal-texto);
+  stroke-width: 3;
+}
+
+/* ---- ¿Qué anotas? ---- */
+
+.anotar-que {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 6.4rem), 1fr));
+  gap: 10px;
+}
+
+.anotar-que button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+  min-height: 116px;
+  padding: 12px 8px 10px;
+  border-radius: 22px;
+  background: var(--principal-suave);
+  color: var(--principal-texto);
+  font-weight: 800;
+  line-height: 1.2;
+  text-align: center;
+  transition: scale 0.12s ease;
+}
+
+.anotar-que button:active {
+  scale: 0.97;
+}
+
+.anotar-que .personaje {
+  height: 62px;
+}
+
+/* ---- Un módulo con más de una entrada ---- */
+
+.puertas li + li {
+  margin-top: 10px;
+}
+
+.puertas button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 72px;
+  padding: 12px 14px 12px 18px;
+  border-radius: 22px;
+  background: var(--principal-suave);
+  text-align: left;
+  transition: scale 0.12s ease;
+}
+
+.puertas button:active {
+  scale: 0.98;
+}
+
+.puertas span {
+  flex: 1;
+  min-width: 0;
+}
+
+.puertas b {
+  display: block;
+  color: var(--principal-texto);
+  font-weight: 800;
+  line-height: 1.25;
+}
+
+.puertas small {
+  display: block;
+  margin-top: 2px;
+  color: var(--texto-2);
+  font-size: 0.9375rem;
+  line-height: 1.3;
+}
+
+.puertas .icono {
+  flex: none;
+  color: var(--principal-texto);
+}

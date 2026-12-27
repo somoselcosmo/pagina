@@ -25,6 +25,8 @@ export const ficha: Ficha<DatosSalud, Descartados> = {
   ],
   guarda:
     'Qué ejercicio haces, lo que te midas (el pulso, la silla, la plancha y la cintura) y lo del médico: tus citas, lo que tomas, lo que has sentido y tus datos para una emergencia. Los otros módulos ven el ejercicio y qué día tienes una cita, sin decir con quién. Salud mira tu peso y tus suplementos en Alimentación, para la hoja del médico; en Mercado, si ya compraste lo que pediste; y en Finanzas, tus cuentas, para decir con cuál pagaste. Nada de eso sale de tu celular.',
+  anota: 'Un ejercicio',
+  sello: 'corriendo',
 
   Dibujo: ({ aLapiz, parte, veces }) => (aLapiz ? <Corredor parte={parte} /> : <Corredor veces={veces} />),
   forma: '300 / 300',

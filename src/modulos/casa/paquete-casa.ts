@@ -8,4 +8,6 @@ import './estilos/pantallas.css';
 import './estilos/hojas.css';
 
 export { default as Pantalla } from './Casa';
-export { default as Tarjeta } from './TarjetaCasa';
+export { default as Celda } from './CeldaCasa';
+export { sinCambio } from './deshacer';
+export { paraHoy } from './paraHoy';

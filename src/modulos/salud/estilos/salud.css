@@ -15,9 +15,8 @@
   --tinta: var(--texto);
 }
 
-/* En la Tienda no: ahí todos van con la letra de la app. */
+/* En Inicio y en la Tienda no: ahí todos van con la letra de la app. */
 .app.modulo-salud,
-.tarjeta-modulo.modulo-salud,
 .sa-letra {
   font-family: 'Archivo App', 'Nunito App', sans-serif;
 }
@@ -197,11 +196,7 @@
   animation: sa-late calc(60s / 72) ease-out infinite;
 }
 
-/* En Inicio late dos veces y descansa. Adentro, descansa si nadie toca la pantalla (base/dormir.ts). */
-.tarjeta-modulo .sa-cuerpo .late {
-  animation-iteration-count: 2;
-}
-
+/* Descansa si nadie toca la pantalla (base/dormir.ts). */
 [data-dormida] .sa-cuerpo.yo .late,
 [data-dormida] .yo .sa-cuerpo .late {
   animation: none;
@@ -468,46 +463,4 @@
   stroke: var(--tinta);
   stroke-width: 0.8;
   stroke-linecap: round;
-}
-
-/* ---- En Inicio ---- */
-
-.sa-en-inicio {
-  color: var(--texto-2);
-  font-size: min(1.0625rem, 4.8vw);
-  font-weight: 700;
-}
-
-.sa-en-inicio span {
-  white-space: nowrap;
-}
-
-.sa-en-inicio b {
-  color: var(--texto);
-  font-size: min(2.25rem, 10vw);
-  font-weight: 800;
-  line-height: 1.12;
-}
-
-.sa-dos {
-  position: relative;
-  display: flex;
-  align-items: flex-end;
-  justify-content: flex-end;
-  border-bottom: 1px solid var(--texto);
-}
-
-.sa-dos .sa-quieto {
-  width: 60%;
-  height: 112px;
-  margin-bottom: -1px;
-}
-
-.sa-dos .otro {
-  --tinta: var(--antes);
-
-  position: absolute;
-  left: 0;
-  width: 46%;
-  height: 86px;
 }

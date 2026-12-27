@@ -1,7 +1,7 @@
 /* Agregar y quitar módulos, guardar una copia, traer datos y devolverse. */
 import { readFile } from 'node:fs/promises';
 import { comoAvocado, ejemplo, ejemploAlmanaque, ejemploAnimo, ejemploCasa, ejemploComida, ejemploCompleto, ejemploEstanteria, ejemploHabitos, ejemploMercado, ejemploSalud } from '../ejemplo.mjs';
-import { ALIMENTOS, cierto, correr, dice, guardado, HOY, igual, prueba, texto } from './ayuda.mjs';
+import { ALIMENTOS, celda, cierto, correr, dice, guardado, HOY, igual, prueba, texto } from './ayuda.mjs';
 
 /** Como lo guarda Mis Finanzas, y como lo guardaba esta app hasta la versión 0.6.0. */
 const datos = ejemplo(HOY);
@@ -30,7 +30,7 @@ prueba('la primera vez: Inicio invita a la Tienda, se agrega Finanzas y queda en
   await aviso('Finanzas ya está en Inicio');
   igual(await p.locator('.modulo-finanzas .personaje.puesto').count(), 1);
   await p.reload();
-  await p.locator('#t-finanzas').waitFor();
+  await celda(p, 'finanzas').waitFor();
   igual((await guardado(p, 'ajustes')).modulos, ['finanzas']);
   // Lo que falta por agregar se ve, y lleva a la Tienda.
   await tocar('Agregar otro módulo');
@@ -38,7 +38,7 @@ prueba('la primera vez: Inicio invita a la Tienda, se agrega Finanzas y queda en
   await tocar('Agregar Alimentación');
   await aviso('Alimentación ya está en Inicio');
   await tocar('Inicio');
-  await p.locator('#t-alimentacion').waitFor();
+  await celda(p, 'alimentacion').waitFor();
   igual((await guardado(p, 'ajustes')).modulos, ['finanzas', 'alimentacion']);
 });
 
@@ -90,79 +90,42 @@ prueba('la campana dice qué trajo cada versión: tiene un punto si hay algo sin
   igual(await hoja.locator('.nuevo').count(), 1);
 });
 
-prueba('la tarjeta de un módulo se abre tocándola en cualquier parte, y «Anotar» va directo a anotar', { ...lleno, comida, mercado, habitos, animo, casa, almanaque, estanteria, salud }, async ({ p, tocar, sinHoja }) => {
-  /** Toca en la mitad de algo de la tarjeta, ya quieta. */
-  const tocarEn = async (m, que) => {
-    const sitio = p.locator(`.tarjeta-modulo.modulo-${m} ${que}`);
-    await sitio.scrollIntoViewIfNeeded();
-    // El corazón de Salud y las gotas de la casita se mueven en su puesto, sin correr nada.
-    await p.waitForFunction(() => !document.getAnimations().some((a) => a.playState === 'running' && !['sa-late', 'q-suda'].includes(a.animationName)));
-    const c = await sitio.boundingBox();
-    await p.touchscreen.tap(c.x + c.width / 2, c.y + c.height / 2);
+prueba('la celda de un módulo se abre tocándola en cualquier parte, y no la de al lado', { ...lleno, comida, mercado, habitos, animo, casa, almanaque, estanteria, salud }, async ({ p }) => {
+  const ADENTRO = {
+    finanzas: '.franja', alimentacion: '#root .resumen', mercado: '.en-bolsa', habitos: '.h-frente', animo: '.a-cielo', casa: '.v-escena', almanaque: '.al-taco', estanteria: '.e-mueble', salud: '.sa-carrera',
   };
-  for (const que of ['h2', '.cifra', '.tarjeta-dibujo', '> p']) {
-    await tocarEn('finanzas', que);
-    await p.locator('.franja').waitFor();
-    await p.goBack();
-    await p.locator('#t-finanzas').waitFor();
-    await tocarEn('alimentacion', que);
-    await p.locator('#root .resumen').waitFor();
-    await p.goBack();
-    await p.locator('#t-alimentacion').waitFor();
-    await tocarEn('mercado', que);
-    await p.locator('.en-bolsa').waitFor();
-    await p.goBack();
-    await p.locator('#t-mercado').waitFor();
-    await tocarEn('habitos', que === '> p' ? '.h-faltan' : que);
-    await p.locator('.h-frente').waitFor();
-    await p.goBack();
-    await p.locator('#t-habitos').waitFor();
-    // En la ventana solo el cordón hace otra cosa: el vidrio también abre.
-    await tocarEn('animo', que === '.cifra' ? '.a-en-inicio' : que === '> p' ? '.a-vidrio' : que);
-    await p.locator('.a-cielo').waitFor();
-    await p.goBack();
-    await p.locator('#t-animo').waitFor();
-    await tocarEn('casa', que === '.cifra' ? '.v-en-inicio' : que === '> p' ? '.suave' : que);
-    await p.locator('.v-escena').waitFor();
-    await p.goBack();
-    await p.locator('#t-casa').waitFor();
-    await tocarEn('almanaque', que === '.cifra' ? '.al-en-inicio' : que === '> p' ? '.suave' : que);
-    await p.locator('.al-taco').waitFor();
-    await p.goBack();
-    await p.locator('#t-almanaque').waitFor();
-    await tocarEn('estanteria', que === '.cifra' ? '.e-en-inicio' : que === '> p' ? '.suave >> nth=0' : que);
-    await p.locator('.e-mueble').waitFor();
-    await p.goBack();
-    await p.locator('#t-estanteria').waitFor();
-    await tocarEn('salud', que === '.cifra' ? '.sa-en-inicio' : que);
-    await p.locator('.sa-carrera').waitFor();
-    await p.goBack();
-    await p.locator('#t-salud').waitFor();
+  /** Toca en la mitad de algo de la celda, o en una de sus puntas. */
+  const tocarEn = async (m, que) => {
+    const c = await celda(p, m).locator(que === 'punta' ? '.celda-forma' : que).boundingBox();
+    await p.touchscreen.tap(c.x + c.width / 2, c.y + (que === 'punta' ? 6 : c.height / 2));
+  };
+  for (const que of ['.celda-dibujo', 'b', 'small', 'punta']) {
+    for (const [m, adentro] of Object.entries(ADENTRO)) {
+      await celda(p, m).waitFor();
+      await p.waitForFunction(() => !document.getAnimations().some((a) => a.effect.pseudoElement?.startsWith('::view-transition')) && !document.documentElement.dataset.pasa);
+      await tocarEn(m, que);
+      await p.locator(adentro).first().waitFor();
+      await p.goBack();
+    }
   }
-  await p.locator('.modulo-finanzas').getByRole('button', { name: 'Anotar' }).tap();
-  await p.locator('.hoja').getByRole('button', { name: 'Anotar gasto' }).waitFor();
-  await p.goBack();
-  await sinHoja();
-  await tocar('Volver a Inicio');
-  await p.locator('.modulo-alimentacion').getByRole('button', { name: 'Anotar' }).tap();
-  await p.getByRole('searchbox', { name: 'Buscar alimento' }).waitFor();
 });
 
-prueba('al salir de un módulo, Inicio sigue donde estaba; y si se pasa por la Tienda, empieza arriba', { ...lleno, comida, mercado, habitos, animo, casa, almanaque, estanteria, salud }, async ({ p, tocar, atras }) => {
+// Con una ventana bajita, para que haya que bajar hasta las últimas celdas.
+prueba('al salir de un módulo, Inicio sigue donde estaba; y si se pasa por otra sección, empieza arriba', { ancho: 360, alto: 520, ...lleno, comida, mercado, habitos, animo, casa, almanaque, estanteria, salud }, async ({ p, tocar, atras }) => {
   const bajado = () => p.locator('.contenido').evaluate((e) => Math.round(e.scrollTop));
   // El primero es de los que van aparte, en su propia página.
-  for (const cual of ['alimentacion', 'casa', 'estanteria', 'salud']) {
-    const tarjeta = p.locator(`.tarjeta-modulo.modulo-${cual}`);
-    await tarjeta.evaluate((e) => e.scrollIntoView({ block: 'start' }));
+  for (const [cual, nombre] of [['alimentacion', 'Alimentación'], ['casa', 'La casa'], ['estanteria', 'La estantería'], ['salud', 'Salud']]) {
+    const suCelda = celda(p, cual);
+    await suCelda.evaluate((e) => e.scrollIntoView({ block: 'start' }));
     const iba = await bajado();
     cierto(iba > 100, `${cual} estaba muy arriba para probarlo`);
-    await tarjeta.getByRole('button', { name: /^Abrir/ }).tap();
-    await tarjeta.waitFor({ state: 'detached' });
+    await tocar(`Abrir ${nombre}`);
+    await suCelda.waitFor({ state: 'detached' });
     await atras();
-    await tarjeta.waitFor();
+    await suCelda.waitFor();
     igual(await bajado(), iba, `al volver de ${cual}`);
   }
-  await tocar('Tienda');
+  await tocar('Ajustes');
   await tocar('Inicio');
   igual(await bajado(), 0);
 });
@@ -250,7 +213,7 @@ prueba('a la semana Inicio recuerda la copia, y se manda fuera del celular con u
   await tocar('Ahora no');
   await recado.waitFor({ state: 'detached' });
   await p.reload();
-  await p.locator('#t-finanzas').waitFor();
+  await celda(p, 'finanzas').waitFor();
   igual(await recado.count(), 0, 'volvió a salir el mismo día');
   await p.evaluate(() => localStorage.removeItem('copia-luego'));
   await p.reload();
@@ -438,7 +401,7 @@ prueba('el atajo «Anotar una comida» abre el buscador, y «atrás» vuelve al 
   await p.getByRole('searchbox').waitFor({ state: 'detached' });
   await p.locator('.resumen').waitFor();
   await p.goBack();
-  await p.locator('#t-alimentacion').waitFor();
+  await celda(p, 'alimentacion').waitFor();
 });
 
 for (const atajo of ['anotar', 'comida']) {
@@ -499,7 +462,7 @@ prueba('si el celular se demora en entregar los datos, lo dice, y abre sola cuan
   await p.clock.fastForward(5500);
   await demorado.waitFor();
   await p.evaluate(() => window.responder());
-  await p.locator('#t-finanzas').waitFor();
+  await celda(p, 'finanzas').waitFor();
   igual(await demorado.count(), 0);
   await tocar('Abrir Finanzas');
   await p.locator('.fila').first().waitFor();
@@ -514,7 +477,7 @@ prueba('si una pantalla falla no queda en blanco, y se puede sacar una copia', {
   igual(JSON.parse(await readFile(await bajada.path(), 'utf8')).datos.finanzas.movimientos.length, datos.movimientos.length);
   await p.getByText('Copia guardada en Descargas.').waitFor();
   await Promise.all([p.waitForEvent('load'), tocar('Abrir otra vez')]);
-  await p.locator('#t-finanzas').waitFor();
+  await celda(p, 'finanzas').waitFor();
 });
 
 prueba('dos pestañas abiertas se ponen de acuerdo', lleno, async ({ p, contexto, url, tocar }) => {

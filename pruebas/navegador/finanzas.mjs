@@ -1,6 +1,6 @@
 /* Usar Finanzas como lo haría una persona: anotar, corregir, deshacer, límites, metas y deudas. */
 import { ejemplo } from '../ejemplo.mjs';
-import { cierto, correr, dice, guardado, HOY, igual, prueba, texto } from './ayuda.mjs';
+import { celda, cierto, correr, dice, guardado, HOY, igual, prueba, texto } from './ayuda.mjs';
 
 const lleno = { datos: ejemplo(HOY) };
 const recien = { ajustes: { version: 1, modulos: ['finanzas'], desde: '', ultimaCopia: '' } };
@@ -249,7 +249,7 @@ prueba('«atrás» cierra la hoja, después la sección, después el módulo', l
   await tocar('Volver a Inicio');
   await tocar('Tienda');
   await p.goBack();
-  await p.locator('.tarjeta-modulo').waitFor();
+  await celda(p, 'finanzas').waitFor();
 });
 
 prueba('las gráficas dicen las cifras de lo que se toca', lleno, async ({ p, tocar, escoger }) => {

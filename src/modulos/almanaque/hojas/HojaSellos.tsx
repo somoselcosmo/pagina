@@ -6,11 +6,11 @@ import { NOMBRE } from '../../../nombre';
 import { useAviso } from '../../../piezas/avisos';
 import Hoja from '../../../piezas/Hoja';
 import { modulo, type IdModulo } from '../../catalogo';
+import Sello from '../../Sello';
 import { apagar, aviso, prender, probar, type Falta } from '../aviso';
 import { ponerSello } from '../cambios';
 import { useAlmanaque } from '../contexto';
 import { pone } from '../cuentas';
-import { Sello } from '../dibujos';
 import { aLaHora, elDia } from '../textos';
 
 /** Lo que cada uno pone en las hojas. Uno que no esté aquí sale sin explicación. */
@@ -44,7 +44,7 @@ export default function HojaSellos({ alCerrar }: { alCerrar: () => void }) {
             const { nombre } = modulo(id);
             const puesto = pone(datos.sellos, id);
             return (
-              <li key={id} className="al-afuera">
+              <li key={id} className="afuera">
                 <label className="interruptor">
                   <Sello de={id} />
                   <span>

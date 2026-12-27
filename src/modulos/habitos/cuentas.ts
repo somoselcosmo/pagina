@@ -112,6 +112,12 @@ export function delDia(d: DatosHabitos, fecha: string, hoy: string): UnDia {
 /** Ese día se hizo todo lo que tocaba. */
 export const todoListo = (d: UnDia) => d.total > 0 && d.hechos === d.total;
 
+/** Lo que se dice en Inicio cuando lo demás ya está. '' si hoy no falta ninguno. */
+export function porMarcar(d: DatosHabitos, hoy: string): string {
+  const { hechos, total } = delDia(d, hoy, hoy);
+  return hechos === total ? '' : total - hechos === 1 ? 'Solo te falta un hábito.' : 'Solo te faltan los hábitos.';
+}
+
 // ---------- La racha ----------
 
 export interface Racha {

@@ -6,4 +6,6 @@ import './estilos/jardin.css';
 import './estilos/movimiento.css';
 
 export { default as Pantalla } from './Habitos';
-export { default as Tarjeta } from './TarjetaHabitos';
+export { default as Celda } from './CeldaHabitos';
+export { default as Marcas } from './Marcas';
+export { porMarcar } from './cuentas';

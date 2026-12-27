@@ -1,6 +1,6 @@
 /* El almanaque en un celular simulado: anotar como se habla, tachar, arrancar la hoja, la semana, el mes y los sellos. */
 import { ejemploAlmanaque, ejemploAnimo, ejemploCasa, ejemploComida, ejemploCompleto, nota } from '../ejemplo.mjs';
-import { abierta, ALIMENTOS, arrastrar, cierto, correr, dedos, dice, enFecha, guardado, guardarApp, HOY, igual, prueba, sembrar, texto, traerPlaywright } from './ayuda.mjs';
+import { abierta, ALIMENTOS, arrastrar, celda, cierto, correr, dedos, dice, enFecha, guardado, guardarApp, HOY, igual, paraHoy, prueba, sembrar, texto, traerPlaywright } from './ayuda.mjs';
 
 const VIERNES = '2026-12-25'; // y Navidad
 const VACIO = { version: 1, notas: [], pegada: '', sellos: {} };
@@ -8,7 +8,7 @@ const almanaque = async (p) => (await guardado(p, 'almanaque')) ?? VACIO;
 const notas = async (p) => (await almanaque(p)).notas;
 const suya = async (p, id) => (await notas(p)).find((n) => n.id === id);
 
-const tarjeta = (p) => p.locator('.tarjeta-modulo.modulo-almanaque');
+const suCelda = (p) => celda(p, 'almanaque');
 /** La hoja que se está viendo, por el lado que se ve: ni la de abajo, ni la que va volando, ni lo que trae por detrás. */
 const esta = (p) => p.locator('.al-taco > [data-cual=esta] > :is(.al-frente, .al-respaldo)');
 const hoja = (p) => p.locator('.hoja-fondo:not(.saliendo) .hoja').last();
@@ -33,7 +33,7 @@ prueba('la primera vez: se agrega, se anota como se habla y queda en su hoja', e
   await tocar('Agregar El almanaque');
   await aviso('El almanaque ya está en Inicio');
   await tocar('Inicio');
-  await dice(tarjeta(p), 'El almanaque Día libre Anota algo como lo dirías, y sale en su hoja. Anotar Abrir');
+  await dice(suCelda(p), 'El almanaque Día libre');
   // «Anotar» llega de una vez a donde se escribe.
   await tocar('Anotar');
   const campo = p.getByLabel('Qué vas a anotar');
@@ -59,15 +59,16 @@ prueba('la primera vez: se agrega, se anota como se habla y queda en su hoja', e
   await dice(esta(p), /^Menguante 25 6 hojas le quedan al año viernes Navidad, con puente hasta el domingo Nada todavía\. Escribe algo/);
   await tocar('Lo que sigue: el jueves');
   await seVe(p, 31);
-  // «Atrás» sale a Inicio, y allá ya se sabe qué sigue.
+  // «Volver» sale a Inicio.
   await tocar('Volver');
-  await dice(tarjeta(p), 'El almanaque Día libre Lo que sigue: Odontólogo, el jueves Anotar Abrir');
+  await dice(suCelda(p), 'El almanaque Día libre');
 });
 
 prueba('tachar de un toque, arrancar la hoja con el dedo y deshacer', { ...enFecha(VIERNES), almanaque: ejemploAlmanaque(VIERNES) }, async (x) => {
   const { p, tocar, aviso } = x;
   // A las 3:40 el almuerzo ya pasó: en Inicio no sale, aunque no se haya tachado.
-  await dice(tarjeta(p), 'El almanaque Nada más por hoy Lo que sigue: Devolver la escalera, mañana Anotar Abrir');
+  await dice(suCelda(p), 'El almanaque Nada más hoy');
+  await dice(p.locator('.nada-hoy'), 'No falta nada por hoy.');
   await entrar(x);
   igual(await enLaHoja(p), ['Almuerzo con mi mamá', 'x Llamar a la tía Nubia']);
   const caja = (n) => esta(p).getByRole('checkbox', { name: new RegExp(n) });
@@ -105,12 +106,13 @@ prueba('tachar de un toque, arrancar la hoja con el dedo y deshacer', { ...enFec
   await seVe(p, 26);
   // En Inicio ya sale la de mañana, y la que no se tachó sigue pendiente.
   await tocar('Volver');
-  await dice(tarjeta(p), 'El almanaque Mañana Llamar a la tía Nubia Devolver la escalera Anotar Abrir');
+  await dice(suCelda(p), 'El almanaque 2 mañana');
 });
 
 prueba('las hojas viejas se van de una sola jalada, y lo que faltó llega a hoy', { ...enFecha(VIERNES), almanaque: { ...VACIO, pegada: '2026-12-22', notas: [nota('a', 'Pagar el parqueadero', '2026-12-22'), nota('b', 'Cita con el dentista', '2026-12-22', { hora: '09:00' }), nota('c', 'Comprar bombillos', '2026-12-24')] } }, async (x) => {
   const { p, tocar, aviso } = x;
-  await dice(tarjeta(p), 'El almanaque Hoy Pagar el parqueadero Comprar bombillos Anotar Abrir');
+  await dice(suCelda(p), 'El almanaque 2 para hoy');
+  igual(await paraHoy(p).locator('b').allTextContents(), ['Pagar el parqueadero', 'Comprar bombillos']);
   await entrar(x);
   igual([await dia(p), await enLaHoja(p)], ['22', ['Cita con el dentista', 'Pagar el parqueadero']]);
   await dice(esta(p).locator('.al-pie'), 'Hay 3 hojas viejas. De una jalada se van todas Arrancarlas');
@@ -282,12 +284,12 @@ prueba('el mes: los días arrancados, los puentes y lo que viene', { ...enFecha(
   await atras();
   await seVe(p, 25);
   await atras();
-  await tarjeta(p).waitFor();
+  await suCelda(p).waitFor();
 });
 
 prueba('los sellos: lo de los otros sale solo, se va a verlo y se vuelve a la misma hoja', { ...enFecha(VIERNES), almanaque: ejemploAlmanaque(VIERNES, { pesado: false }), datos: ejemploCompleto(VIERNES), casa: ejemploCasa(VIERNES) }, async (x) => {
   const { p, tocar, aviso, atras, boton, sinHoja } = x;
-  await dice(tarjeta(p), /^El almanaque Hoy a las|^El almanaque Hoy /);
+  await dice(suCelda(p), 'El almanaque 2 para hoy');
   await entrar(x);
   igual(await enLaHoja(p), ['Almuerzo con mi mamá', 'x Llamar a la tía Nubia', 'Suscripción de cine', 'Lavar el tanque']);
   await jalar(p, [0.8, 60], [0.2, 70]);
@@ -336,7 +338,7 @@ prueba('los sellos: lo de los otros sale solo, se va a verlo y se vuelve a la mi
   await p.waitForFunction(() => document.querySelector('.al-taco > [data-cual=esta] [data-de=finanzas][data-hecha]'));
   igual(await enLaHoja(p), ['Almuerzo con mi mamá', 'x Llamar a la tía Nubia', 'Lavar el tanque', 'x Suscripción de cine']);
   await boton('Volver').tap();
-  await tarjeta(p).waitFor();
+  await suCelda(p).waitFor();
 });
 
 prueba('de un sello de Alimentación, que va aparte, también se vuelve a la misma hoja', { ...enFecha(VIERNES), almanaque: ejemploAlmanaque(VIERNES), comida: ejemploComida(VIERNES, ALIMENTOS) }, async (x) => {
@@ -349,12 +351,12 @@ prueba('de un sello de Alimentación, que va aparte, también se vuelve a la mis
   await atras();
   await seVe(p, 24);
   await tocar('Volver');
-  await tarjeta(p).waitFor();
+  await suCelda(p).waitFor();
 });
 
 prueba('el menú de la Cocina sale en sus días, y tocarlo lleva derecho a ella', { ...enFecha(VIERNES), almanaque: { ...VACIO, pegada: VIERNES }, comida: { version: 2, cocina: { menu: Object.fromEntries([[VIERNES, 'ajiaco'], ['2026-12-26', 'frijoles']].map(([f, receta]) => [f, [{ receta, personas: 2, hecho: '', pedido: {} }]])), recetas: [], casa: {}, personas: 2 } } }, async (x) => {
   const { p, atras, tocar } = x;
-  await dice(tarjeta(p), 'El almanaque Hoy Cocinar ajiaco con pollo Dejar los fríjoles en agua Anotar Abrir');
+  await dice(suCelda(p), 'El almanaque 2 para hoy');
   await entrar(x);
   igual(await enLaHoja(p), ['Cocinar ajiaco con pollo', 'Dejar los fríjoles en agua']);
   // Sin perfil también: no pasa por la bienvenida de Avocado.
@@ -385,9 +387,9 @@ prueba('las cifras tapadas en Finanzas también van tapadas aquí', { ...enFecha
 prueba('lo de Ánimo no se ve hasta que se prende, y nunca sale en Inicio', { ...enFecha(VIERNES), almanaque: ejemploAlmanaque(VIERNES), animo: ejemploAnimo(VIERNES) }, async (x) => {
   const { p, tocar, sinHoja, aviso } = x;
   const DE_ANIMO = /despejado|sol con viento|neblina|nubl|ventarr|llov|tormenta|paraguas|hacerte sol/i;
-  /** Todas las hojas de dos semanas, y la tarjeta de Inicio. */
+  /** Todas las hojas de dos semanas, y lo que dice Inicio, sin la celda de Ánimo. */
   const mirar = async () => {
-    const inicio = await texto(tarjeta(p));
+    const inicio = `${await texto(p.locator('.lo-de-hoy'))} ${await texto(suCelda(p))}`;
     await entrar(x);
     let todo = '';
     for (let i = 0; i < 9; i++) await p.getByRole('button', { name: /^Hoja anterior/ }).evaluate((b) => b.click());
@@ -547,9 +549,9 @@ prueba('el aviso del día abre el almanaque, si está agregado', { ...enFecha(VI
   await seVe(p, 25);
   igual(new URL(p.url()).search, '');
   await atras();
-  await tarjeta(p).waitFor();
+  await suCelda(p).waitFor();
   await p.goto(`${url}/?ver=finanzas`);
-  await tarjeta(p).waitFor();
+  await suCelda(p).waitFor();
   igual(new URL(p.url()).search, '');
 });
 

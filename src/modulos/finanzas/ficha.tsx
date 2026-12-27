@@ -24,6 +24,9 @@ export const ficha: Ficha<DatosFinanzas, Descartados> = {
   ],
   guarda: 'Lo que tú escribes: montos, categorías, fechas, notas y los nombres de tus cuentas, metas y deudas. No se conecta con tu banco ni pide claves.',
 
+  anota: 'Un gasto',
+  sello: 'ahorro',
+
   // Cada vez que se pinta, al marranito le cae una moneda.
   Dibujo: ({ aLapiz, parte, veces }) =>
     aLapiz ? <Marranito cara="dormido" parte={parte} /> : <Marranito cara="bien" parte={1} desde={1} moneda={veces ? { id: `${veces}`, va: 'entra' } : undefined} />,

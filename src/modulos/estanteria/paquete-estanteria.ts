@@ -5,4 +5,6 @@ import './estilos/pila.css';
 import './estilos/hojas.css';
 
 export { default as Pantalla } from './Estanteria';
-export { default as Tarjeta } from './TarjetaEstanteria';
+export { default as Celda } from './CeldaEstanteria';
+export { sinCambio } from './deshacer';
+export { paraHoy } from './paraHoy';

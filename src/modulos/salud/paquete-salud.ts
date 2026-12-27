@@ -5,4 +5,5 @@ import './estilos/medirme.css';
 import './estilos/medico.css';
 
 export { default as Pantalla } from './Salud';
-export { default as Tarjeta } from './TarjetaSalud';
+export { default as Celda } from './CeldaSalud';
+export { paraHoy } from './paraHoy';

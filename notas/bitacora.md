@@ -113,3 +113,6 @@ las otras notas hasta que las apruebe.
 | 2026-12-27 | Pedí que **tomar agua sea un hábito:** se crea en Hábitos, se marca ahí o en Alimentación, y en Alimentación sale solo si lo creé. Programado en la versión 0.21.0, en la rama ([19](19-habitos.md#el-agua-es-un-hábito-0210)). Falta que yo diga «pásalo a main». |
 | 2026-12-27 | **Decidida la 48: Salud se programa como está en el boceto.** Lo vi, dije «dale, prográmalo así» y no pedí cambios. Se hizo en dos entregas: moverme y medirme, con Alimentación y Hábitos, y después lo del médico ([28](28-salud.md)). |
 | 2026-12-27 | Programada la versión 0.23.0, en la rama: **Salud**, como el boceto ([28](28-salud.md)). Trae también la 0.21.0, el agua como hábito. Falta que yo diga «pásalo a main». |
+| 2026-12-27 | **Salud (0.23.0) y el agua como hábito (0.21.0) ya están en `main`.** |
+| 2026-12-27 | **Decidida la 49: Inicio se programa como está en el boceto,** con lo de hoy, el panal y el botón de anotar. Lo vi y dije «dale, prográmalo». «Mi panal», el de los logros, lo decido después. |
+| 2026-12-27 | Programada la versión 0.24.0, en la rama: **el nuevo Inicio** ([29](29-inicio.md)). Falta que yo diga «pásalo a main». |

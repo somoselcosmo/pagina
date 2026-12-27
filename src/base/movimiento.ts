@@ -65,7 +65,7 @@ export function pasarEncima(cambiar: (yaSeMueve: boolean) => void, { va, toque =
     nombrar(sale && llega);
     // Llega como estaba: su contorno no se vuelve a pintar.
     if (viajero) for (const a of conFinal(viajero)) a.finish();
-    const tarjeta = va === 'vuelve' && llega?.closest('.tarjeta')?.getBoundingClientRect();
+    const tarjeta = va === 'vuelve' && llega?.closest('.tarjeta, .celda')?.getBoundingClientRect();
     if (tarjeta) raiz.style.setProperty('--toque', `${Math.round(tarjeta.top + tarjeta.height / 2)}px`);
   });
   ultimo = paso;

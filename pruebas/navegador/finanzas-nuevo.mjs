@@ -1,6 +1,6 @@
 /* Lo que Finanzas hace y Mis Finanzas no hacía: cuentas, pagos fijos, tope del mes, cifras tapadas, sumas en las teclas y corregir lo anotado. */
 import { ejemplo, ejemploCompleto } from '../ejemplo.mjs';
-import { arrastrar, cierto, correr, dice, guardado, HOY, igual, prueba, texto } from './ayuda.mjs';
+import { arrastrar, celda, cierto, correr, dice, guardado, HOY, igual, prueba, texto } from './ayuda.mjs';
 
 const lleno = { datos: ejemplo(HOY) };
 const completo = { datos: ejemploCompleto(HOY) };
@@ -406,7 +406,7 @@ prueba('esconder las cifras: en todas partes, y también al volver a abrir', com
   await atras();
   await sinHoja();
   await p.reload();
-  await p.locator('#t-finanzas').waitFor();
+  await celda(p, 'finanzas').waitFor();
   igual(await seVen(), [], 'Inicio');
   await tocar('Abrir Finanzas');
   await tocar('Esconder las cifras');

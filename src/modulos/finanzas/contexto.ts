@@ -54,6 +54,9 @@ export interface EnFinanzas {
   recien: { id: string; va?: 'entra' | 'sale' } | null;
 }
 
+/** Lo que se pidió desde Inicio: se abre al llegar. */
+export const alLlegar: { hoja?: HojaFinanzas } = {};
+
 export const Contexto = createContext<EnFinanzas>(null!);
 export const useFinanzas = () => useContext(Contexto);
 

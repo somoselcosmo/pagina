@@ -2,7 +2,7 @@
 import { readFile } from 'node:fs/promises';
 import { sumarDias } from '../../src/base/fechas.ts';
 import { ejemplo, ejemploComida, ejemploHabitos } from '../ejemplo.mjs';
-import { ALIMENTOS, cierto, correr, dice, enFecha, guardado, HOY, igual, prueba, sembrar, texto } from './ayuda.mjs';
+import { ALIMENTOS, celda, cierto, correr, dice, enFecha, guardado, HOY, igual, paraHoy, prueba, sembrar, texto } from './ayuda.mjs';
 
 const habitos = (como) => ejemploHabitos(HOY, { como });
 const comida = ejemploComida(HOY, ALIMENTOS);
@@ -23,8 +23,8 @@ prueba('la primera vez: se agrega en la Tienda, se siembra uno con un toque y se
   await tocar('Agregar Hábitos');
   await aviso('Hábitos ya está en Inicio');
   await tocar('Inicio');
-  const tarjeta = p.locator('.tarjeta-modulo.modulo-habitos');
-  await dice(tarjeta, /^Hábitos Todavía no has sembrado nada\. Sembrar Abrir$/);
+  const suCelda = celda(p, 'habitos');
+  await dice(suCelda, 'Hábitos Nada aún');
   await tocar('Abrir Hábitos');
   await p.getByRole('heading', { name: 'Siembra tu primer hábito' }).waitFor();
   // Sin Finanzas agregada, no propone lo de Finanzas.
@@ -45,7 +45,7 @@ prueba('la primera vez: se agrega en la Tienda, se siembra uno con un toque y se
   const [h] = await lista(p);
   igual([h.nombre, h.rato, h.planes, h.hechos], ['Tender la cama', 'manana', [{ desde: HOY, dias: TODOS, veces: 0, meta: 1 }], { [HOY]: 1 }]);
   await tocar('Volver a Inicio');
-  await dice(tarjeta, /^Hábitos Hoy llevas 1 de 1 ¡Todo listo por hoy!$/);
+  await dice(suCelda, 'Hábitos 1 de 1');
 });
 
 prueba('se escribe como se dice, se ve cómo va a quedar, y lo que se toca manda', { habitos: habitos('nada') }, async ({ p, tocar, boton, sinHoja }) => {
@@ -174,13 +174,13 @@ prueba('lo que va por veces suma de a uno, y al completar se abre', { habitos: h
 prueba('el agua sale en Alimentación solo si se siembra aquí, y los vasos son los mismos en los dos', { comida, habitos: habitos('nada') }, async ({ p, tocar, boton, sinHoja }) => {
   const mas = boton('Agregar un vaso de agua de 250 ml');
   const enAlimentacion = async () => (await guardado(p, 'alimentacion')).agua[HOY] / 250;
-  const tarjeta = p.locator('.tarjeta-modulo.modulo-alimentacion');
+  const enInicio = p.locator('.lo-de-hoy');
   const abrirla = async () => {
     await tocar('Abrir Alimentación');
     await p.locator('#root .resumen').waitFor();
   };
   // Sin el hábito, el agua no sale en ninguna parte, y los ajustes dicen cómo ponerla.
-  cierto(!(await texto(tarjeta)).includes('Agua'), 'el agua sale en Inicio sin el hábito');
+  cierto(!(await enInicio.getByRole('button', { name: /^Tomar agua/ }).count()), 'el agua sale en Inicio sin el hábito');
   await abrirla();
   igual([await mas.count(), await p.locator('#root .agua').count()], [0, 0]);
   await p.locator('#root nav').getByRole('button', { name: 'Ajustes', exact: true }).tap();
@@ -201,7 +201,7 @@ prueba('el agua sale en Alimentación solo si se siembra aquí, y los vasos son 
   await dice(marca(p, 'Tomar agua'), `Tomar agua ${vasos + 2} de 8 vasos`);
   igual([await enAlimentacion(), (await suyo(p, 'Tomar agua')).hechos], [vasos + 2, {}]);
   await tocar('Volver a Inicio');
-  cierto((await texto(tarjeta)).includes(`Agua: ${vasos + 2} de 8 vasos.`), 'Inicio no dice los mismos vasos');
+  igual(await enInicio.getByRole('button', { name: `Tomar agua: ${vasos + 2} de 8. Sumar uno` }).count(), 1, 'Inicio no dice los mismos vasos');
 
   // Y lo que se toca allá queda aquí.
   await abrirla();
@@ -250,15 +250,16 @@ prueba('anotar en Finanzas marca el día, también si se ve desde Inicio', { dat
   await sinHoja();
   await dice(marca(p, 'Anotar mis gastos'), 'Anotar mis gastos Se marca solo cuando anotes algo en Finanzas');
   await tocar('Volver a Inicio');
-  const tarjeta = p.locator('.tarjeta-modulo.modulo-habitos');
-  await dice(tarjeta, /Hoy llevas 0 de 1 Falta Anotar mis gastos\.$/);
-  await p.locator('.modulo-finanzas').getByRole('button', { name: 'Anotar' }).tap();
+  const suCelda = celda(p, 'habitos');
+  await dice(suCelda, 'Hábitos 0 de 1');
+  await tocar('Anotar');
+  await tocar('Un gasto');
   await teclear('45000');
   await p.getByRole('group', { name: 'Categoría' }).getByRole('button').first().tap();
   await tocar('Anotar gasto');
   await sinHoja();
   await tocar('Volver a Inicio');
-  await dice(tarjeta, /Hoy llevas 1 de 1 ¡Todo listo por hoy!$/);
+  await dice(suCelda, 'Hábitos 1 de 1');
   await p.getByRole('checkbox', { name: 'Anotar mis gastos' }).tap();
   await aviso('Este se marcó solo');
   await p.waitForTimeout(100);
@@ -266,13 +267,14 @@ prueba('anotar en Finanzas marca el día, también si se ve desde Inicio', { dat
 });
 
 prueba('desde Inicio se marca sin entrar, y si son muchos salen primero los que faltan', { habitos: habitos('hoy') }, async ({ p, tocar }) => {
-  const tarjeta = p.locator('.tarjeta-modulo.modulo-habitos');
-  await dice(tarjeta, 'Hábitos Hoy llevas 3 de 5 Faltan Tomar agua y Leer 20 minutos.');
-  const alto = await tarjeta.evaluate((e) => e.offsetHeight);
+  const suCelda = celda(p, 'habitos');
+  const hoy = p.locator('.lo-de-hoy');
+  await dice(suCelda, 'Hábitos 3 de 5');
+  const alto = await hoy.evaluate((e) => e.offsetHeight);
   await p.getByRole('checkbox', { name: 'Leer 20 minutos' }).tap();
-  await dice(tarjeta, 'Hábitos Hoy llevas 4 de 5 Falta Tomar agua.');
+  await dice(suCelda, 'Hábitos 4 de 5');
   igual(await p.locator('.cabeza h1').innerText().then((t) => t !== 'Hábitos'), true, 'se entró al módulo');
-  igual(await tarjeta.evaluate((e) => e.offsetHeight), alto, 'la tarjeta se encogió debajo del dedo');
+  igual(await hoy.evaluate((e) => e.offsetHeight), alto, 'lo de hoy se encogió debajo del dedo');
   await p.getByRole('button', { name: /^Tomar agua: 5 de 8/ }).tap();
   await p.getByRole('button', { name: /^Tomar agua: 6 de 8/ }).waitFor();
   igual((await suyo(p, 'Tomar agua')).hechos[HOY], 6);
@@ -281,11 +283,11 @@ prueba('desde Inicio se marca sin entrar, y si son muchos salen primero los que 
   for (const [i, nombre] of ['Meditar', 'Estirar'].entries()) d.habitos.push({ ...structuredClone(d.habitos[4]), id: `x-${i}`, nombre, forma: 'cinco', color: 'turquesa' });
   await sembrar(p, { habitos: d });
   await p.reload();
-  await dice(tarjeta, /Hoy llevas 3 de 7 Faltan Tomar agua, Leer 20 minutos y 2 más\. \+3$/);
+  await dice(suCelda, 'Hábitos 3 de 7');
   const marcas = p.locator('.h-marcas button');
   igual(await marcas.evaluateAll((l) => l.map((b) => b.getAttribute('aria-label').split(':')[0])), ['Tomar agua', 'Leer 20 minutos', 'Meditar', 'Estirar', 'Ver 3 más']);
   await p.getByRole('checkbox', { name: 'Meditar' }).tap();
-  await dice(tarjeta, /Hoy llevas 4 de 7/);
+  await dice(suCelda, 'Hábitos 4 de 7');
   igual(await marcas.count(), 5);
   await tocar('Ver 3 más');
   await p.getByRole('heading', { name: 'Hábitos', exact: true }).waitFor();
@@ -398,7 +400,7 @@ prueba('el jardín: la matera del mes y las de antes, cada una con lo suyo', { .
   await atras();
   await dice(frente(p), /^Hoy llevas/);
   await atras();
-  await p.locator('.tarjeta-modulo.modulo-habitos').waitFor();
+  await celda(p, 'habitos').waitFor();
 });
 
 prueba('al empezar un mes, la matera de antes ya está en la repisa', { ...enFecha('2027-01-02'), habitos: ejemploHabitos(VIERNES, { como: 'todo' }) }, async ({ p, tocar, sinHoja }) => {

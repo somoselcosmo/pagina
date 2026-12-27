@@ -5,25 +5,21 @@ import { useCajon } from '../base/cajon';
 import { copiaAtrasada, ultimoCambio, useDatosDeAqui } from '../base/copia';
 import { nombreDia, sumarDias } from '../base/fechas';
 import { instalar, useInstalar } from '../base/instalar';
+import { useCapa } from '../base/useCapa';
 import { useHoy } from '../base/useHoy';
-import { MODULOS, type IdModulo } from '../modulos/catalogo';
+import { modulo, MODULOS, type IdModulo } from '../modulos/catalogo';
 import Personaje from '../modulos/dibujos/Personaje';
-import type { PropsTarjeta } from '../modulos/ficha';
-import { usePaquete } from '../modulos/paquetes';
+import type { Puerta } from '../modulos/ficha';
+import { usePaquetes } from '../modulos/paquetes';
 import Campana from '../piezas/Campana';
-import FaltaBajar from '../piezas/FaltaBajar';
-import Icono from '../piezas/Icono';
 import Recado from '../piezas/Recado';
 import { useCopia } from '../piezas/useCopia';
+import HojaPuertas from './inicio/HojaPuertas';
+import LoDeHoy from './inicio/LoDeHoy';
+import Panal from './inicio/Panal';
 
 /** Los dibujos de cuando todavía no hay nada. Son ocho y ahí se quedan, aunque después haya más módulos. */
 const DE_MUESTRA = MODULOS.slice(0, 8);
-
-/** Lo que se ve de cada módulo sin entrar. */
-function Tarjeta({ id, ...props }: { id: IdModulo } & PropsTarjeta) {
-  const p = usePaquete(id);
-  return p ? <p.Tarjeta {...props} /> : <FaltaBajar id={id} />;
-}
 
 interface Props {
   alAbrir: (id: IdModulo, vista?: string) => void;
@@ -34,21 +30,50 @@ interface Props {
 }
 
 export default function Inicio({ alAbrir, alAnotar, alIrATienda, alTraer }: Props) {
-  const a = useCajon(ajustes);
+  const { modulos } = useCajon(ajustes);
   const hoy = useHoy();
-  const vacio = a.modulos.length === 0;
+  const vacio = modulos.length === 0;
+  const paquetes = usePaquetes(modulos);
+  const [entra, setEntra] = useState<{ a: IdModulo; puertas: Puerta[] } | null>(null);
+  const entrar = (id: IdModulo) => {
+    const puertas = paquetes.get(id)?.puertas?.(modulo(id).cajon.valor()) ?? [];
+    if (puertas.length) setEntra({ a: id, puertas });
+    else alAbrir(id);
+  };
+  const [ordenando, setOrdenando] = useState(false);
+  useCapa(ordenando, 'hoja', () => setOrdenando(false));
   return (
     <>
       <header className="cabeza cabeza-inicio">
         <h1>{nombreDia(hoy)}</h1>
-        <Campana estrena={vacio} />
+        {ordenando ? (
+          <button type="button" className="boton boton-corto" onClick={() => setOrdenando(false)}>
+            Listo
+          </button>
+        ) : (
+          <Campana estrena={vacio} />
+        )}
       </header>
-      <main className="contenido pila">
+      <main className="contenido pila inicio">
         <AvisoInstalar />
         <AvisoCopia hoy={hoy} />
-        {a.modulos.map((id) => (
-          <Tarjeta key={id} id={id} hoy={hoy} alAbrir={() => alAbrir(id)} alAbrirEn={(vista) => alAbrir(id, vista)} alAnotar={() => alAnotar(id)} />
-        ))}
+        {!vacio && (
+          <>
+            <LoDeHoy hoy={hoy} modulos={modulos} quieto={ordenando} alAbrir={alAbrir} alAnotar={alAnotar} />
+            <Panal hoy={hoy} ordenando={ordenando} alOrdenar={() => setOrdenando(true)} alAbrir={entrar} alIrATienda={alIrATienda} />
+          </>
+        )}
+        {ordenando ? (
+          <p className="ordena-ayuda" role="status">
+            Arrastra cada celda a donde la quieras. También puedes tocar una y después el sitio.
+          </p>
+        ) : (
+          modulos.length > 1 && (
+            <button type="button" className="enlace cambiar-orden" onClick={() => setOrdenando(true)}>
+              Cambiar el orden
+            </button>
+          )
+        )}
         {vacio && (
           <section className="tarjeta comienzo">
             <div className="comienzo-dibujos">
@@ -66,15 +91,18 @@ export default function Inicio({ alAbrir, alAnotar, alIrATienda, alTraer }: Prop
             </button>
           </section>
         )}
-        {!vacio && a.modulos.length < MODULOS.length && (
-          <button type="button" className="hueco" onClick={alIrATienda}>
-            <span className="ficha">
-              <Icono nombre="mas" tamano={22} grosor={2.4} />
-            </span>
-            Agregar otro módulo
-          </button>
-        )}
       </main>
+      {entra && (
+        <HojaPuertas
+          de={entra.a}
+          puertas={entra.puertas}
+          alCerrar={() => setEntra(null)}
+          alEntrar={(vista) => {
+            setEntra(null);
+            alAbrir(entra.a, vista);
+          }}
+        />
+      )}
     </>
   );
 }

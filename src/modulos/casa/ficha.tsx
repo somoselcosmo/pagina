@@ -22,6 +22,8 @@ export const ficha: Ficha<DatosCasa, Descartados> = {
     'Lo que costó, también en Finanzas con un toque, si la tienes',
   ],
   guarda: 'Lo que hay en tu casa, cuándo se hizo cada cosa, quién la hizo y cuánto costó, y los teléfonos y las garantías que anotes. Se queda en tu celular.',
+  anota: 'Algo de la casa',
+  sello: 'casa',
 
   Dibujo: ({ aLapiz, parte, veces }) => (aLapiz ? <Casita parte={parte} /> : <Casita cara="feliz" veces={veces} />),
   forma: '300 / 300',

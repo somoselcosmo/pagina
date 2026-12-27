@@ -22,11 +22,13 @@ export const ficha: Ficha<DatosAnimo, Descartados> = {
     'Una cortina para que nadie más vea tu cielo en Inicio',
   ],
   guarda: 'Cómo estaba tu cielo cada vez que lo marcaste, a qué hora, qué lo trajo y lo que escribas. Se queda en tu celular y lo puedes borrar cuando quieras. Los otros módulos no lo pueden ver; El almanaque sí, pero solo si tú lo prendes allá.',
+  anota: 'Cómo me siento',
+  sello: 'cometa',
 
   Dibujo: ({ aLapiz, parte, veces }) => (aLapiz ? <Cometa clima="despejado" cola={DE_TODOS} parte={parte} /> : <Cometa clima="sol" cola={DE_TODOS} veces={veces} />),
   forma: '260 / 400',
-  // Con la cortina cerrada no sale volando: se vería la cara que tiene hoy.
-  dibujoAfuera: '.cometa:not([data-cerrada] *)',
+  // Con la cortina cerrada no hay cometa en Inicio, y no sale volando: se vería la cara que tiene hoy.
+  dibujoAfuera: '.cometa',
   dibujoAdentro: '.a-vuela .cometa',
 
   codigo: () => import('./paquete-animo'),

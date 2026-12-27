@@ -5,7 +5,7 @@
  */
 import { readFile } from 'node:fs/promises';
 import { comoAvocado, ejemplo, ejemploComida, habitoDelAgua } from '../ejemplo.mjs';
-import { abierta, ALIMENTOS, cierto, correr, girar, guardado, HOY, igual, prueba as probar, sembrar, texto } from './ayuda.mjs';
+import { abierta, alimentacionAbierta, ALIMENTOS, celda, cierto, correr, girar, guardado, HOY, igual, prueba as probar, sembrar, texto } from './ayuda.mjs';
 
 const comida = ejemploComida(HOY, ALIMENTOS);
 const lleno = { comida, habitos: habitoDelAgua(HOY) };
@@ -35,11 +35,11 @@ const kcalDe = (registros, fecha = HOY) => registros.filter((r) => r.fecha === f
 const ir = (p, n) => p.locator('#root nav').getByRole('button', { name: n, exact: true }).tap();
 const abrir = async ({ p, tocar }) => {
   await tocar('Abrir Alimentación');
-  await p.locator('#root .app, #root .bienvenida').first().waitFor();
+  await alimentacionAbierta(p);
 };
 /** Se ve Inicio, y de Avocado no queda nada. */
 const enInicio = async (p) => {
-  await p.locator('#t-alimentacion').waitFor();
+  await celda(p, 'alimentacion').waitFor();
   igual(await p.locator('#root').count(), 0, 'Avocado sigue puesto');
 };
 /** [Comido, Meta], como salen a los lados del aguacate. */
@@ -117,7 +117,8 @@ prueba('después de poner los datos, la meta sale sola y el aguacate se llena co
 
 prueba('la primera vez empieza por la bienvenida, y salirse antes de terminar no deja nada', { ajustes: { ...nuevo.ajustes, modulos: ['alimentacion', 'habitos'] }, habitos: habitoDelAgua(HOY) }, async (t) => {
   const { p, tocar, opcion } = t;
-  await tocar('Anotar'); // sin perfil, también empieza por la bienvenida
+  await tocar('Anotar');
+  await tocar('Una comida'); // sin perfil, también empieza por la bienvenida
   await p.getByRole('heading', { name: 'Avocado' }).waitFor();
   await tocar('Crear mi perfil');
   await p.getByRole('textbox', { name: 'Tu nombre' }).fill('Lucía');
@@ -135,21 +136,20 @@ prueba('la primera vez empieza por la bienvenida, y salirse antes de terminar no
   await esperar(p, (d) => d?.agua[HOY] === 250, 'el agua');
   await p.goBack();
   await enInicio(p);
-  cierto((await texto(p.locator('.modulo-alimentacion'))).includes(`Te quedan ${redondo(META)} kcal. Agua: 1 de 8 vasos.`), 'la tarjeta de Inicio no dice lo mismo');
+  igual(await texto(celda(p, 'alimentacion')), 'Alimentación 0 kcal');
 });
 
-prueba('la tarjeta de Inicio dice las mismas calorías que el aguacate de adentro', lleno, async (t) => {
+prueba('la celda de Inicio dice las mismas calorías que se ven adentro', lleno, async (t) => {
   const { p } = t;
   const [uno] = comida.registros;
   // Con décimas, que es donde el redondeo puede dar uno más o uno menos. Y pasado de la meta.
   for (const kcal of [700.4, 700.5, 700.6, 3000.4]) {
     await sembrar(p, { alimentacion: { ...comida, registros: [{ ...uno, fecha: HOY, kcal }] } });
-    await p.locator('.modulo-alimentacion .cifra', { hasText: Math.round(kcal).toLocaleString('es-CO') }).waitFor();
-    const [, dice] = (await texto(p.locator('.modulo-alimentacion'))).match(/(Te quedan [\d.]+|[\d.]+ kcal por encima)/);
+    await p.locator('#dato-alimentacion', { hasText: `${redondo(kcal)} kcal` }).waitFor();
+    const pasado = await celda(p, 'alimentacion').locator('.aguacate.pasado').count();
     await abrir(t);
-    const adentro = await p.locator('.medidor svg').getAttribute('aria-label');
-    igual(dice.match(/[\d.]+/)[0], adentro.match(/[\d.]+/)[0], `con ${kcal} kcal`);
-    igual(dice.startsWith('Te quedan'), adentro.startsWith('Te quedan'));
+    igual(await texto(p.locator('.resumen-valor').first()), redondo(kcal), `con ${kcal} kcal`);
+    igual(pasado > 0, !(await p.locator('.medidor svg').getAttribute('aria-label')).startsWith('Te quedan'));
     await p.goBack();
     await enInicio(p);
   }
@@ -244,7 +244,7 @@ prueba('«atrás» cierra una cosa a la vez, y desde Hoy vuelve a Inicio', lleno
   await enInicio(p);
   await tocar('Tienda');
   await p.goBack();
-  await p.locator('#t-alimentacion').waitFor();
+  await celda(p, 'alimentacion').waitFor();
 });
 
 // El «atrás» de Playwright no se salta nada; el de Chrome y Brave se salta lo que la app agrega sin un toque, y se sale.
@@ -274,13 +274,14 @@ prueba('varios «atrás» seguidos, sin tocar nada, llegan hasta Inicio: la app 
   await tocar('Movimientos');
   await tocar('Anotar');
   await atras(3);
-  await p.locator('#t-finanzas').waitFor();
+  await celda(p, 'finanzas').waitFor();
   // En Inicio ya no queda ninguno: el siguiente «atrás» sale de la app, sin toques perdidos.
   igual(await p.evaluate(() => history.state?.guardia ?? 0), 0);
 });
 
 prueba('«Anotar», en Inicio, abre de una vez la comida de esta hora', lleno, async ({ p, tocar }) => {
   await tocar('Anotar');
+  await tocar('Una comida');
   await p.getByRole('heading', { name: /^Agregar (al desayuno|al almuerzo|a la cena|a los snacks)$/ }).waitFor();
   await p.locator('.boton-rapido').first().tap();
   await tocar('Listo');

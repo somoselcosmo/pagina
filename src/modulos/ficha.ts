@@ -1,7 +1,8 @@
-import type { ComponentType } from 'react';
+import type { ComponentType, ReactNode } from 'react';
 import type { Cajon } from '../base/cajon';
 import type { Comparte, Recibe } from './asuntos';
 import type { IdModulo } from './catalogo';
+import type { NombreIcono } from '../piezas/Icono';
 
 /*
  * Lo que la app necesita saber de un módulo. Cada uno lo dice en su ficha (src/modulos/<módulo>/ficha.tsx) y el
@@ -9,19 +10,64 @@ import type { IdModulo } from './catalogo';
  * Los pasos para agregar uno están en notas/16-un-modulo-nuevo.md.
  */
 
-/** Lo que se baja al agregar el módulo (paquete-<módulo>.ts). */
-export interface Paquete {
+/** Lo que se baja al agregar el módulo (paquete-<módulo>.ts). D son sus datos. */
+export interface Paquete<D = unknown> {
   Pantalla: ComponentType<PropsPantalla>;
-  Tarjeta: ComponentType<PropsTarjeta>;
+  /** Lo de adentro de su celda en el panal de Inicio, con src/piezas/EnCelda.tsx */
+  Celda: ComponentType<PropsInicio>;
+
+  // ---------- En «Lo de hoy» ----------
+  /** Lo que falta hoy, de lo más urgente a lo menos. Lo que ya se hizo no va. `ahora` es la hora: '15:00' */
+  paraHoy?(d: D, hoy: string, ahora: string): Pendiente<D>[];
+  /** Devuelve solo lo que cambió: con esto se deshace lo que se resolvió desde Inicio */
+  sinCambio?(ahora: D, antes: D, despues: D): D;
+  /** Lo que se marca de un toque, en un renglón debajo de lo demás */
+  Marcas?: ComponentType<PropsMarcas>;
+  /** Lo que se dice si solo falta eso. '' si no falta nada */
+  porMarcar?(d: D, hoy: string): string;
+
+  /** Si hay más de una forma de entrar, Inicio pregunta por cuál. Vacío: se entra como siempre */
+  puertas?(d: D): Puerta[];
 }
 
-/** Lo que se ve de un módulo en Inicio. */
-export interface PropsTarjeta {
+export interface PropsInicio {
   hoy: string;
+}
+export interface PropsMarcas extends PropsInicio {
   alAbrir: () => void;
-  /** Derecho a una de sus vistas. Al salir se vuelve a Inicio */
-  alAbrirEn: (vista: string) => void;
-  alAnotar: () => void;
+}
+
+/** Algo que falta hoy. Se resuelve ahí mismo, con `hacer`, o se va a donde se hace, con `ir`. */
+export interface Pendiente<D = unknown> {
+  /** No se repite dentro de su módulo */
+  id: string;
+  que: string;
+  /** Lo que ayuda a decidir: cuánta plata, a qué hora, desde cuándo */
+  dato?: ReactNode;
+  /** 'HH:MM', si es a una hora */
+  hora?: string;
+  /** Está pasando ahora: va de primero */
+  ya?: true;
+  /** Es de mañana, y conviene saberlo hoy: va de último */
+  deManana?: true;
+  /** No va bien: se dice en rojo */
+  mal?: true;
+  /** Lo escribió la persona: en vez del sello del módulo lleva un lápiz */
+  aLapiz?: true;
+  /** Lo que dice el botón */
+  boton: string;
+  hacer?(d: D): D;
+  /** Lo que se dice al quedar hecho */
+  aviso?: string;
+  /** A qué vista va, o directo a anotar. `antes` deja algo abierto para cuando llegue */
+  ir?: { vista?: string; anotar?: true; antes?: () => void };
+}
+
+export interface Puerta {
+  texto: string;
+  dice: string;
+  /** Si no se dice, por la entrada de siempre */
+  vista?: string;
 }
 
 export interface PropsPantalla {
@@ -77,6 +123,12 @@ export interface Ficha<D = unknown, X = unknown> {
   hace: readonly string[];
   /** Qué datos guarda, dicho claro antes de agregarlo */
   guarda: string;
+
+  // ---------- En Inicio ----------
+  /** Lo que se anota en él, como uno lo diría: «Un gasto». Sale al tocar Anotar */
+  anota: string;
+  /** El dibujo de su sello, en «Lo de hoy» y en El almanaque. Su tinta está en sellos.css */
+  sello: NombreIcono;
 
   // ---------- El dibujo ----------
   Dibujo: ComponentType<PropsDibujo>;

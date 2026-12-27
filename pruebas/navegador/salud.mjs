@@ -1,6 +1,6 @@
 /* Salud en un celular simulado: anotar, el cronómetro, medirse, y lo que comparte con Alimentación, Hábitos y El almanaque. */
 import { ejemploAlmanaque, ejemploComida, ejemploHabitos, ejemploSalud } from '../ejemplo.mjs';
-import { ALIMENTOS, arrastrar, cierto, correr, dice, enFecha, guardado, igual, prueba, texto } from './ayuda.mjs';
+import { ALIMENTOS, arrastrar, celda, cierto, correr, dice, enFecha, guardado, igual, paraHoy, prueba, texto } from './ayuda.mjs';
 
 const SABADO = '2026-12-26';
 const lleno = ejemploSalud(SABADO);
@@ -12,7 +12,7 @@ const deHoy = async (p) => (await suyo(p)).movs.filter((m) => m.fecha === SABADO
 const secciones = (p) => p.getByRole('navigation', { name: 'Secciones de Salud' });
 const ir = (p, n) => secciones(p).getByRole('button', { name: n, exact: true }).tap();
 const grande = (p) => p.locator('.contenido .sa-respuesta');
-const tarjeta = (p, de = 'salud') => p.locator(`.tarjeta-modulo.modulo-${de}`);
+const suCelda = (p, de = 'salud') => celda(p, de);
 const cuanto = (p) => p.locator('.hoja .sa-masmenos b');
 const encima = (p) => p.locator('.sa-encima');
 
@@ -21,7 +21,7 @@ prueba('la primera vez: se agrega en la Tienda, se anota lo de hoy y sale en Ini
   await tocar('Agregar Salud');
   await aviso('Salud ya está en Inicio');
   await tocar('Inicio');
-  await dice(tarjeta(p), /^Salud Esta semana 0 de 150 min Mídete hoy y en un mes sabes si estás en mejor forma\. Anotar Abrir$/);
+  await dice(suCelda(p), 'Salud 0 min');
   await tocar('Abrir Salud');
   await dice(grande(p), 'Todavía no sé');
   await tocar('Anotar lo que me moví hoy');
@@ -35,11 +35,11 @@ prueba('la primera vez: se agrega en la Tienda, se anota lo de hoy y sale en Ini
   // Con una sola semana no hay con qué comparar.
   igual(await p.getByRole('heading', { name: 'Semana por semana' }).count(), 0);
   await tocar('Volver');
-  await dice(tarjeta(p), /^Salud Esta semana 30 de 150 min/);
+  await dice(suCelda(p), 'Salud 30 min');
 });
 
 prueba('se anota desde Inicio: qué, cuánto, qué tan duro y cuándo. Se corrige, se borra y se deshace', DE_HOY, async ({ p, tocar, boton, aviso, sinHoja, escoger }) => {
-  await tarjeta(p).getByRole('button', { name: 'Anotar' }).tap();
+  await tocar('Anotar');
   await p.getByRole('dialog', { name: '¿Qué hiciste?' }).waitFor();
   await tocar('Nadar');
   await tocar('Sumar 5 minutos');
@@ -122,8 +122,8 @@ prueba('el cronómetro sigue aunque se salga de ahí o se cierre la app', { salu
   await dice(p.locator('.sa-vas'), /^Bici: vas en 12:\d\d$/);
   await p.clock.fastForward('13:00');
   await p.goto(url);
-  await dice(tarjeta(p).locator('> p'), /^Bici: vas en 25:\d\d$/);
-  await tocar('Ver el cronómetro');
+  await dice(paraHoy(p), /^Bici Vas en 25:\d\d Ver$/);
+  await tocar('Ver: Bici');
   await tocar('Terminar');
   await aviso('Montaste en bici 25 minutos');
   igual((await deHoy(p)).at(-1), ['bici', 25]);
@@ -249,7 +249,7 @@ prueba('la meta de la semana se cambia, y se ve en la carrera y en Inicio', DE_H
   await sinHoja();
   await dice(p.locator('.contenido > .sa-bajo').first(), 'Esta semana. Te faltan 10 para la meta. Cambiar la meta');
   await tocar('Volver');
-  await dice(tarjeta(p), /^Salud Esta semana 190 de 200 min/);
+  await dice(suCelda(p), 'Salud 190 min');
 });
 
 prueba('una semana se abre, y ahí se anota lo que faltó', DE_HOY, async ({ p, tocar, aviso, sinHoja }) => {
@@ -265,33 +265,35 @@ prueba('una semana se abre, y ahí se anota lo que faltó', DE_HOY, async ({ p, 
   await sinHoja();
 });
 
-prueba('Alimentación tiene en cuenta los días que de verdad me moví: se contesta en su tarjeta o en Salud', { ...DE_HOY, comida }, async ({ p, tocar, aviso, boton }) => {
+prueba('Alimentación tiene en cuenta los días que de verdad me moví: Inicio lo dice, y se contesta en Salud', { ...DE_HOY, comida }, async ({ p, tocar, aviso, boton }) => {
   const suya = async () => {
     const { cuerpo, nivelVisto } = await guardado(p, 'alimentacion');
     return [cuerpo.actividad, nivelVisto ?? ''];
   };
-  await dice(tarjeta(p, 'alimentacion'), /Dijiste que te movías 1 o 2 días por semana\. En las últimas cuatro semanas fueron 2, 3, 4 y 4\. Puedes comer un poco más\. Subir mi meta a 2\.062 kcal Dejarla en 1\.829/);
+  const noCuadra = paraHoy(p, 'Tu meta de comida');
+  await dice(noCuadra, 'Tu meta de comida ya no cuadra Te mueves más de lo que dijiste Ver');
+  await tocar('Ver: Tu meta de comida ya no cuadra');
+  await dice(p.locator('.sa-comida'), /^Tu comida lo tiene en cuenta Hoy te moviste 40 minutos\. Ya está en tu meta\. En Alimentación dijiste que te movías 1 o 2 días por semana\. .*2, 3, 4 y 4/);
   await tocar('Subir mi meta a 2.062 kcal');
   await aviso('Tu meta de comida subió a 2.062 kcal');
-  await dice(tarjeta(p, 'alimentacion'), /Te quedan 1\.073 kcal\. .*Hoy te moviste 40 minutos\. Ya está en tu meta\./);
+  await dice(p.locator('.sa-comida'), /Hoy te moviste 40 minutos\. Ya está en tu meta\./);
   igual(await suya(), ['moderado', SABADO]);
   await tocar('Deshacer');
   await boton('Subir mi meta a 2.062 kcal').waitFor();
   igual(await suya(), ['ligero', '']);
-  // En Salud, lo mismo. Si contesta que la deja, no vuelve a preguntar por un tiempo.
-  await tocar('Abrir Salud');
-  await ir(p, 'Moverme');
-  await dice(p.locator('.sa-comida'), /^Tu comida lo tiene en cuenta En Alimentación dijiste que te movías 1 o 2 días por semana\./);
+  // Si contesta que la deja, no vuelve a preguntar por un tiempo.
   await tocar('Dejarla en 1.829');
   await aviso('Tu meta de comida sigue en 1.829 kcal');
   await dice(p.locator('.sa-comida'), /Tu meta es de 1\.829 kcal y cuenta con que te mueves 1 o 2 días por semana\. Si eso cambia, aquí te aviso\.$/);
   igual(await suya(), ['ligero', SABADO]);
   await tocar('Volver');
-  igual(await tarjeta(p, 'alimentacion').getByRole('button', { name: /^Subir/ }).count(), 0);
+  await suCelda(p).waitFor();
+  igual(await noCuadra.count(), 0);
 });
 
 prueba('una semana vacía no cuenta como quieta hasta preguntar', { ...DE_HOY, salud: { ...lleno, movs: lleno.movs.filter((m) => m.fecha < '2026-12-07' || m.fecha > '2026-12-13') }, comida }, async ({ p, tocar, aviso }) => {
-  igual(await tarjeta(p, 'alimentacion').getByRole('button', { name: /^Subir/ }).count(), 0);
+  await suCelda(p).waitFor();
+  igual(await paraHoy(p, 'Tu meta de comida').count(), 0);
   await tocar('Abrir Salud');
   await ir(p, 'Moverme');
   await dice(p.locator('.sa-comida'), /De la semana del 7 de diciembre no hay nada\. ¿No te moviste, o no lo anotaste\? No me moví No lo anoté$/);
@@ -301,7 +303,8 @@ prueba('una semana vacía no cuenta como quieta hasta preguntar', { ...DE_HOY, s
 });
 
 prueba('si la meta de comida se puso a mano, no se toca ni se propone nada', { ...DE_HOY, comida: { ...comida, metaKcal: 2000 } }, async ({ p, tocar }) => {
-  await dice(tarjeta(p, 'alimentacion'), /Hoy te moviste 40 minutos\. Hoy: ajiaco/);
+  await suCelda(p).waitFor();
+  igual(await paraHoy(p, 'Tu meta de comida').count(), 0);
   await tocar('Abrir Salud');
   await ir(p, 'Moverme');
   igual(await p.locator('.sa-comida').count(), 0);
@@ -337,16 +340,17 @@ prueba('el hábito de hacer ejercicio se marca en Hábitos o en Salud, y es una 
   await aviso('Este se corrige en Salud, donde lo anotaste.');
   // Desde Salud también se marca.
   await atras();
-  await tarjeta(p).getByRole('button', { name: 'Anotar' }).tap();
+  await tocar('Anotar');
+  await tocar('Un ejercicio');
   await tocar('Nadar');
   await tocar(/^Anotar \d+ min$/);
   await sinHoja();
   await tocar('Volver');
-  await dice(tarjeta(p, 'habitos'), /Hoy llevas 2 de 2/);
+  await dice(suCelda(p, 'habitos'), 'Hábitos 2 de 2');
 });
 
 prueba('El almanaque dice cuándo toca medirse, y lo que se hizo queda tachado', { ...enFecha('2027-01-26'), salud: lleno, almanaque: ejemploAlmanaque(SABADO) }, async ({ p, tocar }) => {
-  await dice(tarjeta(p).locator('> p'), 'Hoy te toca medirte otra vez.');
+  await dice(paraHoy(p, 'Medirme'), 'Medirme otra vez Te toca hoy Medirme');
   await tocar('Abrir El almanaque');
   await p.getByText('Medirme otra vez').first().waitFor();
 });
@@ -364,7 +368,7 @@ prueba('«atrás» cierra una cosa a la vez y vuelve a Cómo voy antes de salir'
   await atras();
   igual(await secciones(p).locator('[aria-current]').innerText(), 'Cómo voy');
   await atras();
-  await tarjeta(p).waitFor();
+  await suCelda(p).waitFor();
 });
 
 prueba('con el movimiento apagado se ve todo, quieto', { ...DE_HOY, quieto: true }, async ({ p, tocar }) => {

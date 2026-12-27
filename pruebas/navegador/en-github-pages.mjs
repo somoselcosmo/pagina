@@ -7,7 +7,7 @@
 import { existsSync } from 'node:fs';
 import { ejemplo, ejemploComida } from '../ejemplo.mjs';
 import { servir } from '../servidor.mjs';
-import { ALIMENTOS, cierto, correr, danar, guardado, guardarApp, HOY, igual, prueba, sembrar } from './ayuda.mjs';
+import { ALIMENTOS, celda, cierto, correr, danar, guardado, guardarApp, HOY, igual, prueba, sembrar } from './ayuda.mjs';
 
 const dist = process.env.CARPETA ?? 'dist';
 const datos = ejemplo(HOY);
@@ -83,7 +83,7 @@ if (existsSync(vieja)) {
     igual(await danar(p, /assets\/index-.*\.js/, '<!doctype html>'), 1);
     await p.reload();
     await Promise.all([p.waitForEvent('load'), tocar('Bajar otra vez')]);
-    await p.locator('#t-finanzas').waitFor();
+    await celda(p, 'finanzas').waitFor();
     await guardarApp(p);
     igual(await guardadas(p), LAS_DOS);
     igual(await p.evaluate(() => localStorage.getItem('mis-finanzas-v1')), JSON.stringify(datos));
@@ -103,14 +103,14 @@ if (existsSync(vieja)) {
     igual((await guardadas(p)).listas, ['mis-finanzas-v1'], 'Mis Finanzas ya no borra lo de las demás');
     // Al abrirla se da cuenta y lo vuelve a guardar.
     await p.goto(`${s.url}/`);
-    await p.locator('#t-finanzas').waitFor();
+    await celda(p, 'finanzas').waitFor();
     await guardarApp(p);
     igual(await guardadas(p), LAS_DOS);
     igual(await p.locator('.version-nueva').count(), 0);
     await s.cerrar();
     await contexto.setOffline(true);
     await p.goto(`${s.url}/`);
-    await p.locator('#t-alimentacion').waitFor();
+    await celda(p, 'alimentacion').waitFor();
     igual([(await guardado(p, 'finanzas')).movimientos.length, (await guardado(p, 'alimentacion')).registros.length], [datos.movimientos.length, comida.registros.length]);
     cierto(await p.evaluate(() => document.fonts.check('700 16px "Nunito App"')), 'falta la letra');
   });

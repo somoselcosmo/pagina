@@ -5,6 +5,7 @@ import deAvocado from '../src/modulos/alimentacion/avocado/estilos.css?raw';
 import deCocina from '../src/modulos/alimentacion/cocina/cocina.css?raw';
 import porFuera from '../src/modulos/alimentacion/porFuera.css?raw';
 import papel from '../src/modulos/almanaque/estilos/papel.css?raw';
+import sellos from '../src/modulos/sellos.css?raw';
 import { CIELOS } from '../src/modulos/almanaque/paisajes';
 import deAlmanaque from '../src/modulos/almanaque/porFuera.css?raw';
 import deAnimo from '../src/modulos/animo/porFuera.css?raw';
@@ -210,20 +211,23 @@ for (const [tema, colores] of [['claro', grafitoClaro], ['oscuro', grafitoOscuro
 
 // ---------- El almanaque ----------
 
-const QUIENES = ['finanzas', 'alimentacion', 'mercado', 'habitos', 'animo', 'casa', 'estanteria', 'salud'];
+const QUIENES = ['finanzas', 'alimentacion', 'mercado', 'habitos', 'animo', 'casa', 'almanaque', 'estanteria', 'salud', 'yo'];
 /** Cómo queda un color encima de otro, si solo tapa una parte. */
 const mezcla = (a: string, b: string, parte: number) => `#${[1, 3, 5].map((i) => Math.round(parseInt(a.slice(i, i + 2), 16) * parte + parseInt(b.slice(i, i + 2), 16) * (1 - parte)).toString(16).padStart(2, '0')).join('')}`;
 /** La tinta con que cada módulo pone su sello: sobre el papel, o por fuera de él. */
-const tintas = (desde: string) => Object.fromEntries(QUIENES.map((de) => [`tinta-de-${de}`, bloque(papel, `${desde} [data-de='${de}'] {`).s]));
-const cartonClaro: Colores = { ...claro, ...bloque(deAlmanaque, '.modulo-almanaque {'), ...bloque(papel, '.modulo-almanaque {'), ...tintas('\n.modulo-almanaque') };
+const tintas = (cual: 's' | 's-noche') => Object.fromEntries(QUIENES.map((de) => [`tinta-de-${de}`, bloque(sellos, `\n[data-de='${de}'] {`)[cual]]));
+const cartonClaro: Colores = { ...claro, ...bloque(deAlmanaque, '.modulo-almanaque {'), ...bloque(papel, '.modulo-almanaque {'), ...tintas('s') };
 const cartonOscuro: Colores = { ...cartonClaro, ...oscuro, ...bloque(deAlmanaque, ":root[data-tema='oscuro'] .modulo-almanaque {"), ...bloque(papel, ":root[data-tema='oscuro'] .modulo-almanaque {") };
 const DE_TINTA = QUIENES.map((de) => `tinta-de-${de}`);
 const EN_EL_PAPEL: Pares = ['tinta', 'tinta-2', 'roja', 'grafito', 'grafito-2', ...DE_TINTA].map((x) => [x, 'papel']);
 for (const [tema, colores] of [['claro', cartonClaro], ['oscuro', cartonOscuro]] as const) medir(`El almanaque, ${tema}`, colores, [...TEXTOS, ...EN_EL_PAPEL], [...FORMAS, ['vivo', 'panel']]);
-/** Por fuera del papel, en la semana, los sellos y la tarjeta de Inicio. */
+/** Por fuera del papel, en la semana y en los sellos. */
 const POR_FUERA: Pares = ['grafito', 'grafito-2', ...DE_TINTA].flatMap((x): Pares => [[x, 'fondo'], [x, 'panel']]);
 medir('El almanaque, por fuera del papel, claro', cartonClaro, POR_FUERA, []);
-medir('El almanaque, por fuera del papel, oscuro', { ...cartonOscuro, ...bloque(papel, "\n:root[data-tema='oscuro'] .al-afuera {"), ...tintas("\n:root[data-tema='oscuro'] .al-afuera") }, POR_FUERA, []);
+medir('El almanaque, por fuera del papel, oscuro', { ...cartonOscuro, ...bloque(papel, "\n:root[data-tema='oscuro'] .modulo-almanaque .afuera {"), ...tintas('s-noche') }, POR_FUERA, []);
+// Los sellos de «Lo de hoy», en Inicio.
+medir('los sellos en Inicio, claro', { ...claro, ...tintas('s') }, DE_TINTA.map((x) => [x, 'panel']), []);
+medir('los sellos en Inicio, oscuro', { ...claro, ...oscuro, ...tintas('s-noche') }, DE_TINTA.map((x) => [x, 'panel']), []);
 
 describe('contraste en El almanaque', () => {
   it.each(Object.entries(CIELOS))('el título se lee en el cielo del mes %s', (_, { arriba, medio, tinta = '#ffffff' }) => {

@@ -25,6 +25,8 @@ export const ficha: Ficha<DatosAlmanaque, Descartados> = {
   ],
   guarda:
     'Lo que escribas a lápiz y cuándo lo tachas. Para llenar cada hoja mira, sin guardarlo ni cambiarlo, lo que tengas en los otros módulos: los pagos y cuánto gastaste, el menú de la semana, el agua y las comidas, lo que falta en Mercado, lo que toca en La casa, lo que hay que devolver en La estantería, el ejercicio que hiciste, cuándo te mides y qué día tienes una cita en Salud, y cuántos hábitos cumpliste. Escoges cuáles. Lo de Ánimo no lo mira, a no ser que tú lo prendas. Nada de eso sale de tu celular.',
+  anota: 'Algo para un día',
+  sello: 'calendario',
 
   Dibujo: ({ aLapiz, parte, veces }) => (aLapiz ? <Almanaquito dia={EN_LA_TIENDA} parte={parte} /> : <Almanaquito dia={EN_LA_TIENDA} rojo cara="feliz" veces={veces} />),
   forma: '240 / 246',

@@ -10,7 +10,7 @@ import { join, resolve } from 'node:path';
 import { build } from 'vite';
 import { ejemplo, ejemploComida } from '../ejemplo.mjs';
 import { servir } from '../servidor.mjs';
-import { ALIMENTOS, archivosGuardados, cierto, correr, danar, dedos, guardado, guardarApp, HOY, igual, loQueFalta, prueba, sembrar, texto } from './ayuda.mjs';
+import { alimentacionAbierta, ALIMENTOS, archivosGuardados, celda, cierto, correr, danar, dedos, guardado, guardarApp, HOY, igual, loQueFalta, prueba, sembrar, texto } from './ayuda.mjs';
 
 const datos = ejemplo(HOY);
 const comida = ejemploComida(HOY, ALIMENTOS);
@@ -135,7 +135,7 @@ async function abrirDeNuevo(contexto, s, limite = 5000) {
   const q = await contexto.newPage();
   const inicio = Date.now();
   await q.goto(`${s.url}/`, { timeout: limite });
-  await q.locator('#t-finanzas').waitFor({ timeout: limite - (Date.now() - inicio) });
+  await celda(q, 'finanzas').waitFor({ timeout: limite - (Date.now() - inicio) });
   q.setDefaultTimeout(5000);
   return q;
 }
@@ -152,8 +152,6 @@ async function abrirSinInternet(p, contexto, s) {
   await q.locator('.app').waitFor();
   return q;
 }
-/** Avocado ya se ve: la bienvenida, si todavía no hay datos, o el diario. */
-const alimentacionAbierta = (q) => q.locator('#root .bienvenida, #root .resumen').first().waitFor();
 /** Entra a cada módulo y comprueba que abre completo, con sus datos. */
 async function entrarALosDos(q) {
   const { tocar } = dedos(q);
@@ -385,7 +383,7 @@ prueba('si al tocar Actualizar llega otra todavía más nueva, queda en esa', { 
   await tocar('Actualizar');
   await buscarNueva(p);
   await abierta;
-  await p.locator('#t-finanzas').waitFor();
+  await celda(p, 'finanzas').waitFor();
   igual(await versionDe(p), versionEn(pesada));
   igual(await p.locator('.version-nueva').count(), 0);
   await s.cerrar();
@@ -547,14 +545,14 @@ prueba('al traer una copia en un celular nuevo se bajan sus módulos; si no hay 
   await p.getByText('Tus datos ya están aquí').waitFor();
   igual((await guardado(p, 'finanzas')).movimientos.length, datos.movimientos.length);
   await tocar('Ir a Inicio');
-  await p.getByText('Falta bajar Finanzas').waitFor();
-  await p.getByText('Falta bajar Alimentación').waitFor();
+  await p.locator('#dato-finanzas', { hasText: 'Falta bajar' }).waitFor();
+  await p.locator('#dato-alimentacion', { hasText: 'Falta bajar' }).waitFor();
   s.falla = null;
   await contexto.setOffline(true);
   await contexto.setOffline(false); // vuelve el internet
-  await p.locator('#t-finanzas').waitFor();
-  await p.locator('#t-alimentacion').waitFor();
-  igual(await p.getByText(/^Falta bajar/).count(), 0);
+  await celda(p, 'finanzas').waitFor();
+  await celda(p, 'alimentacion').waitFor();
+  igual(await p.getByText('Falta bajar').count(), 0);
   await guardarApp(p);
   await entrarALosDos(await abrirSinInternet(p, contexto, s));
 });
@@ -563,9 +561,11 @@ prueba('si falta un módulo y no hay internet, la app abre, lo dice y los datos 
   const s = await abrir(p, { finanzas: datos, alimentacion: comida });
   cierto((await danar(p, /\/modulos\/finanzas\//)) > 0, 'no había nada que borrar');
   const q = await abrirSinInternet(p, contexto, s);
-  await q.locator('#t-alimentacion').waitFor();
-  await q.getByText('Falta bajar Finanzas').waitFor();
+  await celda(q, 'alimentacion').waitFor();
+  await q.locator('#dato-finanzas', { hasText: 'Falta bajar' }).waitFor();
   igual((await guardado(q, 'finanzas')).movimientos.length, datos.movimientos.length);
+  await dedos(q).tocar('Abrir Finanzas');
+  await q.getByText('Falta bajar Finanzas').waitFor();
   await dedos(q).tocar('Bajar');
   await dedos(q).aviso('No se pudo bajar.');
 });
@@ -575,10 +575,11 @@ prueba('un módulo dañado en el celular se arregla solo', { sinInternet: true, 
   cierto((await danar(p, /\/modulos\/alimentacion\/.*\.js/, '<!doctype html>')) > 0, 'no había nada que dañar');
   await (await contexto.newCDPSession(p)).send('Network.clearBrowserCache'); // que no use una copia buena que tenga en la memoria
   await p.reload();
-  await p.locator('#t-finanzas').waitFor(); // lo demás abre
+  await celda(p, 'finanzas').waitFor(); // lo demás abre
+  await tocar('Abrir Alimentación');
   await tocar('Bajar');
   await p.reload();
-  await p.locator('#t-alimentacion').waitFor();
+  await celda(p, 'alimentacion').waitFor();
   igual((await guardado(p, 'alimentacion')).registros.length, comida.registros.length);
   await s.cerrar();
 });
@@ -594,7 +595,7 @@ prueba('al quitar un módulo se bota lo que pesaba y quedan sus datos', { sinInt
   igual(await guardados(), todos); // mientras se puede deshacer, no se bota
   await p.reload();
   while (await guardados()) await p.waitForTimeout(50);
-  await p.locator('#t-finanzas').waitFor();
+  await celda(p, 'finanzas').waitFor();
   igual((await guardado(p, 'alimentacion')).registros.length, comida.registros.length);
   await tocar('Tienda');
   await tocar('Agregar Alimentación');
@@ -638,7 +639,7 @@ prueba('un módulo pesado no frena la app, y si se corta sigue donde iba', { sin
   const fotos = async () => (await archivosGuardados(p)).filter((x) => x.includes('.webp')).length;
   while ((await fotos()) < 3) await p.waitForTimeout(30);
   await p.reload(); // se cierra la app a mitad de camino
-  await p.locator('#t-finanzas').waitFor();
+  await celda(p, 'finanzas').waitFor();
   const tenia = await fotos();
   cierto(tenia >= 3 && tenia < 8, `tenía ${tenia} de 8 fotos`);
   igual((await guardado(p, 'ajustes')).modulos, ['finanzas']);

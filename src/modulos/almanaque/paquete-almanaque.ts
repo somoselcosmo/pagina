@@ -8,7 +8,9 @@ import './estilos/anotar.css';
 import { vigilarAviso } from './aviso';
 
 export { default as Pantalla } from './Almanaque';
-export { default as Tarjeta } from './TarjetaAlmanaque';
+export { default as Celda } from './CeldaAlmanaque';
+export { sinCambio } from './deshacer';
+export { paraHoy } from './paraHoy';
 
 // Lo que dice el aviso cambia con lo que se haga en cualquier módulo: se mira desde que se abre la app.
 vigilarAviso().catch(console.error);

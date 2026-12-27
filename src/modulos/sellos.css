@@ -1,0 +1,82 @@
+/*
+ * Los sellos: la marca de tinta de cada módulo. Salen en «Lo de hoy», en Inicio, y en las hojas de El almanaque.
+ * `--s` es la tinta sobre el papel o sobre un fondo claro, y `--s-noche`, sobre uno oscuro. El dibujo de cada uno está en
+ * su ficha. Uno que no tenga su tinta aquí va en morado.
+ */
+
+[data-de] {
+  --s: #5a37ac;
+  --s-noche: #c9b6ff;
+}
+
+/* Lo que escribió la persona: a lápiz. */
+[data-de='yo'] {
+  --s: #474552;
+  --s-noche: #e6ddf6;
+}
+
+[data-de='finanzas'] {
+  --s: #2a52b4;
+  --s-noche: #a3bdff;
+}
+
+[data-de='alimentacion'] {
+  --s: #3b701c;
+  --s-noche: #a5d77f;
+}
+
+[data-de='mercado'] {
+  --s: #a8336a;
+  --s-noche: #f5a9cb;
+}
+
+[data-de='habitos'] {
+  --s: #a8481a;
+  --s-noche: #ffb38d;
+}
+
+[data-de='animo'] {
+  --s: #0c6b7a;
+  --s-noche: #8adcea;
+}
+
+[data-de='casa'] {
+  --s: #7d5800;
+  --s-noche: #f3cb5f;
+}
+
+[data-de='almanaque'] {
+  --s: #5a37ac;
+  --s-noche: #c9b6ff;
+}
+
+[data-de='estanteria'] {
+  --s: #59620f;
+  --s-noche: #d3dc74;
+}
+
+[data-de='salud'] {
+  --s: #b3202c;
+  --s-noche: #ff9c94;
+}
+
+.sello {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border: 2.2px solid var(--s);
+  border-radius: 50%;
+  color: var(--s);
+  rotate: var(--giro);
+  /* La tinta no agarra parejo. */
+  mask:
+    radial-gradient(circle at 22% 78%, rgb(0 0 0 / 0.45) 0 7%, transparent 15%) add,
+    radial-gradient(circle at 80% 22%, rgb(0 0 0 / 0.35) 0 5%, #000 16%);
+}
+
+/* Fuera del papel, que es claro de día y de noche. */
+:root[data-tema='oscuro'] .afuera [data-de] {
+  --s: var(--s-noche);
+}

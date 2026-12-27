@@ -1,6 +1,6 @@
 /* La estantería en un celular simulado: poner, mover la cinta, terminar, prestar, dejar, escoger de la pila y buscar. */
 import { ejemploAlmanaque, ejemploEstanteria } from '../ejemplo.mjs';
-import { arrastrar, cierto, correr, dice, enFecha, guardado, igual, prueba, texto } from './ayuda.mjs';
+import { arrastrar, celda, cierto, correr, dice, enFecha, guardado, igual, prueba, texto } from './ayuda.mjs';
 
 const SABADO = '2026-12-26';
 const estanteria = ejemploEstanteria(SABADO);
@@ -9,7 +9,7 @@ const cosas = async (p) => (await guardado(p, 'estanteria'))?.cosas ?? [];
 const una = async (p, titulo) => (await cosas(p)).find((x) => x.titulo === titulo);
 
 const hoja = (p) => p.locator('.hoja-fondo:not(.saliendo) .hoja').last();
-const tarjeta = (p) => p.locator('.tarjeta-modulo.modulo-estanteria');
+const suCelda = (p) => celda(p, 'estanteria');
 /** Una cosa, por cómo empieza lo que se lee de ella. */
 const cosa = (p, nombre) => p.getByRole('button', { name: new RegExp(`^${nombre}`) }).first();
 const agarre = (p) => p.getByRole('slider');
@@ -21,7 +21,7 @@ prueba('la primera vez: está vacía, y lo primero que se pone cae en su sitio',
   await tocar('Agregar La estantería');
   await aviso('La estantería ya está en Inicio');
   await tocar('Inicio');
-  await dice(tarjeta(p), /Lo que lees, ves y oyes, en su repisa\. Y una pila con lo que sigue\. Agregar Abrir$/);
+  await dice(suCelda(p), 'La estantería Nada aún');
   await tocar('Abrir La estantería');
   await p.getByText('Todavía no hay nada').waitFor();
   igual(await p.locator('.e-lomo, .e-tapa').count(), 0);
@@ -74,7 +74,8 @@ prueba('el lomo engorda con las páginas, y «Otra tapa» la cambia', llena, asy
 
 prueba('la cinta se baja con el dedo, dice cuándo se acaba, y se puede deshacer', llena, async ({ p, tocar, aviso, sinHoja }) => {
   const era = await una(p, 'Cien años de soledad');
-  await tarjeta(p).getByRole('button', { name: 'Mover la cinta' }).tap();
+  await dice(suCelda(p), /^La estantería Vas en \d+ %$/);
+  await tocar('Anotar');
   await hoja(p).getByRole('heading', { name: 'Cien años de soledad' }).waitFor();
   await p.waitForFunction(() => !document.getAnimations().some((a) => a.playState === 'running'));
   igual(await pagina(p), era.va);
@@ -269,7 +270,7 @@ prueba('«atrás» cierra la hoja, después la pila y después el módulo', llen
   await atras();
   await p.locator('.e-mueble').waitFor();
   await atras();
-  await p.locator('#t-estanteria').waitFor();
+  await celda(p, 'estanteria').waitFor();
 });
 
 await correr();

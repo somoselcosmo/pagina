@@ -2,7 +2,7 @@
 import { readFile } from 'node:fs/promises';
 import { sumarDias } from '../../src/base/fechas.ts';
 import { ejemploAnimo, marcaDe } from '../ejemplo.mjs';
-import { arrastrar, cierto, correr, dice, enFecha, guardado, HOY, igual, prueba, texto } from './ayuda.mjs';
+import { arrastrar, celda, cierto, correr, dice, enFecha, guardado, HOY, igual, prueba, texto } from './ayuda.mjs';
 
 const VIERNES = '2026-12-25';
 /** Solo lo de hoy, en ese orden. */
@@ -11,7 +11,7 @@ const con = (...marcas) => ({ version: 1, marcas, cosas: [], cortina: false });
 const marcas = async (p) => (await guardado(p, 'animo'))?.marcas ?? [];
 /** Lo que se dice debajo del cielo. */
 const dicho = (p) => p.locator('.a-dice > div').first();
-const tarjeta = (p) => p.locator('.tarjeta-modulo.modulo-animo');
+const suCelda = (p) => celda(p, 'animo');
 const hoja = (p) => p.locator('.hoja-fondo:not(.saliendo) .hoja').last();
 /** Lo de abajo ya acabó de abrirse o de cerrarse. */
 const quieto = (p) => p.waitForFunction(() => !document.querySelector('.a-mas').getAnimations().length);
@@ -37,7 +37,7 @@ prueba('la primera vez: se agrega, se mueve la cometa con el dedo y queda la pri
   await tocar('Agregar Ánimo');
   await aviso('Ánimo ya está en Inicio');
   await tocar('Inicio');
-  await dice(tarjeta(p), 'Ánimo ¿Cómo está tu cielo? Marcar Abrir');
+  await dice(suCelda(p), 'Ánimo ¿Cómo vas?');
   await tocar('Abrir Ánimo');
   await dice(dicho(p), '¿Cómo está tu cielo? Mueve la cometa con el dedo.');
   igual(await cometa(p).getAttribute('data-clima'), 'nublado');
@@ -59,9 +59,9 @@ prueba('la primera vez: se agrega, se mueve la cometa con el dedo y queda la pri
   igual([mas.length, m.fecha, m.que, m.texto, m.viento, m.altura], [0, HOY, ['familia'], '', 0, 1]);
   cierto(/^\d\d:\d\d$/.test(m.hora), `la hora quedó como «${m.hora}»`);
   await tocar('Volver a Inicio');
-  await dice(tarjeta(p), 'Ánimo Tu cielo de hoy Despejado Marcar Abrir');
-  // «Marcar» abre de una vez lo que se necesita para guardar otra.
-  await tocar('Marcar');
+  await dice(suCelda(p), 'Ánimo Despejado');
+  // «Anotar» abre de una vez lo que se necesita para guardar otra.
+  await tocar('Anotar');
   await abierto(p);
   await llevar(p, A_LLUVIA);
   await tocar('Guardar');
@@ -83,7 +83,7 @@ prueba('lo que se está marcando se deja con la X o con «atrás», y la cometa 
   await dice(dicho(p), /^Sol con viento/);
   igual((await marcas(p)).length, 1);
   await atras();
-  await tarjeta(p).waitFor();
+  await suCelda(p).waitFor();
 });
 
 // Por la tarde: lo que se marca en la prueba queda después de lo que ya había.
@@ -98,7 +98,7 @@ prueba('lo que se escribió no se pierde al salir sin guardar', { ...enFecha(VIE
   const escrito = p.locator('.a-mas[data-abierto] .a-escrito');
   await tocar('Volver a Inicio');
   // En Inicio sigue lo que sí se guardó.
-  await dice(tarjeta(p), /Sol con viento/);
+  await dice(suCelda(p), /Sol con viento/);
   await tocar('Abrir Ánimo');
   await dice(dicho(p), 'Lluvia Con tristeza');
   await dice(escrito, 'Se me dañó la moto');
@@ -335,26 +335,29 @@ prueba('al año la ruana queda lista y empieza otra', { ...enFecha(VIERNES), ani
   igual(await boton('La ruana anterior').isDisabled(), true);
 });
 
-prueba('con la cortina cerrada, en Inicio nadie ve cómo está el cielo', { animo: soloHoy('tormenta') }, async ({ p, tocar, boton }) => {
-  await dice(tarjeta(p), 'Ánimo Tu cielo de hoy Tormenta Marcar Abrir');
-  await tocar('Cerrar la cortina');
-  await dice(tarjeta(p), 'Ánimo La cortina está cerrada. Marcar Abrir');
+prueba('con la cortina cerrada, en Inicio nadie ve cómo está el cielo', { animo: soloHoy('tormenta') }, async ({ p, tocar }) => {
+  const tapar = p.getByRole('switch', { name: 'Tapar mi cielo en Inicio' });
+  await dice(suCelda(p), 'Ánimo Tormenta');
+  await tocar('Abrir Ánimo');
+  await tapar.tap();
+  await tocar('Volver a Inicio');
+  await dice(suCelda(p), 'Ánimo Con cortina');
   igual((await guardado(p, 'animo')).cortina, true);
   await p.reload();
-  await dice(tarjeta(p), 'Ánimo La cortina está cerrada. Marcar Abrir');
-  // Las dos telas tapan todo el vidrio.
-  const [vidrio, izquierda, derecha] = await p.evaluate(() => ['.a-vidrio', '.a-cortina', '.a-cortina + .a-cortina'].map((x) => { const r = document.querySelector(x).getBoundingClientRect(); return [r.left, r.right, r.top, r.bottom]; }));
+  await dice(suCelda(p), 'Ánimo Con cortina');
+  // Las dos telas tapan toda la ventanita, del palo hacia abajo.
+  const [vidrio, izquierda, derecha] = await p.evaluate(() => ['.a-ventanita', '.a-cortina', '.a-cortina + .a-cortina'].map((x) => { const r = document.querySelector(x).getBoundingClientRect(); return [r.left, r.right, r.top, r.bottom]; }));
   cierto(izquierda[0] <= vidrio[0] && izquierda[1] >= derecha[0] && derecha[1] >= vidrio[1], `queda una rendija: ${izquierda} y ${derecha} en ${vidrio}`);
-  cierto(izquierda[2] <= vidrio[2] && izquierda[3] >= vidrio[3], 'la cortina no llega hasta abajo');
+  cierto(izquierda[2] <= vidrio[2] + 6 && izquierda[3] >= vidrio[3] - 6, 'la cortina no llega hasta abajo');
   // Tampoco lo dice el lector de pantalla.
-  cierto(!/tormenta/i.test(await tarjeta(p).ariaSnapshot()), 'la cortina no tapa lo que se oye');
-  // Adentro sí se ve, y al volver sigue cerrada.
+  cierto(!/tormenta/i.test(await suCelda(p).ariaSnapshot()), 'la cortina no tapa lo que se oye');
+  // Adentro sí se ve, y ahí mismo se abre.
   await tocar('Abrir Ánimo');
   await dice(dicho(p), /^Tormenta/);
+  igual(await tapar.isChecked(), true);
+  await tapar.tap();
   await tocar('Volver a Inicio');
-  await tocar('Abrir la cortina');
-  await dice(tarjeta(p), /Tormenta/);
-  igual(await boton('Cerrar la cortina').count(), 1);
+  await dice(suCelda(p), 'Ánimo Tormenta');
 });
 
 prueba('si van varios días duros, sugiere contarle a alguien', { ...enFecha(VIERNES), animo: con(...[21, 22, 23, 24, 25].map((n) => marcaDe(`d${n}`, `2026-12-${n}`, n % 2 ? 'lluvia' : 'tormenta'))) }, async ({ p, tocar, aviso }) => {

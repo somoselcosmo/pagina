@@ -71,6 +71,18 @@ export const enFecha = (fecha, hora = '15:40') => ({
     }, `${fecha}T${hora}:00-05:00`),
 });
 
+/** La celda de un módulo en Inicio. Si a este celular le falta bajarlo, no cuenta. */
+export const celda = (p, id) => p.locator(`.celda.modulo-${id}`).filter({ hasNotText: /Falta bajar|Bajando/ });
+/** Lo que sale en Inicio para hoy: todo, o solo lo que diga eso. */
+export const paraHoy = (p, hasText) => p.locator('.lo-de-hoy .filas > li:not(.saliendo)').filter({ hasText });
+/** Avocado ya se ve: la bienvenida, si todavía no hay datos, o el diario. Sin datos, antes se pregunta si se va a las recetas o a esto. */
+export async function alimentacionAbierta(p) {
+  const puerta = p.getByRole('button', { name: /^Lo que como cada día/ });
+  const avocado = p.locator('#root .app, #root .bienvenida').first();
+  await avocado.or(puerta).first().waitFor();
+  if (await puerta.count()) await puerta.tap();
+  await avocado.waitFor();
+}
 /** Espera a que la app haya abierto, aunque lo que se vea sea Alimentación, que la tapa. */
 export const abierta = (p) => p.locator('#raiz .app').waitFor({ state: 'attached' });
 
@@ -127,13 +139,14 @@ export async function girar(p, rueda, valor) {
   await p.waitForFunction((o) => o.getAttribute('aria-selected') === 'true', await opcion.elementHandle());
 }
 
-/** Corre el dedo por la pantalla, de un punto a otro. `alFinal` mira cómo va antes de levantarlo. */
-export async function arrastrar(p, [x, y], [x2, y2], { ms = 160, pasos = 8, alFinal, aTiempo } = {}) {
+/** Corre el dedo por la pantalla, de un punto a otro. Con `antes`, primero lo deja quieto esos milisegundos. `alFinal` mira cómo va antes de levantarlo. */
+export async function arrastrar(p, [x, y], [x2, y2], { ms = 160, pasos = 8, antes = 0, alFinal, aTiempo } = {}) {
   const cdp = await p.context().newCDPSession(p);
   const empezo = Date.now();
   // Con `aTiempo`, cada toque lleva la hora que le tocaba: un empujón es rápido aunque el computador esté ocupado.
   const dedo = (type, parte, ...touchPoints) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints, ...(aTiempo && { timestamp: (empezo + ms * parte) / 1000 }) });
   await dedo('touchStart', 0, { x, y });
+  if (antes) await p.waitForTimeout(antes);
   for (let i = 1; i <= pasos; i++) {
     await p.waitForTimeout(ms / pasos);
     await dedo('touchMove', i / pasos, { x: x + ((x2 - x) * i) / pasos, y: y + ((y2 - y) * i) / pasos });

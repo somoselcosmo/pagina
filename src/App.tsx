@@ -1,14 +1,16 @@
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import { ajustes, ponerModulo } from './base/ajustes';
 import { yaSeVioVolver } from './base/atras';
+import { useCajon } from './base/cajon';
 import { pasarEncima } from './base/movimiento';
 import { pendiente } from './base/version';
 import { useCapa } from './base/useCapa';
 import { ATAJOS } from './modulos/atajos';
-import { esModulo, modulo, type IdModulo, type Modulo } from './modulos/catalogo';
+import { esModulo, modulo, MODULOS, type IdModulo, type Modulo } from './modulos/catalogo';
 import { usePaquete } from './modulos/paquetes';
 import Ajustes from './pantallas/Ajustes';
 import Inicio from './pantallas/Inicio';
+import HojaAnotar from './pantallas/inicio/HojaAnotar';
 import Tienda from './pantallas/Tienda';
 import TraerDatos, { type Fuente } from './pantallas/TraerDatos';
 import BarraAbajo from './piezas/BarraAbajo';
@@ -40,7 +42,7 @@ const derecho = (id: IdModulo, vista?: string): EnModulo => (vista ? { en: id, v
 const enModulo = (l: Lugar): l is EnModulo => esModulo(l.en);
 
 /** El dibujo de cada módulo en Inicio o en la Tienda. */
-const dibujoAfuera = (m: Modulo) => `.modulo-${m.id} :is(.tarjeta-dibujo, .pintado) :is(${m.dibujoAfuera})`;
+const dibujoAfuera = (m: Modulo) => `.modulo-${m.id} :is(.celda-dibujo, .pintado) :is(${m.dibujoAfuera})`;
 
 /** Es un módulo, y está agregado. */
 const estaPuesto = (id: unknown): id is IdModulo => esModulo(id) && ajustes.valor().modulos.includes(id);
@@ -116,6 +118,12 @@ export default function App() {
     return a.en !== 'inicio'; // si todavía no llega a Inicio, «atrás» sigue sirviendo
   });
 
+  const { modulos } = useCajon(ajustes);
+  const estanTodos = MODULOS.every((m) => modulos.includes(m.id));
+  /** Se tocó Anotar, y falta decir qué. */
+  const [anotando, setAnotando] = useState(false);
+  const anotar = (id: IdModulo) => setLugar(entrada(id, true));
+
   const abrir = (id: IdModulo, vista?: string) => setLugar(derecho(id, vista));
   // Se tocó el aviso del día con la app abierta. Si la persona está en otra cosa, no se la quita.
   useEffect(() => {
@@ -166,13 +174,30 @@ export default function App() {
             }}
           />
         )}
-        {lugar.en === 'inicio' && <Inicio alAbrir={abrir} alAnotar={(id) => setLugar(entrada(id, true))} alIrATienda={() => setLugar({ en: 'tienda' })} alTraer={() => traer('copia')} />}
+        {lugar.en === 'inicio' && <Inicio alAbrir={abrir} alAnotar={anotar} alIrATienda={() => setLugar({ en: 'tienda' })} alTraer={() => traer('copia')} />}
         {lugar.en === 'tienda' && <Tienda alAbrir={abrir} />}
-        {lugar.en === 'ajustes' && <Ajustes alTraer={() => traer('copia')} />}
+        {lugar.en === 'ajustes' && <Ajustes alTraer={() => traer('copia')} alIrATienda={estanTodos ? () => setLugar({ en: 'tienda' }) : undefined} />}
         {(lugar.en === 'inicio' || lugar.en === 'tienda' || lugar.en === 'ajustes') && (
-          <BarraAbajo etiqueta="Secciones" botones={SECCIONES} actual={lugar.en} alIr={(en) => setLugar({ en })} />
+          <BarraAbajo
+            etiqueta="Secciones"
+            // Con todos los módulos puestos, a la Tienda se llega por Ajustes.
+            botones={SECCIONES.filter((s) => s.id !== 'tienda' || !estanTodos || lugar.en === 'tienda')}
+            actual={lugar.en}
+            alIr={(en) => setLugar({ en })}
+            central={modulos.length ? { texto: 'Anotar', icono: 'mas', accion: () => (modulos.length > 1 ? setAnotando(true) : anotar(modulos[0])) } : undefined}
+          />
         )}
       </div>
+      {anotando && (
+        <HojaAnotar
+          modulos={modulos}
+          alCerrar={() => setAnotando(false)}
+          alEscoger={(id) => {
+            setAnotando(false);
+            anotar(id);
+          }}
+        />
+      )}
     </div>
   );
 }

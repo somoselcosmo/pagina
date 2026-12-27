@@ -1,7 +1,7 @@
 /* La casa en un celular simulado: dibujar lo que hay, pasarle el trapo, quién lo hizo, cuánto costó y la nevera. */
 import { readFile } from 'node:fs/promises';
 import { ejemplo, ejemploCasa } from '../ejemplo.mjs';
-import { arrastrar, cierto, correr, dice, enFecha, guardado, igual, prueba, texto } from './ayuda.mjs';
+import { arrastrar, celda, cierto, correr, dice, enFecha, guardado, igual, prueba, texto } from './ayuda.mjs';
 
 const VIERNES = '2026-12-25';
 const VACIA = { version: 1, tareas: [], contactos: [], garantias: [] };
@@ -11,7 +11,7 @@ const casa = async (p) => (await guardado(p, 'casa')) ?? VACIA;
 const veces = async (p, id = 'ta-tanque') => (await casa(p)).tareas.find((t) => t.id === id).veces;
 const movimientos = async (p) => (await guardado(p, 'finanzas')).movimientos;
 
-const tarjeta = (p) => p.locator('.tarjeta-modulo.modulo-casa');
+const suCelda = (p) => celda(p, 'casa');
 const panel = (p) => p.locator('.v-panel');
 const hoja = (p) => p.locator('.hoja-fondo:not(.saliendo) .hoja').last();
 const enHoja = (p, nombre) => hoja(p).getByRole('button', { name: nombre, exact: typeof nombre === 'string' });
@@ -37,9 +37,9 @@ prueba('la primera vez: se agrega, se toca lo que hay y queda pintado', enFecha(
   await tocar('Agregar La casa');
   await aviso('La casa ya está en Inicio');
   await tocar('Inicio');
-  await dice(tarjeta(p), 'La casa Dibuja lo que hay en ella, y aquí sale cuándo le toca a cada cosa. Agregar Abrir');
-  // «Agregar» llega de una vez a donde se escoge lo que hay.
-  await tocar('Agregar');
+  await dice(suCelda(p), 'La casa Nada aún');
+  // «Anotar» llega de una vez a donde se escoge lo que hay.
+  await tocar('Anotar');
   await dice(panel(p), '¿Qué hay en tu casa? Toca lo que tengas y se pinta. Lo demás se queda a lápiz.');
   igual([await p.locator('.o-toque').count(), await p.locator('.o-toque[aria-label*="No está en tu casa"]').count()], [14, 14]);
 
@@ -87,11 +87,11 @@ prueba('la primera vez: se agrega, se toca lo que hay y queda pintado', enFecha(
   await tocar('Listo');
   await dice(panel(p), /^La casa está al día\. Nada por hacer hoy\. Lo que sigue Lavar el tanque En febrero, cada 6 meses Vacunas de Mota En junio de 2028, cada año y medio$/);
   await tocar('Volver');
-  await dice(tarjeta(p), 'La casa Está al día. En febrero toca lavar el tanque Agregar Abrir');
+  await dice(suCelda(p), 'La casa Al día');
 });
 
 prueba('lo que ya toca: se le pasa el trapo con el dedo y la fecha que sigue se pone sola', { ...enFecha(VIERNES), casa: ejemploCasa(VIERNES) }, async ({ p, tocar, aviso, sinHoja }) => {
-  await dice(tarjeta(p), 'La casa Ya es hora de lavar el tanque Ya lo hice Abrir');
+  await dice(suCelda(p), 'La casa 1 por hacer');
   await tocar('Abrir La casa');
   await dice(panel(p), /^Lavar el tanque Tocaba hace 8 días Ya lo hice Lo que sigue Limpiar la nevera Mañana, cada 3 meses/);
   igual(await seLee(p, 'Tanque'), 'Tanque. Lavar el tanque: tocaba hace 8 días');
@@ -123,7 +123,8 @@ prueba('lo que ya toca: se le pasa el trapo con el dedo y la fecha que sigue se 
 prueba('lo que costó queda también en Finanzas, y se deshace en las dos', { ...enFecha(VIERNES), casa: ejemploCasa(VIERNES), datos: ejemplo(VIERNES) }, async ({ p, tocar, teclear, aviso, sinHoja }) => {
   const eran = (await movimientos(p)).length;
   // Desde Inicio llega de una vez a lo que toca.
-  await tarjeta(p).getByRole('button', { name: 'Ya lo hice' }).tap();
+  await tocar('Anotar');
+  await tocar('Algo de la casa');
   await tocar('Ya lo hice');
   await limpia(p).waitFor();
   await tocar(/^¿Costó algo\?/);
@@ -179,7 +180,7 @@ prueba('lo que no se guardó se puede devolver, también desde Inicio', { ...enF
   await aviso('Quedó sin guardar');
   await sinHoja();
   await tocar('Volver');
-  await tarjeta(p).waitFor();
+  await suCelda(p).waitFor();
   await tocar('Deshacer');
   await tocar('Abrir La casa');
   // Vuelve ya limpia, con lo que se había dicho.

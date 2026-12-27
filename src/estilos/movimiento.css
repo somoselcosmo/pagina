@@ -101,7 +101,6 @@
 .boton-icono,
 .hueco,
 .barra-central i,
-.tarjeta-modulo,
 .temas span,
 .escoger label {
   transition:
@@ -115,8 +114,7 @@
 
 .boton:active:not(:disabled),
 .escoger label:active,
-.hueco:active,
-.tarjeta-modulo:has(.tarjeta-abrir:active) {
+.hueco:active {
   transform: scale(0.98);
 }
 

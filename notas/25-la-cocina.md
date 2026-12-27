@@ -8,13 +8,12 @@
 Dentro de **Alimentación**, en un botón nuevo de la barra de abajo: **Cocina**. No es un módulo aparte. Lo demás de
 Alimentación sigue siendo Avocado tal cual ([12](12-recuperar-avocado.md)).
 
-**También se entra derecho desde Inicio,** en la tarjeta de Alimentación:
+**También se entra derecho desde [Inicio](29-inicio.md):**
 
-- **Si hoy hay algo en el menú,** dice «Hoy: ajiaco con pollo» y tiene un botón para cocinarlo.
+- **Si hoy hay algo en el menú,** «Lo de hoy» dice «Cocinar ajiaco con pollo» y tiene un botón para cocinarlo.
 - **Si ya estoy cocinando,** dice en qué paso voy, y «Seguir».
-- **Si no he puesto mis datos,** dice «Recetas y el menú de la semana». Así puedo usar la Cocina sin dar mi peso ni mi edad.
-  Avocado no cambió: si toco «Abrir», me sigue pidiendo los datos para empezar.
-- **Si ya los puse y hoy no toca nada,** la tarjeta queda como siempre.
+- **Si no he puesto mis datos,** al abrir Alimentación pregunta por dónde empiezo: las recetas o lo que como cada día. Así puedo usar
+  la Cocina sin dar mi peso ni mi edad. Avocado no cambió: si escojo lo que como, me sigue pidiendo los datos para empezar.
 
 Cuando entro por ahí, «atrás» y la flecha me devuelven a Inicio.
 

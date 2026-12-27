@@ -17,6 +17,13 @@ export type Novedad = {
  */
 export const NOVEDADES: readonly [Novedad, ...Novedad[]] = [
   {
+    version: '0.24.0',
+    fecha: '2026-12-27',
+    titulo: 'Un Inicio nuevo',
+    icono: 'inicio',
+    cosas: ['Arriba, lo que falta hoy, y lo resuelves ahí mismo.', 'Tus módulos, en un panal. Deja el dedo quieto en una celda y la mueves.', 'El botón «Anotar», en el centro, sirve para todo.', 'La cortina de Ánimo ahora se cierra adentro, en «Tapar mi cielo en Inicio».'],
+  },
+  {
     version: '0.23.0',
     fecha: '2026-12-27',
     titulo: 'Salud',

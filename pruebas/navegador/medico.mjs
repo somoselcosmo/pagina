@@ -1,6 +1,6 @@
 /* Lo del médico, en Salud: las citas, la hoja para llevar, lo que se toma, lo que se siente, y lo que queda en Mercado, Finanzas y El almanaque. */
 import { ejemplo, ejemploAlmanaque, ejemploComida, ejemploMercado, ejemploSalud } from '../ejemplo.mjs';
-import { ALIMENTOS, cierto, correr, dice, enFecha, guardado, igual, prueba, texto } from './ayuda.mjs';
+import { ALIMENTOS, celda, cierto, correr, dice, enFecha, guardado, igual, paraHoy, prueba, texto } from './ayuda.mjs';
 
 const SABADO = '2026-12-26';
 const lleno = ejemploSalud(SABADO);
@@ -342,7 +342,7 @@ prueba('en una emergencia: se llena, se llama con un toque y se cambia', { ...en
 
 prueba('la cita sale en Inicio y en El almanaque a su hora, sin decir con quién, y de allá se llega y se vuelve', { ...enFecha('2026-12-29', '09:00'), salud: lleno, almanaque: ejemploAlmanaque('2026-12-29', { pesado: false }) }, async (t) => {
   const { p, tocar, atras } = t;
-  await dice(p.locator('.tarjeta-modulo.modulo-salud > p'), 'Hoy tienes una cita a las 3:00 p. m.');
+  await dice(paraHoy(p, 'cita'), 'Tienes una cita A las 3:00 p. m. Ver');
   cierto(!(await texto(p.locator('.contenido'))).includes('Medicina'), 'en Inicio dice con quién es la cita');
   await tocar('Abrir El almanaque');
   const cita = p.getByRole('button', { name: /^Tienes una cita.*3:00.*Ver en Salud$/ }).first();
@@ -367,7 +367,7 @@ prueba('desde Salud, «atrás» y la flecha llevan de Médico a Cómo voy; y con
   await tocar('Volver');
   await dice(grande(p), 'Sí, en tres de cuatro');
   await tocar('Volver');
-  await p.locator('.tarjeta-modulo.modulo-salud').waitFor();
+  await celda(p, 'salud').waitFor();
 });
 
 await correr();

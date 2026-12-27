@@ -135,6 +135,28 @@
   opacity: 1;
 }
 
+/* Lo contrario: sale mientras no se está marcando nada. */
+.a-tapar {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition: grid-template-rows 0.34s var(--suave), opacity 0.2s ease;
+}
+
+.a-tapar[data-abierto] {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+
+.a-tapar > label {
+  overflow: clip;
+  min-height: 0;
+}
+
+.a-tapar[data-abierto] > label {
+  min-height: 48px;
+}
+
 .a-mas > div {
   overflow: clip; /* recorta sin atrapar el botón, que se queda pegado abajo */
   min-height: 0;

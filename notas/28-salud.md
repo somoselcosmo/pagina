@@ -1,6 +1,6 @@
 # Salud (0.23.0)
 
-**Está en la rama.** Falta que yo diga «pásalo a `main`». Quedó como el boceto que vi, con los cambios de
+**Está en `main` desde el 27 de diciembre de 2026.** Quedó como el boceto que vi, con los cambios de
 [abajo](#qué-cambió-del-boceto). Se agrega desde la Tienda.
 
 ## Qué es
@@ -21,7 +21,7 @@ cambió. Es solo para mí, y me compara conmigo, no con los demás.
    - **Lo que he sentido** es un renglón, con su fecha.
    - **En una emergencia:** mi sangre, mis alergias, mi EPS y a quién avisar. Toco el teléfono y llama.
    - **La hoja para llevar** se arma sola con todo eso y mis medidas. Le pongo mis preguntas, y se comparte o se imprime.
-6. **En Inicio** dice cuánto llevo en la semana, y si hoy o mañana tengo una cita. No dice con quién, porque Inicio lo ve
+6. **En [Inicio](29-inicio.md)** dice cuánto llevo en la semana, y si hoy o mañana tengo una cita. No dice con quién, porque Inicio lo ve
    cualquiera que esté al lado.
 
 **El estilo:** gris grafito, una letra seria (Archivo) y un cuerpo hecho de líneas, sin cara. Lo único rojo es el corazón. En
@@ -75,11 +75,11 @@ hoy, porque contaría doble. Además, lo quemado es muy aproximado: en un estudi
 equivocaba en un 27 % 🔎.
 
 1. Un día cuenta si me moví 20 minutos o más ❓, o si marqué el hábito de hacer ejercicio.
-2. Mira las últimas cuatro semanas completas. Si por lo menos tres no cuadran con lo que dije, lo muestra en la tarjeta de
-   Alimentación y en Moverme.
+2. Mira las últimas cuatro semanas completas. Si por lo menos tres no cuadran con lo que dije, lo dice Inicio, y se
+   contesta en Moverme.
 3. **La meta la cambio yo,** con un toque. Si toco «Dejarla», no vuelve a preguntar en cuatro semanas.
 4. **No anotar no es lo mismo que no moverse.** Si una semana está vacía, primero pregunta cuál de las dos fue.
-5. El mismo día lo reconoce: «Hoy te moviste 45 minutos. Ya está en tu meta».
+5. El mismo día lo reconoce, en Moverme: «Hoy te moviste 45 minutos. Ya está en tu meta».
 6. No toca la meta si la puse a mano, ni si dije «Todos los días y trabajo físico», porque ahí también cuenta mi trabajo.
 7. Los mínimos de Avocado siguen: 1.200 kcal para mujeres y 1.500 para hombres. Por dentro, Avocado no cambió.
 
@@ -104,7 +104,7 @@ Cada cosa se anota una sola vez. Si alguno no está, Salud sirve igual y no mues
 | Una cita también se arregla con el dedo: el día, la hora y dónde es | Por si lo escrito no se entendió |
 | Todo se puede corregir, borrar y deshacer | En el boceto no |
 | Al salir de una cita, y hasta dos días después, pregunta si costó algo | Solo si tengo Finanzas |
-| El corazón descansa si nadie toca la pantalla, y en Inicio late dos veces y ya | Para no gastar batería |
+| El corazón descansa si nadie toca la pantalla, y en Inicio está quieto | Para no gastar batería |
 | La letra pesa 51 KB, y no 92 | Se le quitó lo que no se usa. Su licencia está en `src/modulos/salud/letra/` |
 
 ## Cómo decidió Claude que funcionara

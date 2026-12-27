@@ -1,4 +1,4 @@
-/* La hoja de anotar, la de los sellos y la tarjeta de Inicio. */
+/* La hoja de anotar y la de los sellos. */
 
 .al-papel {
   display: grid;
@@ -203,50 +203,4 @@
   gap: 12px;
   padding-top: 16px;
   border-top: 1px solid var(--linea);
-}
-
-/* ---- En Inicio ---- */
-
-.al-en-inicio {
-  display: block;
-  font-size: min(1.25rem, 5.6vw);
-  line-height: 1.2;
-  overflow-wrap: anywhere;
-}
-
-.al-mas {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px 14px;
-  margin-top: 10px;
-  font-weight: 700;
-  font-size: 0.9375rem;
-}
-
-.al-mas li {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  min-width: 0;
-  overflow-wrap: anywhere;
-}
-
-.al-mas .al-sello {
-  width: 26px;
-  height: 26px;
-  border-width: 2px;
-}
-
-.al-mas .al-sello svg {
-  width: 15px;
-}
-
-.al-mas .al-cuadrito {
-  width: 22px;
-  height: 22px;
-}
-
-/* El nombre es largo: en el celular más angosto también cabe en un renglón. */
-.modulo-almanaque.tarjeta-modulo h2 {
-  font-size: min(1.25rem, 5.5vw);
 }

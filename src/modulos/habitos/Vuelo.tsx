@@ -57,12 +57,13 @@ function UnVuelo({ viaje: { flor, desde: a, hasta: b }, alCaer, alAcabar }: { vi
   );
 }
 
-/** Marcar con un toque, desde la lista de hoy o desde Inicio: se guarda, y la flor vuela a la matera que está en `sitio`. */
-export function useMarcar(fecha: string, cambiar: Cambiar, sitio: RefObject<HTMLElement | null>) {
+/** Marcar con un toque, desde la lista de hoy o desde Inicio: se guarda, y la flor vuela a la matera que está en `sitio`. `suControl`, si la matera es de otra pieza. */
+export function useMarcar(fecha: string, cambiar: Cambiar, sitio: RefObject<HTMLElement | null>, suControl?: RefObject<ControlMatera | null>) {
   const avisar = useAviso();
   const anotar = useAnotar(cambiar);
   const juntos = useJuntos();
-  const control = useRef<ControlMatera>(null);
+  const propio = useRef<ControlMatera>(null);
+  const control = suControl ?? propio;
   const [viajes, setViajes] = useState<Viaje[]>([]);
   const [sonrie, setSonrie] = useState(0);
   useEffect(() => {
@@ -73,7 +74,7 @@ export function useMarcar(fecha: string, cambiar: Cambiar, sitio: RefObject<HTML
   const caer = useCallback(() => {
     control.current?.brincar();
     setSonrie((n) => n + 1);
-  }, []);
+  }, [control]);
 
   const marcar = ({ h, lleva, meta }: DelDia, boton: HTMLElement) => {
     if (h.solo && noSeDevuelve(h, fecha, juntos(h))) return avisar({ texto: SE_CORRIGE[h.solo].hoy });

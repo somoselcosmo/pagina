@@ -13,7 +13,7 @@ Cómo me siento, como si fuera el clima. **Muevo una cometa y el cielo entero ca
 3. **El paraguas.** Guarda lo que escribí en los ratos buenos, y me lo devuelve en los malos. También le guardo cosas
    que me hacen bien. Trae un minuto para respirar: la tormenta se calma con cada soplo.
 4. **La ruana.** Cada día teje una hilera con el color de mi cielo. Al año queda entera, y la guardo como imagen.
-5. **La cortina.** En Inicio la cierro y nadie ve cómo estoy.
+5. **La cortina.** Toco «Tapar mi cielo en Inicio» y nadie ve cómo estoy. Hasta la 0.23.0 se cerraba en Inicio.
 6. **Corregir.** Toco un día de la ruana. Ahí lo cambio, lo quito, o marco uno que se me pasó.
 
 ### Los siete climas

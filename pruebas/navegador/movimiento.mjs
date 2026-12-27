@@ -1,7 +1,7 @@
 /* Cómo se mueve la app: lo que entra, lo que sale y lo que se llena. Que se vea, que no estorbe y que se pueda apagar. */
 import { mesDe, sumarMeses } from '../../src/base/fechas.ts';
 import { ejemplo, ejemploAlmanaque, ejemploAnimo, ejemploCasa, ejemploComida, ejemploEstanteria, ejemploHabitos, habitoDelAgua, ejemploMercado, ejemploSalud, nota } from '../ejemplo.mjs';
-import { ALIMENTOS, arrastrar, cierto, correr, guardado, HOY, igual, prueba, sembrar, texto } from './ayuda.mjs';
+import { ALIMENTOS, arrastrar, celda, cierto, correr, guardado, HOY, igual, prueba, sembrar, texto } from './ayuda.mjs';
 
 const comida = ejemploComida(HOY, ALIMENTOS);
 const lleno = { datos: ejemplo(HOY), comida, habitos: habitoDelAgua(HOY) };
@@ -123,16 +123,16 @@ for (const [id, nombre, conQue, boton, holgura] of [
   ['almanaque', 'El almanaque', conAlmanaque, { name: 'Hoja', exact: true }],
   ['estanteria', 'La estantería', conEstanteria, { name: 'Estantería', exact: true }],
 ]) {
-  prueba(`${nombre} crece desde donde se tocó, con su dibujo, y al volver se encoge hacia su tarjeta`, conQue, async ({ p }) => {
+  prueba(`${nombre} crece desde donde se tocó, con su dibujo, y al volver se encoge hacia su celda`, conQue, async ({ p }) => {
     await preparar(p);
-    const afuera = `.tarjeta-modulo.modulo-${id} :is(.marranito, .aguacate svg, .bolsa, .matera, .cometa, .casita, .almanaquito, .librito)`;
-    const enTarjeta = await donde(p, afuera);
+    const afuera = `.celda.modulo-${id} :is(.marranito, .aguacate svg, .bolsa, .matera, .cometa, .casita, .almanaquito, .librito)`;
+    const enSuCelda = await donde(p, afuera);
     const entra = await pasar(p, `[aria-label="Abrir ${nombre}"]`);
     igual([entra.nueva, entra.vieja, entra.paso, entra.ancho], [['encima-aparece', 'encima-crece'], [], 'cambia', 0]);
     igual(...entra.toque, 'de dónde sale');
     await quieta(p);
     const enModulo = await donde(p, ADENTRO[id]);
-    cerca(entra.sale, enTarjeta, 'el dibujo no sale de su tarjeta', holgura);
+    cerca(entra.sale, enSuCelda, 'el dibujo no sale de su celda', holgura);
     cerca(entra.llega, enModulo, 'el dibujo no llega a su sitio', holgura);
     igual(await sinNombres(p), 0);
     // Ya abierto, se puede tocar de una vez.
@@ -142,7 +142,7 @@ for (const [id, nombre, conQue, boton, holgura] of [
     const sale = await pasar(p);
     igual([sale.nueva, sale.vieja, sale.paso, sale.ancho], [[], ['encima-se-va', 'encima-se-encoge'], 'cambia', 0]);
     cerca(sale.sale, alSalir, 'el dibujo no sale de donde estaba', holgura);
-    cerca(sale.llega, enTarjeta, 'el dibujo no vuelve a su tarjeta', holgura);
+    cerca(sale.llega, enSuCelda, 'el dibujo no vuelve a su celda', holgura);
     await quieta(p);
     igual(await sinNombres(p), 0);
   });
@@ -238,7 +238,7 @@ prueba('si el celular ya mostró cómo se vuelve, la app no lo muestra otra vez'
     dispatchEvent(new PopStateEvent('popstate', { hasUAVisualTransition: true }));
     await new Promise((bien) => requestAnimationFrame(() => requestAnimationFrame(bien)));
     // El contorno de un dibujo «se pinta» desde donde iba: si nada cambió, no se nota.
-    return [!!document.getElementById('t-finanzas'), document.querySelector('.pantalla').dataset.paso, window.seMueven().map((a) => a.animationName).filter((n) => n !== 'contornear')];
+    return [!!document.getElementById('dato-finanzas'), document.querySelector('.pantalla').dataset.paso, window.seMueven().map((a) => a.animationName).filter((n) => n !== 'contornear')];
   });
   igual(vio, [true, 'cambia', []]);
 });
@@ -282,7 +282,7 @@ prueba('al agregar un módulo su dibujo se pinta y al marranito le cae una moned
 
 prueba('al volver a Inicio, lo que cambió adentro se ve cambiar', lleno, async ({ p, tocar, teclear, escoger }) => {
   await preparar(p);
-  const saldo = numero(await p.locator('.tarjeta-modulo.modulo-finanzas .cifra').textContent());
+  const saldo = numero(await p.locator('#dato-finanzas').textContent());
   await tocar('Abrir Finanzas');
   await ir(p, 'Anotar');
   await escoger('Gasto');
@@ -291,14 +291,14 @@ prueba('al volver a Inicio, lo que cambió adentro se ve cambiar', lleno, async 
   await tocar('Anotar gasto');
   await quieta(p);
   const adentro = await p.locator('.mes .m-avance').evaluate((e) => Number.parseFloat(getComputedStyle(e).strokeDasharray));
-  // Desde que aparece la tarjeta, todo lo que va diciendo la cifra y cómo va el contorno del marranito.
+  // Desde que aparece la celda, todo lo que va diciendo la cifra y cómo va el contorno del marranito.
   await p.evaluate(() => {
     window.dijo = [];
     window.contorno = [];
     const cuadro = () => {
-      const t = document.querySelector('.tarjeta-modulo.modulo-finanzas');
+      const t = document.querySelector('.celda.modulo-finanzas');
       if (t) {
-        window.dijo.push(t.querySelector('.cifra').textContent);
+        window.dijo.push(t.querySelector('small').textContent);
         window.contorno.push(Number.parseFloat(getComputedStyle(t.querySelector('.m-avance')).strokeDasharray));
       }
       if (window.dijo.length < 90) requestAnimationFrame(cuadro);
@@ -318,8 +318,8 @@ prueba('al volver a Inicio, lo que cambió adentro se ve cambiar', lleno, async 
   await tocar('Tienda');
   await quieta(p);
   await tocar('Inicio');
-  igual(await p.evaluate(() => [document.querySelector('.tarjeta-modulo.modulo-finanzas .cifra').textContent, document.querySelector('.tarjeta-modulo.modulo-finanzas .m-avance').style.getPropertyValue('--desde')]), [
-    await p.locator('.tarjeta-modulo.modulo-finanzas .cifra').textContent(), String(await p.locator('.tarjeta-modulo.modulo-finanzas .m-avance').evaluate((e) => Number.parseFloat(e.getAttribute('stroke-dasharray')))),
+  igual(await p.evaluate(() => [document.querySelector('#dato-finanzas').textContent, document.querySelector('.celda.modulo-finanzas .m-avance').style.getPropertyValue('--desde')]), [
+    await p.locator('#dato-finanzas').textContent(), String(await p.locator('.celda.modulo-finanzas .m-avance').evaluate((e) => Number.parseFloat(e.getAttribute('stroke-dasharray')))),
   ]);
 });
 
@@ -342,7 +342,7 @@ for (const [id, nombre, seña] of [['finanzas', 'Finanzas', '.franja'], ['alimen
         await un((i * 31) % 160);
       }
     }, [nombre, seña]);
-    await p.locator(`#t-${id}`).waitFor();
+    await celda(p, id).waitFor();
     await sinRastro(p);
     igual(await p.locator(seña).count(), 0);
     igual(await estilos(), antes);
@@ -390,7 +390,7 @@ prueba('abrir y cerrar muy seguido no deja nada pegado', lleno, async ({ p, toca
   await sinRastro(p);
   await atras(); // de Metas a Resumen
   await atras();
-  await p.locator('#t-alimentacion').waitFor();
+  await celda(p, 'alimentacion').waitFor();
   // Lo mismo con «Agregar», de Alimentación. «Atrás» sigue sirviendo una vez por pantalla.
   await tocar('Abrir Alimentación');
   await p.getByRole('button', { name: 'Agregar a la cena' }).evaluate(async (b) => {
@@ -403,7 +403,7 @@ prueba('abrir y cerrar muy seguido no deja nada pegado', lleno, async ({ p, toca
   });
   await p.locator('.pantalla-completa').waitFor({ state: 'detached' });
   await p.goBack();
-  await p.locator('#t-alimentacion').waitFor();
+  await celda(p, 'alimentacion').waitFor();
 });
 
 prueba('un toque doble abre la hoja y no la cierra de una vez', lleno, async ({ p, tocar, sinHoja }) => {
@@ -758,9 +758,10 @@ prueba('en El almanaque, el dibujo del mes y la semana colgada se quedan quietos
   }
 });
 
-prueba('en Salud, el corazón descansa si nadie toca, y con un toque vuelve; en Inicio late dos veces y ya', { ...conSalud, antesDeAbrir: (p) => p.clock.install() }, async ({ p, tocar }) => {
+prueba('en Salud, el corazón descansa si nadie toca, y con un toque vuelve; en Inicio está quieto', { ...conSalud, antesDeAbrir: (p) => p.clock.install() }, async ({ p, tocar }) => {
   const laten = () => p.evaluate(() => document.getAnimations().filter((a) => a.playState === 'running' && a.animationName === 'sa-late').map((a) => a.effect.getComputedTiming().iterations));
-  igual((await laten()).every((n) => n === 2), true);
+  await celda(p, 'salud').waitFor();
+  igual(await laten(), []);
   await tocar('Abrir Salud');
   for (const donde of ['.sa-carrera', '.sa-ahora']) {
     if (donde === '.sa-ahora') await ir(p, 'Moverme');
@@ -828,6 +829,13 @@ async function pasear({ p, tocar, opcion, escoger, atras }, mirar) {
     await mirar(`al cerrar «${n}»`);
   };
   await mirar('Inicio');
+  await hoja('Anotar');
+  await tocar('Cambiar el orden');
+  await mirar('Al ordenar');
+  await tocar('Finanzas, puesto 1 de 3');
+  await tocar('Hábitos, puesto 3 de 3');
+  await mirar('Al cambiar dos de puesto');
+  await tocar('Listo');
   await tocar('Tienda');
   await mirar('Tienda');
   await hoja('Ver qué trae Alimentación');
@@ -875,7 +883,7 @@ async function pasear({ p, tocar, opcion, escoger, atras }, mirar) {
   await mirar('Ajustes');
   await atras(); // a Hoy
   await atras();
-  await p.locator('#t-alimentacion').waitFor();
+  await celda(p, 'alimentacion').waitFor();
   await mirar('De vuelta en Inicio');
 }
 
@@ -956,12 +964,16 @@ async function pasearHabitos({ p, tocar, sinHoja }, mirar) {
 /** Una vuelta por Ánimo: se mueve la cometa, se guarda, se respira y se mira lo tejido. */
 async function pasearAnimo({ p, tocar, escoger, sinHoja }, mirar) {
   await mirar('Inicio');
-  await tocar('Cerrar la cortina');
-  await mirar('Al cerrar la cortina');
-  await tocar('Abrir la cortina');
-  await mirar('Al abrirla');
   await tocar('Abrir Ánimo');
   await mirar('Hoy');
+  const tapar = p.getByRole('switch', { name: 'Tapar mi cielo en Inicio' });
+  await tapar.tap();
+  await mirar('Al cerrar la cortina');
+  await tocar('Volver a Inicio');
+  await mirar('Inicio, con la cortina cerrada');
+  await tocar('Abrir Ánimo');
+  await tapar.tap();
+  await mirar('Al abrirla');
   const c = await p.locator('.a-cielo').boundingBox();
   await arrastrar(p, [c.x + 200, c.y + 300], [c.x + 30, c.y + 100]);
   await p.locator('.a-mas[data-abierto]').waitFor();

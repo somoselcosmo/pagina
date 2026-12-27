@@ -26,7 +26,13 @@ const TEMAS: readonly { valor: Tema; texto: string; icono: NombreIcono }[] = [
 
 const NADA = 'Nada anotado';
 
-export default function Ajustes({ alTraer }: { alTraer: () => void }) {
+interface Props {
+  alTraer: () => void;
+  /** Solo si la Tienda no está en la barra de abajo */
+  alIrATienda?: () => void;
+}
+
+export default function Ajustes({ alTraer, alIrATienda }: Props) {
   const a = useCajon(ajustes);
   const foto = useCajon(antes);
   const aqui = useDatosDeAqui();
@@ -71,6 +77,15 @@ export default function Ajustes({ alTraer }: { alTraer: () => void }) {
             </button>
           )}
         </Seccion>
+
+        {alIrATienda && (
+          <Seccion titulo="Mis módulos">
+            <p>Ya los tienes todos. En la Tienda ves qué guarda cada uno, y puedes quitar los que no uses.</p>
+            <button type="button" className="boton boton-suave" onClick={alIrATienda}>
+              <Icono nombre="tienda" tamano={20} /> Ver mis módulos
+            </button>
+          </Seccion>
+        )}
 
         <Seccion titulo="Apariencia">
           <div className="temas" role="radiogroup" aria-label="Apariencia">

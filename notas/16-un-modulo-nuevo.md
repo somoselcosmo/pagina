@@ -35,15 +35,15 @@ traer datos, devolverse y borrar.
 1. **Hacer su carpeta,** `src/modulos/<módulo>/`, con:
    - `ficha.tsx`: su nombre, qué hace, qué guarda, su dibujo, y cómo se leen, se juntan y se borran sus datos.
      Lo que hay que llenar está explicado en `src/modulos/ficha.ts`. Si falta algo, la app no se arma.
-   - `paquete-<módulo>.ts`: su pantalla y su tarjeta de Inicio. Es lo que se descarga al agregarlo.
+   - `paquete-<módulo>.ts`: su pantalla, su celda del panal y lo que dice en «Lo de hoy» de [Inicio](29-inicio.md). Es lo que se
+     descarga al agregarlo.
    - Sus colores por fuera, si no usa los de la app. Alimentación los tiene en `porFuera.css`.
    - `comparte.ts`: lo que deja ver a los demás módulos, si algo les sirve.
    - `recibe.ts`: lo que otro módulo le puede pedir que anote, si aplica.
 2. **Ponerlo en la lista** de `src/modulos/catalogo.ts`. Es el único sitio donde se conecta. Va al final: Inicio vacío solo
    muestra los dibujos de los ocho primeros, y no se le agregan más.
-3. Si quiero abrirlo a anotar desde el ícono de la app, ponerlo también en `src/modulos/atajos.ts`. Y si cuelga pagos o cosas
-   por hacer, dibujarle su sello en [El almanaque](23-el-almanaque.md): `dibujos.tsx` y `estilos/papel.css`. Sin eso sale igual,
-   con un sello liso.
+3. Si quiero abrirlo a anotar desde el ícono de la app, ponerlo también en `src/modulos/atajos.ts`. Y ponerle la
+   tinta a su sello en `src/modulos/sellos.css`: el dibujo va en su ficha, y sale en Inicio y en [El almanaque](23-el-almanaque.md).
 4. **Al terminar,** además de su nota y la bitácora: ponerlo como programado en
    [la lista](02-modulos.md#lista-de-módulos), tachar su decisión en [07](07-decisiones-abiertas.md), y contar qué trae en
    `src/novedades.ts`, que es lo que se ve en [la campana](26-la-campana.md).

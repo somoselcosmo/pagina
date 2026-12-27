@@ -1,6 +1,6 @@
 /* La Cocina, dentro de Alimentación: el menú de la semana, las recetas, lo que falta comprar y cocinar paso a paso. */
 import { ejemploComida } from '../ejemplo.mjs';
-import { ALIMENTOS, arrastrar, cierto, correr, dice, enFecha, guardado, igual, prueba, sembrar, texto } from './ayuda.mjs';
+import { ALIMENTOS, arrastrar, celda, cierto, correr, dice, enFecha, guardado, igual, paraHoy, prueba, sembrar, texto } from './ayuda.mjs';
 
 const HOY = '2026-12-26';
 const [DOM, LUN, MAR] = ['2026-12-27', '2026-12-28', '2026-12-29'];
@@ -397,7 +397,7 @@ prueba('«atrás» y la barra: de la Cocina se vuelve a Hoy, y lo de Avocado sig
   await atras();
   await p.locator('.resumen-valor').first().waitFor();
   await atras();
-  await p.locator('#t-alimentacion').waitFor();
+  await celda(p, 'alimentacion').waitFor();
 });
 
 prueba('si los datos se borran en otra pestaña, la Cocina se cierra', con({ menu: { [HOY]: [plato('ajiaco')] } }), async (t) => {
@@ -410,12 +410,12 @@ prueba('si los datos se borran en otra pestaña, la Cocina se cierra', con({ men
 
 /** Alimentación recién agregada: sin perfil y sin nada del diario. */
 const sinPerfil = (cocina = {}, x = {}) => ({ comida: { version: 2, cocina: { menu: {}, recetas: [], casa: {}, personas: 2, ...cocina } }, ajustes: { version: 1, nombre: '', modulos: ['alimentacion'], desde: `${HOY}T12:00:00.000Z`, ultimaCopia: `${HOY}T12:00:00.000Z` }, ...enFecha(HOY, '12:20'), ...x });
-const enInicio = (p) => p.locator('.co-en-inicio');
 
 prueba('desde Inicio se entra derecho a la Cocina, sin crear el perfil, y se vuelve a Inicio', sinPerfil(), async (t) => {
-  const { p, tocar, atras, boton } = t;
-  await dice(enInicio(p), 'Recetas y el menú de la semana Sin poner tus datos');
-  await enInicio(p).getByRole('button').tap();
+  const { p, tocar, atras, boton, sinHoja } = t;
+  // Avocado empieza pidiendo los datos del cuerpo, y la Cocina no los necesita: se pregunta por dónde.
+  await tocar('Abrir Alimentación');
+  await tocar(/^Recetas y el menú de la semana/);
   await p.locator('.co-cocina').waitFor();
   // Lo de Avocado no está: ni su bienvenida, ni su barra.
   igual([await p.locator('#root nav').count(), await p.locator('#root .bienvenida').count()], [0, 0]);
@@ -425,30 +425,33 @@ prueba('desde Inicio se entra derecho a la Cocina, sin crear el perfil, y se vue
   await esperar(p, 'se llenó', async () => Object.keys(await menu(p)).length === 7);
   // «Atrás» sale de una vez, y con la flecha es igual.
   await atras();
-  await p.locator('#t-alimentacion').waitFor();
-  await dice(enInicio(p), /^Hoy: .+ Cocinar$/);
-  await enInicio(p).getByRole('button').first().tap();
+  await celda(p, 'alimentacion').waitFor();
+  await sinHoja();
+  await dice(paraHoy(p, 'Cocinar'), /^Cocinar .+ para 2 Cocinar$/);
+  await tocar('Abrir Alimentación');
+  await tocar(/^Recetas y el menú de la semana/);
   await p.locator('.co-cocina').waitFor();
   await tocar('Volver');
-  await p.locator('#t-alimentacion').waitFor();
-  // Por el módulo se sigue llegando a la bienvenida de Avocado.
+  await celda(p, 'alimentacion').waitFor();
+  // Por la otra puerta se llega a la bienvenida de Avocado.
   await tocar('Abrir Alimentación');
+  await tocar(/^Lo que como cada día/);
   await boton('Crear mi perfil').waitFor();
   igual(await p.locator('.co-cocina').count(), 0);
 });
 
 prueba('el plato de hoy se cocina desde Inicio; sin perfil no ofrece anotarlo, y queda cocinado', sinPerfil({ menu: { [HOY]: [plato('mojarra'), plato('changua')] } }), async (t) => {
   const { p, tocar, atras, boton } = t;
-  await dice(enInicio(p), 'Hoy: mojarra frita y changua Para 2 Cocinar');
-  await tocar('Cocinar la mojarra');
+  await dice(paraHoy(p), 'Cocinar mojarra frita y changua Para 2 Cocinar');
+  await tocar('Cocinar mojarra frita y changua');
   await p.locator('.co-cocinar').waitFor();
   await tocar('Siguiente paso');
   // «Atrás» pasa por la Cocina, y después a Inicio, que sabe en qué iba.
   await atras();
   await p.locator('.co-sigue-ahi').waitFor();
   await atras();
-  await dice(enInicio(p), 'Estás cocinando la mojarra Vas en el paso 2 de 4 Seguir');
-  await tocar('Seguir con la mojarra');
+  await dice(paraHoy(p), 'Estás cocinando la mojarra Vas en el paso 2 de 4 Seguir');
+  await tocar('Seguir: Estás cocinando la mojarra');
   await dice(p.locator('.co-cocinar'), /2 de 4/);
   await tocar('Siguiente paso');
   await tocar('Siguiente paso');
@@ -459,12 +462,12 @@ prueba('el plato de hoy se cocina desde Inicio; sin perfil no ofrece anotarlo, y
   await esperar(p, 'quedó cocinado', async () => (await cocina(p)).menu[HOY][0].hecho === 'cocinado');
   igual((await comida(p)).registros ?? [], []);
   await atras();
-  await dice(enInicio(p), 'Hoy: changua 12 min, para 2 Cocinar');
+  await dice(paraHoy(p), 'Cocinar changua 12 min, para 2 Cocinar');
 });
 
 prueba('con perfil, lo cocinado desde Inicio se anota en el diario; y si hoy no toca nada, no sale', con({ menu: { [HOY]: [plato('pericos')] } }), async (t) => {
   const { p, tocar, aviso, atras } = t;
-  await tocar('Cocinar los pericos');
+  await tocar(/^Cocinar /);
   await p.locator('.co-cocinar').waitFor();
   igual(await barra(p, 'Hoy').count(), 1);
   await tocar('Siguiente paso');
@@ -473,13 +476,14 @@ prueba('con perfil, lo cocinado desde Inicio se anota en el diario; y si hoy no 
   await aviso('Anotado en el almuerzo');
   await p.locator('.co-recien').waitFor();
   await atras();
-  await p.locator('#t-alimentacion').waitFor();
-  igual(await enInicio(p).count(), 0);
+  await celda(p, 'alimentacion').waitFor();
+  await dice(p.locator('.nada-hoy'), 'No falta nada por hoy.');
 });
 
-prueba('entrando derecho, la barra lleva a lo de Avocado, y desde ahí la Cocina queda encima de Hoy', con({ menu: { [HOY]: [plato('ajiaco')] } }), async (t) => {
+prueba('entrando a cocinar, se sale a la Cocina; la barra lleva a lo de Avocado, y desde ahí la Cocina queda encima de Hoy', con({ menu: { [HOY]: [plato('ajiaco')] } }), async (t) => {
   const { p, atras } = t;
-  await enInicio(p).getByRole('button', { name: /^Hoy: ajiaco/ }).tap();
+  await t.tocar(/^Cocinar ajiaco/);
+  await t.tocar('Salir de cocinar');
   await p.locator('.co-cocina').waitFor();
   igual([await barra(p, 'Cocina').getAttribute('aria-current'), await p.locator('.co-nueva').count()], ['page', 0]);
   await barra(p, 'Hoy').tap();
@@ -489,7 +493,7 @@ prueba('entrando derecho, la barra lleva a lo de Avocado, y desde ahí la Cocina
   await atras();
   await p.locator('.resumen-valor').first().waitFor();
   await atras();
-  await p.locator('#t-alimentacion').waitFor();
+  await celda(p, 'alimentacion').waitFor();
 });
 
 prueba('los fríjoles de mañana se dejan en agua hoy, y se marca', con({ menu: { [DOM]: [plato('frijoles')] } }), async (t) => {
@@ -501,6 +505,16 @@ prueba('los fríjoles de mañana se dejan en agua hoy, y se marca', con({ menu: 
   igual([await p.locator('.co-nota').count(), (await cocina(p)).menu[DOM][0].listo], [0, true]);
   await tocar('Deshacer');
   await p.locator('.co-nota').waitFor();
+  // En Inicio también, sin entrar.
+  await t.atras();
+  await t.atras();
+  await dice(paraHoy(p, 'fríjoles'), 'Dejar los fríjoles en agua Esta noche, para mañana Listo');
+  await tocar('Listo: Dejar los fríjoles en agua');
+  await aviso('Dejaste los fríjoles en agua');
+  igual((await cocina(p)).menu[DOM][0].listo, true);
+  await tocar('Deshacer');
+  await paraHoy(p, 'fríjoles').waitFor();
+  igual((await cocina(p)).menu[DOM][0].listo ?? false, false);
 });
 
 prueba('con menos movimiento, lo que se toca queda adentro de una vez', con({ menu: { [HOY]: [plato('mojarra')] } }, { quieto: true }), async (t) => {

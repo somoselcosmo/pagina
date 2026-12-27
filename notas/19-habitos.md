@@ -33,7 +33,7 @@ Los tres se pueden apagar en cada hábito. La Tienda dice qué se guarda. Nada s
 
 ## El agua es un hábito (0.21.0)
 
-**Está en la rama.** Falta que yo diga «pásalo a `main`».
+**Está en `main` desde el 27 de diciembre de 2026.**
 
 Pedí que tomar agua sea un hábito, y que en Alimentación salga solo si lo creo en Hábitos.
 
@@ -54,7 +54,7 @@ repositorio. **Falta** probarlo en un celular de verdad.
 
 ## El ejercicio también es uno solo (0.23.0)
 
-**Está en la rama.** Trabaja como el agua, pero con [Salud](28-salud.md).
+Trabaja como el agua, pero con [Salud](28-salud.md).
 
 - **Se une solo** al sembrar algo de moverse: «Caminar 20 minutos», «Ir al gimnasio 3 veces por semana», «Hacer ejercicio».
 - **Si ya lo tenía,** lo uno en «Cambiar», con «Marcarlo también en Salud».

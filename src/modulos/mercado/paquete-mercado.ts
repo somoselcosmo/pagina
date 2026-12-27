@@ -5,4 +5,5 @@ import './estilos/hojas.css';
 import './estilos/movimiento.css';
 
 export { default as Pantalla } from './Mercado';
-export { default as Tarjeta } from './TarjetaMercado';
+export { default as Celda } from './CeldaMercado';
+export { paraHoy } from './paraHoy';

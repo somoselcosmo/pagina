@@ -8,7 +8,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { ejemplo, ejemploAlmanaque, ejemploAnimo, ejemploCasa, ejemploComida, ejemploEstanteria, ejemploHabitos, ejemploMercado, ejemploSalud } from '../ejemplo.mjs';
 import { servir } from '../servidor.mjs';
-import { ALIMENTOS, cierto, correr, guardado, guardarApp, HOY, igual, prueba, sembrar, texto } from './ayuda.mjs';
+import { ALIMENTOS, celda, cierto, correr, guardado, guardarApp, HOY, igual, prueba, sembrar, texto } from './ayuda.mjs';
 
 const datos = ejemplo(HOY);
 const comida = ejemploComida(HOY, ALIMENTOS);
@@ -68,7 +68,8 @@ prueba('sin internet abre, anota, agrega módulos y guarda la copia', { sinInter
   igual((await guardado(p, 'finanzas')).movimientos.length, datos.movimientos.length + 1);
   cierto(await p.evaluate(() => document.fonts.check('700 16px "Nunito App"') && [...document.fonts].some((f) => f.status === 'loaded')), 'la letra no quedó guardada');
   await tocar('Volver a Inicio');
-  await tocar('Tienda');
+  await tocar('Ajustes');
+  await tocar('Ver mis módulos');
   await tocar('Ver qué trae Finanzas');
   await tocar('Quitar de Inicio');
   await tocar('Agregar Finanzas');
@@ -81,7 +82,7 @@ prueba('sin internet abre, anota, agrega módulos y guarda la copia', { sinInter
   cierto(await p.evaluate(() => [...document.fonts].some((f) => f.family === 'Nunito' && f.status === 'loaded')), 'la letra de Avocado no quedó guardada');
   await tocar('Listo');
   await p.goBack();
-  await p.locator('#t-alimentacion').waitFor();
+  await celda(p, 'alimentacion').waitFor();
   // Mercado se usa en la tienda, donde a veces no hay señal.
   await p.goto(`${s.url}/?abrir=mercado`);
   await p.getByRole('textbox', { name: 'Qué falta' }).fill('2 libras de panela');
@@ -241,7 +242,7 @@ prueba('si el programa no bajó completo no queda en blanco, y se puede bajar ot
   await p.getByText('Todavía no hay internet.').waitFor();
   await contexto.setOffline(false);
   await Promise.all([p.waitForEvent('load'), tocar('Bajar otra vez')]);
-  await p.locator('#t-finanzas').waitFor();
+  await celda(p, 'finanzas').waitFor();
   igual((await guardado(p, 'finanzas')).movimientos.length, datos.movimientos.length);
   await s.cerrar();
   await s.borrar();

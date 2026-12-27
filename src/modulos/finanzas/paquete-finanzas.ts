@@ -7,4 +7,6 @@ import './estilos/secciones.css';
 import './estilos/movimiento.css';
 
 export { default as Pantalla } from './Finanzas';
-export { default as Tarjeta } from './TarjetaFinanzas';
+export { default as Celda } from './CeldaFinanzas';
+export { sinCambio } from './deshacer';
+export { paraHoy } from './paraHoy';

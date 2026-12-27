@@ -1,6 +1,6 @@
 /* Mercado en un celular simulado: armar la lista, comprar, terminar, y lo que hace con Finanzas y Alimentación. */
 import { ejemploComida, ejemploCompleto, ejemploMercado } from '../ejemplo.mjs';
-import { ALIMENTOS, cierto, correr, dice, guardado, HOY, igual, prueba, texto } from './ayuda.mjs';
+import { ALIMENTOS, celda, cierto, correr, dice, guardado, HOY, igual, prueba, texto } from './ayuda.mjs';
 
 const mercado = (lista) => ejemploMercado(HOY, { lista });
 const finanzas = ejemploCompleto(HOY);
@@ -42,7 +42,7 @@ prueba('la primera vez: se agrega en la Tienda, y la lista se arma tocando lo de
   igual((await enLista(p)).map((c) => [c.nombre, c.pasillo, c.lista]), [['Leche', 'lacteos', 'falta']]);
   cierto(await p.getByText('Toca cada cosa cuando la eches a la bolsa.').isVisible(), 'no explica cómo se usa');
   await boton('Volver a Inicio').tap();
-  await dice(p.locator('.tarjeta-modulo.modulo-mercado'), /Falta 1 cosa Leche\./);
+  await dice(celda(p, 'mercado'), 'Mercado Falta 1');
 });
 
 prueba('se escribe como se habla: se ve cómo va a quedar, y cada cosa va a su pasillo', { mercado: mercado('nada') }, async ({ p, tocar, boton, sinHoja }) => {
@@ -307,7 +307,7 @@ prueba('la lista se comparte por pasillos, y si el celular no sabe compartir, se
 });
 
 prueba('propone lo que se debe estar acabando, y lo que más se come según Alimentación', { mercado: mercado('vacia'), comida }, async ({ p, tocar, boton }) => {
-  await dice(p.locator('.tarjeta-modulo.modulo-mercado'), /La lista está vacía\. Se debe estar acabando: \S.*, \S.* y \S.*\./);
+  await dice(celda(p, 'mercado'), 'Mercado Lista vacía');
   await tocar('Abrir Mercado');
   await p.getByRole('heading', { name: 'Se debe estar acabando' }).waitFor();
   await dice(p.locator('.propone .opcion').first(), /hace \d+ días/);
@@ -324,9 +324,10 @@ prueba('propone lo que se debe estar acabando, y lo que más se come según Alim
   cierto(await renglon(p, 'Suavizante').isVisible(), 'el suavizante no quedó en la lista');
 });
 
-prueba('desde Inicio, «Agregar» y el atajo del ícono abren la hoja, y «atrás» sale de a una pantalla', { mercado: mercado('casa'), datos: finanzas }, async ({ p, tocar, atras, sinHoja }) => {
-  await dice(p.locator('.tarjeta-modulo.modulo-mercado'), /Faltan 12 cosas/);
-  await p.locator('.tarjeta-modulo.modulo-mercado').getByRole('button', { name: 'Agregar', exact: true }).tap();
+prueba('desde Inicio, «Anotar» y el atajo del ícono abren la hoja, y «atrás» sale de a una pantalla', { mercado: mercado('casa'), datos: finanzas }, async ({ p, tocar, atras, sinHoja }) => {
+  await dice(celda(p, 'mercado'), 'Mercado Faltan 12');
+  await tocar('Anotar');
+  await tocar('Algo para comprar');
   await campo(p).waitFor();
   await atras();
   await sinHoja();
@@ -338,7 +339,7 @@ prueba('desde Inicio, «Agregar» y el atajo del ícono abren la hoja, y «atrá
   await atras();
   igual(await texto(p.locator('.cabeza h1')), 'Mercado');
   await atras();
-  await p.locator('#t-mercado').waitFor();
+  await celda(p, 'mercado').waitFor();
 });
 
 prueba('el atajo «Agregar al mercado» abre la hoja', { mercado: mercado('casa'), ruta: '/?abrir=mercado' }, async ({ p }) => {
@@ -347,13 +348,13 @@ prueba('el atajo «Agregar al mercado» abre la hoja', { mercado: mercado('casa'
 });
 
 prueba('la lista y la compra se ven igual en Inicio, sin volver a entrar', { mercado: mercado('tienda'), datos: finanzas }, async ({ p, tocar }) => {
-  const tarjeta = p.locator('.tarjeta-modulo.modulo-mercado');
-  await dice(tarjeta, /Faltan 8 cosas Banano, Cilantro, Leche y 5 más\. Más o menos \$ 128\.000\./);
+  const suCelda = celda(p, 'mercado');
+  await dice(suCelda, 'Mercado Faltan 8');
   await tocar('Abrir Mercado');
   for (const n of ['Banano', 'Cilantro', 'Leche', 'Huevos', 'Arroz', 'Café', 'Arepas', 'Papel higiénico']) await marcar(p, n);
   await p.getByRole('heading', { name: '¡Ya está todo!' }).waitFor();
   await tocar('Volver a Inicio');
-  await dice(tarjeta, /Ya está todo en la bolsa: 12 cosas\./);
+  await dice(suCelda, 'Mercado Lo llevas todo');
 });
 
 prueba('borrar los datos de Mercado dice qué se borra, y se puede deshacer', { mercado: mercado('casa'), datos: finanzas }, async ({ p, tocar, aviso }) => {
