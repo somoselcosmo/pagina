@@ -7,7 +7,9 @@ la [bitácora](bitacora.md).
 
 | N.º | Decisión | Recomendación |
 |---|---|---|
-| 49 | ¿Qué módulo sigue después de Salud? ([02](02-modulos.md#lista-de-módulos)) | La vaca: repartir lo que se paga entre varios. En Finanzas quedaría solo mi parte |
+| 50 | ¿Me gusta la primera pantalla del diario de Ánimo? ([30](30-el-diario.md)) | Si sí, sigue el boceto de las otras pantallas |
+| 51 | ¿El diario lleva clave? ([30](30-el-diario.md#por-decidir)) | Primero sin clave: solo taparía la pantalla |
+| ~~49~~ | ~~¿Qué módulo sigue después de Salud?~~ ([30](30-el-diario.md)) | **Decidido:** ninguno por ahora. Sigue un diario dentro de Ánimo. La vaca no va: la menciono yo si algún día la considero |
 | 32 | ¿Carro y moto va dentro de La casa, en un garaje? ([22](22-la-casa.md#para-después)) | Sí, después de estrenar La casa. SOAT, tecnomecánica y aceite también se repiten cada tanto |
 | 23 | ¿Conectamos la app con Google Drive? ([15](15-proteger-mis-datos.md)) | Todavía no. El aviso ya sale cada semana y manda la copia a Drive. Conectarla, si escoger Drive cada vez me cansa |
 | ~~24~~ | ~~¿Cuál es el próximo módulo?~~ ([18](18-mercado.md)) | **Decidido:** la lista de mercado. Quedó en la versión 0.11.0 |

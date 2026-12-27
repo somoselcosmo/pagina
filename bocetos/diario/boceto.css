@@ -1,0 +1,32 @@
+.d-app { height: 100dvh; display: flex; flex-direction: column; background: var(--panel); color: var(--texto); }
+#raiz { height: 100%; }
+.d-cielo { flex: none; height: 118px; }
+
+/* La semana en lana: cada día, del color de su cielo. El que se está leyendo se baja como una cinta. */
+.d-semana { flex: none; display: flex; padding: 0 calc(var(--lado) - 8px); border-bottom: 1px solid var(--linea); }
+.d-semana button { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; padding: 0 3px 7px; color: var(--texto-2); font-size: 0.8125rem; line-height: 1.2; }
+.d-semana i { position: relative; overflow: hidden; width: 100%; height: 16px; margin-bottom: 16px; border-radius: 0 0 5px 5px; transition: height 0.26s var(--suave), margin 0.26s var(--suave); }
+.d-semana [aria-current] i { height: 29px; margin-bottom: 3px; }
+.d-semana [aria-current] { color: var(--texto); }
+.d-semana [aria-current] b { font-weight: 800; }
+.d-semana em { width: 5px; height: 5px; margin-top: 4px; border-radius: 50%; }
+.d-semana em[data-si] { background: currentColor; }
+
+.d-hoja { padding-top: 18px; animation: d-pasa 0.24s ease-out; }
+.d-hoja::after { height: 24px; }
+.d-hoja h2 { font-size: min(1.5rem, 6.6vw); line-height: 1.2; }
+@keyframes d-pasa { from { opacity: 0; transform: translateY(6px); } }
+
+.d-marcas { margin: 12px 0 0; padding: 0; list-style: none; }
+.d-marcas li { position: relative; padding: 0 0 10px 18px; font-size: 0.9375rem; line-height: 1.4; }
+.d-marcas li::before { content: ''; position: absolute; inset: 4px auto 4px 0; width: 6px; border-radius: 3px; background: var(--lana); }
+.d-marcas span { color: var(--texto-2); }
+
+.d-pregunta { margin-top: 10px; color: var(--principal-texto); font-weight: 700; line-height: 1.4; text-wrap: balance; }
+.d-hoja textarea { display: block; width: 100%; min-height: 6em; margin-top: 8px; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; color: var(--texto); font: inherit; font-size: 1.125rem; line-height: 1.6; resize: none; overflow: hidden; outline: none; caret-color: var(--principal); }
+.d-hoja textarea::placeholder { color: var(--texto-2); opacity: 1; }
+
+.d-pie { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 48px; padding: 0 var(--lado); background: var(--panel); }
+.d-pie span { color: var(--texto-2); font-size: 0.875rem; line-height: 1.25; text-align: right; }
+/* El valle se asoma apenas por debajo del título. */
+.d-cielo .a-abajo { bottom: -84px; }

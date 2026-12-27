@@ -75,6 +75,7 @@ mejoran uno a uno ([el orden](02-modulos.md#el-orden-primero-muchos-módulos)). 
 | [27-reiniciar.md](27-reiniciar.md) | El botón que deja la app como recién instalada |
 | [28-salud.md](28-salud.md) | Salud: qué hace, cómo se toma cada medida, cómo cuenta el ejercicio en Alimentación, qué cambió del boceto, cómo se probó y qué reviso yo |
 | [29-inicio.md](29-inicio.md) | Inicio: lo de hoy, el panal, el orden y el botón de anotar. Qué cambió del boceto, cómo se probó y qué reviso yo |
+| [30-el-diario.md](30-el-diario.md) | El diario, dentro de Ánimo: qué es, quién lo puede ver y qué falta decidir. Va en boceto |
 | [modulos-finales.md](modulos-finales.md) | Ideas que me gustan para el final, cuando ya haya muchos módulos. La primera: El pueblito. También las mejoras a lo que ya existe, los logros («Mi panal») y los Easter eggs |
 | [bitacora.md](bitacora.md) | Lo que ya se decidió, con fecha |
 
