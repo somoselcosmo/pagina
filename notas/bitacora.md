@@ -102,3 +102,4 @@ las otras notas hasta que las apruebe.
 | 2026-12-26 | Sumé tres Easter eggs que propuso Claude: el mensaje de madrugada, mi cumpleaños y la mojarra secreta ([módulos finales](modulos-finales.md#easter-eggs-sorpresas-escondidas)). |
 | 2026-12-26 | Anoté para después: esconder la Tienda de la barra de abajo cuando ya tenga todos los módulos, y poner otro botón ([módulos finales](modulos-finales.md#mejoras-a-lo-que-ya-existe)). Falta escoger cuál. |
 | 2026-12-26 | Anoté la idea de los **logros**. Claude propone un panal que se llena de miel ([módulos finales](modulos-finales.md#los-logros-el-panal)). Falta que yo la decida. |
+| 2026-12-26 | Pensé en llamar la app **Mi Panal**. Claude revisó: se confunde con «Mi Pañal», y propone dejarlo como nombre del lugar de los logros ([21](21-nombre-y-logo.md#y-si-se-llama-mi-panal)). Sin decidir: sigue siendo Colmena. |
