@@ -90,3 +90,28 @@ que uno se encuentra sin buscarlas. La lista sigue abierta.
 - **El porcentaje:** la app no lo puede calcular, porque los datos de cada persona se quedan en su celular. Hay que buscar una cifra
   publicada y decir de dónde sale, o decirlo sin número: «Eres de los que dejan que el sol decida».
 - **Solo si la app también está en automático.** Si la persona escogió claro u oscuro en los Ajustes, no sale.
+
+### 2. El mensaje de madrugada
+
+**Lo propuso Claude y me gustó.**
+
+- **La idea:** si abro Colmena entre las 2 y las 4 de la mañana, me dice algo como «¿Tú también por aquí? Ve a dormir».
+- **Para hacerlo:** basta con la hora del celular. Que salga una sola vez en la noche, y no cada vez que abro la app.
+
+### 3. Mi cumpleaños
+
+**Lo propuso Claude y me gustó.**
+
+- **La idea:** ese día la app cambia de color o suelta confeti al abrirla.
+- **Para hacerlo:** hay que saber la fecha. Alimentación ya la tiene si puse mis datos, porque con ella calcula la meta; hoy no se la
+  cuenta a nadie. Falta decidir si la app usa esa, y lo dice en la Tienda, o si la pregunta aparte.
+- **Con menos movimiento** puesto en el celular, sin confeti: solo el saludo y el color.
+
+### 4. La mojarra secreta
+
+**Lo propuso Claude y me gustó.**
+
+- **La idea:** si cocino muchas veces el mismo plato, la Cocina me da una medalla: «Especialista de la casa».
+- **Para hacerlo:** falta llevar la cuenta. Hoy el menú se borra al mes, y lo que cocino sin ponerlo en el menú no queda contado ahí.
+  Conviene empezar a contar antes de programar la medalla.
+- **Por decidir:** cuántas veces son «muchas».

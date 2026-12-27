@@ -99,3 +99,4 @@ las otras notas hasta que las apruebe.
 | 2026-12-26 | Pedí anotar para después tres mejoras: que «Lléname la semana» prefiera lo que ya hay en la casa, más recetas y acomodar Inicio ([módulos finales](modulos-finales.md#mejoras-a-lo-que-ya-existe)). |
 | 2026-12-26 | **La 0.19.0 pasa a `main`,** con lo de la Cocina y Mercado ([25](25-la-cocina.md#del-menú-y-de-la-receta-a-mercado-0190)) y las mejoras anotadas para después. Me toca probarla en mi celular. |
 | 2026-12-26 | Empecé la lista de **Easter eggs**, sorpresas escondidas en la app. La primera: la del que tiene el celular en automático ([módulos finales](modulos-finales.md#easter-eggs-sorpresas-escondidas)). |
+| 2026-12-26 | Sumé tres Easter eggs que propuso Claude: el mensaje de madrugada, mi cumpleaños y la mojarra secreta ([módulos finales](modulos-finales.md#easter-eggs-sorpresas-escondidas)). |
