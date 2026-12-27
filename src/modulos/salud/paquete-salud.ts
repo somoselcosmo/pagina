@@ -1,0 +1,7 @@
+/** Lo que se baja al agregar Salud. */
+import './estilos/salud.css';
+import './estilos/moverme.css';
+import './estilos/medirme.css';
+
+export { default as Pantalla } from './Salud';
+export { default as Tarjeta } from './TarjetaSalud';

@@ -1,0 +1,37 @@
+/* Los colores de Salud: grafito y papel. Lo único rojo es el corazón. Adentro, en su tarjeta de Inicio, en la Tienda y en sus hojas. */
+
+.modulo-salud {
+  --fondo: #eef0f1;
+  --panel: #ffffff;
+  --panel-suave: #e0e4e6;
+  --texto: #1a1f23;
+  --texto-2: #545d64;
+  --linea: #dadfe2;
+  --linea-fuerte: #aab3b9;
+  --borde: #75808a;
+  --principal: #22292e;
+  --sobre-principal: #ffffff;
+  --principal-texto: #22292e;
+  --principal-suave: #dde2e5;
+  --vivo: #22292e;
+  --segmento: #ffffff;
+
+  color: var(--texto);
+}
+
+:root[data-tema='oscuro'] .modulo-salud {
+  --fondo: #121416;
+  --panel: #1b1e21;
+  --panel-suave: #2b3034;
+  --texto: #f0f2f2;
+  --texto-2: #a9b1b7;
+  --linea: #2a2f33;
+  --linea-fuerte: #4d565d;
+  --borde: #7d8891;
+  --principal: #e8ebec;
+  --sobre-principal: #14181b;
+  --principal-texto: #e8ebec;
+  --principal-suave: #31373c;
+  --vivo: #e8ebec;
+  --segmento: #434b51;
+}

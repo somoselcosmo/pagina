@@ -91,8 +91,14 @@
   --l-cinta: transparent;
 }
 
+.a-lapiz .corredor {
+  --r-tinta: var(--lapiz);
+  --r-piso: var(--lapiz);
+  --r-sangre: transparent;
+}
+
 /* Lo que va detrás de la tela, a lápiz se vería a través de ella. */
-.a-lapiz :is(.cosa, .q-canto, .q-mejilla, .q-brillo, .b-costura, .b-brillo, .f-costura, .f-brillo, .f-mejilla, .f-tallo.f-claro, .k-mejilla, .s-mejilla, .s-zocalo, .s-rombos, .s-tanque, .l-hojas, .l-renglones, .l-adorno, .l-mejilla) {
+.a-lapiz :is(.cosa, .q-canto, .q-mejilla, .q-brillo, .b-costura, .b-brillo, .f-costura, .f-brillo, .f-mejilla, .f-tallo.f-claro, .k-mejilla, .s-mejilla, .s-zocalo, .s-rombos, .s-tanque, .l-hojas, .l-renglones, .l-adorno, .l-mejilla, .r-estela) {
   display: none;
 }
 
@@ -120,13 +126,13 @@
   vector-effect: non-scaling-stroke;
 }
 
-.a-lapiz :is(.m-pista, .m-tinta, .m-ranura, .a-pista, .a-semilla, .b-pista, .b-tinta, .b-asa, .f-pista, .f-tinta, .k-pista, .k-tinta, .k-cola, .s-pista, .s-tinta, .s-linea, .s-tejas, .s-ventana, .s-cruz, .q-pista, .q-pita, .q-tinta, .q-puntilla, .q-hoja, .q-tira, .q-grapa, .q-esquina, .q-numero path, .l-pista, .l-tinta, .l-doblez, .l-cinta) {
+.a-lapiz :is(.m-pista, .m-tinta, .m-ranura, .a-pista, .a-semilla, .b-pista, .b-tinta, .b-asa, .f-pista, .f-tinta, .k-pista, .k-tinta, .k-cola, .s-pista, .s-tinta, .s-linea, .s-tejas, .s-ventana, .s-cruz, .q-pista, .q-pita, .q-tinta, .q-puntilla, .q-hoja, .q-tira, .q-grapa, .q-esquina, .q-numero path, .l-pista, .l-tinta, .l-doblez, .l-cinta, .corredor path) {
   stroke-width: 2px;
   vector-effect: non-scaling-stroke;
 }
 
 /* La cola y la oreja del marranito, como la cara, van en línea seguida: en rayitas no se entienden. */
-.a-lapiz :is(.m-pista ~ .m-pista, .a-pista, .a-semilla, .b-borde, .f-borde, .k-pista, .s-pista, .q-pista, .l-pista) {
+.a-lapiz :is(.m-pista ~ .m-pista, .a-pista, .a-semilla, .b-borde, .f-borde, .k-pista, .s-pista, .q-pista, .l-pista, .r-piso, .r-linea, .r-pie) {
   stroke-dasharray: 5 6;
   stroke-linecap: round;
 }
@@ -136,11 +142,11 @@
 }
 
 /* Mientras baja, un trazo le va dando la vuelta. */
-.personaje :is(.m-avance, .a-avance, .b-avance, .f-avance, .k-avance, .s-avance, .q-avance, .l-avance) {
+.personaje :is(.m-avance, .a-avance, .b-avance, .f-avance, .k-avance, .s-avance, .q-avance, .l-avance, .r-avance) {
   --vivo-lapiz: var(--principal-texto);
 }
 
-.a-lapiz :is(.m-avance, .a-avance, .b-avance, .f-avance, .k-avance, .s-avance, .q-avance, .l-avance) {
+.a-lapiz :is(.m-avance, .a-avance, .b-avance, .f-avance, .k-avance, .s-avance, .q-avance, .l-avance, .r-avance) {
   stroke: var(--vivo-lapiz);
   stroke-dasharray: 22 78;
   animation: rodear 1.3s linear infinite;

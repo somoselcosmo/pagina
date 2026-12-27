@@ -73,6 +73,10 @@
   --s: #59620f;
 }
 
+.modulo-almanaque [data-de='salud'] {
+  --s: #b3202c;
+}
+
 /* Por fuera del papel, sobre el fondo oscuro, la tinta y el lápiz son más claros. */
 .al-afuera {
   --raya: var(--linea);
@@ -119,6 +123,10 @@
 
 :root[data-tema='oscuro'] .al-afuera [data-de='estanteria'] {
   --s: #d3dc74;
+}
+
+:root[data-tema='oscuro'] .al-afuera [data-de='salud'] {
+  --s: #ff9c94;
 }
 
 /* ---- Los sellos ---- */

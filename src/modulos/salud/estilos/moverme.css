@@ -1,0 +1,438 @@
+/* Moverme, el cronómetro y anotar. */
+
+.sa-ahora {
+  margin-top: 6px;
+}
+
+.sa-vas {
+  margin: 12px 0;
+  color: var(--texto-2);
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+
+.sa-vas b {
+  color: var(--texto);
+  font-variant-numeric: tabular-nums;
+}
+
+.sa-chips {
+  display: flex;
+  gap: 2px;
+  margin: 8px calc(-1 * var(--lado)) 12px;
+  padding-inline: var(--lado);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+
+.sa-chips::-webkit-scrollbar,
+.sa-ques::-webkit-scrollbar {
+  display: none;
+}
+
+.sa-chips button {
+  flex: none;
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 999px;
+  color: var(--texto-2);
+  font-size: 1rem;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.sa-chips button[aria-pressed='true'] {
+  background: var(--principal);
+  color: var(--sobre-principal);
+}
+
+.sa-hechos button {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 124px;
+  align-items: end;
+  gap: 12px;
+  width: 100%;
+  border-bottom: 1px solid var(--linea-fuerte);
+}
+
+.sa-hechos li:first-child button {
+  border-top: 0;
+}
+
+.sa-carril {
+  --cabe: 56px;
+
+  position: relative;
+  height: 70px;
+}
+
+.sa-carril i {
+  position: absolute;
+  bottom: -1.5px;
+  left: 0;
+  width: calc(var(--p) * (100% - var(--cabe)) + var(--cabe) / 2);
+  height: 2px;
+  background: var(--texto);
+  transform-origin: 0 50%;
+  animation: sa-crece 0.7s var(--suave);
+}
+
+@keyframes sa-crece {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+.sa-carril .sa-quieto {
+  position: absolute;
+  bottom: 0;
+  left: calc(var(--p) * (100% - var(--cabe)));
+  width: var(--cabe);
+  height: 70px;
+}
+
+.sa-hizo {
+  padding: 8px 0 10px;
+  color: var(--texto-2);
+  font-size: 0.9375rem;
+  line-height: 1.25;
+}
+
+.sa-hizo b {
+  display: block;
+  color: var(--texto);
+  font-size: 1.0625rem;
+}
+
+.sa-semanas {
+  position: relative;
+  margin-top: 4px;
+}
+
+/* Cada renglón se toca entero, encima del dibujo. */
+.sa-semanas button {
+  position: absolute;
+  inset-inline: calc(-1 * var(--lado));
+  transition: background-color 0.15s ease;
+}
+
+.sa-semanas button:active,
+.sa-hechos button:active,
+.sa-meses button:active {
+  background: color-mix(in srgb, var(--texto) 7%, transparent);
+}
+
+.sa-semanas button:focus-visible {
+  outline-offset: -3px;
+}
+
+.sa-semanas svg {
+  display: block;
+  overflow: visible;
+}
+
+.sa-semanas text {
+  fill: var(--texto-2);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.sa-semanas .sa-numero {
+  font-size: 23px;
+  font-weight: 720;
+  font-stretch: 84%;
+}
+
+.sa-semanas .yo :is(.sa-numero, .dice) {
+  fill: var(--texto);
+}
+
+.sa-huella {
+  fill: none;
+  stroke: var(--antes);
+  stroke-width: 0.8;
+  opacity: 0.45;
+}
+
+.yo > .sa-huella {
+  stroke: var(--texto);
+}
+
+.sa-comida p + :is(p, .boton, .fila-botones) {
+  margin-top: 12px;
+}
+
+.sa-comida .enlace {
+  display: block;
+  margin: 2px auto 0;
+  padding-inline: 16px;
+}
+
+/* ---- Lo que tapa la pantalla: en marcha y la medición ---- */
+
+.sa-encima {
+  position: fixed;
+  z-index: 20; /* como una hoja: los avisos salen por encima */
+  top: var(--arriba-visible, 0px);
+  left: 0;
+  right: 0;
+  display: flex;
+  flex-direction: column;
+  height: var(--alto-visible, 100dvh);
+  max-width: 560px;
+  margin-inline: auto;
+  background: var(--fondo);
+  animation: sa-sube 0.3s var(--suave);
+}
+
+@keyframes sa-sube {
+  from {
+    opacity: 0;
+    transform: translateY(40px);
+  }
+}
+
+.sa-encima.saliendo {
+  animation: sa-baja 0.2s ease-in forwards;
+}
+
+.sa-encima.saliendo * {
+  animation: none !important;
+}
+
+@keyframes sa-baja {
+  to {
+    opacity: 0;
+    transform: translateY(40px);
+  }
+}
+
+.sa-botones {
+  flex: none;
+  display: grid;
+  gap: 6px;
+  padding: 10px var(--lado) calc(12px + var(--seguro-abajo));
+}
+
+.sa-botones p {
+  color: var(--texto-2);
+  font-size: 0.875rem;
+  text-align: center;
+}
+
+.sa-botones .enlace {
+  justify-self: center;
+  padding-inline: 16px;
+}
+
+.sa-marcha {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  padding: min(16px, 2vh) var(--lado) min(20px, 1vh);
+}
+
+.sa-marcha .sa-escena {
+  flex: 1;
+  min-height: 0;
+  margin-bottom: min(30px, 2vh);
+}
+
+/* En los celulares bajitos, los dos botones van juntos para dejarle sitio al cuerpo. */
+@media (max-height: 640px) {
+  .sa-dos-botones {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .sa-debajo {
+    grid-column: 1 / -1;
+  }
+}
+
+/* Cambia entre un texto y un botón sin mover lo demás. */
+.sa-debajo {
+  display: grid;
+  place-items: center;
+  min-height: 44px;
+}
+
+.sa-reloj {
+  font-size: min(8rem, 32vw, 18vh);
+  font-weight: 760;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.045em;
+  line-height: 0.9;
+  text-align: center;
+}
+
+.sa-van p {
+  color: var(--texto-2);
+  font-size: 1.0625rem;
+}
+
+.sa-van b {
+  color: var(--texto);
+  font-variant-numeric: tabular-nums;
+}
+
+.sa-barra {
+  position: relative;
+  height: 40px;
+  margin-top: 12px;
+  border-top: 1px solid var(--linea-fuerte);
+}
+
+.sa-barra i {
+  position: absolute;
+  top: -2px;
+  left: 0;
+  height: 3px;
+  background: var(--texto);
+}
+
+.sa-barra em {
+  position: absolute;
+  top: -9px;
+  height: 17px;
+  border-left: 1.5px solid var(--texto);
+}
+
+.sa-barra span {
+  position: absolute;
+  top: 18px;
+  right: -8px;
+  color: var(--texto-2);
+  font-size: 0.875rem;
+  font-style: normal;
+  white-space: nowrap;
+}
+
+/* ---- Anotar ---- */
+
+.modulo-salud .hoja-cuerpo > h3 {
+  margin-top: 22px;
+  font-size: 1.0625rem;
+  font-weight: 700;
+}
+
+.modulo-salud .hoja-cuerpo > h3 + * {
+  margin-top: 6px;
+}
+
+.modulo-salud .hoja-cuerpo > :first-child {
+  margin-top: 0;
+}
+
+.sa-ques {
+  display: flex;
+  gap: 4px;
+  margin-inline: calc(-1 * var(--lado));
+  padding-inline: var(--lado);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+
+.sa-ques button {
+  flex: none;
+  display: grid;
+  justify-items: center;
+  gap: 5px;
+  width: 80px;
+  padding: 8px 2px 9px;
+  border-radius: 16px;
+  color: var(--texto-2);
+  font-size: 0.875rem;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.sa-ques .sa-quieto {
+  width: 68px;
+  height: 76px;
+}
+
+.sa-ques button[aria-pressed='true'] {
+  --detras: var(--principal);
+  --tinta: var(--sobre-principal);
+  --antes: var(--sobre-principal);
+
+  background: var(--principal);
+  color: var(--sobre-principal);
+}
+
+.sa-masmenos {
+  display: grid;
+  grid-template-columns: 52px minmax(0, 1fr) 52px;
+  align-items: center;
+}
+
+.sa-masmenos button {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: var(--principal-suave);
+  transition: transform 0.12s ease;
+}
+
+.sa-masmenos button:active {
+  transform: scale(0.92);
+}
+
+.sa-masmenos button:disabled {
+  opacity: 0.4;
+}
+
+.sa-masmenos p {
+  color: var(--texto-2);
+  font-weight: 600;
+  text-align: center;
+}
+
+.sa-masmenos b {
+  color: var(--texto);
+  font-size: 3.5rem;
+  font-weight: 740;
+  font-stretch: 88%;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.03em;
+  line-height: 1;
+}
+
+.sa-pista {
+  position: relative;
+  margin-inline: calc(-1 * var(--lado));
+  touch-action: pan-y;
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.sa-pista svg {
+  display: block;
+  overflow: visible;
+}
+
+.sa-pista text,
+.sa-metro text {
+  fill: var(--texto-2);
+  font-size: 13.5px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.sa-recorrido {
+  fill: none;
+  stroke: var(--texto);
+  stroke-width: 2.4;
+}
+
+.sa-borrar {
+  color: var(--peligro);
+}

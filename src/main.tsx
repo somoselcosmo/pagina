@@ -15,6 +15,7 @@ import './modulos/dibujos/cometa.css';
 import './modulos/dibujos/casita.css';
 import './modulos/dibujos/almanaquito.css';
 import './modulos/dibujos/librito.css';
+import './modulos/dibujos/corredor.css';
 import './modulos/dibujos/personaje.css';
 import './estilos/movimiento.css';
 import App from './App';

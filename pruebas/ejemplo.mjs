@@ -466,3 +466,27 @@ export function ejemploEstanteria(hoy) {
   ];
   return JSON.parse(JSON.stringify({ version: 1, cosas: l }));
 }
+
+// ---------- Salud ----------
+
+/** Cinco semanas de moverse: cuántos días antes de hoy, qué y cuántos minutos. */
+const DE_MOVERSE = [
+  [32, 'caminar', 25, 'suave'], [28, 'caminar', 35], [25, 'caminar', 30], [23, 'bailar', 35], [21, 'caminar', 30], [19, 'caminar', 30],
+  [17, 'correr', 25, 'fuerte'], [15, 'caminar', 40], [13, 'bici', 45], [12, 'caminar', 40], [10, 'correr', 30, 'fuerte'],
+  [8, 'futbol', 60, 'fuerte'], [6, 'caminar', 35], [5, 'caminar', 35], [4, 'correr', 30, 'fuerte'], [2, 'bailar', 45], [1, 'caminar', 40], [0, 'correr', 40, 'fuerte'],
+];
+/** Tres meses de medidas, y la de hoy. */
+const DE_MEDIRSE = [[91, 82, 12, 20, 91], [61, 80, 13, 28, 90], [30, 78, 14, 35, 88], [0, 72, 17, 48, 88]];
+/** Un mes y medio moviéndose cada vez más. Con el sábado 26 de diciembre de 2026 sale igual al boceto. */
+export function ejemploSalud(hoy, x = {}) {
+  const de = (dias) => correr(hoy, -dias);
+  return {
+    version: 1,
+    movs: DE_MOVERSE.map(([dias, que, min, como = 'medio']) => ({ id: `m-${dias}`, fecha: de(dias), que, min, como })),
+    tomas: DE_MEDIRSE.map(([dias, pulso, silla, plancha, cintura]) => ({ id: de(dias), fecha: de(dias), pulso, silla, plancha, cintura })),
+    meta: 150,
+    marcha: null,
+    vacias: {},
+    ...x,
+  };
+}

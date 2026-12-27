@@ -1,0 +1,489 @@
+/* Salud: la letra, la carrera, las medidas y lo que se repite. Los colores están en ../porFuera.css. */
+
+@font-face {
+  font-family: 'Archivo App';
+  src: url('../letra/archivo.woff2') format('woff2');
+  font-weight: 400 800;
+  font-stretch: 62% 100%;
+  font-display: swap;
+}
+
+.modulo-salud {
+  --sangre: #d3202f;
+  --antes: #7a858d;
+  --detras: var(--fondo); /* lo que hay detrás de un cuerpo, para taparlo */
+  --tinta: var(--texto);
+
+  font-family: 'Archivo App', 'Nunito App', sans-serif;
+}
+
+:root[data-tema='oscuro'] .modulo-salud {
+  --sangre: #ff5a52;
+  --antes: #858f97;
+}
+
+.hoja.modulo-salud,
+.tarjeta.modulo-salud {
+  --detras: var(--panel);
+}
+
+.modulo-salud .contenido {
+  padding-bottom: 24px;
+}
+
+.sa-pregunta {
+  margin: 2px 0 0;
+  color: var(--texto-2);
+  font-size: min(1.0625rem, 4.7vw);
+  font-weight: 500;
+  line-height: 1.3;
+}
+
+.sa-respuesta {
+  margin: 4px 0 12px;
+  font-size: min(3.4rem, 13.4vw);
+  font-weight: 760;
+  font-stretch: 100%;
+  letter-spacing: -0.03em;
+  line-height: 0.94;
+}
+
+.sa-abre {
+  animation: sa-abre 2.5s cubic-bezier(0.3, 0.1, 0.2, 1);
+}
+
+.sa-respuesta span {
+  display: block;
+  white-space: nowrap;
+}
+
+@keyframes sa-abre {
+  from {
+    font-stretch: 62%;
+  }
+}
+
+/* ---- La carrera ---- */
+
+.sa-carrera {
+  display: block;
+  width: calc(100% + 2 * var(--lado));
+  min-height: min(60vw + 79px, 342px); /* lo que mide el dibujo, para que nada salte al aparecer */
+  margin-inline: calc(-1 * var(--lado));
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.sa-carrera[data-solo] {
+  min-height: min(38.2vw + 57px, 224px);
+}
+
+.sa-carrera svg {
+  display: block;
+  overflow: visible;
+}
+
+.sa-carrera path {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.sa-carrera .piso {
+  stroke: var(--linea-fuerte);
+}
+
+.sa-carrera .piso.fuerte {
+  stroke: var(--texto);
+}
+
+.sa-carrera .meta path {
+  stroke: var(--linea-fuerte);
+  transition: stroke 0.3s;
+}
+
+.sa-carrera .meta text,
+.sa-carrera .dice {
+  fill: var(--texto-2);
+  font-size: 13.5px;
+  font-weight: 500;
+}
+
+.sa-carrera .llego .meta path {
+  stroke: var(--texto);
+}
+
+.sa-carrera .dice.yo {
+  fill: var(--texto);
+}
+
+.sa-carrera .cifra {
+  font-weight: 750;
+}
+
+.sa-estela path {
+  opacity: 0;
+  stroke: var(--antes);
+  stroke-width: 0.8;
+}
+
+.sa-estela.yo path {
+  stroke: var(--texto);
+}
+
+.sa-estela path.ya {
+  opacity: var(--o, 0.42);
+  animation: sa-expone 0.7s ease-out;
+}
+
+@keyframes sa-expone {
+  from {
+    opacity: 1;
+  }
+}
+
+.sa-rastro {
+  stroke: var(--sangre);
+  stroke-width: 1.4;
+}
+
+.sa-cuerpo path {
+  fill: none;
+  stroke: var(--tinta);
+  stroke-width: 1;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.sa-cuerpo .tapa {
+  fill: var(--detras);
+  stroke: none;
+}
+
+.sa-cuerpo .pie {
+  fill: var(--detras);
+}
+
+.sa-cuerpo .lejos {
+  opacity: 0.42;
+}
+
+/* El brazo es angosto: con líneas más finas no se empasta. */
+.sa-cuerpo g:nth-child(4) path {
+  stroke-width: 0.8;
+}
+
+.sa-cuerpo.otro path {
+  stroke: var(--antes);
+}
+
+.sa-cuerpo .late {
+  fill: var(--antes);
+}
+
+.yo .sa-cuerpo .late,
+.sa-cuerpo.yo .late {
+  fill: var(--sangre);
+  animation: sa-late calc(60s / 72) ease-out infinite;
+}
+
+@keyframes sa-late {
+  0% {
+    transform: scale(1);
+  }
+
+  14% {
+    transform: scale(1.55);
+  }
+
+  60% {
+    transform: scale(1);
+  }
+}
+
+/* ---- Lo que cambió ---- */
+
+.sa-titulo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 2px 12px;
+  margin-top: 26px;
+}
+
+.sa-titulo h3 {
+  font-size: 1.3rem;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+}
+
+.sa-titulo p {
+  color: var(--texto-2);
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.sa-medidas {
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sa-medida {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 10px 14px;
+  width: 100%;
+  padding: 14px 0 16px;
+  border-top: 1px solid var(--linea);
+  color: var(--texto);
+  text-align: left;
+}
+
+.sa-medida-dice {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: baseline;
+  gap: 1px 12px;
+}
+
+.sa-medida-dice .sa-queda {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--texto);
+  font-weight: 600;
+}
+
+.sa-medida-dice strong {
+  font-size: 1.0625rem;
+  font-weight: 650;
+}
+
+.sa-medida-dice span {
+  color: var(--texto-2);
+  font-size: 0.9375rem;
+  font-weight: 500;
+}
+
+.sa-trazos {
+  display: block;
+  width: 100%;
+  overflow: visible;
+}
+
+.sa-trazos path {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.sa-trazos .antes {
+  stroke: var(--antes);
+  stroke-width: 1.3;
+}
+
+.sa-trazos .hoy {
+  stroke: var(--texto);
+  stroke-width: 2.4;
+}
+
+.sa-trazos.pulso .hoy {
+  stroke: var(--sangre);
+}
+
+:is(.sa-medida, .sa-meses) .sa-trazos path {
+  clip-path: inset(-4px);
+}
+
+.sa-medida[data-corre] .sa-trazos path,
+.sa-meses .sa-trazos path {
+  animation: sa-traza calc(1.4s * var(--d, 1)) linear;
+}
+
+@keyframes sa-traza {
+  from {
+    clip-path: inset(-4px 100% -4px -4px);
+  }
+}
+
+.sa-cifras {
+  display: grid;
+  justify-items: end;
+  align-content: space-between;
+  min-width: 48px;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+.sa-cifras span:not(.oculto) {
+  color: var(--texto-2);
+  font-size: 1rem;
+  font-weight: 500;
+}
+
+.sa-cifras b {
+  font-size: 2.25rem;
+  font-weight: 720;
+  font-stretch: 84%;
+  letter-spacing: -0.02em;
+}
+
+.sa-pie {
+  margin-top: 4px;
+  padding-top: 14px;
+  border-top: 1px solid var(--linea);
+  color: var(--texto-2);
+  font-size: 0.9375rem;
+  font-weight: 500;
+}
+
+/* ---- Letra y partes de una pantalla ---- */
+
+.sa-bajo {
+  color: var(--texto-2);
+  font-weight: 500;
+}
+
+.sa-bajo .enlace {
+  margin-block: -10px;
+}
+
+.modulo-salud :is(.boton, .enlace) {
+  font-weight: 700;
+}
+
+.modulo-salud :is(b, strong) {
+  font-weight: 700;
+}
+
+.sa-parte {
+  margin-top: 30px;
+}
+
+.sa-parte > h3 {
+  margin-bottom: 8px;
+  font-size: 1.3rem;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+}
+
+.sa-fuente {
+  color: var(--texto-2);
+  font-size: 0.875rem;
+}
+
+/* Sigue en el mismo renglón; el relleno solo agranda la zona de tocar. */
+.sa-fuente a {
+  padding-block: 16px;
+  color: inherit;
+  text-underline-offset: 3px;
+}
+
+.sa-dato {
+  margin: 16px 0 4px;
+}
+
+.sa-empieza {
+  display: grid;
+  gap: 8px;
+  margin-top: 22px;
+}
+
+.sa-toca {
+  display: grid;
+  gap: 10px;
+  margin-bottom: 18px;
+}
+
+/* ---- Cuerpos sueltos ---- */
+
+.sa-quieto {
+  display: block;
+  flex: none;
+  overflow: visible;
+}
+
+.sa-quieto path {
+  vector-effect: non-scaling-stroke;
+}
+
+.sa-cosas {
+  fill: none;
+  stroke: var(--antes);
+  stroke-width: 1.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.sa-cinta {
+  fill: none;
+  stroke: var(--tinta);
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+
+.sa-escena {
+  margin-inline: calc(-1 * var(--lado));
+}
+
+.sa-escena svg {
+  display: block;
+  overflow: visible;
+}
+
+:is(.sa-escena, .sa-pista, .sa-semanas, .sa-metro, .sa-en-vivo) :is(.piso, .meta path) {
+  fill: none;
+  stroke: var(--linea-fuerte);
+}
+
+:is(.sa-escena, .sa-semanas) .piso.fuerte {
+  stroke: var(--texto);
+}
+
+.sa-deja path {
+  fill: none;
+  stroke: var(--tinta);
+  stroke-width: 0.8;
+  stroke-linecap: round;
+}
+
+/* ---- En Inicio ---- */
+
+.sa-en-inicio {
+  color: var(--texto-2);
+  font-size: 1.0625rem;
+  font-weight: 700;
+}
+
+.sa-en-inicio b {
+  color: var(--texto);
+  font-size: 2.25rem;
+  font-weight: 800;
+  line-height: 1.12;
+}
+
+.sa-dos {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-end;
+  border-bottom: 1px solid var(--texto);
+}
+
+.sa-dos .sa-quieto {
+  width: 60%;
+  height: 112px;
+  margin-bottom: -1px;
+}
+
+.sa-dos .otro {
+  --tinta: var(--antes);
+
+  position: absolute;
+  left: 0;
+  width: 46%;
+  height: 86px;
+}

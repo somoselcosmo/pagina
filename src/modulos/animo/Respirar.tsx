@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import { useSinApagarse } from '../../base/despierta';
 import { sinMovimiento } from '../../base/movimiento';
 import Icono from '../../piezas/Icono';
 import Cielo, { type ControlCielo } from './Cielo';
@@ -96,31 +97,4 @@ function enCalma(calma: number, segundos: number) {
   const sube = segundos < TOMA ? segundos / TOMA : 1 - (segundos - TOMA) / (DURA - TOMA);
   const soplo = ((1 - Math.cos(sube * Math.PI)) / 2) * 0.2;
   return { viento: LA_TORMENTA.viento * (1 - calma), altura: LA_TORMENTA.altura + 0.66 * calma + soplo };
-}
-
-/** Mientras dura, la pantalla no se apaga. Si el celular no deja, no pasa nada. */
-function useSinApagarse(activo: boolean) {
-  useEffect(() => {
-    if (!activo || !navigator.wakeLock) return;
-    let suyo: WakeLockSentinel | undefined;
-    let sigue = true;
-    const pedir = () => {
-      if (document.hidden) return;
-      navigator.wakeLock.request('screen').then(
-        (w) => {
-          if (sigue) suyo = w;
-          else w.release();
-        },
-        () => {},
-      );
-    };
-    pedir();
-    // Al salir de la app el celular la suelta: al volver se pide otra vez.
-    document.addEventListener('visibilitychange', pedir);
-    return () => {
-      sigue = false;
-      document.removeEventListener('visibilitychange', pedir);
-      suyo?.release().catch(() => {});
-    };
-  }, [activo]);
 }

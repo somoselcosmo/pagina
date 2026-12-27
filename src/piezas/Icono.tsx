@@ -137,6 +137,25 @@ const DIBUJOS = {
   // La estantería
   estante: <path d="M4 4v16M20 4v16M4 12h16M4 20h16M8 12V6M12 12V7M8 20v-5M12 20v-5M15.5 20l1-5" />,
   pila: <path d="M5 16h14v4H5zM7 11h12v5H7zM4 6h13v5H4z" />,
+  carrera: (
+    <>
+      <path d="M3 8.5h8M3 16.5h15" />
+      <circle cx="13.6" cy="8.5" r="1.6" />
+      <circle cx="19.6" cy="16.5" r="1.6" />
+    </>
+  ),
+  corriendo: (
+    <>
+      <circle cx="13.6" cy="4.3" r="1.7" />
+      <path d="M12.6 8.2 10.9 14l3 2.8L15 21M10.9 14l-1.5 3.4L6 20.4M12.6 8.2 8.6 10l-1 3.2M12.6 8.2l2.6 3 3 .6" />
+    </>
+  ),
+  cronometro: (
+    <>
+      <circle cx="12" cy="13.6" r="7.4" />
+      <path d="M12 13.6V9.4M9.6 2.8h4.8M12 2.8v3.4M18 7.4l1.4-1.4" />
+    </>
+  ),
   // Acciones
   buscar: (
     <>

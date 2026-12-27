@@ -12,6 +12,9 @@ type Cosa<X extends Record<string, string | number | boolean>> = Readonly<{ id: 
 /** En qué vista del módulo se ve, si no es en su entrada. */
 type EnVista = { readonly en?: string };
 
+/** Lo que se hace para moverse. `otro` es ejercicio, sin decir cuál */
+export type Ejercicio = 'caminar' | 'correr' | 'bici' | 'bailar' | 'futbol' | 'gimnasio' | 'casa' | 'nadar' | 'otro';
+
 export interface Asuntos {
   /** La plata que salió o entró. Pasarla de una cuenta a otra no cuenta. `cuenta` es el id de una de las de «cuentas», o '' */
   movimientos: Cosa<{ fecha: string; tipo: 'gasto' | 'ingreso'; monto: number; categoria: string; nota: string; cuenta: string }>;
@@ -39,6 +42,12 @@ export interface Asuntos {
   agua: Cosa<{ fecha: string; ml: number }>;
   /** El peso de cada día en que se anotó */
   peso: Cosa<{ fecha: string; kg: number }>;
+  /** El ejercicio que se hizo. `min` es 0 si no se sabe cuánto. `deHabito`: está como lo dejó el hábito que lo marcó, y su id es el del encargo */
+  ejercicio: Cosa<{ fecha: string; que: Ejercicio; min: number; deHabito: boolean }>;
+  /** En las cuatro semanas completas de antes, cuántos días se movió. Las que no se saben no salen: no anotar no es lo mismo que no moverse */
+  movidos: Cosa<{ semana: string; dias: number }>;
+  /** Lo que da la meta de comida según los días de ejercicio por semana, de `desde` a `hasta`. `es`, la que tiene ahora; `vista`, el día en que contestó si la cambiaba, o ''. Si la puso a mano, no hay */
+  metasDeComida: Cosa<{ desde: number; hasta: number; kcal: number; es: boolean; vista: string }>;
 
   // Esto es íntimo: quien lo mire le pide permiso antes a la persona, con un interruptor que empieza apagado.
   /** Cómo estaba el cielo de Ánimo cada vez que se marcó. `hora` es '' si se marcó otro día, de memoria */
@@ -67,6 +76,10 @@ export interface Encargos {
   porComprar: Cosa<{ lista: string }>;
   /** Los vasos de agua que van en un día: queda con esos, no se suman. */
   agua: Cosa<{ fecha: string; vasos: number }>;
+  /** Un hábito de hacer ejercicio, que se marcó o se devolvió. El id es del hábito y del día. `min` es 0 si no dice cuánto */
+  ejercicio: Cosa<{ fecha: string; que: Ejercicio; min: number; hecho: boolean }>;
+  /** Con cuántos días de ejercicio cuenta la meta de comida. `nivel` es el id de una de las «metasDeComida»: si es la misma, la persona contestó que la deja así */
+  metaDeComida: Cosa<{ nivel: string; fecha: string }>;
 }
 
 export type Encargo = keyof Encargos;

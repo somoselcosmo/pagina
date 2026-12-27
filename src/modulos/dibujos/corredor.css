@@ -1,0 +1,52 @@
+/* El corredor de Salud, en la Tienda. El dibujo está en Corredor.tsx. */
+
+.corredor {
+  --r-tinta: #1a1f23;
+  --r-piso: #aab3b9;
+  --r-sangre: #d3202f;
+  --r-detras: var(--papel, var(--panel)); /* lo que hay detrás del cuerpo, para taparlo */
+
+  display: block;
+  width: 100%;
+  overflow: visible;
+}
+
+:root[data-tema='oscuro'] .corredor {
+  --r-tinta: #f0f2f2;
+  --r-piso: #4d565d;
+  --r-sangre: #ff5a52;
+}
+
+.corredor path {
+  fill: none;
+  stroke: var(--r-tinta);
+  stroke-width: 6px;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.corredor .r-tapa {
+  fill: var(--r-detras);
+  stroke: none;
+}
+
+.corredor .r-pie {
+  fill: var(--r-detras);
+}
+
+.corredor .r-piso {
+  stroke: var(--r-piso);
+}
+
+.corredor .r-estela {
+  stroke-width: 5px;
+  opacity: var(--o);
+}
+
+.r-lejos {
+  opacity: 0.45;
+}
+
+.r-corazon {
+  fill: var(--r-sangre);
+}
