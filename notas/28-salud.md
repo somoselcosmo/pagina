@@ -1,6 +1,7 @@
 # Salud: cómo va a funcionar
 
-**Se está repensando.** Vi el primer boceto y el concepto completo no me terminó de gustar. No hay nada programado.
+**La idea ya está escogida** y la primera pantalla, dibujada. Falta que yo diga si el estilo me gusta
+([decisión 47](07-decisiones-abiertas.md)). No hay nada programado.
 
 ## Lo que ya dije
 
@@ -11,6 +12,7 @@
 - Puede ser un módulo diferente, más informativo.
 - Es solo para mí, y las pesas van después.
 - **Lo de poner dónde me duele parece mucho una aplicación infantil.**
+- **Vamos con la idea nueva:** estar en mejor forma que hace un mes ([decisión 46](07-decisiones-abiertas.md)).
 
 Lo demás son propuestas de Claude.
 
@@ -29,7 +31,7 @@ Juntaba muchas cosas sin una idea que las uniera, y se veía infantil. Cosa por 
 
 El código de ese boceto sigue en `bocetos/salud/`, para aprovechar lo del ejercicio.
 
-## La idea nueva: ¿estoy en mejor forma que hace un mes?
+## La idea: ¿estoy en mejor forma que hace un mes?
 
 Todo el módulo contesta esa pregunta, en tres pasos:
 
@@ -53,19 +55,29 @@ Todo el módulo contesta esa pregunta, en tres pasos:
 - **No dice si estoy enfermo.** Si un número se sale de lo normal, dice que lo hable con el médico.
 - **Primero pregunta** si el médico me pidió no hacer esfuerzo. Si algo duele o me mareo, se para.
 
-### Cómo se vería
+### La primera pantalla
 
-Sobrio y para adultos: cifras grandes, líneas finas y sin caritas. Con movimiento, pero serio: un cuerpo hecho de líneas que
-deja su estela al moverse, como en los primeros estudios del movimiento.
+Está dibujada, con datos inventados y sin conectar a la app, en `bocetos/salud-2/`. Se arma con
+`node bocetos/salud-2/armar.mjs`.
 
-### Otras dos ideas
+- **Arriba, la respuesta:** «Sí, en tres de cuatro».
+- **Después, una carrera contra mí:** yo de hace un mes, yo de esta semana y la raya de la meta en 150 minutos. Lo largo de
+  cada estela son los minutos. Los días quietos, el cuerpo se para. Al tocarla se repite.
+- **Abajo, las cuatro medidas:** cada una con dos trazos en la misma escala. Arriba, hace un mes; abajo, hoy.
+- **El estilo:** gris grafito, una letra seria (Archivo) y un cuerpo hecho de líneas, sin cara de muñeco. Lo único rojo es el
+  corazón, que late al ritmo de mi pulso.
+
+Se probó con toques simulados en tres tamaños de pantalla, de día y de noche: 283 comprobaciones y ninguna falla. Falta verla en
+un celular de verdad.
+
+### Otras dos ideas que no van
 
 | Idea | Lo bueno | Lo malo |
 |---|---|---|
 | **El entrenador:** me dice qué hacer hoy y me guía con un cronómetro | Sirve mientras hago ejercicio, no solo después | Es mucho más trabajo: rutinas, dibujos y cuidado con las lesiones |
 | **La carpeta médica:** remedios, citas, exámenes y vacunas | Todo en un solo lugar | Se usa muy de vez en cuando, y el ejercicio queda suelto |
 
-**Recomendación:** la idea nueva. Del entrenador tomaría una sola cosa: un cronómetro para usar mientras me muevo.
+Del entrenador se puede tomar una sola cosa: un cronómetro para usar mientras me muevo.
 
 ## La regla: cada cosa se anota una sola vez
 
@@ -134,8 +146,8 @@ use otra persona, Salud tiene que pedir permiso aparte ([05](05-privacidad-y-seg
 
 ## El orden
 
-1. **Escoger la idea** ([decisión 46](07-decisiones-abiertas.md)).
-2. **Una sola pantalla,** para ver si el estilo me gusta.
+1. ~~Escoger la idea.~~ Hecho.
+2. **Una sola pantalla.** Está dibujada: falta que yo diga si el estilo me gusta ([decisión 47](07-decisiones-abiertas.md)).
 3. **El boceto completo.** Se programa cuando yo diga «dale».
 
 ## Al programarlo
@@ -143,6 +155,9 @@ use otra persona, Salud tiene que pedir permiso aparte ([05](05-privacidad-y-seg
 - El ejercicio y Hábitos trabajan como el agua en la 0.21.0, que todavía no está en `main`. Hay que empezar desde ahí.
 - Lo de la meta va en la tarjeta de Alimentación, por fuera de Avocado.
 - Poder cambiar o borrar lo que ya anoté.
+- Qué dice la primera pantalla si todavía no me he medido, si empeoré o si esta semana voy en cero.
+- Que el letrero de la meta no choque con el cuerpo de hace un mes, cuando ese mes me moví más.
+- La letra Archivo pesa 92 KB: recortarla. Es de uso libre, y su licencia está en `bocetos/salud-2/letra/`.
 - Que Alimentación deje ver los suplementos, para la hoja del médico.
 - El número de emergencias se tiene que poder cambiar: el 123 es el número único del país (Decreto 4366 de 2006) 🔎, pero
   sirve solo donde esté habilitado 🔎.

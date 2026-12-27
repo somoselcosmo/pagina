@@ -7,7 +7,7 @@ la [bitácora](bitacora.md).
 
 | N.º | Decisión | Recomendación |
 |---|---|---|
-| 46 | ¿Cuál es la idea de Salud? ([28](28-salud.md#la-idea-nueva-estoy-en-mejor-forma-que-hace-un-mes)) | «¿Estoy en mejor forma que hace un mes?»: me muevo, me mido una vez al mes y veo qué cambió |
+| 47 | ¿Me gusta el estilo de la primera pantalla de Salud? ([28](28-salud.md#la-primera-pantalla)) | Sí, y con ese estilo hacer el boceto completo |
 | 32 | ¿Carro y moto va dentro de La casa, en un garaje? ([22](22-la-casa.md#para-después)) | Sí, después de estrenar La casa. SOAT, tecnomecánica y aceite también se repiten cada tanto |
 | 23 | ¿Conectamos la app con Google Drive? ([15](15-proteger-mis-datos.md)) | Todavía no. El aviso ya sale cada semana y manda la copia a Drive. Conectarla, si escoger Drive cada vez me cansa |
 | ~~24~~ | ~~¿Cuál es el próximo módulo?~~ ([18](18-mercado.md)) | **Decidido:** la lista de mercado. Quedó en la versión 0.11.0 |
@@ -31,6 +31,7 @@ la [bitácora](bitacora.md).
 | ~~43~~ | ~~¿Salud es solo para mí, o también para mi familia?~~ ([28](28-salud.md)) | **Decidido:** solo para mí |
 | ~~44~~ | ~~¿Las pesas, con series y repeticiones, van desde el comienzo?~~ ([28](28-salud.md)) | **Decidido:** van después |
 | ~~45~~ | ~~¿Salud se programa como está en el boceto?~~ ([28](28-salud.md#qué-falló-en-el-primer-boceto)) | **Decidido:** no. El ejercicio se queda, y lo demás se repiensa |
+| ~~46~~ | ~~¿Cuál es la idea de Salud?~~ ([28](28-salud.md#la-idea-estoy-en-mejor-forma-que-hace-un-mes)) | **Decidido:** «¿Estoy en mejor forma que hace un mes?»: me muevo, me mido una vez al mes y veo qué cambió |
 
 Lo demás es probar en mi celular y decir qué cambia.
 
