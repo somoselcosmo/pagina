@@ -105,3 +105,4 @@ las otras notas hasta que las apruebe.
 | 2026-12-26 | Pensé en llamar la app **Mi Panal**. Claude revisó: se confunde con «Mi Pañal», y propone dejarlo como nombre del lugar de los logros ([21](21-nombre-y-logo.md#y-si-se-llama-mi-panal)). Sin decidir: sigue siendo Colmena. |
 | 2026-12-26 | **«Mi panal» es el nombre del lugar de los logros,** y la app sigue siendo Colmena ([módulos finales](modulos-finales.md#los-logros-mi-panal)). No está programado. |
 | 2026-12-26 | Pedí un botón para reiniciar la aplicación y pasar todo a `main`. **La 0.20.0 pasa a `main`,** con ese botón ([27](27-reiniciar.md)) y las ideas anotadas en [módulos finales](modulos-finales.md). |
+| 2026-12-26 | **Decidida la 39: el próximo módulo es Salud,** con el ejercicio adentro. Antes del boceto quiero definir bien qué lleva y cómo trabaja con los demás. Pedí que Alimentación tenga en cuenta el ejercicio que anote. La propuesta de Claude está en [28](28-salud.md), sin decidir. |

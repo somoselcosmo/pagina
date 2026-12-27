@@ -58,6 +58,8 @@ El botón de un módulo que ya tengo dice **Abrir**.
 | **La casa** (lo que toca hacerle cada tanto) | De pago ❓ | [Programado](22-la-casa.md) |
 | **El almanaque** (qué toca hoy, en hojas que se arrancan) | De pago ❓ | [Programado](23-el-almanaque.md) |
 | **La estantería** (lo que leo, veo y oigo) | De pago ❓ | [Programado](24-la-estanteria.md) |
+| **Salud** (cómo voy: moverme, comer, dormir y sentirme; y lo del médico) | De pago ❓ | [Definiéndolo](28-salud.md) |
+| **La vaca** (repartir lo que se paga entre varios) | De pago ❓ | Idea ❓ |
 | **Carro y moto** (SOAT, tecnomecánica, gasolina) | De pago | Idea ❓. Quizá quepa en La casa ([decisión 32](07-decisiones-abiertas.md)) |
 
 Para escoger el siguiente: ¿lo usaría yo?, ¿aprovecha datos que ya están?, ¿alguien pagaría?

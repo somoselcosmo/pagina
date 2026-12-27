@@ -71,6 +71,7 @@ mejoran uno a uno ([el orden](02-modulos.md#el-orden-primero-muchos-módulos)). 
 | [25-la-cocina.md](25-la-cocina.md) | La Cocina, dentro de Alimentación: recetas, menú de la semana y lo que falta comprar. Qué cambió del boceto, cómo se probó y qué reviso yo |
 | [26-la-campana.md](26-la-campana.md) | La campana de Inicio: qué trae cada versión. Dónde se escribe, cómo se probó y qué reviso yo |
 | [27-reiniciar.md](27-reiniciar.md) | El botón que deja la app como recién instalada |
+| [28-salud.md](28-salud.md) | Salud, el módulo que sigue: qué lleva, cómo se conecta con los otros y cómo cuenta el ejercicio en Alimentación. Es una propuesta |
 | [modulos-finales.md](modulos-finales.md) | Ideas que me gustan para el final, cuando ya haya muchos módulos. La primera: El pueblito. También las mejoras a lo que ya existe, los logros («Mi panal») y los Easter eggs |
 | [bitacora.md](bitacora.md) | Lo que ya se decidió, con fecha |
 
