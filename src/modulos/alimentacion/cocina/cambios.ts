@@ -60,17 +60,25 @@ function azar(semilla: string) {
   };
 }
 
+/** Lo que se comió hace menos de estos días va de último, aunque haya con qué hacerlo: si no, saldría siempre lo mismo. */
+const RECIENTE = 14;
+
 /**
- * Pone un plato en cada día vacío: de los que no están en la semana, primero los que hace más que no se comen, y sin dos
+ * Pone un plato en cada día vacío: de los que no están en la semana, primero los que no se han comido hace poco; de esos,
+ * los que más se pueden hacer con lo que hay en la casa y, si van igual, los que hace más que no se comen. Sin dos
  * parecidos seguidos. Los desayunos no: el menú es de lo que se cocina con calma.
+ * `hay` dice qué parte de lo que lleva una receta ya está en la casa, de 0 a 1 (`parteQueHay`, en compras.ts).
  */
-export function llenarSemana(c: DatosCocina, hoy: string, recetas: Iterable<Receta>, semilla: string): DatosCocina {
+export function llenarSemana(c: DatosCocina, hoy: string, recetas: Iterable<Receta>, semilla: string, hay: (r: Receta) => number = () => 0): DatosCocina {
   const alAzar = azar(semilla);
   const ultima = (id: string) => Object.entries(c.menu).findLast(([, l]) => l.some((p) => p.receta === id))?.[0] ?? '';
   const ideas = [...recetas]
     .filter((r) => r.comida !== 'desayuno')
-    .map((r) => ({ r, suerte: alAzar(), cuando: ultima(r.id) }))
-    .sort((a, b) => (a.cuando < b.cuando ? -1 : a.cuando > b.cuando ? 1 : a.suerte - b.suerte))
+    .map((r) => {
+      const cuando = ultima(r.id);
+      return { r, suerte: alAzar(), cuando, reciente: cuando && diasEntre(cuando, hoy) < RECIENTE ? 1 : 0, hay: hay(r) };
+    })
+    .sort((a, b) => a.reciente - b.reciente || b.hay - a.hay || (a.cuando < b.cuando ? -1 : a.cuando > b.cuando ? 1 : a.suerte - b.suerte))
     .map((x) => x.r);
   const dias = losDias(hoy);
   const puestas = new Set(dias.flatMap((d) => platosDe(c, d).map((p) => p.receta)));

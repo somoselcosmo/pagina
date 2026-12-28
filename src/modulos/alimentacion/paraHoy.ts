@@ -9,7 +9,7 @@ import { duracion } from './cocina/receta';
 import { recetario } from './cocina/recetas';
 import type { DatosAlimentacion } from './tipos';
 
-/** Lo de la Cocina para hoy: lo que está al fuego, lo que toca cocinar y lo que hay que dejar listo para mañana. */
+/** Lo de Cocina para hoy: lo que está al fuego, lo que toca cocinar y lo que hay que dejar listo para mañana. */
 export function paraHoy({ cocina }: DatosAlimentacion, hoy: string): Pendiente<DatosAlimentacion>[] {
   const recetas = recetario(cocina);
   const l: Pendiente<DatosAlimentacion>[] = [];
@@ -43,7 +43,7 @@ export const sinCambio = (ahora: DatosAlimentacion, antes: DatosAlimentacion, de
   cocina: sinCambioEnCocina(ahora.cocina, antes.cocina, despues.cocina),
 });
 
-/** Avocado empieza pidiendo los datos del cuerpo, y la Cocina no los necesita. Sin ellos, se pregunta a cuál de las dos se va. */
+/** Avocado empieza pidiendo los datos del cuerpo, y Cocina no los necesita. Sin ellos, se pregunta a cuál de las dos se va. */
 export const puertas = (d: DatosAlimentacion): Puerta[] =>
   d.cuerpo && ajustes.valor().nombre
     ? []

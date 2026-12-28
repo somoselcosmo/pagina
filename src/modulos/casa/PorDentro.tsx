@@ -137,7 +137,7 @@ export default function PorDentro({ cosas, noche, recien, comoSeLee, alTocar, ch
         <path className="deco" d="M250 74V62M296 88V62M246 66H300" strokeWidth="5" />
         {puesta('tanque')}
 
-        {/* La casa */}
+        {/* Casa */}
         <path className="o-muro" d="M180 34L326 106H342V358C342 362 340 364 336 364H24C20 364 18 362 18 358V106H34Z" />
         <path d="M180 46L312 111H48Z" fill="var(--zarzo)" />
         <path d="M180 46V70M96 88L112 111M264 88L248 111M136 68L158 111M224 68L202 111" stroke="var(--zarzo-viga)" strokeWidth="4" strokeLinecap="round" />

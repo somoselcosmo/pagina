@@ -134,3 +134,5 @@ las otras notas hasta que las apruebe.
 | 2026-12-28 | Decidí que se quite la Tienda y que cada módulo se presente la primera vez que lo toco, y se descargue ahí ([34](34-presentacion-de-cada-modulo.md)). Sin programar. |
 | 2026-12-28 | Un primer arreglo del teclado, solo en Anotar, salió mal. Se revisó toda la app y dije «dale, hazlo, y si todo sale bien, lo pasas directamente a main»: versión 0.27.1 ([35](35-el-teclado.md)). |
 | 2026-12-28 | Pedí quitar la Tienda y presentar cada módulo. Programado en la versión 0.28.0 ([34](34-presentacion-de-cada-modulo.md)). Lo miré, dije «me gusta, haz push» y pasó a `main`. |
+| 2026-12-28 | Dije «dale empecemos» a los cambios de nombres: la app se llama **La Colmena**, y los módulos van sin artículo. Programado en la versión 0.28.1 ([la lista](modulos-finales.md#cambios-de-nombres-anotados-y-programados-el-28-de-diciembre-de-2026)). Falta que yo diga «pásalo a main». |
+| 2026-12-28 | Los nombres nuevos todavía no van a `main`. Pedí seguir, y quedó programado que «Lléname la semana» prefiera lo que hay en la casa, también en la 0.28.1 ([25](25-la-cocina.md#lléname-la-semana-con-lo-que-hay-0281)). |

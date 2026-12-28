@@ -188,7 +188,7 @@ export default function Almanaque({ vista: v, alCambiarVista, alSalir, alIrA, an
         </div>
       </main>
       <BarraAbajo
-        etiqueta="Secciones de El almanaque"
+        etiqueta="Secciones de Almanaque"
         botones={SECCIONES}
         actual={vista === 'semana' ? 'semana' : 'hoja'}
         alIr={(a) => {

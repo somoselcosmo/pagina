@@ -1,4 +1,4 @@
-/* Lo del médico, en Salud: las citas, la hoja para llevar, lo que se toma, lo que se siente, y lo que queda en Mercado, Finanzas y El almanaque. */
+/* Lo del médico, en Salud: las citas, la hoja para llevar, lo que se toma, lo que se siente, y lo que queda en Mercado, Finanzas y Almanaque. */
 import { ejemplo, ejemploAlmanaque, ejemploComida, ejemploMercado, ejemploSalud } from '../ejemplo.mjs';
 import { ALIMENTOS, celda, cierto, correr, dice, enFecha, guardado, igual, paraHoy, prueba, texto } from './ayuda.mjs';
 
@@ -340,11 +340,11 @@ prueba('en una emergencia: se llena, se llama con un toque y se cambia', { ...en
   await dice(p.locator('.sa-datos'), 'Alergias Penicilina Avisar a Ana (300) 000 0000');
 });
 
-prueba('la cita sale en Inicio y en El almanaque a su hora, sin decir con quién, y de allá se llega y se vuelve', { ...enFecha('2026-12-29', '09:00'), salud: lleno, almanaque: ejemploAlmanaque('2026-12-29', { pesado: false }) }, async (t) => {
+prueba('la cita sale en Inicio y en Almanaque a su hora, sin decir con quién, y de allá se llega y se vuelve', { ...enFecha('2026-12-29', '09:00'), salud: lleno, almanaque: ejemploAlmanaque('2026-12-29', { pesado: false }) }, async (t) => {
   const { p, tocar, atras } = t;
   await dice(paraHoy(p, 'cita'), 'Tienes una cita A las 3:00 p. m. Ver');
   cierto(!(await texto(p.locator('.contenido'))).includes('Medicina'), 'en Inicio dice con quién es la cita');
-  await tocar('Abrir El almanaque');
+  await tocar('Abrir Almanaque');
   const cita = p.getByRole('button', { name: /^Tienes una cita.*3:00.*Ver en Salud$/ }).first();
   await cita.waitFor();
   await cita.tap();

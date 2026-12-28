@@ -9,7 +9,7 @@ import { estanteria } from './datos';
 /** Con cuántos días se pone a pensar el librito que hay que devolver algo. */
 const PRONTO = 3;
 
-/** Lo de La estantería que se ve en Inicio: cuánto se lleva de lo que se está leyendo o viendo, que es hasta dónde va la cinta. */
+/** Lo de Estantería que se ve en Inicio: cuánto se lleva de lo que se está leyendo o viendo, que es hasta dónde va la cinta. */
 export default function CeldaEstanteria({ hoy }: PropsInicio) {
   const { cosas } = useCajon(estanteria);
   const x = laDeAhora(cosas);

@@ -257,7 +257,7 @@ async function alimentacion(t, c) {
   await campos('Cambiar lo anotado');
   await cerrar();
 
-  // La Cocina: buscar una receta, y escribir la propia.
+  // Cocina: buscar una receta, y escribir la propia.
   await ir('Cocina');
   await p.locator('.co-arriba').getByRole('button', { name: 'Recetas' }).tap();
   await campos('Recetas');
@@ -455,7 +455,7 @@ async function almanaque(t, c) {
   const { p, tocar, escoger } = t;
   const { campos, alFaltar, ir, cerrar, terminar } = await recorrer(t, c);
   const que = p.getByLabel('Qué vas a anotar');
-  await tocar('Abrir El almanaque');
+  await tocar('Abrir Almanaque');
   await ir('Anotar');
   await campos('Anotar');
   await alFaltar(que, 'Guardar', 'Escribe qué hay que hacer.');
@@ -479,7 +479,7 @@ async function almanaque(t, c) {
 async function estanteria(t, c) {
   const { p, tocar, escoger } = t;
   const { campos, alFaltar, ir, cerrar, cerrarUna, terminar } = await recorrer(t, c);
-  await tocar('Abrir La estantería');
+  await tocar('Abrir Estantería');
   await tocar(/^Libro: Cien años de soledad/);
   await campos('La cinta');
   await tocar('Lo terminé');
@@ -506,7 +506,7 @@ async function casa(t, c) {
   const { p, tocar } = t;
   const { campos, alFaltar, ir, cerrar, cerrarUna, terminar } = await recorrer(t, c);
   const enHoja = (nombre) => p.locator('.hoja-fondo:not(.saliendo) .hoja').last().getByRole('button', { name: nombre, exact: true });
-  await tocar('Abrir La casa');
+  await tocar('Abrir Casa');
   await ir('Agregar');
   await p.getByRole('button', { name: /^Otras cosas\. / }).tap();
   await campos('Agregar');
@@ -604,9 +604,9 @@ for (const c of CELULARES) {
   prueba(`Mercado en ${c.nombre}`, { ...opciones, ...conMercado }, (t) => mercado(t, c));
   prueba(`Hábitos en ${c.nombre}`, { ...opciones, ...conHabitos }, (t) => habitos(t, c));
   prueba(`Ánimo en ${c.nombre}`, { ...opciones, ...conAnimo }, (t) => animo(t, c));
-  prueba(`La casa en ${c.nombre}`, { ...opciones, ...conCasa }, (t) => casa(t, c));
-  prueba(`El almanaque en ${c.nombre}`, { ...opciones, ...conAlmanaque }, (t) => almanaque(t, c));
-  prueba(`La estantería en ${c.nombre}`, { ...opciones, ...conEstanteria }, (t) => estanteria(t, c));
+  prueba(`Casa en ${c.nombre}`, { ...opciones, ...conCasa }, (t) => casa(t, c));
+  prueba(`Almanaque en ${c.nombre}`, { ...opciones, ...conAlmanaque }, (t) => almanaque(t, c));
+  prueba(`Estantería en ${c.nombre}`, { ...opciones, ...conEstanteria }, (t) => estanteria(t, c));
   prueba(`Salud en ${c.nombre}`, { ...opciones, ...conSalud }, (t) => salud(t, c));
 }
 

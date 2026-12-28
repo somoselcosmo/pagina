@@ -1,4 +1,4 @@
-/* Salud en un celular simulado: anotar, el cronómetro, medirse, y lo que comparte con Alimentación, Hábitos y El almanaque. */
+/* Salud en un celular simulado: anotar, el cronómetro, medirse, y lo que comparte con Alimentación, Hábitos y Almanaque. */
 import { ejemploAlmanaque, ejemploComida, ejemploHabitos, ejemploSalud } from '../ejemplo.mjs';
 import { ALIMENTOS, arrastrar, celda, cierto, correr, dice, enFecha, guardado, igual, paraHoy, prueba, texto } from './ayuda.mjs';
 
@@ -349,9 +349,9 @@ prueba('el hábito de hacer ejercicio se marca en Hábitos o en Salud, y es una 
   await dice(suCelda(p, 'habitos'), 'Hábitos 2 de 2');
 });
 
-prueba('El almanaque dice cuándo toca medirse, y lo que se hizo queda tachado', { ...enFecha('2027-01-26'), salud: lleno, almanaque: ejemploAlmanaque(SABADO) }, async ({ p, tocar }) => {
+prueba('Almanaque dice cuándo toca medirse, y lo que se hizo queda tachado', { ...enFecha('2027-01-26'), salud: lleno, almanaque: ejemploAlmanaque(SABADO) }, async ({ p, tocar }) => {
   await dice(paraHoy(p, 'Medirme'), 'Medirme otra vez Te toca hoy Medirme');
-  await tocar('Abrir El almanaque');
+  await tocar('Abrir Almanaque');
   await p.getByText('Medirme otra vez').first().waitFor();
 });
 

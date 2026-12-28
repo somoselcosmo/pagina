@@ -2,7 +2,7 @@ import type { Comparte } from '../asuntos';
 import { CLASES } from './clases';
 import type { DatosEstanteria } from './tipos';
 
-/** Lo que La estantería les deja ver a los demás módulos: qué hay que devolver y cuándo, y qué se acabó. No dice de quién es ni qué te pareció. */
+/** Lo que Estantería les deja ver a los demás módulos: qué hay que devolver y cuándo, y qué se acabó. No dice de quién es ni qué te pareció. */
 export const comparte: Comparte<DatosEstanteria> = {
   tareas: (d) => d.cosas.flatMap((x) => (x.ajeno?.para ? [{ id: x.id, fecha: x.ajeno.para, nombre: `Devolver «${x.titulo}»`, dato: '' }] : [])),
   // De lo que solo se sabe el año no hay un día que contar.

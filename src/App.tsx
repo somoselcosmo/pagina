@@ -118,7 +118,7 @@ export default function App() {
   });
 
   const { modulos } = useCajon(ajustes);
-  /** Se tocó Anotar, y falta decir qué: con La mensajería o, si no cargó, escogiendo el módulo. */
+  /** Se tocó Anotar, y falta decir qué: con Mensajería o, si no cargó, escogiendo el módulo. */
   const [Anotando, setAnotando] = useState<ComponentType<DeAnotar> | null>(null);
   const varios = modulos.length > 1;
   useEffect(() => {

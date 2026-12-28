@@ -123,7 +123,7 @@ export default function Casa({ vista: v, alCambiarVista, alSalir, anotar }: Prop
       </div>
       {vista !== 'agregar' && (
         <BarraAbajo
-          etiqueta="Secciones de La casa"
+          etiqueta="Secciones de Casa"
           botones={SECCIONES}
           actual={vista}
           alIr={alCambiarVista}

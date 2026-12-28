@@ -2,7 +2,7 @@ import { cuantos } from '../../base/formato';
 import type { Descartados } from './leer';
 import type { DatosCasa } from './tipos';
 
-/** Lo de La casa que se muestra al traer un archivo o al borrar. */
+/** Lo de Casa que se muestra al traer un archivo o al borrar. */
 
 export const enPartes = ({ tareas, veces, contactos, garantias }: Descartados): string[] => [
   ...(tareas ? [cuantos(tareas, 'cosa de la casa', 'cosas de la casa')] : []),

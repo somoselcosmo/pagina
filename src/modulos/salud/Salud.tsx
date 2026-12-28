@@ -105,7 +105,7 @@ export default function Salud({ vista: v, alCambiarVista, alSalir, anotar }: Pro
 
   const [que, setQue] = useState<Que>(() => datos.marcha?.que ?? datos.movs.at(-1)?.que ?? 'caminar');
   const giro = useGiro(String(ORDEN.indexOf(vista)));
-  // Si se llegó derecho a lo del médico, como desde El almanaque, al volver se sale por donde se vino.
+  // Si se llegó derecho a lo del médico, como desde Almanaque, al volver se sale por donde se vino.
   const derecho = useRef(vista === 'medico');
   const ir = useCallback(
     (a: VistaSalud) => {

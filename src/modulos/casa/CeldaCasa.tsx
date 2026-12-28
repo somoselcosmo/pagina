@@ -9,7 +9,7 @@ import { casa } from './datos';
 /** Lo que espera para estornudar: que primero se acomode la pantalla. */
 const ESTORNUDA_MS = 700;
 
-/** Lo de La casa que se ve en Inicio: cuántas cosas ya tocan. Si hay alguna, la casita está empolvada y estornuda. */
+/** Lo de Casa que se ve en Inicio: cuántas cosas ya tocan. Si hay alguna, la casita está empolvada y estornuda. */
 export default function CeldaCasa({ hoy }: PropsInicio) {
   const { tareas } = useCajon(casa);
   const casita = useRef<ControlCasita>(null);

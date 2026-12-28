@@ -36,7 +36,7 @@ export interface ArchivoCopia {
   modulos: IdModulo[];
   /** null: no tenía nada anotado */
   datos: { [M in IdModulo]: DatosModulos[M] | null };
-  /** Lo que se le enseñó a La mensajería, si hay */
+  /** Lo que se le enseñó a Mensajería, si hay */
   aprendido?: readonly Ensenado[];
 }
 
@@ -68,7 +68,7 @@ export type Leido = {
   /** El de la persona, o '' si no lo trae */
   nombre: string;
   modulos: IdModulo[];
-  /** Lo que se le enseñó a La mensajería */
+  /** Lo que se le enseñó a Mensajería */
   aprendido?: Ensenado[];
 } & { [M in IdModulo]: LeidoDe<M> | null };
 
@@ -191,7 +191,7 @@ export type Antes = {
   /** No está en las fotos que tomó una versión que no lo pedía: ahí se deja el de ahora. */
   nombre?: string;
   modulos: IdModulo[];
-  /** Lo que La mensajería sabía. Igual que el nombre, si no está se deja lo de ahora. */
+  /** Lo que Mensajería sabía. Igual que el nombre, si no está se deja lo de ahora. */
   aprendido?: Ensenado[];
   // Solo están los módulos que traía el archivo. null: no tenía nada anotado.
 } & { [M in IdModulo]?: DatosDe<M> | null };

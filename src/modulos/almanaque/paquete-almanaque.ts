@@ -1,4 +1,4 @@
-/* Lo que se baja al agregar El almanaque. */
+/* Lo que se baja al agregar Almanaque. */
 import './estilos/papel.css';
 import './estilos/carton.css';
 import './estilos/hoja.css';

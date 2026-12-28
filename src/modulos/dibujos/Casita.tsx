@@ -1,7 +1,7 @@
 import { useEffect, useId, useImperativeHandle, useRef, type CSSProperties, type ReactNode, type Ref } from 'react';
 import { sinMovimiento } from '../../base/movimiento';
 
-// ---------- Lo que también usa La casa por dentro (src/modulos/casa/Cosas.tsx) ----------
+// ---------- Lo que también usa Casa por dentro (src/modulos/casa/Cosas.tsx) ----------
 
 /** Cada cosa se pinta con cuatro colores: relleno, línea, detalle y acento. Así, llena de polvo es el mismo dibujo con otros cuatro. */
 export type Colores = readonly [string, string, string, string];
@@ -74,7 +74,7 @@ interface Props {
   control?: Ref<ControlCasita>;
 }
 
-/** La casita de La casa: su contorno es lo que está al día. Si algo ya tocaba, se empolva y, al tocarla, estornuda. */
+/** La casita de Casa: su contorno es lo que está al día. Si algo ya tocaba, se empolva y, al tocarla, estornuda. */
 export default function Casita({ parte = 1, polvo = 0, cara = 'bien', veces = 0, control }: Props) {
   const id = useId();
   const cuerpo = useRef<SVGGElement>(null);

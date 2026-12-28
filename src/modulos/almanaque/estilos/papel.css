@@ -1,6 +1,6 @@
-/* El almanaque: papel, tinta y lápiz sobre cartón morado. Aquí van las letras, los colores del papel y el lápiz. La tinta de los sellos está en src/modulos/sellos.css. */
+/* Almanaque: papel, tinta y lápiz sobre cartón morado. Aquí van las letras, los colores del papel y el lápiz. La tinta de los sellos está en src/modulos/sellos.css. */
 
-/* Son de la base porque La estantería también las usa. Ahí están sus licencias. */
+/* Son de la base porque Estantería también las usa. Ahí están sus licencias. */
 @font-face {
   font-family: 'Almanaque';
   src: url('/letra/caprasimo.woff2') format('woff2');

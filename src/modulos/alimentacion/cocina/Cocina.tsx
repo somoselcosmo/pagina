@@ -53,7 +53,7 @@ interface Props {
 const PARTES = [['menu', 'Menú', 'El menú de la semana'], ['recetas', 'Recetas', 'Recetas'], ['comprar', 'Comprar', 'Lo que falta']] as const;
 type Parte = (typeof PARTES)[number][0];
 
-/** La Cocina: el menú de la semana, las recetas, lo que falta comprar y cocinar paso a paso. */
+/** Cocina: el menú de la semana, las recetas, lo que falta comprar y cocinar paso a paso. */
 export default function Cocina({ guardar, alLlenar, alAnotar, alCerrar, alSalir, sola, cocinarYa }: Props) {
   const { cocina: guardados, cuerpo } = useCajon(alimentacion);
   const hoy = useHoy();
@@ -193,7 +193,7 @@ export default function Cocina({ guardar, alLlenar, alAnotar, alCerrar, alSalir,
     if (suDia) void cambiar((c) => marcarHecho(c, suDia, receta, 'cocinado'));
   };
 
-  /** Pasa eso a Mercado, y en la Cocina deja anotado que ya se pidió. Responde cómo quedó, o false */
+  /** Pasa eso a Mercado, y en Cocina deja anotado que ya se pidió. Responde cómo quedó, o false */
   const pasar = async (van: readonly Falta[], anotado: (c: DatosCocina, claves: readonly string[]) => DatosCocina, alDeshacer?: () => void) => {
     const claves = van.map((x) => x.clave);
     let [antes, despues] = [datos, datos];

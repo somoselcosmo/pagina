@@ -1,6 +1,6 @@
 /* Las cosas de la estantería: de lomo, de frente y con su cinta. Los colores salen de la tela que tengan. */
 
-/* Son de la base porque El almanaque también las usa. Sus licencias están en public/letra. */
+/* Son de la base porque Almanaque también las usa. Sus licencias están en public/letra. */
 @font-face {
   font-family: 'Lomo';
   src: url('/letra/caprasimo.woff2') format('woff2');

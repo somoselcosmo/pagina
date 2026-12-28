@@ -221,7 +221,7 @@ export function leerAvocado(crudo: unknown): Leido {
 export const sinDiario = (d: DatosAlimentacion) =>
   !d.registros.length && !d.propios.length && !d.suplementos.length && !d.cuerpo && !d.metaKcal && !d.metaAguaMl &&
   [d.agua, d.pesos, d.tomas].every((x) => Object.keys(x).length === 0);
-/** Ni en la Cocina. */
+/** Ni en Cocina. */
 export const estaVacio = (d: DatosAlimentacion) => sinDiario(d) && cocinaVacia(d.cocina);
 
 /** Hay algo de lo que pide el permiso aparte: el peso y lo demás del cuerpo. */

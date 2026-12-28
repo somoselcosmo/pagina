@@ -31,7 +31,7 @@ import deSalud from '../src/modulos/salud/porFuera.css?raw';
 
 /*
  * Que todo se pueda leer, en claro y en oscuro: 4,5 a 1 para textos y 3 a 1 para barras y bordes (WCAG AA).
- * De Alimentación se mira lo que sale en Inicio y en su presentación, y la Cocina. Lo demás, por dentro, es Avocado sin cambios.
+ * De Alimentación se mira lo que sale en Inicio y en su presentación, y Cocina. Lo demás, por dentro, es Avocado sin cambios.
  */
 
 type Colores = Record<string, string>;
@@ -74,7 +74,7 @@ const oscuro: Colores = { ...claro, ...bloque(css, ":root[data-tema='oscuro'] {"
 medir('claro', claro, TEXTOS, FORMAS);
 medir('oscuro', oscuro, TEXTOS, FORMAS);
 
-// ---------- La Cocina, con los colores de Avocado ----------
+// ---------- Cocina, con los colores de Avocado ----------
 
 const TEXTOS_COCINA: Pares = [
   ['texto', 'co-peltre'], ['suave', 'co-peltre'], ['principal-texto', 'co-peltre'], ['sobre-principal', 'principal'], ['texto', 'pulpa'],
@@ -85,9 +85,9 @@ const FORMAS_COCINA: Pares = [
 ];
 const cocinaClara: Colores = { ...bloque(deAvocado, ':root {'), ...bloque(deCocina, ':root {') };
 const cocinaOscura: Colores = { ...cocinaClara, ...bloque(deAvocado, ":root[data-tema='oscuro'] {"), ...bloque(deCocina, "\n:root[data-tema='oscuro'] {") };
-medir('la Cocina, claro', cocinaClara, TEXTOS_COCINA, FORMAS_COCINA);
-medir('la Cocina, oscuro', cocinaOscura, TEXTOS_COCINA, FORMAS_COCINA);
-it('la Cocina se ve igual si el oscuro lo pide el celular o la persona', () => {
+medir('Cocina, claro', cocinaClara, TEXTOS_COCINA, FORMAS_COCINA);
+medir('Cocina, oscuro', cocinaOscura, TEXTOS_COCINA, FORMAS_COCINA);
+it('Cocina se ve igual si el oscuro lo pide el celular o la persona', () => {
   expect(bloque(deCocina, ":root:not([data-tema='claro']) {")).toEqual(bloque(deCocina, "\n:root[data-tema='oscuro'] {"));
 });
 
@@ -165,14 +165,14 @@ const aireOscuro = {
 };
 for (const [tema, colores] of [['claro', aireClaro], ['oscuro', aireOscuro]] as const) medir(`Ánimo, ${tema}`, colores, TEXTOS, [...FORMAS, ...FORMAS_ANIMO]);
 
-// ---------- La casa ----------
+// ---------- Casa ----------
 
 const FORMAS_CASA: Pares = [['vivo', 'panel'], ['s-vivo', 's-pista'], ['s-tinta', 's-claro'], ['s-tinta', 's-hondo'], ['peligro', 'panel-suave']];
 const luzClara = { ...claro, ...bloque(deCasa, '.modulo-casa {'), ...bloque(deLaCasita, '.casita {') };
 const luzOscura = {
   ...luzClara, ...oscuro, ...bloque(deCasa, ":root[data-tema='oscuro'] .modulo-casa {"), ...bloque(deLaCasita, ":root[data-tema='oscuro'] :where(.casita) {"),
 };
-for (const [tema, colores] of [['claro', luzClara], ['oscuro', luzOscura]] as const) medir(`La casa, ${tema}`, colores, TEXTOS, [...FORMAS, ...FORMAS_CASA]);
+for (const [tema, colores] of [['claro', luzClara], ['oscuro', luzOscura]] as const) medir(`Casa, ${tema}`, colores, TEXTOS, [...FORMAS, ...FORMAS_CASA]);
 it.each([['claro', '.n-nevera {'], ['oscuro', ":root[data-tema='oscuro'] .n-nevera {"]])('en %s, lo escrito en la puerta de la nevera se lee en toda la lata', (_, desde) => {
   const puerta = nevera.slice(nevera.indexOf(desde), nevera.indexOf('}', nevera.indexOf(desde)));
   const lata = puerta.match(/--lata:[^;]*/)![0].match(/#[0-9a-f]{6}/g)!;
@@ -181,7 +181,7 @@ it.each([['claro', '.n-nevera {'], ['oscuro', ":root[data-tema='oscuro'] .n-neve
   for (const fondo of lata) for (const letra of ['rotulo', 'rotulo-2']) expect(contraste(c[letra], fondo), `${letra} sobre ${fondo}`).toBeGreaterThanOrEqual(4.5);
 });
 
-// ---------- La estantería ----------
+// ---------- Estantería ----------
 
 const TEXTOS_ESTANTERIA: Pares = [
   ['sobre-pared', 'pared'], ['sobre-pared', 'pared-2'], ['sobre-pared', 'suelo'], ['sobre-adentro', 'adentro'], ['sobre-adentro', 'adentro-2'], ['sobre-placa', 'placa'], ['sobre-hoja', 'hoja'],
@@ -192,7 +192,7 @@ const telaOscura = {
   ...telaClara, ...oscuro, ...bloque(deEstanteria, ":root[data-tema='oscuro'] .modulo-estanteria {"), ...bloque(mueble, ":root[data-tema='oscuro'] .modulo-estanteria {"),
   ...bloque(delLibrito, ":root[data-tema='oscuro'] :where(.librito) {"),
 };
-for (const [tema, colores] of [['claro', telaClara], ['oscuro', telaOscura]] as const) medir(`La estantería, ${tema}`, colores, [...TEXTOS, ...TEXTOS_ESTANTERIA], [...FORMAS, ...FORMAS_ESTANTERIA]);
+for (const [tema, colores] of [['claro', telaClara], ['oscuro', telaOscura]] as const) medir(`Estantería, ${tema}`, colores, [...TEXTOS, ...TEXTOS_ESTANTERIA], [...FORMAS, ...FORMAS_ESTANTERIA]);
 it.each(TELA_IDS)('el título se lee en la tela de color %s', (tela) => {
   const c = bloque(cosas, `[data-tela='${tela}'] {`);
   expect(contraste(c.tinta, c.tela)).toBeGreaterThanOrEqual(4.5);
@@ -212,7 +212,7 @@ for (const [tema, colores] of [['claro', grafitoClaro], ['oscuro', grafitoOscuro
   medir(`Salud, ${tema}`, { ...colores, tinta: colores.texto }, TEXTOS, [...FORMAS, ...FORMAS_SALUD, ...DE_LINEAS]);
 }
 
-// ---------- El almanaque ----------
+// ---------- Almanaque ----------
 
 const QUIENES = ['finanzas', 'alimentacion', 'mercado', 'habitos', 'animo', 'casa', 'almanaque', 'estanteria', 'salud', 'yo'];
 /** Cómo queda un color encima de otro, si solo tapa una parte. */
@@ -223,16 +223,16 @@ const cartonClaro: Colores = { ...claro, ...bloque(deAlmanaque, '.modulo-almanaq
 const cartonOscuro: Colores = { ...cartonClaro, ...oscuro, ...bloque(deAlmanaque, ":root[data-tema='oscuro'] .modulo-almanaque {"), ...bloque(papel, ":root[data-tema='oscuro'] .modulo-almanaque {") };
 const DE_TINTA = QUIENES.map((de) => `tinta-de-${de}`);
 const EN_EL_PAPEL: Pares = ['tinta', 'tinta-2', 'roja', 'grafito', 'grafito-2', ...DE_TINTA].map((x) => [x, 'papel']);
-for (const [tema, colores] of [['claro', cartonClaro], ['oscuro', cartonOscuro]] as const) medir(`El almanaque, ${tema}`, colores, [...TEXTOS, ...EN_EL_PAPEL], [...FORMAS, ['vivo', 'panel']]);
+for (const [tema, colores] of [['claro', cartonClaro], ['oscuro', cartonOscuro]] as const) medir(`Almanaque, ${tema}`, colores, [...TEXTOS, ...EN_EL_PAPEL], [...FORMAS, ['vivo', 'panel']]);
 /** Por fuera del papel, en la semana y en los sellos. */
 const POR_FUERA: Pares = ['grafito', 'grafito-2', ...DE_TINTA].flatMap((x): Pares => [[x, 'fondo'], [x, 'panel']]);
-medir('El almanaque, por fuera del papel, claro', cartonClaro, POR_FUERA, []);
-medir('El almanaque, por fuera del papel, oscuro', { ...cartonOscuro, ...bloque(papel, "\n:root[data-tema='oscuro'] .modulo-almanaque .afuera {"), ...tintas('s-noche') }, POR_FUERA, []);
+medir('Almanaque, por fuera del papel, claro', cartonClaro, POR_FUERA, []);
+medir('Almanaque, por fuera del papel, oscuro', { ...cartonOscuro, ...bloque(papel, "\n:root[data-tema='oscuro'] .modulo-almanaque .afuera {"), ...tintas('s-noche') }, POR_FUERA, []);
 // Los sellos de «Lo de hoy», en Inicio.
 medir('los sellos en Inicio, claro', { ...claro, ...tintas('s') }, DE_TINTA.map((x) => [x, 'panel']), []);
 medir('los sellos en Inicio, oscuro', { ...claro, ...oscuro, ...tintas('s-noche') }, DE_TINTA.map((x) => [x, 'panel']), []);
 
-describe('contraste en El almanaque', () => {
+describe('contraste en Almanaque', () => {
   it.each(Object.entries(CIELOS))('el título se lee en el cielo del mes %s', (_, { arriba, medio, tinta = '#ffffff' }) => {
     for (const cielo of [arriba, medio ?? arriba]) expect(contraste(tinta, cielo)).toBeGreaterThanOrEqual(4.5);
   });

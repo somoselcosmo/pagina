@@ -89,7 +89,7 @@ prueba('la campana dice qué trajo cada versión: tiene un punto si hay algo sin
   const hoja = p.getByRole('dialog', { name: 'Novedades' });
   const abiertas = () => hoja.locator('details[open] b').evaluateAll((l) => l.map((b) => b.firstChild.textContent));
   const primeras = await abiertas();
-  igual(primeras.slice(-2), ['La Cocina', 'La estantería']);
+  igual(primeras.slice(-2), ['Cocina', 'Estantería']);
   igual(await hoja.locator('.nuevo').count(), primeras.length);
   // Una vieja se abre con un toque, y se recoge con otro.
   const deMercado = version('Mercado').getByText('Un módulo nuevo: lo que falta en la casa y cuánto vas a gastar.');
@@ -140,7 +140,7 @@ prueba('la celda de un módulo se abre tocándola en cualquier parte, y no la de
 prueba('al salir de un módulo, Inicio sigue donde estaba; y si se pasa por otra sección, empieza arriba', { ancho: 360, alto: 520, ...lleno, comida, mercado, habitos, animo, casa, almanaque, estanteria, salud }, async ({ p, tocar, atras }) => {
   const bajado = () => p.locator('.contenido').evaluate((e) => Math.round(e.scrollTop));
   // El primero es de los que van aparte, en su propia página.
-  for (const [cual, nombre] of [['alimentacion', 'Alimentación'], ['casa', 'La casa'], ['estanteria', 'La estantería'], ['salud', 'Salud']]) {
+  for (const [cual, nombre] of [['alimentacion', 'Alimentación'], ['casa', 'Casa'], ['estanteria', 'Estantería'], ['salud', 'Salud']]) {
     const suCelda = celda(p, cual);
     await suCelda.evaluate((e) => e.scrollIntoView({ block: 'start' }));
     const iba = await bajado();
@@ -372,12 +372,12 @@ prueba('traer Avocado sin dar el permiso del peso deja por fuera el cuerpo y con
   igual(await guardado(p, 'alimentacion'), undefined);
 });
 
-prueba('dejar solo lo de una copia de Avocado no se lleva la Cocina, y lo dice', { comida }, async ({ p, tocar }) => {
+prueba('dejar solo lo de una copia de Avocado no se lleva Cocina, y lo dice', { comida }, async ({ p, tocar }) => {
   const antes = await guardado(p, 'alimentacion');
   await tocar('Ajustes');
   await tocar('Escoger un archivo');
   await escogerArchivo(p, tocar, 'Escoger el archivo', JSON.stringify(comoAvocado({ ...comida, registros: comida.registros.slice(0, 2).map((r) => ({ ...r, id: `otro-${r.id}` })) }, `${HOY}T12:00:00.000Z`)), 'avocado-copia.json');
-  await p.getByText('Lo de la Cocina se queda: el archivo no la trae.').waitFor();
+  await p.getByText('Lo de Cocina se queda: el archivo no la trae.').waitFor();
   await p.getByRole('radio', { name: /^Dejar solo lo del archivo/ }).locator('xpath=following-sibling::span').first().tap();
   for (const c of await p.locator('.casilla').all()) await c.tap();
   await tocar('Dejar solo lo del archivo');

@@ -34,7 +34,7 @@ export default function Cabecera({ mes, alCambiarMes, lado }: { mes: string; alC
     <>
       <div className="al-carton" style={{ '--tinta-titulo': CIELOS[cual].tinta } as CSSProperties}>
         <Carton mes={cual} />
-        <Cabeza titulo="El almanaque" />
+        <Cabeza titulo="Almanaque" />
       </div>
       <div className="al-tira">
         {enMes ? otro(-1, 'Mes anterior', 'atras') : <i className="al-grapa" />}

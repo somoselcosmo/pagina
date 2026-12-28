@@ -1,4 +1,4 @@
-/** Lo que guarda la Cocina: el menú, las recetas que escribe la persona y lo que hay en su casa. */
+/** Lo que guarda Cocina: el menú, las recetas que escribe la persona y lo que hay en su casa. */
 
 /** Un plato puesto en un día. */
 export interface EnMenu {

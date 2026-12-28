@@ -51,7 +51,7 @@ export default function VistaEstante() {
         <button type="button" className="boton-icono" onClick={alSalir} aria-label="Volver">
           <Icono nombre="atras" />
         </button>
-        <h1>La estantería</h1>
+        <h1>Estantería</h1>
         {!vacia && (
           <button type="button" className="boton-icono" onClick={() => (buscando ? cerrarBuscador() : setBuscando(true))} aria-label={buscando ? 'Dejar de buscar' : 'Buscar'}>
             <Icono nombre={buscando ? 'cerrar' : 'buscar'} />

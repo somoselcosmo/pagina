@@ -159,7 +159,7 @@ export function casillas(e: Sale, texto: string, c: Contexto): Casilla[] {
         return [{ tipo: 'uno', campo: 'cual', dice: 'Cuál', valor: x.id, opciones: l.map((y) => ({ valor: y.id, texto: y.que })), pon: (v) => pon({ id: v, nombre: l.find((y) => y.id === v)!.que }) }];
       }
       const suyos = cual(x.id);
-      // Si es de las que La casa conoce y no estaba, va de primera.
+      // Si es de las que Casa conoce y no estaba, va de primera.
       if (x.nueva && suyos.tipo === 'uno') return [...que, { ...suyos, opciones: [{ valor: '', texto: x.nombre }, ...suyos.opciones], pon: (v: string) => (v ? suyos.pon(v) : e) }, dia];
       return [...que, suyos, dia];
     }

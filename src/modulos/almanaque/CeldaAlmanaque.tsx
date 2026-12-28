@@ -12,7 +12,7 @@ import { almanaque } from './datos';
 /** Lo que espera para mecerse: que primero se acomode la pantalla. */
 const SE_MECE_MS = 700;
 
-/** Lo de El almanaque que se ve en Inicio: el día, y cuántas cosas quedan en su hoja. Si ya se arrancó la de hoy, la de mañana. */
+/** Lo de Almanaque que se ve en Inicio: el día, y cuántas cosas quedan en su hoja. Si ya se arrancó la de hoy, la de mañana. */
 export default function CeldaAlmanaque({ hoy }: PropsInicio) {
   const datos = useCajon(almanaque);
   const otros = useOtros();

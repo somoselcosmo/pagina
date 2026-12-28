@@ -2,7 +2,7 @@ import { createContext, useContext } from 'react';
 import type { Recetario } from './recetas';
 import type { DatosCocina } from './tipos';
 
-/** Lo que comparten las pantallas de la Cocina. */
+/** Lo que comparten las pantallas de Cocina. */
 export interface Taller {
   datos: DatosCocina;
   recetas: Recetario;

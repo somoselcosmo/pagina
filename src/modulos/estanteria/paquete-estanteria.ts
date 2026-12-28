@@ -1,4 +1,4 @@
-/** Lo que se baja al agregar La estantería. */
+/** Lo que se baja al agregar Estantería. */
 import './estilos/cosas.css';
 import './estilos/mueble.css';
 import './estilos/pila.css';

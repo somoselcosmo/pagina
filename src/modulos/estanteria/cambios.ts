@@ -4,7 +4,7 @@ import { enOrden } from './orden';
 import type { Cosa, DatosEstanteria, Final } from './tipos';
 
 /*
- * Todo lo que se puede cambiar en La estantería. Devuelven otros datos y dejan intacto lo que no tocan: así se sabe qué
+ * Todo lo que se puede cambiar en Estantería. Devuelven otros datos y dejan intacto lo que no tocan: así se sabe qué
  * deshacer (deshacer.ts).
  */
 

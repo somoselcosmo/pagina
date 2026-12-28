@@ -53,6 +53,13 @@ yo lo pedí sin saber que estaba.
 - **Se probó** solo en celulares simulados: 448 pruebas de pantalla y 1.552 de cuentas, todas bien. La del aviso
   del día falló una vez con el computador ocupado; repetida cuatro veces, pasó.
 
+## «Lléname la semana» con lo que hay (0.28.1)
+
+- **Primero va lo que no hemos comido en dos semanas.** Sin eso, con la misma despensa saldría siempre lo mismo.
+- **De esos, los que más se pueden hacer con lo que hay en la casa:** lo que marqué en «Hay en casa» y lo que compré en Mercado.
+- **Si van igual,** lo que hace más días no comemos, y después al azar. Si no he marcado nada, funciona como antes.
+- **Sigue igual:** no repite, no pone dos parecidos seguidos y no pone desayunos.
+
 ## Con los otros módulos
 
 - **Mercado** recibe lo que falta: es un [encargo](17-la-cartelera.md#los-encargos-que-un-módulo-anote-en-otro-0110) nuevo,

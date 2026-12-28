@@ -1,4 +1,4 @@
-/* La estantería en un celular simulado: poner, mover la cinta, terminar, prestar, dejar, escoger de la pila y buscar. */
+/* Estantería en un celular simulado: poner, mover la cinta, terminar, prestar, dejar, escoger de la pila y buscar. */
 import { ejemploAlmanaque, ejemploEstanteria } from '../ejemplo.mjs';
 import { arrastrar, celda, cierto, correr, dice, enFecha, guardado, igual, prueba, texto } from './ayuda.mjs';
 
@@ -17,9 +17,9 @@ const pagina = async (p) => Number(await agarre(p).getAttribute('aria-valuenow')
 const placas = (p) => p.locator('.e-placa').allInnerTexts();
 
 prueba('la primera vez: está vacía, y lo primero que se pone cae en su sitio', enFecha(SABADO), async ({ p, descargar, tocar, aviso, sinHoja }) => {
-  await descargar('La estantería');
-  await dice(suCelda(p), 'La estantería Nada aún');
-  await tocar('Abrir La estantería');
+  await descargar('Estantería');
+  await dice(suCelda(p), 'Estantería Nada aún');
+  await tocar('Abrir Estantería');
   await p.getByText('Todavía no hay nada').waitFor();
   igual(await p.locator('.e-lomo, .e-tapa').count(), 0);
   await tocar('Poner lo primero');
@@ -40,7 +40,7 @@ prueba('la primera vez: está vacía, y lo primero que se pone cae en su sitio',
 });
 
 prueba('el lomo engorda con las páginas, y «Otra tapa» la cambia', llena, async ({ p, tocar, escoger }) => {
-  await tocar('Abrir La estantería');
+  await tocar('Abrir Estantería');
   await tocar('Agregar');
   const lomo = p.locator('.e-muestra .e-lomo');
   const ancho = () => lomo.evaluate((e) => parseFloat(e.style.getPropertyValue('--ancho')));
@@ -71,7 +71,7 @@ prueba('el lomo engorda con las páginas, y «Otra tapa» la cambia', llena, asy
 
 prueba('la cinta se baja con el dedo, dice cuándo se acaba, y se puede deshacer', llena, async ({ p, tocar, aviso, sinHoja }) => {
   const era = await una(p, 'Cien años de soledad');
-  await dice(suCelda(p), /^La estantería Vas en \d+ %$/);
+  await dice(suCelda(p), /^Estantería Vas en \d+ %$/);
   await tocar('Anotar');
   await hoja(p).getByRole('heading', { name: 'Cien años de soledad' }).waitFor();
   await p.waitForFunction(() => !document.getAnimations().some((a) => a.playState === 'running'));
@@ -92,7 +92,7 @@ prueba('la cinta se baja con el dedo, dice cuándo se acaba, y se puede deshacer
 });
 
 prueba('la cinta también se mueve con el teclado, con los botones y escribiendo la página; y si se cierra, no se pierde', llena, async ({ p, tocar, aviso }) => {
-  await tocar('Abrir La estantería');
+  await tocar('Abrir Estantería');
   await cosa(p, 'Libro: Cien años').tap();
   await agarre(p).focus();
   await p.keyboard.press('ArrowDown');
@@ -115,7 +115,7 @@ prueba('la cinta también se mueve con el teclado, con los botones y escribiendo
 });
 
 prueba('al terminar algo queda en su repisa con lo que dejó, y lo que más gustó se ve de frente', llena, async ({ p, tocar, aviso, sinHoja }) => {
-  await tocar('Abrir La estantería');
+  await tocar('Abrir Estantería');
   await cosa(p, 'Libro: Cien años').tap();
   await tocar('Lo terminé');
   await tocar(/^Me encantó/);
@@ -139,7 +139,7 @@ prueba('al terminar algo queda en su repisa con lo que dejó, y lo que más gust
 });
 
 prueba('lo que se presta deja un hueco con el nombre, y al volver ocupa su sitio', llena, async ({ p, tocar, aviso, sinHoja }) => {
-  await tocar('Abrir La estantería');
+  await tocar('Abrir Estantería');
   await cosa(p, 'Libro: Satanás').tap();
   await tocar('Prestarlo');
   await hoja(p).getByRole('button', { name: 'Prestarlo' }).tap();
@@ -160,7 +160,7 @@ prueba('lo que se presta deja un hueco con el nombre, y al volver ocupa su sitio
 });
 
 prueba('lo que se deja va a la caja con su cinta, y se retoma donde iba', llena, async ({ p, tocar, aviso, sinHoja }) => {
-  await tocar('Abrir La estantería');
+  await tocar('Abrir Estantería');
   await cosa(p, 'Libro: La vorágine').tap();
   await tocar('Lo dejo por ahora');
   await aviso('Queda en la caja, con su cinta');
@@ -174,7 +174,7 @@ prueba('lo que se deja va a la caja con su cinta, y se retoma donde iba', llena,
 });
 
 prueba('la pila escoge sin repetir, y solo de lo que cabe en el rato que hay', llena, async ({ p, tocar, sinHoja }) => {
-  await tocar('Abrir La estantería');
+  await tocar('Abrir Estantería');
   await tocar('La pila');
   const enPila = estanteria.cosas.filter((x) => x.en === 'pila').length;
   igual(await p.locator('.e-pila > li').count(), enPila);
@@ -201,7 +201,7 @@ prueba('la pila escoge sin repetir, y solo de lo que cabe en el rato que hay', l
 });
 
 prueba('buscar apaga lo demás, y encuentra también lo de la pila y a quien lo tiene', llena, async ({ p, tocar, sinHoja }) => {
-  await tocar('Abrir La estantería');
+  await tocar('Abrir Estantería');
   await tocar('Buscar');
   const campo = p.getByRole('textbox', { name: 'Buscar en la estantería' });
   const prendidas = () => p.locator('.e-cosa:not([data-fuera])[data-cosa]').count();
@@ -223,7 +223,7 @@ prueba('buscar apaga lo demás, y encuentra también lo de la pila y a quien lo 
 
 prueba('corregir no mueve nada de su sitio; quitar pregunta poco y se deshace', llena, async ({ p, tocar, aviso, sinHoja }) => {
   const era = await una(p, 'Rayuela');
-  await tocar('Abrir La estantería');
+  await tocar('Abrir Estantería');
   await cosa(p, 'Libro: Rayuela').tap();
   await tocar('Corregir');
   await p.getByLabel('¿Cómo se llama?').fill('Rayuela, de Cortázar');
@@ -239,16 +239,16 @@ prueba('corregir no mueve nada de su sitio; quitar pregunta poco y se deshace', 
   await cosa(p, 'Libro: Rayuela, de Cortázar').waitFor();
 });
 
-prueba('lo ajeno: se dice cuándo se devuelve, sale en El almanaque ese día, y al devolverlo ya no', {
+prueba('lo ajeno: se dice cuándo se devuelve, sale en Almanaque ese día, y al devolverlo ya no', {
   ...enFecha(SABADO), almanaque: ejemploAlmanaque(SABADO),
   estanteria: { ...estanteria, cosas: estanteria.cosas.map((x) => (x.ajeno ? { ...x, ajeno: { ...x.ajeno, para: SABADO } } : x)) },
 }, async ({ p, tocar, aviso }) => {
   const [ajena] = estanteria.cosas.filter((x) => x.ajeno);
   const enLaHoja = p.locator('.al-taco > [data-cual=esta]').getByText(`Devolver «${ajena.titulo}»`);
-  await tocar('Abrir El almanaque');
+  await tocar('Abrir Almanaque');
   await enLaHoja.waitFor();
   await tocar('Volver');
-  await tocar('Abrir La estantería');
+  await tocar('Abrir Estantería');
   await dice(p.locator('.e-dice'), new RegExp(ajena.titulo));
   await cosa(p, `Libro: ${ajena.titulo}`).tap();
   await tocar('Ya lo devolví');
@@ -257,7 +257,7 @@ prueba('lo ajeno: se dice cuándo se devuelve, sale en El almanaque ese día, y 
 });
 
 prueba('«atrás» cierra la hoja, después la pila y después el módulo', llena, async ({ p, tocar, atras, sinHoja }) => {
-  await tocar('Abrir La estantería');
+  await tocar('Abrir Estantería');
   await tocar('La pila');
   await p.locator('.e-pila button').first().tap();
   await hoja(p).waitFor();

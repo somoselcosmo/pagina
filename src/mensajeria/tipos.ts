@@ -1,4 +1,4 @@
-/* Las palabras de La mensajería: qué se puede anotar, y qué se sabe de la persona al leer lo que escribió. */
+/* Las palabras de Mensajería: qué se puede anotar, y qué se sabe de la persona al leer lo que escribió. */
 import type { DatosAlimentacion } from '../modulos/alimentacion/tipos';
 import type { DatosAlmanaque, Repite } from '../modulos/almanaque/tipos';
 import type { DatosAnimo, Que as QueTrae } from '../modulos/animo/tipos';
@@ -33,7 +33,7 @@ export type Dato =
   /** `clima` va vacío mientras no se escoge */
   | { que: 'cielo'; clima: Clima | ''; punto: { viento: number; altura: number }; trae: QueTrae[]; texto: string }
   | { que: 'diario'; texto: string }
-  /** `nueva`: es de las que La casa conoce, y no estaba */
+  /** `nueva`: es de las que Casa conoce, y no estaba */
   | { que: 'hecho'; id: string; nombre: string; nueva?: { cosa: IdCosa; cada: number } }
   | { que: 'cai'; id: string; nombre: string }
   | { que: 'falta'; cosas: Entendido[] }

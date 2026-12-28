@@ -110,7 +110,7 @@ prueba('sin internet abre, anota, agrega módulos y guarda la copia', { sinInter
   await tocar('Guardar');
   await aviso('Guardado');
   await tocar('Volver a Inicio');
-  await tocar('Abrir La casa');
+  await tocar('Abrir Casa');
   await p.getByRole('button', { name: /^Tanque\./ }).tap();
   await tocar('Ya lo hice');
   await p.locator('.t-cuadro[data-limpia]').waitFor();
@@ -120,15 +120,15 @@ prueba('sin internet abre, anota, agrega módulos y guarda la copia', { sinInter
   await aviso('Guardado. El gasto quedó en Finanzas');
   await sinHoja();
   await tocar('Volver');
-  await tocar('Abrir El almanaque');
+  await tocar('Abrir Almanaque');
   await tocar('Anotar');
   await p.getByLabel('Qué vas a anotar').fill('Llevar el carro al taller mañana a las 8');
   await tocar('Guardar');
   await aviso('Quedó para mañana');
   await sinHoja();
-  igual(await p.evaluate(() => ['Almanaque', 'Lapiz'].map((l) => [...document.fonts].some((f) => f.family === l && f.status === 'loaded'))), [true, true], 'las letras de El almanaque no quedaron guardadas');
+  igual(await p.evaluate(() => ['Almanaque', 'Lapiz'].map((l) => [...document.fonts].some((f) => f.family === l && f.status === 'loaded'))), [true, true], 'las letras de Almanaque no quedaron guardadas');
   await tocar('Volver');
-  await tocar('Abrir La estantería');
+  await tocar('Abrir Estantería');
   await tocar('Agregar');
   await p.getByLabel('¿Cómo se llama?').fill('La vorágine, otra vez');
   await tocar('Ponerlo');

@@ -24,7 +24,7 @@ const BARRA = { claro: '#F3F6E6', oscuro: '#11170D' };
 const comidaDe = (hora: number): Comida => (hora < 4 ? 'snacks' : hora < 11 ? 'desayuno' : hora < 16 ? 'almuerzo' : hora < 18 ? 'snacks' : 'cena');
 
 /**
- * Avocado, la misma aplicación, ocupando toda la página, y la Cocina encima. Lo que lo une con la app está en puente.ts.
+ * Avocado, la misma aplicación, ocupando toda la página, y Cocina encima. Lo que lo une con la app está en puente.ts.
  * En la vista «cocina» se entra derecho a ella, y en «cocinar», al plato de hoy: así se puede usar sin crear el perfil.
  */
 export default function Alimentacion({ vista, anotar, alSalir }: PropsPantalla) {
@@ -34,7 +34,7 @@ export default function Alimentacion({ vista, anotar, alSalir }: PropsPantalla) 
   /** Si los datos cambian por fuera, Avocado se abre otra vez para leerlos */
   const [vez, setVez] = useState(0);
   const [cocina, setCocina] = useState(vista === 'cocina' || vista === 'cocinar');
-  /** Se entró derecho a la Cocina, y no se ha salido de ella */
+  /** Se entró derecho a Cocina, y no se ha salido de ella */
   const [derecho, setDerecho] = useState(cocina);
   const { cuerpo } = useCajon(alimentacion);
   const { nombre } = useCajon(ajustes);
@@ -102,7 +102,7 @@ export default function Alimentacion({ vista, anotar, alSalir }: PropsPantalla) 
 
 const botonDe = (lugar: HTMLElement, comida: Comida) => lugar.querySelector<HTMLElement>(`[aria-label="Agregar ${nombreComida(comida).conArticulo}"]`);
 
-/** Lo que se acaba de anotar desde la Cocina se ve en su comida, marcado por un momento. */
+/** Lo que se acaba de anotar desde Cocina se ve en su comida, marcado por un momento. */
 function mostrarLoUltimo(lugar: HTMLElement, comida: Comida) {
   requestAnimationFrame(() =>
     requestAnimationFrame(() => {

@@ -153,7 +153,7 @@ describe('lo de Mercado', () => {
   });
 });
 
-describe('lo de La casa', () => {
+describe('lo de Casa', () => {
   it('«Listo» la deja hecha hoy, una sola vez, y se puede devolver', () => {
     const d = ejemploCasa('2026-12-25') as DatosCasa;
     const [x] = deCasa(d, HOY);
@@ -167,7 +167,7 @@ describe('lo de La casa', () => {
   });
 });
 
-describe('lo de El almanaque', () => {
+describe('lo de Almanaque', () => {
   const con = (...notas: unknown[]) => ({ version: 1, notas, pegada: HOY, sellos: {} }) as unknown as DatosAlmanaque;
 
   it('solo lo escrito a lápiz, que lo demás lo dice cada módulo; y lo que ya pasó no sale', () => {
@@ -181,7 +181,7 @@ describe('lo de El almanaque', () => {
   });
 });
 
-describe('lo de La estantería', () => {
+describe('lo de Estantería', () => {
   it('lo que hay que devolver mañana va de último, y al devolverlo ya no sale', () => {
     const { cosas } = ejemploEstanteria(HOY) as DatosEstanteria;
     const con = (para: string) => ({ ...(ejemploEstanteria(HOY) as DatosEstanteria), cosas: [{ ...cosas[0], ajeno: { de: 'Biblioteca', para, vuelto: '' } }] }) as unknown as DatosEstanteria;

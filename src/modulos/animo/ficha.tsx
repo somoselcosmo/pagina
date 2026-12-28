@@ -22,7 +22,7 @@ export const ficha: Ficha<DatosAnimo, Descartados> = {
     'Una ruana que se teje sola: cada día es una hilera, del color de tu cielo',
     'Una cortina para que nadie más vea tu cielo en Inicio',
   ],
-  guarda: 'Cómo estaba tu cielo cada vez que lo marcaste, a qué hora, qué lo trajo, lo que escribas y tu diario. Se queda en tu celular y lo puedes borrar cuando quieras. Los otros módulos no lo pueden ver; El almanaque ve tu cielo y lo del paraguas, pero solo si tú lo prendes allá. El diario no lo ve ninguno.',
+  guarda: 'Cómo estaba tu cielo cada vez que lo marcaste, a qué hora, qué lo trajo, lo que escribas y tu diario. Se queda en tu celular y lo puedes borrar cuando quieras. Los otros módulos no lo pueden ver; Almanaque ve tu cielo y lo del paraguas, pero solo si tú lo prendes allá. El diario no lo ve ninguno.',
   anota: 'Cómo me siento',
   sello: 'cometa',
 

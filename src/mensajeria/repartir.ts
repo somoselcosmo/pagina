@@ -1,5 +1,5 @@
 /*
- * El cuaderno de La mensajería: corta la frase, y dice qué va para cada módulo. No es inteligencia artificial: son listas
+ * El cuaderno de Mensajería: corta la frase, y dice qué va para cada módulo. No es inteligencia artificial: son listas
  * de palabras y reglas, y todo pasa en el celular. Lo que no conoce lo deja suelto, para que la persona escoja la celda.
  */
 import { mayuscula as mayusculaDe } from '../base/fechas';

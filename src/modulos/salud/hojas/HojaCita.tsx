@@ -56,7 +56,7 @@ export default function HojaCita({ id, borrador, alCerrar }: { id?: string; borr
       return;
     }
     const cita = { que, fecha, hora, donde: enMayuscula(limpiar(x.donde)) };
-    if (await cambiar((d) => ponerCita(d, era?.id ?? nuevoId(), cita), era ? 'Quedó cambiada' : conAlmanaque && fecha >= hoy ? 'Cita anotada. Sale también en El almanaque' : 'Cita anotada')) alCerrar();
+    if (await cambiar((d) => ponerCita(d, era?.id ?? nuevoId(), cita), era ? 'Quedó cambiada' : conAlmanaque && fecha >= hoy ? 'Cita anotada. Sale también en Almanaque' : 'Cita anotada')) alCerrar();
   };
   const quitar = async () => {
     if (await cambiar((d) => borrarCita(d, era!.id), 'La cita se borró')) alCerrar();

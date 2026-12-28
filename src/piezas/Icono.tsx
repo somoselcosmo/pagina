@@ -141,11 +141,11 @@ const DIBUJOS = {
     </>
   ),
   libreta: <path d="M7 3.5h11a1.5 1.5 0 0 1 1.5 1.5v14a1.5 1.5 0 0 1-1.5 1.5H7A1.5 1.5 0 0 1 5.5 19V5A1.5 1.5 0 0 1 7 3.5zM3.5 8h4M3.5 12h4M3.5 16h4M11 8.5h5M11 12.5h5" />,
-  // La casa
+  // Casa
   casa: <path d="M3.5 10.5 12 3.5l8.5 7M5.5 9v11h13V9M5.5 14.5h13M12 9.5V20" />,
   nevera: <path d="M7 3h10a1.5 1.5 0 0 1 1.5 1.5v14A1.5 1.5 0 0 1 17 20H7a1.5 1.5 0 0 1-1.5-1.5v-14A1.5 1.5 0 0 1 7 3zM5.5 9.5h13M8.7 5.7V7M8.7 12.5v3M8 20v1M16 20v1" />,
   telefono: <path d="M6.5 3.5h3l1.6 4.2-2 1.6a12 12 0 0 0 5.6 5.6l1.6-2 4.2 1.6v3a2 2 0 0 1-2.2 2A16.5 16.5 0 0 1 4.5 5.7a2 2 0 0 1 2-2.2z" />,
-  // La estantería
+  // Estantería
   estante: <path d="M4 4v16M20 4v16M4 12h16M4 20h16M8 12V6M12 12V7M8 20v-5M12 20v-5M15.5 20l1-5" />,
   pila: <path d="M5 16h14v4H5zM7 11h12v5H7zM4 6h13v5H4z" />,
   carrera: (

@@ -385,7 +385,7 @@ describe('lo que le deja ver a los demás', () => {
     expect(JSON.stringify([comparte.tareas!(d, HOY), comparte.hechos!(d, HOY)])).not.toMatch(/Laura|Camila|Secreto/);
   });
 
-  it('El almanaque lo sabe contar en pasado', () => {
+  it('Almanaque lo sabe contar en pasado', () => {
     expect(CLASE_IDS.map((c) => yaHecho(`${CLASES[c].acabar} «X»`))).toEqual(['Terminaste «X»', 'Viste «X»', 'Terminaste «X»', 'Oíste «X»', 'Terminaste «X»', 'Terminaste «X»']);
     expect(yaHecho('Devolver «X»')).toBe('Devolviste «X»');
   });

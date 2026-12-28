@@ -50,14 +50,14 @@ export const ficha: Ficha<DatosAlimentacion, Descartados> = {
 
   vieneDe: 'avocado',
   juntar,
-  // El permiso que ya se dio aquí sigue valiendo. Y si el archivo no trae nada de la Cocina, como los de Avocado, la de aquí se queda.
+  // El permiso que ya se dio aquí sigue valiendo. Y si el archivo no trae nada de Cocina, como los de Avocado, la de aquí se queda.
   reemplazar: (aqui, archivo) => ({
     ...archivo,
     permiso: archivo.permiso || aqui.permiso,
     permisoPeso: archivo.permisoPeso || aqui.permisoPeso,
     cocina: cocinaVacia(archivo.cocina) ? aqui.cocina : archivo.cocina,
   }),
-  seQueda: (aqui, archivo) => (cocinaVacia(archivo.cocina) && !cocinaVacia(aqui.cocina) ? 'Lo de la Cocina se queda: el archivo no la trae.' : ''),
+  seQueda: (aqui, archivo) => (cocinaVacia(archivo.cocina) && !cocinaVacia(aqui.cocina) ? 'Lo de Cocina se queda: el archivo no la trae.' : ''),
   loNuevo: (j) => loNuevo((j as Junta).nuevos),
   loDanado,
   filas: filasTotales,

@@ -78,7 +78,7 @@ export default function Adentro({ agregando, abierta }: Props) {
             <button type="button" className="boton-icono" onClick={volver} aria-label="Volver">
               <Icono nombre="atras" />
             </button>
-            <h1>{agregando ? 'Agregar' : 'La casa'}</h1>
+            <h1>{agregando ? 'Agregar' : 'Casa'}</h1>
           </header>
         </div>
         <div className="v-panel" ref={panel}>

@@ -4,7 +4,7 @@ import { enOrden } from './orden';
 import type { Contacto, DatosCasa, Garantia, Tarea, Vez } from './tipos';
 
 /*
- * Todo lo que se puede cambiar en La casa. Devuelven otros datos y dejan intacto lo que no tocan: así se sabe qué
+ * Todo lo que se puede cambiar en Casa. Devuelven otros datos y dejan intacto lo que no tocan: así se sabe qué
  * deshacer (deshacer.ts).
  */
 

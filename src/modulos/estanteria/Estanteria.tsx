@@ -97,7 +97,7 @@ export default function Estanteria({ vista: v, alCambiarVista, alSalir, anotar }
       <div className="e-pantalla" key={vista} data-giro={giro}>
         {vista === 'pila' ? <VistaPila /> : <VistaEstante />}
       </div>
-      <BarraAbajo etiqueta="Secciones de La estantería" botones={SECCIONES} actual={vista} alIr={alCambiarVista} central={{ texto: 'Agregar', icono: 'mas', accion: () => abrir({ que: 'poner' }) }} />
+      <BarraAbajo etiqueta="Secciones de Estantería" botones={SECCIONES} actual={vista} alIr={alCambiarVista} central={{ texto: 'Agregar', icono: 'mas', accion: () => abrir({ que: 'poner' }) }} />
       {hojas.map(({ n, hoja: h }) => {
         const alCerrar = () => cerrar(n);
         if (h.que === 'poner') return <HojaPoner key={n} {...h} alCerrar={alCerrar} />;

@@ -56,6 +56,8 @@ esperar al pueblito. Las propuso Claude al terminar la 0.19.0; conviene usar la 
 
 ### 1. Que «Lléname la semana» prefiera lo que ya hay en la casa
 
+**Ya está programado,** en la versión 0.28.1 ([25](25-la-cocina.md#lléname-la-semana-con-lo-que-hay-0281)). Lo que sigue es como estaba pensado.
+
 - **Hoy:** escoge al azar, y pone primero lo que hace más días no comemos. No mira qué hay en la casa.
 - **La idea:** entre lo que se puede poner, primero los platos a los que les falta menos. Sin repetir, y sin dos parecidos
   seguidos, como ahora.
@@ -63,6 +65,8 @@ esperar al pueblito. Las propuso Claude al terminar la 0.19.0; conviene usar la 
   `leFalta`, en `compras.ts`, y desde la 0.19.0 cuenta también lo que se compró en Mercado ([25](25-la-cocina.md)).
 
 ### 2. Más recetas
+
+**Las dos primeras tandas, de 10 cada una, ya están programadas** en la versión 0.29.0. Ya aprobé las dos ([36](36-recetas-por-tandas.md)).
 
 - **Hoy:** la Cocina trae 12, y el menú no usa los desayunos. Por eso los platos se repiten rápido.
 - **La idea:** hay 152 platos con sus ingredientes en [`alimentos/recetas.txt`](../alimentos/recetas.txt), pero les faltan los
@@ -182,12 +186,15 @@ Lo que quedó para pulir después de meter los módulos de la primera versión. 
 
 - **Pendientes y Fechas,** dentro de [El almanaque](23-el-almanaque.md).
 - **El pueblito** y **el panal de logros:** ver las secciones de arriba.
-- **«Lléname la semana»** que prefiera lo que ya hay en la casa ([mejora 1](#1-que-lléname-la-semana-prefiera-lo-que-ya-hay-en-la-casa)).
+- ~~**«Lléname la semana»** que prefiera lo que ya hay en la casa~~ ([mejora 1](#1-que-lléname-la-semana-prefiera-lo-que-ya-hay-en-la-casa)): ya está.
 - **Pasos para los 152 platos** que hoy solo tienen ingredientes ([mejora 2](#2-más-recetas)).
 - **Antes de vender:** que la copia en la nube esté programada, el permiso de datos de salud, la revisión de los alimentos
   por un nutricionista, y revisar la marca «Colmena» en la SIC.
 
-## Cambios de nombres (anotados el 28 de diciembre de 2026, sin programar)
+## Cambios de nombres (anotados y programados el 28 de diciembre de 2026)
+
+**Ya están,** en la versión 0.28.1. El logo no cambió, porque es solo la C. Las frases que hablan de la casa de uno, como «algo de la casa»,
+se quedan igual: ahí no es el nombre del módulo. Las notas viejas siguen con los nombres de antes.
 
 Pedidos tuyos, para hacerlos después. Son solo cambios de texto que se ve en la app; **no cambian los nombres internos**
 (los de la lista de módulos y de los datos guardados), así que nadie pierde nada.

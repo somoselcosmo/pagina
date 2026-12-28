@@ -178,11 +178,11 @@ prueba('la primera vez baja solo la base, y cada módulo baja al descargarlo', {
   igual(s.modulosPedidos().toSorted(), [...DOS, 'mercado', 'habitos'].toSorted());
   await descargar('Ánimo');
   igual(s.modulosPedidos().toSorted(), [...DOS, 'mercado', 'habitos', 'animo'].toSorted());
-  await descargar('La casa');
+  await descargar('Casa');
   igual(s.modulosPedidos().toSorted(), [...DOS, 'mercado', 'habitos', 'animo', 'casa'].toSorted());
-  await descargar('El almanaque');
+  await descargar('Almanaque');
   igual(s.modulosPedidos().toSorted(), [...DOS, 'mercado', 'habitos', 'animo', 'casa', 'almanaque'].toSorted());
-  await descargar('La estantería');
+  await descargar('Estantería');
   igual(s.modulosPedidos().toSorted(), [...DOS, 'mercado', 'habitos', 'animo', 'casa', 'almanaque', 'estanteria'].toSorted());
   await descargar('Salud');
   igual(s.modulosPedidos().toSorted(), [...DOS, 'mercado', 'habitos', 'animo', 'casa', 'almanaque', 'estanteria', 'salud'].toSorted());
@@ -200,10 +200,10 @@ prueba('la primera vez baja solo la base, y cada módulo baja al descargarlo', {
   await d.tocar('Abrir Ánimo');
   await q.locator('.a-vuela .cometa').waitFor();
   await d.tocar('Volver a Inicio');
-  await d.tocar('Abrir El almanaque');
+  await d.tocar('Abrir Almanaque');
   await q.locator('.al-taco').waitFor();
   await d.tocar('Volver');
-  await d.tocar('Abrir La estantería');
+  await d.tocar('Abrir Estantería');
   await q.locator('.e-mueble').waitFor();
   await d.tocar('Volver');
   await d.tocar('Abrir Salud');

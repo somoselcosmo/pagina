@@ -111,7 +111,7 @@ async function guardar(de: Map<string, string | null>) {
       nombre = leerNombre(crudo?.nombre);
     }
   }
-  // Solo reemplaza todo de una vez al borrar los datos o al restaurar una copia. Al borrar se va también la Cocina, que Avocado no conoce.
+  // Solo reemplaza todo de una vez al borrar los datos o al restaurar una copia. Al borrar se va también Cocina, que Avocado no conoce.
   if (de.size === TODO) {
     if (sinDiario({ ...alimentacion.valor(), ...cambios })) {
       suyos = null;
@@ -133,7 +133,7 @@ async function guardar(de: Map<string, string | null>) {
   );
 }
 
-/** Cambia lo de la Cocina. Como Avocado no lo usa, no hay que abrirlo otra vez: se queda donde estaba. */
+/** Cambia lo de Cocina. Como Avocado no lo usa, no hay que abrirlo otra vez: se queda donde estaba. */
 export const cambiarCocina = (hacer: (c: DatosCocina) => DatosCocina) => alimentacion.cambiar((d) => (suyos = { ...d, cocina: hacer(d.cocina) }));
 
 /** El lugar donde Avocado cree que guarda. */

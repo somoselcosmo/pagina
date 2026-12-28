@@ -1,4 +1,4 @@
-/* La mensajería: que cada frase quede donde va, que todo se guarde de una sola vez y que Deshacer lo devuelva. */
+/* Mensajería: que cada frase quede donde va, que todo se guarde de una sola vez y que Deshacer lo devuelva. */
 import 'fake-indexeddb/auto';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { ajustes, leerAjustes } from '../src/base/ajustes';

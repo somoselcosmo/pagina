@@ -5,7 +5,7 @@ import { faltan, porTurno } from './cuentas';
 import { cuando, minuscula } from './textos';
 import type { DatosCasa, Vez } from './tipos';
 
-/** Lo que ya le toca a la casa. Con «Listo» queda hecho hoy; quién fue y cuánto costó se pueden decir después, en La casa. */
+/** Lo que ya le toca a la casa. Con «Listo» queda hecho hoy; quién fue y cuánto costó se pueden decir después, en Casa. */
 export const paraHoy = (d: DatosCasa, hoy: string): Pendiente<DatosCasa>[] =>
   porTurno(d.tareas, hoy)
     .filter((t) => faltan(t, hoy) <= 0)

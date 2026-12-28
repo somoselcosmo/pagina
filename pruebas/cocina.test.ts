@@ -8,7 +8,7 @@ import {
 } from '../src/modulos/alimentacion/cocina/cambios';
 import { enLaCocina, quebrado } from '../src/modulos/alimentacion/cocina/cantidades';
 import { leerCoccion, loQueQueda, type Coccion } from '../src/modulos/alimentacion/cocina/coccion';
-import { anotarEnUno, anotarPedido, conPedido, enTexto, hayEnCasa, loDeUno, leFalta, loQueSePide } from '../src/modulos/alimentacion/cocina/compras';
+import { anotarEnUno, anotarPedido, conPedido, enTexto, hayEnCasa, loDeUno, leFalta, loQueSePide, parteQueHay } from '../src/modulos/alimentacion/cocina/compras';
 import { conCompras, marcarCosas, ultimas } from '../src/modulos/alimentacion/cocina/despensa';
 import { COSAS } from '../src/modulos/alimentacion/cocina/cosas';
 import { cocinaVacia, leerCocina } from '../src/modulos/alimentacion/cocina/leer';
@@ -176,6 +176,13 @@ describe('el menú', () => {
       const c = llenarSemana(con({ menu }), HOY, todas.values(), semilla);
       expect(viejas).not.toContain(platosDe(c, A)[0].receta);
     }
+  });
+  it('empieza por lo que se puede hacer con lo que hay en la casa, sin repetir lo de hace poco', () => {
+    const conAlgo = marcarEnCasa(marcarEnCasa(marcarEnCasa(con({}), 'tilapia', HOY), 'harina', HOY), 'aceite', HOY);
+    const llenar = (c: DatosCocina, semilla: string) => llenarSemana(c, HOY, todas.values(), semilla, (r) => parteQueHay(c, r, HOY));
+    for (const semilla of 'abcdef') expect(platosDe(llenar(conAlgo, semilla), A)[0].receta).toBe('mojarra');
+    const ayer = { ...conAlgo, menu: { '2026-12-24': [{ receta: 'mojarra', personas: 2, hecho: 'cocinado' as const, pedido: {} }] } };
+    for (const semilla of 'abcdef') expect(platosDe(llenar(ayer, semilla), A)[0].receta).not.toBe('mojarra');
   });
   it('se ponen, se quitan y se cambian de día; lo de hace más de un mes se olvida', () => {
     let c = con({ menu: { '2026-11-01': [{ receta: 'ajiaco', personas: 2, hecho: '', pedido: {} }] } });
@@ -347,7 +354,7 @@ describe('anotar lo que se sirvió', () => {
 });
 
 describe('lo guardado', () => {
-  it('sin nada, arranca vacía; y los datos de antes de la Cocina se leen igual', () => {
+  it('sin nada, arranca vacía; y los datos de antes de Cocina se leen igual', () => {
     for (const x of [undefined, null, 5, 'x', [], {}]) expect(cocinaVacia(leerCocina(x))).toBe(true);
     const { datos } = leerAlimentacion({ version: 1, agua: { [HOY]: 500 } });
     expect(datos).toMatchObject({ version: 2, agua: { [HOY]: 500 }, cocina: { menu: {}, recetas: [], casa: {}, personas: 2 } });
@@ -384,9 +391,9 @@ describe('lo guardado', () => {
 describe('traer un archivo y dejar solo lo suyo', () => {
   const de = (cocina: DatosCocina) => ({ ...leerAlimentacion(undefined).datos, cocina });
   const [llena, otra, sin] = [de(con({ recetas: [mia] })), de(ponerPlato(con({}), HOY, HOY, 'mojarra', 2)), de(vacia())];
-  it('si no trae nada de la Cocina, como los de Avocado, la de aquí se queda, y lo dice', () => {
+  it('si no trae nada de Cocina, como los de Avocado, la de aquí se queda, y lo dice', () => {
     expect(ficha.reemplazar!(llena, sin).cocina).toEqual(llena.cocina);
-    expect(ficha.seQueda!(llena, sin)).toMatch(/^Lo de la Cocina se queda/);
+    expect(ficha.seQueda!(llena, sin)).toMatch(/^Lo de Cocina se queda/);
   });
   it('si la trae, queda la del archivo', () => {
     expect(ficha.reemplazar!(llena, otra).cocina).toEqual(otra.cocina);
@@ -394,7 +401,7 @@ describe('traer un archivo y dejar solo lo suyo', () => {
   });
 });
 
-describe('lo que ve El almanaque', () => {
+describe('lo que ve Almanaque', () => {
   const [ayer, manana, pasado] = ['2026-12-25', '2026-12-27', '2026-12-28'];
   const p = (receta: string, x = {}) => ({ receta, personas: 3, hecho: '' as const, pedido: {}, ...x });
   const de = (menu: DatosCocina['menu']) => ({ ...leerAlimentacion(undefined).datos, cocina: con({ menu, recetas: [mia] }) });

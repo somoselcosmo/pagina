@@ -39,7 +39,7 @@ interface Props {
   control?: Ref<ControlAlmanaquito>;
 }
 
-/** El almanaque de pared de El almanaque, con el día de verdad. Si viene pesado, cuelga torcido y suda. */
+/** El almanaque de pared de Almanaque, con el día de verdad. Si viene pesado, cuelga torcido y suda. */
 export default function Almanaquito({ dia, rojo, cara = 'bien', parte = 1, veces = 0, control }: Props) {
   const cuelga = useRef<SVGGElement>(null);
   const mecer = () => {

@@ -41,7 +41,7 @@ function nombrar(e: HTMLElement | null) {
   viajero?.style.setProperty('view-transition-name', 'dibujo');
 }
 
-/** Lo que se está moviendo ahí y se va a acabar. Lo que se mueve siempre, como la ropa colgada de La casa, no tiene final. */
+/** Lo que se está moviendo ahí y se va a acabar. Lo que se mueve siempre, como la ropa colgada de Casa, no tiene final. */
 const conFinal = (e: Element) => e.getAnimations({ subtree: true }).filter((a) => a.effect?.getComputedTiming().endTime !== Infinity);
 
 /** Un toque tan seguido es un toque doble: no toca lo que se acaba de abrir. */

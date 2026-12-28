@@ -7,7 +7,7 @@ import { sinCambio } from './deshacer';
 import type { IdCosa, Tarea, Vez } from './tipos';
 
 /*
- * Lo que La casa hace con la plata: si la persona quiere, le pide a quien la lleve que anote el gasto. No sabe quién es
+ * Lo que Casa hace con la plata: si la persona quiere, le pide a quien la lleve que anote el gasto. No sabe quién es
  * ni toca sus datos (gastos.ts).
  */
 

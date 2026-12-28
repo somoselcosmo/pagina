@@ -7,7 +7,7 @@ import type { DatosAlmanaque, Nota } from './tipos';
 import { laAnterior, laQueSigue } from './veces';
 
 /*
- * Todo lo que se puede cambiar en El almanaque. Devuelven otros datos y dejan intacto lo que no tocan: así se sabe qué
+ * Todo lo que se puede cambiar en Almanaque. Devuelven otros datos y dejan intacto lo que no tocan: así se sabe qué
  * deshacer (deshacer.ts).
  */
 

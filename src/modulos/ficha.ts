@@ -127,7 +127,7 @@ export interface Ficha<D = unknown, X = unknown> {
   // ---------- En Inicio ----------
   /** Lo que se anota en él, como uno lo diría: «Un gasto». Sale al tocar Anotar */
   anota: string;
-  /** El dibujo de su sello, en «Lo de hoy» y en El almanaque. Su tinta está en sellos.css */
+  /** El dibujo de su sello, en «Lo de hoy» y en Almanaque. Su tinta está en sellos.css */
   sello: NombreIcono;
 
   // ---------- El dibujo ----------

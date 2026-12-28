@@ -1,5 +1,5 @@
 /*
- * Los dibujos de la Cocina, hechos para la app: lo que se echa a la olla (64 × 64) y los platos servidos, vistos desde
+ * Los dibujos de Cocina, hechos para la app: lo que se echa a la olla (64 × 64) y los platos servidos, vistos desde
  * arriba (200 × 200). Son SVG en texto, siempre los mismos: aquí nunca entra algo que haya escrito la persona. Se muestran
  * con las piezas de Dibujos.tsx.
  */

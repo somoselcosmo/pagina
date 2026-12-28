@@ -47,7 +47,7 @@ export default function HojaTerminar({ x, borrador, alCerrar }: { x: Cosa; borra
       <CampoTexto etiqueta="¿Qué te dejó? Si quieres" valor={dejo} alCambiar={setDejo} maximo={TOPE.dejo} ejemplo="Una frase, para acordarte" />
       {conAlmanaque && (
         <Dato icono={<Icono nombre="hoja" tamano={22} />}>
-          <p>En El almanaque sale por detrás de la hoja de hoy.</p>
+          <p>En Almanaque sale por detrás de la hoja de hoy.</p>
         </Dato>
       )}
     </Hoja>

@@ -377,7 +377,7 @@ const EN_LA_CASA = [
   ['estufa', 'Limpiar los quemadores', 3, 71, 'co-yamile', 0],
 ];
 
-/** Lo que La casa guarda. Con `alDia` no hay nada que ya toque; `cosas` deja solo esas. Nadie de aquí existe, ni sus teléfonos. */
+/** Lo que Casa guarda. Con `alDia` no hay nada que ya toque; `cosas` deja solo esas. Nadie de aquí existe, ni sus teléfonos. */
 export function ejemploCasa(hoy, { alDia = false, cosas } = {}) {
   const tareas = EN_LA_CASA.filter(([cosa]) => !cosas || cosas.includes(cosa)).map(([cosa, nombre, cada, faltan, quien, costo]) => {
     const toca = correr(hoy, alDia && faltan < 1 ? cada * 30 - 2 : faltan);
@@ -403,10 +403,10 @@ export function ejemploCasa(hoy, { alDia = false, cosas } = {}) {
   };
 }
 
-/** Algo escrito a lápiz en El almanaque. */
+/** Algo escrito a lápiz en Almanaque. */
 export const nota = (id, que, fecha, x = {}) => ({ id, que, fecha, hora: '', repite: '', dias: [], hechas: [], menos: [], hasta: '', ...x });
 
-/** Lo que El almanaque guarda. Con `pesado`, dentro de seis días hay muchas cosas; `ayer` deja sin arrancar esas hojas viejas. Nadie de aquí existe. */
+/** Lo que Almanaque guarda. Con `pesado`, dentro de seis días hay muchas cosas; `ayer` deja sin arrancar esas hojas viejas. Nadie de aquí existe. */
 export function ejemploAlmanaque(hoy, { pesado = true, ayer = 0, ...x } = {}) {
   const dia = (n) => correr(hoy, n);
   return {
@@ -440,7 +440,7 @@ export function comoAvocado(d, fecha) {
   };
 }
 
-/** Algo de La estantería, con todo en el orden en que la app lo guarda. */
+/** Algo de Estantería, con todo en el orden en que la app lo guarda. */
 export const cosa = (id, clase, titulo, de, largo, [tela, letra, motivo], { temporadas, finales = [], ...x } = {}) => ({
   id: `es-${id}`, clase, titulo, de, largo, ...(temporadas && { temporadas }), tapa: { tela, letra, motivo }, en: 'pila', va: x.en === 'repisa' ? largo : 0, desde: '', desdeVa: 0, movida: '', reco: '', ...x, finales,
 });
@@ -518,7 +518,7 @@ export function ejemploSalud(hoy, x = {}) {
   };
 }
 
-/** De todos los módulos, para La mensajería: el hábito de caminar se marca solo con lo de Salud, y también está dejando de fumar. */
+/** De todos los módulos, para Mensajería: el hábito de caminar se marca solo con lo de Salud, y también está dejando de fumar. */
 export function deLaMensajeria(hoy, alimentos) {
   const habitos = ejemploHabitos(hoy, { huecos: [...ejemploHuecos(hoy), { id: 'hu-fumar', nombre: 'Fumar', desde: '2026-12-01', caidas: [], tapa: null, lugar: 2, dejado: '' }] });
   return {

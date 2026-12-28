@@ -1,4 +1,4 @@
-/** Lo que se baja al agregar La casa. */
+/** Lo que se baja al agregar Casa. */
 import './estilos/casa.css';
 import './estilos/cosas.css';
 import './estilos/frente.css';

@@ -21,7 +21,7 @@ interface Props {
   control?: Ref<ControlLibrito>;
 }
 
-/** El libro de La estantería, con su cinta. Si hay algo que devolver, se queda pensando. */
+/** El libro de Estantería, con su cinta. Si hay algo que devolver, se queda pensando. */
 export default function Librito({ cara = 'bien', parte = 1, veces = 0, control }: Props) {
   const libro = useRef<SVGGElement>(null);
   const brincar = () => {

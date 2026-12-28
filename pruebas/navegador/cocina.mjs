@@ -1,4 +1,4 @@
-/* La Cocina, dentro de Alimentación: el menú de la semana, las recetas, lo que falta comprar y cocinar paso a paso. */
+/* Cocina, dentro de Alimentación: el menú de la semana, las recetas, lo que falta comprar y cocinar paso a paso. */
 import { ejemploComida } from '../ejemplo.mjs';
 import { ALIMENTOS, arrastrar, celda, cierto, correr, dice, enFecha, guardado, igual, paraHoy, prueba, sembrar, texto } from './ayuda.mjs';
 
@@ -55,7 +55,7 @@ prueba('escoger un plato para un día, otro más, y quitarlo', con(), async (t) 
   await abrir(t);
   await coca(p, DOM).getByRole('button').tap();
   await dice(p.locator('.co-para'), 'Escoge para mañana');
-  // «Atrás» deja de escoger, sin salirse de la Cocina.
+  // «Atrás» deja de escoger, sin salirse de Cocina.
   await atras();
   igual(await p.locator('.co-para').count(), 0);
   await parte(p, 'Menú');
@@ -381,7 +381,7 @@ prueba('una de la app «a mi manera» queda aparte, con todo lo que lleva', con(
   igual([suya.nombre, suya.lleva.length, suya.pasos.length, suya.kcal], ['Ajiaco con pollo a mi manera', 10, 5, 335]);
 });
 
-prueba('«atrás» y la barra: de la Cocina se vuelve a Hoy, y lo de Avocado sigue igual', con(), async (t) => {
+prueba('«atrás» y la barra: de Cocina se vuelve a Hoy, y lo de Avocado sigue igual', con(), async (t) => {
   const { p, atras } = t;
   await abrir(t);
   igual(await barra(p, 'Cocina').getAttribute('aria-current'), 'page');
@@ -400,7 +400,7 @@ prueba('«atrás» y la barra: de la Cocina se vuelve a Hoy, y lo de Avocado sig
   await celda(p, 'alimentacion').waitFor();
 });
 
-prueba('si los datos se borran en otra pestaña, la Cocina se cierra', con({ menu: { [HOY]: [plato('ajiaco')] } }), async (t) => {
+prueba('si los datos se borran en otra pestaña, Cocina se cierra', con({ menu: { [HOY]: [plato('ajiaco')] } }), async (t) => {
   const { p } = t;
   await abrir(t);
   await sembrar(p, { alimentacion: { version: 2 } });
@@ -411,9 +411,9 @@ prueba('si los datos se borran en otra pestaña, la Cocina se cierra', con({ men
 /** Alimentación recién agregada: sin perfil y sin nada del diario. */
 const sinPerfil = (cocina = {}, x = {}) => ({ comida: { version: 2, cocina: { menu: {}, recetas: [], casa: {}, personas: 2, ...cocina } }, ajustes: { version: 1, nombre: '', modulos: ['alimentacion'], desde: `${HOY}T12:00:00.000Z`, ultimaCopia: `${HOY}T12:00:00.000Z` }, ...enFecha(HOY, '12:20'), ...x });
 
-prueba('desde Inicio se entra derecho a la Cocina, sin crear el perfil, y se vuelve a Inicio', sinPerfil(), async (t) => {
+prueba('desde Inicio se entra derecho a Cocina, sin crear el perfil, y se vuelve a Inicio', sinPerfil(), async (t) => {
   const { p, tocar, atras, boton, sinHoja } = t;
-  // Avocado empieza pidiendo los datos del cuerpo, y la Cocina no los necesita: se pregunta por dónde.
+  // Avocado empieza pidiendo los datos del cuerpo, y Cocina no los necesita: se pregunta por dónde.
   await tocar('Abrir Alimentación');
   await tocar(/^Recetas y el menú de la semana/);
   await p.locator('.co-cocina').waitFor();
@@ -446,7 +446,7 @@ prueba('el plato de hoy se cocina desde Inicio; sin perfil no ofrece anotarlo, y
   await tocar('Cocinar mojarra frita y changua');
   await p.locator('.co-cocinar').waitFor();
   await tocar('Siguiente paso');
-  // «Atrás» pasa por la Cocina, y después a Inicio, que sabe en qué iba.
+  // «Atrás» pasa por Cocina, y después a Inicio, que sabe en qué iba.
   await atras();
   await p.locator('.co-sigue-ahi').waitFor();
   await atras();
@@ -480,7 +480,7 @@ prueba('con perfil, lo cocinado desde Inicio se anota en el diario; y si hoy no 
   await dice(p.locator('.nada-hoy'), 'No falta nada por hoy.');
 });
 
-prueba('entrando a cocinar, se sale a la Cocina; la barra lleva a lo de Avocado, y desde ahí la Cocina queda encima de Hoy', con({ menu: { [HOY]: [plato('ajiaco')] } }), async (t) => {
+prueba('entrando a cocinar, se sale a Cocina; la barra lleva a lo de Avocado, y desde ahí Cocina queda encima de Hoy', con({ menu: { [HOY]: [plato('ajiaco')] } }), async (t) => {
   const { p, atras } = t;
   await t.tocar(/^Cocinar ajiaco/);
   await t.tocar('Salir de cocinar');

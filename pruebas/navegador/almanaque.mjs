@@ -1,4 +1,4 @@
-/* El almanaque en un celular simulado: anotar como se habla, tachar, arrancar la hoja, la semana, el mes y los sellos. */
+/* Almanaque en un celular simulado: anotar como se habla, tachar, arrancar la hoja, la semana, el mes y los sellos. */
 import { ejemploAlmanaque, ejemploAnimo, ejemploCasa, ejemploComida, ejemploCompleto, nota } from '../ejemplo.mjs';
 import { abierta, ALIMENTOS, arrastrar, celda, cierto, correr, dedos, dice, enFecha, guardado, guardarApp, HOY, igual, paraHoy, prueba, sembrar, texto, traerPlaywright } from './ayuda.mjs';
 
@@ -26,11 +26,11 @@ async function jalar(p, [x, y], [x2, y2], x3) {
   return arrastrar(p, [c.x + c.width * x, c.y + y], [c.x + c.width * x2, c.y + y2], x3);
 }
 const arrancarla = (p) => jalar(p, [0.75, 40], [0.6, 260]);
-const entrar = async ({ tocar }) => tocar('Abrir El almanaque');
+const entrar = async ({ tocar }) => tocar('Abrir Almanaque');
 
 prueba('la primera vez: se descarga, se anota como se habla y queda en su hoja', enFecha(VIERNES), async ({ p, descargar, tocar, aviso, sinHoja }) => {
-  await descargar('El almanaque');
-  await dice(suCelda(p), 'El almanaque Día libre');
+  await descargar('Almanaque');
+  await dice(suCelda(p), 'Almanaque Día libre');
   // «Anotar» llega de una vez a donde se escribe.
   await tocar('Anotar');
   const campo = p.getByLabel('Qué vas a anotar');
@@ -58,13 +58,13 @@ prueba('la primera vez: se descarga, se anota como se habla y queda en su hoja',
   await seVe(p, 31);
   // «Volver» sale a Inicio.
   await tocar('Volver');
-  await dice(suCelda(p), 'El almanaque Día libre');
+  await dice(suCelda(p), 'Almanaque Día libre');
 });
 
 prueba('tachar de un toque, arrancar la hoja con el dedo y deshacer', { ...enFecha(VIERNES), almanaque: ejemploAlmanaque(VIERNES) }, async (x) => {
   const { p, tocar, aviso } = x;
   // A las 3:40 el almuerzo ya pasó: en Inicio no sale, aunque no se haya tachado.
-  await dice(suCelda(p), 'El almanaque Nada más hoy');
+  await dice(suCelda(p), 'Almanaque Nada más hoy');
   await dice(p.locator('.nada-hoy'), 'No falta nada por hoy.');
   await entrar(x);
   igual(await enLaHoja(p), ['Almuerzo con mi mamá', 'x Llamar a la tía Nubia']);
@@ -103,12 +103,12 @@ prueba('tachar de un toque, arrancar la hoja con el dedo y deshacer', { ...enFec
   await seVe(p, 26);
   // En Inicio ya sale la de mañana, y la que no se tachó sigue pendiente.
   await tocar('Volver');
-  await dice(suCelda(p), 'El almanaque 2 mañana');
+  await dice(suCelda(p), 'Almanaque 2 mañana');
 });
 
 prueba('las hojas viejas se van de una sola jalada, y lo que faltó llega a hoy', { ...enFecha(VIERNES), almanaque: { ...VACIO, pegada: '2026-12-22', notas: [nota('a', 'Pagar el parqueadero', '2026-12-22'), nota('b', 'Cita con el dentista', '2026-12-22', { hora: '09:00' }), nota('c', 'Comprar bombillos', '2026-12-24')] } }, async (x) => {
   const { p, tocar, aviso } = x;
-  await dice(suCelda(p), 'El almanaque 2 para hoy');
+  await dice(suCelda(p), 'Almanaque 2 para hoy');
   igual(await paraHoy(p).locator('b').allTextContents(), ['Pagar el parqueadero', 'Comprar bombillos']);
   await entrar(x);
   igual([await dia(p), await enLaHoja(p)], ['22', ['Cita con el dentista', 'Pagar el parqueadero']]);
@@ -286,7 +286,7 @@ prueba('el mes: los días arrancados, los puentes y lo que viene', { ...enFecha(
 
 prueba('los sellos: lo de los otros sale solo, se va a verlo y se vuelve a la misma hoja', { ...enFecha(VIERNES), almanaque: ejemploAlmanaque(VIERNES, { pesado: false }), datos: ejemploCompleto(VIERNES), casa: ejemploCasa(VIERNES) }, async (x) => {
   const { p, tocar, aviso, atras, boton, sinHoja } = x;
-  await dice(suCelda(p), 'El almanaque 2 para hoy');
+  await dice(suCelda(p), 'Almanaque 2 para hoy');
   await entrar(x);
   igual(await enLaHoja(p), ['Almuerzo con mi mamá', 'x Llamar a la tía Nubia', 'Suscripción de cine', 'Lavar el tanque']);
   await jalar(p, [0.8, 60], [0.2, 70]);
@@ -297,7 +297,7 @@ prueba('los sellos: lo de los otros sale solo, se va a verlo y se vuelve a la mi
   await p.locator('.app.modulo-finanzas').waitFor();
   await atras();
   await seVe(p, 26);
-  // Desde La casa, con su botón de volver.
+  // Desde Casa, con su botón de volver.
   await tocar(/^Limpiar la nevera/);
   await p.locator('.app.modulo-casa').waitFor();
   await tocar('Volver');
@@ -351,9 +351,9 @@ prueba('de un sello de Alimentación, que va aparte, también se vuelve a la mis
   await suCelda(p).waitFor();
 });
 
-prueba('el menú de la Cocina sale en sus días, y tocarlo lleva derecho a ella', { ...enFecha(VIERNES), almanaque: { ...VACIO, pegada: VIERNES }, comida: { version: 2, cocina: { menu: Object.fromEntries([[VIERNES, 'ajiaco'], ['2026-12-26', 'frijoles']].map(([f, receta]) => [f, [{ receta, personas: 2, hecho: '', pedido: {} }]])), recetas: [], casa: {}, personas: 2 } } }, async (x) => {
+prueba('el menú de Cocina sale en sus días, y tocarlo lleva derecho a ella', { ...enFecha(VIERNES), almanaque: { ...VACIO, pegada: VIERNES }, comida: { version: 2, cocina: { menu: Object.fromEntries([[VIERNES, 'ajiaco'], ['2026-12-26', 'frijoles']].map(([f, receta]) => [f, [{ receta, personas: 2, hecho: '', pedido: {} }]])), recetas: [], casa: {}, personas: 2 } } }, async (x) => {
   const { p, atras, tocar } = x;
-  await dice(suCelda(p), 'El almanaque 2 para hoy');
+  await dice(suCelda(p), 'Almanaque 2 para hoy');
   await entrar(x);
   igual(await enLaHoja(p), ['Cocinar ajiaco con pollo', 'Dejar los fríjoles en agua']);
   // Sin perfil también: no pasa por la bienvenida de Avocado.
@@ -442,7 +442,7 @@ prueba('el aviso de una vez al día: llega con la app cerrada, sin plata y sin n
     await guardarApp(p);
     const escrito = async () => (await guardado(p, 'aviso')) ?? { prendido: false, dias: {} };
 
-    await tocar('Abrir El almanaque');
+    await tocar('Abrir Almanaque');
     await tocar('Quién pone su sello, y el aviso');
     const interruptor = hoja(p).locator('.al-aviso').getByRole('switch');
     igual([await interruptor.isChecked(), await escrito()], [false, { prendido: false, dias: {} }], 'empieza apagado');
@@ -526,15 +526,15 @@ prueba('el aviso de una vez al día: llega con la app cerrada, sin plata y sin n
     await sinHoja();
     await tocar('Volver');
     await tocar('Ajustes');
-    await tocar('Cómo funciona El almanaque');
+    await tocar('Cómo funciona Almanaque');
     await enHoja(p, 'Borrar sus datos').tap();
     await enHoja(p, 'Borrar los datos').tap();
-    await aviso('Datos de El almanaque borrados');
+    await aviso('Datos de Almanaque borrados');
     await p.waitForTimeout(150);
     const quedo = JSON.stringify((await escrito()).dias);
     igual([/Nubia|bombillos/.test(quedo), /Internet/.test(quedo)], [false, true], 'después de borrar');
     await enHoja(p, 'Quitar este módulo').tap();
-    await aviso('El almanaque');
+    await aviso('Almanaque');
     await p.waitForTimeout(150);
     igual((await escrito()).dias, {});
   } finally {

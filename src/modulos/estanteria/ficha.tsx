@@ -11,7 +11,7 @@ import './porFuera.css';
 import type { DatosEstanteria } from './tipos';
 
 export const ficha: Ficha<DatosEstanteria, Descartados> = {
-  nombre: 'La estantería',
+  nombre: 'Estantería',
   frase: 'Los libros, las series, la música y todo lo que te ha gustado, en su repisa. Y una pila con lo que sigue.',
   estado: 'listo',
   hace: [

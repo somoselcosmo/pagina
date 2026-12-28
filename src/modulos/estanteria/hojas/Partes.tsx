@@ -59,7 +59,7 @@ export function Ajena({ x, va }: { x: Cosa; va?: number }) {
     <Dato icono={es.ojo ? <Icono nombre="alerta" tamano={22} /> : <Propio cual="persona" />} ojo={es.ojo}>
       <p>
         {es.dice}
-        {!es.ojo && x.ajeno!.para && conAlmanaque && ' Sale en El almanaque ese día.'}
+        {!es.ojo && x.ajeno!.para && conAlmanaque && ' Sale en Almanaque ese día.'}
       </p>
       <button type="button" className="enlace" onClick={() => cambiar((d) => devolver(d, x.id, hoy), `Quedó como devuelt${lo(x) === 'la' ? 'a' : 'o'}`)}>
         Ya {lo(x)} devolví

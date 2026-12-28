@@ -1,4 +1,4 @@
-/* Las frases de El almanaque, lo que toca hacer, y lo que ya se hizo, que puede ser de La casa. */
+/* Las frases de Almanaque, lo que toca hacer, y lo que ya se hizo, que puede ser de Casa. */
 import { entender as entenderFecha } from '../../base/entender';
 import { mayuscula as mayusculaDe, sumarDias } from '../../base/fechas';
 import { limpiar } from '../../base/formato';
@@ -36,7 +36,7 @@ export function delAlmanaque(x: Trozo, c: Contexto): Sale | null {
   return { a: 'almanaque', fecha: cuando || c.hoy, dato: { que: 'nota', texto: que.slice(0, 120), hora: e.hora ?? '', repite: e.repite ?? '', dias: e.dias ?? [] } };
 }
 
-/** Algo que estaba por hacer y ya se hizo: en La casa, o escrito en El almanaque. */
+/** Algo que estaba por hacer y ya se hizo: en Casa, o escrito en Almanaque. */
 export function yaSeHizo(x: Trozo, c: Contexto, fecha: string): Sale | null {
   if (!x.verbos.length) return null;
   const tarea = elMejor(c.casa.tareas, (y) => parecido(x, y.nombre));

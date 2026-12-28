@@ -2,6 +2,7 @@ import { useLayoutEffect, useRef, type KeyboardEvent, type PointerEvent } from '
 import { mayuscula, sumarDias } from '../../../base/fechas';
 import { sinMovimiento } from '../../../base/movimiento';
 import Icono from '../avocado/componentes/Icono';
+import { parteQueHay } from './compras';
 import { cambiarDias, dejarListo, llenarSemana, losDias, platosDe } from './cambios';
 import { cualDia, diaCorto, juntas } from './decir';
 import { Asoma, Trazo } from './Dibujos';
@@ -43,7 +44,7 @@ export default function VerMenu({ cae, alEscoger, alAbrir }: Props) {
 
   const llenar = () => {
     llenados.current = dias.filter((d) => !platosDe(datos, d).length);
-    void cambiar((c) => llenarSemana(c, hoy, recetas.values(), `${Date.now()}`), 'Listo. Cambia lo que no te suene');
+    void cambiar((c) => llenarSemana(c, hoy, recetas.values(), `${Date.now()}`, (r) => parteQueHay(datos, r, hoy)), 'Listo. Cambia lo que no te suene');
   };
   const mover = async (i: number, j: number) => {
     const r = recetas.get(platosDe(datos, dias[i])[0]?.receta);

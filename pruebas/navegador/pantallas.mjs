@@ -1,7 +1,7 @@
 /*
  * Recorre todas las pantallas en varios tamaños de celular, con letra normal y grande, y
  * con datos exagerados. Busca cosas que se salen, textos cortados, botones muy pequeños
- * para el dedo y botones tapados. De Alimentación solo va la Cocina: las demás son las de Avocado.
+ * para el dedo y botones tapados. De Alimentación solo va Cocina: las demás son las de Avocado.
  */
 import { comoAvocado, ejemplo, ejemploAlmanaque, ejemploAnimo, ejemploCasa, ejemploComida, ejemploCompleto, ejemploEstanteria, ejemploHabitos, ejemploHuecos, ejemploMercado, ejemploSalud, marcaDe, nota } from '../ejemplo.mjs';
 import { sumarDias } from '../../src/base/fechas.ts';
@@ -217,14 +217,14 @@ function revisar([SE_DESLIZA, soloEncimados]) {
   const nombre = (el) => `<${el.tagName.toLowerCase()} class="${el.className?.baseVal ?? el.className}"> «${(el.getAttribute('aria-label') || el.textContent || '').trim().slice(0, 50)}»`;
   const seVe = (el) => {
     const r = el.getBoundingClientRect();
-    // En El almanaque, los de hojear solo se ven al llegar con el teclado, y el número que se transparenta es un adorno.
+    // En Almanaque, los de hojear solo se ven al llegar con el teclado, y el número que se transparenta es un adorno.
     return r.width > 0 && r.height > 0 && !el.closest('.oculto, [inert], .tabla-corre, .al-hojear, .al-transparenta') && el.checkVisibility({ visibilityProperty: true });
   };
   const todos = [...capa.querySelectorAll('*')].filter(seVe);
   if (document.scrollingElement.scrollWidth > innerWidth + 1) malas.add('la página se corre hacia los lados');
 
   for (const el of soloEncimados ? [] : todos) {
-    // Esos se corren hacia los lados. El cuadro del trapo, los dibujos de El almanaque, el cielo de Ánimo y las cocas del menú recortan lo suyo, y la estela de Salud se pierde por el borde.
+    // Esos se corren hacia los lados. El cuadro del trapo, los dibujos de Almanaque, el cielo de Ánimo y las cocas del menú recortan lo suyo, y la estela de Salud se pierde por el borde.
     if (el.parentElement.closest('.filtros, .co-chips, .v-oficios, .t-cuadro, .al-paisaje, .a-escena, .al-tendedero, .co-dentro, .sa-chips, .sa-ques, .sa-escena, .sa-pista, .sa-metro, .mj-corre')) continue;
     const r = el.getBoundingClientRect();
     if (r.right > marco.right + 1 || r.left < marco.left - 1) malas.add(`se sale de la pantalla: ${nombre(el)}`);
@@ -377,7 +377,7 @@ async function recorrer({ p, sinHoja }, letra) {
   /** Que termine de abrir o de moverse, y que lo que se acaba de tocar vuelva a su tamaño. */
   const quieto = async () => {
     await p.waitForTimeout(60);
-    // El cielo de Ánimo, la ropa de La casa, lo de El almanaque y el corazón de Salud se mueven un rato, y no corren nada de su sitio.
+    // El cielo de Ánimo, la ropa de Casa, lo de Almanaque y el corazón de Salud se mueven un rato, y no corren nada de su sitio.
     await p.waitForFunction(() => !document.querySelector('button:active') && !document.getAnimations().some((a) => a.playState === 'running' && !a.effect.target?.closest('.a-cielo, .a-abrigo, .co-vapor, .co-fogon, .late') && !(a.effect.target?.closest('.o-casa, .al-contenido') && a.effect.getComputedTiming().endTime === Infinity)));
   };
   return {
@@ -414,7 +414,7 @@ async function escogerCopia(p, suyo) {
   await p.getByText('Esto trae tu copia de Avocado').waitFor();
 }
 
-/** La Cocina, dentro de Alimentación. */
+/** Cocina, dentro de Alimentación. */
 async function deCocina(t, letra) {
   const { p, tocar, boton, atras } = t;
   const { mirar, subir, cerrar, terminar } = await recorrer(t, letra);
@@ -516,7 +516,7 @@ async function finanzas(t, letra) {
   await mirar('Novedades, todas abiertas');
   await cerrar();
   await tocar('Ajustes');
-  for (const m of ['Finanzas', 'Alimentación', 'Mercado', 'Hábitos', 'Ánimo', 'La casa', 'El almanaque']) {
+  for (const m of ['Finanzas', 'Alimentación', 'Mercado', 'Hábitos', 'Ánimo', 'Casa', 'Almanaque']) {
     await tocar(`Cómo funciona ${m}`);
     await mirar(`Ficha de ${m}`);
     await cerrar();
@@ -867,8 +867,8 @@ async function deCasa(t, letra) {
   const { mirar, ir, subir, cerrar, cerrarUna, terminar } = await recorrer(t, letra);
   const cosa = (nombre) => p.getByRole('button', { name: new RegExp(`^${nombre}\\. `) });
   const enHoja = (nombre) => p.locator('.hoja-fondo:not(.saliendo) .hoja').last().getByRole('button', { name: nombre, exact: true });
-  await tocar('Abrir La casa');
-  await mirar('La casa');
+  await tocar('Abrir Casa');
+  await mirar('Casa');
   await subir();
   await cosa('Tanque').tap();
   const varias = p.locator('.hoja .filas .fila');
@@ -950,7 +950,7 @@ async function deAlmanaque(t, letra) {
   const { mirar, ir, subir, cerrar, terminar } = await recorrer(t, letra);
   const enHoja = (nombre) => p.locator('.hoja-fondo:not(.saliendo) .hoja').last().getByRole('button', { name: nombre, exact: true });
   const pasar = (cual) => p.getByRole('button', { name: new RegExp(`^Hoja ${cual}`) }).evaluate((b) => b.click());
-  await tocar('Abrir El almanaque');
+  await tocar('Abrir Almanaque');
   await mirar('La hoja de hoy');
   for (let i = 0; i < 2; i++) await pasar('siguiente');
   await mirar('Una hoja que falta');
@@ -1012,8 +1012,8 @@ async function deEstanteria(t, letra) {
   const deLaHoja = (nombre) => p.locator('.hoja-fondo:not(.saliendo) .hoja').last().getByRole('button', { name: nombre, exact: true });
   /** Una cosa, por cómo se lee. */
   const cosa = (nombre) => p.locator('.e-cosa > button, .e-pila button').and(p.getByRole('button', { name: nombre }));
-  await tocar('Abrir La estantería');
-  await mirar('La estantería');
+  await tocar('Abrir Estantería');
+  await mirar('Estantería');
   await subir();
   for (const [i, que] of ['un libro', 'una serie', 'otro libro'].entries()) {
     await p.locator('.e-fila[data-voy] button').nth(i).tap();
@@ -1211,7 +1211,7 @@ async function deMedico(t, letra) {
   await mirar('Médico, con todo abierto');
   terminar();
 }
-/** La Cocina entrando derecho desde Inicio, sin haber creado el perfil: no tiene la barra de Avocado debajo. */
+/** Cocina entrando derecho desde Inicio, sin haber creado el perfil: no tiene la barra de Avocado debajo. */
 async function deCocinaSola(t, letra) {
   const { p, tocar } = t;
   const { mirar, subir, terminar } = await recorrer(t, letra);
@@ -1220,7 +1220,7 @@ async function deCocinaSola(t, letra) {
   await tocar('Abrir Alimentación');
   await mirar('Por dónde empiezas');
   await tocar(/^Recetas y el menú/);
-  await mirar('La Cocina sola');
+  await mirar('Cocina sola');
   await tocar('Volver');
   await subir();
   const otras = p.getByRole('button', { name: /^Ver las otras/ });
@@ -1341,10 +1341,10 @@ async function primeraVez(t, letra, suyo) {
   await mirar('Ruana, con el primer día, el año');
   await tocar('Volver a hoy');
   await tocar('Volver a Inicio');
-  await agregar('La casa');
-  await mirar('Inicio, con La casa sin nada');
-  await tocar('Abrir La casa');
-  await mirar('La casa sin nada');
+  await agregar('Casa');
+  await mirar('Inicio, con Casa sin nada');
+  await tocar('Abrir Casa');
+  await mirar('Casa sin nada');
   await ir('Nevera');
   await mirar('La nevera sin nada');
   await tocar('Casa');
@@ -1352,15 +1352,15 @@ async function primeraVez(t, letra, suyo) {
   await mirar('Agregar lo primero');
   await tocar('Agregar');
   await p.locator('.aviso', { hasText: 'Agregado: lavar el tanque' }).waitFor();
-  await abrirOtraVez('La casa');
-  await mirar('Inicio, con lo primero de La casa');
-  await tocar('Abrir La casa');
-  await mirar('La casa, con lo primero');
+  await abrirOtraVez('Casa');
+  await mirar('Inicio, con lo primero de Casa');
+  await tocar('Abrir Casa');
+  await mirar('Casa, con lo primero');
   await tocar('Volver');
-  await agregar('El almanaque');
-  await mirar('Inicio, con El almanaque sin nada');
-  await tocar('Abrir El almanaque');
-  await mirar('El almanaque, con lo de los otros');
+  await agregar('Almanaque');
+  await mirar('Inicio, con Almanaque sin nada');
+  await tocar('Abrir Almanaque');
+  await mirar('Almanaque, con lo de los otros');
   await tocar('Quién pone su sello, y el aviso');
   await mirar('Quién pone su sello, la primera vez');
   await p.keyboard.press('Escape');
@@ -1372,10 +1372,10 @@ async function primeraVez(t, letra, suyo) {
   await tocar('Volver');
   await p.locator('.al-taco').waitFor();
   await tocar('Volver');
-  await agregar('La estantería');
-  await mirar('Inicio, con La estantería sin nada');
-  await tocar('Abrir La estantería');
-  await mirar('La estantería sin nada');
+  await agregar('Estantería');
+  await mirar('Inicio, con Estantería sin nada');
+  await tocar('Abrir Estantería');
+  await mirar('Estantería sin nada');
   await ir('La pila');
   await mirar('La pila sin nada');
   await tocar('Poner algo en la pila');
@@ -1383,10 +1383,10 @@ async function primeraVez(t, letra, suyo) {
   await p.getByLabel('¿Cómo se llama?').fill('La vorágine');
   await tocar('Ponerlo');
   await t.sinHoja();
-  await abrirOtraVez('La estantería');
-  await mirar('Inicio, con lo primero de La estantería');
-  await tocar('Abrir La estantería');
-  await mirar('La estantería, con algo solo en la pila');
+  await abrirOtraVez('Estantería');
+  await mirar('Inicio, con lo primero de Estantería');
+  await tocar('Abrir Estantería');
+  await mirar('Estantería, con algo solo en la pila');
   await tocar('Volver');
   await agregar('Salud');
   await mirar('Inicio, con Salud sin nada');
@@ -1411,7 +1411,7 @@ async function primeraVez(t, letra, suyo) {
   terminar();
 }
 
-/** La mensajería: anotar todo junto. */
+/** Mensajería: anotar todo junto. */
 async function deMensajeria(t, letra) {
   const { p, tocar } = t;
   const { mirar, subir, cerrarUna, terminar } = await recorrer(t, letra);
@@ -1440,17 +1440,17 @@ for (const [tamano, medidas] of TAMANOS) {
   for (const [variante, lleno, letra] of VARIANTES) {
     const opciones = { ...medidas, tema: letra === 16 ? 'light' : 'dark' };
     prueba(`Finanzas en ${tamano}${variante}`, { ...opciones, ...lleno }, (t) => finanzas(t, letra));
-    prueba(`La Cocina en ${tamano}${variante}`, { ...opciones, ...lleno, comida: { ...comida, cocina: lleno.comida.cocina }, ajustes: undefined }, (t) => deCocina(t, letra));
-    prueba(`La Cocina sin perfil en ${tamano}${variante}`, { ...opciones, comida: { version: 2, cocina: lleno.comida.cocina }, almanaque: lleno.almanaque, ajustes: { version: 1, nombre: '', modulos: ['alimentacion', 'almanaque'], desde: new Date().toISOString(), ultimaCopia: new Date().toISOString() } }, (t) => deCocinaSola(t, letra));
+    prueba(`Cocina en ${tamano}${variante}`, { ...opciones, ...lleno, comida: { ...comida, cocina: lleno.comida.cocina }, ajustes: undefined }, (t) => deCocina(t, letra));
+    prueba(`Cocina sin perfil en ${tamano}${variante}`, { ...opciones, comida: { version: 2, cocina: lleno.comida.cocina }, almanaque: lleno.almanaque, ajustes: { version: 1, nombre: '', modulos: ['alimentacion', 'almanaque'], desde: new Date().toISOString(), ultimaCopia: new Date().toISOString() } }, (t) => deCocinaSola(t, letra));
     prueba(`Mercado en ${tamano}${variante}`, { ...opciones, ...lleno }, (t) => deMercado(t, letra));
     prueba(`Hábitos en ${tamano}${variante}`, { ...opciones, ...lleno }, (t) => deHabitos(t, letra));
     prueba(`Ánimo en ${tamano}${variante}`, { ...opciones, ...lleno }, (t) => deAnimo(t, letra));
-    prueba(`La casa en ${tamano}${variante}`, { ...opciones, ...lleno }, (t) => deCasa(t, letra));
-    prueba(`El almanaque en ${tamano}${variante}`, { ...opciones, ...lleno }, (t) => deAlmanaque(t, letra));
-    prueba(`La estantería en ${tamano}${variante}`, { ...opciones, ...lleno }, (t) => deEstanteria(t, letra));
+    prueba(`Casa en ${tamano}${variante}`, { ...opciones, ...lleno }, (t) => deCasa(t, letra));
+    prueba(`Almanaque en ${tamano}${variante}`, { ...opciones, ...lleno }, (t) => deAlmanaque(t, letra));
+    prueba(`Estantería en ${tamano}${variante}`, { ...opciones, ...lleno }, (t) => deEstanteria(t, letra));
     prueba(`Salud en ${tamano}${variante}`, { ...opciones, ...lleno }, (t) => deSalud(t, letra));
     prueba(`Lo del médico en ${tamano}${variante}`, { ...opciones, ...lleno }, (t) => deMedico(t, letra));
-    prueba(`La mensajería en ${tamano}${variante}`, { ...opciones, ...lleno }, (t) => deMensajeria(t, letra));
+    prueba(`Mensajería en ${tamano}${variante}`, { ...opciones, ...lleno }, (t) => deMensajeria(t, letra));
     prueba(`Por primera vez en ${tamano}${variante}`, opciones, (t) => primeraVez(t, letra, lleno.comida));
   }
 }

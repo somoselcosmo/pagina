@@ -133,3 +133,9 @@ export function anotarPedido(c: DatosCocina, hoy: string, recetas: Recetario, cl
 
 /** Lo que hay que tener para una receta y no está en la casa. */
 export const leFalta = (c: DatosCocina, r: Receta, hoy: string) => loSuyo(r, 1).filter((x) => !hayEnCasa(c, x, hoy));
+
+/** Qué parte de lo que lleva una receta ya está en la casa, de 0 a 1. Con eso, «Lléname la semana» escoge primero. */
+export function parteQueHay(c: DatosCocina, r: Receta, hoy: string): number {
+  const todo = loSuyo(r, 1).length;
+  return todo ? 1 - leFalta(c, r, hoy).length / todo : 0;
+}

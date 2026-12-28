@@ -1,4 +1,4 @@
-/* La casa en un celular simulado: dibujar lo que hay, pasarle el trapo, quién lo hizo, cuánto costó y la nevera. */
+/* Casa en un celular simulado: dibujar lo que hay, pasarle el trapo, quién lo hizo, cuánto costó y la nevera. */
 import { readFile } from 'node:fs/promises';
 import { ejemplo, ejemploCasa } from '../ejemplo.mjs';
 import { arrastrar, celda, cierto, correr, dice, enFecha, guardado, igual, prueba, texto } from './ayuda.mjs';
@@ -33,8 +33,8 @@ async function fregar(p) {
 }
 
 prueba('la primera vez: se descarga, se toca lo que hay y queda pintado', enFecha(VIERNES), async ({ p, descargar, tocar, aviso, boton }) => {
-  await descargar('La casa');
-  await dice(suCelda(p), 'La casa Nada aún');
+  await descargar('Casa');
+  await dice(suCelda(p), 'Casa Nada aún');
   // «Anotar» llega de una vez a donde se escoge lo que hay.
   await tocar('Anotar');
   await dice(panel(p), '¿Qué hay en tu casa? Toca lo que tengas y se pinta. Lo demás se queda a lápiz.');
@@ -84,12 +84,12 @@ prueba('la primera vez: se descarga, se toca lo que hay y queda pintado', enFech
   await tocar('Listo');
   await dice(panel(p), /^La casa está al día\. Nada por hacer hoy\. Lo que sigue Lavar el tanque En febrero, cada 6 meses Vacunas de Mota En junio de 2028, cada año y medio$/);
   await tocar('Volver');
-  await dice(suCelda(p), 'La casa Al día');
+  await dice(suCelda(p), 'Casa Al día');
 });
 
 prueba('lo que ya toca: se le pasa el trapo con el dedo y la fecha que sigue se pone sola', { ...enFecha(VIERNES), casa: ejemploCasa(VIERNES) }, async ({ p, tocar, aviso, sinHoja }) => {
-  await dice(suCelda(p), 'La casa 1 por hacer');
-  await tocar('Abrir La casa');
+  await dice(suCelda(p), 'Casa 1 por hacer');
+  await tocar('Abrir Casa');
   await dice(panel(p), /^Lavar el tanque Tocaba hace 8 días Ya lo hice Lo que sigue Limpiar la nevera Mañana, cada 3 meses/);
   igual(await seLee(p, 'Tanque'), 'Tanque. Lavar el tanque: tocaba hace 8 días');
   await cosa(p, 'Tanque').tap();
@@ -159,7 +159,7 @@ prueba('lo que costó queda también en Finanzas, y se deshace en las dos', { ..
 });
 
 prueba('lo que no se guardó se puede devolver, también desde Inicio', { ...enFecha(VIERNES), casa: ejemploCasa(VIERNES) }, async ({ p, tocar, atras, aviso, sinHoja }) => {
-  await tocar('Abrir La casa');
+  await tocar('Abrir Casa');
   await cosa(p, 'Tanque').tap();
   // Sin haberle pasado el trapo no hay nada que perder.
   await atras();
@@ -179,7 +179,7 @@ prueba('lo que no se guardó se puede devolver, también desde Inicio', { ...enF
   await tocar('Volver');
   await suCelda(p).waitFor();
   await tocar('Deshacer');
-  await tocar('Abrir La casa');
+  await tocar('Abrir Casa');
   // Vuelve ya limpia, con lo que se había dicho.
   await dice(hoja(p).locator('.hoja-cabeza p'), 'Te vuelve a tocar el 20 de junio de 2027.');
   igual(await hoja(p).locator('.v-pastillas [aria-pressed=true]').allInnerTexts(), ['Yo']);
@@ -190,7 +190,7 @@ prueba('lo que no se guardó se puede devolver, también desde Inicio', { ...enF
 });
 
 prueba('quién lo hizo: los de la nevera, o alguien nuevo', { ...enFecha(VIERNES), casa: ejemploCasa(VIERNES) }, async ({ p, tocar, aviso, sinHoja }) => {
-  await tocar('Abrir La casa');
+  await tocar('Abrir Casa');
   await cosa(p, 'Tanque').tap();
   await tocar('Ya lo hice');
   await limpia(p).waitFor();
@@ -223,7 +223,7 @@ prueba('quién lo hizo: los de la nevera, o alguien nuevo', { ...enFecha(VIERNES
 });
 
 prueba('a una misma cosa le pueden tocar varias', { ...enFecha(VIERNES), casa: { ...VACIA, tareas: [tanque()] } }, async ({ p, tocar, aviso, atras }) => {
-  await tocar('Abrir La casa');
+  await tocar('Abrir Casa');
   await tocar('Agregar');
   await cosa(p, 'Tanque').tap();
   await dice(panel(p), /^Tanque Ya tienes lavar el tanque\. ¿Qué más le toca\?/);
@@ -254,7 +254,7 @@ prueba('a una misma cosa le pueden tocar varias', { ...enFecha(VIERNES), casa: {
 });
 
 prueba('se corrige qué se hace, cada cuánto y una vez que ya pasó; y quitarla se puede deshacer', { ...enFecha(VIERNES), casa: ejemploCasa(VIERNES), datos: ejemplo(VIERNES) }, async ({ p, tocar, aviso, sinHoja, atras }) => {
-  await tocar('Abrir La casa');
+  await tocar('Abrir Casa');
   await cosa(p, 'Canales').tap();
   await tocar('Cambiar qué se hace y cada cuánto');
   await dice(hoja(p).locator('.filas'), '10 de julio Don Álvaro $ 60.000 10 de enero Don Álvaro $ 54.000');
@@ -291,7 +291,7 @@ prueba('se corrige qué se hace, cada cuánto y una vez que ya pasó; y quitarla
 });
 
 prueba('la nevera: los teléfonos se llaman y se corrigen, y quien se quita se sigue sabiendo que vino', { ...enFecha(VIERNES), casa: ejemploCasa(VIERNES) }, async ({ p, tocar, aviso, sinHoja, atras }) => {
-  await tocar('Abrir La casa');
+  await tocar('Abrir Casa');
   await tocar('Nevera');
   igual(await p.locator('.n-imanes button').evaluateAll((l) => l.map((e) => e.innerText.replace(/\s+/g, ' ').trim())), ['Don Álvaro Plomero', 'Wilson Electricista', 'Ramiro Cerrajero', 'Yamile Aseo', 'La esquina Droguería', 'Dra. Paula Veterinaria']);
   await tocar(/^Don Álvaro/);
@@ -331,7 +331,7 @@ prueba('la nevera: los teléfonos se llaman y se corrigen, y quien se quita se s
 });
 
 prueba('la nevera: las garantías, y cuánto les queda', { ...enFecha(VIERNES), casa: VACIA }, async ({ p, tocar, aviso, sinHoja, boton }) => {
-  await tocar('Abrir La casa');
+  await tocar('Abrir Casa');
   // Vacía, la casa pregunta qué hay.
   await dice(panel(p), /^¿Qué hay en tu casa\?/);
   await tocar('Nevera');
@@ -382,7 +382,7 @@ prueba('la nevera: las garantías, y cuánto les queda', { ...enFecha(VIERNES), 
 
 for (const [ancho, alto] of [[320, 568], [360, 640], [412, 915]]) {
   prueba(`en ${ancho} × ${alto} cada cosa se toca donde se ve, con sitio para el dedo`, { ancho, alto, ...enFecha(VIERNES), casa: ejemploCasa(VIERNES) }, async ({ p, tocar }) => {
-    await tocar('Abrir La casa');
+    await tocar('Abrir Casa');
     await p.locator('.o-frente').waitFor({ state: 'hidden' }).catch(() => {});
     const malas = await p.evaluate(() =>
       [...document.querySelectorAll('.o-toque')].flatMap((b) => {
@@ -405,7 +405,7 @@ for (const [ancho, alto] of [[320, 568], [360, 640], [412, 915]]) {
         const [arriba, abajo] = [t.top + t.height * 0.3, t.top + t.height * 0.76];
         return [...document.querySelectorAll('.o-teja')].map((x) => x.getBoundingClientRect()).filter((r) => r.left < t.right && r.right > t.left && r.top < abajo && r.bottom > arriba).length;
       });
-    igual(await pisa(), 0, 'tejas debajo de «La casa»');
+    igual(await pisa(), 0, 'tejas debajo de «Casa»');
     // Al agregar, lo que se pregunta se ve completo sin correr nada.
     await tocar('Agregar');
     igual(await pisa(), 0, 'tejas debajo de «Agregar»');
@@ -419,7 +419,7 @@ for (const [ancho, alto] of [[320, 568], [360, 640], [412, 915]]) {
 prueba('afuera es de día o de noche según la hora, y la barra del celular va del color del cielo', { ...enFecha(VIERNES, '20:10'), casa: ejemploCasa(VIERNES) }, async ({ p, tocar }) => {
   const barra = () => p.evaluate(() => document.querySelector('meta[name="theme-color"]').content.toLowerCase());
   const enInicio = await barra();
-  await tocar('Abrir La casa');
+  await tocar('Abrir Casa');
   igual([await p.locator('.o-casa[data-noche]').count(), await barra()], [1, '#10173a']);
   await cosa(p, 'Tanque').tap();
   igual(await p.locator('.t-cuadro[data-noche]').count(), 1);
@@ -432,7 +432,7 @@ prueba('afuera es de día o de noche según la hora, y la barra del celular va d
 });
 
 prueba('con menos movimiento, el frente ya está abierto y el trapo no se pasea', { ...enFecha(VIERNES), casa: ejemploCasa(VIERNES), quieto: true }, async ({ p, tocar }) => {
-  await tocar('Abrir La casa');
+  await tocar('Abrir Casa');
   igual(await p.locator('.p-frente:not([data-abierto])').count(), 0, 'el frente cerrado');
   await cosa(p, 'Tanque').tap();
   await tocar('Ya lo hice');

@@ -4,7 +4,7 @@ import { entero } from '../avocado/lib/formato';
 import { conMinuscula } from './nombres';
 import { duracion, kcalDe, type Receta } from './receta';
 
-/** Cómo se dicen las cosas en la Cocina. */
+/** Cómo se dicen las cosas en Cocina. */
 
 const DIAS = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
 const diaDe = (dia: string) => DIAS[fechaDe(dia).getDay()];

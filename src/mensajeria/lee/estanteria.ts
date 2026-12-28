@@ -1,4 +1,4 @@
-/* Las frases de La estantería: lo que se lee, se ve o queda para después. */
+/* Las frases de Estantería: lo que se lee, se ve o queda para después. */
 import { mayuscula as mayusculaDe } from '../../base/fechas';
 import { limpiar } from '../../base/formato';
 import type { IdClase } from '../../modulos/estanteria/tipos';

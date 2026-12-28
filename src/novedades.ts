@@ -17,6 +17,13 @@ export type Novedad = {
  */
 export const NOVEDADES: readonly [Novedad, ...Novedad[]] = [
   {
+    version: '0.28.1',
+    fecha: '2026-12-28',
+    titulo: 'Ahora se llama La Colmena',
+    icono: 'inicio',
+    cosas: ['La app se llama La Colmena.', 'Los módulos tienen nombres más cortos: Almanaque, Casa y Estantería.', '«Lléname la semana» empieza por lo que hay en tu casa.', 'Tus datos siguen igual.'],
+  },
+  {
     version: '0.28.0',
     fecha: '2026-12-28',
     titulo: 'Todos los módulos en Inicio',
@@ -103,28 +110,28 @@ export const NOVEDADES: readonly [Novedad, ...Novedad[]] = [
   {
     version: '0.17.0',
     fecha: '2026-12-26',
-    titulo: 'La Cocina',
+    titulo: 'Cocina',
     modulo: 'alimentacion',
-    cosas: ['Recetas paso a paso, dentro de Alimentación.', 'El menú de la semana. El plato de hoy sale en Inicio y en El almanaque.', 'Lo que falta comprar pasa a Mercado con un toque.'],
+    cosas: ['Recetas paso a paso, dentro de Alimentación.', 'El menú de la semana. El plato de hoy sale en Inicio y en Almanaque.', 'Lo que falta comprar pasa a Mercado con un toque.'],
   },
   {
     version: '0.16.0',
     fecha: '2026-12-26',
-    titulo: 'La estantería',
+    titulo: 'Estantería',
     modulo: 'estanteria',
     cosas: ['Un módulo nuevo: lo que lees, ves y oyes, en su repisa.', 'Una cinta marca por dónde vas y te dice cuándo acabas.', 'Al salir de cualquier módulo, Inicio sigue donde estaba.'],
   },
   {
     version: '0.15.0',
     fecha: '2026-12-25',
-    titulo: 'El almanaque',
+    titulo: 'Almanaque',
     modulo: 'almanaque',
     cosas: ['Un módulo nuevo: qué toca hoy, en hojas que se arrancan.', 'Junta lo de los otros módulos con lo que escribas a lápiz.', 'Si lo prendes, manda un aviso al día.'],
   },
   {
     version: '0.14.0',
     fecha: '2026-12-25',
-    titulo: 'La casa',
+    titulo: 'Casa',
     modulo: 'casa',
     cosas: ['Un módulo nuevo: lo que toca hacerle a la casa cada tanto.', 'Las cosas se empolvan, y les pasas el trapo con el dedo.', 'En la nevera quedan los teléfonos y las garantías.'],
   },

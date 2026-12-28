@@ -1,7 +1,7 @@
 import { COSA, PLATO, platoPropio, pon } from './trazos';
 import type { Receta } from './receta';
 
-/** Los dibujos de la Cocina, listos para poner en una pantalla. Los textos de adentro son siempre los de trazos.ts. */
+/** Los dibujos de Cocina, listos para poner en una pantalla. Los textos de adentro son siempre los de trazos.ts. */
 
 export const Cosita = ({ dibujo, tamano = 38 }: { dibujo: string; tamano?: number }) => (
   <svg className="co-cosita" width={tamano} height={tamano} viewBox="0 0 64 64" aria-hidden="true" dangerouslySetInnerHTML={{ __html: COSA[dibujo] ?? COSA.libre }} />

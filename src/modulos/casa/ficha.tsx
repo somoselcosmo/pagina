@@ -11,7 +11,7 @@ import './porFuera.css';
 import type { DatosCasa } from './tipos';
 
 export const ficha: Ficha<DatosCasa, Descartados> = {
-  nombre: 'La casa',
+  nombre: 'Casa',
   frase: 'Lo que toca hacerle a la casa cada tanto y siempre se olvida. Es una casa de muñecas que se va empolvando.',
   estado: 'listo',
   hace: [

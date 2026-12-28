@@ -3,7 +3,7 @@ import { esFecha } from '../../../base/fechas';
 import { limpiar } from '../../../base/formato';
 import { LARGO, TOPE, type DatosCocina, type EnMenu, type PasoMio, type RecetaMia } from './tipos';
 
-/** Convierte lo guardado de la Cocina en datos seguros de usar. Lo dañado se deja por fuera; de las recetas se dice cuántas. */
+/** Convierte lo guardado de Cocina en datos seguros de usar. Lo dañado se deja por fuera; de las recetas se dice cuántas. */
 
 const entre = (x: unknown, min: number, max: number) => Math.min(max, Math.max(min, Math.round(numero(x))));
 const recortar = (x: unknown, largo: number) => limpiar(texto(x)).slice(0, largo).trim();

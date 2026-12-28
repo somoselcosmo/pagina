@@ -1,5 +1,5 @@
 /*
- * Lo que La mensajería guarda en el celular: lo que la persona le enseñó y lo que quedó escrito sin repartir. Va aparte de lo
+ * Lo que Mensajería guarda en el celular: lo que la persona le enseñó y lo que quedó escrito sin repartir. Va aparte de lo
  * demás de esta carpeta porque la copia de seguridad lo necesita al abrir la app, y lo demás se carga después.
  */
 import { crearCajon, DatosMasNuevos } from '../base/cajon';

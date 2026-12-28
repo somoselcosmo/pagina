@@ -1,9 +1,9 @@
-/* La mensajería: anotar todo junto desde Inicio, como lo haría una persona. */
+/* Mensajería: anotar todo junto desde Inicio, como lo haría una persona. */
 import { deLaMensajeria } from '../ejemplo.mjs';
 import { ALIMENTOS, cierto, correr, guardado, guardarApp, HOY, igual, prueba, sembrar } from './ayuda.mjs';
 
 const { finanzas, alimentacion, estanteria: _, ...demas } = deLaMensajeria(HOY, ALIMENTOS);
-/** Tiene todos menos La estantería. */
+/** Tiene todos menos Estantería. */
 const casiTodos = { datos: finanzas, comida: alimentacion, ...demas, ancho: 360, alto: 740 };
 
 /** Lo que hace una persona con la hoja. */
@@ -169,7 +169,7 @@ prueba('se corrige una tarjeta y se manda a otra celda', casiTodos, async (t) =>
   ve('salen todas las celdas', (await p.locator('.mj-panalito button').count()) === 8);
   await p.locator('.mj-panalito .modulo-almanaque').tap();
   await espera(400);
-  ve('se fue al almanaque', (await tarjetas())[1].includes('El almanaque'), await tarjetas());
+  ve('se fue al almanaque', (await tarjetas())[1].includes('Almanaque'), await tarjetas());
   ve('y dice que ya lo sabe', (await tarjetas())[1].includes('La próxima vez ya lo sé'), await tarjetas());
   ve('sigue abierta para revisarla', (await abiertas()) === 1);
   await campo.tap();
@@ -200,18 +200,18 @@ prueba('de un módulo que no tiene: lo descarga ahí mismo, y Deshacer también 
   const x = manos(t);
   const { p, ve, moneda, espera, tarjetas } = x;
   const celdas = () => p.locator('.panal-celdas .celda.modulo-estanteria:not(.celda-nueva)').count();
-  ve('empieza sin La estantería', (await celdas()) === 0);
+  ve('empieza sin Estantería', (await celdas()) === 0);
   await x.abrir();
   await x.escribir('Me terminé de leer Cien años de soledad');
   ve('dice que no la tiene', (await tarjetas())[0].includes('está sin descargar'), await tarjetas());
   ve('y así no se reparte', await moneda.isDisabled());
-  await x.boton('Descargar La estantería').tap();
+  await x.boton('Descargar Estantería').tap();
   await espera(200);
   ve('descargarla no cierra el teclado', await x.escribiendo());
   ve('ahora sí', !(await moneda.isDisabled()));
   await x.repartir();
   ve('la celda ya está', (await celdas()) === 1);
-  ve('y lo cuenta', (await x.aviso()).includes('Ya puedes abrir La estantería'), await x.aviso());
+  ve('y lo cuenta', (await x.aviso()).includes('Ya puedes abrir Estantería'), await x.aviso());
   await x.deshacer();
   ve('Deshacer también la quita', (await celdas()) === 0);
   await x.abrir();
@@ -337,7 +337,7 @@ prueba('un cuento va completo al diario, o se separa', casiTodos, async (t) => {
   ve('y se separan', (await sueltas()) === 2, await sueltas());
   await x.boton('Almanaque').first().tap();
   await espera(350);
-  ve('cada una a su celda', (await sueltas()) === 1 && (await tarjetas())[0]?.includes('El almanaque'), await tarjetas());
+  ve('cada una a su celda', (await sueltas()) === 1 && (await tarjetas())[0]?.includes('Almanaque'), await tarjetas());
   // Lo que no se hizo, o lo hizo otro, no se anota solo.
   await x.escribir('Hoy no caminé');
   ve('no caminar no es caminar', (await tarjetas()).length === 0 && (await sueltas()) === 1, await tarjetas());
@@ -412,7 +412,7 @@ prueba('sin internet lo ya agregado se reparte, y un módulo nuevo avisa y deja 
   await x.repartir();
   await x.abrir();
   await x.escribir('Me terminé de leer Cien años de soledad y tomé agua');
-  await x.boton('Descargar La estantería').tap();
+  await x.boton('Descargar Estantería').tap();
   await x.moneda.tap();
   await p.locator('.aviso-error').waitFor({ timeout: 15000 });
   igual([await x.campo.inputValue(), (await guardado(p, 'ajustes')).modulos.includes('estanteria')], ['Me terminé de leer Cien años de soledad y tomé agua', false]);

@@ -2,7 +2,7 @@ import { cuantos } from '../../base/formato';
 import type { Descartados } from './leer';
 import type { DatosEstanteria, IdLugar } from './tipos';
 
-/** Lo de La estantería que se muestra al traer un archivo o al borrar. */
+/** Lo de Estantería que se muestra al traer un archivo o al borrar. */
 
 export const enPartes = ({ cosas, finales }: Descartados): string[] => [
   ...(cosas ? [cuantos(cosas, 'cosa en la estantería', 'cosas en la estantería')] : []),
