@@ -101,6 +101,18 @@ export interface Junto<D> {
   distintos: number;
 }
 
+/** Lo que se hace en un módulo y tiene su celda en Mi panal. Cuáles son y cuánto piden está en src/panal/celdas.ts */
+export type HechoDeModulo = 'lista' | 'meta' | 'mes' | 'libro' | 'oficios';
+
+export interface ParaElPanal<D> {
+  /** Los días en que se anotó algo. Pueden venir repetidos y sin orden */
+  dias(d: D): string[];
+  /** Cuánto se lleva de cada cosa */
+  lleva?(d: D): Partial<Record<HechoDeModulo, number>>;
+  /** Lo que se cocinó, con su día: «2026-12-28 ajiaco» */
+  platos?(d: D): string[];
+}
+
 export interface AlBorrar {
   /** Lo que se va, parte por parte. Vacío: no hay nada anotado */
   hay: string[];
@@ -161,6 +173,9 @@ export interface Ficha<D = unknown, X = unknown> {
   comparte?: Comparte<D>;
   /** Lo que los demás le pueden pedir que anote (encargos.ts) */
   recibe?: Recibe<D>;
+
+  /** Lo que llena celdas en Mi panal (src/panal) */
+  panal: ParaElPanal<D>;
 
   // ---------- Traer un archivo ----------
   /** La app de donde vienen los datos, si había una antes de este módulo */

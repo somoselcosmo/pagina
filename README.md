@@ -38,6 +38,7 @@ o su ruta en `MIS_FINANZAS`; si no está, se saltan. Con `SITIO=github` todo se 
 | `src/base/` | Lo que usan todos los módulos: guardado, copia, fechas, tema, teclado |
 | `src/piezas/` | Botones, hojas, avisos y otras piezas de pantalla |
 | `src/pantallas/` | Inicio, Cómo funciona, Ajustes y Traer datos |
+| `src/panal/` | Mi panal: los logros |
 | `src/modulos/` | El catálogo, la cartelera, los encargos y una carpeta por módulo |
 | `src/modulos/alimentacion/avocado/` | El código de Avocado, copiado. **No se edita aquí:** se cambia en Avocado y se copia otra vez |
 | `src/modulos/alimentacion/cocina/` | Las recetas y el menú de la semana. Esto sí es de aquí, y se edita |

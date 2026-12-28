@@ -8,6 +8,7 @@ import './estilos/listas.css';
 import './estilos/campos.css';
 import './estilos/pantallas.css';
 import './estilos/inicio.css';
+import './estilos/panal.css';
 import './modulos/dibujos/marranito.css';
 import './modulos/dibujos/aguacate.css';
 import './modulos/dibujos/bolsa.css';
@@ -30,6 +31,7 @@ import { vigilarTema } from './base/tema';
 import { abrirLaMasNueva, vigilarVersiones } from './base/version';
 import { mensajeria } from './mensajeria/guardado';
 import { MODULOS } from './modulos/catalogo';
+import { panal } from './panal/guardado';
 import { cargar, vigilarModulos } from './modulos/paquetes';
 import { ProveedorAvisos } from './piezas/avisos';
 import Barrera from './piezas/Barrera';
@@ -54,7 +56,7 @@ async function arrancar() {
     () => {},
   );
   try {
-    await Promise.all([deAjustes, ...MODULOS.map((m) => m.cajon.cargar()), antes.cargar(), mensajeria.cargar()]);
+    await Promise.all([deAjustes, ...MODULOS.map((m) => m.cajon.cargar()), antes.cargar(), mensajeria.cargar(), panal.cargar()]);
   } catch (e) {
     console.error(e);
     noAbrio(e instanceof DatosMasNuevos ? 'nueva' : 'error');

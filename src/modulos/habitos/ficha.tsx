@@ -3,12 +3,16 @@ import { cuantos, enLista } from '../../base/formato';
 import Matera, { FLORECIDA } from '../dibujos/Matera';
 import type { Ficha } from '../ficha';
 import { comparte } from './comparte';
+import { cumplido } from './cuentas';
 import { habitos } from './datos';
 import { juntar } from './juntar';
 import { estaVacio, leerHabitos, type Descartados } from './leer';
 import { enPartes, filasTotales, loQueHay } from './paraTraer';
 import './porFuera.css';
 import type { DatosHabitos } from './tipos';
+
+/** Los días en que se cumplió al menos uno. */
+const diasCumplidos = (d: DatosHabitos) => d.habitos.flatMap((h) => [...new Set([...Object.keys(h.hechos), ...Object.keys(h.vistos)])].filter((f) => cumplido(h, f)));
 
 export const ficha: Ficha<DatosHabitos, Descartados> = {
   nombre: 'Hábitos',
@@ -39,6 +43,7 @@ export const ficha: Ficha<DatosHabitos, Descartados> = {
   leer: leerHabitos,
   vacio: estaVacio,
   comparte,
+  panal: { dias: diasCumplidos, lleva: (d) => ({ mes: new Set(diasCumplidos(d)).size }) },
 
   juntar,
   loNuevo: ({ nuevos }) => enPartes(nuevos as Record<'habitos' | 'dias' | 'huecos', number>),

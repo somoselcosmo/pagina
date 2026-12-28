@@ -42,6 +42,7 @@ export const ficha: Ficha<DatosSalud, Descartados> = {
   vacio: estaVacio,
   sinNada,
   comparte,
+  panal: { dias: (d) => [...d.movs, ...d.tomas].map((x) => x.fecha) },
   recibe,
 
   juntar,

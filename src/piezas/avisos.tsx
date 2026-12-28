@@ -9,6 +9,8 @@ export interface Aviso {
   /** Si viene, el aviso trae un botón «Deshacer» */
   deshacer?: () => Promise<unknown>;
   error?: boolean;
+  /** Solo sale si no hay otro: no le quita a nadie su «Deshacer» */
+  siCabe?: true;
 }
 
 const Contexto = createContext<(a: Aviso) => void>(() => {});
@@ -18,7 +20,7 @@ export const useAviso = () => useContext(Contexto);
 export function ProveedorAvisos({ children }: { children: ReactNode }) {
   const [aviso, setAviso] = useState<(Aviso & { id: number; saliendo?: boolean }) | null>(null);
   const contador = useRef(0);
-  const avisar = useCallback((a: Aviso) => setAviso({ ...a, id: ++contador.current }), []);
+  const avisar = useCallback((a: Aviso) => setAviso((hay) => (a.siCabe && hay ? hay : { ...a, id: ++contador.current })), []);
   /** Primero se desvanece; después se quita. */
   const quitar = () => setAviso((a) => (sinMovimiento() || !a ? null : { ...a, saliendo: true }));
 

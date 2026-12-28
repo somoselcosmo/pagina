@@ -2,7 +2,7 @@ import { cuantos, dinero, enLista } from '../../base/formato';
 import Marranito from '../dibujos/Marranito';
 import type { Ficha } from '../ficha';
 import { comparte } from './comparte';
-import { saldo, totales } from './cuentas';
+import { saldo, totalAbonos, totales } from './cuentas';
 import { finanzas } from './datos';
 import { juntar, type Junta } from './juntar';
 import { leerFinanzas, sinTocar, type Descartados } from './leer';
@@ -42,6 +42,11 @@ export const ficha: Ficha<DatosFinanzas, Descartados> = {
   vacio: sinTocar,
 
   comparte,
+  panal: {
+    dias: (d) => d.movimientos.map((m) => m.fecha),
+    // La que ya estaba completa al crearla no se ganó aquí.
+    lleva: (d) => ({ meta: d.metas.filter((m) => m.objetivo > 0 && totalAbonos(m.aportes) >= m.objetivo && m.aportes.some((a) => !a.inicial && a.monto > 0)).length }),
+  },
   recibe,
 
   vieneDe: 'mis-finanzas',

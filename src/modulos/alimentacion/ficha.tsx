@@ -46,6 +46,10 @@ export const ficha: Ficha<DatosAlimentacion, Descartados> = {
   conNombre: true,
 
   comparte,
+  panal: {
+    dias: (d) => [...d.registros.map((r) => r.fecha), ...Object.keys(d.agua), ...Object.keys(d.pesos), ...Object.keys(d.tomas)],
+    platos: (d) => Object.entries(d.cocina.menu).flatMap(([fecha, platos]) => platos.filter((p) => p.hecho).map((p) => `${fecha} ${p.receta}`)),
+  },
   recibe,
 
   vieneDe: 'avocado',

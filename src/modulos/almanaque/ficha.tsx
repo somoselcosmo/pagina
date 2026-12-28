@@ -37,6 +37,7 @@ export const ficha: Ficha<DatosAlmanaque, Descartados> = {
   entrada: 'hoja',
 
   cajon: almanaque,
+  panal: { dias: (d) => d.notas.flatMap((n) => n.hechas) },
   leer: leerAlmanaque,
   vacio: estaVacio,
 

@@ -1,0 +1,320 @@
+/* Mi panal: los logros, y el renglón de Inicio por donde se entra. La miel es la misma en claro y en oscuro. */
+
+:root {
+  --miel: #ffc23d;
+  --miel-orilla: #a05e08;
+  --cera: #fff6dc;
+  --lapiz-en-miel: #5f5238;
+}
+
+:root[data-tema='oscuro'] {
+  --cera: #24232d;
+  --lapiz-en-miel: #8a6a35; /* se ve sobre la miel y sobre la cera */
+}
+
+/* ---- En Inicio ---- */
+
+.entrada-panal {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  min-height: 68px;
+  padding: 10px 14px 10px 16px;
+  text-align: left;
+  transition: scale 0.12s ease;
+}
+
+.entrada-panal:active {
+  scale: 0.98;
+}
+
+.tarjeta.entrada-panal > * + * {
+  margin-top: 0;
+}
+
+.entrada-panal > svg:first-child {
+  flex: none;
+  width: 48px;
+  fill: var(--cera);
+  stroke: var(--miel-orilla);
+  stroke-width: 6;
+}
+
+.entrada-panal .mp-con-miel {
+  fill: var(--miel);
+}
+
+.entrada-panal span {
+  flex: 1;
+  min-width: 0;
+}
+
+.entrada-panal b,
+.entrada-panal small {
+  display: block;
+  line-height: 1.25;
+}
+
+.entrada-panal small {
+  margin-top: 1px;
+  color: var(--texto-2);
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+.entrada-panal.con-nuevas small {
+  color: var(--principal-texto);
+  font-weight: 800;
+}
+
+.entrada-panal .icono {
+  color: var(--texto-2);
+}
+
+/* ---- El panal ---- */
+
+.mp-cuenta {
+  flex: none;
+  color: var(--texto-2);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.mi-panal {
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.mi-panal > * {
+  flex: none;
+}
+
+.mp-panal {
+  --entre: 5px;
+  --ancho: min(100cqi, 420px);
+  --celda: calc((var(--ancho) - 4 * var(--entre)) / 5);
+  --paso: calc(var(--celda) + var(--entre));
+
+  position: relative;
+  width: var(--ancho);
+  height: calc(var(--celda) * 1.1547 + 4 * var(--paso) * 0.866);
+  margin: auto;
+}
+
+.mp-celda {
+  position: absolute;
+  top: calc(var(--fila) * var(--paso) * 0.866);
+  left: calc(var(--columna) * var(--paso));
+  display: grid;
+  place-items: center;
+  width: var(--celda);
+  height: calc(var(--celda) * 1.1547);
+  clip-path: polygon(50% -4%, 104% 23%, 104% 77%, 50% 104%, -4% 77%, -4% 23%);
+  transition: scale 0.16s;
+}
+
+.mp-celda:active {
+  scale: 0.95;
+}
+
+.mp-forma {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.mp-cera {
+  fill: var(--cera);
+}
+
+.mp-miel {
+  fill: var(--miel);
+  transform: translateY(var(--sube));
+}
+
+.mp-orilla {
+  fill: none;
+  stroke: var(--borde);
+  stroke-width: 1.8;
+  stroke-dasharray: 5 5;
+}
+
+.mp-llena .mp-orilla {
+  stroke: var(--miel-orilla);
+  stroke-width: 2.4;
+  stroke-dasharray: none;
+}
+
+.mp-celda:is([aria-pressed='true'], :focus-visible) .mp-orilla {
+  stroke: var(--principal-texto);
+  stroke-width: 5;
+  stroke-dasharray: none;
+}
+
+.mp-celda:focus-visible {
+  outline: none;
+}
+
+.mp-brillo {
+  fill: none;
+  stroke: #fff6d6;
+  stroke-width: 5;
+  stroke-linecap: round;
+  opacity: 0.75;
+}
+
+/* La miel sube cuando se ve por primera vez. */
+.mp-estrena .mp-miel {
+  animation: mp-sube 1.5s 0.45s cubic-bezier(0.3, 0.7, 0.3, 1) both;
+}
+
+.mp-estrena .mp-brillo {
+  animation: mp-aparece 0.5s 1.6s both;
+}
+
+@keyframes mp-sube {
+  from {
+    transform: translateY(130px);
+  }
+}
+
+@keyframes mp-aparece {
+  from {
+    opacity: 0;
+  }
+}
+
+/* ---- Los dibujos ---- */
+
+.mp-dibujo {
+  position: relative;
+  display: grid;
+  grid-template: 100% / 100%;
+  place-items: center;
+  width: 100%;
+  height: 46%;
+  pointer-events: none;
+}
+
+.mp-dibujo > .personaje {
+  height: 100%;
+  max-width: none;
+}
+
+/* Son muchos a la vez: aquí se quedan quietos. */
+.mp-dibujo .personaje * {
+  animation: none;
+}
+
+.mp-celda.mp-media {
+  --borde: var(--lapiz-en-miel);
+}
+
+.mp-celda .mp-dibujo {
+  position: absolute;
+  top: 27%;
+  left: 0;
+}
+
+.mp-hecho {
+  height: 100%;
+  overflow: visible;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.mp-lapiz :is(path, circle) {
+  fill: none;
+  stroke: var(--borde);
+  stroke-width: 2;
+  stroke-dasharray: 3.4 3.6;
+}
+
+.mp-que {
+  color: var(--texto-2);
+  font-size: 1.625rem;
+  line-height: 1;
+}
+
+/* ---- La que se escogió ---- */
+
+.mp-detalle {
+  display: grid;
+  grid-template-columns: 68px minmax(0, 1fr);
+  align-items: center;
+  gap: 4px 14px;
+}
+
+.tarjeta.mp-detalle > * + * {
+  margin-top: 0;
+}
+
+.mp-detalle .mp-dibujo {
+  height: 50px;
+}
+
+.mp-detalle small {
+  display: block;
+  color: var(--texto-2);
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+
+.mp-detalle h2 {
+  font-size: 1.1875rem;
+  line-height: 1.2;
+}
+
+.mp-detalle > p,
+.mp-va {
+  grid-column: 1 / -1;
+}
+
+.tarjeta.mp-detalle > p {
+  margin-top: 8px;
+}
+
+.mp-va {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 0.9375rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.tarjeta.mp-detalle > .mp-va {
+  margin-top: 8px;
+}
+
+.mp-va i {
+  flex: 1;
+  height: 12px;
+  border-radius: 9px;
+  background: var(--panel-suave);
+  overflow: hidden;
+}
+
+.mp-va i::before {
+  content: '';
+  display: block;
+  width: calc(var(--parte) * 100%);
+  height: 100%;
+  border-radius: 9px;
+  background: var(--miel);
+}
+
+.mp-ayuda {
+  padding-inline: 4px;
+}
+
+.mi-panal::after {
+  content: '';
+  flex: none;
+  height: 0.25rem;
+}

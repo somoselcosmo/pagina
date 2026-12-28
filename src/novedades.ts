@@ -17,6 +17,13 @@ export type Novedad = {
  */
 export const NOVEDADES: readonly [Novedad, ...Novedad[]] = [
   {
+    version: '0.30.0',
+    fecha: '2026-12-28',
+    titulo: 'Mi panal',
+    icono: 'inicio',
+    cosas: ['En Inicio hay un panal que se llena de miel con lo que haces.', 'Cada módulo tiene su celda: se llena al usarlo siete días, seguidos o no.', 'Lo que ya tenías anotado cuenta, y una celda llena no se vacía nunca.', 'Dos son secretas. Tu panal también va en la copia.'],
+  },
+  {
     version: '0.29.0',
     fecha: '2026-12-28',
     titulo: 'Veinte recetas más',

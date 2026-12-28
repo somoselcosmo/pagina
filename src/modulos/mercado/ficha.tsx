@@ -40,6 +40,10 @@ export const ficha: Ficha<DatosMercado, Descartados> = {
   leer: leerMercado,
   vacio: estaVacio,
   comparte,
+  panal: {
+    dias: (d) => d.compras.map((c) => c.fecha),
+    lleva: (d) => ({ lista: d.compras.length && !enLaLista(d).length ? 1 : 0 }),
+  },
   recibe,
 
   juntar,

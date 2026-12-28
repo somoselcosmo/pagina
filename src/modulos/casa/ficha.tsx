@@ -10,6 +10,8 @@ import { enPartes, filasTotales, loQueHay } from './paraTraer';
 import './porFuera.css';
 import type { DatosCasa } from './tipos';
 
+const lasHechas = (d: DatosCasa) => d.tareas.flatMap((t) => t.veces.filter((v) => !v.aprox));
+
 export const ficha: Ficha<DatosCasa, Descartados> = {
   nombre: 'Casa',
   frase: 'Lo que toca hacerle a la casa cada tanto y siempre se olvida. Es una casa de muñecas que se va empolvando.',
@@ -37,6 +39,8 @@ export const ficha: Ficha<DatosCasa, Descartados> = {
   leer: leerCasa,
   vacio: estaVacio,
   comparte,
+  // Las que se pusieron de memoria, sin saber el día, no cuentan.
+  panal: { dias: (d) => lasHechas(d).map((v) => v.fecha), lleva: (d) => ({ oficios: lasHechas(d).length }) },
 
   juntar,
   loNuevo: ({ nuevos }) => enPartes(nuevos as Descartados),

@@ -1,6 +1,7 @@
 import { mensajeria } from '../mensajeria/guardado';
 import { MODULOS } from '../modulos/catalogo';
 import { CAJON_AVISO, ETIQUETA } from './avisoDelDia';
+import { panal } from '../panal/guardado';
 import { cambiarVarios } from './cajon';
 import { ponerLaNueva, tomarPendiente } from './version';
 
@@ -15,7 +16,7 @@ export const esDeAqui = (clave: string) => SUELTAS.includes(clave) || MODULOS.so
  * Los archivos de la app se quedan, para que abra aunque no haya internet; los de los módulos los bota ella sola al volver.
  */
 export async function reiniciar() {
-  const cajones = ['ajustes', 'antes', mensajeria.clave, CAJON_AVISO, ...MODULOS.map((m) => m.cajon.clave)];
+  const cajones = ['ajustes', 'antes', mensajeria.clave, panal.clave, CAJON_AVISO, ...MODULOS.map((m) => m.cajon.clave)];
   await cambiarVarios(cajones, () => Object.fromEntries(cajones.map((clave) => [clave, undefined])));
   for (const clave of Object.keys(localStorage)) if (esDeAqui(clave)) localStorage.removeItem(clave);
   tomarPendiente();

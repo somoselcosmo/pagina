@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import css from '../src/estilos/base.css?raw';
+import delPanal from '../src/estilos/panal.css?raw';
 import deTodos from '../src/estilos/colores.css?raw';
 import deAvocado from '../src/modulos/alimentacion/avocado/estilos.css?raw';
 import deCocina from '../src/modulos/alimentacion/cocina/cocina.css?raw';
@@ -73,6 +74,14 @@ const claro: Colores = { ...bloque(css, ':root {'), blanco: '#ffffff' };
 const oscuro: Colores = { ...claro, ...bloque(css, ":root[data-tema='oscuro'] {") };
 medir('claro', claro, TEXTOS, FORMAS);
 medir('oscuro', oscuro, TEXTOS, FORMAS);
+
+// ---------- Mi panal ----------
+
+const FORMAS_PANAL: Pares = [['miel-orilla', 'miel'], ['lapiz-en-miel', 'miel'], ['lapiz-en-miel', 'cera'], ['borde', 'cera']];
+const TEXTOS_PANAL: Pares = [['texto-2', 'cera']];
+const mielClara: Colores = { ...claro, ...bloque(delPanal, ':root {') };
+medir('Mi panal, claro', mielClara, TEXTOS_PANAL, FORMAS_PANAL);
+medir('Mi panal, oscuro', { ...mielClara, ...oscuro, ...bloque(delPanal, ":root[data-tema='oscuro'] {") }, TEXTOS_PANAL, FORMAS_PANAL);
 
 // ---------- Cocina, con los colores de Avocado ----------
 

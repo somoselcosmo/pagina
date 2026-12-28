@@ -10,6 +10,7 @@ import { useHoy } from '../base/useHoy';
 import { pendiente } from '../base/version';
 import { modulo, type IdModulo } from '../modulos/catalogo';
 import type { Puerta } from '../modulos/ficha';
+import EntradaPanal from '../panal/EntradaPanal';
 import { usePaquetes } from '../modulos/paquetes';
 import Campana from '../piezas/Campana';
 import Recado from '../piezas/Recado';
@@ -24,9 +25,10 @@ interface Props {
   alAnotar: (id: IdModulo) => void;
   /** En un celular nuevo: recuperar lo que hay en una copia */
   alTraer: () => void;
+  alPanal: () => void;
 }
 
-export default function Inicio({ alAbrir, alAnotar, alTraer }: Props) {
+export default function Inicio({ alAbrir, alAnotar, alTraer, alPanal }: Props) {
   const { modulos } = useCajon(ajustes);
   const hoy = useHoy();
   const vacio = modulos.length === 0;
@@ -77,6 +79,7 @@ export default function Inicio({ alAbrir, alAnotar, alTraer }: Props) {
             </button>
           )
         )}
+        {!vacio && !ordenando && <EntradaPanal alAbrir={alPanal} />}
         {vacio && (
           <button type="button" className="enlace cambiar-orden" onClick={alTraer}>
             Ya la usaba: traer mi copia

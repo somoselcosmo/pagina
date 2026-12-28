@@ -37,6 +37,11 @@ export const ficha: Ficha<DatosEstanteria, Descartados> = {
   leer: leerEstanteria,
   vacio: estaVacio,
   comparte,
+  panal: {
+    dias: (d) => d.cosas.flatMap((x) => x.finales.map((f) => f.fecha)),
+    // Uno que se leyó hace años, del que solo se sabe el año, no se terminó con la app.
+    lleva: (d) => ({ libro: d.cosas.filter((x) => x.clase === 'libro' && x.finales.some((f) => f.fecha.length > 4)).length }),
+  },
 
   juntar,
   loNuevo: ({ nuevos }) => enPartes(nuevos as Descartados),

@@ -40,6 +40,7 @@ traer datos, devolverse y borrar.
    - Sus colores por fuera, si no usa los de la app. Alimentación los tiene en `porFuera.css`.
    - `comparte.ts`: lo que deja ver a los demás módulos, si algo les sirve.
    - `recibe.ts`: lo que otro módulo le puede pedir que anote, si aplica.
+   - En la ficha, `panal`: qué días se usó. Y su sitio en `src/panal/celdas.ts`, para que tenga su celda en [Mi panal](37-mi-panal.md).
 2. **Ponerlo en la lista** de `src/modulos/catalogo.ts`. Es el único sitio donde se conecta. Va al final: Inicio vacío solo
    muestra los dibujos de los ocho primeros, y no se le agregan más.
 3. Si quiero abrirlo a anotar desde el ícono de la app, ponerlo también en `src/modulos/atajos.ts`. Y ponerle la

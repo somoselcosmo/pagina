@@ -9,6 +9,9 @@ import { cargarMensajeria, type DeAnotar } from './mensajeria/cargar';
 import { ATAJOS } from './modulos/atajos';
 import { esModulo, modulo, type IdModulo, type Modulo } from './modulos/catalogo';
 import { usePaquete } from './modulos/paquetes';
+import MiPanal from './panal/MiPanal';
+import { useAvisoDelPanal } from './panal/useAvisoDelPanal';
+import { usarModulo } from './panal/vigilar';
 import Ajustes from './pantallas/Ajustes';
 import Inicio from './pantallas/Inicio';
 import HojaAnotar from './pantallas/inicio/HojaAnotar';
@@ -25,6 +28,7 @@ type Lugar =
    * `directo`: se entró derecho a esa vista. «Atrás» sale del módulo, sin pasar por su entrada
    */
   | { en: IdModulo; vista: string; anotar?: boolean; directo?: true; desde?: Lugar }
+  | { en: 'panal' }
   | { en: 'traer'; fuente: Fuente; desde: Lugar };
 
 const SECCIONES = [
@@ -65,7 +69,7 @@ function anterior(l: Lugar): Lugar {
 }
 
 /** Qué tan adentro queda cada lugar. */
-const hondo = (l: Lugar) => (l.en === 'traer' ? 3 : enModulo(l) ? (l.desde ? 2 : 1) : 0);
+const hondo = (l: Lugar) => (l.en === 'traer' ? 3 : enModulo(l) ? (l.desde ? 2 : 1) : l.en === 'panal' ? 1 : 0);
 /** Cómo se llegó a una pantalla: con eso se mueve (src/estilos/movimiento.css). Con «cambia» se queda quieta. */
 type Paso = 'arranca' | 'entra' | 'vuelve' | 'adelante' | 'atras' | 'cambia';
 function pasoDe(de: Lugar, a: Lugar): Paso {
@@ -110,6 +114,11 @@ export default function App() {
   }, [lugar]);
   const aqui = enModulo(lugar) ? lugar : null;
   const paquete = usePaquete(aqui && aqui.en);
+  const usando = aqui && paquete && aqui.en;
+  useEffect(() => {
+    if (usando) usarModulo(usando);
+  }, [usando]);
+  useAvisoDelPanal(lugar.en);
 
   useCapa(lugar.en !== 'inicio', 'pantalla', () => {
     const a = anterior(lugar);
@@ -182,7 +191,8 @@ export default function App() {
             }}
           />
         )}
-        {lugar.en === 'inicio' && <Inicio alAbrir={abrir} alAnotar={anotar} alTraer={() => traer('copia')} />}
+        {lugar.en === 'inicio' && <Inicio alAbrir={abrir} alAnotar={anotar} alTraer={() => traer('copia')} alPanal={() => setLugar({ en: 'panal' })} />}
+        {lugar.en === 'panal' && <MiPanal alVolver={() => setLugar(INICIO)} />}
         {lugar.en === 'ajustes' && <Ajustes alTraer={() => traer('copia')} alAbrir={abrir} />}
         {(lugar.en === 'inicio' || lugar.en === 'ajustes') && (
           <BarraAbajo

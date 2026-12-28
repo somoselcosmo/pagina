@@ -98,6 +98,16 @@ diciembre de 2026.
 
 ## Los logros: «Mi panal»
 
+**Programado el 28 de diciembre de 2026, en la versión 0.30.0** ([37](37-mi-panal.md)). Vi el boceto y dije «Dale, prográmalo». Lo que trae:
+
+- **Un panal de 19 celdas:** los 9 módulos, 7 cosas que hago, 2 secretas y, en el centro, «La Colmena completa».
+- **La miel sube de a poco.** La celda de un módulo se llena al usarlo siete días, aunque no sean seguidos.
+- **Las siete cosas:** la lista completa, una meta de ahorro cumplida, diez platos, un mes de hábitos, un libro terminado, diez cosas de
+  la casa y la primera copia guardada.
+- **Se entra desde Inicio,** en un renglón debajo de los módulos.
+
+Lo que sigue es como lo pensé el 26 de diciembre.
+
 **Se me ocurrió el 26 de diciembre de 2026:** que la app dé una medalla o un logro, por ejemplo cuando ya tengo todos los módulos.
 Claude propuso el panal y me gustó: el lugar de los
 logros se llama **«Mi panal»**. La colmena es la casa entera, la app; el panal son las celdas que uno va llenando. Los detalles que

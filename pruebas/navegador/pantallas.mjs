@@ -5,7 +5,7 @@
  */
 import { comoAvocado, ejemplo, ejemploAlmanaque, ejemploAnimo, ejemploCasa, ejemploComida, ejemploCompleto, ejemploEstanteria, ejemploHabitos, ejemploHuecos, ejemploMercado, ejemploSalud, marcaDe, nota } from '../ejemplo.mjs';
 import { sumarDias } from '../../src/base/fechas.ts';
-import { ALIMENTOS, correr, HOY, prueba } from './ayuda.mjs';
+import { ALIMENTOS, correr, HOY, panalLleno, prueba } from './ayuda.mjs';
 
 const sencillo = ejemplo(HOY);
 const completo = ejemploCompleto(HOY, 2_600_000);
@@ -505,6 +505,12 @@ async function finanzas(t, letra) {
   await tocar('Cambiar el orden');
   await mirar('Inicio, ordenando');
   await tocar('Listo');
+  await subir();
+  await tocar(/^Mi panal/);
+  await mirar('Mi panal');
+  await p.locator('.mp-celda:not(.mp-llena)[aria-label*="lleva"]').last().tap();
+  await mirar('Mi panal, una que va llenándose');
+  await tocar('Volver a Inicio');
   await subir();
   await tocar('Anotar');
   await mirar('Qué anotas');
@@ -1439,7 +1445,7 @@ async function deMensajeria(t, letra) {
 for (const [tamano, medidas] of TAMANOS) {
   for (const [variante, lleno, letra] of VARIANTES) {
     const opciones = { ...medidas, tema: letra === 16 ? 'light' : 'dark' };
-    prueba(`Finanzas en ${tamano}${variante}`, { ...opciones, ...lleno }, (t) => finanzas(t, letra));
+    prueba(`Finanzas en ${tamano}${variante}`, { ...opciones, ...lleno, panal: { ...panalLleno('platos', 'pez', 'lista'), platos: ['2026-02-03 ajiaco', '2026-02-05 sudado'] } }, (t) => finanzas(t, letra));
     prueba(`Cocina en ${tamano}${variante}`, { ...opciones, ...lleno, comida: { ...comida, cocina: lleno.comida.cocina }, ajustes: undefined }, (t) => deCocina(t, letra));
     prueba(`Cocina sin perfil en ${tamano}${variante}`, { ...opciones, comida: { version: 2, cocina: lleno.comida.cocina }, almanaque: lleno.almanaque, ajustes: { version: 1, nombre: '', modulos: ['alimentacion', 'almanaque'], desde: new Date().toISOString(), ultimaCopia: new Date().toISOString() } }, (t) => deCocinaSola(t, letra));
     prueba(`Mercado en ${tamano}${variante}`, { ...opciones, ...lleno }, (t) => deMercado(t, letra));

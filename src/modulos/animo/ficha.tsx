@@ -39,6 +39,8 @@ export const ficha: Ficha<DatosAnimo, Descartados> = {
   leer: leerAnimo,
   vacio: estaVacio,
   comparte,
+  // Solo qué días. Cómo estaba el cielo y lo que se escribió no salen de aquí.
+  panal: { dias: (d) => d.marcas.map((m) => m.fecha) },
 
   juntar,
   loNuevo: ({ nuevos }) => enPartes(nuevos as Record<'marcas' | 'cosas' | 'escritos', number>),

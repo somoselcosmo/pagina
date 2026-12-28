@@ -138,3 +138,6 @@ las otras notas hasta que las apruebe.
 | 2026-12-28 | Los nombres nuevos todavía no van a `main`. Pedí seguir, y quedó programado que «Lléname la semana» prefiera lo que hay en la casa, también en la 0.28.1 ([25](25-la-cocina.md#lléname-la-semana-con-lo-que-hay-0281)). |
 | 2026-12-28 | Dije «Dale, las recetas»: la primera tanda, de 10, quedó en la versión 0.29.0 ([36](36-recetas-por-tandas.md)). La aprobé: «Sí, están bien». |
 | 2026-12-28 | La segunda tanda, de otras 10, también quedó en la 0.29.0 ([36](36-recetas-por-tandas.md)), y la aprobé: «Sí, está bien». |
+| 2026-12-28 | Dije «sigamos con algo más»: Claude hizo el boceto de «Mi panal» ([módulos finales](modulos-finales.md#los-logros-mi-panal)). |
+| 2026-12-28 | Vi el boceto y dije «Dale, prográmalo»: **Mi panal** quedó en la versión 0.30.0 ([37](37-mi-panal.md)). Falta probarlo en el celular y que diga «pásalo a main». |
+| 2026-12-28 | El PC en el que se programó de la 0.28.1 a la 0.30.0 se apagó antes de subirlas. Claude las rearmó con lo que quedó escrito en el chat. La primera tanda de recetas y el cambio de «Lléname la semana» se volvieron a escribir. |
