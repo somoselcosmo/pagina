@@ -184,3 +184,27 @@ Lo que quedó para pulir después de meter los módulos de la primera versión. 
 - **Pasos para los 152 platos** que hoy solo tienen ingredientes ([mejora 2](#2-más-recetas)).
 - **Antes de vender:** que la copia en la nube esté programada, el permiso de datos de salud, la revisión de los alimentos
   por un nutricionista, y revisar la marca «Colmena» en la SIC.
+
+## Cambios de nombres (anotados el 28 de diciembre de 2026, sin programar)
+
+Pedidos tuyos, para hacerlos después. Son solo cambios de texto que se ve en la app; **no cambian los nombres internos**
+(los de la lista de módulos y de los datos guardados), así que nadie pierde nada.
+
+- **La app se llama «La Colmena»**, no «Colmena». Hoy el nombre está en `src/nombre.ts` (`NOMBRE` y `NOMBRE_CORTO`).
+  Hay que revisar cómo queda debajo del ícono en el celular, que es corto y no se puede recortar, y regenerar el logo si hace falta.
+- **Los módulos sin artículo:**
+
+| Hoy | Después |
+|---|---|
+| El almanaque | Almanaque |
+| La casa | Casa |
+| La estantería | Estantería |
+| La Cocina (dentro de Alimentación) | Cocina |
+| La mensajería | Mensajería |
+
+- **Dónde está cada nombre:** el de cada módulo en su `ficha.tsx` (`nombre:`). La Cocina y La mensajería aparecen
+  además en sus textos. En los textos de las pantallas, un «El almanaque» o «La casa» a mitad de una frase
+  también tiene que quedar bien al quitar el artículo (por ejemplo «lo del almanaque»).
+- **Qué no cambia:** los identificadores (`almanaque`, `casa`, `estanteria`), porque la copia de seguridad y los
+  datos guardados los usan. Y los nombres de las notas y los bocetos.
+- **Para revisar:** las pruebas de navegador y de texto buscan los nombres viejos; hay que actualizarlas al cambiarlos.
