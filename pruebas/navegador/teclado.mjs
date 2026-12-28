@@ -3,8 +3,7 @@
  * dos comportamientos que hay:
  *   Android: la página se encoge.
  *   iPhone: la página sigue igual de alta, solo cambia la parte que se ve, y a veces se corre.
- * Se prueba cada campo de cada hoja. En Alimentación, que es Avocado tal cual, se cuidan los botones;
- * que el campo quede donde lo deja Avocado lo revisa igual-a-avocado.mjs.
+ * Se prueba cada campo de cada hoja. En Alimentación, que es Avocado tal cual, se cuidan los botones.
  */
 import { ejemploAlmanaque, ejemploAnimo, ejemploCasa, ejemploComida, ejemploCompleto, ejemploEstanteria, ejemploHabitos, ejemploMercado, ejemploSalud } from '../ejemplo.mjs';
 import { ALIMENTOS, cierto, correr, HOY, igual, prueba } from './ayuda.mjs';

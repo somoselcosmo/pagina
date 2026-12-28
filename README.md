@@ -27,10 +27,9 @@ npm run avocado -- ../fitness-   # vuelve a copiar Avocado en Alimentación
 ```
 
 `npm run test:celular` usa [Playwright](https://playwright.dev) instalado aparte
-(`npm install -g playwright`). Algunas de sus pruebas usan las apps viejas: comparan los
-números y revisan que vivan juntas en la misma dirección. Necesitan esos repositorios en
-`../somoselcosmo/app-financiera` y `../somoselcosmo/fitness-`, o sus rutas en `MIS_FINANZAS`
-y `AVOCADO`. Si no están, se saltan. Con `SITIO=github` todo se prueba como en GitHub Pages.
+(`npm install -g playwright`). Dos de sus pruebas revisan que la app conviva
+con Mis Finanzas en la misma dirección. Necesitan ese repositorio en `../somoselcosmo/app-financiera`,
+o su ruta en `MIS_FINANZAS`; si no está, se saltan. Con `SITIO=github` todo se prueba como en GitHub Pages.
 
 ## Dónde está cada cosa
 

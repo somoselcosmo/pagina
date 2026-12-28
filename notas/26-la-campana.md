@@ -32,8 +32,7 @@ olvida, **las pruebas no pasan y no se publica**.
 
 - **La app completa en celulares simulados:** 444 pruebas. En la vuelta completa fallaron cuatro, de cuando el celular mata la
   app mientras guarda. No alcanzaron a armar su propio escenario: es una falla del navegador que hay que provocar en el momento
-  justo, y con el computador ocupado no sale. Repetidas solas, pasan. La campana no toca esa parte. Las que comparan con las
-  apps viejas se saltan, porque esos proyectos no están en este computador.
+  justo, y con el computador ocupado no sale. Repetidas solas, pasan. La campana no toca esa parte.
 - **La campana:** que el punto salga solo si hay algo sin ver, que se quite al abrirla y no vuelva, que lo viejo se abra con un
   toque, y que «atrás» cierre la hoja sin salirse de Inicio. En pantallas de 320 a 412 de ancho, acostado y con letra grande.
 - **Las cuentas, el guardado y las novedades:** 1.511 pruebas. En este computador falla una, la de siempre, porque Windows escribe

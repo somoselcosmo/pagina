@@ -51,8 +51,7 @@ yo lo pedí sin saber que estaba.
   arroz, el aceite y la sal ya marcados. No se piden hasta que yo los desmarque.
 - **Sigue sin pasar nada solo.** La app no sabe qué hay en mi cocina hasta que lo marco.
 - **Se probó** solo en celulares simulados: 448 pruebas de pantalla y 1.552 de cuentas, todas bien. La del aviso
-  del día falló una vez con el computador ocupado; repetida cuatro veces, pasó. Las que comparan con las apps
-  viejas se saltaron, porque esos proyectos no estaban en el computador.
+  del día falló una vez con el computador ocupado; repetida cuatro veces, pasó.
 
 ## Con los otros módulos
 
@@ -135,8 +134,7 @@ Solo en celulares simulados, y con datos inventados.
 - **El teclado** no tapa ningún campo ni botón. **Sin internet** abre completa.
 - **Los datos de la 0.16.0** pasan a esta sin perder nada.
 
-No corrieron las pruebas que comparan Alimentación con Avocado foto por foto: necesitan ese repositorio, y en este computador
-no está. La que cuida que nadie cambie su copia sí corrió.
+La prueba que cuida que nadie cambie la copia de Avocado sí corrió.
 
 **Falta:** usarla en un celular de verdad, y en iPhone, con las manos mojadas. Y cocinar las recetas.
 

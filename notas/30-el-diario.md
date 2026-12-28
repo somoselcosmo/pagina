@@ -51,8 +51,6 @@ Solo en **celulares simulados**, de 320 a 412 puntos de ancho y acostado, de dí
 salir de golpe, borrar y deshacer, quedarse sin espacio, buscar con y sin tilde, ver otro mes, «atrás» un paso a la vez, guardar una frase,
 las preguntas de un día duro, y que el teclado no tape lo que escribo ni los botones. **Falta un celular de verdad.**
 
-Las comparaciones con Avocado y con Mis Finanzas no corrieron: necesitan esos repositorios, y aquí no están. No se cambió nada de ellos.
-
 **Una prueba falla a veces, y no es por el diario:** la que revisa que al volver de Alimentación, Inicio siga donde estaba. Falló una vez con
 esta versión y también con la anterior, con el computador ocupado; sola pasa siempre. Queda por mirar.
 

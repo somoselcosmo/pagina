@@ -1,6 +1,5 @@
 /*
- * Alimentación es Avocado, copiado tal cual. Que por dentro sea igual lo cuidan sus propias pruebas e
- * igual-a-avocado.mjs. Aquí se prueba lo que lo une con la app: que lo anotado quede guardado y no se
+ * Alimentación es Avocado, copiado tal cual. Que por dentro sea igual lo cuidan sus propias pruebas. Aquí se prueba lo que lo une con la app: que lo anotado quede guardado y no se
  * pierda aunque algo falle, que «atrás» sirva, y que al salir la app siga como estaba.
  */
 import { readFile } from 'node:fs/promises';

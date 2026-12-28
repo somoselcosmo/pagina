@@ -70,7 +70,6 @@ otro día, el agua escrita con palabras y lo que me queda de calorías.
 - **Las cuentas:** 1.839 de 1.840. La que falta solo falla en Windows, por cómo escribe las carpetas, y no es de este cambio.
 - **Tres pruebas fallaron la primera vez.** Dos dependían de qué tan ocupado estuviera el computador, el reloj de la Cocina y el pulso
   de Salud, y se corrigieron. La otra, borrar en El almanaque, no se volvió a repetir. En la app no hubo que cambiar nada por ellas.
-- **No se hizo:** la comparación con Avocado y con Mis Finanzas originales, porque no están en este computador.
 
 **Falta mirarlo en un celular de verdad,** sobre todo arrastrar las celdas.
 

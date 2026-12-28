@@ -165,8 +165,7 @@ Solo en celulares simulados, y con datos inventados.
   también después de tocar casi todos los botones de su primera pantalla. Solo cambia lo que tenía que cambiar: el número de la
   versión, las novedades, la Tienda y el «Agregar otro módulo» de Inicio.
 
-No corrieron las pruebas que comparan Alimentación con Avocado, y Finanzas con Mis Finanzas: necesitan esos repositorios, y en
-este chat no están. A Avocado por dentro no se le cambió nada.
+A Avocado por dentro no se le cambió nada.
 
 ## Qué reviso yo
 

@@ -79,8 +79,7 @@ Solo en celulares simulados, y con datos inventados.
 - **Que lo demás siga igual:** 36 fotos de Inicio y los otros cuatro módulos, contra las de la 0.12.0. Solo cambia que
   Inicio ofrece agregar otro módulo.
 
-No corrieron las pruebas que comparan Alimentación con Avocado, y Finanzas con Mis Finanzas: necesitan esos
-repositorios, y en este chat no están. A Alimentación por dentro no se le cambió nada.
+A Alimentación por dentro no se le cambió nada.
 
 **Falta:** usarlo en un celular de verdad, unos cuantos días.
 

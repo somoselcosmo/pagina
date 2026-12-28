@@ -1,8 +1,7 @@
 /*
  * Recorre todas las pantallas en varios tamaños de celular, con letra normal y grande, y
  * con datos exagerados. Busca cosas que se salen, textos cortados, botones muy pequeños
- * para el dedo y botones tapados. De Alimentación solo va la Cocina: las demás son las de Avocado,
- * e igual-a-avocado.mjs revisa que salgan iguales.
+ * para el dedo y botones tapados. De Alimentación solo va la Cocina: las demás son las de Avocado.
  */
 import { comoAvocado, ejemplo, ejemploAlmanaque, ejemploAnimo, ejemploCasa, ejemploComida, ejemploCompleto, ejemploEstanteria, ejemploHabitos, ejemploMercado, ejemploSalud, marcaDe, nota } from '../ejemplo.mjs';
 import { sumarDias } from '../../src/base/fechas.ts';

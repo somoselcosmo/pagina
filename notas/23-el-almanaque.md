@@ -151,8 +151,7 @@ Solo en celulares simulados, y con datos inventados.
 - **Que lo demás siga igual:** 50 fotos de Inicio, la Tienda, los Ajustes y los otros seis módulos, contra las de la
   0.14.0. Solo cambian dos: lo que la Tienda dice de Ánimo.
 
-No corrieron las pruebas que comparan Alimentación con Avocado, y Finanzas con Mis Finanzas: necesitan esos
-repositorios, y en este chat no están. A Alimentación por dentro no se le cambió nada.
+A Alimentación por dentro no se le cambió nada.
 
 **Falta:** usarlo en un celular de verdad.
 

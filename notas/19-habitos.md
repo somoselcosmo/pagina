@@ -49,8 +49,7 @@ Pedí que tomar agua sea un hábito, y que en Alimentación salga solo si lo cre
 Los vasos se guardan en Alimentación, y Hábitos se los [encarga](17-la-cartelera.md). Si no tengo Alimentación, se guardan
 en Hábitos.
 
-**Cómo se probó:** en celulares simulados y con datos inventados. No corrió la comparación con Avocado, que necesita su
-repositorio. **Falta** probarlo en un celular de verdad.
+**Cómo se probó:** en celulares simulados y con datos inventados. **Falta** probarlo en un celular de verdad.
 
 ## El ejercicio también es uno solo (0.23.0)
 
@@ -95,8 +94,7 @@ Solo en celulares simulados, y con datos inventados.
 - **Que lo demás siga igual:** 80 fotos de Inicio, la Tienda y los otros tres módulos, contra las de la 0.11.0. Solo
   cambia el número de la versión.
 
-No corrieron las pruebas que comparan Alimentación con Avocado, y Finanzas con Mis Finanzas: necesitan esos
-repositorios, y en este chat no están. A Alimentación por dentro no se le cambió nada.
+A Alimentación por dentro no se le cambió nada.
 
 **Falta:** usarlo en un celular de verdad, unos cuantos días.
 

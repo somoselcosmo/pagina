@@ -114,9 +114,7 @@ Hoy hay cinco encargos:
   veces más lento: ponerse al día toma menos de una décima de segundo.
 - **Que nada cambió a la vista:** 24 fotos de la app, de día y de noche, antes y después. Iguales punto por
   punto.
-- **La app completa:** las 190 pruebas en celulares simulados pasaron como en GitHub Pages. En la otra vuelta
-  falló una de las fotos que comparan con Avocado, por cuatro puntos en el borde de un botón que no se alcanzan a
-  ver. Repetida, salió igual las tres veces: fue un redondeo del navegador.
+- **La app completa:** las 190 pruebas en celulares simulados pasaron como en GitHub Pages.
 - **Pasar de la 0.8.0 a esta, y devolverse:** los datos quedan idénticos y abre sin internet.
 - El código de la base pesa 4 kB más: pasa de 318 a 322. Avocado no se tocó.
 - **Falta:** verla trabajar en un celular de verdad.

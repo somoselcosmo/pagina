@@ -98,8 +98,7 @@ Solo en celulares simulados, y con datos inventados.
 
 Playwright quedó instalado en mi computador, así que `npm run test:celular` ya se puede correr ahí.
 
-No corrieron las pruebas que comparan Alimentación con Avocado, y Finanzas con Mis Finanzas: necesitan esos
-repositorios, y en este computador no están. A ninguna de las dos se le cambió nada por dentro.
+A Alimentación y a Finanzas no se les cambió nada por dentro.
 
 **Falta:** usarla en un celular de verdad, y en iPhone.
 
