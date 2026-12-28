@@ -51,3 +51,25 @@ Ajustes. Nada obliga a llenar algo para entrar.
 
 Los datos que se piden se guardan en el celular, igual que el resto. Ninguna presentación manda nada a internet ni pide
 claves.
+
+## Cambio propuesto: sin Tienda, y todos los módulos en Inicio
+
+**Pedido el 28 de diciembre de 2026, después de la propuesta de arriba.** Propuesta, sin programar.
+
+- **Se quita la Tienda** de la barra de abajo.
+- **Todos los módulos aparecen en Inicio desde el principio**, sin tener que agregarlos.
+- **La primera vez que se toca un módulo**, se abre su vista de «Cómo funciona» (la que hoy muestra la Tienda) antes de entrar.
+  Después, se entra directo. Esa vista se puede volver a ver desde Ajustes.
+
+### Lo que hay que decidir antes de programarlo
+
+1. **La descarga.** Hoy cada módulo se baja al agregarlo, y eso es lo que lo hace liviano y lo deja listo sin internet
+   ([11](11-por-piezas.md)). Si todos aparecen de entrada, hay que decidir: ¿se bajan todos al abrir la app por primera vez,
+   o cada uno la primera vez que se toca?
+2. **Sin internet.** Un módulo que no se ha bajado no abre hasta tener internet, y hay que decir eso en la vista.
+3. **Lo que pasa con Quitar.** Hoy se puede quitar un módulo para liberar espacio. Sin Tienda, ¿se quita desde Ajustes?
+4. **Los precios.** Si algún día hay módulos de pago ([02](02-modulos.md)), la Tienda es donde se compran. Quitarla
+   ahora significa que ese lugar hay que crearlo después, o dejarlo en Ajustes.
+
+Lo que se conserva: la copia de seguridad, los datos de cada módulo y la vista de «Cómo funciona», que pasa de la Tienda
+a la primera vez que se abre el módulo.
