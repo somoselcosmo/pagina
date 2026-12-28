@@ -27,10 +27,12 @@ const centro = async (p, id) => {
   return [r.x + r.width / 2, r.y + r.height / 2];
 };
 
-prueba('lo de hoy se resuelve ahí mismo, y se puede deshacer', llenos, async ({ p, tocar, aviso }) => {
+prueba('lo de hoy se resuelve ahí mismo, y se puede deshacer', llenos, async ({ p, boton, tocar, aviso }) => {
   igual(await filas(p).count(), 3);
   await dice(dato(p, 'casa'), '1 por hacer');
   const [tanque] = (await guardado(p, 'casa')).tareas.filter((t) => t.nombre === 'Lavar el tanque');
+  // Según la hora, lo del almanaque va antes y el tanque queda entre las otras.
+  if (!(await boton('Listo: Lavar el tanque').count())) await tocar(/^Ver las otras/);
   await tocar('Listo: Lavar el tanque');
   await aviso('Listo. Le toca otra vez');
   await dice(dato(p, 'casa'), 'Al día');
@@ -138,6 +140,9 @@ prueba('los hábitos se marcan en Inicio, y la flor vuela a su celda', { habitos
 });
 
 prueba('el panal se ordena arrastrando una celda, y así queda', llenos, async ({ p, boton, tocar }) => {
+  // Lo de hoy llega un momento después y corre el panal hacia abajo: hasta entonces no se sabe dónde está cada celda.
+  await filas(p).first().waitFor();
+  await quietas(p);
   igual(await enElPanal(p), TODOS);
   const [de, a] = [await centro(p, 'salud'), await centro(p, 'finanzas')];
   const vio = await arrastrar(p, de, a, { antes: 520, ms: 500, pasos: 12, alFinal: () => p.locator('.celda.en-la-mano').getAttribute('class') });
