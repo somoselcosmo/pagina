@@ -73,3 +73,6 @@ claves.
 
 Lo que se conserva: la copia de seguridad, los datos de cada módulo y la vista de «Cómo funciona», que pasa de la Tienda
 a la primera vez que se abre el módulo.
+
+**Respuesta a la pregunta 1 (28 de diciembre de 2026, UTC):** la descarga va después de leer «Cómo funciona»: en esa vista
+aparece un botón para descargar el módulo. Así, nada se baja hasta que la persona lo pide.
