@@ -1,7 +1,7 @@
-# La mensajería: anotar todo junto (boceto)
+# La mensajería: anotar todo junto (0.27.0)
 
-**Pedido el 27 de diciembre de 2026.** Está el **boceto completo**, que funciona de verdad con datos inventados. **No está programado** en la app:
-falta que diga «dale, prográmalo» (decisión 63). Sería la versión 0.27.0.
+**Pedida el 27 de diciembre de 2026 y programada el mismo día**, en la versión **0.27.0** (decisión 63). Está en la rama, no en `main`: falta que
+yo la pruebe y diga «pásalo a main».
 
 ## La idea
 
@@ -16,7 +16,7 @@ abejas que llevan cosas de una celda a otra.
 
 ## Cómo se anota
 
-1. **Toco Anotar.** Arriba explica en dos renglones qué hacer, con un ejemplo que se puede tocar. Los nueve botones de siempre siguen ahí,
+1. **Toco Anotar.** Arriba explica en dos renglones qué hacer, con un ejemplo que se puede tocar. Los botones de siempre siguen ahí,
    más bajitos, y el teclado no se abre solo.
 2. **Escribo o dicto.** El micrófono es el del teclado. Mientras escribo, cada pedazo se pinta del color de su módulo.
 3. **Así lo entendí.** Encima sale una tarjeta por cada cosa: qué fue, en qué módulo queda y cómo. La que está mal la corrijo o la quito.
@@ -29,6 +29,8 @@ abejas que llevan cosas de una celda a otra.
 
 La abeja no tiene cara. Si el celular pide menos movimiento, no hay vuelo: se anota de una. Las dos frases que explican se van solas después de
 repartir tres veces.
+
+Con un solo módulo, el botón Anotar lleva derecho a ese módulo, como antes: no hay nada que repartir.
 
 ## Las otras pantallas
 
@@ -89,34 +91,45 @@ Entender una frase corta toma menos de un milisegundo en el computador, y una de
   deja buscar una parecida.
 - **El dictado es del teclado.** Según el celular, puede pasar por internet; eso no lo controla Colmena ❓.
 
-## Para tocarlo
+## Qué cambió del boceto
 
-`node bocetos/mensajeria/armar.mjs` arma `bocetos/mensajeria/dist/la-mensajeria.html`: es la app completa, con datos inventados que viven solo mientras
-la página está abierta. Arranca sin La estantería, para poder ver cómo se agrega, y con dos cosas ya enseñadas.
+| Cambio | Por qué |
+|---|---|
+| Todo se guarda de una sola vez, **antes** de que salgan las abejas | En el boceto se guardaba cuando llegaba cada una: si la app se cerraba a mitad del vuelo, se perdía lo que faltaba. Ahora quedan todas o ninguna |
+| Lo que cada módulo entiende está en `src/mensajeria/lee/`, un archivo por módulo (lo de La casa va con El almanaque), y no en la carpeta del módulo | La mensajería junta a varios, y así ningún módulo se mete en otro. Si a un módulo nuevo le falta esto, la app no compila |
+| Si lo escrito es de otro día, lo dice: «mira bien los días» | «Hoy caminé», escrito ayer, no es de hoy |
+| «Voy en la página 120» de un libro que ya había acabado lo vuelve a empezar | En el boceto quedaba mal guardado. Lo encontró una prueba |
+| Con letra grande, los nombres de la colmena pequeña se ajustan y los minutos pasan abajo | Se encimaban |
+| Si algo falla al abrirla, sale la pregunta de siempre: ¿qué quieres anotar? | Anotar nunca se queda sin abrir |
+
+## Cómo cuida mis datos
+
+- **No sale nada del celular.** Funciona sin internet; solo lo necesita para bajar un módulo que no tengo.
+- **Deshacer quita solo lo que se repartió.** Si entretanto anoté otra cosa, esa se queda.
+- **Lo que le enseño** va en la copia de seguridad. Si borro los datos de un módulo, se borra también lo que le enseñé de ese módulo. Reiniciar la app
+  lo borra todo.
+- **Lo que quedó escrito sin repartir** se guarda en el celular, y no va en la copia.
+
+## Cuánto pesa
+
+Se descarga aparte, unos 42 KB, después de que Inicio ya abrió. Inicio casi no creció: de 161 a 163 KB.
+
+## Cómo se probó
 
 | Qué revisa | Con qué |
 |---|---|
-| Las 400 frases (`frases.mjs`). Con `di "una frase"` muestra cómo la entiende | `node bocetos/mensajeria/probar.mjs` |
-| 18 pantallas, en claro, de noche y en un celular de 320: que nada se salga, se corte o quede tapado | `node bocetos/mensajeria/revisar.mjs` |
-| 84 cosas al tocar: corregir, deshacer, agregar, enseñar, olvidar, cerrar a la mitad | `node bocetos/mensajeria/tocar.mjs` |
+| Las 400 frases, y que cada cosa quede guardada como si se hubiera anotado en su módulo; guardar, deshacer y la copia | `pruebas/mensajeria.test.ts` |
+| Tocarla como una persona: corregir, deshacer, agregar un módulo, enseñar, olvidar, cerrar la app a la mitad, sin internet, con el teclado abierto | `pruebas/navegador/mensajeria.mjs` |
+| Que nada se salga, se corte ni se encime: de 320 a 412 de ancho y acostado, con letra grande y con nombres larguísimos | `pruebas/navegador/pantallas.mjs` |
 
-Probado solo en celulares simulados, también con el espacio que deja el teclado. No se ha probado el dictado, ni en un celular de verdad, ni en un
-iPhone.
+Todo en celulares simulados. **Falta un celular de verdad, el dictado y un iPhone.**
 
-## Qué falta
+## Qué reviso yo
 
-**Decidir si se programa así (63).** Lo mejor es probarlo antes con mis propias frases.
-
-**Al programarlo:**
-
-- guardar todo de una sola vez antes del vuelo: en el boceto cada cosa se guarda cuando llega su abeja, y si la app se cierra a mitad de camino se
-  perdería lo que falta;
-- cada módulo dice en su propia carpeta qué frases entiende y qué se le puede corregir, para no romper la regla de que un módulo no se mete en otro;
-- que todo esto se descargue aparte, para que Inicio no abra más lento;
-- lo aprendido y lo que quedó sin repartir se guardan en el celular, y lo aprendido entra en la copia;
-- agregar el módulo con lo que ya usa la Tienda (`agregarModulo`): lo descarga, y sin internet avisa y deja lo escrito;
-- decirle bien lo que va entendiendo a quien usa lector de pantalla;
-- medirlo en un celular de verdad.
+1. Escribo varios días como hablo de verdad. ¿Qué frases no entendió? Esas son las que más sirven para mejorarla.
+2. ¿El dictado del teclado la llena bien? Muchas veces no pone comas.
+3. ¿Me gusta el vuelo, o se me hace largo?
+4. ¿Alcanzo la moneda con una mano, con el teclado abierto?
 
 **Ideas para después, sin decidir:** abrir Anotar dejando oprimido el ícono de la app, y mandarle un texto desde otra app con «Compartir» (en
 Android), como el mensaje del banco.

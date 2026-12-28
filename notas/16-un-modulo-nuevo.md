@@ -44,7 +44,10 @@ traer datos, devolverse y borrar.
    muestra los dibujos de los ocho primeros, y no se le agregan más.
 3. Si quiero abrirlo a anotar desde el ícono de la app, ponerlo también en `src/modulos/atajos.ts`. Y ponerle la
    tinta a su sello en `src/modulos/sellos.css`: el dibujo va en su ficha, y sale en Inicio y en [El almanaque](23-el-almanaque.md).
-4. **Al terminar,** además de su nota y la bitácora: ponerlo como programado en
+4. **Enseñarle a [La mensajería](33-la-mensajeria.md)** qué frases son de ese módulo: su archivo en `src/mensajeria/lee/`, su puesto en el
+   orden de `repartir.ts`, cómo se corrige (`corregir.ts`), cómo se guarda (`entregar.ts`) y sus ejemplos (`ejemplos.ts`). Mientras falte cómo se guarda o sus
+   ejemplos, TypeScript no deja compilar; el orden sí hay que acordarse de ponerlo.
+5. **Al terminar,** además de su nota y la bitácora: ponerlo como programado en
    [la lista](02-modulos.md#lista-de-módulos), tachar su decisión en [07](07-decisiones-abiertas.md), y contar qué trae en
    `src/novedades.ts`, que es lo que se ve en [la campana](26-la-campana.md).
 

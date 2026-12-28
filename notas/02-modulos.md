@@ -74,7 +74,7 @@ Así se escogió Mercado, el 24 de diciembre: une Alimentación con Finanzas.
 
 **Lo último programado:** [lo que estoy dejando](32-habitos-que-se-dejan.md), dentro de Hábitos.
 
-**Lo que está en boceto:** [La mensajería](33-la-mensajeria.md): no es un módulo, es otra manera de anotar desde Inicio. Está el boceto completo; falta decidir si se programa (63).
+**No es un módulo:** [La mensajería](33-la-mensajeria.md), otra manera de anotar desde Inicio: se escribe todo junto y cada cosa queda en su módulo. Programada en la 0.27.0.
 
 **Lo que está esperando:** [Experimentos](31-experimentos.md) y **Sueño**: dije que me interesa mucho, y va después. Las recetas y el menú de la semana, que eran lo único anotado aquí, ya están
 programados dentro de Alimentación: [la Cocina](25-la-cocina.md).
