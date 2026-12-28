@@ -5,21 +5,32 @@ import { CampoTexto } from '../../../piezas/Campo';
 import Hoja from '../../../piezas/Hoja';
 import Icono from '../../../piezas/Icono';
 import Pie from '../../../piezas/Pie';
+import Segmento from '../../../piezas/Segmento';
 import Flor, { type CualFlor } from '../../dibujos/Flor';
-import { cambiarHabito, nuevoHabito, quitarHabito, sembrar, type LoSuyo } from '../cambios';
+import { cambiarHabito, dejar, nuevoHabito, nuevoHueco, quitarHabito, sembrar, type LoSuyo } from '../cambios';
 import { useHabitos, useSolos } from '../contexto';
 import { planActual, RATOS } from '../cuentas';
 import { entender } from '../entender';
 import { floresLibres } from '../flores';
 import { Propuestas } from '../Hoy';
+import { Aro } from '../Huecos';
+import { activos, esElMismo, nombreDelHueco, PARA_DEJAR, pareceDejar, TOPE } from '../losHuecos';
 import Redondel from '../Redondel';
 import { cuando, deCuantas, deUnirlo, DIAS, esDeVasos, LETRAS } from '../textos';
-import { LARGO, MAX_META, TODOS_LOS_DIAS, type Habito } from '../tipos';
+import { LARGO, MAX_META, TODOS_LOS_DIAS, type Habito, type Hueco } from '../tipos';
+import ConQue, { enLimpio } from './ConQue';
 
-/** Uno nuevo: se escribe como se dice y se ve cómo va a quedar. */
-export function HojaSembrar({ texto: yaDice = '', alCerrar }: { texto?: string; alCerrar: () => void }) {
+type Modo = 'sembrar' | 'dejar';
+const MODOS = [
+  { valor: 'sembrar', texto: 'Para sembrar' },
+  { valor: 'dejar', texto: 'Para dejar' },
+] as const;
+
+/** Uno nuevo, para sembrar o para dejar: se escribe como se dice y se ve cómo va a quedar. */
+export function HojaSembrar({ texto: yaDice = '', modo: empieza = 'sembrar', alCerrar }: { texto?: string; modo?: Modo; alCerrar: () => void }) {
   const { datos, hoy, cambiar, ir } = useHabitos();
   const solos = useSolos();
+  const [modo, setModo] = useState<Modo>(empieza);
   const [texto, setTexto] = useState(yaDice);
   /** Lo que se escoge tocando manda sobre lo que se entendió. */
   const [escogido, setEscogido] = useState<Partial<LoSuyo>>({});
@@ -28,13 +39,20 @@ export function HojaSembrar({ texto: yaDice = '', alCerrar }: { texto?: string; 
   const dicho = entender(texto);
   // El agua y el ejercicio quedan listos aunque el otro módulo todavía no esté: si se agrega después, ya se marcan allá.
   const suyo: LoSuyo | null = dicho && { ...dicho, ...flores[0], ...escogido, solo: escogido.solo ?? (dicho.solo !== 'gastos' || solos.includes('gastos') ? dicho.solo : '') };
+  const paraDejar = modo === 'dejar';
+  const [tapa, setTapa] = useState<Hueco['tapa']>(null);
+  const dejando = activos(datos.huecos);
+  const lleno = paraDejar && dejando.length >= TOPE;
+  const hueco = paraDejar && !lleno ? nombreDelHueco(texto) : '';
+  const yaEsta = dejando.some((h) => esElMismo(h.nombre, hueco));
+  const sirve = paraDejar ? hueco !== '' && !yaEsta : !!suyo;
   /** Dos toques seguidos siembran uno solo. */
   const guardando = useRef(false);
   const guardar = async () => {
-    if (!suyo) return campo.current?.focus();
+    if (!sirve || !suyo) return campo.current?.focus();
     if (guardando.current) return;
     guardando.current = true;
-    if (!(await cambiar((d) => sembrar(d, nuevoHabito(suyo, hoy))))) return void (guardando.current = false);
+    if (!(await cambiar((d) => (paraDejar ? dejar(d, nuevoHueco({ nombre: hueco, tapa: enLimpio(tapa) }, hoy)) : sembrar(d, nuevoHabito(suyo, hoy)))))) return void (guardando.current = false);
     vibrar();
     ir('hoy');
     alCerrar();
@@ -43,8 +61,8 @@ export function HojaSembrar({ texto: yaDice = '', alCerrar }: { texto?: string; 
   const sigueEscribiendo = (e: MouseEvent) => e.preventDefault();
   return (
     <Hoja
-      titulo="¿Qué quieres hacer?"
-      clase="modulo-habitos h-hoja-sembrar"
+      titulo={paraDejar ? '¿Qué quieres dejar?' : '¿Qué quieres hacer?'}
+      clase={`modulo-habitos h-hoja-sembrar${texto.trim() ? ' h-escrito' : ''}`}
       alCerrar={alCerrar}
       foco={yaDice ? undefined : campo}
       aMedias={texto.trim() !== ''}
@@ -59,8 +77,9 @@ export function HojaSembrar({ texto: yaDice = '', alCerrar }: { texto?: string; 
           <input
             ref={campo}
             type="text"
-            aria-label="Qué quieres hacer"
-            placeholder="Leer 20 minutos de noche"
+            aria-label={paraDejar ? 'Qué quieres dejar' : 'Qué quieres hacer'}
+            placeholder={paraDejar ? 'Celular en la cama' : 'Leer 20 minutos de noche'}
+            disabled={lleno}
             value={texto}
             onChange={(e) => setTexto(e.target.value)}
             maxLength={120}
@@ -68,13 +87,54 @@ export function HojaSembrar({ texto: yaDice = '', alCerrar }: { texto?: string; 
             autoCapitalize="sentences"
             enterKeyHint="done"
           />
-          <button type="submit" disabled={!suyo} onMouseDown={sigueEscribiendo} aria-label="Sembrar">
+          <button type="submit" disabled={!sirve} onMouseDown={sigueEscribiendo} aria-label={paraDejar ? 'Empezar a dejarlo' : 'Sembrar'}>
             <Icono nombre="listo" tamano={26} grosor={2.8} />
           </button>
         </form>
       }
     >
-      {suyo ? (
+      <Segmento etiqueta="Qué clase de hábito" opciones={MODOS} valor={modo} alCambiar={setModo} />
+      {!paraDejar && pareceDejar(texto) && (
+        <button type="button" className="hu-pasalo" onMouseDown={sigueEscribiendo} onClick={() => setModo('dejar')}>
+          <Icono nombre="hueco" />
+          <span>
+            Eso parece algo para dejar. <b>Pasarlo a «Para dejar»</b>
+          </span>
+        </button>
+      )}
+      {lleno ? (
+        <p className="ayuda">Ya estás dejando {TOPE} cosas a la vez. Cuando selles una, sigues con otra.</p>
+      ) : paraDejar ? (
+        hueco ? (
+          <>
+            <div aria-live="polite">
+              <p className="ayuda">{yaEsta ? 'Ese ya lo estás dejando:' : 'Así va a quedar:'}</p>
+              <div className="h-queda">
+                <Aro nombre={hueco} sello={0} />
+                <span className="fila-texto">
+                  <span className="fila-titulo">{hueco}</span>
+                  <span className="fila-nota">{yaEsta ? 'Está en tu lista, en Hoy' : 'Empiezas hoy. Marcas solo si caes'}</span>
+                </span>
+              </div>
+            </div>
+            {!yaEsta && <ConQue tapa={tapa} alCambiar={setTapa} />}
+          </>
+        ) : (
+          <div>
+            <p className="ayuda">Escribe lo que haces y ya no quieres hacer. O toca uno para empezar:</p>
+            <div className="opciones" role="group" aria-label="Para empezar">
+              {PARA_DEJAR.filter((x) => !dejando.some((h) => esElMismo(h.nombre, x)))
+                .slice(0, 8)
+                .map((x) => (
+                  <button type="button" key={x} className="opcion" onClick={() => setTexto(x)}>
+                    <Icono nombre="mas" tamano={16} grosor={3} />
+                    {x}
+                  </button>
+                ))}
+            </div>
+          </div>
+        )
+      ) : suyo ? (
         <Escoger
           suyo={suyo}
           alCambiar={(x) => setEscogido((y) => ({ ...y, ...x }))}

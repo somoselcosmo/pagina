@@ -267,8 +267,9 @@ const DE_HABITOS = [
  * Siete meses de hábitos. `como` dice cómo va hoy: 'hoy' (tres de cinco), 'todo' (todos hechos) o 'nada' (todavía no se ha usado).
  * @returns {any}
  */
-export function ejemploHabitos(hoy, { como = 'hoy' } = {}) {
-  if (como === 'nada') return { version: 1, habitos: [] };
+export function ejemploHabitos(hoy, { como = 'hoy', huecos = /** @type {any[]} */ ([]) } = {}) {
+  const con = (habitos) => ({ version: huecos.length ? 2 : 1, habitos, huecos });
+  if (como === 'nada') return con([]);
   const suerte = azar(23);
   const habitos = DE_HABITOS.map(([nombre, rato, forma, color, meta, solo, hace, parte, racha, falla, deHoy], i) => {
     const dias = {};
@@ -286,11 +287,23 @@ export function ejemploHabitos(hoy, { como = 'hoy' } = {}) {
       hasta: '', hechos: solo ? {} : dias, vistos: solo ? dias : {},
     };
   });
-  return { version: 1, habitos };
+  return con(habitos);
+}
+
+/** Lo que se está dejando: el café va por la mitad, el celular empieza, los domicilios ya quedaron sellados y la gaseosa ya se dejó. */
+export function ejemploHuecos(hoy) {
+  const hace = (...dias) => dias.map((n) => correr(hoy, -n)).sort();
+  const uno = (id, nombre, desde, caidas, lugar, x = {}) => ({ id, nombre, desde: correr(hoy, -desde), caidas: hace(...caidas), tapa: null, lugar, dejado: '', ...x });
+  return [
+    uno('hu-gaseosa', 'Gaseosa al almuerzo', 117, [114, 109, 103, 95, 81, 70], 3, { dejado: correr(hoy, -39) }),
+    uno('hu-cafe', 'Café después de las 2', 83, [82, 80, 79, 76, 73, 69, 67, 62, 58, 55, 52, 48, 45, 39, 33, 24, 19, 12], 0, { tapa: { texto: 'Un té de hierbabuena' } }),
+    uno('hu-celular', 'Celular en la cama', 20, [17, 14, 10, 5, 3], 1, { tapa: { habito: 'ha-4' } }),
+    uno('hu-domicilios', 'Pedir comida por no cocinar', 56, [51, 43, 32], 2),
+  ];
 }
 
 /** Solo el de tomar agua: con él, el agua sale en Alimentación. */
-export const habitoDelAgua = (hoy) => ({ version: 1, habitos: ejemploHabitos(hoy).habitos.filter((h) => h.solo === 'agua') });
+export const habitoDelAgua = (hoy) => ({ version: 1, habitos: ejemploHabitos(hoy).habitos.filter((h) => h.solo === 'agua'), huecos: [] });
 
 // ---------- Ánimo ----------
 

@@ -36,10 +36,29 @@ export interface Habito {
   vistos: Record<string, number>;
 }
 
+/** Algo que se quiere dejar: un hueco por donde se riega lo bueno. En la matera es una grieta. */
+export interface Hueco {
+  id: string;
+  /** Como se dice: «Café después de las 2», sin «dejar» */
+  nombre: string;
+  desde: string;
+  /** Los días en que se cayó, en orden. Un día que no está es un día sin caer */
+  caidas: string[];
+  /** Con qué se tapa: uno de los hábitos sembrados, u otra cosa. null si no se ha escogido */
+  tapa: { habito: string } | { texto: string } | null;
+  /** Cuál de las grietas de la matera es la suya, de 0 a 3 */
+  lugar: number;
+  /** El día en que pasó a lo que ya se dejó. '' si todavía se está dejando */
+  dejado: string;
+}
+
 export interface DatosHabitos {
-  version: 1;
+  /** 2 si hay algo que se esté dejando: una app de antes de eso no lo conoce, y al marcar un hábito lo borraría */
+  version: 1 | 2;
   /** En el orden en que se sembraron */
   habitos: Habito[];
+  /** En el orden en que se empezaron a dejar */
+  huecos: Hueco[];
 }
 
 export const LARGO = { nombre: 60 };

@@ -1,12 +1,12 @@
 /* Cómo se mueve la app: lo que entra, lo que sale y lo que se llena. Que se vea, que no estorbe y que se pueda apagar. */
 import { mesDe, sumarMeses } from '../../src/base/fechas.ts';
-import { ejemplo, ejemploAlmanaque, ejemploAnimo, ejemploCasa, ejemploComida, ejemploEstanteria, ejemploHabitos, habitoDelAgua, ejemploMercado, ejemploSalud, nota } from '../ejemplo.mjs';
+import { ejemplo, ejemploAlmanaque, ejemploAnimo, ejemploCasa, ejemploComida, ejemploEstanteria, ejemploHabitos, ejemploHuecos, habitoDelAgua, ejemploMercado, ejemploSalud, nota } from '../ejemplo.mjs';
 import { ALIMENTOS, arrastrar, celda, cierto, correr, guardado, HOY, igual, prueba, sembrar, texto } from './ayuda.mjs';
 
 const comida = ejemploComida(HOY, ALIMENTOS);
 const lleno = { datos: ejemplo(HOY), comida, habitos: habitoDelAgua(HOY) };
 const conMercado = { mercado: ejemploMercado(HOY) };
-const conHabitos = { habitos: ejemploHabitos(HOY) };
+const conHabitos = { habitos: ejemploHabitos(HOY, { huecos: ejemploHuecos(HOY) }) };
 const conAnimo = { animo: ejemploAnimo(HOY) };
 const conCasa = { casa: ejemploCasa(HOY) };
 const conAlmanaque = { almanaque: ejemploAlmanaque(HOY) };
@@ -917,7 +917,7 @@ async function pasearMercado({ p, tocar }, mirar) {
 }
 
 /** Una vuelta por Hábitos: se marca, se siembra, se mira cómo va cada uno y el jardín. */
-async function pasearHabitos({ p, tocar, sinHoja }, mirar) {
+async function pasearHabitos({ p, tocar, escoger, sinHoja }, mirar) {
   await mirar('Inicio');
   await p.getByRole('button', { name: /^Tomar agua/ }).tap();
   await mirar('Al sumar un vaso en Inicio');
@@ -951,6 +951,32 @@ async function pasearHabitos({ p, tocar, sinHoja }, mirar) {
   await tocar('Pausar');
   await mirar('En pausa');
   await p.keyboard.press('Escape');
+  await sinHoja();
+  await p.locator('.hu-cai').first().tap();
+  await mirar('Al caer');
+  await p.locator('.hu-renglon .h-marca').first().tap();
+  await mirar('Cómo va lo que dejo');
+  await p.locator('.hu-dia').first().tap();
+  await mirar('Al corregir un día de lo que dejo');
+  await tocar('Cambiar');
+  await mirar('Cambiar lo que dejo');
+  await tocar('Otra cosa');
+  await mirar('Otra cosa');
+  await p.keyboard.press('Escape');
+  await p.keyboard.press('Escape');
+  await sinHoja();
+  await p.locator('.hu-renglon .h-marca').last().tap();
+  await tocar('Ya lo dejé');
+  await sinHoja();
+  await mirar('Al dejarlo');
+  await tocar('Nuevo');
+  await escoger('Para dejar');
+  await mirar('Nuevo, para dejar');
+  await tocar('Fumar');
+  await mirar('Nuevo, para dejar, con algo escrito');
+  await tocar('Empezar a dejarlo');
+  await sinHoja();
+  await mirar('Al empezar a dejarlo');
   await tocar('Jardín');
   await mirar('Jardín');
   await p.locator('.h-repisa button').first().tap();

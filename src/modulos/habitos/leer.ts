@@ -2,9 +2,10 @@ import { DatosMasNuevos } from '../../base/cajon';
 import { lista, numero, objeto, repartidorDeIds, texto } from '../../base/crudo';
 import { esFecha } from '../../base/fechas';
 import { esColorFlor, esForma } from '../dibujos/Flor';
-import { MAX_META, SOLOS, TODOS_LOS_DIAS, type DatosHabitos, type Habito, type Plan, type Rato } from './tipos';
+import { conHuecos, lugarLibre } from './losHuecos';
+import { MAX_META, SOLOS, TODOS_LOS_DIAS, type DatosHabitos, type Habito, type Hueco, type Plan, type Rato } from './tipos';
 
-export type Descartados = Record<'habitos' | 'dias', number>;
+export type Descartados = Record<'habitos' | 'dias' | 'huecos', number>;
 
 const entre = (n: number, menor: number, mayor: number) => Math.min(mayor, Math.max(menor, Math.round(n)));
 
@@ -23,8 +24,8 @@ const enOrden = (l: Plan[]) => [...new Map(l.map((p) => [p.desde, p])).values()]
 
 export function leerHabitos(crudo: unknown): { datos: DatosHabitos; descartados: Descartados } {
   const d = objeto(crudo);
-  if (numero(d.version) > 1) throw new DatosMasNuevos();
-  const descartados: Descartados = { habitos: 0, dias: 0 };
+  if (numero(d.version) > 2) throw new DatosMasNuevos();
+  const descartados: Descartados = { habitos: 0, dias: 0, huecos: 0 };
   const unId = repartidorDeIds();
   /** Cuántas veces en cada día. Lo que no sea un día, o no tenga nada, no va. */
   const dias = (x: unknown): Record<string, number> => {
@@ -59,7 +60,30 @@ export function leerHabitos(crudo: unknown): { datos: DatosHabitos; descartados:
       vistos,
     });
   }
-  return { datos: { version: 1, habitos }, descartados };
+  const huecos: Hueco[] = [];
+  for (const x of lista(d.huecos)) {
+    const h = objeto(x);
+    const nombre = texto(h.nombre);
+    const dichas = lista(h.caidas);
+    const caidas = [...new Set(dichas.filter(esFecha))].sort();
+    descartados.dias += dichas.length - caidas.length;
+    const desde = esFecha(h.desde) ? h.desde : caidas[0];
+    if (!nombre || !desde) {
+      descartados.huecos++;
+      continue;
+    }
+    const suTapa = objeto(h.tapa);
+    huecos.push({
+      id: unId(h.id, `sin-id-${nombre}`),
+      nombre,
+      desde,
+      caidas,
+      tapa: texto(suTapa.habito) ? { habito: texto(suTapa.habito) } : texto(suTapa.texto) ? { texto: texto(suTapa.texto) } : null,
+      lugar: h.lugar === 0 || h.lugar === 1 || h.lugar === 2 || h.lugar === 3 ? h.lugar : lugarLibre(huecos),
+      dejado: esFecha(h.dejado) ? h.dejado : '',
+    });
+  }
+  return { datos: conHuecos({ habitos }, huecos), descartados };
 }
 
-export const estaVacio = (d: DatosHabitos) => !d.habitos.length;
+export const estaVacio = (d: DatosHabitos) => !d.habitos.length && !d.huecos.length;

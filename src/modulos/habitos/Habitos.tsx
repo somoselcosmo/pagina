@@ -10,6 +10,7 @@ import { Contexto, useDatos, type EnHabitos, type HojaHabitos, type VistaHabitos
 import { habitos } from './datos';
 import { sinCambio } from './deshacer';
 import HojaHabito from './hojas/HojaHabito';
+import HojaHueco, { HojaCambiarHueco } from './hojas/HojaHueco';
 import HojaMes from './hojas/HojaMes';
 import { HojaCambiar, HojaSembrar } from './hojas/HojaSembrar';
 import Hoy from './Hoy';
@@ -38,7 +39,8 @@ export default function Habitos({ vista: v, alCambiarVista, alSalir, anotar }: P
   const cerrar = (n: number) => setHojas((l) => l.filter((x) => x.n !== n));
   // Lo que se quitó se lleva sus hojas.
   const suyo = (id: string) => datos.habitos.find((h) => h.id === id && !h.hasta);
-  const vivas = hojas.filter(({ hoja: h }) => !('id' in h) || suyo(h.id));
+  const hueco = (id: string) => datos.huecos.find((h) => h.id === id);
+  const vivas = hojas.filter(({ hoja: h }) => !('id' in h) || (h.que === 'hueco' || h.que === 'cambiarHueco' ? hueco(h.id) : suyo(h.id)));
   if (vivas.length < hojas.length) setHojas(vivas);
 
   // Lo que se acaba de sembrar queda pintado un momento.
@@ -56,7 +58,8 @@ export default function Habitos({ vista: v, alCambiarVista, alSalir, anotar }: P
       return (aviso ? guardarUno : guardar)(
         async () => {
           await habitos.cambiar((d) => (despues = hacer((antes = d))));
-          const nuevos = despues.habitos.filter((h) => !antes.habitos.some((x) => x.id === h.id));
+          const habia = new Set([...antes.habitos, ...antes.huecos].map((h) => h.id));
+          const nuevos = [...despues.habitos, ...despues.huecos].filter((h) => !habia.has(h.id));
           if (nuevos.length) setRecien(new Set(nuevos.map((h) => h.id)));
         },
         aviso ? { texto: aviso, deshacer: () => habitos.cambiar((d) => sinCambio(d, antes, despues)) } : undefined,
@@ -94,9 +97,11 @@ export default function Habitos({ vista: v, alCambiarVista, alSalir, anotar }: P
       />
       {vivas.map(({ n, hoja: h }) => {
         const alCerrar = () => cerrar(n);
-        if (h.que === 'sembrar') return <HojaSembrar key={n} texto={h.texto} alCerrar={alCerrar} />;
+        if (h.que === 'sembrar') return <HojaSembrar key={n} texto={h.texto} modo={h.modo} alCerrar={alCerrar} />;
         if (h.que === 'mes') return <HojaMes key={n} mes={h.mes} alCerrar={alCerrar} />;
         if (h.que === 'cambiar') return <HojaCambiar key={n} h={suyo(h.id)!} alCerrar={alCerrar} />;
+        if (h.que === 'hueco') return <HojaHueco key={n} h={hueco(h.id)!} alCerrar={alCerrar} />;
+        if (h.que === 'cambiarHueco') return <HojaCambiarHueco key={n} h={hueco(h.id)!} alCerrar={alCerrar} />;
         return <HojaHabito key={n} h={suyo(h.id)!} alCerrar={alCerrar} />;
       })}
     </Contexto>

@@ -19,10 +19,11 @@ export const ficha: Ficha<DatosHabitos, Descartados> = {
     'Lo tocas y ya: se marca también desde Inicio, sin entrar',
     'Si fallas un día, la racha te espera. Solo vuelve a empezar si fallas dos seguidos',
     'El agua se marca aquí o en Alimentación, el ejercicio aquí o en Salud, y los gastos de Finanzas se marcan solos',
+    'Los malos hábitos son grietas por donde se riega: marcas solo si caes, y los días sin caer las sellan',
     'Cada mes siembras una matera, y la anterior queda en tu repisa',
   ],
   guarda:
-    'Tus hábitos y los días en que los cumples. Si siembras el de tomar agua y tienes Alimentación, los vasos se anotan allá, y aquí se mira y se guarda cuántos van cada día. Lo mismo con los de hacer ejercicio y Salud: quedan anotados allá, y aquí se mira qué días los hiciste. Si pones el de tus gastos, mira si ese día anotaste algo en Finanzas, sin mirar cuánto. Nada de eso sale de tu celular.',
+    'Tus hábitos y los días en que los cumples. Lo que quieres dejar y los días en que caes, que ningún otro módulo puede ver. Si siembras el de tomar agua y tienes Alimentación, los vasos se anotan allá, y aquí se mira y se guarda cuántos van cada día. Lo mismo con los de hacer ejercicio y Salud: quedan anotados allá, y aquí se mira qué días los hiciste. Si pones el de tus gastos, mira si ese día anotaste algo en Finanzas, sin mirar cuánto. Nada de eso sale de tu celular.',
   anota: 'Un hábito nuevo',
   sello: 'florecida',
 
@@ -40,10 +41,10 @@ export const ficha: Ficha<DatosHabitos, Descartados> = {
   comparte,
 
   juntar,
-  loNuevo: ({ nuevos }) => enPartes(nuevos as Record<'habitos' | 'dias', number>),
+  loNuevo: ({ nuevos }) => enPartes(nuevos as Record<'habitos' | 'dias' | 'huecos', number>),
   loDanado: enPartes,
   filas: filasTotales,
-  cuanto: (d) => cuantos(d.habitos.length, 'hábito', 'hábitos'),
+  cuanto: (d) => (d.habitos.length || !d.huecos.length ? cuantos(d.habitos.length, 'hábito', 'hábitos') : cuantos(d.huecos.length, 'mal hábito por dejar', 'malos hábitos por dejar')),
   enUnaLinea: (d) => mayuscula(enLista(loQueHay(d))),
   ver: 'Ver mis hábitos',
 

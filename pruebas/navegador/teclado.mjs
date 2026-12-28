@@ -5,13 +5,13 @@
  *   iPhone: la página sigue igual de alta, solo cambia la parte que se ve, y a veces se corre.
  * Se prueba cada campo de cada hoja. En Alimentación, que es Avocado tal cual, se cuidan los botones.
  */
-import { ejemploAlmanaque, ejemploAnimo, ejemploCasa, ejemploComida, ejemploCompleto, ejemploEstanteria, ejemploHabitos, ejemploMercado, ejemploSalud } from '../ejemplo.mjs';
+import { ejemploAlmanaque, ejemploAnimo, ejemploCasa, ejemploComida, ejemploCompleto, ejemploEstanteria, ejemploHabitos, ejemploHuecos, ejemploMercado, ejemploSalud } from '../ejemplo.mjs';
 import { ALIMENTOS, cierto, correr, HOY, igual, prueba } from './ayuda.mjs';
 
 const datos = ejemploCompleto(HOY);
 const comida = ejemploComida(HOY, ALIMENTOS);
 const conMercado = { datos, mercado: ejemploMercado(HOY, { lista: 'tienda' }) };
-const conHabitos = { datos, habitos: ejemploHabitos(HOY) };
+const conHabitos = { datos, habitos: ejemploHabitos(HOY, { huecos: ejemploHuecos(HOY) }) };
 const conAnimo = { datos, animo: ejemploAnimo(HOY) };
 const conCasa = { datos, casa: ejemploCasa(HOY) };
 const conAlmanaque = { datos, almanaque: ejemploAlmanaque(HOY) };
@@ -378,8 +378,30 @@ async function habitos(t, c) {
   await campos('Cambiar');
   await cerrarUna();
   await cerrar();
+  await ir('Nuevo');
+  await t.escoger('Para dejar');
+  await campos('Nuevo, para dejar');
+  const malo = p.getByRole('textbox', { name: 'Qué quieres dejar' });
+  await malo.tap();
+  await abrirTeclado(p, c);
+  await malo.pressSequentially('dejar de trasnochar');
+  await p.waitForTimeout(120);
+  cierto(
+    await p.evaluate(() => {
+      const [queda, cuerpo, pie] = ['.h-queda', '.hoja-cuerpo', '.hoja-pie'].map((x) => document.querySelector(`.hoja ${x}`).getBoundingClientRect());
+      return queda.top >= cuerpo.top - 1 && queda.bottom <= pie.top + 1;
+    }),
+    'al escribir algo para dejar no se ve cómo va a quedar',
+  );
+  await cerrarTeclado(p, c);
+  await cerrar();
+  await p.locator('.hu-renglon .h-marca').first().tap();
+  await tocar('Cambiar');
+  await campos('Cambiar lo que dejo');
+  await cerrarUna();
+  await cerrar();
   cierto(await p.locator('.barra-abajo').isVisible(), 'la barra de abajo no volvió');
-  terminar(2);
+  terminar(5);
 }
 
 async function animo(t, c) {

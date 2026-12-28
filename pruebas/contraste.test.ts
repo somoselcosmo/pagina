@@ -134,13 +134,16 @@ for (const [tema, colores] of [['claro', moraClaro], ['oscuro', moraOscuro]] as 
 
 // ---------- Hábitos ----------
 
-const FORMAS_HABITOS: Pares = [['vivo', 'panel'], ['principal', 'linea-fuerte'], ['f-vivo', 'f-pista'], ['f-tinta', 'f-claro'], ['f-tinta', 'f-hondo'], ['peligro', 'panel-suave']];
+const FORMAS_HABITOS: Pares = [['vivo', 'panel'], ['principal', 'linea-fuerte'], ['f-vivo', 'f-pista'], ['f-tinta', 'f-claro'], ['f-tinta', 'f-hondo'], ['peligro', 'panel-suave'],
+  // Lo que se está dejando
+  ['oro', 'panel'], ['oro', 'panel-suave'], ['f-oro', 'f-claro'], ['f-oro', 'f-hondo'], ['agua', 'panel']];
+const TEXTOS_HABITOS: Pares = [['agua-texto', 'panel'], ['agua-texto', 'fondo'], ['agua-texto', 'agua-suave'], ['texto', 'agua-suave'], ['panel', 'agua-texto']];
 const barroClaro = { ...claro, ...bloque(deHabitos, '.modulo-habitos {'), ...bloque(deLaMatera, '.matera {') };
 const barroOscuro = {
   ...barroClaro, ...oscuro, ...bloque(deHabitos, ":root[data-tema='oscuro'] .modulo-habitos {"), ...bloque(deLaMatera, ":root[data-tema='oscuro'] :where(.matera) {"),
 };
 for (const [tema, colores, hoja] of [['claro', barroClaro, enClaro], ['oscuro', barroOscuro, enOscuro]] as const) {
-  medir(`Hábitos, ${tema}`, colores, TEXTOS, [...FORMAS, ...FORMAS_HABITOS]);
+  medir(`Hábitos, ${tema}`, colores, [...TEXTOS, ...TEXTOS_HABITOS], [...FORMAS, ...FORMAS_HABITOS]);
   it.each(COLORES)(`en ${tema}, en un redondel de color %s se ve cuánto lleva`, (color) => {
     const c = bloque(hoja, `[data-color='${color}']`);
     for (const fondo of [colores.panel, c.cs]) expect(contraste(c.c, fondo), fondo).toBeGreaterThanOrEqual(3);

@@ -3,7 +3,7 @@
  * con datos exagerados. Busca cosas que se salen, textos cortados, botones muy pequeños
  * para el dedo y botones tapados. De Alimentación solo va la Cocina: las demás son las de Avocado.
  */
-import { comoAvocado, ejemplo, ejemploAlmanaque, ejemploAnimo, ejemploCasa, ejemploComida, ejemploCompleto, ejemploEstanteria, ejemploHabitos, ejemploMercado, ejemploSalud, marcaDe, nota } from '../ejemplo.mjs';
+import { comoAvocado, ejemplo, ejemploAlmanaque, ejemploAnimo, ejemploCasa, ejemploComida, ejemploCompleto, ejemploEstanteria, ejemploHabitos, ejemploHuecos, ejemploMercado, ejemploSalud, marcaDe, nota } from '../ejemplo.mjs';
 import { sumarDias } from '../../src/base/fechas.ts';
 import { ALIMENTOS, correr, HOY, prueba } from './ayuda.mjs';
 
@@ -11,7 +11,7 @@ const sencillo = ejemplo(HOY);
 const completo = ejemploCompleto(HOY, 2_600_000);
 const comida = ejemploComida(HOY, ALIMENTOS);
 const mercado = ejemploMercado(HOY, { lista: 'tienda' });
-const habitos = ejemploHabitos(HOY);
+const habitos = ejemploHabitos(HOY, { huecos: ejemploHuecos(HOY) });
 const animo = ejemploAnimo(HOY, { deHoy: ['ventarron'] });
 const casa = ejemploCasa(HOY);
 const almanaque = ejemploAlmanaque(HOY);
@@ -91,6 +91,10 @@ function habitosExagerados() {
   const largo = 'Supercalifragilisticoespialidosamentedeliciosoconquesoyarroz';
   const frase = 'Hacer los ejercicios de la espalda que me mandó la terapeuta';
   const [cama, , agua] = d.habitos;
+  // Las cuatro grietas ocupadas, y por tres se riega hoy. Por la otra, al tocar «Caí».
+  d.huecos = [largo, `${frase}s`.slice(0, 60), 'Fumar', 'Comprar por comprar'].map((nombre, i) => ({ id: `gh-${i}`, nombre, desde: '2017-01-02', caidas: [...ejemploHuecos(HOY)[i].caidas, ...(i ? [HOY] : [])], tapa: i ? { texto: largo } : { habito: 'g-1' }, lugar: i, dejado: '' }));
+  d.huecos.push({ ...d.huecos[0], id: 'gh-9', dejado: '2024-02-29', caidas: ['2020-02-29'] });
+  d.version = 2;
   const otro = (id, nombre, de, plan, mas) => ({ ...structuredClone(de), id, nombre, planes: [{ ...de.planes[0], ...plan }], ...mas });
   // Diez años de lo mismo: la repisa se llena.
   const siempre = Object.fromEntries(Array.from({ length: 3650 }, (_, i) => [new Date(Date.parse(HOY) - i * 86_400_000).toISOString().slice(0, 10), 30]));
@@ -718,6 +722,33 @@ async function deHabitos(t, letra) {
     await cerrarUna();
     await cerrar();
   }
+  await p.locator('.hu-renglon .hu-cai').first().tap();
+  await p.locator('.aviso').waitFor();
+  await p.locator('.aviso').waitFor({ state: 'detached', timeout: 12_000 });
+  await mirar('Hoy, al caer');
+  for (const cual of ['first', 'last']) {
+    await p.locator('.hu-renglon .h-marca')[cual]().tap();
+    await mirar(`Lo que dejo (${cual})`);
+    await p.locator('.hu-dia').first().tap();
+    await tocar('Mes anterior');
+    await mirar(`Lo que dejo, otro mes (${cual})`);
+    await tocar('Cambiar');
+    await mirar(`Cambiar lo que dejo (${cual})`);
+    await tocar('Otra cosa');
+    await mirar(`Cambiar lo que dejo, con otra cosa (${cual})`);
+    await cerrarUna();
+    await cerrar();
+  }
+  await ir('Nuevo');
+  await t.escoger('Para dejar');
+  await mirar('Nuevo, para dejar');
+  if (await p.getByRole('textbox', { name: 'Qué quieres dejar' }).isEnabled()) {
+    await p.getByRole('textbox', { name: 'Qué quieres dejar' }).fill('Dejar de comer tanto Supercalifragilisticoespialidoso por la noche');
+    await mirar('Nuevo, para dejar, con algo escrito');
+  }
+  await t.escoger('Para sembrar');
+  if (await p.getByRole('textbox', { name: 'Qué quieres hacer' }).inputValue()) await mirar('Nuevo, si parece algo para dejar');
+  await cerrar();
   await ir('Nuevo');
   await mirar('Nuevo');
   const campo = p.getByRole('textbox', { name: 'Qué quieres hacer' });
@@ -731,6 +762,12 @@ async function deHabitos(t, letra) {
   await subir();
   await p.locator('.h-repisa button').first().tap();
   await mirar('Una matera de la repisa');
+  await cerrar();
+  await p.locator('.h-lista .h-marca').first().tap();
+  await mirar('Lo que ya dejé');
+  await tocar('Cambiar');
+  await mirar('Cambiar lo que ya dejé');
+  await cerrarUna();
   await cerrar();
   const deAntes = p.getByRole('button', { name: 'Ver las de antes' });
   if (await deAntes.count()) {

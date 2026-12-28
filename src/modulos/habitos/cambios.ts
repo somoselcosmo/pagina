@@ -3,7 +3,8 @@ import { nuevoId } from '../../base/formato';
 import { poner, quitar } from '../../base/listas';
 import { cuantoLleva, cumplido, planActual } from './cuentas';
 import { elDe } from './ejercicio';
-import type { DatosHabitos, Habito, Plan, Solo } from './tipos';
+import { conHuecos, lugarLibre } from './losHuecos';
+import type { DatosHabitos, Habito, Hueco, Plan, Solo } from './tipos';
 
 /** Cada cambio devuelve otros datos: los de antes quedan iguales, para poder deshacer. */
 
@@ -86,3 +87,32 @@ export function tocar(d: DatosHabitos, id: string, fecha: string): DatosHabitos 
   const h = d.habitos.find((x) => x.id === id);
   return h ? sumar(d, id, fecha, cumplido(h, fecha) ? -1 : 1) : d;
 }
+
+// ---------- Lo que se está dejando ----------
+
+const cambiarHuecos = (d: DatosHabitos, hacer: (l: Hueco[]) => Hueco[]) => conHuecos(d, hacer(d.huecos));
+const cambiarHueco = (d: DatosHabitos, id: string, hacer: (h: Hueco) => Hueco) => cambiarHuecos(d, (l) => l.map((h) => (h.id === id ? hacer(h) : h)));
+
+export const nuevoHueco = (suyo: Pick<Hueco, 'nombre' | 'tapa'>, hoy: string): Omit<Hueco, 'lugar'> => ({ id: nuevoId(), ...suyo, desde: hoy, caidas: [], dejado: '' });
+
+/** Empieza a dejar algo: se abre su grieta en la matera. */
+export const dejar = (d: DatosHabitos, h: Omit<Hueco, 'lugar'>) => cambiarHuecos(d, (l) => poner(l, { ...h, lugar: lugarLibre(l) }));
+
+/** Ese día cayó, o no. */
+export const caer = (d: DatosHabitos, id: string, fecha: string, si: boolean) =>
+  cambiarHueco(d, id, (h) => (h.caidas.includes(fecha) === si ? h : { ...h, caidas: si ? [...h.caidas, fecha].sort() : h.caidas.filter((f) => f !== fecha) }));
+
+export const corregirHueco = (d: DatosHabitos, id: string, suyo: Pick<Hueco, 'nombre' | 'tapa'>) => cambiarHueco(d, id, (h) => ({ ...h, ...suyo }));
+
+/** Se va del todo, también de las materas de la repisa. */
+export const quitarHueco = (d: DatosHabitos, id: string) => cambiarHuecos(d, (l) => quitar(l, id));
+
+/** Quedó sellado: sale de la lista, y su cicatriz se queda en la matera. */
+export const yaLoDeje = (d: DatosHabitos, id: string, hoy: string) => cambiarHueco(d, id, (h) => ({ ...h, dejado: hoy }));
+
+/** Volvió a pasar: vuelve a la lista. Si su sitio ya es de otro, toma uno libre. */
+export const volverADejar = (d: DatosHabitos, id: string) =>
+  cambiarHuecos(d, (l) => {
+    const otros = l.filter((h) => h.id !== id);
+    return l.map((h) => (h.id !== id ? h : { ...h, dejado: '', lugar: otros.some((x) => !x.dejado && x.lugar === h.lugar) ? lugarLibre(otros) : h.lugar }));
+  });

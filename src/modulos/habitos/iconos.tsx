@@ -92,6 +92,31 @@ export function cualIcono(nombre: string): Cual {
   return POR_PALABRA.find(([, palabras]) => palabras.test(n))?.[0] ?? 'flor';
 }
 
+/** Lo que se suele dejar y no es algo que se quiera hacer. Lo demás lleva el de siempre. */
+const DE_DEJAR: readonly (readonly [RegExp, ReactNode])[] = [
+  [/fum|cigarr|vape/, <path d="M3 15.5h12.5v3.4H3zM15.5 15.5H21v3.4h-5.5M18.5 12.5c0-2-2.5-2-2.5-4.2 0-1.8 1.6-2.2 1.6-4M21 12.5c0-1.6-.8-2.3-1.6-3" />],
+  [/gaseosa|cerveza|trago|alcohol|licor|guaro|energizante|\bron\b|vino/, <path d="M6 8h12l-1.3 12.5H7.3zM6.6 13h10.8M11.5 8l1.6-5H16" />],
+  [
+    /alarma|despertador|llegar tarde/,
+    <>
+      <circle cx="12" cy="13.2" r="7.2" />
+      <path d="M12 9.2v4.3l2.7 1.7M4 6.6 7 4M20 6.6 17 4" />
+    </>,
+  ],
+];
+
+/** El de algo que se está dejando. */
+export function IconoDeHueco({ nombre }: { nombre: string }) {
+  const n = sinTildes(nombre);
+  const suyo = DE_DEJAR.find(([palabras]) => palabras.test(n))?.[1];
+  if (suyo) return <Icono>{suyo}</Icono>;
+  if (/trasnoch|desvel/.test(n)) return <Icono nombre="luna" />;
+  if (/compra|antojo|apostar|apuesta/.test(n)) return <Icono nombre="billete" />;
+  const cual = cualIcono(nombre);
+  // Una flor es de lo que se siembra. Y «uñas», sin tildes, no es comida.
+  return cual === 'flor' || /uñas/i.test(nombre) ? <Icono>{PROPIOS.sin}</Icono> : <IconoHabito nombre={nombre} />;
+}
+
 export function IconoHabito({ nombre }: { nombre: string }) {
   const cual = cualIcono(nombre);
   return Object.hasOwn(PROPIOS, cual) ? <Icono>{PROPIOS[cual as keyof typeof PROPIOS]}</Icono> : <Icono nombre={cual as NombreIcono} />;

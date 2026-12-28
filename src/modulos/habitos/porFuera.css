@@ -15,6 +15,11 @@
   --principal-suave: #fbe3d5;
   --vivo: #b9541f;
   --segmento: #ffffff;
+  --agua: #3b8fc4;
+  --agua-texto: #1f658f;
+  --agua-suave: #e2f0f9;
+  --oro: #a8720a;
+  --oro-claro: #f2c14e;
 
   color: var(--texto);
 }
@@ -34,4 +39,9 @@
   --principal-suave: #4a2e1f;
   --vivo: #f4a87e;
   --segmento: #5f4535;
+  --agua: #6db9e6;
+  --agua-texto: #9ad2f3;
+  --agua-suave: #213746;
+  --oro: #c98a12;
+  --oro-claro: #ffd76a;
 }

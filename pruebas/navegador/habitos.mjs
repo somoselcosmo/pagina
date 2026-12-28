@@ -1,7 +1,7 @@
 /* Hábitos en un celular simulado: sembrar, marcar, las rachas, el jardín, y lo que mira en Alimentación y en Finanzas. */
 import { readFile } from 'node:fs/promises';
 import { sumarDias } from '../../src/base/fechas.ts';
-import { ejemplo, ejemploComida, ejemploHabitos } from '../ejemplo.mjs';
+import { ejemplo, ejemploComida, ejemploHabitos, ejemploHuecos } from '../ejemplo.mjs';
 import { ALIMENTOS, celda, cierto, correr, dice, enFecha, guardado, HOY, igual, paraHoy, prueba, sembrar, texto } from './ayuda.mjs';
 
 const habitos = (como) => ejemploHabitos(HOY, { como });
@@ -509,6 +509,198 @@ prueba('lo de otro celular se junta sin repetir nada', { ...enFecha(VIERNES), ha
   igual(l.map((h) => h.nombre), ['Tender la cama', 'Caminar 20 minutos', 'Tomar agua', 'Anotar mis gastos', 'Leer 20 minutos', 'Regar las matas']);
   igual([l[4].hechos[hace], l[5].hechos], [1, { '2026-10-02': 1 }]);
   igual(l[0], ejemploHabitos(VIERNES).habitos[0]);
+});
+
+const huecos = async (p) => (await guardado(p, 'habitos')).huecos;
+const elHueco = (p, nombre) => p.locator('.hu-renglon').filter({ hasText: nombre });
+const cai = (p, nombre) => p.getByRole('button', { name: `Hoy caí: ${nombre}`, exact: true });
+const grietas = (p) => p.locator('.contenido .h-frente [data-grieta]');
+const seRiega = (p) => p.locator('.contenido .h-frente .f-riega');
+const conHuecos = { ...enFecha(VIERNES), habitos: ejemploHabitos(VIERNES, { huecos: ejemploHuecos(VIERNES) }) };
+
+prueba('para dejar: la invitación, se escribe como se dice, y si se cae se riega', { ...enFecha(VIERNES), habitos: ejemploHabitos(VIERNES) }, async ({ p, tocar, aviso, sinHoja, boton }) => {
+  await tocar('Abrir Hábitos');
+  igual(await grietas(p).count(), 0);
+  igual(await p.locator('.hu-dice').count(), 0);
+  await tocar('Tapar un hueco');
+  await p.getByRole('heading', { name: '¿Qué quieres dejar?' }).waitFor();
+  igual(await boton('Empezar a dejarlo').isDisabled(), true);
+  const malo = p.getByRole('textbox', { name: 'Qué quieres dejar' });
+  await malo.fill('Quiero dejar de');
+  igual(await boton('Empezar a dejarlo').isDisabled(), true, 'todavía no ha dicho qué');
+  await malo.fill('Quiero dejar de fumar');
+  await dice(p.locator('.h-queda'), 'Fumar Empiezas hoy. Marcas solo si caes');
+  await tocar('Leer 20 minutos');
+  // Tres toques seguidos lo agregan una sola vez.
+  await boton('Empezar a dejarlo').evaluate((b) => (b.click(), b.click(), b.click()));
+  await sinHoja();
+  await dice(elHueco(p, 'Fumar').locator('.fila-nota'), 'Empiezas hoy');
+  igual([await grietas(p).count(), await p.locator('.hu-primero').count(), await texto(p.locator('.hu-dice'))], [1, 0, 'Hoy no se riega']);
+  const antes = await lista(p);
+  await cai(p, 'Fumar').tap();
+  await aviso('Anotado. Lo demás que llevas sigue ahí');
+  await dice(elHueco(p, 'Fumar').locator('.fila-nota'), 'Caíste hoy. Mañana es otro día');
+  await dice(p.locator('.hu-dice'), 'Se riega por un hueco');
+  await seRiega(p).waitFor();
+  const [h, ...mas] = await huecos(p);
+  igual([mas.length, h.nombre, h.desde, h.caidas, h.tapa, h.lugar, h.dejado], [0, 'Fumar', VIERNES, [VIERNES], { habito: 'ha-4' }, 0, '']);
+  igual([(await guardado(p, 'habitos')).version, await lista(p)], [2, antes], 'caer cambió lo de los hábitos');
+  await tocar('Deshacer');
+  await dice(elHueco(p, 'Fumar').locator('.fila-nota'), 'Empiezas hoy');
+  igual([(await huecos(p))[0].caidas, await seRiega(p).count()], [[], 0]);
+  // Otro toque también lo quita.
+  await cai(p, 'Fumar').tap();
+  await seRiega(p).waitFor();
+  await cai(p, 'Fumar').tap();
+  await dice(p.locator('.hu-dice'), 'Hoy no se riega');
+  igual((await huecos(p))[0].caidas, []);
+});
+
+prueba('para dejar: «Ahora no» no vuelve a salir, y en «Nuevo» se puede igual', { ...enFecha(VIERNES), habitos: ejemploHabitos(VIERNES) }, async ({ p, tocar, escoger, boton, sinHoja }) => {
+  await tocar('Abrir Hábitos');
+  await tocar('Ahora no');
+  igual(await p.locator('.hu-primero').count(), 0);
+  await p.reload();
+  await tocar('Abrir Hábitos');
+  await frente(p).waitFor();
+  igual(await p.locator('.hu-primero').count(), 0);
+  // Si en lo de sembrar se escribe algo para dejar, la app lo ofrece pasar.
+  await tocar('Nuevo');
+  await campo(p).fill('Leer sin afán');
+  igual(await p.locator('.hu-pasalo').count(), 0);
+  await campo(p).fill('no comer dulces');
+  await tocar(/^Eso parece algo para dejar/);
+  await dice(p.locator('.h-queda .fila-titulo'), 'Comer dulces');
+  await escoger('Para sembrar');
+  await dice(p.locator('.h-queda .fila-titulo'), 'No comer dulces');
+  await escoger('Para dejar');
+  await tocar('Empezar a dejarlo');
+  await sinHoja();
+  // El mismo no va dos veces.
+  await tocar('Nuevo');
+  await escoger('Para dejar');
+  await p.getByRole('textbox', { name: 'Qué quieres dejar' }).fill('Dejar de comer dulces');
+  await p.getByText('Ese ya lo estás dejando:').waitFor();
+  igual(await boton('Empezar a dejarlo').isDisabled(), true);
+  for (const x of ['Gaseosa', 'Fumar', 'Trasnochar']) {
+    await p.getByRole('textbox', { name: 'Qué quieres dejar' }).fill(x);
+    await tocar('Empezar a dejarlo');
+    await sinHoja();
+    await tocar('Nuevo');
+    await escoger('Para dejar');
+  }
+  await p.getByText('Ya estás dejando 4 cosas a la vez.').waitFor();
+  igual(await p.getByRole('textbox', { name: 'Qué quieres dejar' }).isDisabled(), true);
+  igual((await huecos(p)).map((h) => h.lugar), [0, 1, 2, 3]);
+});
+
+prueba('para dejar: cómo va cada uno, se corrige un día, se cambia y se quita', conHuecos, async ({ p, tocar, aviso, sinHoja, atras }) => {
+  await tocar('Abrir Hábitos');
+  igual(await p.locator('.hu-renglon .fila-nota').allInnerTexts(), ['12 días sin caer', '3 días sin caer', '32 días sin caer. ¡Sellado!']);
+  await tocar(/^Ver Café después de las 2/);
+  const hoja = p.locator('.hu-hoja');
+  await dice(hoja.locator('.h-rachas'), '12 días sin caer 12 lo más largo');
+  await dice(hoja.locator('.hu-sellando b'), '27 de 30 días sellados.');
+  await dice(hoja.locator('.hu-tapa .fila-titulo'), 'Un té de hierbabuena');
+  await dice(hoja.locator('.h-mes-cabeza h3'), /: caí 3 días$/);
+  await tocar('20 de diciembre: sin caer');
+  await dice(hoja.locator('.h-mes-cabeza h3'), /: caí 4 días$/);
+  await dice(hoja.locator('.h-rachas'), '5 días sin caer 8 lo más largo');
+  await dice(hoja.locator('.hu-sellando b'), '26 de 30 días sellados.');
+  await tocar('20 de diciembre: caí');
+  await dice(hoja.locator('.hu-sellando b'), '27 de 30 días sellados.');
+  await tocar('Hoy caí');
+  await dice(hoja.locator('.h-rachas'), '0 días sin caer 11 lo más largo');
+  await tocar('Hoy caí');
+  await dice(hoja.locator('.h-rachas'), '12 días sin caer 12 lo más largo');
+  // Cambiarle el nombre y con qué se tapa.
+  await tocar('Cambiar');
+  await p.getByLabel('Lo que estás dejando').fill('Tinto de noche');
+  await tocar('Tomar agua');
+  await tocar('Guardar');
+  await dice(hoja.locator('h2').first(), 'Tinto de noche');
+  await dice(hoja.locator('.hu-tapa .fila-titulo'), 'Tomar agua');
+  igual((await huecos(p)).find((h) => h.id === 'hu-cafe').tapa, { habito: 'ha-2' });
+  await tocar('Cambiar');
+  await tocar('Quitarlo de lo que dejo');
+  await aviso('Quitaste Tinto de noche');
+  await sinHoja();
+  igual([await p.locator('.hu-renglon').count(), await grietas(p).count()], [2, 3]);
+  await tocar('Deshacer');
+  await elHueco(p, 'Tinto de noche').waitFor();
+  igual((await huecos(p)).map((h) => h.id), ['hu-gaseosa', 'hu-cafe', 'hu-celular', 'hu-domicilios']);
+  // «Atrás» cierra la hoja, no se sale de Hábitos.
+  await tocar(/^Ver Celular en la cama/);
+  await dice(hoja.locator('.hu-tapa .fila-titulo'), 'Leer 20 minutos');
+  await atras();
+  await sinHoja();
+  await frente(p).waitFor();
+});
+
+prueba('para dejar: al quedar sellado pasa al Jardín, y puede volver', conHuecos, async ({ p, tocar, aviso, sinHoja }) => {
+  await tocar('Abrir Hábitos');
+  await tocar(/^Ver Pedir comida/);
+  await p.getByText('Quedó sellado: 30 días seguidos sin caer.').waitFor();
+  await tocar('Ya lo dejé');
+  await aviso('Quedó en tu Jardín, en lo que ya dejaste');
+  await sinHoja();
+  igual([await p.locator('.hu-renglon').count(), await grietas(p).count()], [2, 4], 'la cicatriz se queda en la matera');
+  await tocar('Jardín');
+  await p.getByText('Se ha regado 8 días. En noviembre fueron 8.').waitFor();
+  igual(await p.locator('.h-lista .fila-texto').allInnerTexts(), ['Gaseosa al almuerzo\nEl 16 de noviembre', 'Pedir comida por no cocinar\nDesde hoy']);
+  // Las materas de antes guardan sus grietas.
+  const noviembre = p.locator('.h-repisa button').first();
+  igual(await noviembre.locator('[data-grieta]').count(), 3);
+  await noviembre.tap();
+  await p.getByRole('heading', { name: 'Lo que estaba dejando' }).waitFor();
+  await p.getByText('Caí 5 de 30 días').waitFor();
+  await p.keyboard.press('Escape');
+  await sinHoja();
+  await tocar(/^Pedir comida por no cocinar/);
+  igual(await p.locator('.hu-hoja .h-rachas b').allInnerTexts(), ['56', '3']);
+  await tocar('Volvió a pasar');
+  await aviso('Pedir comida por no cocinar vuelve a la lista');
+  await sinHoja();
+  igual(await p.locator('.h-lista .fila-texto').count(), 1);
+  await tocar('Volver a hoy');
+  await dice(elHueco(p, 'Pedir comida').locator('.fila-nota'), '32 días sin caer. ¡Sellado!');
+});
+
+prueba('para dejar: un día de esta semana se corrige, y en Inicio se riega sin decir con qué', conHuecos, async ({ p, tocar }) => {
+  await tocar('Abrir Hábitos');
+  const martes = p.getByRole('button', { name: /^Martes:/ });
+  igual((await martes.getAttribute('aria-label')).endsWith(', y caíste en 1'), true);
+  await martes.tap();
+  await dice(p.locator('.hu-dice'), 'Se regó por un hueco');
+  igual(await p.locator('.hu-renglon .fila-nota').allInnerTexts(), ['Ese día no caíste', 'Ese día caíste', 'Ese día no caíste']);
+  await tocar('Ese día caí: Celular en la cama');
+  await dice(p.locator('.hu-dice'), 'No se regó');
+  igual((await martes.getAttribute('aria-label')).includes('caíste'), false);
+  await tocar('Volver a hoy');
+  await cai(p, 'Celular en la cama').tap();
+  await tocar('Volver a Inicio');
+  const suya = celda(p, 'habitos');
+  await suya.locator('.f-riega').waitFor();
+  igual(await suya.locator('[data-grieta]').count(), 4);
+  await dice(suya, 'Hábitos 3 de 5');
+  cierto(!/celular|café|caí|deja/i.test(await p.locator('.app').innerText()), 'Inicio dice algo de lo que se está dejando');
+});
+
+prueba('para dejar: sin ningún hábito sembrado, la matera sale igual', { ...enFecha(VIERNES), habitos: ejemploHabitos(VIERNES, { como: 'nada' }) }, async ({ p, tocar, escoger, sinHoja }) => {
+  await tocar('Abrir Hábitos');
+  await tocar('Nuevo');
+  await escoger('Para dejar');
+  await tocar('Celular en la cama');
+  igual(await p.locator('.hu-conque button').allInnerTexts(), ['Otra cosa']);
+  await tocar('Otra cosa');
+  await p.getByLabel('Qué harías').fill('  Respirar un minuto ');
+  await tocar('Empezar a dejarlo');
+  await sinHoja();
+  await dice(elHueco(p, 'Celular en la cama').locator('.fila-nota'), 'Empiezas hoy');
+  igual((await huecos(p))[0].tapa, { texto: 'Respirar un minuto' });
+  igual(await grietas(p).count(), 1);
+  await tocar('Volver a Inicio');
+  await dice(celda(p, 'habitos'), 'Hábitos Hoy, sin afán');
 });
 
 await correr();

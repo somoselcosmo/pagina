@@ -1,13 +1,13 @@
 /* Agregar y quitar módulos, guardar una copia, traer datos y devolverse. */
 import { readFile } from 'node:fs/promises';
-import { comoAvocado, ejemplo, ejemploAlmanaque, ejemploAnimo, ejemploCasa, ejemploComida, ejemploCompleto, ejemploEstanteria, ejemploHabitos, ejemploMercado, ejemploSalud } from '../ejemplo.mjs';
+import { comoAvocado, ejemplo, ejemploAlmanaque, ejemploAnimo, ejemploCasa, ejemploComida, ejemploCompleto, ejemploEstanteria, ejemploHabitos, ejemploHuecos, ejemploMercado, ejemploSalud } from '../ejemplo.mjs';
 import { ALIMENTOS, celda, cierto, correr, dice, guardado, HOY, igual, prueba, texto } from './ayuda.mjs';
 
 /** Como lo guarda Mis Finanzas, y como lo guardaba esta app hasta la versión 0.6.0. */
 const datos = ejemplo(HOY);
 const comida = ejemploComida(HOY, ALIMENTOS);
 const mercado = ejemploMercado(HOY);
-const habitos = ejemploHabitos(HOY);
+const habitos = ejemploHabitos(HOY, { huecos: ejemploHuecos(HOY) });
 const animo = ejemploAnimo(HOY, { escritos: [{ id: HOY, texto: 'Lo que conté en el diario' }] });
 const casa = ejemploCasa(HOY);
 const almanaque = ejemploAlmanaque(HOY);

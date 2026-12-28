@@ -88,6 +88,54 @@ function Tallo({ x, y, cual }: { x: number; y: number; cual: number }) {
   );
 }
 
+// ---------- Las grietas ----------
+
+/** Algo que se está dejando: una grieta que los días sin caer van sellando, y por donde se riega si se cae. */
+export interface EnGrieta {
+  id: string;
+  /** Cuál de los cuatro sitios */
+  lugar: number;
+  /** Qué tanto está sellada, de 0 a 1 */
+  sello: number;
+  abierta?: boolean;
+}
+
+/** Por dónde va cada una, por dónde sale el agua y a dónde cae. Ninguna le pasa por la cara. */
+const GRIETAS = [
+  { d: 'M203 245l-8 12 9 10-8 12 7 11-5 12', agua: 'M203 283C232 282 254 312 258 380', charco: 258 },
+  { d: 'M97 245l8 12-9 10 8 12-7 11 5 12', agua: 'M97 283C68 282 46 312 42 380', charco: 42 },
+  { d: 'M180 377l7-10-8-8 7-10', agua: 'M190 360C214 346 238 356 243 380', charco: 243 },
+  { d: 'M120 377l-7-10 8-8-7-10', agua: 'M110 360C86 346 62 356 57 380', charco: 57 },
+];
+
+/** Se sella de abajo hacia arriba. */
+const Grieta = ({ lugar, sello }: EnGrieta) => {
+  const p = r(sello * 100);
+  const suyo = { d: GRIETAS[lugar].d, pathLength: 100, strokeDasharray: `${p} 200`, strokeDashoffset: r(p - 100) };
+  return (
+    <g data-grieta={lugar}>
+      <path className="f-grieta" d={GRIETAS[lugar].d} />
+      {p > 0 && (
+        <>
+          <path className="f-sello" {...suyo} />
+          <path className="f-sello f-claro" {...suyo} />
+        </>
+      )}
+    </g>
+  );
+};
+
+const SeRiega = ({ lugar }: EnGrieta) => {
+  const { agua, charco } = GRIETAS[lugar];
+  return (
+    <g className="f-riega">
+      <ellipse className="f-charco" cx={charco} cy="384" rx="25" ry="6" />
+      <path className="f-chorro" d={agua} pathLength="100" />
+      <path className="f-chorro f-claro" d={agua} pathLength="100" />
+    </g>
+  );
+};
+
 // ---------- La ventana y las visitas ----------
 
 const MARCO = 'M28 392V138C28 62 82 10 150 10C218 10 272 62 272 138V392Z';
@@ -177,13 +225,15 @@ interface Props {
   visita?: boolean;
   /** Llega ahora: se ve venir */
   llega?: boolean;
+  /** Lo que se está dejando, o ya se dejó */
+  grietas?: readonly EnGrieta[];
   /** Cuántas veces se ha sembrado todo de una vez: cada una se ve brotar */
   veces?: number;
   control?: Ref<ControlMatera>;
 }
 
 /** Una matera cuyo contorno es un medidor. Cada hábito es una flor: se abre al cumplirlo y crece con el mes. */
-export default function Matera({ flores, parte = 0, desde = 0, cara = 'bien', pintura = 'barro', adorno = 'liso', ventana, visita, llega, veces = 0, control }: Props) {
+export default function Matera({ flores, parte = 0, desde = 0, cara = 'bien', pintura = 'barro', adorno = 'liso', ventana, visita, llega, grietas = [], veces = 0, control }: Props) {
   const id = useId();
   const cuerpo = useRef<SVGGElement>(null);
   const ojos = useRef<SVGGElement>(null);
@@ -201,6 +251,8 @@ export default function Matera({ flores, parte = 0, desde = 0, cara = 'bien', pi
   const d = Math.min(1, desde) * 100;
   // La más alta va detrás de todas, y la más bajita, adelante.
   const puestas = acomodar(flores);
+  // Si dos comparten sitio, se ve la última: es la que todavía se está dejando.
+  const abiertas = grietas.filter((g, i) => !grietas.some((x, k) => k > i && x.lugar === g.lugar));
   return (
     <div className="matera" data-pintura={pintura} data-cara={cara} onClick={brincar}>
       <svg viewBox="0 0 300 400" aria-hidden="true" focusable="false">
@@ -243,6 +295,9 @@ export default function Matera({ flores, parte = 0, desde = 0, cara = 'bien', pi
           {p > 0 && (
             <path className="f-avance" d={CONTORNO} strokeWidth="14" pathLength="100" strokeDasharray={`${p} 100`} strokeDashoffset={p / 2 - 50} style={{ '--desde': d, '--desde-corrido': d / 2 - 50 } as CSSProperties} />
           )}
+          {abiertas.map((g) => (
+            <Grieta key={g.id} {...g} />
+          ))}
           <g className="f-cara">
             <ellipse className="f-mejilla" cx="-42" cy="11" rx="8.5" ry="5.5" />
             <ellipse className="f-mejilla" cx="42" cy="11" rx="8.5" ry="5.5" />
@@ -261,6 +316,7 @@ export default function Matera({ flores, parte = 0, desde = 0, cara = 'bien', pi
             <path className="f-tinta" d={cara === 'feliz' ? 'M-12 8C-7 21 7 21 12 8' : 'M-9 8C-5 16 5 16 9 8'} strokeWidth="4.4" />
           </g>
         </g>
+        {abiertas.map((g) => g.abierta && <SeRiega key={g.id} {...g} />)}
         {visita && <g className={llega ? 'f-llega' : undefined}>{ventana === 'noche' ? <Luciernagas /> : <Colibri />}</g>}
       </svg>
     </div>

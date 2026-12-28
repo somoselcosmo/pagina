@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { DatosMasNuevos } from '../src/base/cajon';
 import { sumarDias } from '../src/base/fechas';
-import { cambiarHabito, marcar, nuevoHabito, pausar, quitarHabito, sembrar, tocar, type LoSuyo } from '../src/modulos/habitos/cambios';
+import { caer, cambiarHabito, corregirHueco, dejar, marcar, nuevoHabito, nuevoHueco, pausar, quitarHabito, quitarHueco, sembrar, tocar, volverADejar, yaLoDeje, type LoSuyo } from '../src/modulos/habitos/cambios';
+import { comparte } from '../src/modulos/habitos/comparte';
 import { crece, cuantoLleva, delDia, delMes, estadoEn, materaDelMes, rachaDe, repisa, seMarcoSolo, todoListo } from '../src/modulos/habitos/cuentas';
 import { sinCambio } from '../src/modulos/habitos/deshacer';
 import { entender } from '../src/modulos/habitos/entender';
@@ -9,10 +10,11 @@ import { ficha } from '../src/modulos/habitos/ficha';
 import { floresLibres, laMasAlta, materaDe, materaPasada, pinturaDe } from '../src/modulos/habitos/flores';
 import { juntar } from '../src/modulos/habitos/juntar';
 import { leerHabitos } from '../src/modulos/habitos/leer';
+import { activos, elMasLargo, enMes, grietasDe, grietasDelMes, losDelDia, nombreDelHueco, notaDelHueco, PARA_DEJAR, pareceDejar, sellado, seRego, sinCaer } from '../src/modulos/habitos/losHuecos';
 import { algunos, cadaCuanto, cuando, deCuantas, notaDe } from '../src/modulos/habitos/textos';
-import type { DatosHabitos, Habito, Plan } from '../src/modulos/habitos/tipos';
+import type { DatosHabitos, Habito, Hueco, Plan } from '../src/modulos/habitos/tipos';
 import { conLoVisto } from '../src/modulos/habitos/vistos';
-import { ejemploHabitos } from './ejemplo.mjs';
+import { ejemploHabitos, ejemploHuecos } from './ejemplo.mjs';
 
 const HOY = '2026-12-25'; // viernes
 const TODOS = [0, 1, 2, 3, 4, 5, 6];
@@ -23,7 +25,7 @@ const uno = (hechos: readonly (number | string)[] = [], plan: Partial<Plan> = {}
   planes: [{ desde: '2026-12-01', dias: plan.veces ? [] : TODOS, veces: 0, meta: 1, ...plan }],
   hasta: '', hechos: Object.fromEntries(hechos.map((d) => [typeof d === 'string' ? d : `2026-12-${String(d).padStart(2, '0')}`, plan.meta ?? 1])), vistos: {}, ...x,
 });
-const datos = (...habitos: Habito[]): DatosHabitos => ({ version: 1, habitos });
+const datos = (...habitos: Habito[]): DatosHabitos => ({ version: 1, habitos, huecos: [] });
 const del = (a: number, b: number) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
 const suyo = (x: Partial<LoSuyo> = {}): LoSuyo => ({ nombre: 'Leer', rato: 'noche', forma: 'corazon', color: 'rosado', solo: '', dias: TODOS, veces: 0, meta: 1, ...x });
 
@@ -333,19 +335,19 @@ describe('deshacer, juntar y leer', () => {
     const aqui = datos(uno([20, 21, 25]));
     const archivo = datos(uno([19, 20], { desde: '2026-11-15' }, { id: 'otro', nombre: 'leér' }), uno([1], {}, { id: 'x', nombre: 'Trotar' }));
     const j = juntar(aqui, archivo);
-    expect(j.nuevos).toEqual({ habitos: 1, dias: 1 });
+    expect(j.nuevos).toEqual({ habitos: 1, dias: 1, huecos: 0 });
     expect(j.datos.habitos.map((h) => h.nombre)).toEqual(['Leer', 'Trotar']);
     expect(Object.keys(j.datos.habitos[0].hechos)).toHaveLength(4);
     expect(j.datos.habitos[0].planes.map((p) => p.desde)).toEqual(['2026-11-15', '2026-12-01']);
     // Traerlo dos veces no agrega nada.
     const otra = juntar(j.datos, archivo);
-    expect(otra.nuevos).toEqual({ habitos: 0, dias: 0 });
+    expect(otra.nuevos).toEqual({ habitos: 0, dias: 0, huecos: 0 });
     expect(otra.datos).toEqual(j.datos);
     expect(juntar(datos(), archivo).datos).toEqual(archivo);
   });
   it('lee lo que guardó, y lo dañado no tumba lo demás', () => {
     const d = ejemploHabitos(HOY);
-    expect(leerHabitos(JSON.parse(JSON.stringify(d)))).toEqual({ datos: d, descartados: { habitos: 0, dias: 0 } });
+    expect(leerHabitos(JSON.parse(JSON.stringify(d)))).toEqual({ datos: d, descartados: { habitos: 0, dias: 0, huecos: 0 } });
     const roto = {
       version: 1,
       habitos: [
@@ -357,12 +359,12 @@ describe('deshacer, juntar y leer', () => {
       ],
     };
     const { datos: l, descartados } = leerHabitos(roto);
-    expect(descartados).toEqual({ habitos: 3, dias: 2 });
+    expect(descartados).toEqual({ habitos: 3, dias: 2, huecos: 0 });
     expect(l.habitos.map((h) => h.nombre)).toEqual(['Sin plan', 'Raro']);
     expect(l.habitos[0].planes).toEqual([{ desde: '2026-12-03', dias: TODOS, veces: 0, meta: 1 }]);
     expect(l.habitos[1]).toMatchObject({ rato: 'dia', solo: '', hasta: '', planes: [{ desde: '2026-12-01', dias: TODOS, veces: 0, meta: 1 }, { desde: HOY, dias: [1], veces: 0, meta: 30 }] });
     for (const nada of [null, undefined, 7, 'x', [], {}]) expect(leerHabitos(nada).datos).toEqual(datos());
-    expect(() => leerHabitos({ version: 2 })).toThrow(DatosMasNuevos);
+    expect(() => leerHabitos({ version: 3 })).toThrow(DatosMasNuevos);
   });
   it('sembrar y su ficha', () => {
     const h = nuevoHabito(suyo(), HOY);
@@ -372,5 +374,126 @@ describe('deshacer, juntar y leer', () => {
     expect(ficha.enUnaLinea(ejemploHabitos(HOY))).toMatch(/^\d+ hábitos y \d+ días marcados$/);
     expect(ficha.cuanto(d)).toBe('1 hábito');
     expect(ficha.alBorrar(d, '').dice).toBe('Se borra de este celular: 1 hábito.');
+  });
+});
+
+describe('lo que se está dejando', () => {
+  /** Desde el primero de diciembre, con esas caídas. */
+  const hueco = (caidas: readonly number[] = [], x: Partial<Hueco> = {}): Hueco => ({ id: 'c', nombre: 'Café', desde: '2026-12-01', caidas: caidas.map((n) => `2026-12-${String(n).padStart(2, '0')}`), tapa: null, lugar: 0, dejado: '', ...x });
+  const con = (...huecos: Hueco[]): DatosHabitos => ({ version: huecos.length ? 2 : 1, habitos: [uno(del(1, 24))], huecos });
+  const dejando = (...nombres: string[]) => nombres.reduce((d, nombre) => dejar(d, nuevoHueco({ nombre, tapa: null }, HOY)), datos());
+
+  it('cuenta los días sin caer desde la última vez, y un día sin anotar es un día sin caer', () => {
+    expect([sinCaer(hueco(), HOY), sinCaer(hueco([5, 20]), HOY), sinCaer(hueco([25]), HOY)]).toEqual([24, 5, 0]);
+    // El más largo cuenta también el de ahora.
+    expect([elMasLargo(hueco([5, 20]), HOY), elMasLargo(hueco([5, 8]), HOY), elMasLargo(hueco(), HOY), elMasLargo(hueco([25]), HOY)]).toEqual([14, 17, 24, 23]);
+    // Con la fecha del celular adelantada no sale nada raro.
+    const futuro = hueco([], { desde: '2027-01-10' });
+    expect([sinCaer(futuro, HOY), sellado(futuro, HOY), elMasLargo(futuro, HOY), enMes(futuro, '2026-12', HOY), losDelDia([futuro], HOY, HOY).length]).toEqual([0, 0, 0, null, 1]);
+  });
+  it('se sella con treinta días seguidos, y caer quita solo ese día', () => {
+    const viejo = (caidas: readonly number[]) => hueco(caidas, { desde: '2026-10-01' });
+    expect(sellado(viejo([]), HOY)).toBe(1);
+    expect(sellado(viejo([25]), HOY)).toBeCloseTo(29 / 30);
+    expect(sellado(viejo([3, 20]), HOY)).toBeCloseTo(28 / 30);
+    // Las de hace más de treinta días ya no cuentan.
+    expect(sellado({ ...viejo([]), caidas: ['2026-11-25'] }, HOY)).toBe(1);
+    expect(sellado({ ...viejo([]), caidas: ['2026-11-26'] }, HOY)).toBeCloseTo(29 / 30);
+    expect([sellado(hueco([], { desde: HOY }), HOY), sellado(hueco([25], { desde: HOY }), HOY)]).toEqual([0, 0]);
+    expect(sellado(hueco([5]), HOY)).toBeCloseTo(23 / 30);
+    expect(sellado(hueco([5, 6, 7], { dejado: '2026-12-20' }), HOY)).toBe(1);
+  });
+  it('la racha y las flores de lo bueno no cambian por caer', () => {
+    const d = con(hueco());
+    const cayo = caer(d, 'c', HOY, true);
+    expect(cayo.habitos).toBe(d.habitos);
+    expect(comparte.cumplidos!(cayo, HOY)).toEqual(comparte.cumplidos!(d, HOY));
+    expect(delDia(cayo, HOY, HOY)).toEqual(delDia(d, HOY, HOY));
+  });
+  it('ningún otro módulo lo ve', () => {
+    const d = con(hueco([20], { nombre: 'Secreto', tapa: { texto: 'Secreto' } }));
+    for (const colgar of Object.values(comparte)) expect(JSON.stringify((colgar as (d: DatosHabitos, hoy: string) => unknown)(d, HOY))).not.toMatch(/Secreto|hueco|caida/i);
+  });
+  it('cada uno toma una grieta libre, y al volver a dejar algo no se le quita la suya a otro', () => {
+    let d = dejando('A', 'B', 'C', 'D');
+    expect(d.huecos.map((h) => h.lugar)).toEqual([0, 1, 2, 3]);
+    d = yaLoDeje(d, d.huecos[1].id, HOY);
+    d = dejar(d, nuevoHueco({ nombre: 'E', tapa: null }, HOY));
+    expect(d.huecos.at(-1)!.lugar).toBe(1);
+    d = quitarHueco(d, d.huecos[0].id);
+    d = volverADejar(d, d.huecos[0].id);
+    expect(activos(d.huecos).map((h) => [h.nombre, h.lugar])).toEqual([['B', 0], ['C', 2], ['D', 3], ['E', 1]]);
+  });
+  it('la matera de cada mes guarda sus grietas', () => {
+    const [cafe, gaseosa] = [hueco([5, 20], { id: 'a', desde: '2026-11-21', caidas: ['2026-11-22', '2026-12-05', '2026-12-20'] }), hueco([], { id: 'b', lugar: 1, desde: '2026-10-01', caidas: ['2026-10-31'], dejado: '2026-11-30' })];
+    expect(enMes(cafe, '2026-11', HOY)).toEqual({ cayo: 1, dias: 10 });
+    expect(enMes(cafe, '2026-12', HOY)).toEqual({ cayo: 2, dias: 25 });
+    expect([enMes(cafe, '2026-10', HOY), enMes(gaseosa, '2026-12', HOY)]).toEqual([null, null]);
+    expect(grietasDelMes([cafe, gaseosa], '2026-10', HOY)).toEqual([{ id: 'b', lugar: 1, sello: 1 - 1 / 31 }]);
+    expect(grietasDelMes([cafe, gaseosa], '2026-11', HOY)).toEqual([{ id: 'a', lugar: 0, sello: 0.9 }, { id: 'b', lugar: 1, sello: 1 }]);
+    // La cicatriz de lo que ya se dejó sigue en las que vienen, pero no en las de antes de empezar.
+    expect(grietasDelMes([gaseosa], '2026-12', HOY)).toEqual([{ id: 'b', lugar: 1, sello: 1 }]);
+    expect(grietasDelMes([gaseosa], '2026-09', HOY)).toEqual([]);
+    expect(grietasDe([cafe], '2026-12-20', HOY)[0].abierta).toBe(true);
+    expect([seRego([cafe, gaseosa], '2026-12'), seRego([cafe, { ...cafe, id: 'z' }], '2026-12')]).toEqual([2, 2]);
+  });
+  it('en un día de antes sale lo que se estaba dejando ese día', () => {
+    const l = [hueco([], { id: 'a' }), hueco([], { id: 'b', desde: '2026-12-10' }), hueco([], { id: 'c', dejado: '2026-12-12' })];
+    const van = (f: string) => losDelDia(l, f, HOY).map((h) => h.id).join('');
+    expect([van('2026-12-05'), van('2026-12-11'), van('2026-12-12'), van(HOY), van('2026-11-30')]).toEqual(['ac', 'abc', 'ab', 'ab', '']);
+  });
+  it('cómo se dice', () => {
+    const dice = (h: Hueco) => notaDelHueco(h, HOY, HOY);
+    expect([dice(hueco([], { desde: HOY })), dice(hueco([24])), dice(hueco([20])), dice(hueco([13, 25])), dice(hueco([24, 25])), dice(hueco([], { desde: '2026-11-01' }))]).toEqual([
+      'Empiezas hoy', '1 día sin caer', '5 días sin caer', 'Caíste hoy. Llevabas 12 días', 'Caíste hoy. Mañana es otro día', '54 días sin caer. ¡Sellado!',
+    ]);
+    expect([notaDelHueco(hueco([20]), '2026-12-20', HOY), notaDelHueco(hueco([20]), '2026-12-21', HOY)]).toEqual(['Ese día caíste', 'Ese día no caíste']);
+  });
+  it.each([
+    ['dejar de fumar', 'Fumar'], ['Quiero dejar el café', 'Café'], ['no comer dulces', 'Comer dulces'], ['menos celular de noche', 'Celular de noche'], ['dejar de comer tanta azúcar', 'Comer tanta azúcar'],
+    ['evitar los domicilios.', 'Domicilios'], ['nada de gaseosa', 'Gaseosa'], ['voy a parar de trasnochar', 'Trasnochar'], ['sin tanto pan', 'Pan'], ['cero trago', 'Trago'],
+  ])('«%s» es algo para dejar, y queda «%s»', (escrito, nombre) => expect([pareceDejar(escrito), nombreDelHueco(escrito)]).toEqual([true, nombre]));
+  it('lo que se siembra no se confunde, y a medio escribir no hay nombre', () => {
+    for (const t of ['Leer 20 minutos', 'Nadar', 'Meditar sin afán', 'Dejarme sorprender', 'Siesta', 'Noche de cine', '']) expect(pareceDejar(t), t).toBe(false);
+    for (const t of ['', '  ', 'dejar', 'dejar de', 'dejar de ', 'quiero', 'Quiero dejar', 'no', 'menos ']) expect(nombreDelHueco(t), t).toBe('');
+    for (const t of PARA_DEJAR) expect([nombreDelHueco(t), pareceDejar(t)]).toEqual([t, false]);
+    expect(nombreDelHueco('comerme las uñas')).toBe('Comerme las uñas');
+    expect(nombreDelHueco('x'.repeat(500))).toHaveLength(60);
+  });
+  it('deshacer, juntar y leer', () => {
+    const d = con(hueco([5, 20]), hueco([], { id: 'g', nombre: 'Gaseosa', lugar: 1 }));
+    // Deshacer una caída deja lo que se anotó entretanto, también en el mismo.
+    const cayo = caer(d, 'c', HOY, true);
+    expect(sinCambio(caer(marcar(cayo, 'h', HOY, 1), 'c', '2026-12-10', true), d, cayo)).toEqual(caer(marcar(d, 'h', HOY, 1), 'c', '2026-12-10', true));
+    const [sin, dejado, otro] = [quitarHueco(d, 'c'), yaLoDeje(d, 'g', HOY), corregirHueco(d, 'c', { nombre: 'Tinto', tapa: { texto: 'Agua' } })];
+    expect(sinCambio(sin, d, sin)).toEqual(d);
+    expect(sinCambio(caer(dejado, 'c', HOY, true), d, dejado)).toEqual(caer(d, 'c', HOY, true));
+    expect(sinCambio(caer(otro, 'c', HOY, true), d, otro)).toEqual(caer(d, 'c', HOY, true));
+    // Caer dos veces el mismo día es caer una.
+    expect(caer(cayo, 'c', HOY, true)).toEqual(cayo);
+    const j = juntar(d, con(hueco([20, 22], { id: 'otro', nombre: 'cafe', desde: '2026-11-28' }), hueco([3], { id: 'n', nombre: 'Fumar' })));
+    expect([j.nuevos, j.distintos]).toEqual([{ habitos: 0, dias: 1, huecos: 1 }, 1]);
+    expect(j.datos.huecos.map((h) => [h.nombre, h.desde, h.caidas.map((f) => Number(f.slice(8))), h.lugar])).toEqual([['Café', '2026-11-28', [5, 20, 22], 0], ['Gaseosa', '2026-12-01', [], 1], ['Fumar', '2026-12-01', [3], 2]]);
+    expect(juntar(j.datos, d).nuevos).toEqual({ habitos: 0, dias: 0, huecos: 0 });
+    expect(juntar(datos(), d).datos).toEqual(d);
+    // Aunque entre los dos celulares sean más de los que caben, no se pierde ninguno.
+    expect(juntar(dejando('A', 'B', 'C', 'D'), dejando('E', 'F')).datos.huecos).toHaveLength(6);
+    const ejemplo = ejemploHabitos(HOY, { huecos: ejemploHuecos(HOY) }) as DatosHabitos;
+    expect(leerHabitos(JSON.parse(JSON.stringify(ejemplo)))).toEqual({ datos: ejemplo, descartados: { habitos: 0, dias: 0, huecos: 0 } });
+    const malo = leerHabitos({ version: 2, huecos: [{ nombre: 'Café', desde: 'ayer', caidas: ['2026-12-05', '2026-12-05', 'x', '2026-12-02'], tapa: { texto: '' }, lugar: 9, dejado: 'sí' }, { nombre: '', desde: HOY }, { nombre: 'Sin fecha' }, 7] });
+    expect(malo.descartados).toEqual({ habitos: 0, dias: 2, huecos: 3 });
+    expect(malo.datos.huecos).toEqual([{ id: 'sin-id-Café', nombre: 'Café', desde: '2026-12-02', caidas: ['2026-12-02', '2026-12-05'], tapa: null, lugar: 0, dejado: '' }]);
+    expect(() => leerHabitos({ version: 3 })).toThrow(DatosMasNuevos);
+  });
+  it('con algo por dejar, una app de antes no toca los datos. Sin nada, los abre como siempre', () => {
+    const d = dejando('Café');
+    expect([datos().version, d.version, quitarHueco(d, d.huecos[0].id).version, marcar(sembrar(d, uno()), 'h', HOY, 1).version]).toEqual([1, 2, 1, 2]);
+    const { huecos: _, ...deAntes } = datos(uno([1, 2]));
+    expect(leerHabitos(deAntes).datos).toEqual(datos(uno([1, 2])));
+  });
+  it('su ficha lo cuenta', () => {
+    const d = dejando('Café');
+    expect([ficha.vacio(d), ficha.cuanto(d), ficha.enUnaLinea(d)]).toEqual([false, '1 mal hábito por dejar', '1 mal hábito por dejar']);
+    expect(ficha.alBorrar(con(hueco([5]), hueco([], { id: 'g' })), HOY).dice).toBe('Se borra de este celular: 1 hábito, 2 malos hábitos por dejar y 25 días marcados.');
   });
 });

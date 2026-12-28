@@ -14,7 +14,6 @@ const DE_SIEMPRE: readonly { texto: string; corto: string; solo?: Solo }[] = [
   { texto: 'Meditar 10 minutos', corto: 'Meditar' },
   { texto: 'Estirar al levantarme', corto: 'Estirar' },
   { texto: 'Llamar a mi mamá los domingos', corto: 'Llamar a mi mamá' },
-  { texto: 'Menos celular de noche', corto: 'Menos celular' },
 ];
 
 /** Las que todavía no tiene. */

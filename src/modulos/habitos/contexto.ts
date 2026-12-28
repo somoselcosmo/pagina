@@ -8,11 +8,14 @@ import { conLoVisto } from './vistos';
 export type VistaHabitos = 'hoy' | 'jardin';
 
 export type HojaHabitos =
-  /** Uno nuevo. `texto` es lo que ya va escrito */
-  | { que: 'sembrar'; texto?: string }
+  /** Uno nuevo, para sembrar o para dejar. `texto` es lo que ya va escrito */
+  | { que: 'sembrar'; texto?: string; modo?: 'dejar' }
   /** Cómo va: su racha y su mes */
   | { que: 'habito'; id: string }
   | { que: 'cambiar'; id: string }
+  /** Lo mismo, de algo que se está dejando o ya se dejó */
+  | { que: 'hueco'; id: string }
+  | { que: 'cambiarHueco'; id: string }
   /** Una matera de la repisa */
   | { que: 'mes'; mes: string };
 

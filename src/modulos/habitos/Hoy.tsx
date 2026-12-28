@@ -9,6 +9,8 @@ import Matera from '../dibujos/Matera';
 import { useHabitos, useSinEncoger, useSolos } from './contexto';
 import { delDia, diaDeLaSemana, enLaSemana, materaDelMes, RATOS, todoListo, type DelDia, type UnDia } from './cuentas';
 import { materaDe, materaPasada, pinturaDe } from './flores';
+import { abiertosEl, activos, grietasDe, grietasDelMes, losDelDia } from './losHuecos';
+import { Invitacion, LoQueDejo, SeRiega } from './Huecos';
 import Redondel from './Redondel';
 import { sugerencias } from './sugerencias';
 import { algunos, DIAS, LETRAS, notaDe } from './textos';
@@ -40,10 +42,12 @@ export default function Hoy() {
   const [habia, setHabia] = useState({ listo, llega: false });
   if (habia.listo !== listo) setHabia({ listo, llega: listo && esHoy });
 
-  if (!datos.habitos.some((h) => !h.hasta)) return <Primero />;
+  if (!datos.habitos.some((h) => !h.hasta) && !activos(datos.huecos).length) return <Primero />;
+  const dejando = losDelDia(datos.huecos, fecha, hoy);
   const matera = (
     <Matera
       flores={materaDe(datos, fecha, hoy)}
+      grietas={grietasDe(datos.huecos, fecha, hoy)}
       parte={parte}
       desde={iba}
       cara={listo || sonrie ? 'feliz' : 'bien'}
@@ -58,6 +62,7 @@ export default function Hoy() {
       <section className="tarjeta h-frente" aria-label="Cómo va el día">
         <div className="h-frente-texto" ref={textos}>
           <ComoVa dia={dia} fecha={fecha} noche={noche} />
+          {dejando.length > 0 && <SeRiega cuantos={abiertosEl(dejando, fecha).length} esHoy={esHoy} />}
           {!esHoy && (
             <button type="button" className="enlace" onClick={() => setOtro('')}>
               Volver a hoy
@@ -91,6 +96,7 @@ export default function Hoy() {
           </UnGrupo>
         );
       })}
+      {datos.huecos.length ? <LoQueDejo fecha={fecha} /> : esHoy && <Invitacion />}
       <UnGrupo
         nombre={esHoy ? 'Hoy no tocan' : 'Ese día no tocaban'}
         icono="calendario"
@@ -157,9 +163,10 @@ function Semana({ fecha, alEscoger }: { fecha: string; alEscoger: (f: string) =>
         const f = sumarDias(lunes, i);
         const dia = f <= hoy ? delDia(datos, f, hoy) : null;
         const parte = dia?.total ? dia.hechos / dia.total : null;
+        const riega = f <= hoy ? abiertosEl(datos.huecos, f).length : 0;
         const dice = dia?.total ? `${dia.hechos} de ${dia.total}` : f > hoy ? 'todavía no llega' : 'nada para ese día';
         return (
-          <button type="button" key={f} aria-pressed={f === fecha} disabled={f > hoy} onClick={() => alEscoger(f === hoy ? '' : f)} aria-label={`${mayuscula(DIAS[i])}: ${dice}`}>
+          <button type="button" key={f} aria-pressed={f === fecha} disabled={f > hoy} onClick={() => alEscoger(f === hoy ? '' : f)} aria-label={`${mayuscula(DIAS[i])}: ${dice}${riega ? `, y caíste en ${riega}` : ''}`}>
             {letra}
             <svg viewBox="-13 -13 26 26" aria-hidden="true">
               {parte === null ? (
@@ -175,6 +182,7 @@ function Semana({ fecha, alEscoger }: { fecha: string; alEscoger: (f: string) =>
                   {parte > 0 && <circle className="h-va" r="10" strokeDasharray={`${VUELTA * parte} ${VUELTA}`} transform="rotate(-90)" />}
                 </>
               )}
+              {riega > 0 && <path className="hu-del-dia" d="M9 2.5c3.2 4 4.6 6 4.6 8.4a4.6 4.6 0 0 1-9.2 0C4.4 8.5 5.8 6.5 9 2.5Z" />}
             </svg>
           </button>
         );
@@ -191,7 +199,7 @@ function RecienGuardada() {
   if (!pasada?.parte) return null;
   return (
     <button type="button" className="tarjeta h-guardada" onClick={() => abrir({ que: 'mes', mes })}>
-      <Matera flores={materaPasada(pasada, hoy)} cara="feliz" {...pinturaDe(mes)} />
+      <Matera flores={materaPasada(pasada, hoy)} grietas={grietasDelMes(datos.huecos, mes, hoy)} cara="feliz" {...pinturaDe(mes)} />
       <span className="fila-texto">
         <span className="fila-titulo">La matera de {MESES[Number(mes.slice(5)) - 1]} ya está en tu repisa</span>
         <span className="fila-nota">Cumpliste {porciento(pasada.parte)}. Esta empieza de cero.</span>

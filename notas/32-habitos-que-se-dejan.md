@@ -1,8 +1,7 @@
-# Lo que estoy dejando, dentro de Hábitos (boceto)
+# Lo que estoy dejando, dentro de Hábitos (0.26.0)
 
-**Pedido el 27 de diciembre de 2026.** No es un módulo aparte: es una parte nueva de [Hábitos](19-habitos.md). **No está programado.**
-El boceto completo está en `bocetos/huecos/`, con datos inventados y sin conectar a la app. Vi la primera pantalla y dije que siguiera con
-las otras. Lo que sigue es propuesta de Claude.
+**Pedido el 27 de diciembre de 2026.** No es un módulo aparte: es una parte nueva de [Hábitos](19-habitos.md). Vi el boceto completo y dije
+«dale, prográmalo». Está **en la rama, no en `main`**: falta que yo diga «pásalo a main».
 
 ## La idea: la cubeta con huecos
 
@@ -37,28 +36,40 @@ se llena. Hoy Hábitos solo sabe echar agua.
   pantalla, y un toque sin querer sería fácil.
 - **Hasta cuatro a la vez,** que son las grietas que caben sin tapar la cara. Cuando selle una, sigo con otra.
 
-## Por decidir
+## Qué cambió del boceto
 
-| N.º | Decisión | Recomendación |
-|---|---|---|
-| ~~58~~ | ~~¿Me gusta esta primera pantalla?~~ | **Decidido:** sí. Dije «sigue con las otras pantallas» |
-| 61 | ¿Se programa como está en el boceto? | Sí. Sería la versión 0.26.0 |
-| 59 | Un día en que no anoto nada, ¿cuenta como un día sin caer? | Sí. Si se me olvidó anotar, toco ese día y lo corrijo |
-| 60 | ¿Con cuántos días queda sellada una grieta? | 30. Es un número escogido por Claude para que coincida con un mes, no sale de un estudio |
+| Qué | Por qué |
+|---|---|
+| Lo que ya dejé se puede abrir, y tiene «Volvió a pasar» | En el boceto no había cómo devolverlo a la lista |
+| El dorado lleva un borde más oscuro | El del boceto no se distinguía bien sobre blanco |
+| Las grietas van dentro del dibujo de la matera | Así brincan con ella cuando le cae una flor |
+| No deja agregar dos veces lo mismo | Avisa que ya lo estoy dejando |
+| Con el teclado abierto se esconde lo de «Para sembrar» y «Para dejar» | Tapaba cómo iba a quedar |
 
-## Para programarlo
+## Lo que quedó decidido
 
-- **Las caídas se guardan aparte,** no donde van las marcas de lo bueno. Si se mezclan, lo mismo querría decir «lo cumplí» en unos y «caí» en
-  otros, y las rachas, El almanaque y la copia lo contarían al revés.
-- **Una versión de antes no lo conoce** y lo borraría al guardar. Se resuelve como en [el diario](30-el-diario.md#cómo-cuida-lo-que-escribo): si
-  hay algo que esté dejando, esa versión no abre Hábitos hasta actualizar.
-- **«Menos celular de noche»** está hoy en las sugerencias de lo bueno: pasaría a las de dejar. Si alguien ya lo sembró, se queda como está.
-- **Si solo tengo cosas para dejar** y nada sembrado, la matera sale sin flores, pero sale.
-- **Quién lo ve:** ningún otro módulo. El almanaque sigue viendo solo cuántos buenos cumplí.
+- **Un día sin anotar cuenta como un día sin caer.** Si se me olvidó, toco ese día y lo corrijo.
+- **Se sella con 30 días seguidos.** Es un número escogido por Claude para que coincida con un mes; no sale de un estudio.
+- **Hasta cuatro a la vez.**
 
-## Cómo se probó el boceto
+## Cómo cuida mis datos
 
-En celulares simulados de 360 y de 320 puntos de ancho, de día y de noche: crear, caer, deshacer, corregir otro día, cambiar, quitar, pasar uno a lo
-que ya dejé y sembrar uno bueno. También con nombres larguísimos, con las cuatro grietas ocupadas y con poco alto, como cuando sale el teclado.
-La foto de Inicio es de la app de verdad, con las grietas puestas encima: en el archivo que se toca, Inicio no está. **Falta un celular de
-verdad.**
+- **Las caídas se guardan aparte,** no donde van las marcas de lo bueno: caer no toca ninguna racha.
+- **Ningún otro módulo lo ve.** El almanaque sigue viendo solo cuántos buenos cumplí. Va en la copia de seguridad, como todo.
+- **Al juntar dos celulares** no se repite nada, y las caídas de los dos se suman.
+- **Si vuelvo a una versión de antes de la 0.26.0** y estoy dejando algo, Hábitos no abre hasta actualizar. Es a propósito: esa versión no lo
+  conoce y lo borraría al marcar un hábito. Si no estoy dejando nada, abre como siempre.
+- **Si lo quito,** se va del todo, también de las materas de otros meses. Se puede deshacer en el momento.
+
+## Cómo se probó
+
+Solo en **celulares simulados** y con datos inventados, de 320 a 412 puntos de ancho y acostado, de día y de noche, con letra grande y con nombres
+larguísimos: crear, caer, deshacer, corregir otro día, cambiar, quitar, sellar, devolver a la lista, y que el teclado no tape nada. También, que caer
+no cambie las rachas, y que Inicio no diga qué estoy dejando. **Falta un celular de verdad.**
+
+## Qué reviso yo
+
+1. ¿Se entiende que solo marco si caigo, o me dan ganas de marcar los días buenos?
+2. ¿Ver el agua me ayuda, o me desanima?
+3. ¿Me sirve escoger con qué lo tapo?
+4. ¿Alcanzo «Caí» con una mano?

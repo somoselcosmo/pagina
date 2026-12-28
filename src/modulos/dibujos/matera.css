@@ -11,6 +11,11 @@
   --f-tinta: #4f2413;
   --f-mejilla: #f3a98a;
   --f-repisa: #e6c3ae;
+  --f-grieta: #5b2c17;
+  --f-oro: #a8720a;
+  --f-oro-claro: #f2c14e;
+  --f-agua: #3b8fc4;
+  --f-agua-clara: #cfe8f8;
 
   position: relative;
 }
@@ -23,6 +28,11 @@
   --f-tinta: #ffeadd;
   --f-mejilla: #c4775a;
   --f-repisa: #6b4a39;
+  --f-grieta: #120602;
+  --f-oro: #c98a12;
+  --f-oro-claro: #ffd76a;
+  --f-agua: #6db9e6;
+  --f-agua-clara: #d8effc;
 }
 
 /* Las de la repisa van pintadas, cada mes de un color: iguales de día y de noche, como la loza. */
@@ -137,6 +147,44 @@
   fill: var(--f-repisa);
 }
 
+/* Lo que se está dejando: la grieta, lo que ya se selló y el agua que se riega. */
+.matera :is(.f-grieta, .f-sello, .f-chorro) {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.matera .f-grieta {
+  stroke: var(--f-grieta);
+  stroke-width: 5;
+}
+
+.matera .f-sello {
+  stroke: var(--f-oro);
+  stroke-width: 8;
+}
+
+.matera .f-sello.f-claro {
+  stroke: var(--f-oro-claro);
+  stroke-width: 3.6;
+}
+
+.matera .f-chorro {
+  stroke: var(--f-agua);
+  stroke-width: 10;
+  stroke-dasharray: 100;
+}
+
+.matera .f-chorro.f-claro {
+  stroke: var(--f-agua-clara);
+  stroke-width: 3.6;
+  stroke-dasharray: 16 14;
+}
+
+.matera .f-charco {
+  fill: var(--f-agua);
+}
+
 /* Cada flor tiene las dos: la cerrada y la abierta. Se ve una. */
 .f-flor.abierta .f-cerrada,
 .f-flor:not(.abierta) .f-abierta {
@@ -186,6 +234,43 @@
 
 .f-flor.abierta .f-cerrada {
   transition: transform 0.12s var(--llega, 0s) ease-in;
+}
+
+/* Se va sellando. Si se cae, el agua sale, corre un momento y se queda quieta. */
+.matera .f-sello {
+  transition: stroke-dasharray 0.7s var(--suave), stroke-dashoffset 0.7s var(--suave);
+}
+
+.matera .f-chorro {
+  animation: f-sale 0.5s var(--espera, 0s) ease-in backwards;
+}
+
+.matera .f-chorro.f-claro {
+  animation: f-corre 0.55s calc(var(--espera, 0s) + 0.4s) linear 4 backwards;
+}
+
+.matera .f-charco {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: f-se-riega 0.6s calc(var(--espera, 0s) + 0.4s) ease-out backwards;
+}
+
+@keyframes f-sale {
+  from {
+    stroke-dashoffset: 100;
+  }
+}
+
+@keyframes f-corre {
+  from {
+    stroke-dashoffset: 30;
+  }
+}
+
+@keyframes f-se-riega {
+  from {
+    transform: scaleX(0);
+  }
 }
 
 /* Al agregar el módulo, florece todo: primero la de la mitad. */
