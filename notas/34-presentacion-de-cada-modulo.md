@@ -76,3 +76,7 @@ a la primera vez que se abre el módulo.
 
 **Respuesta a la pregunta 1 (28 de diciembre de 2026, UTC):** la descarga va después de leer «Cómo funciona»: en esa vista
 aparece un botón para descargar el módulo. Así, nada se baja hasta que la persona lo pide.
+
+**Decidido (28 de diciembre de 2026, UTC):** cada módulo se descarga la primera vez que se toca, desde su «Cómo funciona».
+Así la app queda liviana y el código nuevo baja solo cuando hace falta. Sigue por decidir: qué pasa sin internet (pregunta 2)
+y cómo se quita un módulo sin la Tienda (pregunta 3).
