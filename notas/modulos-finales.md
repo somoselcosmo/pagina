@@ -159,3 +159,28 @@ que uno se encuentra sin buscarlas. La lista sigue abierta.
 - **Para hacerlo:** falta llevar la cuenta. Hoy el menú se borra al mes, y lo que cocino sin ponerlo en el menú no queda contado ahí.
   Conviene empezar a contar antes de programar la medalla.
 - **Por decidir:** cuántas veces son «muchas».
+
+## Para después: Cumbre y lo que se desbloquea
+
+**Lo anoté el 28 de diciembre de 2026, a pedido tuyo.** Nada de esto está programado ni en un boceto.
+
+- **Cumbre** es otra aplicación, aparte de Colmena: basada en las enseñanzas del seminario de Brian Tracy, en 27 capítulos.
+  Vive en otro repositorio, que **no se toca desde Colmena**.
+- **Idea:** cuando una persona completa Cumbre, se desbloquean cosas aquí, por ejemplo **Experimentos** o **Sueño**.
+  Experimentos (probar un cambio por dos semanas) ya estaba como «después» en [31](31-experimentos.md).
+- **Advertencia:** el seminario tiene derechos de autor. Una app basada en sus enseñanzas puede hacerse si se escribe con
+  palabras y ejemplos propios, sin copiar capítulos, sin usar su nombre para vender y sin decir que es oficial. Si se vende,
+  conviene consultarlo con un abogado.
+- **Por decidir:** cómo se desbloquea (completar todos los capítulos, o cierto avance) y si Cumbre tiene que existir
+  antes de que Experimentos y Sueño se empiecen.
+
+## Para mejorar después: la primera versión
+
+Lo que quedó para pulir después de meter los módulos de la primera versión. Todo son propuestas, sin decidir:
+
+- **Pendientes y Fechas,** dentro de [El almanaque](23-el-almanaque.md).
+- **El pueblito** y **el panal de logros:** ver las secciones de arriba.
+- **«Lléname la semana»** que prefiera lo que ya hay en la casa ([mejora 1](#1-que-lléname-la-semana-prefiera-lo-que-ya-hay-en-la-casa)).
+- **Pasos para los 152 platos** que hoy solo tienen ingredientes ([mejora 2](#2-más-recetas)).
+- **Antes de vender:** que la copia en la nube esté programada, el permiso de datos de salud, la revisión de los alimentos
+  por un nutricionista, y revisar la marca «Colmena» en la SIC.
