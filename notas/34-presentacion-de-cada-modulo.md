@@ -80,3 +80,8 @@ aparece un botón para descargar el módulo. Así, nada se baja hasta que la per
 **Decidido (28 de diciembre de 2026, UTC):** cada módulo se descarga la primera vez que se toca, desde su «Cómo funciona».
 Así la app queda liviana y el código nuevo baja solo cuando hace falta. Sigue por decidir: qué pasa sin internet (pregunta 2)
 y cómo se quita un módulo sin la Tienda (pregunta 3).
+
+**Decidido (28 de diciembre de 2026, UTC):**
+- **Sin internet:** si se toca un módulo que todavía no se ha descargado y no hay conexión, la app avisa que hace falta
+  internet, y deja el botón de descargar para cuando vuelva la conexión.
+- **Quitar un módulo:** se hace desde Ajustes, en la parte general de la app o desde los ajustes del propio módulo.
