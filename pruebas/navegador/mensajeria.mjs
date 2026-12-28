@@ -499,4 +499,36 @@ for (const [nombre, pasos] of Object.entries(PANTALLAS))
     igual(malos, []);
   });
 
+prueba('si se quitan todas las tarjetas, no se queda atascada: al volver a Anotar vuelven', casiTodos, async (t) => {
+  const { p } = t;
+  const x = manos(t);
+  await x.abrir();
+  await x.escribir('Debo pedir una cita para Antonella el 3 de enero');
+  const cuantas = await p.locator('.mj-quitar').count();
+  for (let i = 0; i < cuantas; i++) {
+    await p.locator('.mj-quitar').first().tap();
+    await x.espera(350);
+  }
+  igual((await x.tarjetas()).length, 0);
+  await x.cerrar();
+  await x.abrir();
+  cierto((await x.tarjetas()).length >= 1, 'las tarjetas quitadas vuelven a verse');
+  cierto(!(await x.moneda.isDisabled()), 'y se puede mandar');
+});
+
+prueba('Borrar todo lo escrito deja la hoja en blanco, aunque haya algo quitado', casiTodos, async (t) => {
+  const { p } = t;
+  const x = manos(t);
+  await x.abrir();
+  await x.escribir('Debo pedir una cita para Antonella el 3 de enero');
+  await p.locator('.mj-quitar').first().tap();
+  await x.espera(300);
+  await p.getByRole('button', { name: 'Borrar todo lo escrito' }).tap();
+  await x.espera(300);
+  igual(await x.campo.inputValue(), '');
+  await x.escribir('Compré pan');
+  igual((await x.tarjetas()).length >= 1, true);
+});
+
+
 await correr();

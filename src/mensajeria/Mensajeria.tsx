@@ -187,6 +187,12 @@ export default function Mensajeria({ modulos, alEscoger, alCerrar }: DeAnotar) {
   useEffect(() => {
     seguirYa.current();
   }, [texto]);
+  // Al abrir la hoja, si lo que quedó guardado ya no deja ninguna tarjeta a la vista, lo quitado vuelve: si no, no se puede mandar nada.
+  useEffect(() => {
+    if (hay && visibles.length === 0 && fuera.length > 0) cambiar({ fuera: [] });
+    // Solo al abrir: mientras se escribe, lo que se quita se queda quitado.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   // Al abrirse el teclado queda menos espacio, y al abrir una tarjeta crece la lista.
   useEffect(() => {
     const cuerpo = campo.current?.closest('.hoja')?.querySelector('.hoja-cuerpo');
@@ -347,6 +353,11 @@ export default function Mensajeria({ modulos, alEscoger, alCerrar }: DeAnotar) {
                   );
                 })}
               </ul>
+            )}
+            {hay && (
+              <button type="button" className="enlace mj-debajo" onMouseDown={sigueEscribiendo} onClick={() => cambiar({ texto: '', fuera: [], cambios: {}, agregar: [], separar: false })}>
+                Borrar todo lo escrito
+              </button>
             )}
             {quitadas > 0 ? (
               <button type="button" className="enlace mj-debajo" onMouseDown={sigueEscribiendo} onClick={() => cambiar({ fuera: [] })}>
