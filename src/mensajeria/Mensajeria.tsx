@@ -264,7 +264,7 @@ export default function Mensajeria({ modulos, alEscoger, alCerrar }: DeAnotar) {
     const ensena = listas.flatMap((x) => (x.movida ? (loQueEnsena(x.sale!, x.texto) ?? []) : [])).filter((x) => claveDe(x.dicho));
     const sobran = visibles.filter((x) => !listas.includes(x));
     const resto: Borrador = { ...enBlanco(), dia: sobran.length ? va.dia : '', texto: sobran.map((x) => x.texto).join('. '), cambios: Object.fromEntries(sobran.flatMap((x) => (cambios[x.clave] ? [[x.texto, cambios[x.clave]]] : []))) };
-    setMandando(nuevos.length ? `Agregando ${enLista(nuevos.map((a) => modulo(a).nombre))}…` : 'Anotando…');
+    setMandando(nuevos.length ? `Descargando ${enLista(nuevos.map((a) => modulo(a).nombre))}…` : 'Anotando…');
     let deshacer: (() => Promise<void>) | undefined;
     const quedo = await guardar(async () => {
       // Si al agregar un módulo la app se actualiza, se abre otra vez: lo escrito tiene que seguir ahí.
@@ -284,7 +284,7 @@ export default function Mensajeria({ modulos, alEscoger, alCerrar }: DeAnotar) {
     alCerrar();
     await volar(llegan, nuevos, desde);
     const n = van.length;
-    avisar({ texto: `${n === 1 ? 'Quedó en su celda' : `Repartidas las ${n}`}${nuevos.length ? `. ${modulo(nuevos[0]).nombre} ya está en tu colmena` : ''}${sobran.length ? '. Lo demás sigue escrito' : ''}`, deshacer });
+    avisar({ texto: `${n === 1 ? 'Quedó en su celda' : `Repartidas las ${n}`}${nuevos.length ? `. Ya puedes abrir ${enLista(nuevos.map((a) => modulo(a).nombre))}` : ''}${sobran.length ? '. Lo demás sigue escrito' : ''}`, deshacer });
   };
   const olvidar = async (clave: string) => {
     let sabia: DatosMensajeria['aprendido'] = [];

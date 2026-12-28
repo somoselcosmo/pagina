@@ -32,11 +32,8 @@ async function fregar(p) {
   await limpia(p).waitFor();
 }
 
-prueba('la primera vez: se agrega, se toca lo que hay y queda pintado', enFecha(VIERNES), async ({ p, tocar, aviso, boton }) => {
-  await tocar('Abrir la Tienda');
-  await tocar('Agregar La casa');
-  await aviso('La casa ya está en Inicio');
-  await tocar('Inicio');
+prueba('la primera vez: se descarga, se toca lo que hay y queda pintado', enFecha(VIERNES), async ({ p, descargar, tocar, aviso, boton }) => {
+  await descargar('La casa');
   await dice(suCelda(p), 'La casa Nada aún');
   // «Anotar» llega de una vez a donde se escoge lo que hay.
   await tocar('Anotar');

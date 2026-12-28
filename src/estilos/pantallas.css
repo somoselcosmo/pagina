@@ -1,4 +1,4 @@
-/* Inicio, Tienda, Ajustes y Traer datos. */
+/* Inicio, Cómo funciona, Ajustes y Traer datos. */
 
 /* Tarjetas una debajo de otra. */
 .pila > * + * {
@@ -43,23 +43,6 @@
 /* Los botones van a lo ancho, también debajo de la ficha: así caben los dos en un renglón. */
 .recado .fila-botones {
   margin: 12px 0 0 -54px;
-}
-
-/* La primera vez: los módulos, todavía sin pintar. Tres arriba y cuatro abajo, centrados. */
-.comienzo-dibujos {
-  --alto: min(70px, 17.5vw);
-
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  align-items: end;
-  gap: 18px calc(var(--alto) * 0.24);
-  max-width: calc(var(--alto) * 4.5);
-}
-
-.comienzo-dibujos > .personaje {
-  width: calc(var(--alto) * var(--forma));
-  height: auto;
 }
 
 /* Al final de «Traer datos». */
@@ -161,52 +144,7 @@
   padding: 2px 0 18px 68px;
 }
 
-/* ---- Tienda ---- */
-
-.entrada {
-  padding-inline: 4px;
-  color: var(--texto-2);
-}
-
-.en-tienda {
-  padding: 0;
-}
-
-.escena {
-  --alto: 124px;
-  --papel: var(--principal-suave);
-
-  display: grid;
-  place-items: center;
-  padding: 18px 16px 16px;
-  background: var(--principal-suave);
-}
-
-.modulo-datos {
-  margin-top: 0;
-  padding: 14px 16px 16px;
-}
-
-.modulo-datos h2 {
-  font-size: 1.25rem;
-}
-
-.modulo-datos p {
-  margin-top: 4px;
-}
-
-.modulo-datos .fila-botones {
-  margin-top: 14px;
-}
-
-.pronto {
-  flex: 1 1 130px;
-  display: grid;
-  place-items: center;
-  min-height: 52px;
-  color: var(--texto-2);
-  font-weight: 700;
-}
+/* ---- Cómo funciona un módulo ---- */
 
 .cabeza-detalle > .personaje {
   --alto: min(62px, 17vw);
@@ -241,7 +179,44 @@
   border-top: 1px solid var(--linea);
 }
 
+.sin-internet {
+  display: flex;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: 18px;
+  background: color-mix(in srgb, var(--alerta), var(--panel) 88%);
+  font-weight: 700;
+}
+
+.sin-internet .icono {
+  flex: none;
+  margin-top: 1px;
+  color: var(--alerta);
+}
+
 /* ---- Ajustes ---- */
+
+/* Cada dibujo, en un sitio del mismo ancho: así los nombres quedan parejos. */
+.mis-modulos {
+  margin-top: 8px;
+}
+
+.mis-modulos .personaje {
+  --alto: 36px;
+
+  width: 42px;
+  height: 36px;
+  aspect-ratio: auto;
+  align-items: center;
+}
+
+.mis-modulos .personaje * {
+  animation: none;
+}
+
+.mis-modulos .fila-texto {
+  max-width: none;
+}
 
 .temas {
   container-type: inline-size;

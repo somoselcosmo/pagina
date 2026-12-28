@@ -58,9 +58,7 @@ prueba('cada sección entra por el lado de su botón', lleno, async (t) => {
   await preparar(t.p);
   const mover = comoSeMueve(t);
   igual(await t.p.locator('.pantalla').getAttribute('data-paso'), 'arranca');
-  igual(await mover('Tienda'), ['adelante', 'desde-derecha']);
   igual(await mover('Ajustes'), ['adelante', 'desde-derecha']);
-  igual(await mover('Tienda'), ['atras', 'desde-izquierda']);
   igual(await mover('Inicio'), ['atras', 'desde-izquierda']);
 });
 
@@ -173,23 +171,17 @@ prueba('con la cortina cerrada, la cometa no sale volando: se vería cómo está
   igual((await pasar(p)).sale, undefined);
 });
 
-prueba('desde la Tienda el dibujo también viaja, y con una hoja encima no', lleno, async ({ p, tocar, atras }) => {
+prueba('con la hoja de «Cómo funciona» encima, el dibujo no viaja', lleno, async ({ p, tocar, atras }) => {
   await preparar(p);
-  await tocar('Tienda');
-  await quieta(p);
-  const pintado = await donde(p, '.en-tienda.modulo-alimentacion .pintado .aguacate svg');
-  cerca((await pasar(p, '.en-tienda.modulo-alimentacion [aria-label="Abrir Alimentación"]')).sale, pintado, 'el dibujo no sale de la Tienda');
-  await quieta(p);
-  await atras();
-  await tocar('Tienda');
-  await tocar('Ver qué trae Alimentación');
+  await tocar('Ajustes');
+  await tocar('Cómo funciona Alimentación');
   await quieta(p);
   const conHoja = await pasar(p, '.hoja-pie .boton');
   igual([conHoja.nueva, conHoja.sale], [['encima-aparece', 'encima-crece'], undefined]);
   await quieta(p);
   await atras();
-  await tocar('Tienda');
-  await tocar('Ver qué trae Finanzas');
+  await tocar('Ajustes');
+  await tocar('Cómo funciona Finanzas');
   await quieta(p);
   // Debajo de la hoja, que se va bajando, Finanzas entra como las demás pantallas.
   await p.locator('.hoja-pie .boton').tap();
@@ -243,20 +235,19 @@ prueba('si el celular ya mostró cómo se vuelve, la app no lo muestra otra vez'
   igual(vio, [true, 'cambia', []]);
 });
 
-prueba('al agregar un módulo su dibujo se pinta y al marranito le cae una moneda; al quitarlo queda otra vez a lápiz', {}, async ({ p, tocar }) => {
+prueba('al descargar un módulo su dibujo se pinta y al marranito le cae una moneda; al quitarlo queda otra vez a lápiz', {}, async ({ p, tocar, sinHoja }) => {
   await preparar(p);
-  await tocar('Tienda');
   await quieta(p);
   await p.evaluate(() => {
     window.vio = [];
     addEventListener('animationstart', (e) => /^m-(cae|sale|salta)$/.test(e.animationName) && window.vio.push(e.animationName));
   });
   /** Lo que está sin pintar, de arriba hacia abajo: todo es 100, y con menos de cero ya no falta nada. */
-  const falta = (m) => p.locator(`.en-tienda.modulo-${m} .pintado`).evaluate((e) => Number.parseFloat(getComputedStyle(e).clipPath.slice('inset('.length)));
+  const falta = (m) => p.locator(`.hoja.modulo-${m} .pintado`).evaluate((e) => Number.parseFloat(getComputedStyle(e).clipPath.slice('inset('.length)));
   /** Toca y mira cómo va cambiando, cuadro por cuadro. */
   const alTocar = async (n, m, estado) => {
     await tocar(n);
-    await p.locator(`.en-tienda.modulo-${m} .personaje.${estado}`).waitFor();
+    await p.locator(`.hoja.modulo-${m} .personaje.${estado}`).waitFor();
     const va = [];
     for (let i = 0; i < 40 && va.at(-1) !== (estado === 'puesto' ? -50 : 100); i++) {
       va.push(await falta(m));
@@ -265,19 +256,27 @@ prueba('al agregar un módulo su dibujo se pinta y al marranito le cae una moned
     return va;
   };
   const TODOS = [['finanzas', 'Finanzas'], ['alimentacion', 'Alimentación'], ['mercado', 'Mercado'], ['habitos', 'Hábitos'], ['animo', 'Ánimo'], ['casa', 'La casa'], ['almanaque', 'El almanaque'], ['estanteria', 'La estantería'], ['salud', 'Salud']];
-  for (const [m, nombre] of TODOS) igual(await falta(m), 100, nombre);
   for (const [m, nombre] of TODOS) {
-    const va = await alTocar(`Agregar ${nombre}`, m, 'puesto');
-    cierto(va.length > 5 && va.at(-1) === -50, `${nombre} no se fue pintando: ${va}`);
+    await tocar(`Conocer ${nombre}`);
+    igual(await falta(m), 100, nombre);
+    const va = await alTocar('Descargar', m, 'puesto');
+    cierto(va.length > 2 && va.at(-1) === -50, `${nombre} no se fue pintando: ${va}`);
     igual(va, va.toSorted((a, b) => b - a), `${nombre} se devuelve al pintarse`);
+    await quieta(p);
+    await tocar('Cerrar');
+    await sinHoja();
   }
   await quieta(p);
   // Los demás no tienen moneda.
   igual(await p.evaluate(() => window.vio), ['m-cae', 'm-salta']);
-  await tocar('Ver qué trae Finanzas');
-  const va = await alTocar('Quitar de Inicio', 'finanzas', 'boceto');
-  cierto(va.at(-1) === 100, `no volvió a quedar a lápiz: ${va}`);
-  igual([await falta('finanzas'), await falta('alimentacion')], [100, -50]);
+  await tocar('Ajustes');
+  await tocar('Cómo funciona Finanzas');
+  await tocar('Quitar este módulo');
+  await sinHoja();
+  // Sin datos ya no sale en Ajustes, y en Inicio queda a lápiz.
+  igual(await p.getByRole('button', { name: 'Cómo funciona Finanzas' }).count(), 0);
+  await tocar('Inicio');
+  igual([await p.locator('.celda-nueva').count(), await p.locator('.celda-nueva.modulo-finanzas .personaje.boceto').count()], [1, 1]);
 });
 
 prueba('al volver a Inicio, lo que cambió adentro se ve cambiar', lleno, async ({ p, tocar, teclear, escoger }) => {
@@ -315,7 +314,7 @@ prueba('al volver a Inicio, lo que cambió adentro se ve cambiar', lleno, async 
   const contorno = await p.evaluate(() => window.contorno);
   igual([new Set(contorno).size, contorno[0]], [1, adentro], 'el contorno');
   // Si nada cambió, no se mueve otra vez.
-  await tocar('Tienda');
+  await tocar('Ajustes');
   await quieta(p);
   await tocar('Inicio');
   igual(await p.evaluate(() => [document.querySelector('#dato-finanzas').textContent, document.querySelector('.celda.modulo-finanzas .m-avance').style.getPropertyValue('--desde')]), [
@@ -836,9 +835,9 @@ async function pasear({ p, tocar, opcion, escoger, atras }, mirar) {
   await tocar('Hábitos, puesto 3 de 3');
   await mirar('Al cambiar dos de puesto');
   await tocar('Listo');
-  await tocar('Tienda');
-  await mirar('Tienda');
-  await hoja('Ver qué trae Alimentación');
+  await tocar('Ajustes');
+  await mirar('Ajustes');
+  await hoja('Cómo funciona Alimentación');
   await tocar('Inicio');
   await tocar('Abrir Finanzas');
   await mirar('Resumen');

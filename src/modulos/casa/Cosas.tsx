@@ -4,7 +4,7 @@ import type { IdCosa } from './tipos';
 
 /*
  * Los dibujos de lo que hay en la casa. Cada uno se apoya en (0, 0) y crece hacia arriba, y se pinta con cuatro colores
- * (src/modulos/dibujos/casita.css). El del tanque está allá, porque también sale en Inicio y en la Tienda.
+ * (src/modulos/dibujos/casita.css). El del tanque está allá, porque también sale en Inicio y en su presentación.
  */
 
 interface Cosa {

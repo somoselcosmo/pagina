@@ -9,7 +9,8 @@ import { instalar, useInstalar } from '../base/instalar';
 import { reiniciar } from '../base/reiniciar';
 import { cambiarTema, useTema, type Tema } from '../base/tema';
 import { useHoy } from '../base/useHoy';
-import { MODULOS, sinNada } from '../modulos/catalogo';
+import { modulo, MODULOS, sinNada, type IdModulo } from '../modulos/catalogo';
+import Personaje from '../modulos/dibujos/Personaje';
 import { NOMBRE } from '../nombre';
 import { useGuardar } from '../piezas/avisos';
 import Comparar from '../piezas/Comparar';
@@ -17,6 +18,7 @@ import Confirmar from '../piezas/Confirmar';
 import Icono, { type NombreIcono } from '../piezas/Icono';
 import Seccion from '../piezas/Seccion';
 import { useCopia } from '../piezas/useCopia';
+import ComoFunciona from './ComoFunciona';
 
 const TEMAS: readonly { valor: Tema; texto: string; icono: NombreIcono }[] = [
   { valor: 'sistema', texto: 'Automático', icono: 'celular' },
@@ -28,11 +30,10 @@ const NADA = 'Nada anotado';
 
 interface Props {
   alTraer: () => void;
-  /** Solo si la Tienda no está en la barra de abajo */
-  alIrATienda?: () => void;
+  alAbrir: (id: IdModulo) => void;
 }
 
-export default function Ajustes({ alTraer, alIrATienda }: Props) {
+export default function Ajustes({ alTraer, alAbrir }: Props) {
   const a = useCajon(ajustes);
   const foto = useCajon(antes);
   const aqui = useDatosDeAqui();
@@ -44,7 +45,10 @@ export default function Ajustes({ alTraer, alIrATienda }: Props) {
   const guardar = useGuardar();
   const [devolviendo, setDevolviendo] = useState(false);
   const [reiniciando, setReiniciando] = useState(false);
+  const [viendo, setViendo] = useState<IdModulo | null>(null);
   const conDatos = MODULOS.filter((m) => !sinNada(m, aqui[m.id])).map((m) => m.nombre);
+  /** Los descargados, como van en Inicio, y después los que se quitaron y todavía guardan algo. */
+  const mios = [...a.modulos.map(modulo), ...MODULOS.filter((m) => !a.modulos.includes(m.id) && conDatos.includes(m.nombre))];
 
   return (
     <>
@@ -78,12 +82,23 @@ export default function Ajustes({ alTraer, alIrATienda }: Props) {
           )}
         </Seccion>
 
-        {alIrATienda && (
+        {mios.length > 0 && (
           <Seccion titulo="Mis módulos">
-            <p>Ya los tienes todos. En la Tienda ves qué guarda cada uno, y puedes quitar los que no uses.</p>
-            <button type="button" className="boton boton-suave" onClick={alIrATienda}>
-              <Icono nombre="tienda" tamano={20} /> Ver mis módulos
-            </button>
+            <p>Toca uno para ver cómo funciona y qué guarda, o para quitarlo.</p>
+            <ul className="filas mis-modulos">
+              {mios.map((m) => (
+                <li key={m.id}>
+                  <button type="button" className={`fila modulo-${m.id}`} onClick={() => setViendo(m.id)} aria-label={`Cómo funciona ${m.nombre}`}>
+                    <Personaje de={m.id} estado={a.modulos.includes(m.id) ? 'puesto' : 'boceto'} />
+                    <span className="fila-texto">
+                      <span className="fila-titulo">{m.nombre}</span>
+                      {!a.modulos.includes(m.id) && <span className="fila-nota">Sin descargar. Tus datos siguen guardados</span>}
+                    </span>
+                    <Icono nombre="adelante" tamano={20} />
+                  </button>
+                </li>
+              ))}
+            </ul>
           </Seccion>
         )}
 
@@ -124,6 +139,7 @@ export default function Ajustes({ alTraer, alIrATienda }: Props) {
           {NOMBRE}, versión {__VERSION_APP__}
         </p>
       </main>
+      {viendo && <ComoFunciona de={viendo} alAbrir={() => alAbrir(viendo)} alCerrar={() => setViendo(null)} />}
       {reiniciando && (
         <Confirmar titulo="¿Reiniciar la aplicación?" accion="Borrar todo y reiniciar" peligro alCerrar={() => setReiniciando(false)} alAceptar={() => void guardar(reiniciar)}>
           <p>{conDatos.length ? `Se borra todo lo que anotaste en ${enLista(conDatos)}.` : 'No hay nada anotado.'} También se quitan los módulos y lo que escogiste en Ajustes.</p>

@@ -516,14 +516,12 @@ async function finanzas(t, letra) {
   await mirar('Novedades, todas abiertas');
   await cerrar();
   await tocar('Ajustes');
-  await tocar('Ver mis módulos');
-  await mirar('Tienda');
   for (const m of ['Finanzas', 'Alimentación', 'Mercado', 'Hábitos', 'Ánimo', 'La casa', 'El almanaque']) {
-    await tocar(`Ver qué trae ${m}`);
+    await tocar(`Cómo funciona ${m}`);
     await mirar(`Ficha de ${m}`);
     await cerrar();
   }
-  await tocar('Ajustes');
+  await subir();
   await mirar('Ajustes');
   await tocar('Reiniciar la aplicación');
   await mirar('Reiniciar');
@@ -1247,9 +1245,9 @@ async function primeraVez(t, letra, suyo) {
   const { mirar, ir, terminar } = await recorrer(t, letra);
   /** Agrega un módulo y vuelve a abrir la app: así no hay que esperar a que se vaya el aviso. */
   const agregar = async (modulo) => {
-    await tocar('Tienda');
-    await tocar(`Agregar ${modulo}`);
-    await p.locator('.aviso', { hasText: `${modulo} ya está en Inicio` }).waitFor();
+    await tocar(`Conocer ${modulo}`);
+    await tocar('Descargar');
+    await p.locator('.aviso', { hasText: `Ya puedes abrir ${modulo}` }).waitFor();
     await abrirOtraVez(modulo);
   };
   const abrirOtraVez = async (modulo) => {
@@ -1258,8 +1256,10 @@ async function primeraVez(t, letra, suyo) {
     await p.evaluate((l) => { document.documentElement.style.fontSize = `${l}px`; }, letra);
   };
   await mirar('Inicio sin nada');
-  await tocar('Tienda');
-  await mirar('Tienda, sin agregar nada');
+  await tocar('Conocer Finanzas');
+  await mirar('Cómo funciona, sin descargar');
+  await tocar('Cerrar');
+  await t.sinHoja();
   await tocar('Ajustes');
   await tocar('Escoger un archivo');
   await escogerCopia(p, suyo);

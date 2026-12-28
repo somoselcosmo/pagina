@@ -69,11 +69,14 @@ prueba('sin internet abre, anota, agrega módulos y guarda la copia', { sinInter
   cierto(await p.evaluate(() => document.fonts.check('700 16px "Nunito App"') && [...document.fonts].some((f) => f.status === 'loaded')), 'la letra no quedó guardada');
   await tocar('Volver a Inicio');
   await tocar('Ajustes');
-  await tocar('Ver mis módulos');
-  await tocar('Ver qué trae Finanzas');
-  await tocar('Quitar de Inicio');
-  await tocar('Agregar Finanzas');
-  await aviso('Finanzas ya está en Inicio'); // lo dice cuando ya quedó guardado
+  await tocar('Cómo funciona Finanzas');
+  await tocar('Quitar este módulo');
+  await sinHoja();
+  await tocar('Cómo funciona Finanzas');
+  // Se acaba de quitar y todavía está guardado: vuelve aunque no haya internet, y lo dice.
+  await p.getByText('No hay internet, y hace falta para descargarlo.').waitFor();
+  await tocar('Descargar');
+  await aviso('Ya puedes abrir Finanzas'); // lo dice cuando ya quedó guardado
   // La lista de alimentos también quedó guardada.
   await p.goto(`${s.url}/?abrir=comida`);
   await p.getByRole('searchbox', { name: 'Buscar alimento' }).fill('ajiaco');
@@ -277,7 +280,7 @@ prueba('si falta un archivo al publicar, el celular se queda con la versión que
   await p.waitForTimeout(600);
   igual(await p.locator('.version-nueva').count(), 0);
   await p.reload();
-  await p.getByText('Aquí van tus módulos').waitFor();
+  await p.getByText('¿Por dónde quieres empezar?').waitFor();
   igual(await p.locator('meta[name=es-la-nueva]').count(), 0);
   await s.cerrar();
   await s.borrar();

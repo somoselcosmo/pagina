@@ -241,7 +241,7 @@ prueba('«atrás» cierra una cosa a la vez, y desde Hoy vuelve a Inicio', lleno
   await ir(p, 'Hoy');
   await p.goBack();
   await enInicio(p);
-  await tocar('Tienda');
+  await tocar('Ajustes');
   await p.goBack();
   await celda(p, 'alimentacion').waitFor();
 });
@@ -295,7 +295,7 @@ prueba('entrar y salir deja la app igual que estaba', { ...lleno, datos: ejemplo
   const quieta = () => p.evaluate(() => Promise.allSettled(document.getAnimations().map((a) => a.finished)));
   const fotos = async () => {
     const lista = [];
-    for (const n of ['Tienda', 'Ajustes', 'Inicio']) {
+    for (const n of ['Ajustes', 'Inicio']) {
       await tocar(n);
       await p.waitForTimeout(80);
       await quieta();
@@ -313,7 +313,7 @@ prueba('entrar y salir deja la app igual que estaba', { ...lleno, datos: ejemplo
     await p.goBack();
     await enInicio(p);
   }
-  cierto(JSON.stringify(await fotos()) === JSON.stringify(antes), 'Inicio, la Tienda o Ajustes no se ven como antes de entrar');
+  cierto(JSON.stringify(await fotos()) === JSON.stringify(antes), 'Inicio o Ajustes no se ven como antes de entrar');
   igual(await p.evaluate(() => [scrollY, document.body.lastElementChild.id, document.querySelectorAll('[hidden]').length]), [0, await p.evaluate(() => document.body.lastElementChild.id), 0]);
 });
 

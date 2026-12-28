@@ -1,5 +1,5 @@
 /*
- * Colores, letra y marco de toda la app. Es el estilo que comparten Inicio, la Tienda y los módulos: letra Nunito,
+ * Colores, letra y marco de toda la app. Es el estilo que comparten Inicio y los módulos: letra Nunito,
  * tarjetas redondas y botones de pastilla, con los tamaños de Avocado. Los contrastes están medidos en claro y en
  * oscuro (pruebas/contraste.test.ts): si cambias un color, corre `npm test`.
  */

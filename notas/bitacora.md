@@ -133,3 +133,4 @@ las otras notas hasta que las apruebe.
 | 2026-12-28 | Dije «pásalo a main»: **la 0.27.0, La mensajería, quedó en `main`**. Al usarla pedí arreglos: que no se quedara trabada, una X para borrar lo escrito, y que la pantalla no saltara con el teclado. |
 | 2026-12-28 | Decidí que se quite la Tienda y que cada módulo se presente la primera vez que lo toco, y se descargue ahí ([34](34-presentacion-de-cada-modulo.md)). Sin programar. |
 | 2026-12-28 | Un primer arreglo del teclado, solo en Anotar, salió mal. Se revisó toda la app y dije «dale, hazlo, y si todo sale bien, lo pasas directamente a main»: versión 0.27.1 ([35](35-el-teclado.md)). |
+| 2026-12-28 | Pedí quitar la Tienda y presentar cada módulo. Programado en la versión 0.28.0 ([34](34-presentacion-de-cada-modulo.md)). Lo miré, dije «me gusta, haz push» y pasó a `main`. |

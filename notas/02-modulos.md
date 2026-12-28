@@ -2,6 +2,10 @@
 
 ## La tienda de módulos
 
+**Cambió el 28 de diciembre de 2026:** desde la 0.28.0 no hay Tienda. Todos los módulos salen en Inicio, y cada uno se presenta y se
+descarga la primera vez que lo toco ([34](34-presentacion-de-cada-modulo.md)). Si algún día se vende, falta decidir dónde se paga. Lo
+que sigue es como se pensó al comienzo.
+
 **Decidido el 22 de diciembre:** una sola app con una **tienda adentro**. Desde ahí se
 compran y se agregan los módulos.
 
@@ -49,7 +53,7 @@ El botón de un módulo que ya tengo dice **Abrir**.
 
 | Módulo | Precio | Estado |
 |---|---|---|
-| **Inicio** y **Tienda** | Siempre vienen | Etapa 1 |
+| **Inicio** | Siempre vienen | Etapa 1 |
 | **Finanzas** | **Gratis, de cortesía** | [Programado](13-finanzas-completa.md). Viene de Mis Finanzas |
 | **Alimentación** | De pago | [Programado](12-recuperar-avocado.md). Es Avocado, el mismo código, y desde la 0.17.0 tiene [la Cocina](25-la-cocina.md) |
 | **Mercado** (lista de compras y precios) | De pago | [Programado](18-mercado.md). Es el primero que nace en esta app |

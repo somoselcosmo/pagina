@@ -10,7 +10,7 @@ import { ficha as mercado } from './mercado/ficha';
 import { ficha as salud } from './salud/ficha';
 
 /*
- * Los módulos que hay, en el orden de la Tienda. Para agregar uno se hace su carpeta y se pone aquí: es el único
+ * Los módulos que hay, en el orden en que salen en Inicio. Para agregar uno se hace su carpeta y se pone aquí: es el único
  * sitio donde se conecta. El nombre que lleva en esta lista queda en los datos de la gente: después no se cambia.
  */
 const FICHAS = { finanzas, alimentacion, mercado, habitos, animo, casa, almanaque, estanteria, salud };

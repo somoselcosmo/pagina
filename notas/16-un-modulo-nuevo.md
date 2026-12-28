@@ -23,7 +23,7 @@ Avocado no se tocó.
 Antes, para agregar un módulo había que tocar cerca de diez archivos de la app. Si se olvidaba uno, el módulo
 podía quedar, por ejemplo, **por fuera de la copia de seguridad**.
 
-Ahora cada módulo trae su **ficha**, y la app saca todo de ahí: la Tienda, Inicio, abrir y volver, la copia,
+Ahora cada módulo trae su **ficha**, y la app saca todo de ahí: su presentación, Inicio, abrir y volver, la copia,
 traer datos, devolverse y borrar.
 
 ### Los pasos para agregar uno

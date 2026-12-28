@@ -6,11 +6,11 @@ import type { NombreIcono } from '../piezas/Icono';
 
 /*
  * Lo que la app necesita saber de un módulo. Cada uno lo dice en su ficha (src/modulos/<módulo>/ficha.tsx) y el
- * resto de la app no lo nombra: la Tienda, Inicio, la copia de seguridad, traer datos y borrar salen de aquí.
+ * resto de la app no lo nombra: Inicio, su presentación, la copia de seguridad, traer datos y borrar salen de aquí.
  * Los pasos para agregar uno están en notas/16-un-modulo-nuevo.md.
  */
 
-/** Lo que se baja al agregar el módulo (paquete-<módulo>.ts). D son sus datos. */
+/** Lo que se baja al descargar el módulo (paquete-<módulo>.ts). D son sus datos. */
 export interface Paquete<D = unknown> {
   Pantalla: ComponentType<PropsPantalla>;
   /** Lo de adentro de su celda en el panal de Inicio, con src/piezas/EnCelda.tsx */
@@ -84,7 +84,7 @@ export interface PropsPantalla {
 }
 
 export interface PropsDibujo {
-  /** Solo el contorno, como cuando no se ha agregado */
+  /** Solo el contorno, como cuando no se ha descargado */
   aLapiz: boolean;
   /** Cuánto lleva el trazo, de 0 a 1 */
   parte: number;
@@ -114,14 +114,14 @@ export interface AlBorrar {
  * entregan otra vez a la ficha.
  */
 export interface Ficha<D = unknown, X = unknown> {
-  // ---------- En la Tienda ----------
+  // ---------- En su presentación (src/pantallas/ComoFunciona.tsx) ----------
   nombre: string;
   /** Para qué sirve, en una frase */
   frase: string;
-  /** 'pronto': se muestra en la Tienda, pero todavía no se puede agregar */
+  /** 'pronto': se muestra en Inicio, pero todavía no se puede descargar */
   estado: 'listo' | 'pronto';
   hace: readonly string[];
-  /** Qué datos guarda, dicho claro antes de agregarlo */
+  /** Qué datos guarda, dicho claro antes de descargarlo */
   guarda: string;
 
   // ---------- En Inicio ----------
@@ -134,7 +134,7 @@ export interface Ficha<D = unknown, X = unknown> {
   Dibujo: ComponentType<PropsDibujo>;
   /** Ancho y alto del dibujo */
   forma: string;
-  /** Cómo encontrar el dibujo en Inicio o en la Tienda y adentro, para que viaje de un lado al otro */
+  /** Cómo encontrar el dibujo en Inicio y adentro, para que viaje de un lado al otro */
   dibujoAfuera: string;
   dibujoAdentro: string;
 

@@ -125,7 +125,7 @@ export async function actualizarYSeguir(id: IdModulo, { sigueAqui, recargar }: {
   if (!nueva && !recargar) return;
   sessionStorage.setItem(PENDIENTE, id);
   // Si ya está en otra cosa no se recarga: perdería lo que esté escribiendo.
-  if (!sigueAqui()) throw new NoBajo('Hay una versión nueva. Actualiza la app para terminar de agregarlo.');
+  if (!sigueAqui()) throw new NoBajo('Hay una versión nueva. Actualiza la app para terminar de descargarlo.');
   await abrir(nueva);
   await new Promise(() => {}); // la página ya se está abriendo otra vez
 }

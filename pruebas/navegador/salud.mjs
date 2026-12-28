@@ -16,11 +16,8 @@ const suCelda = (p, de = 'salud') => celda(p, de);
 const cuanto = (p) => p.locator('.hoja .sa-masmenos b');
 const encima = (p) => p.locator('.sa-encima');
 
-prueba('la primera vez: se agrega en la Tienda, se anota lo de hoy y sale en Inicio', enFecha(SABADO), async ({ p, tocar, aviso, sinHoja }) => {
-  await tocar('Abrir la Tienda');
-  await tocar('Agregar Salud');
-  await aviso('Salud ya está en Inicio');
-  await tocar('Inicio');
+prueba('la primera vez: se descarga, se anota lo de hoy y sale en Inicio', enFecha(SABADO), async ({ p, descargar, tocar, aviso, sinHoja }) => {
+  await descargar('Salud');
   await dice(suCelda(p), 'Salud 0 min');
   await tocar('Abrir Salud');
   await dice(grande(p), 'Todavía no sé');

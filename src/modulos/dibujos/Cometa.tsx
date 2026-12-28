@@ -85,7 +85,7 @@ export const Mono = ({ color, ...p }: { color: string; transform?: string }) => 
 
 /** Por dónde va cada moño cuando la cometa está quieta: sitio y giro. */
 const PUESTOS = [[123, 296, -14], [133, 319, -52], [159, 327, -92], [185, 323, -104], [209, 330, -50], [215, 353, 8], [199, 374, 48]] as const;
-/** La de la Tienda: un moño de cada clima. */
+/** la de su presentación: un moño de cada clima. */
 export const DE_TODOS: readonly string[] = [LANAS.sol, LANAS.despejado, LANAS.ventarron, LANAS.neblina, LANAS.nublado, LANAS.lluvia, LANAS.tormenta];
 
 interface Props {

@@ -1,10 +1,10 @@
 # Colmena
 
-Una app para el celular con una **tienda de módulos** adentro: cada persona agrega solo los
+Una app para el celular con **módulos** adentro: cada persona descarga solo los
 que necesita. Funciona sin internet y guarda los datos en el celular.
 
 - Notas y decisiones del proyecto: [`notas/`](notas/README.md)
-- Estado: programados la Tienda, [Finanzas](notas/13-finanzas-completa.md), Alimentación, que
+- Estado: programados [Finanzas](notas/13-finanzas-completa.md), Alimentación, que
   [es Avocado tal cual](notas/12-recuperar-avocado.md) y tiene [la Cocina](notas/25-la-cocina.md), [Mercado](notas/18-mercado.md),
   [Hábitos](notas/19-habitos.md), [Ánimo](notas/20-animo.md), [La casa](notas/22-la-casa.md),
   [El almanaque](notas/23-el-almanaque.md), [La estantería](notas/24-la-estanteria.md) y [Salud](notas/28-salud.md),
@@ -37,8 +37,8 @@ o su ruta en `MIS_FINANZAS`; si no está, se saltan. Con `SITIO=github` todo se 
 |---|---|
 | `src/base/` | Lo que usan todos los módulos: guardado, copia, fechas, tema, teclado |
 | `src/piezas/` | Botones, hojas, avisos y otras piezas de pantalla |
-| `src/pantallas/` | Inicio, Tienda, Ajustes y Traer datos |
-| `src/modulos/` | El catálogo de la Tienda, la cartelera, los encargos y una carpeta por módulo |
+| `src/pantallas/` | Inicio, Cómo funciona, Ajustes y Traer datos |
+| `src/modulos/` | El catálogo, la cartelera, los encargos y una carpeta por módulo |
 | `src/modulos/alimentacion/avocado/` | El código de Avocado, copiado. **No se edita aquí:** se cambia en Avocado y se copia otra vez |
 | `src/modulos/alimentacion/cocina/` | Las recetas y el menú de la semana. Esto sí es de aquí, y se edita |
 | `alimentos/` | La base propia de alimentos y [cómo se hizo](alimentos/LEEME.md). Hoy la app no la usa |

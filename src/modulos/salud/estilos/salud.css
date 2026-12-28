@@ -15,7 +15,7 @@
   --tinta: var(--texto);
 }
 
-/* En Inicio y en la Tienda no: ahí todos van con la letra de la app. */
+/* En Inicio y en su presentación no: ahí todos van con la letra de la app. */
 .app.modulo-salud,
 .sa-letra {
   font-family: 'Archivo App', 'Nunito App', sans-serif;

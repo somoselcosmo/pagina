@@ -158,7 +158,7 @@ export function Tarjeta({ fila, sale: e, c, abierta, mudando, seAgrega, alAbrir,
           <b>{titulo}</b>
           <small>
             <i>{modulo(e.a).nombre}</i>
-            {e.sinAgregar && !seAgrega ? ' no está en tu colmena' : detalle && ` · ${detalle}`}
+            {e.sinAgregar && !seAgrega ? ' está sin descargar' : detalle && ` · ${detalle}`}
           </small>
           {nota && <em>{nota}</em>}
           {falta && !abierta && !adentro && falta.dice !== titulo && <em>{falta.dice}</em>}
@@ -167,8 +167,8 @@ export function Tarjeta({ fila, sale: e, c, abierta, mudando, seAgrega, alAbrir,
       <Quitar dice={`Quitar: ${titulo}`} alQuitar={alQuitar} sigueEscribiendo={sigueEscribiendo} />
       {e.sinAgregar && (
         <button type="button" className="mj-agregar" aria-pressed={seAgrega} onMouseDown={sigueEscribiendo} onClick={alAgregar}>
-          <Icono nombre={seAgrega ? 'listo' : 'mas'} tamano={18} grosor={2.4} />
-          {seAgrega ? 'Se agrega a tu colmena' : 'Agregar a mi colmena'}
+          <Icono nombre={seAgrega ? 'listo' : 'descargar'} tamano={18} grosor={2.4} />
+          {seAgrega ? 'Se descarga al repartir' : `Descargar ${modulo(e.a).nombre}`}
         </button>
       )}
       <Pliegue abierto={!!pide}>

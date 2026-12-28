@@ -28,11 +28,8 @@ async function jalar(p, [x, y], [x2, y2], x3) {
 const arrancarla = (p) => jalar(p, [0.75, 40], [0.6, 260]);
 const entrar = async ({ tocar }) => tocar('Abrir El almanaque');
 
-prueba('la primera vez: se agrega, se anota como se habla y queda en su hoja', enFecha(VIERNES), async ({ p, tocar, aviso, sinHoja }) => {
-  await tocar('Abrir la Tienda');
-  await tocar('Agregar El almanaque');
-  await aviso('El almanaque ya está en Inicio');
-  await tocar('Inicio');
+prueba('la primera vez: se descarga, se anota como se habla y queda en su hoja', enFecha(VIERNES), async ({ p, descargar, tocar, aviso, sinHoja }) => {
+  await descargar('El almanaque');
   await dice(suCelda(p), 'El almanaque Día libre');
   // «Anotar» llega de una vez a donde se escribe.
   await tocar('Anotar');
@@ -528,15 +525,15 @@ prueba('el aviso de una vez al día: llega con la app cerrada, sin plata y sin n
     await enHoja(p, 'Cerrar').tap();
     await sinHoja();
     await tocar('Volver');
-    await tocar('Tienda');
-    await tocar('Ver qué trae El almanaque');
+    await tocar('Ajustes');
+    await tocar('Cómo funciona El almanaque');
     await enHoja(p, 'Borrar sus datos').tap();
     await enHoja(p, 'Borrar los datos').tap();
     await aviso('Datos de El almanaque borrados');
     await p.waitForTimeout(150);
     const quedo = JSON.stringify((await escrito()).dias);
     igual([/Nubia|bombillos/.test(quedo), /Internet/.test(quedo)], [false, true], 'después de borrar');
-    await enHoja(p, 'Quitar de Inicio').tap();
+    await enHoja(p, 'Quitar este módulo').tap();
     await aviso('El almanaque');
     await p.waitForTimeout(150);
     igual((await escrito()).dias, {});

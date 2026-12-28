@@ -31,7 +31,7 @@ import deSalud from '../src/modulos/salud/porFuera.css?raw';
 
 /*
  * Que todo se pueda leer, en claro y en oscuro: 4,5 a 1 para textos y 3 a 1 para barras y bordes (WCAG AA).
- * De Alimentación se mira lo que sale en Inicio y en la Tienda, y la Cocina. Lo demás, por dentro, es Avocado sin cambios.
+ * De Alimentación se mira lo que sale en Inicio y en su presentación, y la Cocina. Lo demás, por dentro, es Avocado sin cambios.
  */
 
 type Colores = Record<string, string>;
@@ -251,7 +251,7 @@ describe('contraste en El almanaque', () => {
   });
 });
 
-// ---------- Alimentación, vista desde Inicio y la Tienda ----------
+// ---------- Alimentación, vista por fuera ----------
 
 /** Cómo se llama en Avocado cada color que se usa por fuera. */
 const EN_AVOCADO = {

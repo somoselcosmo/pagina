@@ -221,17 +221,47 @@
   height: 100%;
 }
 
-.celda-libre {
-  justify-content: center;
-  gap: 2px;
-  padding-top: 0;
-  color: var(--principal-texto);
-}
-
-.celda-libre .celda-forma {
+/* Uno que no se ha descargado: a lápiz. */
+.celda-nueva .celda-forma {
   fill: none;
   stroke: var(--borde);
   stroke-dasharray: 5 5;
+}
+
+/* El pintado va debajo y no se ve: sin esto se seguiría moviendo, y gasta batería. */
+.celda-nueva .pintado {
+  display: none;
+}
+
+.celda-nueva .boceto * {
+  animation: none;
+}
+
+.celda-nueva small {
+  color: var(--texto-2);
+}
+
+/* Esas no se ordenan: mientras tanto se apagan. */
+.ordenando .celda-nueva {
+  opacity: 0.35;
+  cursor: default;
+}
+
+/* ---- La primera vez ---- */
+
+.empieza {
+  padding: 4px 8px 6px;
+  text-align: center;
+  text-wrap: balance;
+}
+
+.empieza h2 {
+  font-size: 1.375rem;
+}
+
+.empieza p {
+  margin-top: 4px;
+  color: var(--texto-2);
 }
 
 /* ---- Cambiar el orden ---- */
@@ -255,12 +285,12 @@
   cursor: grab;
 }
 
-.ordenando .celda:not(.en-la-mano) .celda-dibujo {
+.ordenando .celda:not(.en-la-mano, .celda-nueva) .celda-dibujo {
   /* Unos segundos, para que se note que se despegaron; después se quedan quietas. */
   animation: celda-tiembla 0.6s ease-in-out 4;
 }
 
-.ordenando .celda:nth-child(even):not(.en-la-mano) .celda-dibujo {
+.ordenando .celda:nth-child(even):not(.en-la-mano, .celda-nueva) .celda-dibujo {
   animation-direction: reverse;
 }
 

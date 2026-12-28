@@ -18,7 +18,8 @@ Ahora cabe en una pantalla de celular.
 3. **El orden lo pongo yo.** Dejo el dedo quieto en una celda y la arrastro. También está «Cambiar el orden», y ahí basta con tocar
    una y después el puesto. «Atrás» o «Listo» terminan.
 4. **Anotar,** la moneda del centro de la barra. Pregunta qué voy a anotar y me lleva derecho. Si solo tengo un módulo, no pregunta.
-5. **La Tienda se va de la barra** cuando ya tengo todos los módulos. Queda en Ajustes, en «Mis módulos». Si quito uno, o si sale uno
+5. **Desde la 0.28.0 no hay Tienda:** los módulos que faltan salen en el panal, a lápiz ([34](34-presentacion-de-cada-modulo.md)). Antes,
+   la Tienda se iba de la barra cuando ya tengo todos los módulos. Queda en Ajustes, en «Mis módulos». Si quito uno, o si sale uno
    nuevo, vuelve.
 
 ## Qué dice cada módulo

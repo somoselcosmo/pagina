@@ -1,4 +1,4 @@
-/* Agregar y quitar módulos, guardar una copia, traer datos y devolverse. */
+/* Conocer, descargar y quitar módulos, guardar una copia, traer datos y devolverse. */
 import { readFile } from 'node:fs/promises';
 import { comoAvocado, ejemplo, ejemploAlmanaque, ejemploAnimo, ejemploCasa, ejemploComida, ejemploCompleto, ejemploEstanteria, ejemploHabitos, ejemploHuecos, ejemploMercado, ejemploSalud } from '../ejemplo.mjs';
 import { ALIMENTOS, celda, cierto, correr, dice, guardado, HOY, igual, prueba, texto } from './ayuda.mjs';
@@ -21,25 +21,51 @@ async function escogerArchivo(p, tocar, nombreBoton, contenido, nombre = `mis-fi
   await selector.setFiles({ name: nombre, mimeType: 'application/json', buffer: Buffer.from(contenido) });
 }
 
-prueba('la primera vez: Inicio invita a la Tienda, se agrega Finanzas y queda en Inicio', {}, async ({ p, tocar, aviso, boton }) => {
-  await p.getByText('Aquí van tus módulos').waitFor();
-  await tocar('Abrir la Tienda');
-  igual(await p.locator('.personaje.puesto').count(), 0);
-  igual(await boton(/^Agregar /).allInnerTexts(), Array(9).fill('Agregar'));
-  await tocar('Agregar Finanzas');
-  await aviso('Finanzas ya está en Inicio');
-  igual(await p.locator('.modulo-finanzas .personaje.puesto').count(), 1);
+prueba('la primera vez: Inicio muestra todos los módulos a lápiz, y cada uno se presenta antes de descargarlo', {}, async ({ p, tocar, aviso, boton, sinHoja, atras }) => {
+  await p.getByText('¿Por dónde quieres empezar?').waitFor();
+  igual([await boton(/^Conocer /).count(), await boton(/^Abrir /).count(), await p.locator('.personaje.puesto').count()], [9, 0, 0]);
+  // Mirarlo no descarga nada.
+  await tocar('Conocer Finanzas');
+  for (const n of ['Cómo funciona', 'Qué guarda']) await p.getByRole('heading', { name: n, exact: true }).waitFor();
+  igual(await boton('Quitar este módulo').count(), 0);
+  await atras();
+  await sinHoja();
+  igual((await guardado(p, 'ajustes'))?.modulos ?? [], []);
+  await tocar('Conocer Finanzas');
+  await tocar('Descargar');
+  await aviso('Ya puedes abrir Finanzas');
+  igual(await p.locator('.hoja .personaje.puesto').count(), 1);
+  await tocar('Abrir');
+  await dice(p.locator('h1'), 'Finanzas');
   await p.reload();
   await celda(p, 'finanzas').waitFor();
   igual((await guardado(p, 'ajustes')).modulos, ['finanzas']);
-  // Lo que falta por agregar se ve, y lleva a la Tienda.
-  await tocar('Agregar otro módulo');
-  igual(await p.locator('.modulo-alimentacion .personaje.puesto').count(), 0);
-  await tocar('Agregar Alimentación');
-  await aviso('Alimentación ya está en Inicio');
-  await tocar('Inicio');
+  // Ya conocido, se entra directo.
+  await tocar('Abrir Finanzas');
+  igual(await p.locator('.hoja').count(), 0);
+  await atras();
+  await tocar('Conocer Alimentación');
+  await tocar('Descargar');
+  await aviso('Ya puedes abrir Alimentación');
+  // Alimentación sin datos tiene dos entradas: desde aquí también pregunta por cuál.
+  await tocar('Abrir');
+  await boton(/^Lo que como cada día/).waitFor();
+  await atras();
   await celda(p, 'alimentacion').waitFor();
   igual((await guardado(p, 'ajustes')).modulos, ['finanzas', 'alimentacion']);
+});
+
+prueba('sin internet, la presentación avisa y deja el botón para cuando vuelva', {}, async ({ p, contexto, tocar, boton }) => {
+  await tocar('Conocer Mercado');
+  const aviso = p.getByText('No hay internet, y hace falta para descargarlo.');
+  igual(await aviso.count(), 0);
+  await contexto.setOffline(true);
+  await aviso.waitFor();
+  igual(await boton('Descargar').isEnabled(), true);
+  await contexto.setOffline(false);
+  await aviso.waitFor({ state: 'detached' });
+  await tocar('Descargar');
+  await boton('Abrir').waitFor();
 });
 
 prueba('la campana dice qué trajo cada versión: tiene un punto si hay algo sin ver, y se quita al abrirla', lleno, async ({ p, tocar, boton, atras, sinHoja }) => {
@@ -130,15 +156,18 @@ prueba('al salir de un módulo, Inicio sigue donde estaba; y si se pasa por otra
   igual(await bajado(), 0);
 });
 
-prueba('quitar un módulo no borra sus datos', lleno, async ({ p, tocar, aviso }) => {
-  await tocar('Tienda');
-  await tocar('Ver qué trae Finanzas');
-  await tocar('Quitar de Inicio');
+prueba('quitar un módulo no borra sus datos', lleno, async ({ p, tocar, aviso, sinHoja }) => {
+  await tocar('Ajustes');
+  await tocar('Cómo funciona Finanzas');
+  await tocar('Quitar este módulo');
   await aviso('Sus datos siguen guardados');
   igual((await guardado(p, 'ajustes')).modulos, []);
   igual((await guardado(p, 'finanzas')).movimientos.length, datos.movimientos.length);
-  await tocar('Agregar Finanzas');
-  await tocar('Abrir Finanzas');
+  // Tiene datos: en Ajustes sigue, para borrarlos o descargarlo otra vez.
+  await sinHoja();
+  await tocar('Cómo funciona Finanzas');
+  await tocar('Descargar');
+  await tocar('Abrir');
   cierto((await texto(p.locator('.franja .cifra'))) !== '$ 0', 'los datos no volvieron');
 });
 
@@ -369,7 +398,7 @@ prueba('reiniciar pregunta, borra todo lo de esta app y nada de las otras, y que
   cierto(await guardado(p, 'finanzas'), 'cancelar no borra');
   await tocar('Reiniciar la aplicación');
   await Promise.all([p.waitForEvent('load'), tocar('Borrar todo y reiniciar')]);
-  await p.getByRole('button', { name: 'Abrir la Tienda' }).waitFor();
+  await p.getByText('¿Por dónde quieres empezar?').waitFor();
   for (const c of ['ajustes', 'finanzas', 'alimentacion', 'mercado', 'antes', 'aviso']) igual(await guardado(p, c), undefined, c);
   // La campana, como en una instalación nueva, deja dicho que no hay nada por ver.
   igual(await p.evaluate(() => Object.keys(localStorage).sort()), ['avocado.registros', 'mis-finanzas', 'novedades-vistas']);
@@ -378,8 +407,8 @@ prueba('reiniciar pregunta, borra todo lo de esta app y nada de las otras, y que
 
 prueba('borrar los datos de un módulo no toca los del otro', { datos, comida }, async ({ p, tocar, aviso }) => {
   const [f, a] = [await guardado(p, 'finanzas'), await guardado(p, 'alimentacion')];
-  await tocar('Tienda');
-  await tocar('Ver qué trae Alimentación');
+  await tocar('Ajustes');
+  await tocar('Cómo funciona Alimentación');
   await tocar('Borrar sus datos');
   await p.locator('.hoja').last().getByRole('button', { name: 'Borrar los datos' }).tap();
   await aviso('Datos de Alimentación borrados');
@@ -405,8 +434,8 @@ prueba('el atajo «Anotar una comida» abre el buscador, y «atrás» vuelve al 
 });
 
 for (const atajo of ['anotar', 'comida']) {
-  prueba(`el atajo «${atajo}» no abre nada si el módulo no se ha agregado`, { ruta: `/?abrir=${atajo}` }, async ({ p }) => {
-    await p.getByText('Aquí van tus módulos').waitFor();
+  prueba(`el atajo «${atajo}» no abre nada si el módulo no se ha descargado`, { ruta: `/?abrir=${atajo}` }, async ({ p }) => {
+    await p.getByText('¿Por dónde quieres empezar?').waitFor();
     igual(await p.locator('.hoja, #root').count(), 0);
   });
 }

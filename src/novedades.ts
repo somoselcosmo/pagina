@@ -17,6 +17,13 @@ export type Novedad = {
  */
 export const NOVEDADES: readonly [Novedad, ...Novedad[]] = [
   {
+    version: '0.28.0',
+    fecha: '2026-12-28',
+    titulo: 'Todos los módulos en Inicio',
+    icono: 'inicio',
+    cosas: ['Ya no hay Tienda: los módulos que te faltan están en Inicio, a lápiz.', 'Al tocar uno por primera vez, te cuenta cómo funciona y qué guarda.', 'Se descarga ahí mismo, solo si lo quieres.', 'Para volver a verlo, o para quitarlo, ve a Ajustes, en «Mis módulos».'],
+  },
+  {
     version: '0.27.1',
     fecha: '2026-12-28',
     titulo: 'El teclado, sin saltos',

@@ -8,8 +8,8 @@ import { enPartes, filasTotales, loQueHay } from './paraTraer';
 import './porFuera.css';
 import type { DatosAlmanaque } from './tipos';
 
-/** El que se ve en la Tienda: el primer día del año. */
-const EN_LA_TIENDA = 1;
+/** El que se ve en su presentación: el primer día del año. */
+const EN_SU_PRESENTACION = 1;
 
 export const ficha: Ficha<DatosAlmanaque, Descartados> = {
   nombre: 'El almanaque',
@@ -28,7 +28,7 @@ export const ficha: Ficha<DatosAlmanaque, Descartados> = {
   anota: 'Algo para un día',
   sello: 'calendario',
 
-  Dibujo: ({ aLapiz, parte, veces }) => (aLapiz ? <Almanaquito dia={EN_LA_TIENDA} parte={parte} /> : <Almanaquito dia={EN_LA_TIENDA} rojo cara="feliz" veces={veces} />),
+  Dibujo: ({ aLapiz, parte, veces }) => (aLapiz ? <Almanaquito dia={EN_SU_PRESENTACION} parte={parte} /> : <Almanaquito dia={EN_SU_PRESENTACION} rojo cara="feliz" veces={veces} />),
   forma: '240 / 246',
   dibujoAfuera: '.almanaquito',
   dibujoAdentro: '.al-taco',

@@ -71,8 +71,8 @@ export const enFecha = (fecha, hora = '15:40') => ({
     }, `${fecha}T${hora}:00-05:00`),
 });
 
-/** La celda de un módulo en Inicio. Si a este celular le falta bajarlo, no cuenta. */
-export const celda = (p, id) => p.locator(`.celda.modulo-${id}`).filter({ hasNotText: /Falta bajar|Bajando/ });
+/** La celda de un módulo en Inicio. Si no se ha descargado, o a este celular le falta bajarlo, no cuenta. */
+export const celda = (p, id) => p.locator(`.celda.modulo-${id}:not(.celda-nueva)`).filter({ hasNotText: /Falta bajar|Bajando/ });
 /** Lo que sale en Inicio para hoy: todo, o solo lo que diga eso. */
 export const paraHoy = (p, hasText) => p.locator('.lo-de-hoy .filas > li:not(.saliendo)').filter({ hasText });
 /** Avocado ya se ve: la bienvenida, si todavía no hay datos, o el diario. Sin datos, antes se pregunta si se va a las recetas o a esto. */
@@ -170,9 +170,18 @@ export function dedos(p) {
     await que.tap();
     await yaPaso();
   };
+  const sinHoja = () => p.waitForFunction(() => !document.querySelector('.hoja'));
   return {
     boton,
     tocar: (n) => tocar(boton(n)),
+    /** La primera vez que se toca un módulo: se lee cómo funciona, se descarga y se vuelve a Inicio. */
+    async descargar(nombre) {
+      await tocar(boton(`Conocer ${nombre}`));
+      await tocar(boton('Descargar'));
+      await p.locator('.aviso').filter({ hasText: `Ya puedes abrir ${nombre}` }).waitFor();
+      await tocar(boton('Cerrar'));
+      await sinHoja();
+    },
     /** Escribe un monto con las teclas de la app: '45' + 'Tres ceros' */
     async teclear(cifras) {
       for (const parte of cifras.match(/000|\d/g)) await tocar(boton(parte === '000' ? 'Tres ceros' : parte));
@@ -188,9 +197,7 @@ export function dedos(p) {
     },
     aviso: (t) => p.locator('.aviso').filter({ hasText: t }).waitFor(),
     /** Ni abierta ni saliendo. */
-    async sinHoja() {
-      await p.waitForFunction(() => !document.querySelector('.hoja'));
-    },
+    sinHoja,
   };
 }
 

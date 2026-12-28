@@ -16,11 +16,8 @@ const agarre = (p) => p.getByRole('slider');
 const pagina = async (p) => Number(await agarre(p).getAttribute('aria-valuenow'));
 const placas = (p) => p.locator('.e-placa').allInnerTexts();
 
-prueba('la primera vez: está vacía, y lo primero que se pone cae en su sitio', enFecha(SABADO), async ({ p, tocar, aviso, sinHoja }) => {
-  await tocar('Abrir la Tienda');
-  await tocar('Agregar La estantería');
-  await aviso('La estantería ya está en Inicio');
-  await tocar('Inicio');
+prueba('la primera vez: está vacía, y lo primero que se pone cae en su sitio', enFecha(SABADO), async ({ p, descargar, tocar, aviso, sinHoja }) => {
+  await descargar('La estantería');
   await dice(suCelda(p), 'La estantería Nada aún');
   await tocar('Abrir La estantería');
   await p.getByText('Todavía no hay nada').waitFor();

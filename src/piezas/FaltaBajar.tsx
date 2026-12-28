@@ -3,7 +3,7 @@ import { cargar, useEstado } from '../modulos/paquetes';
 import { useGuardar } from './avisos';
 import Recado from './Recado';
 
-/** El módulo está agregado, pero a este celular le falta bajarlo. Sus datos sí están. */
+/** El módulo ya se usaba, pero a este celular le falta bajarlo. Sus datos sí están. */
 export default function FaltaBajar({ id }: { id: IdModulo }) {
   const bajando = useEstado(id) === 'bajando';
   const guardar = useGuardar();

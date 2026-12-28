@@ -18,11 +18,8 @@ const TODOS = [0, 1, 2, 3, 4, 5, 6];
 /** Un día fijo, con sus datos: un viernes, para que en la semana haya días de antes. */
 const VIERNES = '2026-12-25';
 
-prueba('la primera vez: se agrega en la Tienda, se siembra uno con un toque y se marca', {}, async ({ p, tocar, aviso, sinHoja, boton }) => {
-  await tocar('Abrir la Tienda');
-  await tocar('Agregar Hábitos');
-  await aviso('Hábitos ya está en Inicio');
-  await tocar('Inicio');
+prueba('la primera vez: se descarga, se siembra uno con un toque y se marca', {}, async ({ p, descargar, tocar, aviso, sinHoja, boton }) => {
+  await descargar('Hábitos');
   const suCelda = celda(p, 'habitos');
   await dice(suCelda, 'Hábitos Nada aún');
   await tocar('Abrir Hábitos');

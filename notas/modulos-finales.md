@@ -75,6 +75,8 @@ esperar al pueblito. Las propuso Claude al terminar la 0.19.0; conviene usar la 
 
 ### 4. La barra de abajo: esconder la Tienda y sumar otro botón
 
+**Desde la 0.28.0 la Tienda ya no existe** ([34](34-presentacion-de-cada-modulo.md)).
+
 **Ya está programado,** en la versión 0.24.0, con el botón Anotar ([29](29-inicio.md)). Lo demás de aquí es como lo pensé el 26 de
 diciembre de 2026.
 

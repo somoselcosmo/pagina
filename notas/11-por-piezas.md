@@ -5,6 +5,8 @@ Versión 0.3.0, del 22 de diciembre de 2026. Está en `main` desde el 23, junto 
 **Qué cambió:** la app base es liviana, y cada módulo se descarga cuando lo agrego en la
 Tienda. Por lo demás se ve y se usa igual.
 
+**Desde la 0.28.0 no hay Tienda:** cada módulo se descarga desde su presentación, en Inicio ([34](34-presentacion-de-cada-modulo.md)).
+
 ## Cómo funciona
 
 No es una app dentro de otra. Sigue siendo **una sola app, hecha de piezas**: la base trae

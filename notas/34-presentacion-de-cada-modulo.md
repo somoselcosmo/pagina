@@ -1,6 +1,48 @@
-# Presentación de cada módulo
+# Presentación de cada módulo, y sin Tienda (0.28.0)
 
-**Pedido el 28 de diciembre de 2026.** Propuesta, sin programar: primero se decide, después un boceto, y solo se programa cuando digas «dale, prográmalo».
+**Programado el 28 de diciembre de 2026,** en la versión 0.28.0. Lo miré en el computador, dije «me gusta, haz push» y pasó a `main`.
+
+## Cómo quedó
+
+1. **Ya no hay Tienda.** Abajo están Inicio, Anotar y Ajustes.
+2. **Todos los módulos salen en Inicio desde el principio.** Los que no he descargado van a lápiz, después de los míos, y dicen
+   «Por conocer».
+3. **La primera vez que toco uno, se presenta:** cómo funciona, qué guarda y el botón **Descargar**. Mirarlo no descarga nada. Al
+   terminar, el dibujo se pinta y el botón dice **Abrir**. Después se entra directo.
+4. **Sin internet,** la presentación lo avisa y deja el botón para cuando vuelva.
+5. **En Ajustes, «Mis módulos»:** toco uno para volver a ver cómo funciona, quitarlo o borrar sus datos.
+6. **Si quito uno,** vuelve a quedar a lápiz en Inicio. Si tenía datos, dice «Sin descargar», y al descargarlo siguen ahí.
+7. **En La mensajería,** lo que va a un módulo que no tengo dice «está sin descargar», con un botón para descargarlo ahí mismo.
+
+### Lo que escogió Claude, y se puede cambiar
+
+- **Una sola vista por módulo,** la que ya mostraba la Tienda, y no tres pantallas. Alimentación, además, sigue pidiendo sus datos
+  con la bienvenida de Avocado.
+- **Ningún módulo pide datos nuevos al empezar.** Lo de «pedir lo mínimo» de la propuesta, como la fecha de nacimiento en Salud, no se hizo.
+- **Quitar está en los Ajustes de la app,** no adentro de cada módulo.
+- **Las celdas a lápiz no se ordenan:** solo las de los módulos que ya descargué.
+
+### Dónde está
+
+La presentación es `src/pantallas/ComoFunciona.tsx`. Lo que dice cada módulo sale de su ficha: `frase`, `hace` y `guarda`.
+
+### Cómo se probó
+
+- **En celulares simulados** pasan todas las pruebas de pantalla, menos dos que no alcanzaron a probar nada: necesitan que Chrome se trabe a
+  propósito, y en este computador casi nunca se dejó. Con la versión anterior pasa lo mismo.
+- **Las cuentas:** 2.298 de 2.299. La que falta solo falla en Windows, y no es de este cambio.
+- **Salieron dos errores, ya corregidos:** al entrar a Inicio las celdas se corrían de lado, y los dibujos a lápiz tenían otro moviéndose
+  por debajo, que gastaba batería.
+
+**Falta mirarlo en un celular de verdad.**
+
+### Qué reviso yo
+
+1. ¿Se entiende que las celdas a lápiz se pueden tocar?
+2. ¿La presentación de cada módulo dice lo necesario, o sobra texto?
+3. ¿Encuentro cómo quitar un módulo?
+
+**Lo que sigue es la propuesta y lo que se fue decidiendo,** como quedó escrito antes de programarlo.
 
 ## Lo que pediste
 

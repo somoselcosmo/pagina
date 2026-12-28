@@ -72,13 +72,13 @@ async function aLaVista(panal: HTMLElement) {
   await espera(380);
 }
 
-/** Un módulo que se acaba de agregar: su celda crece en el panal antes de que llegue la abeja. */
+/** Un módulo que se acaba de descargar: su celda se despega del panal antes de que llegue la abeja. */
 async function crecer(ids: readonly IdModulo[], panal: HTMLElement) {
   if (!ids.length) return;
   for (const id of ids) {
     let celda: HTMLElement | null = null;
-    for (let k = 0; k < 20 && !(celda = panal.querySelector<HTMLElement>(`.celda.modulo-${id}`)); k++) await espera(30);
-    celda?.animate([{ scale: 0.2, opacity: 0 }, { scale: 1.08, opacity: 1, offset: 0.6 }, { scale: 1 }], { duration: 520, easing: 'cubic-bezier(0.3, 0, 0.2, 1)' });
+    for (let k = 0; k < 20 && !(celda = panal.querySelector<HTMLElement>(`.celda.modulo-${id}:not(.celda-nueva)`)); k++) await espera(30);
+    celda?.animate([{ scale: 0.86 }, { scale: 1.08, offset: 0.6 }, { scale: 1 }], { duration: 520, easing: 'cubic-bezier(0.3, 0, 0.2, 1)' });
   }
   await espera(420);
 }

@@ -323,7 +323,7 @@ export default function Matera({ flores, parte = 0, desde = 0, cara = 'bien', pi
   );
 }
 
-/** La de la Tienda: con todo florecido. */
+/** la de su presentación: con todo florecido. */
 export const FLORECIDA: readonly EnMatera[] = (
   [
     ['sol', 'dorado', 1],

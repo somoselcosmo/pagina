@@ -4,11 +4,11 @@ Aquí pulimos cada idea **antes** de escribir código.
 
 **En qué vamos:** etapa 1 ([01-vision.md](01-vision.md)), **creando módulos**: primero muchos, y después se
 mejoran uno a uno ([el orden](02-modulos.md#el-orden-primero-muchos-módulos)). Por ahora no se piensa en vender.
-- **En `main` está la 0.27.1**, [publicada en GitHub Pages](08-publicar.md). Trae Alimentación, que
+- **En `main` está la 0.28.0**, [publicada en GitHub Pages](08-publicar.md). Trae Alimentación, que
   [es Avocado](12-recuperar-avocado.md), Finanzas [revisada completa](13-finanzas-completa.md),
   [Mercado](18-mercado.md), [Hábitos](19-habitos.md), [Ánimo](20-animo.md), [La casa](22-la-casa.md),
-  [El almanaque](23-el-almanaque.md), [La estantería](24-la-estanteria.md), [Salud](28-salud.md), y también Inicio y la Tienda con [el mismo estilo](14-mismo-estilo.md).
-- **Lo último que llegó a `main`:** [el teclado, sin saltos](35-el-teclado.md), y [La mensajería](33-la-mensajeria.md): anotar todo junto desde Inicio. Antes, [lo que estoy dejando](32-habitos-que-se-dejan.md), dentro de Hábitos: los malos hábitos son grietas de la matera. Antes,
+  [El almanaque](23-el-almanaque.md), [La estantería](24-la-estanteria.md), [Salud](28-salud.md), y también Inicio con [el mismo estilo](14-mismo-estilo.md).
+- **Lo último que llegó a `main`:** [sin Tienda, y cada módulo se presenta](34-presentacion-de-cada-modulo.md); falta mirarlo en un celular de verdad. Antes, [el teclado, sin saltos](35-el-teclado.md), y [La mensajería](33-la-mensajeria.md): anotar todo junto desde Inicio. Antes, [lo que estoy dejando](32-habitos-que-se-dejan.md), dentro de Hábitos: los malos hábitos son grietas de la matera. Antes,
   [el diario](30-el-diario.md), dentro de Ánimo. Antes, [el nuevo Inicio](29-inicio.md), con lo que falta hoy, los módulos en un panal y el botón de
   anotar. Antes, [Salud](28-salud.md), con el ejercicio, si estoy en mejor forma que hace un mes y lo del médico; y
   [el agua como hábito](19-habitos.md#el-agua-es-un-hábito-0210). Y antes, [el botón de reiniciar la aplicación](27-reiniciar.md), al final de Ajustes. Y antes, [del menú y de cada receta, lo que falta pasa a Mercado](25-la-cocina.md#del-menú-y-de-la-receta-a-mercado-0190),
@@ -40,7 +40,7 @@ mejoran uno a uno ([el orden](02-modulos.md#el-orden-primero-muchos-módulos)). 
 - **Por decidir:** [qué sigue: Sueño y Experimentos están esperando](07-decisiones-abiertas.md), si el carro y la moto van dentro de La
   casa, y si conectamos la app con [Google Drive](15-proteger-mis-datos.md).
 
-> La idea: una app para el celular con una tienda de módulos adentro. Cada persona agrega
+> La idea: una app para el celular con módulos adentro. Cada persona descarga
 > solo los que necesita. Primero la uso yo; después se vende. Se llama **Colmena**.
 
 ## Archivos
@@ -48,7 +48,7 @@ mejoran uno a uno ([el orden](02-modulos.md#el-orden-primero-muchos-módulos)). 
 | Archivo | Qué contiene |
 |---|---|
 | [01-vision.md](01-vision.md) | Qué es, para quién, la primera versión y las etapas hasta venderla |
-| [02-modulos.md](02-modulos.md) | La tienda de módulos, qué trae cada uno y cómo se cuenta el ahorro |
+| [02-modulos.md](02-modulos.md) | Los módulos, qué trae cada uno y cómo se cuenta el ahorro |
 | [03-cobros.md](03-cobros.md) | Qué se vende, con qué se cobra en Colombia y qué pide la ley |
 | [04-tecnologia.md](04-tecnologia.md) | Con qué se construye, cómo paso mis datos, la nube y dónde se publica |
 | [05-privacidad-y-seguridad.md](05-privacidad-y-seguridad.md) | Datos sensibles, permisos, y cuándo necesito abogado o contador |
@@ -80,7 +80,7 @@ mejoran uno a uno ([el orden](02-modulos.md#el-orden-primero-muchos-módulos)). 
 | [31-experimentos.md](31-experimentos.md) | Experimentos: probar un cambio por dos semanas y ver qué pasó. En pausa |
 | [32-habitos-que-se-dejan.md](32-habitos-que-se-dejan.md) | Los malos hábitos, dentro de Hábitos: la cubeta con huecos, cada pantalla, cómo cuida mis datos y qué reviso yo |
 | [33-la-mensajeria.md](33-la-mensajeria.md) | La mensajería: anotar todo junto y que cada cosa quede en su módulo, sin inteligencia artificial. Qué cambió del boceto, cómo se probó y qué reviso yo |
-| [34-presentacion-de-cada-modulo.md](34-presentacion-de-cada-modulo.md) | Propuesta, sin programar: presentar cada módulo la primera vez, y quitar la Tienda |
+| [34-presentacion-de-cada-modulo.md](34-presentacion-de-cada-modulo.md) | Sin Tienda: cada módulo se presenta y se descarga la primera vez que se toca. Cómo quedó y qué reviso yo |
 | [35-el-teclado.md](35-el-teclado.md) | Por qué saltaba la pantalla con el teclado, cómo quedó y qué reviso yo |
 | [modulos-finales.md](modulos-finales.md) | Ideas que me gustan para el final, cuando ya haya muchos módulos. La primera: El pueblito. También las mejoras a lo que ya existe, los logros («Mi panal») y los Easter eggs |
 | [bitacora.md](bitacora.md) | Lo que ya se decidió, con fecha |

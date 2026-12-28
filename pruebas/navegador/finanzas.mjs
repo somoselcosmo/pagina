@@ -247,7 +247,7 @@ prueba('«atrás» cierra la hoja, después la sección, después el módulo', l
   // Entrar y salir con los botones de la app tampoco enreda el historial.
   await tocar('Abrir Finanzas');
   await tocar('Volver a Inicio');
-  await tocar('Tienda');
+  await tocar('Ajustes');
   await p.goBack();
   await celda(p, 'finanzas').waitFor();
 });

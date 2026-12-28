@@ -3,7 +3,7 @@ import { sinMovimiento } from '../../base/movimiento';
 
 /*
  * El corredor de Salud: un cuerpo hecho de líneas, con la estela de por dónde pasó. Es el mismo de la carrera
- * (salud/figura.ts), pero ya dibujado: así la Tienda no tiene que bajar cómo se mueve.
+ * (salud/figura.ts), pero ya dibujado: así su presentación no tiene que bajar cómo se mueve.
  */
 
 /** El brazo y la pierna de allá, el cuerpo con la pierna de acá, y el brazo de acá. */

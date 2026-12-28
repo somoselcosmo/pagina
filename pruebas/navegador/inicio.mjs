@@ -16,7 +16,7 @@ const dato = (p, id) => p.locator(`#dato-${id}`);
 /** Cómo van en el panal, mirando dónde está cada celda. */
 const enElPanal = (p) =>
   p.evaluate(() =>
-    [...document.querySelectorAll('.panal .celda:not(.celda-libre)')]
+    [...document.querySelectorAll('.panal .celda:not(.celda-nueva)')]
       .map((c) => ({ id: c.className.match(/modulo-(\w+)/)[1], y: Math.round(c.offsetTop / 20), x: c.offsetLeft }))
       .sort((a, b) => a.y - b.y || a.x - b.x)
       .map((c) => c.id),
@@ -207,17 +207,10 @@ prueba('con un solo módulo, Anotar no pregunta', { casa: ejemploCasa(HOY) }, as
   igual(await p.locator('.anotar-que').count(), 0);
 });
 
-prueba('con todos los módulos la Tienda sale de la barra, y vuelve si se quita uno', llenos, async ({ p, boton, tocar, atras }) => {
+prueba('si se quita uno, su celda queda a lápiz al final, y dice que sus datos siguen', llenos, async ({ p, boton, tocar, atras, sinHoja }) => {
   const barra = p.getByRole('navigation', { name: 'Secciones' }).getByRole('button');
   igual(await barra.allTextContents(), ['Inicio', 'Anotar', 'Ajustes']);
-  igual(await boton('Agregar otro módulo').count(), 0);
-  await tocar('Ajustes');
-  await tocar('Ver mis módulos');
-  await dice(p.locator('h1'), 'Tienda');
-  igual(await barra.allTextContents(), ['Inicio', 'Tienda', 'Anotar', 'Ajustes']);
-  await atras();
-  await p.locator('.panal').waitFor();
-  igual(await barra.count(), 3);
+  igual(await p.locator('.celda-nueva').count(), 0);
   // Se quita uno en otra ventana.
   await p.evaluate(async () => {
     const base = await new Promise((bien) => (indexedDB.open('modulos', 1).onsuccess = (e) => bien(e.target.result)));
@@ -230,10 +223,17 @@ prueba('con todos los módulos la Tienda sale de la barra, y vuelve si se quita 
     canal.postMessage(['ajustes']);
     canal.close();
   });
-  await boton('Agregar otro módulo').waitFor();
-  igual(await barra.allTextContents(), ['Inicio', 'Tienda', 'Anotar', 'Ajustes']);
-  await tocar('Agregar otro módulo');
-  await dice(p.locator('h1'), 'Tienda');
+  await dice(p.locator('.celda-nueva'), 'Salud Sin descargar');
+  igual([await barra.count(), await p.locator('.panal .celda').count()], [3, 9]);
+  // Las que faltan no se ordenan con las demás.
+  await tocar('Cambiar el orden');
+  igual(await boton('Conocer Salud').isDisabled(), true);
+  await tocar('Listo');
+  await tocar('Conocer Salud');
+  await p.getByText('Tus datos siguen guardados: al descargarlo, los encuentras como estaban.').waitFor();
+  await atras();
+  await sinHoja();
+  await p.locator('.panal').waitFor();
 });
 
 prueba('a Alimentación sin datos se entra por las recetas o por lo que se come', { ajustes: { ...puestos('alimentacion'), nombre: '' } }, async ({ p, tocar, atras, sinHoja }) => {

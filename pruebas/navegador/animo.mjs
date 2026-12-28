@@ -32,11 +32,8 @@ async function llevar(p, [derecha, arriba], alFinal) {
 }
 const [A_DESPEJADO, A_SOL, A_LLUVIA, A_TORMENTA] = [[-1, 1], [1, 1], [-1, -1], [1, -1]];
 
-prueba('la primera vez: se agrega, se mueve la cometa con el dedo y queda la primera hilera', {}, async ({ p, tocar, aviso, boton }) => {
-  await tocar('Abrir la Tienda');
-  await tocar('Agregar Ánimo');
-  await aviso('Ánimo ya está en Inicio');
-  await tocar('Inicio');
+prueba('la primera vez: se descarga, se mueve la cometa con el dedo y queda la primera hilera', {}, async ({ p, descargar, tocar, aviso, boton }) => {
+  await descargar('Ánimo');
   await dice(suCelda(p), 'Ánimo ¿Cómo vas?');
   await tocar('Abrir Ánimo');
   await dice(dicho(p), '¿Cómo está tu cielo? Mueve la cometa con el dedo.');

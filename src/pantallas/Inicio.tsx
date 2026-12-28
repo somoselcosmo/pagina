@@ -7,35 +7,35 @@ import { nombreDia, sumarDias } from '../base/fechas';
 import { instalar, useInstalar } from '../base/instalar';
 import { useCapa } from '../base/useCapa';
 import { useHoy } from '../base/useHoy';
-import { modulo, MODULOS, type IdModulo } from '../modulos/catalogo';
-import Personaje from '../modulos/dibujos/Personaje';
+import { pendiente } from '../base/version';
+import { modulo, type IdModulo } from '../modulos/catalogo';
 import type { Puerta } from '../modulos/ficha';
 import { usePaquetes } from '../modulos/paquetes';
 import Campana from '../piezas/Campana';
 import Recado from '../piezas/Recado';
 import { useCopia } from '../piezas/useCopia';
+import ComoFunciona from './ComoFunciona';
 import HojaPuertas from './inicio/HojaPuertas';
 import LoDeHoy from './inicio/LoDeHoy';
 import Panal from './inicio/Panal';
 
-/** Los dibujos de cuando todavía no hay nada. Son ocho y ahí se quedan, aunque después haya más módulos. */
-const DE_MUESTRA = MODULOS.slice(0, 8);
-
 interface Props {
   alAbrir: (id: IdModulo, vista?: string) => void;
   alAnotar: (id: IdModulo) => void;
-  alIrATienda: () => void;
   /** En un celular nuevo: recuperar lo que hay en una copia */
   alTraer: () => void;
 }
 
-export default function Inicio({ alAbrir, alAnotar, alIrATienda, alTraer }: Props) {
+export default function Inicio({ alAbrir, alAnotar, alTraer }: Props) {
   const { modulos } = useCajon(ajustes);
   const hoy = useHoy();
   const vacio = modulos.length === 0;
   const paquetes = usePaquetes(modulos);
   const [entra, setEntra] = useState<{ a: IdModulo; puertas: Puerta[] } | null>(null);
+  /** El que se está presentando. Si la app se abrió otra vez mientras se descargaba uno, ese. */
+  const [conoce, setConoce] = useState<IdModulo | null>(pendiente);
   const entrar = (id: IdModulo) => {
+    setConoce(null);
     const puertas = paquetes.get(id)?.puertas?.(modulo(id).cajon.valor()) ?? [];
     if (puertas.length) setEntra({ a: id, puertas });
     else alAbrir(id);
@@ -57,12 +57,15 @@ export default function Inicio({ alAbrir, alAnotar, alIrATienda, alTraer }: Prop
       <main className="contenido pila inicio">
         <AvisoInstalar />
         <AvisoCopia hoy={hoy} />
-        {!vacio && (
-          <>
-            <LoDeHoy hoy={hoy} modulos={modulos} quieto={ordenando} alAbrir={alAbrir} alAnotar={alAnotar} />
-            <Panal hoy={hoy} ordenando={ordenando} alOrdenar={() => setOrdenando(true)} alAbrir={entrar} alIrATienda={alIrATienda} />
-          </>
+        {vacio ? (
+          <section className="empieza">
+            <h2>¿Por dónde quieres empezar?</h2>
+            <p>Toca un módulo para ver cómo funciona. Descargas solo los que vayas a usar.</p>
+          </section>
+        ) : (
+          <LoDeHoy hoy={hoy} modulos={modulos} quieto={ordenando} alAbrir={alAbrir} alAnotar={alAnotar} />
         )}
+        <Panal hoy={hoy} ordenando={ordenando} alOrdenar={() => setOrdenando(true)} alAbrir={entrar} alConocer={setConoce} />
         {ordenando ? (
           <p className="ordena-ayuda" role="status">
             Arrastra cada celda a donde la quieras. También puedes tocar una y después el sitio.
@@ -75,23 +78,12 @@ export default function Inicio({ alAbrir, alAnotar, alIrATienda, alTraer }: Prop
           )
         )}
         {vacio && (
-          <section className="tarjeta comienzo">
-            <div className="comienzo-dibujos">
-              {DE_MUESTRA.map((m) => (
-                <Personaje key={m.id} de={m.id} />
-              ))}
-            </div>
-            <h2>Aquí van tus módulos</h2>
-            <p>Cada módulo hace una cosa: llevar la plata, las comidas, el mercado, los hábitos, el ánimo, la casa, los libros o lo que toca hoy. En la Tienda escoges solo los que vas a usar.</p>
-            <button type="button" className="boton" onClick={alIrATienda}>
-              Abrir la Tienda
-            </button>
-            <button type="button" className="enlace" onClick={alTraer}>
-              Ya la usaba: traer mi copia
-            </button>
-          </section>
+          <button type="button" className="enlace cambiar-orden" onClick={alTraer}>
+            Ya la usaba: traer mi copia
+          </button>
         )}
       </main>
+      {conoce && <ComoFunciona de={conoce} alAbrir={() => entrar(conoce)} alCerrar={() => setConoce(null)} />}
       {entra && (
         <HojaPuertas
           de={entra.a}

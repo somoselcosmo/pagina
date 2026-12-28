@@ -35,7 +35,7 @@ export interface Asuntos {
   /** Los vasos de agua que la persona se propuso tomar al día, desde un día y hasta antes de otro, o '' si sigue. Los días en pausa no salen */
   vasos: Cosa<{ desde: string; hasta: string; meta: number }>;
 
-  // Los que siguen son datos de salud: el módulo que los mire lo dice en la Tienda.
+  // Los que siguen son datos de salud: el módulo que los mire lo dice en su ficha, en `guarda`.
   /** Lo que se comió */
   comidas: Cosa<{ fecha: string; comida: 'desayuno' | 'almuerzo' | 'cena' | 'snacks'; nombre: string; gramos: number; kcal: number }>;
   /** El agua de cada día */

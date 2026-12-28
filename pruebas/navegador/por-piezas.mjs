@@ -165,36 +165,26 @@ async function entrarALosDos(q) {
   cierto((await q.locator('.fila-alimento-nombre').allTextContents())[0].startsWith('Arepa'), 'no está la lista de alimentos');
 }
 
-prueba('la primera vez baja solo la base, y cada módulo baja al agregarlo', { sinInternet: true }, async ({ p, contexto, tocar, aviso }) => {
+prueba('la primera vez baja solo la base, y cada módulo baja al descargarlo', { sinInternet: true }, async ({ p, contexto, descargar }) => {
   const s = await abrir(p);
   igual(s.modulosPedidos(), []);
-  await tocar('Abrir la Tienda');
-  await tocar('Agregar Finanzas');
-  await aviso('Finanzas ya está en Inicio');
+  await descargar('Finanzas');
   igual(s.modulosPedidos(), ['finanzas']);
-  await tocar('Agregar Alimentación');
-  await aviso('Alimentación ya está en Inicio');
+  await descargar('Alimentación');
   igual(s.modulosPedidos(), DOS);
-  await tocar('Agregar Mercado');
-  await aviso('Mercado ya está en Inicio');
+  await descargar('Mercado');
   igual(s.modulosPedidos(), [...DOS, 'mercado']);
-  await tocar('Agregar Hábitos');
-  await aviso('Hábitos ya está en Inicio');
+  await descargar('Hábitos');
   igual(s.modulosPedidos().toSorted(), [...DOS, 'mercado', 'habitos'].toSorted());
-  await tocar('Agregar Ánimo');
-  await aviso('Ánimo ya está en Inicio');
+  await descargar('Ánimo');
   igual(s.modulosPedidos().toSorted(), [...DOS, 'mercado', 'habitos', 'animo'].toSorted());
-  await tocar('Agregar La casa');
-  await aviso('La casa ya está en Inicio');
+  await descargar('La casa');
   igual(s.modulosPedidos().toSorted(), [...DOS, 'mercado', 'habitos', 'animo', 'casa'].toSorted());
-  await tocar('Agregar El almanaque');
-  await aviso('El almanaque ya está en Inicio');
+  await descargar('El almanaque');
   igual(s.modulosPedidos().toSorted(), [...DOS, 'mercado', 'habitos', 'animo', 'casa', 'almanaque'].toSorted());
-  await tocar('Agregar La estantería');
-  await aviso('La estantería ya está en Inicio');
+  await descargar('La estantería');
   igual(s.modulosPedidos().toSorted(), [...DOS, 'mercado', 'habitos', 'animo', 'casa', 'almanaque', 'estanteria'].toSorted());
-  await tocar('Agregar Salud');
-  await aviso('Salud ya está en Inicio');
+  await descargar('Salud');
   igual(s.modulosPedidos().toSorted(), [...DOS, 'mercado', 'habitos', 'animo', 'casa', 'almanaque', 'estanteria', 'salud'].toSorted());
   // Apenas dice que ya está, ya sirve sin internet: no hay que esperar nada más.
   const q = await abrirSinInternet(p, contexto, s);
@@ -227,10 +217,12 @@ prueba('sin internet no se puede agregar, lo dice, y lo demás sigue igual', { s
   const s = await abrir(p, { finanzas: datos });
   const q = await abrirSinInternet(p, contexto, s);
   const d = dedos(q);
-  await d.tocar('Tienda');
-  await d.tocar('Agregar Alimentación');
+  await d.tocar('Conocer Alimentación');
+  await d.tocar('Descargar');
   await d.aviso('No se pudo bajar. Revisa el internet y vuelve a intentarlo.');
   igual((await guardado(q, 'ajustes')).modulos, ['finanzas']);
+  await d.tocar('Cerrar');
+  await d.sinHoja();
   await d.tocar('Abrir Finanzas');
   cierto((await texto(q.locator('.franja .cifra'))) !== '$ 0', 'Finanzas abrió sin datos');
 });
@@ -240,15 +232,15 @@ const LETRA = /\/nunito-/;
 for (const como of ['se corta', 'incompleto', 'otra cosa', 503]) {
   prueba(`si un archivo falla (${como}) no queda agregado, y al insistir sigue donde iba`, { sinInternet: true, permitirErrores: true }, async ({ p, contexto, tocar, aviso }) => {
     const s = await abrir(p);
-    await tocar('Abrir la Tienda');
+    await tocar('Conocer Alimentación');
     s.falla = (x) => LETRA.test(x) && como;
-    await tocar('Agregar Alimentación');
+    await tocar('Descargar');
     await aviso(/No llegó bien|No se pudo bajar|no respondió bien/);
     igual((await guardado(p, 'ajustes'))?.modulos ?? [], []);
     s.falla = null;
     s.pedidos.length = 0;
-    await tocar('Agregar Alimentación');
-    await aviso('Alimentación ya está en Inicio');
+    await tocar('Descargar');
+    await aviso('Ya puedes abrir Alimentación');
     igual(s.pedidos.filter((x) => x.startsWith('modulos/')), [listaDe(actual).alimentacion.find((a) => LETRA.test(a.url)).url], 'bajó otra vez lo que ya tenía');
     igual(await loQueFalta(p), []);
     const q = await abrirSinInternet(p, contexto, s);
@@ -260,17 +252,21 @@ prueba('si el servidor se queda callado no espera para siempre', { sinInternet: 
   const s = await abrirSitio();
   await p.clock.install();
   await p.goto(`${s.url}/`);
-  await tocar('Abrir la Tienda');
+  await tocar('Conocer Finanzas');
   s.falla = (x) => x.startsWith('modulos/') && 'callado';
-  await tocar('Agregar Finanzas');
-  await p.getByText('Bajando…').waitFor();
-  cierto(await boton('Agregar Alimentación').isDisabled(), 'deja agregar otro mientras baja uno');
+  await tocar('Descargar');
+  await p.locator('.hoja').getByText('Descargando…').waitFor();
+  await tocar('Cerrar');
+  await tocar('Conocer Alimentación');
+  cierto(await boton('Descargando Finanzas…').isDisabled(), 'deja descargar otro mientras baja uno');
   while (!s.pedidos.some((x) => x.startsWith('modulos/'))) await p.waitForTimeout(20); // la espera se cuenta desde que lo pide
   await p.clock.fastForward(21_000);
   await aviso('No se pudo bajar.');
   s.falla = null;
-  await tocar('Agregar Finanzas');
-  await aviso('Finanzas ya está en Inicio');
+  await tocar('Cerrar');
+  await tocar('Conocer Finanzas');
+  await tocar('Descargar');
+  await aviso('Ya puedes abrir Finanzas');
   await s.cerrar();
 });
 
@@ -396,9 +392,9 @@ prueba('si el celular la mata mientras guarda un módulo, abre como siempre y se
   await p.close();
   await trabar(contexto, s, lugarDe(s, actual, 'alimentacion'));
   const q = await abrirDeNuevo(contexto, s);
-  await dedos(q).tocar('Tienda');
-  await dedos(q).tocar('Agregar Alimentación');
-  await q.locator('.aviso').filter({ hasText: 'Alimentación ya está en Inicio' }).waitFor({ timeout: 15_000 });
+  await dedos(q).tocar('Conocer Alimentación');
+  await dedos(q).tocar('Descargar');
+  await q.locator('.aviso').filter({ hasText: 'Ya puedes abrir Alimentación' }).waitFor({ timeout: 15_000 });
   await entrarALosDos(await abrirSinInternet(q, contexto, s));
 });
 
@@ -457,10 +453,10 @@ prueba('si a la versión nueva le falta un archivo de un módulo, sigue completa
 
 prueba('si al agregar ya hay otra versión publicada, se actualiza sola y termina de agregar', { sinInternet: true, permitirErrores: true }, async ({ p, contexto, tocar }) => {
   const s = await abrir(p, { finanzas: datos });
-  await tocar('Tienda');
+  await tocar('Conocer Alimentación');
   await s.publicar(siguiente); // los archivos de la versión abierta ya no están en el servidor
-  await tocar('Agregar Alimentación');
-  await p.locator('.aviso').filter({ hasText: 'Alimentación ya está en Inicio' }).waitFor({ timeout: 15_000 });
+  await tocar('Descargar');
+  await p.locator('.aviso').filter({ hasText: 'Ya puedes abrir Alimentación' }).waitFor({ timeout: 15_000 });
   igual(await versionDe(p), versionEn(siguiente));
   igual((await guardado(p, 'ajustes')).modulos, DOS);
   const q = await abrirSinInternet(p, contexto, s);
@@ -473,9 +469,9 @@ prueba('con una versión nueva esperando, el módulo se agrega en esa y no en la
   await s.publicar(conLosViejos);
   await buscarNueva(p);
   await p.locator('.version-nueva').waitFor();
-  await tocar('Tienda');
-  await tocar('Agregar Alimentación');
-  await p.locator('.aviso').filter({ hasText: 'Alimentación ya está en Inicio' }).waitFor({ timeout: 15_000 });
+  await tocar('Conocer Alimentación');
+  await tocar('Descargar');
+  await p.locator('.aviso').filter({ hasText: 'Ya puedes abrir Alimentación' }).waitFor({ timeout: 15_000 });
   igual(await versionDe(p), versionEn(siguiente));
   // Aunque la señal se vaya apenas lo dice, abre sin internet.
   const q = await abrirSinInternet(p, contexto, s);
@@ -487,9 +483,9 @@ prueba('con una versión nueva esperando, el módulo se agrega en esa y no en la
 prueba('si llega una versión nueva mientras baja un módulo, el módulo queda en esa', { sinInternet: true, permitirErrores: true }, async ({ p, contexto, tocar }) => {
   const s = await abrir(p, { finanzas: datos });
   await s.publicar(conLosViejos);
-  await tocar('Tienda');
+  await tocar('Conocer Alimentación');
   s.falla = (x) => x.startsWith('modulos/alimentacion/') && 'espera';
-  await tocar('Agregar Alimentación');
+  await tocar('Descargar');
   while (!s.esperan.length) await p.waitForTimeout(20);
   await buscarNueva(p);
   await p.waitForTimeout(500); // la nueva ya bajó lo suyo, y el módulo todavía viene en camino
@@ -498,7 +494,7 @@ prueba('si llega una versión nueva mientras baja un módulo, el módulo queda e
   s.falla = (x) => x.startsWith('modulos/alimentacion/') && 'espera';
   const reloj = setInterval(() => s.esperan.length && setTimeout((l) => l.forEach((f) => f()), 1000, s.esperan.splice(0)), 20);
   for (const contestar of deAntes) contestar();
-  await p.locator('.aviso').filter({ hasText: 'Alimentación ya está en Inicio' }).waitFor({ timeout: 15_000 });
+  await p.locator('.aviso').filter({ hasText: 'Ya puedes abrir Alimentación' }).waitFor({ timeout: 15_000 });
   const q = await abrirSinInternet(p, contexto, s);
   clearInterval(reloj);
   igual(await versionDe(q), versionEn(siguiente));
@@ -510,23 +506,24 @@ prueba('si la persona se fue a anotar algo, la app no se recarga sola, y al actu
   const s = await abrir(p, { finanzas: datos });
   await s.publicar(siguiente); // agregar en la versión abierta ya no se puede: hay que poner la nueva
   s.falla = (x) => x.startsWith('assets/index-') && x.endsWith('.js') && 'espera';
-  await tocar('Tienda');
-  await tocar('Agregar Alimentación');
+  await tocar('Conocer Alimentación');
+  await tocar('Descargar');
   while (!s.esperan.length) await p.waitForTimeout(20);
-  await tocar('Inicio');
+  await tocar('Cerrar');
+  await sinHoja();
   await tocar('Abrir Finanzas');
   await tocar('Anotar');
   await teclear('7000');
   for (const contestar of s.esperan) contestar();
   s.falla = null;
-  await aviso('Actualiza la app para terminar de agregarlo.');
+  await aviso('Actualiza la app para terminar de descargarlo.');
   await tocar('Mercado');
   await tocar('Anotar gasto');
   await sinHoja();
   igual((await guardado(p, 'finanzas')).movimientos.length, datos.movimientos.length + 1);
   igual(await versionDe(p), versionEn(actual));
   await tocar('Actualizar');
-  await p.locator('.aviso').filter({ hasText: 'Alimentación ya está en Inicio' }).waitFor({ timeout: 15_000 });
+  await p.locator('.aviso').filter({ hasText: 'Ya puedes abrir Alimentación' }).waitFor({ timeout: 15_000 });
   igual(await versionDe(p), versionEn(siguiente));
   igual((await guardado(p, 'ajustes')).modulos, DOS);
   igual((await guardado(p, 'finanzas')).movimientos.length, datos.movimientos.length + 1);
@@ -588,18 +585,18 @@ prueba('al quitar un módulo se bota lo que pesaba y quedan sus datos', { sinInt
   const s = await abrir(p, { finanzas: datos, alimentacion: comida });
   const guardados = async () => (await archivosGuardados(p)).filter((x) => x.includes('/modulos/alimentacion/')).length;
   const todos = listaDe(actual).alimentacion.length;
-  await tocar('Tienda');
-  await tocar('Ver qué trae Alimentación');
-  await tocar('Quitar de Inicio');
+  await tocar('Ajustes');
+  await tocar('Cómo funciona Alimentación');
+  await tocar('Quitar este módulo');
   await aviso('Sus datos siguen guardados');
   igual(await guardados(), todos); // mientras se puede deshacer, no se bota
   await p.reload();
   while (await guardados()) await p.waitForTimeout(50);
   await celda(p, 'finanzas').waitFor();
   igual((await guardado(p, 'alimentacion')).registros.length, comida.registros.length);
-  await tocar('Tienda');
-  await tocar('Agregar Alimentación');
-  await aviso('Alimentación ya está en Inicio');
+  await tocar('Conocer Alimentación');
+  await tocar('Descargar');
+  await aviso('Ya puedes abrir Alimentación');
   igual(await guardados(), todos);
   await entrarALosDos(await abrirSinInternet(p, contexto, s));
 });
@@ -609,13 +606,13 @@ prueba('si el celular está lleno lo dice y no deja nada a medias', { sinInterne
   const cdp = await contexto.newCDPSession(p);
   const { usage } = await cdp.send('Storage.getUsageAndQuota', { origin: new URL(s.url).origin });
   await cdp.send('Storage.overrideQuotaForOrigin', { origin: new URL(s.url).origin, quotaSize: usage + 40_000 });
-  await tocar('Tienda');
-  await tocar('Agregar Alimentación');
+  await tocar('Conocer Alimentación');
+  await tocar('Descargar');
   await aviso('el celular no tiene espacio');
   igual((await guardado(p, 'ajustes')).modulos, ['finanzas']);
   await cdp.send('Storage.overrideQuotaForOrigin', { origin: new URL(s.url).origin });
-  await tocar('Agregar Alimentación');
-  await aviso('Alimentación ya está en Inicio');
+  await tocar('Descargar');
+  await aviso('Ya puedes abrir Alimentación');
   await s.cerrar();
 });
 
@@ -624,11 +621,12 @@ prueba('un módulo pesado no frena la app, y si se corta sigue donde iba', { sin
   igual(s.pedidos.filter((x) => x.startsWith('modulos/alimentacion/')), []); // lo pesado no viene con la base
   // Unos llegan despacio y otros se quedan a medias: solo alcanzan a bajar algunas fotos.
   s.falla = (x) => PESADOS.includes(x) && (PESADOS.indexOf(x) % 2 ? 'despacio' : 'a medias');
-  await tocar('Tienda');
-  await tocar('Agregar Alimentación');
-  await p.getByText('Bajando…').waitFor();
+  await tocar('Conocer Alimentación');
+  await tocar('Descargar');
+  await p.locator('.hoja').getByText('Descargando…').waitFor();
   // Mientras baja se puede usar lo demás.
-  await tocar('Inicio');
+  await tocar('Cerrar');
+  await sinHoja();
   await tocar('Abrir Finanzas');
   await tocar('Anotar');
   await teclear('5000');
@@ -645,9 +643,11 @@ prueba('un módulo pesado no frena la app, y si se corta sigue donde iba', { sin
   igual((await guardado(p, 'ajustes')).modulos, ['finanzas']);
   s.falla = null;
   s.pedidos.length = 0;
-  await tocar('Tienda');
-  await tocar('Agregar Alimentación');
-  await aviso('Alimentación ya está en Inicio');
+  await tocar('Conocer Alimentación');
+  await tocar('Descargar');
+  await aviso('Ya puedes abrir Alimentación');
+  await tocar('Cerrar');
+  await sinHoja();
   igual(s.pedidos.filter((x) => x.includes('.webp')).length, 8 - tenia, 'fotos que faltaban');
   // Una versión nueva no vuelve a bajar lo pesado que no cambió.
   await s.publicar(pesadaSiguiente);
@@ -674,10 +674,8 @@ for (const como of ['ni mirar', 'ni abrir']) {
       if (como === 'ni mirar') Object.defineProperty(window, 'caches', { get: no });
       else CacheStorage.prototype.open = async () => no();
     }, como);
-  prueba(`si el navegador no deja guardar archivos (${como}), los módulos sirven con internet`, { antesDeAbrir: sinGuardarArchivos }, async ({ p, tocar, aviso }) => {
-    await tocar('Abrir la Tienda');
-    await tocar('Agregar Alimentación');
-    await aviso('Alimentación ya está en Inicio');
+  prueba(`si el navegador no deja guardar archivos (${como}), los módulos sirven con internet`, { antesDeAbrir: sinGuardarArchivos }, async ({ p, tocar, descargar }) => {
+    await descargar('Alimentación');
     await p.reload();
     await tocar('Abrir Alimentación');
     await alimentacionAbierta(p);

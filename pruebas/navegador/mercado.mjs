@@ -25,10 +25,8 @@ async function escribir(p, t) {
   await p.waitForFunction(() => document.querySelector('.redactar textarea').value === '');
 }
 
-prueba('la primera vez: se agrega en la Tienda, y la lista se arma tocando lo de todas las casas', {}, async ({ p, tocar, aviso, boton }) => {
-  await tocar('Abrir la Tienda');
-  await tocar('Agregar Mercado');
-  await aviso('Mercado ya está en Inicio');
+prueba('la primera vez: se descarga, y la lista se arma tocando lo de todas las casas', {}, async ({ p, descargar, tocar, aviso, boton }) => {
+  await descargar('Mercado');
   await tocar('Abrir Mercado');
   await p.getByRole('heading', { name: 'La lista está vacía' }).waitFor();
   igual(await p.locator('.propone .opcion').count(), 12);
@@ -359,8 +357,8 @@ prueba('la lista y la compra se ven igual en Inicio, sin volver a entrar', { mer
 
 prueba('borrar los datos de Mercado dice qué se borra, y se puede deshacer', { mercado: mercado('casa'), datos: finanzas }, async ({ p, tocar, aviso }) => {
   const [m, f] = [await guardado(p, 'mercado'), await guardado(p, 'finanzas')];
-  await tocar('Tienda');
-  await tocar('Ver qué trae Mercado');
+  await tocar('Ajustes');
+  await tocar('Cómo funciona Mercado');
   await tocar('Borrar sus datos');
   await p.getByText('Se borra de este celular: 12 cosas en la lista, 9 compras y 22 precios.').waitFor();
   await p.locator('.hoja').last().getByRole('button', { name: 'Borrar los datos' }).tap();

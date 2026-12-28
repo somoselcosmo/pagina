@@ -2,12 +2,11 @@ import { useEffect, useLayoutEffect, useRef, useState, type ComponentProps, type
 import { ajustes, ordenarModulos } from '../../base/ajustes';
 import { useCajon } from '../../base/cajon';
 import { sinRodar } from '../../base/dedo';
-import { modulo, MODULOS, type IdModulo } from '../../modulos/catalogo';
+import { modulo, MODULOS, sinNada, type IdModulo } from '../../modulos/catalogo';
 import Personaje from '../../modulos/dibujos/Personaje';
 import { useEstado, usePaquete } from '../../modulos/paquetes';
 import { useGuardar, vibrar } from '../../piezas/avisos';
 import EnCelda from '../../piezas/EnCelda';
-import Icono from '../../piezas/Icono';
 import { columnasDe, filasDe, FORMA, masCerca, mover, sitioDe, vanCorridas } from './celdas';
 
 /** Con el dedo quieto esto, la celda se despega. */
@@ -15,16 +14,20 @@ const DESPEGA_MS = 420;
 /** Hasta que el dedo no se corra esto, es un toque. */
 const SE_CORRE_PX = 8;
 
+/** Lo ancho del panal la última vez, en tamaños de letra: al volver a Inicio, las celdas ya salen en su sitio. */
+let anchoDeAntes = 0;
+
 interface Props {
   hoy: string;
   ordenando: boolean;
   alOrdenar: () => void;
   alAbrir: (id: IdModulo) => void;
-  alIrATienda: () => void;
+  /** Uno que no se ha descargado: primero se presenta */
+  alConocer: (id: IdModulo) => void;
 }
 
-/** Todos los módulos a la vista, cada uno en su celda. Se ordenan arrastrándolas. */
-export default function Panal({ hoy, ordenando, alOrdenar, alAbrir, alIrATienda }: Props) {
+/** Todos los módulos a la vista, cada uno en su celda. Los descargados van primero y se ordenan arrastrándolos; los demás, a lápiz. */
+export default function Panal({ hoy, ordenando, alOrdenar, alAbrir, alConocer }: Props) {
   const a = useCajon(ajustes);
   const guardar = useGuardar({ seguidos: true });
   const yo = useRef<HTMLDivElement>(null);
@@ -41,18 +44,16 @@ export default function Panal({ hoy, ordenando, alOrdenar, alAbrir, alIrATienda 
   const quietas = useRef(orden);
   if (!ordenando || quietas.current.length !== orden.length) quietas.current = orden;
 
-  const cabeOtro = orden.length < MODULOS.length && !ordenando;
-  const cuantas = orden.length + (cabeOtro ? 1 : 0);
-  const [ancho, setAncho] = useState(0);
+  const porConocer = MODULOS.filter((m) => !orden.includes(m.id));
+  const [ancho, setAncho] = useState(anchoDeAntes);
   useLayoutEffect(() => {
-    const medir = () => setAncho(yo.current!.offsetWidth / parseFloat(getComputedStyle(document.documentElement).fontSize));
+    const medir = () => setAncho((anchoDeAntes = yo.current!.offsetWidth / parseFloat(getComputedStyle(document.documentElement).fontSize)));
     medir();
     const ojo = new ResizeObserver(medir);
     ojo.observe(yo.current!);
     return () => ojo.disconnect();
   }, []);
-  // Mientras se ordena no se vuelven a repartir, aunque la de «Agregar» se haya ido.
-  const corridas = vanCorridas(orden.length + (orden.length < MODULOS.length ? 1 : 0), ancho);
+  const corridas = vanCorridas(MODULOS.length, ancho);
   const enSitio = (i: number) => {
     const [f, c] = sitioDe(i, corridas);
     return { '--fila': f, '--columna': c } as CSSProperties;
@@ -141,8 +142,9 @@ export default function Panal({ hoy, ordenando, alOrdenar, alAbrir, alIrATienda 
 
   return (
     <section className={`panal${ordenando ? ' ordenando' : ''}`} aria-label="Tus módulos">
-      <div ref={yo} className="panal-celdas" style={{ '--filas': filasDe(cuantas, corridas), '--columnas': columnasDe(corridas) } as CSSProperties}>
-        {quietas.current.map((id) => {
+      <div ref={yo} className="panal-celdas" style={{ '--filas': filasDe(MODULOS.length, corridas), '--columnas': columnasDe(corridas) } as CSSProperties}>
+        {/* Hasta saber lo ancho no salen: si no, se verían correr de un sitio al otro. */}
+        {ancho > 0 && quietas.current.map((id) => {
           const i = orden.indexOf(id);
           const enLaMano = lleva?.id === id;
           return (
@@ -163,13 +165,9 @@ export default function Panal({ hoy, ordenando, alOrdenar, alAbrir, alIrATienda 
             />
           );
         })}
-        {cabeOtro && (
-          <button type="button" className="celda celda-libre" style={enSitio(orden.length)} onClick={alIrATienda} aria-label="Agregar otro módulo">
-            <Hexagono />
-            <Icono nombre="mas" tamano={28} grosor={2.4} />
-            <b>Agregar</b>
-          </button>
-        )}
+        {ancho > 0 && porConocer.map((m, i) => (
+          <PorConocer key={m.id} id={m.id} style={enSitio(orden.length + i)} disabled={ordenando} onClick={() => alConocer(m.id)} />
+        ))}
       </div>
     </section>
   );
@@ -180,6 +178,20 @@ const Hexagono = () => (
     <path d={FORMA} />
   </svg>
 );
+
+/** Uno que no se ha descargado. Si se quitó y tiene datos, no es que falte conocerlo. */
+function PorConocer({ id, ...boton }: { id: IdModulo } & Omit<ComponentProps<'button'>, 'id' | 'className'>) {
+  const m = modulo(id);
+  const conDatos = !sinNada(m, useCajon(m.cajon));
+  const bajando = useEstado(id) === 'bajando';
+  const dato = bajando ? 'Descargando…' : m.estado === 'pronto' ? 'Pronto' : conDatos ? 'Sin descargar' : 'Por conocer';
+  return (
+    <button type="button" className={`celda celda-nueva modulo-${id}`} {...boton} aria-label={`Conocer ${m.nombre}`} aria-describedby={`dato-${id}`}>
+      <Hexagono />
+      <EnCelda de={id} dibujo={<Personaje de={id} estado={bajando ? 'bajando' : 'boceto'} />} dato={dato} />
+    </button>
+  );
+}
 
 function Celda({ id, hoy, className, ...boton }: { id: IdModulo; hoy: string; className: string } & Omit<ComponentProps<'button'>, 'id' | 'className'>) {
   const p = usePaquete(id);

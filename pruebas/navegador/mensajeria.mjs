@@ -196,22 +196,22 @@ prueba('se corrige una tarjeta y se manda a otra celda', casiTodos, async (t) =>
   ve('borrar todo vuelve al comienzo', (await p.locator('.anotar-que').count()) === 1);
 });
 
-prueba('de un módulo que no tiene: lo agrega ahí mismo, y Deshacer también lo quita', casiTodos, async (t) => {
+prueba('de un módulo que no tiene: lo descarga ahí mismo, y Deshacer también lo quita', casiTodos, async (t) => {
   const x = manos(t);
   const { p, ve, moneda, espera, tarjetas } = x;
-  const celdas = () => p.locator('.panal-celdas .celda.modulo-estanteria').count();
+  const celdas = () => p.locator('.panal-celdas .celda.modulo-estanteria:not(.celda-nueva)').count();
   ve('empieza sin La estantería', (await celdas()) === 0);
   await x.abrir();
   await x.escribir('Me terminé de leer Cien años de soledad');
-  ve('dice que no la tiene', (await tarjetas())[0].includes('no está en tu colmena'), await tarjetas());
+  ve('dice que no la tiene', (await tarjetas())[0].includes('está sin descargar'), await tarjetas());
   ve('y así no se reparte', await moneda.isDisabled());
-  await x.boton('Agregar a mi colmena').tap();
+  await x.boton('Descargar La estantería').tap();
   await espera(200);
-  ve('agregarla no cierra el teclado', await x.escribiendo());
+  ve('descargarla no cierra el teclado', await x.escribiendo());
   ve('ahora sí', !(await moneda.isDisabled()));
   await x.repartir();
   ve('la celda ya está', (await celdas()) === 1);
-  ve('y lo cuenta', (await x.aviso()).includes('La estantería ya está en tu colmena'), await x.aviso());
+  ve('y lo cuenta', (await x.aviso()).includes('Ya puedes abrir La estantería'), await x.aviso());
   await x.deshacer();
   ve('Deshacer también la quita', (await celdas()) === 0);
   await x.abrir();
@@ -222,7 +222,7 @@ prueba('de un módulo que no tiene: lo agrega ahí mismo, y Deshacer también lo
   await x.abrir();
   ve('ahora es una más para escoger', (await p.locator('.anotar-que button').count()) === 9);
   await x.escribir('Me terminé de leer La vorágine y tomé agua');
-  ve('ya la conoce', !(await tarjetas())[0].includes('no está'), await tarjetas());
+  ve('ya la conoce', !(await tarjetas())[0].includes('sin descargar'), await tarjetas());
 });
 
 /** Ya le había enseñado dos cosas. */
@@ -391,7 +391,7 @@ prueba('con pocos módulos, el ejemplo es de lo que tiene, y lo demás se puede 
   await x.espera(300);
   igual([(await x.tarjetas()).length, await p.locator('.mj-ajena').count()], [2, 0]);
   await x.escribir('Me gasté 20 mil en el almuerzo');
-  await x.boton('Agregar a mi colmena').tap();
+  await x.boton('Descargar Finanzas').tap();
   await x.tarjeta('Gastaste').locator('.mj-cara').tap();
   await x.espera(400);
   // El calendario del celular va encima, invisible: sin Finanzas también.
@@ -412,7 +412,7 @@ prueba('sin internet lo ya agregado se reparte, y un módulo nuevo avisa y deja 
   await x.repartir();
   await x.abrir();
   await x.escribir('Me terminé de leer Cien años de soledad y tomé agua');
-  await x.boton('Agregar a mi colmena').tap();
+  await x.boton('Descargar La estantería').tap();
   await x.moneda.tap();
   await p.locator('.aviso-error').waitFor({ timeout: 15000 });
   igual([await x.campo.inputValue(), (await guardado(p, 'ajustes')).modulos.includes('estanteria')], ['Me terminé de leer Cien años de soledad y tomé agua', false]);
