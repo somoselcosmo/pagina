@@ -2,7 +2,7 @@ import { mesDe } from '../../base/fechas';
 import { nuevoId } from '../../base/formato';
 import { poner, quitar } from '../../base/listas';
 import { cuantoLleva, cumplido, planActual } from './cuentas';
-import { elDe } from './ejercicio';
+import { elDe } from '../ejercicio';
 import { conHuecos, lugarLibre } from './losHuecos';
 import type { DatosHabitos, Habito, Hueco, Plan, Solo } from './tipos';
 

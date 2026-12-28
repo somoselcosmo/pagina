@@ -2,7 +2,7 @@ import { mayuscula } from '../../base/fechas';
 import { enLista, sinTildes } from '../../base/formato';
 import { cuantoLleva, planActual, rachaDe, seMarcoSolo, type DelDia } from './cuentas';
 import type { Ejercicio } from '../asuntos';
-import { elDe } from './ejercicio';
+import { elDe } from '../ejercicio';
 import type { Habito, Plan, Rato, Solo } from './tipos';
 
 /** Cómo se dicen las cosas de Hábitos. */

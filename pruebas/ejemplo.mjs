@@ -517,3 +517,19 @@ export function ejemploSalud(hoy, x = {}) {
     ...x,
   };
 }
+
+/** De todos los módulos, para La mensajería: el hábito de caminar se marca solo con lo de Salud, y también está dejando de fumar. */
+export function deLaMensajeria(hoy, alimentos) {
+  const habitos = ejemploHabitos(hoy, { huecos: [...ejemploHuecos(hoy), { id: 'hu-fumar', nombre: 'Fumar', desde: '2026-12-01', caidas: [], tapa: null, lugar: 2, dejado: '' }] });
+  return {
+    finanzas: ejemploCompleto(hoy),
+    alimentacion: ejemploComida(hoy, alimentos),
+    mercado: ejemploMercado(hoy),
+    habitos: { ...habitos, habitos: habitos.habitos.map((h) => (h.nombre.startsWith('Caminar') ? { ...h, solo: 'ejercicio' } : h)) },
+    animo: ejemploAnimo(hoy, { deHoy: [] }),
+    casa: ejemploCasa(hoy),
+    almanaque: ejemploAlmanaque(hoy, { pesado: false }),
+    estanteria: ejemploEstanteria(hoy),
+    salud: ejemploSalud(hoy),
+  };
+}

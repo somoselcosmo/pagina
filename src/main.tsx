@@ -28,6 +28,7 @@ import { vigilarInstalacion } from './base/instalar';
 import { vigilarPantalla } from './base/pantalla';
 import { vigilarTema } from './base/tema';
 import { abrirLaMasNueva, vigilarVersiones } from './base/version';
+import { mensajeria } from './mensajeria/guardado';
 import { MODULOS } from './modulos/catalogo';
 import { cargar, vigilarModulos } from './modulos/paquetes';
 import { ProveedorAvisos } from './piezas/avisos';
@@ -53,7 +54,7 @@ async function arrancar() {
     () => {},
   );
   try {
-    await Promise.all([deAjustes, ...MODULOS.map((m) => m.cajon.cargar()), antes.cargar()]);
+    await Promise.all([deAjustes, ...MODULOS.map((m) => m.cajon.cargar()), antes.cargar(), mensajeria.cargar()]);
   } catch (e) {
     console.error(e);
     noAbrio(e instanceof DatosMasNuevos ? 'nueva' : 'error');

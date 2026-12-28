@@ -225,7 +225,7 @@ function revisar([SE_DESLIZA, soloEncimados]) {
 
   for (const el of soloEncimados ? [] : todos) {
     // Esos se corren hacia los lados. El cuadro del trapo, los dibujos de El almanaque, el cielo de Ánimo y las cocas del menú recortan lo suyo, y la estela de Salud se pierde por el borde.
-    if (el.parentElement.closest('.filtros, .co-chips, .v-oficios, .t-cuadro, .al-paisaje, .a-escena, .al-tendedero, .co-dentro, .sa-chips, .sa-ques, .sa-escena, .sa-pista, .sa-metro')) continue;
+    if (el.parentElement.closest('.filtros, .co-chips, .v-oficios, .t-cuadro, .al-paisaje, .a-escena, .al-tendedero, .co-dentro, .sa-chips, .sa-ques, .sa-escena, .sa-pista, .sa-metro, .mj-corre')) continue;
     const r = el.getBoundingClientRect();
     if (r.right > marco.right + 1 || r.left < marco.left - 1) malas.add(`se sale de la pantalla: ${nombre(el)}`);
     const textos = [...el.childNodes].filter((n) => n.nodeType === 3 && n.textContent.trim());
@@ -323,7 +323,7 @@ function revisar([SE_DESLIZA, soloEncimados]) {
     const caja = (el.closest('.co-tabla') ?? el.closest(SE_DESLIZA))?.getBoundingClientRect() ?? { top: 0, bottom: innerHeight };
     const [x, y] = [r.left + r.width / 2, r.top + r.height / 2];
     if (y <= caja.top + 1 || y >= Math.min(caja.bottom, moneda ?? caja.bottom) - 1) continue;
-    const deLado = el.closest('.filtros, .co-chips, .v-oficios, .sa-chips, .sa-ques')?.getBoundingClientRect(); // lo que falta por correr hacia un lado no se ve
+    const deLado = el.closest('.filtros, .co-chips, .v-oficios, .sa-chips, .sa-ques, .mj-corre')?.getBoundingClientRect(); // lo que falta por correr hacia un lado no se ve
     if (deLado && (x <= deLado.left || x >= deLado.right)) continue;
     const encima = document.elementFromPoint(x, y);
     if (pegado.has(encima) && (lista?.scrollTop > 4 || sePuedeBajar)) continue; // va pasando por debajo del título de su día
@@ -1411,6 +1411,31 @@ async function primeraVez(t, letra, suyo) {
   terminar();
 }
 
+/** La mensajería: anotar todo junto. */
+async function deMensajeria(t, letra) {
+  const { p, tocar } = t;
+  const { mirar, subir, cerrarUna, terminar } = await recorrer(t, letra);
+  const campo = p.locator('.mj-campo textarea');
+  const tarjeta = (que) => p.locator('.mj-cara', { hasText: que }).first();
+  await tocar('Anotar');
+  await campo.waitFor();
+  await mirar('Anotar todo junto');
+  await tocar('Qué le puedo decir');
+  await mirar('Qué le puedo decir');
+  await cerrarUna();
+  await campo.fill('Me gasté 25 mil en el almuerzo, caminé media hora, el jueves a las 3 odontólogo, almorcé arroz con pollo y estoy cansado. Me echaron del trabajo. Compré pan');
+  await tarjeta('Gastaste').waitFor();
+  await mirar('Así lo entendí');
+  for (const que of ['Gastaste', 'Caminaste', 'Almorzaste']) {
+    await subir();
+    await tarjeta(que).tap();
+    await mirar(`Corregir ${que}`);
+  }
+  await tocar('Va a otra celda');
+  await mirar('Va a otra celda');
+  terminar();
+}
+
 for (const [tamano, medidas] of TAMANOS) {
   for (const [variante, lleno, letra] of VARIANTES) {
     const opciones = { ...medidas, tema: letra === 16 ? 'light' : 'dark' };
@@ -1425,6 +1450,7 @@ for (const [tamano, medidas] of TAMANOS) {
     prueba(`La estantería en ${tamano}${variante}`, { ...opciones, ...lleno }, (t) => deEstanteria(t, letra));
     prueba(`Salud en ${tamano}${variante}`, { ...opciones, ...lleno }, (t) => deSalud(t, letra));
     prueba(`Lo del médico en ${tamano}${variante}`, { ...opciones, ...lleno }, (t) => deMedico(t, letra));
+    prueba(`La mensajería en ${tamano}${variante}`, { ...opciones, ...lleno }, (t) => deMensajeria(t, letra));
     prueba(`Por primera vez en ${tamano}${variante}`, opciones, (t) => primeraVez(t, letra, lleno.comida));
   }
 }

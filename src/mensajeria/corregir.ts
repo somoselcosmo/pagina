@@ -2,22 +2,25 @@
  * Lo que se puede corregir de una tarjeta, casilla por casilla. Cada una dice cómo queda el encargo si se cambia. Lo que
  * la persona corrige se guarda aparte de lo que se leyó: si sigue escribiendo, lo que corrigió no se pierde.
  */
-import { cuantos } from '../../src/base/formato';
-import { mayuscula, sumarDias } from '../../src/base/fechas';
-import { CLIMAS, CLIMAS_IDS } from '../../src/modulos/animo/climas';
-import type { IdModulo } from '../../src/modulos/catalogo';
-import type { Clima } from '../../src/modulos/dibujos/Cometa';
-import { CLASES } from '../../src/modulos/estanteria/clases';
-import type { IdClase } from '../../src/modulos/estanteria/tipos';
-import { aspectoDe, type Color } from '../../src/modulos/finanzas/categorias';
-import { porUso } from '../../src/modulos/finanzas/sugerencias';
-import { PRINCIPAL } from '../../src/modulos/finanzas/tipos';
-import type { NombreDibujo } from '../../src/modulos/finanzas/piezas/Dibujo';
-import { deMoverse } from '../../src/modulos/habitos/ejercicio';
-import { QUE } from '../../src/modulos/salud/ques';
-import type { Que } from '../../src/modulos/salud/tipos';
+import { cuantos } from '../base/formato';
+import { mayuscula, sumarDias } from '../base/fechas';
+import { CLIMAS, CLIMAS_IDS } from '../modulos/animo/climas';
+import type { IdModulo } from '../modulos/catalogo';
+import type { Clima } from '../modulos/dibujos/Cometa';
+import { CLASES } from '../modulos/estanteria/clases';
+import type { IdClase } from '../modulos/estanteria/tipos';
+import { aspectoDe, type Color } from '../modulos/finanzas/categorias';
+import { porUso } from '../modulos/finanzas/sugerencias';
+import { PRINCIPAL } from '../modulos/finanzas/tipos';
+import type { NombreDibujo } from '../modulos/finanzas/piezas/Dibujo';
+import { deMoverse } from '../modulos/ejercicio';
+import { QUE } from '../modulos/salud/ques';
+import type { Que } from '../modulos/salud/tipos';
 import { plano } from './frase';
-import { abonoA, claseDe, clasesDe, deudasAbiertas, losDe, nueva, pagoFijo, PUNTO, type Clase, type Contexto, type Dato, type Ensenado, type Sale } from './repartir';
+import { clasesDe, losDe, nueva } from './aprender';
+import { PUNTO } from './lee/animo';
+import { abonoA, deudasAbiertas, pagoFijo } from './lee/finanzas';
+import { claseDe, type Clase, type Contexto, type Dato, type Ensenado, type Sale } from './tipos';
 
 export interface Opcion {
   valor: string;
@@ -175,7 +178,7 @@ export function casillas(e: Sale, texto: string, c: Contexto): Casilla[] {
     case 'libro': {
       const era = c.estanteria.cosas.find((y) => y.id === x.id);
       return [
-        { tipo: 'uno', campo: 'paso', dice: 'Cómo va', valor: x.paso, opciones: opciones({ acabe: 'Lo acabé', empece: 'Lo empecé', ...(era?.en === 'voy' && { voy: 'Voy en…' }), pila: 'Para después' }), pon: (v) => pon({ paso: v, ...(v === 'voy' && !x.va && { va: era!.va }) }) },
+        { tipo: 'uno', campo: 'paso', dice: 'Cómo va', valor: x.paso, opciones: opciones({ acabe: 'Lo acabé', empece: 'Lo empecé', ...((era?.en === 'voy' || x.paso === 'voy') && { voy: 'Voy en…' }), pila: 'Para después' }), pon: (v) => pon({ paso: v, ...(v === 'voy' && !x.va && { va: era!.va }) }) },
         ...(era ? [] : [escrito('titulo', 'Título', x.titulo, 80), { tipo: 'uno', campo: 'clase', dice: 'Qué es', valor: x.clase, opciones: (Object.keys(CLASES) as IdClase[]).map((y) => ({ valor: y, texto: CLASES[y].uno })), pon: (v: string) => pon({ clase: v }) } satisfies Casilla]),
         ...(x.paso === 'voy' && era ? [{ tipo: 'numero', campo: 'va', dice: era.clase === 'serie' ? 'Capítulo' : 'Página', valor: x.va, unidad: `de ${era.largo}`, sugeridos: [], pon: (v: number) => pon({ va: Math.min(era.largo, v) }) } satisfies Casilla] : []),
         ...(x.paso === 'acabe' ? [dia] : []),

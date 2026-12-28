@@ -1,5 +1,5 @@
 import type { Colgado } from '../cartelera';
-import { elDe } from './ejercicio';
+import { elDe } from '../ejercicio';
 import type { DatosHabitos, Habito } from './tipos';
 
 /*

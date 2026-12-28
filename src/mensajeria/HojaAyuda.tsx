@@ -1,11 +1,12 @@
 import { useState } from 'react';
-import { modulo } from '../../src/modulos/catalogo';
-import Hoja from '../../src/piezas/Hoja';
-import Icono from '../../src/piezas/Icono';
-import Segmento from '../../src/piezas/Segmento';
+import { modulo } from '../modulos/catalogo';
+import Hoja from '../piezas/Hoja';
+import Icono from '../piezas/Icono';
+import Segmento from '../piezas/Segmento';
 import { ejemplosDe } from './ejemplos';
 import { comoQueda } from './entregar';
-import { comoSeEnseno, type Contexto } from './repartir';
+import { comoSeEnseno } from './aprender';
+import type { Contexto } from './tipos';
 
 interface Props {
   c: Contexto;

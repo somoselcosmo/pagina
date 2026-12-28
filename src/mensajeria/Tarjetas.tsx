@@ -1,14 +1,16 @@
 /* Cada pedazo de lo escrito, con lo que se entendió: se toca para corregirlo ahí mismo, o para mandarlo a otra celda. */
 import { useLayoutEffect, useRef, useState, type CSSProperties, type MouseEvent, type ReactNode } from 'react';
-import { sinMovimiento } from '../../src/base/movimiento';
-import { modulo, type IdModulo } from '../../src/modulos/catalogo';
-import Personaje from '../../src/modulos/dibujos/Personaje';
-import { ALTO, BAJA, columnasDe, filasDe as cuantasFilas, FORMA, sitioDe } from '../../src/pantallas/inicio/celdas';
-import Icono, { type NombreIcono } from '../../src/piezas/Icono';
+import { sinMovimiento } from '../base/movimiento';
+import { modulo, type IdModulo } from '../modulos/catalogo';
+import Personaje from '../modulos/dibujos/Personaje';
+import { ALTO, BAJA, columnasDe, filasDe as cuantasFilas, FORMA, sitioDe } from '../pantallas/inicio/celdas';
+import Dibujo, { type NombreDibujo } from '../modulos/finanzas/piezas/Dibujo';
+import Icono, { type NombreIcono } from '../piezas/Icono';
 import UnaCasilla from './Casillas';
 import { casillas, loQueEnsena } from './corregir';
 import { comoQueda } from './entregar';
-import { faltaDe, type Clase, type Contexto, type Sale } from './repartir';
+import { faltaDe } from './aprender';
+import type { Clase, Contexto, Sale } from './tipos';
 
 /** Un pedazo de lo escrito. */
 export interface Fila {
@@ -37,11 +39,11 @@ const Hexagono = () => (
     <path d={FORMA} />
   </svg>
 );
-function Celdita({ icono }: { icono: NombreIcono }) {
+function Celdita({ icono }: { icono: NombreDibujo }) {
   return (
     <span className="mj-celdita" aria-hidden="true">
       <Hexagono />
-      <Icono nombre={icono} tamano={21} />
+      <Dibujo nombre={icono} tamano={21} />
     </span>
   );
 }

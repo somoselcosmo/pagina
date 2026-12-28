@@ -474,10 +474,9 @@
   white-space: nowrap;
 }
 
-.mj-hoja .mj-corre .opcion {
-  max-width: 260px;
-  overflow: hidden;
-  text-overflow: ellipsis;
+.mj-hoja .mj-pide .opcion {
+  max-width: 100%;
+  white-space: normal;
 }
 
 .mj-nada {
@@ -542,6 +541,7 @@
 
 .mj-numero {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 8px;
 }
@@ -557,7 +557,7 @@
 }
 
 .mj-numero > .mj-renglon {
-  flex: 1;
+  flex: 1 1 6rem;
 }
 
 .mj-mas-menos {
@@ -633,6 +633,7 @@
 /* ---- La colmena en pequeño ---- */
 
 .mj-panalito {
+  container-type: inline-size;
   position: relative;
   width: 100%;
   max-width: 330px;
@@ -675,7 +676,7 @@
 
 .mj-panalito b {
   position: relative;
-  font-size: 0.75rem;
+  font-size: min(0.75rem, 4.4cqi);
   font-weight: 800;
   line-height: 1.25;
 }
@@ -921,5 +922,25 @@
 
   .mj-pliegue {
     transition: none;
+  }
+}
+
+/* Mientras se anota, o se baja el módulo que faltaba, no se cambia nada. */
+.mj-mandando .hoja-cuerpo,
+.mj-mandando .mj-campo {
+  pointer-events: none;
+}
+
+.mj-mandando .mj-moneda svg {
+  animation: mj-zumba 0.5s ease-in-out infinite alternate;
+}
+
+@keyframes mj-zumba {
+  from {
+    transform: translateY(2px) rotate(-7deg);
+  }
+
+  to {
+    transform: translateY(-2px) rotate(5deg);
   }
 }

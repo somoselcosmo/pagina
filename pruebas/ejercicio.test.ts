@@ -7,7 +7,7 @@ import { verCartelera } from '../src/modulos/cartelera';
 import { cambiarHabito, marcar, nuevoHabito, quitarHabito, sembrar, tocar, type LoSuyo } from '../src/modulos/habitos/cambios';
 import { cuantoLleva, cumplido, delDia, noSeDevuelve, noSeDevuelveElDia } from '../src/modulos/habitos/cuentas';
 import { habitos } from '../src/modulos/habitos/datos';
-import { deMoverse } from '../src/modulos/habitos/ejercicio';
+import { deMoverse } from '../src/modulos/ejercicio';
 import { anotarAlla } from '../src/modulos/habitos/enLosDos';
 import { entender } from '../src/modulos/habitos/entender';
 import { leerHabitos } from '../src/modulos/habitos/leer';

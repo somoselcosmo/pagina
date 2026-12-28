@@ -1,6 +1,6 @@
 import { mayuscula } from '../../base/fechas';
 import { limpiar, sinTildes } from '../../base/formato';
-import { deMoverse } from './ejercicio';
+import { deMoverse } from '../ejercicio';
 import { LARGO, MAX_META, TODOS_LOS_DIAS, type Rato, type Solo } from './tipos';
 
 /*

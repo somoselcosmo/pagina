@@ -2,7 +2,7 @@
  * Lo que se necesita para mirar una frase por dentro: los números dichos como uno los dice, los verbos en pasado, los
  * días de antes y por dónde se corta. No sabe nada de los módulos.
  */
-import { diaSemana, sumarDias } from '../../src/base/fechas';
+import { diaSemana, sumarDias } from '../base/fechas';
 
 /** Sin tildes ni mayúsculas, y cada letra en su mismo puesto: lo que se encuentra aquí está en el mismo sitio allá. */
 export const plano = (t: string) =>

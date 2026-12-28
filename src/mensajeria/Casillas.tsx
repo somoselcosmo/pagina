@@ -1,14 +1,15 @@
 /* Con qué se corrige una tarjeta. Cada casilla es un renglón: lo que no cabe se corre con el dedo, y lo escogido queda a la vista. */
 import { useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
-import { laHora } from '../../src/base/cuando';
-import { fechaCorta, sumarDias } from '../../src/base/fechas';
-import { conPuntos, leerMonto } from '../../src/base/formato';
-import { Ficha } from '../../src/modulos/finanzas/categorias';
-import { abrirCalendario } from '../../src/modulos/finanzas/piezas/EscogerFecha';
-import Icono from '../../src/piezas/Icono';
+import { laHora } from '../base/cuando';
+import { fechaCorta, sumarDias } from '../base/fechas';
+import { conPuntos, leerMonto } from '../base/formato';
+import { Ficha } from '../modulos/finanzas/categorias';
+import { abrirCalendario } from '../modulos/finanzas/piezas/EscogerFecha';
+import Icono from '../piezas/Icono';
 import type { Casilla } from './corregir';
 import { nombreDelPlato } from './entregar';
-import { platosComo, type Sale } from './repartir';
+import { platosComo } from './lee/alimentacion';
+import type { Sale } from './tipos';
 
 type De<T extends Casilla['tipo']> = Extract<Casilla, { tipo: T }>;
 interface Props<T extends Casilla['tipo']> {

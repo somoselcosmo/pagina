@@ -7,7 +7,7 @@ import { quedoAlla } from './cambios';
 import type { Cambiar } from './contexto';
 import { cuantoLleva, seMarcoSolo } from './cuentas';
 import { habitos } from './datos';
-import { elDe } from './ejercicio';
+import { elDe } from '../ejercicio';
 import type { DatosHabitos, Habito, Solo } from './tipos';
 import { conLoVisto, idAlla } from './vistos';
 

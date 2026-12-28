@@ -1,5 +1,5 @@
-import { sinTildes } from '../../base/formato';
-import type { Ejercicio } from '../asuntos';
+import { sinTildes } from '../base/formato';
+import type { Ejercicio } from './asuntos';
 
 /*
  * Un hábito de moverse, por su nombre: «Caminar 20 minutos», «Ir al gimnasio», «Hacer ejercicio». De ahí sale qué se

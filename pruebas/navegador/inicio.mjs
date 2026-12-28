@@ -184,6 +184,7 @@ prueba('bajar la pantalla con el dedo encima de una celda no la despega ni la ab
 
 prueba('Anotar pregunta qué y lleva derecho; «atrás» vuelve', llenos, async ({ p, tocar, atras, sinHoja }) => {
   await tocar('Anotar');
+  await p.locator('.anotar-que').waitFor();
   igual(await p.locator('.anotar-que button').allTextContents(), ['Un gasto', 'Una comida', 'Algo para comprar', 'Un hábito nuevo', 'Cómo me siento', 'Algo de la casa', 'Algo para un día', 'Por dónde voy', 'Un ejercicio']);
   await atras();
   await sinHoja();

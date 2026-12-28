@@ -1,10 +1,11 @@
-import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type ComponentType, type CSSProperties } from 'react';
 import { ajustes, ponerModulo } from './base/ajustes';
 import { yaSeVioVolver } from './base/atras';
 import { useCajon } from './base/cajon';
 import { pasarEncima } from './base/movimiento';
 import { pendiente } from './base/version';
 import { useCapa } from './base/useCapa';
+import { cargarMensajeria, type DeAnotar } from './mensajeria/cargar';
 import { ATAJOS } from './modulos/atajos';
 import { esModulo, modulo, MODULOS, type IdModulo, type Modulo } from './modulos/catalogo';
 import { usePaquete } from './modulos/paquetes';
@@ -120,8 +121,18 @@ export default function App() {
 
   const { modulos } = useCajon(ajustes);
   const estanTodos = MODULOS.every((m) => modulos.includes(m.id));
-  /** Se tocó Anotar, y falta decir qué. */
-  const [anotando, setAnotando] = useState(false);
+  /** Se tocó Anotar, y falta decir qué: con La mensajería o, si no cargó, escogiendo el módulo. */
+  const [Anotando, setAnotando] = useState<ComponentType<DeAnotar> | null>(null);
+  const varios = modulos.length > 1;
+  useEffect(() => {
+    // Cuando Inicio ya se ve: así, al tocar Anotar ya está.
+    const t = varios && setTimeout(cargarMensajeria, 600);
+    return () => void (t && clearTimeout(t));
+  }, [varios]);
+  const preguntarQue = async () => {
+    const hoja = await Promise.race([cargarMensajeria(), new Promise<null>((r) => setTimeout(r, 2000, null))]);
+    setAnotando(() => hoja ?? HojaAnotar);
+  };
   const anotar = (id: IdModulo) => setLugar(entrada(id, true));
 
   const abrir = (id: IdModulo, vista?: string) => setLugar(derecho(id, vista));
@@ -184,16 +195,16 @@ export default function App() {
             botones={SECCIONES.filter((s) => s.id !== 'tienda' || !estanTodos || lugar.en === 'tienda')}
             actual={lugar.en}
             alIr={(en) => setLugar({ en })}
-            central={modulos.length ? { texto: 'Anotar', icono: 'mas', accion: () => (modulos.length > 1 ? setAnotando(true) : anotar(modulos[0])) } : undefined}
+            central={modulos.length ? { texto: 'Anotar', icono: 'mas', accion: () => void (varios ? preguntarQue() : anotar(modulos[0])) } : undefined}
           />
         )}
       </div>
-      {anotando && (
-        <HojaAnotar
+      {Anotando && (
+        <Anotando
           modulos={modulos}
-          alCerrar={() => setAnotando(false)}
+          alCerrar={() => setAnotando(null)}
           alEscoger={(id) => {
-            setAnotando(false);
+            setAnotando(null);
             anotar(id);
           }}
         />

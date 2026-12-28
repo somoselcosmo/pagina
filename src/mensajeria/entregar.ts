@@ -1,30 +1,29 @@
 /* Cómo se dice cada encargo antes de repartirlo, y cómo queda en su módulo. Cada uno se anota igual que si se hubiera escrito allá. */
-import { elDia as elDiaLargo, laHora } from '../../src/base/cuando';
-import { mayuscula, mesCorto, mesDe, nombreDe, sumarMeses } from '../../src/base/fechas';
-import { conPuntos, cuantos, dinero, enLista, nuevoId } from '../../src/base/formato';
-import type { DatosAlimentacion } from '../../src/modulos/alimentacion/tipos';
-import { ALIMENTOS } from '../../src/modulos/alimentacion/avocado/datos/alimentos';
-import { VASO_ML } from '../../src/modulos/alimentacion/avocado/lib/agua';
-import { crearRegistro } from '../../src/modulos/alimentacion/avocado/lib/nutricion';
-import { nuevaNota, ponerNota, tachar } from '../../src/modulos/almanaque/cambios';
-import { marcar as marcarCielo, escribir } from '../../src/modulos/animo/cambios';
-import { CLIMAS } from '../../src/modulos/animo/climas';
-import { ponerTarea, ponerVez } from '../../src/modulos/casa/cambios';
-import type { IdModulo } from '../../src/modulos/catalogo';
-import { empezar, mover, ponerCosa, terminar } from '../../src/modulos/estanteria/cambios';
-import { cosaDe, enBlanco, otraTapa } from '../../src/modulos/estanteria/nueva';
-import { abonar, aportar, ponerDeuda, ponerMovimiento } from '../../src/modulos/finanzas/cambios';
-import { aspectoDe } from '../../src/modulos/finanzas/categorias';
-import type { DatosFinanzas } from '../../src/modulos/finanzas/tipos';
-import { caer, marcar as marcarHabito } from '../../src/modulos/habitos/cambios';
-import { agregar, marcar as echarALaBolsa } from '../../src/modulos/mercado/cambios';
-import { anotar as anotarMov, medir, ponerCita, sentir, tomar } from '../../src/modulos/salud/cambios';
-import { comoSuele, QUE } from '../../src/modulos/salud/ques';
-import type { NombreIcono } from '../../src/piezas/Icono';
-import type { Contexto, Sale } from './repartir';
+import { elDia as elDiaLargo, laHora } from '../base/cuando';
+import { mayuscula, mesCorto, mesDe, nombreDe, sumarMeses } from '../base/fechas';
+import { conPuntos, cuantos, dinero, enLista, nuevoId } from '../base/formato';
+import type { DatosAlimentacion } from '../modulos/alimentacion/tipos';
+import { ALIMENTOS } from '../modulos/alimentacion/avocado/datos/alimentos';
+import { MAXIMO_DIA_ML, VASO_ML } from '../modulos/alimentacion/avocado/lib/agua';
+import { crearRegistro } from '../modulos/alimentacion/avocado/lib/nutricion';
+import { nuevaNota, ponerNota, tachar } from '../modulos/almanaque/cambios';
+import { marcar as marcarCielo, escribir } from '../modulos/animo/cambios';
+import { CLIMAS } from '../modulos/animo/climas';
+import { ponerTarea, ponerVez } from '../modulos/casa/cambios';
+import { empezar, mover, ponerCosa, terminar } from '../modulos/estanteria/cambios';
+import { cosaDe, enBlanco, otraTapa } from '../modulos/estanteria/nueva';
+import { abonar, aportar, ponerDeuda, ponerMovimiento } from '../modulos/finanzas/cambios';
+import { aspectoDe } from '../modulos/finanzas/categorias';
+import type { NombreDibujo } from '../modulos/finanzas/piezas/Dibujo';
+import type { DatosFinanzas } from '../modulos/finanzas/tipos';
+import { caer, marcar as marcarHabito } from '../modulos/habitos/cambios';
+import { agregar, marcar as echarALaBolsa } from '../modulos/mercado/cambios';
+import { anotar as anotarMov, medir, ponerCita, sentir, tomar } from '../modulos/salud/cambios';
+import { comoSuele, QUE } from '../modulos/salud/ques';
+import type { Contexto, Sale } from './tipos';
 
 export interface Queda {
-  icono: NombreIcono;
+  icono: NombreDibujo;
   /** Lo que se hizo, como se diría */
   titulo: string;
   /** Dónde y cómo queda */
@@ -55,7 +54,7 @@ export function comoQueda(e: Sale, c: Contexto): Queda {
       const gasto = x.que === 'gasto';
       const icono = gasto ? aspectoDe(c.finanzas, 'gasto', x.categoria).icono : 'billete';
       return {
-        icono: (icono || 'billete') as NombreIcono,
+        icono: icono || 'billete',
         titulo: x.monto ? `${gasto ? 'Gastaste' : 'Te entraron'} ${dinero(x.monto)}` : gasto ? (x.nota ? `Gastaste en ${alComienzo(x.nota)}` : 'Un gasto') : 'Te entró plata',
         detalle: unidos(x.monto ? x.nota : '', !x.nota.startsWith(x.categoria) && (gasto || !x.nota || x.categoria !== 'Otros') && x.categoria, x.cuenta && `${gasto ? 'con' : 'a'} ${deCuenta(c.finanzas, x.cuenta)}`, x.fijo && 'es tu pago fijo', antes),
         corto: `${gasto ? '−' : '+'}${dinero(x.monto)}`,
@@ -152,7 +151,10 @@ function registroDe(p: { id: string; cantidad: number }, fecha: string, comida: 
 export function entregar(e: Sale, c: Contexto): Partial<Contexto> {
   const x = e.dato;
   const { fecha } = e;
-  const [f, al, h] = [c.finanzas, c.alimentacion, c.habitos];
+  const [f, h] = [c.finanzas, c.habitos];
+  // Igual que al anotar allá: lo que se guarda de salud lleva desde cuándo se dio el permiso.
+  const ahora = new Date().toISOString();
+  const al = { ...c.alimentacion, permiso: c.alimentacion.permiso || ahora };
   switch (x.que) {
     case 'gasto':
     case 'ingreso':
@@ -169,11 +171,11 @@ export function entregar(e: Sale, c: Contexto): Partial<Contexto> {
     case 'retiro':
       return { finanzas: { ...f, traslados: [...f.traslados, { id: nuevoId(), fecha, monto: x.monto, de: x.de, a: x.a, nota: enEfectivo(f, x.a) ? 'Cajero' : '' }] } };
     case 'agua':
-      return { alimentacion: { ...al, agua: { ...al.agua, [fecha]: (al.agua[fecha] ?? 0) + x.vasos * VASO_ML } } };
+      return { alimentacion: { ...al, agua: { ...al.agua, [fecha]: Math.min(MAXIMO_DIA_ML, (al.agua[fecha] ?? 0) + x.vasos * VASO_ML) } } };
     case 'comida':
       return { alimentacion: { ...al, registros: [...al.registros, ...x.platos.map((p) => registroDe(p, fecha, x.comida))] } };
     case 'peso':
-      return { alimentacion: { ...al, pesos: { ...al.pesos, [fecha]: x.kg } } };
+      return { alimentacion: { ...al, permisoPeso: al.permisoPeso || ahora, pesos: { ...al.pesos, [fecha]: x.kg } } };
     case 'mover':
       return { salud: anotarMov(c.salud, { fecha, que: x.cual, min: x.min, como: comoSuele(x.cual) }) };
     case 'senti':
@@ -208,11 +210,12 @@ export function entregar(e: Sale, c: Contexto): Partial<Contexto> {
       return { almanaque: ponerNota(c.almanaque, nuevaNota({ que: x.texto, fecha, hora: x.hora, repite: x.repite, dias: x.dias })) };
     case 'libro': {
       const e1 = c.estanteria;
+      // Si estaba en la pila, o ya se había acabado, es que se empezó.
+      const vaEn = () => mover(e1.cosas.some((y) => y.id === x.id && y.en === 'voy') ? e1 : empezar(e1, x.id, c.hoy), x.id, x.va, c.hoy);
       const final = { id: nuevoId(), fecha, parecio: '' as const, dejo: '' };
-      if (x.id) return { estanteria: x.paso === 'acabe' ? terminar(e1, x.id, final) : x.paso === 'empece' ? empezar(e1, x.id, c.hoy) : x.paso === 'voy' ? mover(e1, x.id, x.va, c.hoy) : e1 };
+      if (x.id) return { estanteria: x.paso === 'acabe' ? terminar(e1, x.id, final) : x.paso === 'empece' ? empezar(e1, x.id, c.hoy) : x.paso === 'voy' ? vaEn() : e1 };
       const en = x.paso === 'acabe' ? 'repisa' : x.paso === 'empece' ? 'voy' : 'pila';
       return { estanteria: ponerCosa(e1, cosaDe({ ...enBlanco(en, fecha, otraTapa(null, e1.cosas)), clase: x.clase, titulo: x.titulo, parecio: '' }, c.hoy)) };
     }
   }
 }
-export type { IdModulo };

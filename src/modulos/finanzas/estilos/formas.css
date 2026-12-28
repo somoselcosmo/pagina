@@ -109,7 +109,6 @@
 
 /* El calendario del celular se abre tocando el nombre: el campo de verdad va encima, invisible. */
 .mes-nombre input,
-.opcion-fecha input,
 .opcion-lista select {
   position: absolute;
   inset: 0;

@@ -1,6 +1,8 @@
 /* Lo que se puede decir, por módulo. De cada uno salen los tres primeros que se entienden completos con los datos de la persona. */
-import type { IdModulo } from '../../src/modulos/catalogo';
-import { faltaDe, repartir, type Contexto } from './repartir';
+import type { IdModulo } from '../modulos/catalogo';
+import { faltaDe } from './aprender';
+import { repartir } from './repartir';
+import type { Contexto } from './tipos';
 
 export const EJEMPLOS: Record<IdModulo, readonly string[]> = {
   finanzas: ['Me gasté 25 mil en el almuerzo', 'Pagué la luz 87.400 con Nequi', 'Le presté 50 mil a Juan', 'Me entraron 300 mil de un trabajo', 'Ahorré 100 mil'],
