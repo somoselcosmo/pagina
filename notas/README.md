@@ -79,6 +79,7 @@ mejoran uno a uno ([el orden](02-modulos.md#el-orden-primero-muchos-módulos)). 
 | [30-el-diario.md](30-el-diario.md) | El diario, dentro de Ánimo: qué es, quién lo puede ver, cómo cuida lo que escribo y qué reviso yo |
 | [31-experimentos.md](31-experimentos.md) | Experimentos: probar un cambio por dos semanas y ver qué pasó. En pausa |
 | [32-habitos-que-se-dejan.md](32-habitos-que-se-dejan.md) | Los malos hábitos, dentro de Hábitos: la cubeta con huecos, cada pantalla, cómo cuida mis datos y qué reviso yo |
+| [33-la-mensajeria.md](33-la-mensajeria.md) | La mensajería, en boceto: anotar todo junto y que cada cosa quede en su módulo, sin inteligencia artificial |
 | [modulos-finales.md](modulos-finales.md) | Ideas que me gustan para el final, cuando ya haya muchos módulos. La primera: El pueblito. También las mejoras a lo que ya existe, los logros («Mi panal») y los Easter eggs |
 | [bitacora.md](bitacora.md) | Lo que ya se decidió, con fecha |
 

@@ -22,8 +22,18 @@ interface Props {
   alCerrar: () => void;
 }
 
-/** Lo que quedó escrito sin repartir: al volver a abrir, ahí sigue. */
-let borrador = '';
+/** Lo que quedó sin repartir, con lo que ya se le corrigió: al volver a abrir, ahí sigue. */
+interface Borrador {
+  texto: string;
+  /** Lo que se quitó */
+  fuera: ReadonlySet<string>;
+  /** Cuánto fue, si no se dijo */
+  dichos: Readonly<Record<string, number>>;
+  /** A dónde va lo que no se entendió */
+  aDonde: Readonly<Record<string, Aprendido>>;
+}
+const enBlanco = (texto = ''): Borrador => ({ texto, fuera: new Set(), dichos: {}, aDonde: {} });
+let borrador = enBlanco();
 /** Lo que la persona le enseñó. En la app se guardaría; aquí dura mientras la página esté abierta. */
 const aprendido = new Map<string, Aprendido>();
 let cualEjemplo = 0;
@@ -35,6 +45,9 @@ const EJEMPLOS = [
 
 /** Un pedazo de lo escrito, con lo que se entendió. */
 interface Fila {
+  /** El mismo mientras se sigue escribiendo: la tarjeta cambia, no vuelve a entrar */
+  id: string;
+  /** Con sus palabras: lo que se quitó o se completó no vuelve si se escribe más */
   clave: string;
   i: number;
   f: number;
@@ -49,12 +62,10 @@ const contexto = (): Contexto => conDatos({ hoy: hoyISO(), ahora: horaDe(new Dat
 
 export default function HojaAnotar({ modulos, alEscoger, alCerrar }: Props) {
   const avisar = useAviso();
-  const [texto, setTexto] = useState(borrador);
+  const [va, setVa] = useState(borrador);
+  const { texto, fuera, dichos, aDonde } = va;
+  const cambiar = (x: Partial<Borrador>) => setVa((antes) => (borrador = { ...antes, ...x }));
   const [c] = useState(contexto);
-  /** Lo que se quitó, lo que faltaba por decir y a dónde va lo que no se entendió. */
-  const [fuera, setFuera] = useState<ReadonlySet<string>>(new Set());
-  const [dichos, setDichos] = useState<Readonly<Record<string, number>>>({});
-  const [aDonde, setADonde] = useState<Readonly<Record<string, Aprendido>>>({});
   const [ejemplo] = useState(() => EJEMPLOS[cualEjemplo++ % EJEMPLOS.length]);
   const campo = useRef<HTMLTextAreaElement>(null);
   const moneda = useRef<HTMLButtonElement>(null);
@@ -69,12 +80,12 @@ export default function HojaAnotar({ modulos, alEscoger, alCerrar }: Props) {
         const n = dichos[clave];
         const { falta, ...lleno } = e;
         const dato = n && e.dato.que === 'gasto' ? { ...e.dato, monto: n } : n && e.dato.que === 'mover' ? { ...e.dato, min: n } : e.dato;
-        return { clave, i: e.i, f: e.f, texto: suyo, encargo: n ? { ...lleno, dato } : e, ...(fuera.has(clave) && { fuera: true }) };
+        return { id: e.id, clave, i: e.i, f: e.f, texto: suyo, encargo: n ? { ...lleno, dato } : e, ...(fuera.has(clave) && { fuera: true }) };
       }),
       ...sueltos.map((s): Fila => {
         const clave = `suelto:${s.texto}`;
         const sabe = aDonde[clave];
-        return { clave, i: s.i, f: s.f, texto: s.texto, encargo: sabe ? { id: clave, i: s.i, f: s.f, ...comoSeEnseno(sabe, s.texto, c) } : null, ...(sabe && { escogida: true }), ...(fuera.has(clave) && { fuera: true }) };
+        return { id: s.id, clave, i: s.i, f: s.f, texto: s.texto, encargo: sabe ? { id: clave, i: s.i, f: s.f, ...comoSeEnseno(sabe, s.texto, c) } : null, ...(sabe && { escogida: true }), ...(fuera.has(clave) && { fuera: true }) };
       }),
     ].sort((a, b) => a.i - b.i);
   }, [texto, c, dichos, aDonde, fuera]);
@@ -103,21 +114,21 @@ export default function HojaAnotar({ modulos, alEscoger, alCerrar }: Props) {
     return () => mira.disconnect();
   }, []);
 
-  const escribir = (t: string) => setTexto((borrador = t));
+  const escribir = (t: string) => cambiar({ texto: t });
   const conEjemplo = () => {
     escribir(ejemplo);
     campo.current?.focus({ preventScroll: true });
     campo.current?.setSelectionRange(ejemplo.length, ejemplo.length);
   };
   const quitar = (x: Fila) => {
-    if (x.escogida) return setADonde(({ [x.clave]: _, ...demas }) => demas);
-    setFuera((l) => new Set([...l, x.clave]));
+    if (x.escogida) return cambiar({ aDonde: Object.fromEntries(Object.entries(aDonde).filter(([k]) => k !== x.clave)) });
+    cambiar({ fuera: new Set([...fuera, x.clave]) });
   };
   const mandar = () => {
     if (!listas.length) return campo.current?.focus();
     for (const x of listas) if (x.escogida) aprendido.set(claveDe(x.texto), aDonde[x.clave]);
     const sobra = visibles.filter((x) => !listas.includes(x)).map((x) => x.texto);
-    borrador = sobra.join('. ');
+    borrador = enBlanco(sobra.join('. '));
     void repartirlas(listas.map((x) => x.encargo!), c, moneda.current!.getBoundingClientRect(), avisar, sobra.length > 0);
     alCerrar();
   };
@@ -129,7 +140,6 @@ export default function HojaAnotar({ modulos, alEscoger, alCerrar }: Props) {
       titulo={hay ? 'Así lo entendí' : '¿Qué anotas?'}
       clase={`mj-hoja${hay ? ' mj-escrito' : ''}`}
       alCerrar={alCerrar}
-      aMedias={hay}
       pie={
         <form
           className="mj-escribir"
@@ -149,12 +159,12 @@ export default function HojaAnotar({ modulos, alEscoger, alCerrar }: Props) {
       {hay ? (
         <>
           {visibles.length > 0 ? (
-            <ul ref={lista} className="mj-encargos" aria-live="polite">
+            <ul ref={lista} className="mj-encargos">
               {visibles.map((x) =>
                 x.encargo ? (
-                  <Tarjeta key={x.clave} fila={x} encargo={x.encargo} c={c} dicho={dichos[x.clave]} alDecir={(n) => setDichos((d) => ({ ...d, [x.clave]: n }))} alQuitar={() => quitar(x)} sigueEscribiendo={sigueEscribiendo} />
+                  <Tarjeta key={x.id} fila={x} encargo={x.encargo} c={c} dicho={dichos[x.clave]} alDecir={(n) => cambiar({ dichos: { ...dichos, [x.clave]: n } })} alQuitar={() => quitar(x)} sigueEscribiendo={sigueEscribiendo} />
                 ) : (
-                  <Suelta key={x.clave} fila={x} alEscoger={(a) => setADonde((d) => ({ ...d, [x.clave]: a }))} alQuitar={() => quitar(x)} sigueEscribiendo={sigueEscribiendo} />
+                  <Suelta key={x.id} fila={x} alEscoger={(a) => cambiar({ aDonde: { ...aDonde, [x.clave]: a } })} alQuitar={() => quitar(x)} sigueEscribiendo={sigueEscribiendo} />
                 ),
               )}
             </ul>
@@ -190,7 +200,7 @@ export default function HojaAnotar({ modulos, alEscoger, alCerrar }: Props) {
   );
 }
 
-const filasDe = (texto: string, c: Contexto): Fila[] => repartir(texto, c).encargos.map((e) => ({ clave: e.id, i: e.i, f: e.f, texto: texto.slice(e.i, e.f), encargo: e }));
+const filasDe = (texto: string, c: Contexto): Fila[] => repartir(texto, c).encargos.map((e) => ({ id: e.id, clave: e.id, i: e.i, f: e.f, texto: texto.slice(e.i, e.f), encargo: e }));
 
 /** Lo escrito, con cada pedazo del color de su módulo. */
 function Pintado({ texto, filas }: { texto: string; filas: readonly Fila[] }) {

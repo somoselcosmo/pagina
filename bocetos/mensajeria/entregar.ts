@@ -1,7 +1,7 @@
 /* Cómo se dice cada encargo antes de repartirlo, y cómo queda en su módulo. Cada uno se anota igual que si se hubiera escrito allá. */
 import { elDia as elDiaLargo, laHora } from '../../src/base/cuando';
 import { mayuscula, mesCorto, mesDe, nombreDe, sumarMeses } from '../../src/base/fechas';
-import { conPuntos, cuantos, enLista, nuevoId } from '../../src/base/formato';
+import { conPuntos, cuantos, dinero, enLista, nuevoId } from '../../src/base/formato';
 import type { DatosAlimentacion } from '../../src/modulos/alimentacion/tipos';
 import { ALIMENTOS } from '../../src/modulos/alimentacion/avocado/datos/alimentos';
 import { VASO_ML } from '../../src/modulos/alimentacion/avocado/lib/agua';
@@ -33,7 +33,6 @@ export interface Queda {
   corto: string;
 }
 
-const pesos = (n: number) => `$${conPuntos(n) || '0'}`;
 /** El año sobra: aquí todo es de estos días. */
 const elDia = (fecha: string, hoy: string) => elDiaLargo(fecha, hoy).replace(/ de \d{4}$/, '');
 const unidos = (...partes: (string | false | undefined)[]) => partes.filter(Boolean).join(', ');
@@ -56,19 +55,19 @@ export function comoQueda(e: Encargo, c: Contexto): Queda {
       const icono = gasto ? aspectoDe(c.finanzas, 'gasto', x.categoria).icono : 'billete';
       return {
         icono: (icono || 'billete') as NombreIcono,
-        titulo: x.monto ? `${gasto ? 'Gastaste' : 'Te entraron'} ${pesos(x.monto)}` : `Gastaste en ${alComienzo(x.nota)}`,
-        detalle: unidos(x.monto ? x.nota : '', x.categoria !== x.nota && (gasto || x.categoria !== 'Otros') && x.categoria, x.cuenta && `${gasto ? 'con' : 'a'} ${deCuenta(c.finanzas, x.cuenta)}`, antes),
-        corto: `${gasto ? '−' : '+'}${pesos(x.monto)}`,
+        titulo: x.monto ? `${gasto ? 'Gastaste' : 'Te entraron'} ${dinero(x.monto)}` : `Gastaste en ${alComienzo(x.nota)}`,
+        detalle: unidos(x.monto ? x.nota : '', !x.nota.startsWith(x.categoria) && (gasto || !x.nota || x.categoria !== 'Otros') && x.categoria, x.cuenta && `${gasto ? 'con' : 'a'} ${deCuenta(c.finanzas, x.cuenta)}`, antes),
+        corto: `${gasto ? '−' : '+'}${dinero(x.monto)}`,
       };
     }
     case 'deuda':
       return x.tipo === 'medeben'
-        ? { icono: 'recibo', titulo: `${x.quien} te debe ${pesos(x.monto)}`, detalle: 'Queda en tus deudas', corto: pesos(x.monto) }
-        : { icono: 'recibo', titulo: `Debes ${pesos(x.monto)}`, detalle: unidos(x.quien, 'queda en tus deudas'), corto: pesos(x.monto) };
+        ? { icono: 'recibo', titulo: `${x.quien} te debe ${dinero(x.monto)}`, detalle: 'Queda en tus deudas', corto: dinero(x.monto) }
+        : { icono: 'recibo', titulo: `Debes ${dinero(x.monto)}`, detalle: unidos(x.quien, 'queda en tus deudas'), corto: dinero(x.monto) };
     case 'ahorro':
-      return { icono: 'ahorro', titulo: `Ahorraste ${pesos(x.monto)}`, detalle: x.nombre, corto: `+${pesos(x.monto)}` };
+      return { icono: 'ahorro', titulo: `Ahorraste ${dinero(x.monto)}`, detalle: x.nombre, corto: `+${dinero(x.monto)}` };
     case 'retiro':
-      return { icono: 'banco', titulo: `Sacaste ${pesos(x.monto)}`, detalle: `De ${deCuenta(c.finanzas, x.de)} a ${alComienzo(deCuenta(c.finanzas, x.a) ?? '')}. No es un gasto`, corto: pesos(x.monto) };
+      return { icono: 'banco', titulo: `Sacaste ${dinero(x.monto)}`, detalle: `De ${deCuenta(c.finanzas, x.de)} a ${alComienzo(deCuenta(c.finanzas, x.a) ?? '')}. No es un gasto`, corto: dinero(x.monto) };
     case 'agua':
       return { icono: 'gota', titulo: cuantos(x.vasos, 'vaso de agua', 'vasos de agua'), detalle: unidos(`Con ${x.vasos === 1 ? 'ese' : 'esos'} llevas ${elAgua(c.alimentacion, e.fecha) + x.vasos}`, antes), corto: cuantos(x.vasos, 'vaso', 'vasos') };
     case 'comida': {
@@ -84,7 +83,7 @@ export function comoQueda(e: Encargo, c: Contexto): Queda {
       return { icono: 'peso', titulo: `Pesas ${String(x.kg).replace('.', ',')} kg`, detalle: unidos('Queda en Progreso', antes), corto: `${String(x.kg).replace('.', ',')} kg` };
     case 'mover': {
       const habito = c.habitos.habitos.find((h) => !h.hasta && h.solo === 'ejercicio');
-      return { icono: 'corriendo', titulo: `${QUE[x.cual].hizo}${x.min ? ` ${cuantos(x.min, 'minuto', 'minutos')}` : ''}`, detalle: unidos(habito && x.cual === 'caminar' && x.min > 0 ? 'Y cumple tu hábito' : 'Suma a tu semana', antes), corto: `${x.min} min` };
+      return { icono: 'corriendo', titulo: `${QUE[x.cual].hizo}${x.min ? ` ${cuantoTiempo(x.min)}` : ''}`, detalle: unidos(habito && x.cual === 'caminar' && x.min > 0 ? 'Y cumple tu hábito' : 'Suma a tu semana', antes), corto: cuantoTiempo(x.min).replace(/ minutos?$/, ' min') };
     }
     case 'senti':
       return { icono: 'salud', titulo: x.texto, detalle: unidos('Para contarle al médico', antes), corto: 'Anotado' };
@@ -125,6 +124,11 @@ export function comoQueda(e: Encargo, c: Contexto): Queda {
     }
   }
 }
+/** 'media hora', '40 minutos', 'una hora y 20 minutos' */
+const cuantoTiempo = (min: number) => {
+  const [h, m] = [Math.floor(min / 60), min % 60];
+  return h ? [`${h} ${h === 1 ? 'hora' : 'horas'}`, m && (m === 30 ? 'media' : `${m} min`)].filter(Boolean).join(' y ') : cuantos(m, 'minuto', 'minutos');
+};
 const mesLargo = (mes: string, hoy: string) => `${['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'][Number(mes.slice(5)) - 1]}${mes.slice(0, 4) === hoy.slice(0, 4) || sumarMeses(mesDe(hoy), 12) > mes ? '' : ` de ${mes.slice(0, 4)}`}`;
 const cadaCuanto = (r: string, dias: number[]) =>
   r === 'semana' && dias.length ? `Cada ${enLista(dias.map((d) => nombreDe(`2026-01-0${5 + d}`)))}` : { dia: 'Todos los días', semana: 'Cada semana', dos: 'Cada dos semanas', mes: 'Cada mes', ano: 'Cada año' }[r]!;

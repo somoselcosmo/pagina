@@ -173,7 +173,7 @@ function trozosDe(t: string): Trozo[] {
 function soloCuando(x: Trozo): boolean {
   if (x.verbos.length) return false;
   const e = entenderFecha(x.t, '2026-01-01');
-  const queda = plano(e.que).replace(con('ayer|anoche|antier|anteayer|hoy|ahorita|temprano|por|en|la|las|noche|tarde|manana|medio ?dia|esta|pasad[oa]|el|a|rato', 'gu'), ' ').trim();
+  const queda = plano(e.que).replace(con('ayer|anoche|antier|anteayer|hoy|ahorita|temprano|por|en|la|las|noche|tarde|manana|medio ?dia|esta|pasad[oa]|el|a|rato|es|cae|sera', 'gu'), ' ').trim();
   return !queda && x.t.length > 2;
 }
 function trozo(t: string, p: string, nums: readonly Numero[], i: number, f: number, abre: boolean): Trozo {
@@ -216,13 +216,13 @@ const CATEGORIAS: readonly (readonly [string, string])[] = [
   ['Educación', 'curso|libros?|universidad|colegio|matricula|cuadernos?|fotocopias|clases?|semestre|utiles'],
 ];
 /** Lo que sobra al empezar o al terminar, para que quede solo en qué fue. */
-const SOBRA = new Set([...VACIAS, ...`${SALE}|${ENTRA}|mandaron|hice|fue|son|eran|como|cada|solo|total|plata|pesos|hermano`.split('|').filter((x) => !/ |mercado|sueldo|quincena|nomina|salario|prima|multa|hermano/.test(x)), 'manana', 'tarde', 'noche', 'antoje', 'fui', 'almorce', 'desayune', 'cene', 'yo', 'tambien', 'aqui', 'alla']);
+const SOBRA = new Set([...VACIAS, ...`${SALE}|${ENTRA}|mandaron|hice|fue|son|eran|como|cada|solo|total|plata|pesos|hermano`.split('|').filter((x) => !/ |mercado|sueldo|quincena|nomina|salario|prima|multa|hermano/.test(x)), 'manana', 'tarde', 'noche', 'antoje', 'fui', 'almorce', 'desayune', 'cene', 'pase', 'mande', 'le', 'yo', 'tambien', 'aqui', 'alla']);
 const COMIDA_DE: Record<string, string> = { almorce: 'Almuerzo', desayune: 'Desayuno', cene: 'Cena', tanquee: 'Gasolina' };
 
 function enQueFue(dicho: string): string {
   let t = dicho;
   for (const n of numeros(plano(t)).reverse()) if (n.plata || !n.deOtraCosa) t = `${t.slice(0, n.i)} ${t.slice(n.f)}`;
-  t = t.replace(/pas[eé] (?:la )?tarjeta(?: por)?|hice (?=mercado)/giu, ' ').replace(/(?<!\p{L})(?:con|por|desde|en) (?:la |el |mi )?(?:nequi|daviplata|efectivo|tarjeta(?: de cr[eé]dito| d[eé]bito)?|banco|bancolombia|davivienda)(?!\p{L})/giu, ' ');
+  t = t.replace(/pas[eé] (?:la )?tarjeta(?: por)?|hice (?=mercado)|(?:me |nos )?sali[oó] en|(?<!\p{L})ped[ií](?:mos)?(?!\p{L})|(?:me |nos )?(?:toc[oó]|tuve que|tuvimos que|toca) (?=pagar|comprar)|(?<!\p{L})(?:pagar|comprar|gastar)(?:me)?(?!\p{L})/giu, ' ').replace(/(?<!\p{L})(?:con|por|desde|en) (?:la |el |mi )?(?:nequi|daviplata|efectivo|tarjeta(?: de cr[eé]dito| d[eé]bito)?|banco|bancolombia|davivienda)(?!\p{L})/giu, ' ');
   const w = t.split(/\s+/).filter(Boolean);
   const sobra = (s: string) => SOBRA.has(plano(s).replace(/[^a-zñ0-9]/g, ''));
   while (w.length && sobra(w[0])) w.shift();
@@ -294,11 +294,17 @@ function dePlata(x: Trozo, c: Contexto, fecha: string, antes: Trozo | null): Sal
   }
   if (entra && !dice(p, 'gaste|pague|compre|costo')) {
     const nota = enQueFue(x.t.replace(/(?:(?<!\p{L})l[oa]s? )?que me deb[ií]an?/iu, ' ').replace(/(?<!\p{L})(?:me|nos) (?:pag[oó] )?(?=\p{L})/giu, ' ')).replace(/ (?:l[oa]s?|el)$/i, '');
-    const categoria = dice(p, 'sueldo|quincena|nomina|salario|prima') ? 'Salario' : dice(p, 'vendi|venta') ? 'Ventas' : dice(p, 'regalaron|mando|mandaron|gane') ? 'Regalos' : 'Otros';
+    const categoria = dice(p, 'sueldo|quincena|nomina|salario|prima') ? 'Salario' : dice(p, 'vendi|vendiendo|venta') ? 'Ventas' : dice(p, 'regalaron|mando|mandaron|gane') ? 'Regalos' : 'Otros';
     return { ...f, dato: { que: 'ingreso', monto: n.v, nota, categoria: c.finanzas.categorias.ingreso.includes(categoria) ? categoria : 'Otros', cuenta } };
   }
   // Un número solo, sin decir de qué, no alcanza: «25 mil».
-  let nota = enQueFue(x.t);
+  let nota = dice(p, 'tanquee') ? 'Gasolina' : enQueFue(x.t);
+  // «Le pagué a Juan 20 mil del almuerzo», «le pasé 150 mil a Carlos por el arriendo»: primero en qué fue, y después a quién.
+  const m = /(?<!\p{L})(?:pagu[eé]|pagamos|di|pas[eé]|transfer[ií]|consign[eé]|gir[eé]|mand[eé]) (?:[\d.,$]+ (?:mil |lucas |pesos )*|(?:\p{L}+ )*?mil (?:pesos )?)?(a (?:la |el |mi |don |doña )?\p{L}+)(?= |$)/iu.exec(x.t);
+  if (m) {
+    const [quien, enQue] = [quienEs(m[1]), enQueFue(x.t.replace(m[1], ' '))];
+    nota = enQue ? `${enQue} (${quien.replace(/^Mi /, 'mi ')})` : quien;
+  }
   if (!nota && antes) nota = antes.verbos.map((v) => COMIDA_DE[v]).find(Boolean) ?? enQueFue(antes.t);
   nota ||= x.verbos.map((v) => COMIDA_DE[v]).find(Boolean) ?? '';
   if (!nota && !sale) return null;
@@ -521,7 +527,7 @@ function deMercado(x: Trozo, c: Contexto): Sale | null {
   const compre = !m && /^(?:ya |hoy )*(?:compre|trajimos|traje|lleve)(?![a-z])/.exec(p);
   const abre = m ?? (compre || null);
   const resto = abre ? t.slice(abre[0].length) : t;
-  const cosas = entenderMercado(conComas(resto.replace(/^\s*(?:(?:de |a |en )?(?:el|la|los|las|mas|más) )/i, ''), c), c.mercado.cosas);
+  const cosas = entenderMercado(conComas(resto.replace(/ ni /gi, ', ').replace(/^\s*(?:(?:de |a |en )?(?:el|la|los|las|mas|más) )/i, ''), c), c.mercado.cosas);
   if (!cosas.length) return null;
   if (compre) {
     const suyas = cosas.flatMap((e) => c.mercado.cosas.find((y) => y.id === e.id && y.lista === 'falta') ?? []);
@@ -549,13 +555,14 @@ function delAlmanaque(x: Trozo, c: Contexto): Sale | null {
   if (!cuando && !marca && !e.repite) return null;
   // En pasado no es algo por hacer.
   if (x.verbos.length && !marca) return null;
-  const que = mayusculaDe(
-    limpiar(e.que.replace(/^(?:y |que )*(?:(?:tengo|hay|toca|debo|me toca|necesito|quiero|voy|vamos|falta|tenemos)(?: que| a)? (?=\p{L}+(?:ar|er|ir))|recordar(?:me)?(?: que)? |recu[eé]rdame |acordarme (?:de )?(?:que )?|(?:que )?no (?:se me |me |se )?olvid(?:e|ar|arme)(?: de)? |pendiente(?: de)? |tengo (?=cita|reuni[oó]n|que)|la |el |hay )+/iu, '')),
+  let que = mayusculaDe(
+    limpiar(e.que.replace(/^(?:y |que |mij[oa] |amor |hola |oye |porfa(?:vor)? |por favor |es (?=el |la ))*(?:(?:tengo|hay|toca|debo|me toca|necesito|quiero|voy|vamos|falta|tenemos)(?: que| a)? (?=\p{L}+(?:ar|er|ir))|recordar(?:me)?(?: que)? |recu[eé]rdame |acordarme (?:de )?(?:que )?|(?:que )?no (?:se me |me |se )?olvid(?:e|ar|arme)(?: de)? |pendiente(?: de)? |tengo (?=cita|reuni[oó]n|que|examen|entrega|turno|clase|terapia|control|vacuna|una? )|la |el |hay )+/iu, '')),
   );
   if (!que || que.length < 3) return null;
+  que = que.replace(/(?: (?:antes|de|del|para|el|la|a|en|por))+$/i, '').replace(/^(Cumple(?:años)? de )(\p{Ll})/u, (_, a: string, b: string) => a + b.toUpperCase());
   // «Hoy llamar al banco» es algo por hacer; «hoy no quiero hablar con nadie», no.
   if (!marca && !e.hora && !e.repite && cuando === c.hoy && !/^\p{L}+(?:ar|er|ir)(?:me|te|se|le|les|lo|la)?(?!\p{L})/u.test(plano(que))) return null;
-  if (dice(x.p, DEL_MEDICO) && cuando) return { a: 'salud', fecha: cuando, dato: { que: 'cita', con: mayusculaDe(limpiar(que.replace(/^cita (?:con (?:el |la )?|de |en )?/i, ''))) || que, hora: e.hora ?? '' } };
+  if (dice(x.p, DEL_MEDICO) && cuando) return { a: 'salud', fecha: cuando, dato: { que: 'cita', con: mayusculaDe(limpiar(que.replace(/^cita (?!m[eé]dica$)(?:con (?:el |la )?|de |en )?/i, ''))) || que, hora: e.hora ?? '' } };
   return { a: 'almanaque', fecha: cuando || c.hoy, dato: { que: 'nota', texto: que.slice(0, 120), hora: e.hora ?? '', repite: e.repite ?? '', dias: e.dias ?? [] } };
 }
 
@@ -667,7 +674,9 @@ export function repartir(escrito: string, c: Contexto): { encargos: Encargo[]; s
     }
     // «Almorcé con mi mamá me gasté 40 mil», «me antojé y compré un helado»: lo de antes explica lo que sigue.
     if (previo && !previo.sale && sale?.a === 'finanzas' && (palabrasDe(previo.x.t) <= 2 || !enQueFue(x.t) || previo.x.verbos.some((v) => COMIDA_DE[v]))) {
-      van[van.length - 1] = { x: { ...unir(previo.x, x), verbos: x.verbos }, sale };
+      const junto = unir(previo.x, x);
+      const otra = palabrasDe(previo.x.t) <= 2 ? dePlata(junto, c, fecha, null) : null;
+      van[van.length - 1] = { x: { ...junto, verbos: x.verbos }, sale: otra?.dato.que === sale.dato.que ? otra : sale };
       continue;
     }
     van.push({ x, sale });

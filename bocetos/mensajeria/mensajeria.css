@@ -386,6 +386,12 @@
   max-height: 88px;
 }
 
+@media (max-height: 340px) {
+  .teclado-abierto .mj-espejo {
+    max-height: 63px;
+  }
+}
+
 .teclado-abierto .mj-escrito .hoja-cabeza {
   padding: 12px 10px 2px var(--lado);
 }
