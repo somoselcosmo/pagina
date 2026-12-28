@@ -43,3 +43,29 @@ Dejar el café es un hábito que se deja. Dejar algo también es un hábito.
 
 Cuando lo quiera, se hace el boceto de la pantalla de Hábitos con un hábito para dejar. Nada se programa hasta que digas
 «dale, prográmalo», y nada va a `main` hasta que digas «pásalo a main».
+
+## Cómo encaja con lo que ya existe (28 de diciembre, revisado en el código)
+
+Hoy cada hábito guarda `hechos`: cuántas veces lo cumplí cada día. «Cumplido» quiere decir `hechos >= meta`. Eso sirve para sembrar,
+pero un hábito para dejar necesita lo contrario. La propuesta, sin tocar el código todavía:
+
+- **Un campo nuevo por hábito:** `tipo`, con `'sembrar'` (lo de siempre, y así quedan los que ya existen) o `'dejar'`.
+- **En un hábito para dejar, `hechos` cuenta caídas.** Marcar un día suma una caída; otro toque la quita. «Cumplido» pasa a ser
+  «ese día no caí», y así la matera, el mes y la racha siguen funcionando, solo que al revés.
+- **La racha se llama «días sin caer».** Una caída no la daña a la larga, igual que ahora: se cuenta desde la última caída.
+- **El celular.** Hoy está en las sugerencias como «Menos celular de noche» y se puede sembrar como hábito normal. Pasaría a ser
+  de los que se dejan; sus marcas viejas se quedan como están, porque ya dicen lo que se cumplió.
+- **Cerrar el hueco.** Ya existe `hasta` para quitar un hábito de la matera. Para un hábito dejado, la idea es la misma: queda en la
+  repisa con los meses que no caí.
+- **El balance del día** (los buenos cumplidos y los huecos) sale de sumar los dos tipos. No es nuevo: es una línea más en Hábitos.
+
+**Riesgo que anoto:** cambiar el significado de `hechos` según el tipo puede confundir los datos viejos. Por eso el campo `tipo` es
+obligatorio para los nuevos, y los hábitos que ya existen quedan como `'sembrar'`.
+
+## Decisiones que faltan (con lo que propongo)
+
+| N.º | Decisión | Recomendación |
+|---|---|---|
+| 62 | ¿Un hábito para dejar tiene días o metas, como los de sembrar? | No. Todos los días es «no caer», sin plan de días |
+| 63 | ¿Una caída tiene hora o solo fecha? | Solo fecha, para no volverlo un registro de culpa |
+| 64 | ¿El celular se pasa solo, o lo escribo yo? | Lo escribo yo; la sugerencia solo es un punto de partida |

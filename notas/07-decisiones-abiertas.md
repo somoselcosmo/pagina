@@ -128,3 +128,6 @@ Compinche, Mirla, Manojo, Guacal, Baquiano y Gavetero (ya los usan otras empresa
 | 59 | ¿Una caída usa el mismo gesto de marcar? ([32](32-habitos-que-se-dejan.md)) | Sí, con otro color |
 | 60 | ¿El hábito «dejado» pasa a la repisa? ([32](32-habitos-que-se-dejan.md)) | Sí |
 | 61 | ¿Se muestra el balance de cada día? ([32](32-habitos-que-se-dejan.md)) | Sí, dos números pequeños |
+| 62 | ¿Un hábito para dejar tiene días o metas? ([32](32-habitos-que-se-dejan.md)) | No: todos los días es «no caer» |
+| 63 | ¿Una caída tiene hora o solo fecha? ([32](32-habitos-que-se-dejan.md)) | Solo fecha |
+| 64 | ¿El celular se pasa solo o lo escribo yo? ([32](32-habitos-que-se-dejan.md)) | Lo escribo yo |
