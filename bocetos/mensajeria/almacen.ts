@@ -10,7 +10,9 @@ export type { Registro };
 
 const hoy = hoyISO();
 const cambio = new Date().toISOString();
-const datos = losDatos(hoy);
+/** Este no lo tiene: así se ve qué pasa cuando se dice algo de un módulo que no se ha agregado. */
+const SIN = 'estanteria';
+const { [SIN]: _, ...datos } = losDatos(hoy);
 const guardado = new Map<string, Registro>(
   Object.entries({ ...datos, ajustes: { version: 1, nombre: '', modulos: Object.keys(datos), desde: `${sumarDias(hoy, -200)}T12:00:00.000Z`, ultimaCopia: cambio } }).map(([clave, valor]) => [clave, { valor, cambio }]),
 );

@@ -1,10 +1,11 @@
 /* Reparte: cada encargo sale de la moneda con una abeja, y se anota en su módulo cuando ella llega a la celda. */
+import { ajustes, ponerModulo, quitarModulo } from '../../src/base/ajustes';
 import { sinMovimiento } from '../../src/base/movimiento';
 import { modulo, type IdModulo } from '../../src/modulos/catalogo';
 import { vibrar, type Aviso } from '../../src/piezas/avisos';
 import { VOLANDO } from './abeja';
 import { comoQueda, entregar } from './entregar';
-import type { Contexto, Encargo } from './repartir';
+import type { Contexto, Sale } from './repartir';
 
 const LADO = 52;
 /** Entre una abeja y la siguiente. */
@@ -13,10 +14,10 @@ const CADA_MS = 170;
 const TOPE = 7;
 const espera = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
-/** Todo lo que se sabe hoy de cada módulo. */
-export const conDatos = (c: Omit<Contexto, IdModulo>): Contexto => ({ ...c, ...(Object.fromEntries(['finanzas', 'alimentacion', 'mercado', 'habitos', 'animo', 'casa', 'almanaque', 'estanteria', 'salud'].map((id) => [id, modulo(id as IdModulo).cajon.valor()])) as Pick<Contexto, IdModulo>) });
+/** Todo lo que se sabe hoy de cada módulo, y cuáles tiene. */
+export const conDatos = (c: Pick<Contexto, 'hoy' | 'ahora' | 'aprendido'>): Contexto => ({ ...c, modulos: ajustes.valor().modulos, ...(Object.fromEntries(['finanzas', 'alimentacion', 'mercado', 'habitos', 'animo', 'casa', 'almanaque', 'estanteria', 'salud'].map((id) => [id, modulo(id as IdModulo).cajon.valor()])) as Pick<Contexto, IdModulo>) });
 
-const anotar = (e: Encargo, c: Contexto) => modulo(e.a).cajon.cambiar((d) => entregar(e, { ...conDatos(c), [e.a]: d })[e.a]);
+const anotar = (e: Sale, c: Contexto) => modulo(e.a).cajon.cambiar((d) => entregar(e, { ...conDatos(c), [e.a]: d })[e.a]);
 
 /** Por dónde va: una curva que sube, se mece un poco y baja a la celda. */
 function camino(a: DOMRect, b: DOMRect, cual: number) {
@@ -79,12 +80,36 @@ async function aLaVista(panal: HTMLElement) {
   await espera(380);
 }
 
-export async function repartirlas(encargos: readonly Encargo[], c: Contexto, desde: DOMRect, avisar: (a: Aviso) => void, sobra: boolean) {
+/** Un módulo que no tenía: se agrega, y su celda crece en el panal antes de que llegue la abeja. */
+async function agregarlos(ids: readonly IdModulo[], panal: HTMLElement | null) {
+  if (!ids.length) return;
+  await ajustes.cambiar((x) => ids.reduce(ponerModulo, x));
+  for (const id of ids) {
+    let celda: HTMLElement | null | undefined;
+    for (let k = 0; k < 20 && !(celda = panal?.querySelector<HTMLElement>(`.celda.modulo-${id}`)); k++) await espera(30);
+    if (celda && !sinMovimiento()) celda.animate([{ scale: 0.2, opacity: 0 }, { scale: 1.08, opacity: 1, offset: 0.6 }, { scale: 1 }], { duration: 520, easing: 'cubic-bezier(0.3, 0, 0.2, 1)' });
+  }
+  if (!sinMovimiento()) await espera(420);
+}
+
+interface AlTerminar {
+  /** Algo quedó sin repartir */
+  sobra: boolean;
+  /** Vuelve a poner lo que estaba escrito */
+  alDeshacer: () => void;
+}
+export async function repartirlas(encargos: readonly Sale[], c: Contexto, desde: DOMRect, avisar: (a: Aviso) => void, { sobra, alDeshacer }: AlTerminar) {
   const van = [...new Set(encargos.map((e) => e.a))];
+  const nuevos = [...new Set(encargos.filter((e) => e.sinAgregar).map((e) => e.a))];
   const antes = van.map((id) => [id, modulo(id).cajon.valor()] as const);
-  const deshacer = () => Promise.all(antes.map(([id, d]) => modulo(id).cajon.cambiar(() => d)));
+  const deshacer = async () => {
+    await Promise.all(antes.map(([id, d]) => modulo(id).cajon.cambiar(() => d)));
+    if (nuevos.length) await ajustes.cambiar((x) => nuevos.reduce(quitarModulo, x));
+    alDeshacer();
+  };
   const listas = encargos.map((e) => ({ e, corto: comoQueda(e, c).corto }));
   const panal = document.querySelector<HTMLElement>('.panal-celdas');
+  await agregarlos(nuevos, panal);
   if (panal && !sinMovimiento()) {
     await aLaVista(panal);
     await Promise.all(
@@ -106,5 +131,6 @@ export async function repartirlas(encargos: readonly Encargo[], c: Contexto, des
     await espera(250);
   } else for (const { e } of listas) await anotar(e, c);
   const n = encargos.length;
-  avisar({ texto: `${n === 1 ? 'Quedó en su celda' : `Repartidas las ${n}`}${sobra ? '. Lo demás sigue escrito' : ''}`, deshacer });
+  const quedo = n === 1 ? 'Quedó en su celda' : `Repartidas las ${n}`;
+  avisar({ texto: `${quedo}${nuevos.length ? `. ${modulo(nuevos[0]).nombre} ya está en tu colmena` : ''}${sobra ? '. Lo demás sigue escrito' : ''}`, deshacer });
 }

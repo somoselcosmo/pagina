@@ -7,7 +7,8 @@ la [bitácora](bitacora.md).
 
 | N.º | Decisión | Recomendación |
 |---|---|---|
-| **62** | ¿Me gusta la primera pantalla de La mensajería: anotar todo junto y que cada cosa quede en su módulo? ([33](33-la-mensajeria.md)) | Probarla con mis propias frases. Si me gusta, siguen las otras pantallas del boceto |
+| **63** | ¿La mensajería se programa como está en el boceto completo? ([33](33-la-mensajeria.md)) | Sí, después de probarla con mis propias frases. Sería la versión 0.27.0 |
+| ~~62~~ | ~~¿Me gusta la primera pantalla de La mensajería?~~ ([33](33-la-mensajeria.md)) | **Decidido:** sí. Dije «sigue con lo siguiente» |
 | ~~61~~ | ~~¿Lo que estoy dejando, en Hábitos, se programa como está en el boceto?~~ ([32](32-habitos-que-se-dejan.md)) | **Decidido:** sí. Quedó en la versión 0.26.0 |
 | ~~58~~ | ~~¿Me gusta la primera pantalla de lo que estoy dejando?~~ ([32](32-habitos-que-se-dejan.md)) | **Decidido:** sí. Dije «sigue con las otras pantallas» |
 | ~~59~~ | ~~Un día en que no anoto nada, ¿cuenta como un día sin caer?~~ ([32](32-habitos-que-se-dejan.md#lo-que-quedó-decidido)) | **Decidido:** sí. Si se me olvidó, lo corrijo |

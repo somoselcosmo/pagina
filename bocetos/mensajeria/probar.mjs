@@ -16,5 +16,5 @@ await build({
   ssr: { noExternal: true },
   build: { ssr: join(aqui, 'probar.ts'), outDir: join(aqui, 'dist/probar'), emptyOutDir: true, rollupOptions: { output: { codeSplitting: false, entryFileNames: 'probar.mjs' } } },
 });
-if (process.argv.length < 3) process.argv.push('A', 'B', 'C', 'D', 'E', 'F');
+if (process.argv.length < 3) process.argv.push('A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L', 'M');
 await import(join(aqui, 'dist/probar/probar.mjs'));
