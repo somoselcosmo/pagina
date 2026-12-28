@@ -1,0 +1,199 @@
+/* Cómo se dice cada encargo antes de repartirlo, y cómo queda en su módulo. Cada uno se anota igual que si se hubiera escrito allá. */
+import { elDia as elDiaLargo, laHora } from '../../src/base/cuando';
+import { mayuscula, mesCorto, mesDe, nombreDe, sumarMeses } from '../../src/base/fechas';
+import { conPuntos, cuantos, enLista, nuevoId } from '../../src/base/formato';
+import type { DatosAlimentacion } from '../../src/modulos/alimentacion/tipos';
+import { ALIMENTOS } from '../../src/modulos/alimentacion/avocado/datos/alimentos';
+import { VASO_ML } from '../../src/modulos/alimentacion/avocado/lib/agua';
+import { crearRegistro } from '../../src/modulos/alimentacion/avocado/lib/nutricion';
+import { nuevaNota, ponerNota, tachar } from '../../src/modulos/almanaque/cambios';
+import { marcar as marcarCielo, escribir } from '../../src/modulos/animo/cambios';
+import { CLIMAS } from '../../src/modulos/animo/climas';
+import { ponerTarea, ponerVez } from '../../src/modulos/casa/cambios';
+import type { IdModulo } from '../../src/modulos/catalogo';
+import { empezar, mover, ponerCosa, terminar } from '../../src/modulos/estanteria/cambios';
+import { cosaDe, enBlanco, otraTapa } from '../../src/modulos/estanteria/nueva';
+import { aportar, ponerDeuda, ponerMovimiento } from '../../src/modulos/finanzas/cambios';
+import { aspectoDe } from '../../src/modulos/finanzas/categorias';
+import type { DatosFinanzas } from '../../src/modulos/finanzas/tipos';
+import { caer, marcar as marcarHabito } from '../../src/modulos/habitos/cambios';
+import { agregar, marcar as echarALaBolsa } from '../../src/modulos/mercado/cambios';
+import { anotar as anotarMov, medir, ponerCita, sentir, tomar } from '../../src/modulos/salud/cambios';
+import { comoSuele, QUE } from '../../src/modulos/salud/ques';
+import type { NombreIcono } from '../../src/piezas/Icono';
+import type { Contexto, Encargo } from './repartir';
+
+export interface Queda {
+  icono: NombreIcono;
+  /** Lo que se hizo, como se diría */
+  titulo: string;
+  /** Dónde y cómo queda */
+  detalle: string;
+  /** Lo que se asoma en la celda al llegar */
+  corto: string;
+}
+
+const pesos = (n: number) => `$${conPuntos(n) || '0'}`;
+/** El año sobra: aquí todo es de estos días. */
+const elDia = (fecha: string, hoy: string) => elDiaLargo(fecha, hoy).replace(/ de \d{4}$/, '');
+const unidos = (...partes: (string | false | undefined)[]) => partes.filter(Boolean).join(', ');
+const alComienzo = (t: string) => t.charAt(0).toLocaleLowerCase('es') + t.slice(1);
+const COMIO = { desayuno: 'Desayunaste', almuerzo: 'Almorzaste', cena: 'Cenaste', snacks: 'Comiste' } as const;
+const nombreDelPlato = (id: string) => ALIMENTOS.find((a) => a.id === id)!.nombre.replace(/ \(.*| (?:cocid|blanc)[oa]s?(?: de ma[ií]z| cocido)?$| natural en (?:agua|leche)$/g, '');
+
+const elAgua = (d: DatosAlimentacion, fecha: string) => Math.round((d.agua[fecha] ?? 0) / VASO_ML);
+const deCuenta = (d: DatosFinanzas, id: string) => d.cuentas.find((x) => x.id === id)?.nombre;
+/** '31 dic' */
+const corta = (f: string) => `${Number(f.slice(8))} ${mesCorto(mesDe(f)).slice(0, 3)}`;
+
+export function comoQueda(e: Encargo, c: Contexto): Queda {
+  const x = e.dato;
+  const antes = e.fecha !== c.hoy && elDia(e.fecha, c.hoy);
+  switch (x.que) {
+    case 'gasto':
+    case 'ingreso': {
+      const gasto = x.que === 'gasto';
+      const icono = gasto ? aspectoDe(c.finanzas, 'gasto', x.categoria).icono : 'billete';
+      return {
+        icono: (icono || 'billete') as NombreIcono,
+        titulo: x.monto ? `${gasto ? 'Gastaste' : 'Te entraron'} ${pesos(x.monto)}` : `Gastaste en ${alComienzo(x.nota)}`,
+        detalle: unidos(x.monto ? x.nota : '', x.categoria !== x.nota && (gasto || x.categoria !== 'Otros') && x.categoria, x.cuenta && `${gasto ? 'con' : 'a'} ${deCuenta(c.finanzas, x.cuenta)}`, antes),
+        corto: `${gasto ? '−' : '+'}${pesos(x.monto)}`,
+      };
+    }
+    case 'deuda':
+      return x.tipo === 'medeben'
+        ? { icono: 'recibo', titulo: `${x.quien} te debe ${pesos(x.monto)}`, detalle: 'Queda en tus deudas', corto: pesos(x.monto) }
+        : { icono: 'recibo', titulo: `Debes ${pesos(x.monto)}`, detalle: unidos(x.quien, 'queda en tus deudas'), corto: pesos(x.monto) };
+    case 'ahorro':
+      return { icono: 'ahorro', titulo: `Ahorraste ${pesos(x.monto)}`, detalle: x.nombre, corto: `+${pesos(x.monto)}` };
+    case 'retiro':
+      return { icono: 'banco', titulo: `Sacaste ${pesos(x.monto)}`, detalle: `De ${deCuenta(c.finanzas, x.de)} a ${alComienzo(deCuenta(c.finanzas, x.a) ?? '')}. No es un gasto`, corto: pesos(x.monto) };
+    case 'agua':
+      return { icono: 'gota', titulo: cuantos(x.vasos, 'vaso de agua', 'vasos de agua'), detalle: unidos(`Con ${x.vasos === 1 ? 'ese' : 'esos'} llevas ${elAgua(c.alimentacion, e.fecha) + x.vasos}`, antes), corto: cuantos(x.vasos, 'vaso', 'vasos') };
+    case 'comida': {
+      const kcal = x.platos.reduce((t, p) => t + registroDe(p, e.fecha, x.comida).kcal, 0);
+      return {
+        icono: 'restaurantes',
+        titulo: `${COMIO[x.comida]} ${enLista(x.platos.map((p) => `${p.cantidad > 1 ? `${p.cantidad} ` : ''}${alComienzo(nombreDelPlato(p.id))}${p.cantidad > 1 && /[aeiou]$/.test(nombreDelPlato(p.id)) ? 's' : ''}`)) || alComienzo(enLista(x.sinEncontrar))}`,
+        detalle: unidos(x.platos.length > 0 && `${conPuntos(kcal)} kcal, más o menos`, x.platos.length > 0 && x.sinEncontrar.length > 0 && `falta ${enLista(x.sinEncontrar)}`, antes),
+        corto: `${conPuntos(kcal)} kcal`,
+      };
+    }
+    case 'peso':
+      return { icono: 'peso', titulo: `Pesas ${String(x.kg).replace('.', ',')} kg`, detalle: unidos('Queda en Progreso', antes), corto: `${String(x.kg).replace('.', ',')} kg` };
+    case 'mover': {
+      const habito = c.habitos.habitos.find((h) => !h.hasta && h.solo === 'ejercicio');
+      return { icono: 'corriendo', titulo: `${QUE[x.cual].hizo}${x.min ? ` ${cuantos(x.min, 'minuto', 'minutos')}` : ''}`, detalle: unidos(habito && x.cual === 'caminar' && x.min > 0 ? 'Y cumple tu hábito' : 'Suma a tu semana', antes), corto: `${x.min} min` };
+    }
+    case 'senti':
+      return { icono: 'salud', titulo: x.texto, detalle: unidos('Para contarle al médico', antes), corto: 'Anotado' };
+    case 'medida':
+      return { icono: 'salud', titulo: x.cual === 'pulso' ? `Tu pulso: ${x.valor}` : `Tu cintura: ${x.valor} cm`, detalle: 'Queda en tus medidas', corto: String(x.valor) };
+    case 'cita':
+      return { icono: 'calendario', titulo: x.con, detalle: unidos(mayuscula(elDia(e.fecha, c.hoy)), x.hora && laHora(x.hora)), corto: corta(e.fecha) };
+    case 'remedio':
+      return { icono: 'pastilla', titulo: `Tomaste ${x.nombre}`, detalle: 'Queda descontada', corto: 'Listo' };
+    case 'cielo':
+      return { icono: 'cometa', titulo: CLIMAS[x.clima].nombre, detalle: unidos(`«${x.texto}»`, antes), corto: CLIMAS[x.clima].nombre };
+    case 'diario':
+      return { icono: 'libreta', titulo: 'Para tu diario', detalle: `«${x.texto}»`, corto: 'Diario' };
+    case 'hecho': {
+      if (e.a === 'habitos') return { icono: 'florecida', titulo: x.nombre, detalle: unidos('Hábito cumplido', antes), corto: 'Cumplido' };
+      if (e.a === 'almanaque') return { icono: 'listo', titulo: x.nombre, detalle: 'Se tacha: ya está hecho', corto: 'Hecho' };
+      const cada = x.nueva?.cada ?? c.casa.tareas.find((t) => t.id === x.id)?.cada ?? 6;
+      const vuelve = sumarMeses(mesDe(e.fecha), cada);
+      return { icono: 'casa', titulo: x.nombre, detalle: unidos(antes ? `Hecho ${antes}` : 'Hecho hoy', `vuelve a tocar en ${mesLargo(vuelve, c.hoy)}`), corto: 'Hecho' };
+    }
+    case 'cai':
+      return { icono: 'hueco', titulo: x.nombre, detalle: antes ? `Se anota que caíste ${antes}` : 'Se anota que hoy caíste', corto: 'Anotado' };
+    case 'falta':
+      return { icono: 'mercado', titulo: enLista(x.cosas.map((y, i) => (i ? alComienzo(y.nombre) : y.nombre))), detalle: x.cosas.length === 1 ? 'A la lista de compras' : `${x.cosas.length} cosas a la lista`, corto: `+${x.cosas.length}` };
+    case 'llevo':
+      return { icono: 'mercado', titulo: enLista(x.nombres), detalle: 'Pasa a la bolsa', corto: 'En la bolsa' };
+    case 'nota':
+      return { icono: 'calendario', titulo: x.texto, detalle: unidos(x.repite && x.repite !== 'ano' ? cadaCuanto(x.repite, x.dias) : mayuscula(elDia(e.fecha, c.hoy)), x.hora && laHora(x.hora), x.repite === 'ano' && 'cada año'), corto: corta(e.fecha) };
+    case 'libro': {
+      const era = c.estanteria.cosas.find((y) => y.id === x.id);
+      const [titulo, detalle] = {
+        acabe: [`Acabaste ${x.titulo}`, 'Pasa a la repisa'],
+        empece: [`Empezaste ${x.titulo}`, 'Queda entre lo que va por la mitad'],
+        pila: [x.titulo, era?.en === 'pila' ? 'Ya estaba en la pila' : 'A la pila, para después'],
+        voy: [x.titulo, `Vas en ${era?.clase === 'serie' ? 'el capítulo' : 'la página'} ${x.va} de ${era?.largo ?? ''}`],
+      }[x.paso];
+      return { icono: 'estante', titulo, detalle: unidos(detalle, antes), corto: x.paso === 'voy' ? `Vas en ${x.va}` : x.paso === 'acabe' ? 'Acabado' : 'Guardado' };
+    }
+  }
+}
+const mesLargo = (mes: string, hoy: string) => `${['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'][Number(mes.slice(5)) - 1]}${mes.slice(0, 4) === hoy.slice(0, 4) || sumarMeses(mesDe(hoy), 12) > mes ? '' : ` de ${mes.slice(0, 4)}`}`;
+const cadaCuanto = (r: string, dias: number[]) =>
+  r === 'semana' && dias.length ? `Cada ${enLista(dias.map((d) => nombreDe(`2026-01-0${5 + d}`)))}` : { dia: 'Todos los días', semana: 'Cada semana', dos: 'Cada dos semanas', mes: 'Cada mes', ano: 'Cada año' }[r]!;
+
+function registroDe(p: { id: string; cantidad: number }, fecha: string, comida: 'desayuno' | 'almuerzo' | 'cena' | 'snacks') {
+  const a = ALIMENTOS.find((y) => y.id === p.id)!;
+  return crearRegistro(a, fecha, comida, a.porciones[0]?.nombre ?? 'g', a.porciones.length ? p.cantidad : 100 * p.cantidad);
+}
+
+/** Los datos de ese módulo, ya con el encargo. */
+export function entregar(e: Encargo, c: Contexto): Partial<Contexto> {
+  const x = e.dato;
+  const { fecha } = e;
+  const [f, al, h] = [c.finanzas, c.alimentacion, c.habitos];
+  switch (x.que) {
+    case 'gasto':
+    case 'ingreso':
+      return { finanzas: ponerMovimiento(f, { id: nuevoId(), tipo: x.que, monto: x.monto, categoria: x.categoria, fecha, nota: x.nota, ...(x.cuenta && x.cuenta !== f.cuentas[0]?.id && { cuenta: x.cuenta }) }) };
+    case 'deuda':
+      return { finanzas: ponerDeuda(f, { id: nuevoId(), nombre: x.quien, tipo: x.tipo, monto: x.monto, nota: '', abonos: [] }) };
+    case 'ahorro':
+      return { finanzas: aportar(f, x.meta, { fecha, monto: x.monto }) };
+    case 'retiro':
+      return { finanzas: { ...f, traslados: [...f.traslados, { id: nuevoId(), fecha, monto: x.monto, de: x.de, a: x.a, nota: 'Cajero' }] } };
+    case 'agua':
+      return { alimentacion: { ...al, agua: { ...al.agua, [fecha]: (al.agua[fecha] ?? 0) + x.vasos * VASO_ML } } };
+    case 'comida':
+      return { alimentacion: { ...al, registros: [...al.registros, ...x.platos.map((p) => registroDe(p, fecha, x.comida))] } };
+    case 'peso':
+      return { alimentacion: { ...al, pesos: { ...al.pesos, [fecha]: x.kg } } };
+    case 'mover':
+      return { salud: anotarMov(c.salud, { fecha, que: x.cual, min: x.min, como: comoSuele(x.cual) }) };
+    case 'senti':
+      return { salud: sentir(c.salud, { fecha, que: x.texto }) };
+    case 'medida':
+      return { salud: medir(c.salud, fecha, { [x.cual]: x.valor }) };
+    case 'cita':
+      return { salud: ponerCita(c.salud, nuevoId(), { que: x.con, fecha, hora: x.hora, donde: '' }) };
+    case 'remedio':
+      return { salud: tomar(c.salud, x.id, c.hoy) };
+    case 'cielo':
+      return { animo: marcarCielo(c.animo, { id: nuevoId(), fecha, hora: fecha === c.hoy ? c.ahora : '', ...x.punto, que: x.trae, texto: x.texto }) };
+    case 'diario': {
+      const ya = c.animo.escritos.find((y) => y.id === fecha)?.texto;
+      return { animo: escribir(c.animo, fecha, ya ? `${ya}\n\n${x.texto}` : x.texto) };
+    }
+    case 'hecho':
+      if (e.a === 'habitos') return { habitos: marcarHabito(h, x.id, fecha, 1) };
+      if (e.a === 'almanaque') return { almanaque: tachar(c.almanaque, x.id, c.hoy) };
+      return {
+        casa: x.nueva
+          ? ponerTarea(c.casa, { id: nuevoId(), cosa: x.nueva.cosa, nombre: x.nombre, cada: x.nueva.cada, desde: c.hoy, veces: [{ id: nuevoId(), fecha, quien: 'yo', costo: 0 }] })
+          : ponerVez(c.casa, x.id, { id: nuevoId(), fecha, quien: 'yo', costo: 0 }),
+      };
+    case 'cai':
+      return { habitos: caer(h, x.id, fecha, true) };
+    case 'falta':
+      return { mercado: agregar(c.mercado, x.cosas) };
+    case 'llevo':
+      return { mercado: x.ids.reduce((d, id) => echarALaBolsa(d, id, true), c.mercado) };
+    case 'nota':
+      return { almanaque: ponerNota(c.almanaque, nuevaNota({ que: x.texto, fecha, hora: x.hora, repite: x.repite, dias: x.dias })) };
+    case 'libro': {
+      const e1 = c.estanteria;
+      const final = { id: nuevoId(), fecha, parecio: '' as const, dejo: '' };
+      if (x.id) return { estanteria: x.paso === 'acabe' ? terminar(e1, x.id, final) : x.paso === 'empece' ? empezar(e1, x.id, c.hoy) : x.paso === 'voy' ? mover(e1, x.id, x.va, c.hoy) : e1 };
+      const en = x.paso === 'acabe' ? 'repisa' : x.paso === 'empece' ? 'voy' : 'pila';
+      return { estanteria: ponerCosa(e1, cosaDe({ ...enBlanco(en, fecha, otraTapa(null, e1.cosas)), clase: x.clase, titulo: x.titulo, parecio: '' }, c.hoy)) };
+    }
+  }
+}
+export type { IdModulo };

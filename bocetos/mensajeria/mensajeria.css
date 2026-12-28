@@ -1,0 +1,470 @@
+/* La mensajería: la hoja de Anotar donde se escribe todo junto, y las abejas que lo reparten. */
+
+/* ---- Donde se escribe ---- */
+
+.mj-escribir {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  min-width: 0;
+}
+
+.mj-campo {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  border: 1.5px solid var(--borde);
+  border-radius: 27px;
+  background: var(--panel);
+}
+
+.mj-campo:focus-within {
+  border-color: var(--texto);
+  outline: 2px solid var(--texto);
+  outline-offset: -1px;
+}
+
+/* El campo y su espejo van idénticos: si no, el cursor no cae donde es. */
+.mj-espejo,
+.mj-campo textarea {
+  padding: 13px 18px;
+  font: inherit;
+  font-weight: 600;
+  line-height: 25px;
+  letter-spacing: normal;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  word-break: normal;
+}
+
+.mj-espejo {
+  min-height: 51px;
+  /* Cinco renglones completos, sin uno cortado por la mitad. */
+  max-height: 138px;
+  overflow: hidden;
+  color: var(--texto);
+}
+
+/* El celular con iOS deja 3px a cada lado del campo, y no se le pueden quitar. */
+@supports (-webkit-touch-callout: none) {
+  .mj-espejo {
+    padding-inline: 21px;
+  }
+}
+
+.mj-campo textarea {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  outline: 0;
+  background: none;
+  color: transparent;
+  caret-color: var(--texto);
+  resize: none;
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+
+.mj-campo textarea::placeholder {
+  color: var(--texto-2);
+  font-weight: 500;
+  opacity: 1;
+}
+
+.mj-campo textarea::selection {
+  background: color-mix(in srgb, var(--texto), transparent 75%);
+  color: transparent;
+}
+
+/* Lo que ya se sabe a dónde va. El borde es una sombra: no mueve las letras. */
+.mj-espejo mark,
+.mj-pista mark {
+  border-radius: 5px;
+  background: var(--principal-suave);
+  box-shadow: 0 0 0 2px var(--principal-suave);
+  color: var(--principal-texto);
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  transition: background 0.25s, box-shadow 0.25s, color 0.25s;
+}
+
+.mj-espejo .mj-sin {
+  background: none;
+  box-shadow: none;
+  color: inherit;
+  text-decoration: underline dotted 2px var(--texto-2);
+  text-underline-offset: 4px;
+}
+
+.mj-espejo .mj-fuera {
+  background: none;
+  box-shadow: none;
+  color: var(--texto-2);
+  text-decoration: line-through;
+}
+
+.mj-moneda {
+  position: relative;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 54px;
+  height: 54px;
+  border: 3px solid var(--mango-borde);
+  border-radius: 50%;
+  background: var(--mango);
+  box-shadow: inset 0 0 0 3px color-mix(in srgb, var(--mango), #fff 45%);
+  color: var(--sobre-mango);
+  transition: scale 0.12s ease, background 0.2s, border-color 0.2s;
+}
+
+.mj-moneda svg {
+  display: block;
+  width: 34px;
+  height: 28px;
+}
+
+.mj-moneda:active {
+  scale: 0.93;
+}
+
+.mj-moneda:disabled {
+  border-color: var(--borde);
+  background: var(--panel-suave);
+  box-shadow: none;
+  color: var(--texto-2);
+}
+
+.mj-moneda b {
+  position: absolute;
+  top: -8px;
+  right: -6px;
+  display: grid;
+  place-items: center;
+  min-width: 24px;
+  height: 24px;
+  padding-inline: 5px;
+  border: 2px solid var(--panel);
+  border-radius: 12px;
+  background: var(--texto);
+  color: var(--panel);
+  font-size: 0.8125rem;
+  font-weight: 800;
+  line-height: 1;
+  animation: mj-brinca 0.28s var(--suave);
+}
+
+/* ---- Antes de escribir ---- */
+
+.mj-pista p {
+  line-height: 1.4;
+}
+
+.mj-pista button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  margin-top: 12px;
+  padding: 12px 8px 12px 14px;
+  border: 1.5px solid var(--borde);
+  border-radius: 20px;
+  text-align: left;
+  transition: scale 0.12s ease;
+}
+
+.mj-pista button:active {
+  scale: 0.98;
+}
+
+.mj-pista button > span {
+  flex: 1;
+  min-width: 0;
+  font-weight: 600;
+  line-height: 1.65;
+}
+
+.mj-pista button > b {
+  flex: none;
+  padding: 10px 14px;
+  border-radius: 999px;
+  background: var(--mango);
+  color: var(--sobre-mango);
+  font-weight: 800;
+}
+
+.mj-o {
+  margin-bottom: -6px;
+  font-size: 1rem;
+}
+
+.mj-hoja .anotar-que button {
+  min-height: 92px;
+  gap: 3px;
+  padding: 8px 6px;
+  border-radius: 20px;
+  font-size: 0.875rem;
+  line-height: 1.15;
+}
+
+.mj-hoja .anotar-que .personaje {
+  height: 46px;
+}
+
+/* ---- Cómo va quedando ---- */
+
+.mj-encargos {
+  display: grid;
+  gap: 8px;
+}
+
+.mj-encargo {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 9px;
+  min-height: 62px;
+  padding: 6px 2px 6px 8px;
+  border-radius: 20px;
+  background: color-mix(in srgb, var(--principal-suave), var(--panel) 45%);
+  animation: mj-asoma 0.24s var(--suave) backwards;
+}
+
+.mj-celdita {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 48px;
+  color: var(--principal-texto);
+}
+
+.mj-celdita > svg:first-child {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: var(--principal-suave);
+  stroke: var(--principal-texto);
+  stroke-opacity: 0.35;
+  stroke-width: 3;
+}
+
+.mj-celdita > .icono {
+  position: relative;
+}
+
+.mj-dice {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.mj-dice b {
+  display: block;
+  font-weight: 800;
+  line-height: 1.22;
+}
+
+.mj-dice small {
+  display: block;
+  margin-top: 1px;
+  color: var(--texto-2);
+  font-size: 0.875rem;
+  line-height: 1.3;
+}
+
+.mj-dice i {
+  color: var(--principal-texto);
+  font-style: normal;
+  font-weight: 700;
+}
+
+.mj-dice em {
+  display: block;
+  margin-top: 2px;
+  color: var(--texto);
+  font-size: 0.875rem;
+  font-style: normal;
+  font-weight: 700;
+}
+
+.mj-quitar {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-left: -8px;
+  border-radius: 50%;
+  color: var(--texto-2);
+}
+
+.mj-quitar:active {
+  background: var(--panel-suave);
+}
+
+.mj-pide {
+  grid-column: 2 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  margin: 4px 8px 4px 0;
+  font-weight: 700;
+}
+
+.mj-pide input {
+  flex: 1 1 7rem;
+  min-width: 0;
+  height: 44px;
+  padding: 0 14px;
+  border: 1.5px solid var(--principal-texto);
+  border-radius: 14px;
+  background: var(--panel);
+  font-weight: 800;
+}
+
+/* Lo que no se entendió: suelto, sin celda todavía. */
+.mj-suelta {
+  padding: 8px 2px 10px 14px;
+  border: 1.5px dashed var(--borde);
+  border-radius: 20px;
+  animation: mj-asoma 0.24s var(--suave) backwards;
+}
+
+.mj-suelta-dice {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.mj-suelta-dice > span {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.mj-suelta-dice b {
+  display: block;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.mj-suelta-dice small {
+  color: var(--texto-2);
+  font-size: 0.875rem;
+}
+
+.mj-a-cual {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 6px 12px 0 0;
+}
+
+.mj-a-cual button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: var(--principal-suave);
+  color: var(--principal-texto);
+  font-size: 0.9375rem;
+  font-weight: 800;
+  transition: scale 0.12s ease;
+}
+
+.mj-a-cual button:active {
+  scale: 0.96;
+}
+
+/* Con el teclado abierto, el espacio es para lo que se está escribiendo. */
+.teclado-abierto .mj-espejo {
+  max-height: 88px;
+}
+
+.teclado-abierto .mj-escrito .hoja-cabeza {
+  padding: 12px 10px 2px var(--lado);
+}
+
+.teclado-abierto .mj-escrito .hoja-cuerpo {
+  padding-bottom: 10px;
+}
+
+/* ---- El vuelo ---- */
+
+.mj-abeja {
+  position: fixed;
+  z-index: 40;
+  top: 0;
+  left: 0;
+  width: 52px;
+  height: 52px;
+  pointer-events: none;
+  will-change: transform;
+}
+
+.mj-abeja {
+  --paquete: var(--principal);
+}
+
+.mj-abeja svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  filter: drop-shadow(0 2px 2px rgb(0 0 0 / 0.18));
+}
+
+.mj-ala {
+  fill: rgb(255 255 255 / 0.82);
+  stroke: #a9793b;
+  stroke-width: 1.4;
+  transform-origin: 32px 28px;
+  animation: mj-aletea 0.09s linear infinite alternate;
+}
+
+.mj-ala-atras {
+  animation-delay: -0.045s;
+}
+
+.mj-llego {
+  position: fixed;
+  z-index: 39;
+  padding: 5px 11px;
+  border: 1.5px solid var(--principal-texto);
+  border-radius: 999px;
+  background: var(--panel);
+  color: var(--principal-texto);
+  font-size: 0.875rem;
+  font-weight: 800;
+  line-height: 1.2;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+}
+
+@keyframes mj-aletea {
+  from { transform: scaleY(1) rotate(0deg); }
+  to { transform: scaleY(0.55) rotate(-9deg); }
+}
+
+@keyframes mj-asoma {
+  from { opacity: 0; transform: translateY(10px) scale(0.97); }
+}
+
+@keyframes mj-brinca {
+  from { transform: scale(0.4); }
+  60% { transform: scale(1.2); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mj-encargo,
+  .mj-suelta,
+  .mj-moneda b {
+    animation: none;
+  }
+}
