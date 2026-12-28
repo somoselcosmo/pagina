@@ -1,12 +1,11 @@
-# El diario, dentro de Ánimo (boceto)
+# El diario, dentro de Ánimo (0.25.0)
 
-**Pedido el 27 de diciembre de 2026.** No es un módulo aparte: es una sección nueva de [Ánimo](20-animo.md). **No está programado.**
-El boceto completo está en `bocetos/diario/`, con datos inventados y sin conectar a la app. Vi la primera pantalla y dije que siguiera
-con las otras. Lo que sigue es propuesta de Claude.
+**Pedido el 27 de diciembre de 2026.** No es un módulo aparte: es una sección nueva de [Ánimo](20-animo.md). Vi el boceto completo y dije
+«dale, prográmalo». Quedó igual al boceto, y está **en la rama, no en `main`**: falta que yo diga «pásalo a main».
 
 ## Qué es
 
-Hoy en Ánimo marco el cielo y puedo escribir un renglón corto. El diario es para **contar el día completo**, sin límite que se note.
+Hoy en Ánimo marco el cielo y puedo escribir un renglón corto. El diario es para **contar el día completo**, sin límite que se note (20.000 letras por hoja).
 
 1. **Una hoja por día.** Arriba está el cielo de ese día, y debajo la fecha.
 2. **Ya trae algo.** Lo que marqué con la cometa sale en la hoja, con su hora y lo que escribí. Así no empieza en blanco.
@@ -19,38 +18,47 @@ Hoy en Ánimo marco el cielo y puedo escribir un renglón corto. El diario es pa
 8. **Corregir una marca.** La toco en la hoja del día, y se abre la misma pantalla de siempre.
 9. **Sin rachas ni regaños.** Un día sin escribir está bien.
 
-## Qué cambiaría en Ánimo
+## Qué cambió en Ánimo
 
-- La barra de abajo queda con cuatro botones: Hoy, Diario, Ruana y Paraguas. El paraguas deja de ser la moneda del centro.
+- La barra de abajo queda con cuatro botones: Hoy, Diario, Ruana y Paraguas. El paraguas dejó de ser la moneda del centro.
 - La cometa y la ruana quedan igual.
 
 ## Quién lo puede ver
 
 - **Ningún otro módulo,** ni El almanaque, aunque le haya dado permiso de ver mi cielo.
 - **Inicio** no muestra nada de lo escrito.
-- **Al paraguas** no pasa solo: únicamente si escojo una frase.
+- **Al paraguas** no pasa solo: únicamente si escojo una frase. Esa frase sí la puede mostrar El almanaque, si le di permiso, como todo lo
+  que hay en el paraguas.
 - **Va en la copia de seguridad,** como todo lo demás. Quien abra esa copia lo puede leer.
 
 ## Por decidir
 
-| N.º | Decisión | Recomendación |
-|---|---|---|
-| ~~50~~ | ~~¿Me gusta la primera pantalla?~~ | **Decidido:** sí |
-| 52 | ¿Se programa como está en el boceto? | Sí. Sería la versión 0.25.0 |
-| 51 | ¿El diario lleva clave? | Primero sin clave. Una clave sencilla solo tapa la pantalla, no protege los datos, y si se olvida da problemas |
-
+Nada. **La 51:** va sin clave, porque una sencilla solo tapa la pantalla y no protege los datos. **La 52:** se programó como estaba en el boceto.
 **Fotos no,** por ahora: harían mucho más pesada la copia.
 
-## Para programarlo
+## Cómo cuida lo que escribo
 
-- Los datos de Ánimo ganan una parte nueva, lo escrito por día. Lo que ya está guardado no cambia. Hay que probar que se pueda actualizar
-  y devolverse sin perder nada, y qué pasa al juntar la copia de dos celulares que escribieron el mismo día.
-- Un límite muy alto por hoja, que no se note, para que la copia no crezca sin control.
-- Guardar mientras escribo, y también si cierro la app de golpe.
-- Borrar una hoja entera tiene que poderse deshacer.
-- Decir en la Tienda qué guarda el diario.
+- **Se guarda solo:** medio segundo después de la última letra, al pasar a otra parte y al salir de la app. Si el celular no tiene espacio, lo
+  dice, y lo escrito sigue ahí mientras la app esté abierta.
+- **Si borro toda la hoja,** sale «Deshacer».
+- **Al juntar dos celulares,** si los dos escribieron el mismo día se queda la hoja de aquí, y la app avisa que hay cosas distintas.
+- **Si vuelvo a una versión de antes de la 0.25.0** y ya escribí algo, Ánimo no abre hasta actualizar. Es a propósito: esa versión no conoce el
+  diario y lo borraría al guardar. Si no he escrito nada, abre como siempre.
 
-## Cómo se probó el boceto
+## Cómo se probó
 
-En un celular simulado de 360 y de 320 puntos de ancho, de día y de noche: escribir, cambiar de día, buscar, ver otro mes, guardar una
-frase y encontrarla en el paraguas. Con poco alto, como cuando sale el teclado, se ve lo que escribo. **Falta un celular de verdad.**
+Solo en **celulares simulados**, de 320 a 412 puntos de ancho y acostado, de día y de noche, con letra grande y con textos exagerados: escribir y
+salir de golpe, borrar y deshacer, quedarse sin espacio, buscar con y sin tilde, ver otro mes, «atrás» un paso a la vez, guardar una frase,
+las preguntas de un día duro, y que el teclado no tape lo que escribo ni los botones. **Falta un celular de verdad.**
+
+Las comparaciones con Avocado y con Mis Finanzas no corrieron: necesitan esos repositorios, y aquí no están. No se cambió nada de ellos.
+
+**Una prueba falla a veces, y no es por el diario:** la que revisa que al volver de Alimentación, Inicio siga donde estaba. Falló una vez con
+esta versión y también con la anterior, con el computador ocupado; sola pasa siempre. Queda por mirar.
+
+## Qué reviso yo
+
+1. Escribir con el teclado de mi celular: ¿se ve siempre el renglón donde voy?
+2. Escribir algo, cerrar la app de una vez y volver: ¿sigue ahí?
+3. ¿El tejido de la semana se entiende, o hay que explicarlo?
+4. ¿Las preguntas sirven, o suenan a tarea?

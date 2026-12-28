@@ -1,10 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { DatosMasNuevos } from '../src/base/cajon';
 import { sumarDias } from '../src/base/fechas';
-import { correrCortina, guardarCosa, marcar, quitarMarca, sacarDelParaguas } from '../src/modulos/animo/cambios';
+import { correrCortina, escribir, guardarCosa, marcar, quitarMarca, sacarDelParaguas } from '../src/modulos/animo/cambios';
 import { climaDe, CLIMAS, CLIMAS_IDS, colorDeArriba, esBueno, escena, esDuro, lanaDe, PUESTOS } from '../src/modulos/animo/climas';
 import { climasDe, colaDe, contar, enElParaguas, HILERAS, hileras, losUltimos, ruanas, vanDuros } from '../src/modulos/animo/cuentas';
+import { buscar, frases, porDia } from '../src/modulos/animo/delDiario';
 import { sinCambio } from '../src/modulos/animo/deshacer';
+import { comparte } from '../src/modulos/animo/comparte';
 import { ficha } from '../src/modulos/animo/ficha';
 import { juntar } from '../src/modulos/animo/juntar';
 import { leerAnimo } from '../src/modulos/animo/leer';
@@ -16,7 +18,7 @@ import { CIELOS, ejemploAnimo, marcaDe } from './ejemplo.mjs';
 const HOY = '2026-12-25'; // viernes
 const dic = (n: number) => `2026-12-${String(n).padStart(2, '0')}`;
 const una = (id: string, dia: number | string, clima: Clima, x: Partial<Marca> = {}): Marca => marcaDe(id, typeof dia === 'string' ? dia : dic(dia), clima, x);
-const datos = (marcas: Marca[] = [], x: Partial<DatosAnimo> = {}): DatosAnimo => ({ version: 1, marcas, cosas: [], cortina: false, ...x });
+const datos = (marcas: Marca[] = [], x: Partial<DatosAnimo> = {}): DatosAnimo => ({ version: 1, marcas, cosas: [], escritos: [], cortina: false, ...x });
 
 /** Todo el cielo, punto por punto. */
 const CIELO = Array.from({ length: 21 * 21 }, (_, i) => ({ viento: (i % 21) / 20, altura: Math.floor(i / 21) / 20 }));
@@ -207,18 +209,18 @@ describe('marcar, deshacer, juntar y leer', () => {
     const aqui = datos([una('a', 20, 'sol'), una('b', 21, 'sol')]);
     const archivo = datos([una('a', 20, 'sol'), una('b', 21, 'lluvia'), una('c', 19, 'neblina')], { cosas: [{ id: 'x', fecha: HOY, texto: 'Mi mamá' }], cortina: true });
     const j = juntar(aqui, archivo);
-    expect([j.nuevos, j.distintos]).toEqual([{ marcas: 1, cosas: 1 }, 1]);
+    expect([j.nuevos, j.distintos]).toEqual([{ marcas: 1, cosas: 1, escritos: 0 }, 1]);
     expect(j.datos.marcas.map((m) => [m.id, climaDe(m)])).toEqual([['c', 'neblina'], ['a', 'sol'], ['b', 'sol']]);
     expect(j.datos.cortina).toBe(true);
     // Traerlo dos veces no agrega nada.
     const otra = juntar(j.datos, archivo);
-    expect(otra.nuevos).toEqual({ marcas: 0, cosas: 0 });
+    expect(otra.nuevos).toEqual({ marcas: 0, cosas: 0, escritos: 0 });
     expect(otra.datos).toEqual(j.datos);
     expect(juntar(datos(), archivo).datos.marcas.map((m) => m.id)).toEqual(['c', 'a', 'b']);
   });
   it('lee lo que guardó, y lo dañado no tumba lo demás', () => {
     const d = ejemploAnimo(HOY);
-    expect(leerAnimo(JSON.parse(JSON.stringify(d)))).toEqual({ datos: d, descartados: { marcas: 0, cosas: 0 } });
+    expect(leerAnimo(JSON.parse(JSON.stringify(d)))).toEqual({ datos: d, descartados: { marcas: 0, cosas: 0, escritos: 0 } });
     const { datos: l, descartados } = leerAnimo({
       version: 1,
       marcas: [
@@ -232,14 +234,14 @@ describe('marcar, deshacer, juntar y leer', () => {
       cosas: [{ fecha: HOY, texto: ' Mi mamá ' }, { fecha: HOY, texto: '  ' }, { texto: 'Sin fecha' }],
       cortina: 'sí',
     });
-    expect(descartados).toEqual({ marcas: 4, cosas: 2 });
+    expect(descartados).toEqual({ marcas: 4, cosas: 2, escritos: 0 });
     expect(l.marcas).toEqual([
       { id: 'z', fecha: dic(2), hora: '09:00', viento: 0.512, altura: 0.5, que: [], texto: '' },
       { id: expect.any(String), fecha: dic(24), hora: '', viento: 1, altura: 0, que: ['trabajo', 'plata'], texto: 'Hola' },
     ]);
     expect([l.cosas.map((c) => c.texto), l.cortina]).toEqual([['Mi mamá'], false]);
     for (const nada of [null, undefined, 7, 'x', [], {}]) expect(leerAnimo(nada).datos).toEqual(datos());
-    expect(() => leerAnimo({ version: 2 })).toThrow(DatosMasNuevos);
+    expect(() => leerAnimo({ version: 3 })).toThrow(DatosMasNuevos);
   });
   it('su ficha', () => {
     const d = ejemploAnimo(HOY, { hace: 0 }) as DatosAnimo;
@@ -249,5 +251,65 @@ describe('marcar, deshacer, juntar y leer', () => {
     expect(ficha.enUnaLinea(ejemploAnimo(HOY) as DatosAnimo)).toMatch(/^\d+ marcas de ánimo y 1 cosa para el paraguas$/);
     expect(ficha.alBorrar(d, '').dice).toBe('Se borra de este celular: 1 marca de ánimo.');
     expect(ficha.alBorrar(datos(), '').hay).toEqual([]);
+  });
+});
+
+describe('el diario', () => {
+  const con = (...l: [number, string][]) => l.reduce((d, [dia, t]) => escribir(d, dic(dia), t), datos([una('a', 20, 'despejado', { texto: 'Caminé con Andrés' })]));
+  it('una hoja por día, en orden y tal como se escribió. En blanco, se quita', () => {
+    const d = con([24, 'Hola '], [22, 'Antes'], [24, 'Hola a todos ']);
+    expect(d.escritos).toEqual([{ id: dic(22), texto: 'Antes' }, { id: dic(24), texto: 'Hola a todos ' }]);
+    expect(escribir(d, dic(24), ' \n ').escritos.map((e) => e.id)).toEqual([dic(22)]);
+    expect(d.marcas).toEqual(con().marcas);
+  });
+  it('con algo escrito, una app de antes del diario no toca los datos. Sin nada escrito, los abre como siempre', () => {
+    expect([con().version, con([24, 'Hola']).version, con([24, 'Hola'], [24, '']).version]).toEqual([1, 2, 1]);
+    const { escritos: _, ...deAntes } = con();
+    expect(leerAnimo(deAntes)).toEqual({ datos: con(), descartados: { marcas: 0, cosas: 0, escritos: 0 } });
+  });
+  it('deshacer, juntar y leer', () => {
+    const d = con([22, 'Antes'], [24, 'Hola']);
+    const sin = escribir(d, dic(24), '');
+    expect(sinCambio(escribir(sin, HOY, 'Nuevo'), d, sin)).toEqual(escribir(d, HOY, 'Nuevo'));
+    // Al deshacer otra cosa, lo que se escribió entretanto se queda.
+    const saco = sacarDelParaguas(d, 'a');
+    expect(sinCambio(escribir(saco, dic(24), 'Hola, hola'), d, saco)).toEqual(escribir(d, dic(24), 'Hola, hola'));
+    const j = juntar(d, con([23, 'Del otro'], [24, 'Distinto']));
+    expect([j.nuevos.escritos, j.distintos, j.datos.version, j.datos.escritos.map((e) => e.texto)]).toEqual([1, 1, 2, ['Antes', 'Del otro', 'Hola']]);
+    expect(juntar(datos(), d).datos).toEqual(d);
+    expect(leerAnimo(JSON.parse(JSON.stringify(d))).datos).toEqual(d);
+    const malo = leerAnimo({ version: 2, escritos: [{ id: dic(3), texto: 'Bien' }, { id: dic(3), texto: 'Repetido' }, { id: '2026-02-31', texto: 'x' }, { id: dic(4), texto: ' ' }, 7] });
+    expect([malo.datos.escritos, malo.descartados.escritos]).toEqual([[{ id: dic(3), texto: 'Bien' }], 4]);
+  });
+  it('ningún otro módulo lo ve', () => {
+    const d = con([24, 'Secreto']);
+    for (const colgar of Object.values(comparte)) expect(JSON.stringify((colgar as (d: DatosAnimo, hoy: string) => unknown)(d, HOY))).not.toContain('Secreto');
+  });
+  it('su ficha lo cuenta', () => {
+    const d = escribir(datos(), HOY, 'Hola');
+    expect([ficha.vacio(d), ficha.cuanto(d), ficha.enUnaLinea(d)]).toEqual([false, '1 hoja del diario', '1 hoja del diario']);
+  });
+  it('busca sin fijarse en tildes ni mayúsculas, también en lo de la cometa, y marca justo eso', () => {
+    const d = con([24, 'Canté en la\nfiesta de  Mañe 🎉 y bailé'], [22, `${'palabra '.repeat(30)}canción final`]);
+    expect(buscar(d, 'cante').map((h) => [h.fecha, h.trozo[1]])).toEqual([[dic(24), 'Canté']]);
+    expect(buscar(d, ' LA  FIESTA ')[0].trozo).toEqual(['Canté en ', 'la fiesta', ' de Mañe 🎉 y bailé']);
+    expect(buscar(d, 'baile')[0].trozo[1]).toBe('bailé');
+    expect(buscar(d, 'cancion')[0].trozo).toEqual([expect.stringMatching(/^…palabra .{10,30} $/), 'canción', ' final']);
+    expect(buscar(d, 'andres').map((h) => h.fecha)).toEqual([dic(20)]);
+    expect(buscar(d, 'an').map((h) => h.fecha)).toEqual([dic(24), dic(22), dic(20)]);
+    expect([buscar(d, ''), buscar(d, '  '), buscar(d, 'nada')]).toEqual([[], [], []]);
+    // Un texto con las tildes sueltas, como lo pegan algunos celulares.
+    expect(buscar(con([24, 'Cante\u0301']), 'canté')[0].trozo[1]).toBe('Canté');
+  });
+  it('parte en frases', () => {
+    expect(frases('Subimos despacio. ¿Y luego?\n\nMe alegré  por él…\nFin')).toEqual(['Subimos despacio.', '¿Y luego?', 'Me alegré por él…', 'Fin']);
+    expect(frases('  ')).toEqual([]);
+  });
+  it('con diez años de datos no se demora', () => {
+    const d = { ...datos(Array.from({ length: 3650 }, (_, i) => una(String(i), sumarDias(HOY, i - 3650), 'sol'))), escritos: Array.from({ length: 3650 }, (_, i) => ({ id: sumarDias(HOY, i - 3650), texto: 'Una hoja de tamaño normal, con sus cosas. '.repeat(10) })) };
+    const desde = performance.now();
+    expect(buscar(d, 'zzz')).toEqual([]);
+    expect(porDia(d.marcas).size).toBe(3650);
+    expect(performance.now() - desde).toBeLessThan(3000);
   });
 });

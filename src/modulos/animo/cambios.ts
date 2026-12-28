@@ -1,5 +1,5 @@
 import { poner, quitar } from '../../base/listas';
-import { enOrden } from './orden';
+import { conEscritos, enOrden } from './orden';
 import type { Cosa, DatosAnimo, Marca, Punto } from './tipos';
 
 /*
@@ -23,3 +23,9 @@ export const sacarDelParaguas = (d: DatosAnimo, id: string): DatosAnimo =>
   d.cosas.some((c) => c.id === id) ? { ...d, cosas: quitar(d.cosas, id) } : { ...d, marcas: d.marcas.map((m) => (m.id === id ? { ...m, fuera: true } : m)) };
 
 export const correrCortina = (d: DatosAnimo, cortina: boolean): DatosAnimo => ({ ...d, cortina });
+
+/** La hoja de ese día queda diciendo esto. Tal cual, con sus espacios: se guarda mientras se escribe. Sin nada, se quita. */
+export const escribir = (d: DatosAnimo, fecha: string, texto: string): DatosAnimo => ({
+  ...d,
+  ...conEscritos(texto.trim() ? poner(d.escritos, { id: fecha, texto }) : quitar(d.escritos, fecha)),
+});

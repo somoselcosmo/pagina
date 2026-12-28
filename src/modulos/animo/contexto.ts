@@ -2,7 +2,7 @@ import { createContext, useContext } from 'react';
 import { nuevoId } from '../../base/formato';
 import type { DatosAnimo, Punto, Que } from './tipos';
 
-export type VistaAnimo = 'hoy' | 'ruana' | 'mapa' | 'respirar';
+export type VistaAnimo = 'hoy' | 'diario' | 'ruana' | 'mapa' | 'respirar';
 
 export type HojaAnimo =
   /** Lo que hace bien */
@@ -14,7 +14,9 @@ export type HojaAnimo =
   /** Lo que se marcó un día */
   | { que: 'dia'; fecha: string }
   /** Corregir una marca. Sin `id`, marcar de memoria ese día */
-  | { que: 'marca'; fecha: string; id?: string };
+  | { que: 'marca'; fecha: string; id?: string }
+  /** Escoger qué frase del diario pasa al paraguas */
+  | { que: 'frase'; fecha: string; texto: string };
 
 /** Lo que se está marcando y todavía no se ha guardado. */
 export interface Borrador extends Punto {

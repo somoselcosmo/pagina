@@ -16,12 +16,13 @@ export const ficha: Ficha<DatosAnimo, Descartados> = {
   estado: 'listo',
   hace: [
     'Mueves la cometa con el dedo: arriba si estás bien, abajo si estás mal, y a la derecha si hay agitación',
+    'Un diario, con una hoja por día: lo que marcaste ya está ahí, y tú cuentas lo demás',
     'Un paraguas que guarda lo que te hizo bien, y te lo devuelve el día que llueve',
     'Un minuto para respirar, mientras la tormenta se va calmando',
     'Una ruana que se teje sola: cada día es una hilera, del color de tu cielo',
     'Una cortina para que nadie más vea tu cielo en Inicio',
   ],
-  guarda: 'Cómo estaba tu cielo cada vez que lo marcaste, a qué hora, qué lo trajo y lo que escribas. Se queda en tu celular y lo puedes borrar cuando quieras. Los otros módulos no lo pueden ver; El almanaque sí, pero solo si tú lo prendes allá.',
+  guarda: 'Cómo estaba tu cielo cada vez que lo marcaste, a qué hora, qué lo trajo, lo que escribas y tu diario. Se queda en tu celular y lo puedes borrar cuando quieras. Los otros módulos no lo pueden ver; El almanaque ve tu cielo y lo del paraguas, pero solo si tú lo prendes allá. El diario no lo ve ninguno.',
   anota: 'Cómo me siento',
   sello: 'cometa',
 
@@ -40,10 +41,10 @@ export const ficha: Ficha<DatosAnimo, Descartados> = {
   comparte,
 
   juntar,
-  loNuevo: ({ nuevos }) => enPartes(nuevos as Record<'marcas' | 'cosas', number>),
+  loNuevo: ({ nuevos }) => enPartes(nuevos as Record<'marcas' | 'cosas' | 'escritos', number>),
   loDanado: enPartes,
   filas: filasTotales,
-  cuanto: (d) => cuantos(d.marcas.length, 'marca de ánimo', 'marcas de ánimo'),
+  cuanto: (d) => (d.marcas.length || !d.escritos.length ? cuantos(d.marcas.length, 'marca de ánimo', 'marcas de ánimo') : cuantos(d.escritos.length, 'hoja del diario', 'hojas del diario')),
   enUnaLinea: (d) => mayuscula(enLista(loQueHay(d))),
   ver: 'Ver mi cielo',
 

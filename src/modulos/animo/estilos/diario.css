@@ -1,0 +1,390 @@
+/* El diario: la hoja de un día, todas las hojas y escoger una frase. Todo va sobre papel. */
+
+.a-vista:has(> .ad-hoja, > .ad-todas) {
+  background: var(--panel);
+}
+
+.ad-cielo {
+  flex: none;
+  height: calc(118px + var(--seguro-arriba));
+}
+
+/* La semana en lana: cada día, del color de su cielo. El que se está leyendo se baja como una cinta. */
+.ad-semana {
+  flex: none;
+  display: flex;
+  padding: 0 min(var(--lado) - 8px, 6px);
+  border-bottom: 1px solid var(--linea);
+}
+
+.ad-semana button {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0 3px 7px;
+  color: var(--texto-2);
+  font-size: 0.8125rem;
+  line-height: 1.2;
+}
+
+.ad-semana i {
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+  height: 16px;
+  margin-bottom: 16px;
+  border-radius: 0 0 5px 5px;
+  transition: height 0.26s var(--suave), margin 0.26s var(--suave);
+}
+
+.ad-semana [aria-current] i {
+  height: 29px;
+  margin-bottom: 3px;
+}
+
+.ad-semana [aria-current] {
+  color: var(--texto);
+}
+
+.ad-semana [aria-current] b {
+  font-weight: 800;
+}
+
+.ad-semana em {
+  width: 5px;
+  height: 5px;
+  margin-top: 4px;
+  border-radius: 50%;
+}
+
+.ad-semana em[data-si] {
+  background: currentColor;
+}
+
+.ad-hoja {
+  padding-top: 18px;
+  animation: ad-pasa 0.24s ease-out;
+}
+
+.ad-hoja::after {
+  height: 24px;
+}
+
+.ad-hoja h2 {
+  font-size: min(1.5rem, 6.6vw);
+  line-height: 1.2;
+}
+
+@keyframes ad-pasa {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+.ad-marcas {
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ad-marcas li {
+  position: relative;
+  font-size: 0.9375rem;
+  line-height: 1.4;
+}
+
+.ad-marcas button {
+  width: 100%;
+  min-height: 44px;
+  padding: 4px 0 10px 18px;
+  text-align: left;
+}
+
+.ad-marcas em {
+  display: block;
+  font-style: normal;
+  overflow-wrap: anywhere;
+}
+
+.ad-marcas li::before {
+  content: '';
+  position: absolute;
+  inset: 6px auto 8px 0;
+  width: 6px;
+  border-radius: 3px;
+  background: var(--lana);
+}
+
+.ad-marcas span {
+  color: var(--texto-2);
+}
+
+.ad-pregunta {
+  margin-top: 10px;
+  color: var(--principal-texto);
+  font-weight: 700;
+  line-height: 1.4;
+  text-wrap: balance;
+}
+
+.ad-hoja textarea {
+  display: block;
+  width: 100%;
+  min-height: 6em;
+  margin-top: 8px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--texto);
+  font: inherit;
+  font-size: 1.125rem;
+  line-height: 1.6;
+  resize: none;
+  overflow: hidden;
+  outline: none;
+  caret-color: var(--principal);
+}
+
+.ad-hoja textarea::placeholder {
+  color: var(--texto-2);
+  opacity: 1;
+}
+
+.ad-pie {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 48px;
+  padding: 0 var(--lado);
+  background: var(--panel);
+}
+
+/* El valle se asoma apenas por debajo del título. */
+.ad-cielo .a-abajo {
+  bottom: -84px;
+}
+
+.ad-pie .enlace {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.ad-estrena {
+  margin-top: 6px;
+  line-height: 1.45;
+}
+
+.ad-guardado {
+  min-height: 1.4em;
+  font-size: 0.875rem;
+}
+
+/* Escoger frases */
+.ad-frases {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ad-frases button {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  width: 100%;
+  min-height: 48px;
+  padding: 12px 14px;
+  margin-bottom: 8px;
+  border-radius: 16px;
+  box-shadow: inset 0 0 0 1.5px var(--linea-fuerte);
+  font-size: 1.0625rem;
+  line-height: 1.4;
+  text-align: left;
+  transition: background-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.ad-frases span {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.ad-frases i {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 2px var(--borde);
+}
+
+.ad-frases [aria-pressed='true'] {
+  background: var(--principal-suave);
+  box-shadow: inset 0 0 0 2px var(--principal-texto);
+}
+
+.ad-frases [aria-pressed='true'] i {
+  background: var(--principal);
+  box-shadow: none;
+  color: var(--sobre-principal);
+}
+
+/* Los avisos salen por encima de estos botones. Al escribir, arriba: abajo está lo que se escribe. */
+:root:has(.ad-pie) .avisos {
+  padding-bottom: calc(var(--alto-barra) + 60px + var(--seguro-abajo));
+}
+
+.teclado-abierto:has(.ad-pie) .avisos {
+  align-items: flex-start;
+}
+
+/* Todas las hojas */
+.ad-mes {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 10px -10px 2px;
+}
+
+.ad-mes h2 {
+  font-size: 1.25rem;
+  text-align: center;
+}
+
+.ad-tejido {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  row-gap: 6px;
+  margin: 0 calc(6px - var(--lado)) 14px;
+  text-align: center;
+  animation: ad-pasa 0.24s ease-out;
+}
+
+.ad-tejido small {
+  color: var(--texto-2);
+  font-size: 0.8125rem;
+  font-weight: 700;
+}
+
+.ad-tejido :is(button, span) {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 2px;
+  font-size: 0.875rem;
+  line-height: 1.2;
+}
+
+.ad-tejido span {
+  padding-top: 23px;
+  font-weight: 700;
+  color: var(--texto-2);
+  opacity: 0.55;
+}
+
+.ad-tejido i {
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+  height: 20px;
+  margin-bottom: 3px;
+  border-radius: 6px;
+}
+
+.ad-tejido [aria-current] b {
+  color: var(--principal-texto);
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+}
+
+.ad-tejido em {
+  width: 5px;
+  height: 5px;
+  margin-top: 4px;
+  border-radius: 50%;
+}
+
+.ad-tejido em[data-si] {
+  background: var(--texto);
+}
+
+.ad-cuantas {
+  margin: 14px 0 6px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.ad-lista {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ad-lista li {
+  border-top: 1px solid var(--linea);
+}
+
+.ad-lista button {
+  position: relative;
+  display: block;
+  width: 100%;
+  padding: 12px 0 13px 20px;
+  text-align: left;
+}
+
+.ad-lista i {
+  position: absolute;
+  overflow: hidden;
+  inset: 14px auto 14px 0;
+  width: 9px;
+  border-radius: 4px;
+}
+
+.ad-lista span {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  margin-top: 1px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.ad-lista mark {
+  border-radius: 4px;
+  background: var(--principal-suave);
+  color: var(--principal-texto);
+  font-weight: 800;
+}
+
+/* Con el teclado abierto, el sitio es para lo que se está escribiendo. */
+.teclado-abierto .ad-cielo {
+  height: calc(60px + var(--seguro-arriba));
+}
+
+.teclado-abierto .ad-semana {
+  display: none;
+}
+
+.ad-larga {
+  margin-bottom: 10px;
+  color: var(--peligro);
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+/* Si nadie toca, el cielo se queda quieto. */
+.ad-cielo[data-dormida] * {
+  animation-play-state: paused !important;
+}

@@ -72,7 +72,7 @@ Así se escogió Mercado, el 24 de diciembre: une Alimentación con Finanzas.
 3. Si una idea cabe dentro de un módulo que ya existe, no se hace aparte. Se anota aquí y espera a que haya
    muchos más módulos.
 
-**Lo que está en boceto:** [el diario](30-el-diario.md), dentro de Ánimo.
+**Lo último programado:** [el diario](30-el-diario.md), dentro de Ánimo. Va en la rama.
 
 **Lo que está esperando:** nada por ahora. Las recetas y el menú de la semana, que eran lo único anotado aquí, ya están
 programados dentro de Alimentación: [la Cocina](25-la-cocina.md).

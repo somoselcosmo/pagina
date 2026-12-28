@@ -310,7 +310,7 @@ export const CIELOS = { despejado: [0.04, 0.96], sol: [0.94, 0.94], neblina: [0.
 export const marcaDe = (id, fecha, clima, x = {}) => ({ id, fecha, hora: '09:15', viento: CIELOS[clima][0], altura: CIELOS[clima][1], que: [], texto: '', ...x });
 
 /** Lo que Ánimo guarda. `hace` son los días desde la primera marca y `deHoy`, los climas de hoy. */
-export function ejemploAnimo(hoy, { hace = 308, deHoy = ['sol'], cortina = false } = {}) {
+export function ejemploAnimo(hoy, { hace = 308, deHoy = ['sol'], cortina = false, escritos = [] } = {}) {
   const suerte = azar(20261225);
   const marcas = [];
   const marcar = (fecha, hora, viento, altura) => {
@@ -339,7 +339,7 @@ export function ejemploAnimo(hoy, { hace = 308, deHoy = ['sol'], cortina = false
   const ultimos = [['despejado'], ['sol'], ['neblina', 'despejado'], ['tormenta'], ['nublado', 'sol'], ['lluvia'], ['ventarron', 'despejado']];
   if (hace >= 7) ultimos.forEach((l, i) => l.forEach((c, k) => marcar(correr(hoy, i - 7), k ? '18:30' : '07:50', ...CIELOS[c])));
   deHoy.forEach((c, k) => marcar(hoy, k ? '13:05' : '07:40', ...CIELOS[c]));
-  return { version: 1, marcas, cosas: hace >= 7 ? [{ id: 'co-1', fecha: correr(hoy, -40), texto: 'Llamar a mi mamá a cualquier hora' }] : [], cortina };
+  return { version: escritos.length ? 2 : 1, escritos, marcas, cosas: hace >= 7 ? [{ id: 'co-1', fecha: correr(hoy, -40), texto: 'Llamar a mi mamá a cualquier hora' }] : [], cortina };
 }
 
 /** La misma fecha, unos meses después o antes. Si ese mes no tiene el día, el último. */

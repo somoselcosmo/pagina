@@ -90,7 +90,7 @@ function revisar({ alto, teclado, sistema }) {
   }
   const hoja = [...document.querySelectorAll('.hoja-fondo:not(.saliendo) .hoja')].at(-1);
   // Al escribir una nota se guardan los números de Finanzas: solo se revisan los botones que quedan.
-  const pie = [...(hoja ?? document).querySelectorAll('.hoja-pie button, .bienvenida-pie button, .pie-fijo button, .co-llena .co-pie button')];
+  const pie = [...(hoja ?? document).querySelectorAll('.hoja-pie button, .ad-pie button, .bienvenida-pie button, .pie-fijo button, .co-llena .co-pie button')];
   const botones = pie.filter((b) => b.checkVisibility());
   if (pie.length && !botones.length) malas.push('no quedó ningún botón para guardar');
   for (const b of botones) seVe(b, `el botón «${b.getAttribute('aria-label') ?? b.textContent}»`);
@@ -395,6 +395,23 @@ async function animo(t, c) {
   // El cielo sigue siendo cielo: lo que se estaba marcando no se perdió.
   await p.locator('.a-mas[data-abierto]').waitFor();
   await tocar('Dejarlo sin guardar');
+  await tocar('Diario');
+  await campos('El diario, en blanco');
+  await p.getByLabel('Lo que quieras contar').fill('Un renglón.\n'.repeat(3));
+  await campos('El diario');
+  // Con la hoja llena de lado a lado, lo que se escribe al final se ve por encima del teclado y de los botones.
+  await p.getByLabel('Lo que quieras contar').fill('Un renglón cualquiera.\n'.repeat(40));
+  await p.getByLabel('Lo que quieras contar').press('Control+End');
+  await abrirTeclado(p, c);
+  await p.keyboard.type('fin');
+  await p.waitForTimeout(120);
+  const [fin, pie] = await p.evaluate(() => [document.activeElement.getBoundingClientRect().bottom, document.querySelector('.ad-pie').getBoundingClientRect().top]);
+  cierto(fin <= pie + 0.5, `en el diario, el último renglón queda en ${fin} y los botones empiezan en ${pie}`);
+  await cerrarTeclado(p, c);
+  await tocar('Buscar y ver todas las hojas');
+  await campos('Buscar en el diario');
+  await tocar('Volver a la hoja');
+  await tocar('Volver a hoy');
   await tocar('Paraguas');
   await tocar('Guardar algo');
   await campos('Guardar en el paraguas');

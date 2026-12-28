@@ -5,6 +5,7 @@
  * e igual-a-avocado.mjs revisa que salgan iguales.
  */
 import { comoAvocado, ejemplo, ejemploAlmanaque, ejemploAnimo, ejemploCasa, ejemploComida, ejemploCompleto, ejemploEstanteria, ejemploHabitos, ejemploMercado, ejemploSalud, marcaDe, nota } from '../ejemplo.mjs';
+import { sumarDias } from '../../src/base/fechas.ts';
 import { ALIMENTOS, correr, HOY, prueba } from './ayuda.mjs';
 
 const sencillo = ejemplo(HOY);
@@ -112,6 +113,8 @@ function animoExagerado() {
   const que = ['trabajo', 'familia', 'plata', 'descanso', 'salud', 'amistades'];
   const climas = ['tormenta', 'ventarron', 'despejado', 'sol', 'lluvia', 'neblina', 'nublado'];
   for (let i = 0; i < 12; i++) d.marcas.push(marcaDe(`g-${i}`, HOY, climas[i % 7], { hora: `${10 + i}:59`, que, texto: i % 2 ? largo : frase }));
+  d.version = 2;
+  d.escritos = [-70, -40, -3, -1, 0].map((n) => ({ id: sumarDias(HOY, n), texto: `${frase} ${largo.repeat(3)}\n\n${frase.repeat(6)}` }));
   d.cosas = [{ id: 'g-c', fecha: '2024-09-30', texto: frase }, { id: 'g-d', fecha: '2024-09-30', texto: largo.repeat(4) }];
   return d;
 }
@@ -218,8 +221,8 @@ function revisar([SE_DESLIZA, soloEncimados]) {
   if (document.scrollingElement.scrollWidth > innerWidth + 1) malas.add('la página se corre hacia los lados');
 
   for (const el of soloEncimados ? [] : todos) {
-    // Esos se corren hacia los lados. El cuadro del trapo, los dibujos de El almanaque y las cocas del menú recortan lo suyo, y la estela de Salud se pierde por el borde.
-    if (el.parentElement.closest('.filtros, .co-chips, .v-oficios, .t-cuadro, .al-paisaje, .al-tendedero, .co-dentro, .sa-chips, .sa-ques, .sa-escena, .sa-pista, .sa-metro')) continue;
+    // Esos se corren hacia los lados. El cuadro del trapo, los dibujos de El almanaque, el cielo de Ánimo y las cocas del menú recortan lo suyo, y la estela de Salud se pierde por el borde.
+    if (el.parentElement.closest('.filtros, .co-chips, .v-oficios, .t-cuadro, .al-paisaje, .a-escena, .al-tendedero, .co-dentro, .sa-chips, .sa-ques, .sa-escena, .sa-pista, .sa-metro')) continue;
     const r = el.getBoundingClientRect();
     if (r.right > marco.right + 1 || r.left < marco.left - 1) malas.add(`se sale de la pantalla: ${nombre(el)}`);
     const textos = [...el.childNodes].filter((n) => n.nodeType === 3 && n.textContent.trim());
@@ -772,6 +775,26 @@ async function deAnimo(t, letra) {
     await cerrarUna();
   }
   await cerrar();
+  await p.locator('.aviso').waitFor({ state: 'detached', timeout: 12_000 });
+  await ir('Diario');
+  await mirar('El diario');
+  await tocar('Dame una pregunta');
+  await p.getByLabel('Lo que quieras contar').fill(`Con mi hermano en el cerro. ${'Supercalifragilisticoespialidosamentedeliciosoconquesoyarroz. '.repeat(6)}`);
+  await p.getByText('Guardado', { exact: true }).waitFor();
+  await mirar('El diario, con una pregunta y algo escrito');
+  await tocar('Guardar frase');
+  await p.locator('.ad-frases button').first().tap();
+  await mirar('Escoger una frase');
+  await cerrar();
+  await tocar('Buscar y ver todas las hojas');
+  await mirar('Todas las hojas');
+  await subir();
+  await p.getByLabel('Buscar en el diario').fill('super');
+  await mirar('Buscar en el diario');
+  await p.getByLabel('Buscar en el diario').fill('nada de eso, y con una palabra larguísima: Supercalifragilisticoespialidosamente');
+  await mirar('Buscar algo que no está');
+  await tocar('Volver a la hoja');
+  await tocar('Volver a hoy');
   await ir('Paraguas');
   await mirar('Paraguas');
   for (let i = 1; i <= 3; i++) {
@@ -1258,6 +1281,12 @@ async function primeraVez(t, letra, suyo) {
   await mirar('Inicio, con Ánimo sin nada');
   await tocar('Abrir Ánimo');
   await mirar('Ánimo sin nada');
+  await ir('Diario');
+  await mirar('Diario sin nada');
+  await tocar('Buscar y ver todas las hojas');
+  await mirar('Todas las hojas sin nada');
+  await tocar('Volver a la hoja');
+  await tocar('Volver a hoy');
   await ir('Paraguas');
   await mirar('Paraguas vacío');
   await p.keyboard.press('Escape');

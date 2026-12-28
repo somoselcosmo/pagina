@@ -1,10 +1,10 @@
 import { DatosMasNuevos } from '../../base/cajon';
 import { lista, numero, objeto, repartidorDeIds, texto } from '../../base/crudo';
 import { esFecha, sumarDias } from '../../base/fechas';
-import { enOrden } from './orden';
-import { QUE_IDS, type Cosa, type DatosAnimo, type Marca } from './tipos';
+import { conEscritos, enOrden } from './orden';
+import { QUE_IDS, type Cosa, type DatosAnimo, type Escrito, type Marca } from './tipos';
 
-export type Descartados = Record<'marcas' | 'cosas', number>;
+export type Descartados = Record<'marcas' | 'cosas' | 'escritos', number>;
 
 /** Un día que existe: «2026-02-31» no. */
 const esDia = (f: unknown): f is string => esFecha(f) && sumarDias(f, 0) === f;
@@ -14,8 +14,8 @@ const hora = (x: unknown) => (/^([01]\d|2[0-3]):[0-5]\d$/.test(texto(x)) ? texto
 
 export function leerAnimo(crudo: unknown): { datos: DatosAnimo; descartados: Descartados } {
   const d = objeto(crudo);
-  if (numero(d.version) > 1) throw new DatosMasNuevos();
-  const descartados: Descartados = { marcas: 0, cosas: 0 };
+  if (numero(d.version) > 2) throw new DatosMasNuevos();
+  const descartados: Descartados = { marcas: 0, cosas: 0, escritos: 0 };
   const [deMarca, deCosa] = [repartidorDeIds(), repartidorDeIds()];
   const marcas: Marca[] = [];
   for (const x of lista(d.marcas)) {
@@ -43,8 +43,14 @@ export function leerAnimo(crudo: unknown): { datos: DatosAnimo; descartados: Des
     if (dice && esDia(c.fecha)) cosas.push({ id: deCosa(c.id, `sin-id-${c.fecha}-${dice}`), fecha: c.fecha, texto: dice });
     else descartados.cosas++;
   }
-  return { datos: { version: 1, marcas: enOrden(marcas), cosas, cortina: d.cortina === true }, descartados };
+  const escritos = new Map<string, Escrito>();
+  for (const x of lista(d.escritos)) {
+    const e = objeto(x);
+    if (esDia(e.id) && !escritos.has(e.id) && texto(e.texto).trim()) escritos.set(e.id, { id: e.id, texto: texto(e.texto) });
+    else descartados.escritos++;
+  }
+  return { datos: { ...conEscritos([...escritos.values()]), marcas: enOrden(marcas), cosas, cortina: d.cortina === true }, descartados };
 }
 
 /** Con la cortina cerrada y nada más, no hay nada anotado. */
-export const estaVacio = (d: DatosAnimo) => !d.marcas.length && !d.cosas.length;
+export const estaVacio = (d: DatosAnimo) => !d.marcas.length && !d.cosas.length && !d.escritos.length;

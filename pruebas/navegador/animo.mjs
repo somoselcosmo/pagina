@@ -425,4 +425,162 @@ prueba('lo de otro celular se junta sin repetir nada', { ...enFecha(VIERNES), an
   igual(quedo.cosas.map((c) => c.texto), ['Llamar a mi mamá a cualquier hora', 'El mar']);
 });
 
+const escritos = async (p) => ((await guardado(p, 'animo')).escritos ?? []).map((e) => [e.id, e.texto]);
+const papel = (p) => p.getByLabel('Lo que quieras contar');
+/** Sigue escribiendo donde iba. */
+const seguir = async (p, t) => {
+  await papel(p).press('Control+End');
+  await p.keyboard.type(t);
+};
+const quedo = (p) => p.getByText('Guardado', { exact: true }).waitFor();
+/** Espera a que en el celular haya quedado eso, sin decir nada en pantalla. */
+async function hastaQue(p, esperado) {
+  const limite = Date.now() + 3000;
+  while (JSON.stringify(await escritos(p)) !== JSON.stringify(esperado)) {
+    if (Date.now() > limite) igual(await escritos(p), esperado);
+    await p.waitForTimeout(40);
+  }
+}
+
+prueba('el diario: la hoja de hoy ya trae lo marcado, se escribe y se guarda sola', { ...enFecha(VIERNES), animo: con(marcaDe('a', VIERNES, 'neblina', { hora: '07:40', texto: 'Dormí poco' })) }, async ({ p, tocar, atras }) => {
+  await tocar('Abrir Ánimo');
+  await tocar('Diario');
+  await dice(p.locator('.ad-hoja h2'), 'Viernes, 25 de diciembre');
+  await dice(p.locator('.ad-marcas'), 'Neblina 7:40 a. m. Dormí poco');
+  await p.getByText('Una hoja por cada día').waitFor();
+  await papel(p).tap();
+  await seguir(p, 'Hoy subimos ');
+  await quedo(p);
+  igual(await escritos(p), [[VIERNES, 'Hoy subimos ']]);
+  igual((await guardado(p, 'animo')).version, 2);
+  // Lo que se estaba escribiendo sigue igual: el cursor no se corre ni se pierde el espacio.
+  await seguir(p, 'al cerro');
+  igual(await papel(p).inputValue(), 'Hoy subimos al cerro');
+  // Si se sale de una vez, sin esperar, también queda.
+  await atras();
+  await dice(dicho(p), /^Neblina/);
+  await hastaQue(p, [[VIERNES, 'Hoy subimos al cerro']]);
+  await tocar('Diario');
+  igual(await papel(p).inputValue(), 'Hoy subimos al cerro');
+  // Y si se pasa a otra app.
+  await seguir(p, '!');
+  await p.evaluate(() => {
+    Object.defineProperty(document, 'hidden', { value: true, configurable: true });
+    document.dispatchEvent(new Event('visibilitychange'));
+  });
+  await p.waitForTimeout(150);
+  igual(await escritos(p), [[VIERNES, 'Hoy subimos al cerro!']]);
+  // Una marca se corrige desde la hoja.
+  await tocar(/^Neblina 7:40/);
+  await hoja(p).getByRole('heading', { name: 'Corregir' }).waitFor();
+});
+
+prueba('el diario: si se borra toda la hoja, se puede deshacer', { ...enFecha(VIERNES), animo: { ...con(), version: 2, escritos: [{ id: VIERNES, texto: 'Algo largo' }] } }, async ({ p, tocar, aviso }) => {
+  await tocar('Abrir Ánimo');
+  await tocar('Diario');
+  await seguir(p, ', y más');
+  await quedo(p);
+  await papel(p).fill('');
+  await aviso('La hoja quedó en blanco');
+  igual([await escritos(p), (await guardado(p, 'animo')).version], [[], 1]);
+  await tocar('Deshacer');
+  await aviso('Listo, quedó como estaba');
+  igual(await papel(p).inputValue(), 'Algo largo, y más');
+  igual(await escritos(p), [[VIERNES, 'Algo largo, y más']]);
+});
+
+prueba('el diario: si no se pudo guardar, lo dice y lo escrito sigue ahí', { ...enFecha(VIERNES), animo: con(marcaDe('a', VIERNES, 'sol')), permitirErrores: true }, async ({ p, tocar, aviso }) => {
+  await tocar('Abrir Ánimo');
+  await tocar('Diario');
+  await p.evaluate(() => {
+    window.poner = IDBObjectStore.prototype.put;
+    IDBObjectStore.prototype.put = () => {
+      throw new DOMException('lleno', 'QuotaExceededError');
+    };
+  });
+  await papel(p).fill('No me pierdas');
+  await aviso(/no tiene espacio/);
+  await tocar('Hoy');
+  await tocar('Diario');
+  igual(await papel(p).inputValue(), 'No me pierdas');
+  await p.evaluate(() => (IDBObjectStore.prototype.put = window.poner));
+  await seguir(p, '.');
+  await quedo(p);
+  igual(await escritos(p), [[VIERNES, 'No me pierdas.']]);
+});
+
+prueba('el diario: todas las hojas, buscar, otro mes, y «atrás» un paso a la vez', {
+  ...enFecha(VIERNES),
+  animo: { ...ejemploAnimo(VIERNES), version: 2, escritos: [{ id: '2026-11-22', texto: 'Almuerzo donde mi mamá' }, { id: '2026-12-24', texto: 'Canté con Andrés' }] },
+}, async ({ p, tocar, atras, boton }) => {
+  await tocar('Abrir Ánimo');
+  await tocar('Diario');
+  await tocar('Buscar y ver todas las hojas');
+  await dice(p.locator('.ad-mes h2'), 'Diciembre de 2026');
+  await dice(p.locator('.ad-lista'), 'Jueves, 24 Canté con Andrés');
+  cierto(await boton('El mes siguiente').isDisabled(), 'deja ir al futuro');
+  const caja = p.getByLabel('Buscar en el diario');
+  await caja.fill('cante');
+  await dice(p.locator('.ad-cuantas'), 'Está en 1 día');
+  await dice(p.locator('.ad-lista mark'), 'Canté');
+  await caja.fill('zzz');
+  await dice(p.locator('.ad-cuantas'), 'Ninguna hoja dice «zzz».');
+  await caja.fill('');
+  await tocar('El mes anterior');
+  await dice(p.locator('.ad-lista'), 'Domingo, 22 Almuerzo donde mi mamá');
+  await tocar('Lunes, 23 de noviembre');
+  await dice(p.locator('.ad-hoja h2'), 'Lunes, 23 de noviembre');
+  igual(await p.locator('.ad-semana button').count(), 7);
+  await tocar('Domingo, 22 de noviembre, con algo escrito');
+  igual(await papel(p).inputValue(), 'Almuerzo donde mi mamá');
+  // «Atrás» en todas las hojas vuelve a la hoja; en la hoja, a la cometa; y ahí, a Inicio.
+  await tocar('Buscar y ver todas las hojas');
+  await dice(p.locator('.ad-mes h2'), 'Noviembre de 2026');
+  await atras();
+  await dice(p.locator('.ad-hoja h2'), 'Domingo, 22 de noviembre');
+  await atras();
+  await dicho(p).waitFor();
+  await atras();
+  await suCelda(p).waitFor();
+});
+
+prueba('el diario: una frase pasa al paraguas solo si se escoge', { ...enFecha(VIERNES), animo: { ...con(), version: 2, escritos: [{ id: '2026-12-24', texto: `Subimos despacio. Nos reímos mucho. ${'Una larga '.repeat(30)}.` }] } }, async ({ p, tocar, aviso, boton, sinHoja }) => {
+  await tocar('Abrir Ánimo');
+  await tocar('Diario');
+  igual(await boton('Guardar frase').count(), 0, 'sin nada escrito no hay frases');
+  await tocar('Jueves, 24 de diciembre, con algo escrito');
+  await tocar('Guardar frase');
+  cierto(await boton('Guardar').isDisabled(), 'deja guardar sin escoger');
+  await tocar(/^Una larga/);
+  await hoja(p).getByRole('alert').waitFor();
+  cierto(await boton('Guardar').isDisabled(), 'deja guardar una muy larga');
+  await tocar(/^Una larga/);
+  await tocar('Nos reímos mucho.');
+  await tocar('Guardar');
+  await aviso('Quedó en tu paraguas');
+  await sinHoja();
+  igual((await guardado(p, 'animo')).cosas.map((c) => [c.fecha, c.texto]), [['2026-12-24', 'Nos reímos mucho.']]);
+  await tocar('Paraguas');
+  await dice(hoja(p).locator('blockquote'), 'Nos reímos mucho.');
+  await dice(hoja(p).locator('.a-hizo-bien .suave'), 'Lo guardaste el 24 de diciembre');
+});
+
+prueba('el diario: las preguntas ayudan a empezar, y en un día duro son otras', { ...enFecha(VIERNES), animo: con(marcaDe('a', '2026-12-24', 'tormenta')) }, async ({ p, tocar }) => {
+  await tocar('Abrir Ánimo');
+  await tocar('Diario');
+  await tocar('Dame una pregunta');
+  await dice(p.locator('.ad-pregunta'), '¿Qué quieres recordar de este día dentro de un año?');
+  cierto(await papel(p).evaluate((c) => c === document.activeElement), 'no quedó listo para escribir');
+  await p.keyboard.type('El mar');
+  await quedo(p);
+  await papel(p).evaluate((c) => (c.setSelectionRange(0, 0), c.blur()));
+  await tocar('Otra pregunta');
+  await p.keyboard.type('!');
+  igual(await papel(p).inputValue(), 'El mar!', 'no sigue donde iba');
+  await dice(p.locator('.ad-pregunta'), '¿Con quién hablaste, y de qué?');
+  await tocar('Jueves, 24 de diciembre');
+  await tocar('Dame una pregunta');
+  await dice(p.locator('.ad-pregunta'), '¿Qué fue lo más pesado de este día?');
+});
+
 await correr();

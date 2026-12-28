@@ -29,13 +29,23 @@ export interface Cosa {
   texto: string;
 }
 
+/** La hoja de un día en el diario. No hay hojas vacías. */
+export interface Escrito {
+  /** El día: 'AAAA-MM-DD'. Hay una sola por día */
+  id: string;
+  texto: string;
+}
+
 export interface DatosAnimo {
-  version: 1;
+  /** 2 si hay algo en el diario: una app de antes del diario no lo conoce, y al guardar una marca lo borraría */
+  version: 1 | 2;
   /** Por día y por hora */
   marcas: Marca[];
   cosas: Cosa[];
+  /** El diario, por día */
+  escritos: Escrito[];
   /** En Inicio la cortina está cerrada: no se ve cómo está el cielo */
   cortina: boolean;
 }
 
-export const LARGO = { texto: 280 };
+export const LARGO = { texto: 280, hoja: 20_000 };
