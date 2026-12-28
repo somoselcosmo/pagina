@@ -1,6 +1,6 @@
 # Hábitos (0.12.0)
 
-**Propuesta pendiente:** que también sirva para dejar hábitos malos, para tapar los huecos de la cubeta: [32](32-habitos-que-se-dejan.md). Sin programar.
+**En boceto, sin programar:** los malos hábitos, los que quiero dejar ([32](32-habitos-que-se-dejan.md)).
 
 **Está en `main` desde el 25 de diciembre de 2026.** Se agrega desde la Tienda. Quedó como el boceto que vi.
 

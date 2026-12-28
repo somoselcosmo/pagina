@@ -1,71 +1,54 @@
-# Hábitos que se dejan (propuesta)
+# Lo que estoy dejando, dentro de Hábitos (boceto)
 
-**Pedido el 28 de diciembre de 2026.** Es un cambio a [Hábitos](19-habitos.md), no un módulo nuevo. Hoy Hábitos solo sabe **sembrar**
-lo bueno. **No está programado.** Lo que sigue es propuesta de Claude, que todavía no se ha visto.
+**Pedido el 27 de diciembre de 2026.** No es un módulo aparte: es una parte nueva de [Hábitos](19-habitos.md). **No está programado.**
+Está el boceto de la primera pantalla, en `bocetos/huecos/`, con datos inventados y sin conectar a la app. Lo que sigue es propuesta de
+Claude.
 
-## La idea de la cubeta
+## La idea: la cubeta con huecos
 
-Alguien lo explicó así: para tener buenos hábitos hay que **tapar los huecos** de la cubeta, que son los malos hábitos. Si no se tapan,
-da igual cuántos buenos se echen: siempre se riega. Hoy Hábitos solo echa agua y no mira los huecos.
+La conté yo: los buenos hábitos son el agua, y los malos, los huecos de la cubeta. Por más agua que le eche, si no tapo los huecos nunca
+se llena. Hoy Hábitos solo sabe echar agua.
 
-Dejar el café es un hábito que se deja. Dejar algo también es un hábito.
+**En la app, la matera es la cubeta.**
 
-## Qué cambiaría
+1. **Cada cosa que quiero dejar es una grieta** en la matera. La escribo como es, «Café después de las 2», no «dejar el café».
+2. **Marco solo si caigo.** Al lado hay un botón, «Caí». Si lo toco sin querer, lo toco otra vez o digo «Deshacer».
+3. **Si hoy caigo, por esa grieta se riega el agua,** y arriba dice por cuántos huecos.
+4. **Cada día sin caer la va sellando con dorado.** Con 30 días seguidos queda sellada del todo. El aro del renglón dice lo mismo: tiene un
+   hueco que se va cerrando.
+5. **Caer no me devuelve a cero.** Los «días sin caer» sí empiezan otra vez, pero el sello pierde solo ese día. Tampoco daña la racha ni las
+   flores de lo bueno.
+6. **En la semana,** una gota dice qué días se regó. Toco un día y lo corrijo.
 
-1. **Dos clases de hábito.** Uno **para sembrar** (leer, caminar, tomar agua) y uno **para dejar** (café después de las dos, celular antes de dormir,
-   comida rápida). Se escoge al crearlo.
-2. **Un hueco es una recaída.** En un hábito para dejar, marcar es anotar «hoy caí». Cada caída queda con su fecha, sin reproche.
-3. **Ver los huecos y el agua juntos.** En Hábitos, cada día muestra cuántos buenos cumplí y cuántos huecos hubo. Así se ve de verdad
-   si la cubeta se está llenando.
-4. **Sin castigo.** Una caída no borra la racha de lo bueno. Como con las flores: se anota y se sigue.
-5. **Se puede cerrar un hueco.** Después de un tiempo sin caer, el hábito para dejar se puede marcar como «dejado», y queda en la repisa.
+**No regaña.** Nada en rojo ni con equis: el agua es azul y el sello, dorado.
 
-## Qué no hace
+## Lo que falta dibujar, si esta pantalla me gusta
 
-- No cuenta las caídas como fallas morales: es un registro.
-- No cambia nada de Alimentación ni de Salud. Si el café es un hábito para dejar, solo queda en Hábitos.
+- **Crear uno:** «Nuevo» preguntaría si es algo para sembrar o algo para dejar.
+- **¿Con qué lo tapo?** Escoger qué hago en vez de eso, y puede ser uno de mis hábitos: en vez del celular en la cama, leer 20 minutos.
+- **Ver uno:** su mes, cuántas veces caí este mes y el pasado, y cuál ha sido el tiempo más largo sin caer.
+- **El jardín:** cómo queda en la repisa la matera de un mes con sus grietas selladas.
+- **Inicio:** si se ven las grietas, y si «Caí» se puede marcar desde ahí.
 
-## Por decidir (Claude recomienda)
-
-| N.º | Decisión | Recomendación |
-|---|---|---|
-| 58 | ¿Dos clases, «sembrar» y «dejar»? | Sí, al crear el hábito |
-| 59 | ¿Una caída se anota con el mismo gesto de marcar? | Sí, pero con otro color, para que no se confundan |
-| 60 | ¿El hábito «dejado» pasa a la repisa? | Sí, con los meses que lo cumplí |
-| 61 | ¿Se muestra el balance de cada día? | Sí, como dos números pequeños, sin colores de regaño |
-
-## Qué reviso yo
-
-1. ¿Esas dos clases se entienden, o es más simple tener solo una lista con un interruptor?
-2. ¿Ver las caídas me ayuda, o me da ganas de dejarlo?
-
-## Siguiente paso
-
-Cuando lo quiera, se hace el boceto de la pantalla de Hábitos con un hábito para dejar. Nada se programa hasta que digas
-«dale, prográmalo», y nada va a `main` hasta que digas «pásalo a main».
-
-## Cómo encaja con lo que ya existe (28 de diciembre, revisado en el código)
-
-Hoy cada hábito guarda `hechos`: cuántas veces lo cumplí cada día. «Cumplido» quiere decir `hechos >= meta`. Eso sirve para sembrar,
-pero un hábito para dejar necesita lo contrario. La propuesta, sin tocar el código todavía:
-
-- **Un campo nuevo por hábito:** `tipo`, con `'sembrar'` (lo de siempre, y así quedan los que ya existen) o `'dejar'`.
-- **En un hábito para dejar, `hechos` cuenta caídas.** Marcar un día suma una caída; otro toque la quita. «Cumplido» pasa a ser
-  «ese día no caí», y así la matera, el mes y la racha siguen funcionando, solo que al revés.
-- **La racha se llama «días sin caer».** Una caída no la daña a la larga, igual que ahora: se cuenta desde la última caída.
-- **El celular.** Hoy está en las sugerencias como «Menos celular de noche» y se puede sembrar como hábito normal. Pasaría a ser
-  de los que se dejan; sus marcas viejas se quedan como están, porque ya dicen lo que se cumplió.
-- **Cerrar el hueco.** Ya existe `hasta` para quitar un hábito de la matera. Para un hábito dejado, la idea es la misma: queda en la
-  repisa con los meses que no caí.
-- **El balance del día** (los buenos cumplidos y los huecos) sale de sumar los dos tipos. No es nuevo: es una línea más en Hábitos.
-
-**Riesgo que anoto:** cambiar el significado de `hechos` según el tipo puede confundir los datos viejos. Por eso el campo `tipo` es
-obligatorio para los nuevos, y los hábitos que ya existen quedan como `'sembrar'`.
-
-## Decisiones que faltan (con lo que propongo)
+## Por decidir
 
 | N.º | Decisión | Recomendación |
 |---|---|---|
-| 62 | ¿Un hábito para dejar tiene días o metas, como los de sembrar? | No. Todos los días es «no caer», sin plan de días |
-| 63 | ¿Una caída tiene hora o solo fecha? | Solo fecha, para no volverlo un registro de culpa |
-| 64 | ¿El celular se pasa solo, o lo escribo yo? | Lo escribo yo; la sugerencia solo es un punto de partida |
+| 58 | ¿Me gusta esta primera pantalla? | Si sí, Claude dibuja las otras |
+| 59 | Un día en que no anoto nada, ¿cuenta como un día sin caer? | Sí. Si se me olvidó anotar, toco ese día y lo corrijo |
+| 60 | ¿Con cuántos días queda sellada una grieta? | 30. Es un número escogido por Claude para que coincida con un mes, no sale de un estudio |
+
+## Para programarlo
+
+- **Las caídas se guardan aparte,** no donde van las marcas de lo bueno. Si se mezclan, lo mismo querría decir «lo cumplí» en unos y «caí» en
+  otros, y las rachas, El almanaque y la copia lo contarían al revés.
+- **Una versión de antes no lo conoce** y lo borraría al guardar. Se resuelve como en [el diario](30-el-diario.md#cómo-cuida-lo-que-escribo): si
+  hay algo que esté dejando, esa versión no abre Hábitos hasta actualizar.
+- **«Menos celular de noche»** está hoy en las sugerencias de lo bueno: pasaría a las de dejar. Si alguien ya lo sembró, se queda como está.
+- **Las sugerencias y los íconos** de lo que se suele dejar: café, cigarrillo, gaseosa, dulces, trasnochar, comerse las uñas.
+- **Quién lo ve:** ningún otro módulo. El almanaque sigue viendo solo cuántos buenos cumplí.
+
+## Cómo se probó el boceto
+
+En un celular simulado de 360 y de 320 puntos de ancho, de día y de noche: caer, deshacer, tocar dos veces, corregir otro día, marcar un hábito
+bueno y pasar al jardín. **Falta un celular de verdad.**

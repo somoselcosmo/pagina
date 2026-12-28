@@ -1,12 +1,12 @@
-# Experimentos (propuesta)
+# Experimentos (en pausa)
 
-**Pedido el 28 de diciembre de 2026.** Es un módulo nuevo. Todavía **no está programado**: primero el boceto, y después
+**En pausa desde el 27 de diciembre de 2026,** el mismo día en que lo pedí: primero van [los hábitos que se dejan](32-habitos-que-se-dejan.md). Es un módulo nuevo. Todavía **no está programado**: primero el boceto, y después
 «dale, prográmalo». Lo que sigue es propuesta de Claude.
 
 ## Qué es
 
 Me propongo algo por dos semanas, algo chiquito y concreto: dejar el café después de las dos de la tarde, caminar después del almuerzo,
-dormir antes de medianoche. Al empezar lo escribo, y cada día marco si lo cumplí, con una sola toca.
+dormir antes de medianoche. Al empezar lo escribo, y cada día marco si lo cumplí, con un toque.
 
 Al terminar las dos semanas, la app compara esos días con lo que ya anoto en los otros módulos, y me dice qué cambió, sin dar consejos.
 
@@ -37,10 +37,10 @@ Si un módulo no está instalado, esa parte simplemente no sale. Nada se pide a 
 
 | N.º | Decisión | Recomendación |
 |---|---|---|
-| 53 | ¿Dura dos semanas por defecto? | Sí, y se puede cambiar entre 7 y 30 días |
-| 54 | ¿Puede haber más de uno a la vez? | No. Uno a la vez, para que no se mezclen las conclusiones |
-| 55 | ¿Trae plantillas? | Sí, unas cinco, para empezar: café, caminar, dormir, agua, leer |
-| 56 | ¿Lo que concluye sale en Inicio? | No. Solo en el módulo, y en el paraguas si lo escojo |
+| – | ¿Dura dos semanas por defecto? | Sí, y se puede cambiar entre 7 y 30 días |
+| – | ¿Puede haber más de uno a la vez? | No. Uno a la vez, para que no se mezclen las conclusiones |
+| – | ¿Trae plantillas? | Sí, unas cinco, para empezar: café, caminar, dormir, agua, leer |
+| – | ¿Lo que concluye sale en Inicio? | No. Solo en el módulo, y en el paraguas si lo escojo |
 
 ## Para programarlo
 

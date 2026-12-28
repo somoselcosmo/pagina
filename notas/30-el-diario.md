@@ -1,7 +1,7 @@
 # El diario, dentro de Ánimo (0.25.0)
 
 **Pedido el 27 de diciembre de 2026.** No es un módulo aparte: es una sección nueva de [Ánimo](20-animo.md). Vi el boceto completo y dije
-«dale, prográmalo». Quedó igual al boceto, y está **en la rama, no en `main`**: falta que yo diga «pásalo a main».
+«dale, prográmalo». Quedó igual al boceto, y está **en `main`** desde ese mismo día.
 
 ## Qué es
 

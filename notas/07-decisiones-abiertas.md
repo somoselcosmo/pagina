@@ -7,7 +7,10 @@ la [bitácora](bitacora.md).
 
 | N.º | Decisión | Recomendación |
 |---|---|---|
-| ~~52~~ | ~~¿El diario se programa como está en el boceto?~~ ([30](30-el-diario.md)) | **Decidido:** sí. Quedó en la versión 0.25.0, en la rama |
+| 58 | ¿Me gusta la primera pantalla de lo que estoy dejando, en Hábitos? ([32](32-habitos-que-se-dejan.md)) | Si sí, Claude dibuja las otras |
+| 59 | Un día en que no anoto nada, ¿cuenta como un día sin caer? ([32](32-habitos-que-se-dejan.md#por-decidir)) | Sí. Si se me olvidó, lo corrijo |
+| 60 | ¿Con cuántos días queda sellada una grieta? ([32](32-habitos-que-se-dejan.md#por-decidir)) | 30 |
+| ~~52~~ | ~~¿El diario se programa como está en el boceto?~~ ([30](30-el-diario.md)) | **Decidido:** sí. Quedó en la versión 0.25.0 |
 | ~~50~~ | ~~¿Me gusta la primera pantalla del diario?~~ ([30](30-el-diario.md)) | **Decidido:** sí. Dije «sigue con las otras pantallas» |
 | ~~51~~ | ~~¿El diario lleva clave?~~ ([30](30-el-diario.md#por-decidir)) | **Decidido:** sin clave. Solo taparía la pantalla |
 | ~~49~~ | ~~¿Qué módulo sigue después de Salud?~~ ([30](30-el-diario.md)) | **Decidido:** ninguno por ahora. Sigue un diario dentro de Ánimo. La vaca no va: la menciono yo si algún día la considero |
@@ -113,21 +116,3 @@ Compinche, Mirla, Manojo, Guacal, Baquiano y Gavetero (ya los usan otras empresa
 - Nombres: [Tominejo Ecolodge](https://tominejoecolodge.com/en/ubicacion-2/) · [tominejo en la RAE](https://dle.rae.es/tominejo) · [bichofué, mascota de Cali 2013](https://colombia.co/pais-colombia/geografia-y-medio-ambiente/el-bichofue-griton-el-simbolo-de-los-juegos-mundiales-cali-2013) · [Apuntico SL](https://infonif.economia3.com/ficha-empresa/apuntico-sl) · [Apunta](https://play.google.com/store/apps/details?id=app.apunta.apunta) · [Juiciosos](https://play.google.com/store/apps/details?id=com.juiciosos.app) · [El Carriel](https://elcarriel.com.co/) · [Compinche](https://compinche.io/faqs) · [Mirla](https://www.crunchbase.com/organization/mirla) · [Manojo](https://www.prnewswire.com/news-releases/chef-enrique-olvera-and-team-launch-manojo-mezcal-302289520.html) · [Gavetapp](https://play.google.com/store/apps/details?id=io.gavet.app&hl=en_US)
 - Registro de marcas: [SIC, marcas](https://sedeelectronica.sic.gov.co/temas/propiedad-industrial/marcas)
 - Tiendas: [Apple](https://developer.apple.com/app-store/small-business-program/) · [Google](https://support.google.com/googleplay/android-developer/answer/16954621)
-
-## Propuesta nueva (28 de diciembre)
-
-| N.º | Decisión | Recomendación |
-|---|---|---|
-| 53 | ¿Experimentos dura dos semanas por defecto? ([31](31-experimentos.md)) | Sí, y se puede cambiar entre 7 y 30 días |
-| 54 | ¿Puede haber más de un experimento a la vez? ([31](31-experimentos.md)) | No. Uno, para que no se mezclen las conclusiones |
-| 55 | ¿Trae plantillas? ([31](31-experimentos.md)) | Sí, unas cinco: café, caminar, dormir, agua, leer |
-| 56 | ¿La conclusión sale en Inicio? ([31](31-experimentos.md)) | No. Solo en el módulo, y en el paraguas si lo escojo |
-| 57 | ¿Sueño va después de Experimentos? | Sí, pero lo decide usted cuando quiera. Usted dijo que le interesa mucho |
-
-| 58 | ¿Hábitos tiene dos clases, «sembrar» y «dejar»? ([32](32-habitos-que-se-dejan.md)) | Sí, al crear el hábito |
-| 59 | ¿Una caída usa el mismo gesto de marcar? ([32](32-habitos-que-se-dejan.md)) | Sí, con otro color |
-| 60 | ¿El hábito «dejado» pasa a la repisa? ([32](32-habitos-que-se-dejan.md)) | Sí |
-| 61 | ¿Se muestra el balance de cada día? ([32](32-habitos-que-se-dejan.md)) | Sí, dos números pequeños |
-| 62 | ¿Un hábito para dejar tiene días o metas? ([32](32-habitos-que-se-dejan.md)) | No: todos los días es «no caer» |
-| 63 | ¿Una caída tiene hora o solo fecha? ([32](32-habitos-que-se-dejan.md)) | Solo fecha |
-| 64 | ¿El celular se pasa solo o lo escribo yo? ([32](32-habitos-que-se-dejan.md)) | Lo escribo yo |
