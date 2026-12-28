@@ -17,6 +17,13 @@ export type Novedad = {
  */
 export const NOVEDADES: readonly [Novedad, ...Novedad[]] = [
   {
+    version: '0.27.1',
+    fecha: '2026-12-28',
+    titulo: 'El teclado, sin saltos',
+    icono: 'mas',
+    cosas: ['Al abrir y cerrar el teclado, la pantalla se desliza.', 'Mientras escribes, la hoja se queda quieta.', 'En Anotar, la X borra de una vez todo lo escrito.', 'Anotar ya no se queda trabado cuando quitas todas las tarjetas.'],
+  },
+  {
     version: '0.27.0',
     fecha: '2026-12-27',
     titulo: 'Anota todo junto',

@@ -945,12 +945,6 @@
   }
 }
 
-/* Con el teclado abierto, la hoja no cambia de alto al aparecer una tarjeta: si no, su borde de arriba salta mientras se escribe.
-   Lo que no cabe se desliza dentro de ella. */
-.teclado-abierto .mj-hoja {
-  height: calc(var(--alto-visible, 100dvh) - 8px - var(--seguro-arriba, 0px));
-}
-
 /* El botón de borrar lo que está en el campo: siempre a la vista, con el dedo. */
 .mj-borrar {
   flex: none;

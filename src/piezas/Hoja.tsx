@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useRef, type PointerEvent, type ReactNode, 
 import { createPortal } from 'react-dom';
 import { sinRodar } from '../base/dedo';
 import { despedir, sinMovimiento } from '../base/movimiento';
-import { volverA } from '../base/pantalla';
+import { vigilarAlto, volverA } from '../base/pantalla';
 import { useCapa } from '../base/useCapa';
 import Icono from './Icono';
 
@@ -56,9 +56,11 @@ export default function Hoja({ titulo, subtitulo, alCerrar, children, pie, cabez
     };
     window.addEventListener('keydown', alTeclear);
     const parar = sinRodar(hoja.current!, () => !!dedo.current);
+    const dejarDeMirar = vigilarAlto(hoja.current!);
     return () => {
       window.removeEventListener('keydown', alTeclear);
       parar();
+      dejarDeMirar();
       abiertas.splice(abiertas.indexOf(yo), 1);
       acomodar();
       volverA(antes);

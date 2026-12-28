@@ -7,14 +7,18 @@
 .ad-cielo {
   flex: none;
   height: calc(118px + var(--seguro-arriba));
+  transition: height 0.24s var(--suave);
 }
 
 /* La semana en lana: cada día, del color de su cielo. El que se está leyendo se baja como una cinta. */
 .ad-semana {
   flex: none;
   display: flex;
+  overflow: hidden;
+  max-height: 7rem;
   padding: 0 min(var(--lado) - 8px, 6px);
   border-bottom: 1px solid var(--linea);
+  transition: max-height 0.24s var(--suave), visibility 0.24s;
 }
 
 .ad-semana button {
@@ -374,7 +378,9 @@
 }
 
 .teclado-abierto .ad-semana {
-  display: none;
+  max-height: 0;
+  border-bottom-width: 0;
+  visibility: hidden;
 }
 
 .ad-larga {

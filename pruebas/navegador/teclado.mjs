@@ -41,7 +41,10 @@ async function abrirTeclado(p, c) {
       visualViewport.dispatchEvent(new Event('scroll'));
     }, c);
   }
-  await p.waitForTimeout(120);
+  await p.waitForTimeout(60);
+  // La pantalla se acomoda deslizándose.
+  await p.waitForFunction(() => !document.getAnimations().some((a) => a.id === 'alto'));
+  await p.waitForTimeout(60);
 }
 
 async function cerrarTeclado(p, c) {
@@ -55,6 +58,7 @@ async function cerrarTeclado(p, c) {
     });
   }
   await p.waitForTimeout(90);
+  await p.waitForFunction(() => !document.getAnimations().some((a) => a.id === 'alto'));
   cierto(!(await p.evaluate(() => document.documentElement.classList.contains('teclado-abierto'))), 'al cerrar el teclado, la pantalla no volvió a su forma normal');
 }
 

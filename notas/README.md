@@ -4,12 +4,11 @@ Aquí pulimos cada idea **antes** de escribir código.
 
 **En qué vamos:** etapa 1 ([01-vision.md](01-vision.md)), **creando módulos**: primero muchos, y después se
 mejoran uno a uno ([el orden](02-modulos.md#el-orden-primero-muchos-módulos)). Por ahora no se piensa en vender.
-- **En `main` está la 0.26.0**, [publicada en GitHub Pages](08-publicar.md). Trae Alimentación, que
+- **En `main` está la 0.27.1**, [publicada en GitHub Pages](08-publicar.md). Trae Alimentación, que
   [es Avocado](12-recuperar-avocado.md), Finanzas [revisada completa](13-finanzas-completa.md),
   [Mercado](18-mercado.md), [Hábitos](19-habitos.md), [Ánimo](20-animo.md), [La casa](22-la-casa.md),
   [El almanaque](23-el-almanaque.md), [La estantería](24-la-estanteria.md), [Salud](28-salud.md), y también Inicio y la Tienda con [el mismo estilo](14-mismo-estilo.md).
-- **En la rama, sin pasar a `main`:** la 0.27.0, [La mensajería](33-la-mensajeria.md): anotar todo junto desde Inicio.
-- **Lo último que llegó a `main`:** [lo que estoy dejando](32-habitos-que-se-dejan.md), dentro de Hábitos: los malos hábitos son grietas de la matera. Antes,
+- **Lo último que llegó a `main`:** [el teclado, sin saltos](35-el-teclado.md), y [La mensajería](33-la-mensajeria.md): anotar todo junto desde Inicio. Antes, [lo que estoy dejando](32-habitos-que-se-dejan.md), dentro de Hábitos: los malos hábitos son grietas de la matera. Antes,
   [el diario](30-el-diario.md), dentro de Ánimo. Antes, [el nuevo Inicio](29-inicio.md), con lo que falta hoy, los módulos en un panal y el botón de
   anotar. Antes, [Salud](28-salud.md), con el ejercicio, si estoy en mejor forma que hace un mes y lo del médico; y
   [el agua como hábito](19-habitos.md#el-agua-es-un-hábito-0210). Y antes, [el botón de reiniciar la aplicación](27-reiniciar.md), al final de Ajustes. Y antes, [del menú y de cada receta, lo que falta pasa a Mercado](25-la-cocina.md#del-menú-y-de-la-receta-a-mercado-0190),
@@ -81,6 +80,8 @@ mejoran uno a uno ([el orden](02-modulos.md#el-orden-primero-muchos-módulos)). 
 | [31-experimentos.md](31-experimentos.md) | Experimentos: probar un cambio por dos semanas y ver qué pasó. En pausa |
 | [32-habitos-que-se-dejan.md](32-habitos-que-se-dejan.md) | Los malos hábitos, dentro de Hábitos: la cubeta con huecos, cada pantalla, cómo cuida mis datos y qué reviso yo |
 | [33-la-mensajeria.md](33-la-mensajeria.md) | La mensajería: anotar todo junto y que cada cosa quede en su módulo, sin inteligencia artificial. Qué cambió del boceto, cómo se probó y qué reviso yo |
+| [34-presentacion-de-cada-modulo.md](34-presentacion-de-cada-modulo.md) | Propuesta, sin programar: presentar cada módulo la primera vez, y quitar la Tienda |
+| [35-el-teclado.md](35-el-teclado.md) | Por qué saltaba la pantalla con el teclado, cómo quedó y qué reviso yo |
 | [modulos-finales.md](modulos-finales.md) | Ideas que me gustan para el final, cuando ya haya muchos módulos. La primera: El pueblito. También las mejoras a lo que ya existe, los logros («Mi panal») y los Easter eggs |
 | [bitacora.md](bitacora.md) | Lo que ya se decidió, con fecha |
 

@@ -1,7 +1,8 @@
 # La mensajería: anotar todo junto (0.27.0)
 
-**Pedida el 27 de diciembre de 2026 y programada el mismo día**, en la versión **0.27.0** (decisión 63). Está en la rama, no en `main`: falta que
-yo la pruebe y diga «pásalo a main».
+**Pedida el 27 de diciembre de 2026 y programada el mismo día**, en la versión **0.27.0** (decisión 63). Está en `main` desde el 28 de diciembre. La
+**0.27.1** arregla lo que encontré al usarla: ya no se queda trabada con todo tachado, la X borra lo escrito, y [el teclado no la hace
+saltar](35-el-teclado.md).
 
 ## La idea
 
