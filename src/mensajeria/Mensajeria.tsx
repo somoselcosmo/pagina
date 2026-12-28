@@ -1,3 +1,4 @@
+import Icono from '../piezas/Icono';
 import { useEffect, useMemo, useRef, useState, type MouseEvent, type ReactNode } from 'react';
 import { ajustes } from '../base/ajustes';
 import { useCajon } from '../base/cajon';
@@ -315,6 +316,11 @@ export default function Mensajeria({ modulos, alEscoger, alCerrar }: DeAnotar) {
               void mandar();
             }}
           >
+            {hay && (
+              <button type="button" className="mj-borrar" onMouseDown={sigueEscribiendo} onClick={() => cambiar({ texto: '', fuera: [], cambios: {}, agregar: [], separar: false })} aria-label="Borrar todo lo escrito">
+                <Icono nombre="cerrar" tamano={18} grosor={2.4} />
+              </button>
+            )}
             <Campo ref={campo} texto={texto} filas={filas} abierta={abierta || mudando} alEscribir={escribir} alMover={seguir} alEntrar={() => [setAbierta(''), setMudando('')]} />
             <button ref={moneda} type="submit" className="mj-moneda" disabled={!listas.length} aria-busy={!!mandando} onMouseDown={sigueEscribiendo} aria-label={mandando ? mandando : listas.length > 1 ? `Repartir las ${listas.length}` : 'Repartir'}>
               <span dangerouslySetInnerHTML={{ __html: EN_LA_MONEDA }} />
@@ -353,11 +359,6 @@ export default function Mensajeria({ modulos, alEscoger, alCerrar }: DeAnotar) {
                   );
                 })}
               </ul>
-            )}
-            {hay && (
-              <button type="button" className="enlace mj-debajo" onMouseDown={sigueEscribiendo} onClick={() => cambiar({ texto: '', fuera: [], cambios: {}, agregar: [], separar: false })}>
-                Borrar todo lo escrito
-              </button>
             )}
             {quitadas > 0 ? (
               <button type="button" className="enlace mj-debajo" onMouseDown={sigueEscribiendo} onClick={() => cambiar({ fuera: [] })}>

@@ -950,3 +950,16 @@
 .teclado-abierto .mj-hoja {
   height: calc(var(--alto-visible, 100dvh) - 8px - var(--seguro-arriba, 0px));
 }
+
+/* El botón de borrar lo que está en el campo: siempre a la vista, con el dedo. */
+.mj-borrar {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1.5px solid var(--borde);
+  border-radius: 50%;
+  background: var(--panel);
+  color: var(--texto-2);
+}

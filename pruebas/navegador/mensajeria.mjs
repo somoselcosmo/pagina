@@ -523,7 +523,7 @@ prueba('Borrar todo lo escrito deja la hoja en blanco, aunque haya algo quitado'
   await x.escribir('Debo pedir una cita para Antonella el 3 de enero');
   await p.locator('.mj-quitar').first().tap();
   await x.espera(300);
-  await p.getByRole('button', { name: 'Borrar todo lo escrito' }).tap();
+  await p.locator('.mj-borrar').tap();
   await x.espera(300);
   igual(await x.campo.inputValue(), '');
   await x.escribir('Compré pan');
