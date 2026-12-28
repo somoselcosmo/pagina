@@ -123,3 +123,8 @@ Compinche, Mirla, Manojo, Guacal, Baquiano y Gavetero (ya los usan otras empresa
 | 55 | ¿Trae plantillas? ([31](31-experimentos.md)) | Sí, unas cinco: café, caminar, dormir, agua, leer |
 | 56 | ¿La conclusión sale en Inicio? ([31](31-experimentos.md)) | No. Solo en el módulo, y en el paraguas si lo escojo |
 | 57 | ¿Sueño va después de Experimentos? | Sí, pero lo decide usted cuando quiera. Usted dijo que le interesa mucho |
+
+| 58 | ¿Hábitos tiene dos clases, «sembrar» y «dejar»? ([32](32-habitos-que-se-dejan.md)) | Sí, al crear el hábito |
+| 59 | ¿Una caída usa el mismo gesto de marcar? ([32](32-habitos-que-se-dejan.md)) | Sí, con otro color |
+| 60 | ¿El hábito «dejado» pasa a la repisa? ([32](32-habitos-que-se-dejan.md)) | Sí |
+| 61 | ¿Se muestra el balance de cada día? ([32](32-habitos-que-se-dejan.md)) | Sí, dos números pequeños |
