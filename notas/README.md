@@ -67,6 +67,7 @@ mejoran uno a uno ([el orden](02-modulos.md#el-orden-primero-muchos-módulos)). 
 | [18-mercado.md](18-mercado.md) | Mercado: qué hace, qué usa de los otros módulos, cómo se probó y qué reviso yo |
 | [19-habitos.md](19-habitos.md) | Hábitos: qué hace, qué mira en los otros módulos, cómo se probó y qué reviso yo |
 | [20-animo.md](20-animo.md) | Ánimo: qué hace, qué cambió del boceto, cómo se probó y qué reviso yo |
+| [31-experimentos.md](31-experimentos.md) | Experimentos (propuesta): un módulo para probar un cambio por dos semanas y ver qué cambió. No está programado |
 | [21-nombre-y-logo.md](21-nombre-y-logo.md) | El nombre Colmena, su riesgo, el logo y qué pasa con el ícono que ya tengo en el celular |
 | [22-la-casa.md](22-la-casa.md) | La casa: qué hace, cada cuánto toca cada cosa y de dónde sale, cómo se probó y qué reviso yo |
 | [23-el-almanaque.md](23-el-almanaque.md) | El almanaque: qué hace, qué mira en los otros, el aviso, los festivos, cómo se probó y qué reviso yo |

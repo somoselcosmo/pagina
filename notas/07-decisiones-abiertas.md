@@ -113,3 +113,13 @@ Compinche, Mirla, Manojo, Guacal, Baquiano y Gavetero (ya los usan otras empresa
 - Nombres: [Tominejo Ecolodge](https://tominejoecolodge.com/en/ubicacion-2/) · [tominejo en la RAE](https://dle.rae.es/tominejo) · [bichofué, mascota de Cali 2013](https://colombia.co/pais-colombia/geografia-y-medio-ambiente/el-bichofue-griton-el-simbolo-de-los-juegos-mundiales-cali-2013) · [Apuntico SL](https://infonif.economia3.com/ficha-empresa/apuntico-sl) · [Apunta](https://play.google.com/store/apps/details?id=app.apunta.apunta) · [Juiciosos](https://play.google.com/store/apps/details?id=com.juiciosos.app) · [El Carriel](https://elcarriel.com.co/) · [Compinche](https://compinche.io/faqs) · [Mirla](https://www.crunchbase.com/organization/mirla) · [Manojo](https://www.prnewswire.com/news-releases/chef-enrique-olvera-and-team-launch-manojo-mezcal-302289520.html) · [Gavetapp](https://play.google.com/store/apps/details?id=io.gavet.app&hl=en_US)
 - Registro de marcas: [SIC, marcas](https://sedeelectronica.sic.gov.co/temas/propiedad-industrial/marcas)
 - Tiendas: [Apple](https://developer.apple.com/app-store/small-business-program/) · [Google](https://support.google.com/googleplay/android-developer/answer/16954621)
+
+## Propuesta nueva (28 de diciembre)
+
+| N.º | Decisión | Recomendación |
+|---|---|---|
+| 53 | ¿Experimentos dura dos semanas por defecto? ([31](31-experimentos.md)) | Sí, y se puede cambiar entre 7 y 30 días |
+| 54 | ¿Puede haber más de un experimento a la vez? ([31](31-experimentos.md)) | No. Uno, para que no se mezclen las conclusiones |
+| 55 | ¿Trae plantillas? ([31](31-experimentos.md)) | Sí, unas cinco: café, caminar, dormir, agua, leer |
+| 56 | ¿La conclusión sale en Inicio? ([31](31-experimentos.md)) | No. Solo en el módulo, y en el paraguas si lo escojo |
+| 57 | ¿Sueño va después de Experimentos? | Sí, pero lo decide usted cuando quiera. Usted dijo que le interesa mucho |

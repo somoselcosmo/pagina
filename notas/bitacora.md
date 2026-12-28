@@ -121,3 +121,4 @@ las otras notas hasta que las apruebe.
 | 2026-12-27 | **Decidida la 50: el estilo del diario me gustó.** Pedí las otras pantallas y ya está el boceto completo ([30](30-el-diario.md)). Falta decir si se programa así. |
 | 2026-12-27 | Vi el boceto completo del diario y dije **«dale, prográmalo»** (52), sin clave (51). Programado en la versión 0.25.0, en la rama ([30](30-el-diario.md)). |
 | 2026-12-27 | **Avocado y Mis Finanzas, como aplicaciones aparte, ya no van más:** solo se trabaja en este proyecto. Quité las pruebas que comparaban con ellas y las notas que decían que faltaba correrlas. |
+| 2026-12-28 | Pedí **Experimentos** (un módulo para probar un cambio por dos semanas y ver qué pasó). Propuesta en [31](31-experimentos.md), sin programar. Sueño va después, cuando lo pida. |
