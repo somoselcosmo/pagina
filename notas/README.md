@@ -82,6 +82,7 @@ mejoran uno a uno ([el orden](02-modulos.md#el-orden-primero-muchos-módulos)). 
 | [33-la-mensajeria.md](33-la-mensajeria.md) | La mensajería: anotar todo junto y que cada cosa quede en su módulo, sin inteligencia artificial. Qué cambió del boceto, cómo se probó y qué reviso yo |
 | [34-presentacion-de-cada-modulo.md](34-presentacion-de-cada-modulo.md) | Sin Tienda: cada módulo se presenta y se descarga la primera vez que se toca. Cómo quedó y qué reviso yo |
 | [35-el-teclado.md](35-el-teclado.md) | Por qué saltaba la pantalla con el teclado, cómo quedó y qué reviso yo |
+| [36-recetas-por-tandas.md](36-recetas-por-tandas.md) | Las recetas nuevas de Cocina, para revisar si son como las hacemos en la casa |
 | [modulos-finales.md](modulos-finales.md) | Ideas que me gustan para el final, cuando ya haya muchos módulos. La primera: El pueblito. También las mejoras a lo que ya existe, los logros («Mi panal») y los Easter eggs |
 | [bitacora.md](bitacora.md) | Lo que ya se decidió, con fecha |
 

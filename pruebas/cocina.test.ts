@@ -73,7 +73,7 @@ describe('la olla', () => {
     const suya = deMia(mia);
     expect(colorDe(suya, { paso: 0, echado: [] })).toBeNull();
     expect(colorDe(suya, { paso: 1, echado: ['a'] })).toBe('#8d4436');
-    expect(flotan(suya, { paso: 1, echado: ['a', 'c', 'd'] })).toEqual(['carne', 'frijol', 'papa', 'papa']);
+    expect(flotan(suya, { paso: 1, echado: ['a', 'c', 'd'] })).toEqual(['chorizo', 'frijol', 'papa', 'papa']);
   });
   it('en todos los pasos de todas las recetas hay con qué dibujarla', () => {
     for (const r of [...RECETAS, deMia(mia), deMia({ ...mia, pasos: [] }), deMia({ ...mia, lleva: [], pasos: [] })]) {
@@ -278,7 +278,7 @@ describe('lo que falta comprar', () => {
   });
   it('de una receta propia se pide lo que se vende, y lo demás sin decir cuánto', () => {
     const l = loQueSePide(ponerPlato(con({ recetas: [mia] }), HOY, A, 'm1', 8), HOY, recetas);
-    expect(l.map((x) => [x.nombre, x.cuanto])).toEqual([['Papa', '2 libras'], ['Chorizo', '2'], ['Garbanzos', ''], ['Sal', expect.any(String)]]);
+    expect(l.map((x) => [x.nombre, x.cuanto])).toEqual([['Papa', '2 libras'], ['Chorizo', '2 unidades'], ['Garbanzos', ''], ['Sal', expect.any(String)]]);
   });
 });
 

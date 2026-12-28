@@ -17,6 +17,13 @@ export type Novedad = {
  */
 export const NOVEDADES: readonly [Novedad, ...Novedad[]] = [
   {
+    version: '0.29.0',
+    fecha: '2026-12-28',
+    titulo: 'Veinte recetas más',
+    modulo: 'alimentacion',
+    cosas: ['Sobrebarriga, carne desmechada, bistec, chuleta, albóndigas y más.', 'Sopas como el mondongo y el viudo, y granos como los fríjoles con garra.', 'Están en Cocina, y también salen al llenar la semana.'],
+  },
+  {
     version: '0.28.1',
     fecha: '2026-12-28',
     titulo: 'Ahora se llama La Colmena',

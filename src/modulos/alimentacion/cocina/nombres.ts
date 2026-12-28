@@ -17,11 +17,31 @@ export const NOMBRES = {
   mojarra: 'Mojarra frita',
   pericos: 'Huevos pericos',
   changua: 'Changua',
+  sudada: 'Carne sudada con papa y yuca',
+  bistec: 'Bistec a la criolla',
+  albondigas: 'Albóndigas en salsa',
+  chuleta: 'Chuleta valluna',
+  pastapollo: 'Pasta con pollo y crema',
+  molida: 'Carne molida guisada',
+  arvejas: 'Arvejas guisadas',
+  sopaarroz: 'Sopa de arroz con pollo',
+  sopaplatano: 'Sopa de plátano verde',
+  sancochores: 'Sancocho de costilla',
+  champinones: 'Pollo en salsa de champiñones',
+  apanada: 'Pechuga apanada',
+  atollado: 'Arroz atollado',
+  arrozatun: 'Arroz con atún',
+  desmechada: 'Carne desmechada',
+  sobrebarriga: 'Sobrebarriga en salsa',
+  viudo: 'Viudo de pescado',
+  frijolesgarra: 'Fríjoles con garra',
+  mondongo: 'Sopa de mondongo',
+  caldo: 'Caldo de costilla',
 } as const;
 export type IdReceta = keyof typeof NOMBRES;
 
 /** Lo que hay que dejar listo la noche antes: «Dejar los fríjoles en agua». */
-export const ANTES: Readonly<Partial<Record<string, string>>> = { frijoles: 'los fríjoles en agua' };
+export const ANTES: Readonly<Partial<Record<string, string>>> = { frijoles: 'los fríjoles en agua', frijolesgarra: 'los fríjoles en agua', arvejas: 'las arvejas en agua' };
 
 export const conMinuscula = (nombre: string) => nombre.charAt(0).toLowerCase() + nombre.slice(1);
 

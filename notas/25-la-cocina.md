@@ -22,7 +22,7 @@ Cuando entro por ahí, «atrás» y la flecha me devuelven a Inicio.
 1. **El menú.** Siete días, desde hoy. Cada plato va en una coca, y la arrastro para cambiarla de día. Si no se me ocurre
    nada, toco «Lléname la semana» y cambio lo que no me suene. Si mañana hay fríjoles, me recuerda dejarlos en
    agua, y toco «Listo» cuando ya los dejé.
-2. **Las recetas.** Doce de la app: ajiaco, fríjoles, calentado, pollo sudado, lentejas, espaguetis con carne, arroz con
+2. **Las recetas.** Treinta y dos de la app desde la 0.29.0: [veinte nuevas](36-recetas-por-tandas.md) y las doce del comienzo: ajiaco, fríjoles, calentado, pollo sudado, lentejas, espaguetis con carne, arroz con
    pollo, sancocho, crema de ahuyama, mojarra, huevos pericos y changua. Digo para cuántos y las cantidades cambian solas.
 3. **Con lo que tengo.** Marco lo que hay en mi casa y me dice qué puedo hacer, y qué le falta a cada receta.
 4. **Las mías.** Escribo la receta como la diría: «2 tazas de garbanzos», una cosa por renglón, y los pasos. Tiene los

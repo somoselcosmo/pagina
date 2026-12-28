@@ -66,7 +66,7 @@ esperar al pueblito. Las propuso Claude al terminar la 0.19.0; conviene usar la 
 
 ### 2. Más recetas
 
-**Las dos primeras tandas, de 10 cada una, ya están programadas** en la versión 0.29.0. Ya aprobé las dos ([36](36-recetas-por-tandas.md)).
+**Las dos primeras tandas, de 10 cada una, ya están programadas** en la versión 0.29.0. Ya aprobé las dos, pero la primera se volvió a escribir y falta mirarla otra vez ([36](36-recetas-por-tandas.md)).
 
 - **Hoy:** la Cocina trae 12, y el menú no usa los desayunos. Por eso los platos se repiten rápido.
 - **La idea:** hay 152 platos con sus ingredientes en [`alimentos/recetas.txt`](../alimentos/recetas.txt), pero les faltan los
