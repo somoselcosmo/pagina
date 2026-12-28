@@ -20,31 +20,63 @@ await writeFile(pagina, `<!doctype html><html lang="es"><head><meta charset="utf
 
 const { chromium } = createRequire(import.meta.url)('playwright');
 const nav = await chromium.launch();
-/** Cada foto es un celular aparte. Las largas se estiran para ver toda la pantalla de una vez. */
+/** Cada foto es un celular aparte. Las altas se estiran para ver la pantalla completa. */
+const CAFE = 'Café después de las 2';
+const toca = (n, exact = true) => (p) => p.getByRole('button', { name: n, exact }).first().tap();
+const texto = (n) => (p) => p.getByText(n, { exact: true }).first().tap();
+const nuevo = (p) => p.locator('.barra-abajo').getByText('Nuevo').tap();
+const escribe = (t) => (p) => p.locator('.h-escribir input').fill(t);
+const jardin = (p) => p.locator('.barra-abajo').getByText('Jardín').tap();
 const FOTOS = {
-  bien: ['claro', 360, 1000, []], cae: ['claro', 360, 1000, ['cafe']], noche: ['oscuro', 360, 1000, ['cafe', 'celular']],
-  corta: ['claro', 360, 740, ['cafe']], angosta: ['oscuro', 320, 1040, ['domicilios']],
+  estrena: { alto: 1010, pide: 'sin', pasos: [] },
+  nuevo: { pasos: [nuevo, texto('Para dejar')] },
+  escrito: { pasos: [nuevo, texto('Para dejar'), escribe('dejar de trasnochar'), toca('Leer 20 minutos')] },
+  pasalo: { pasos: [nuevo, escribe('no comer dulces')] },
+  ver: { alto: 1010, pasos: [toca(`Ver ${CAFE}`)] },
+  sellada: { alto: 1010, pasos: [toca('Ver Pedir comida por no cocinar')] },
+  cambiar: { pasos: [toca('Ver Celular en la cama'), toca('Cambiar')] },
+  jardin: { alto: 1010, pasos: [jardin] },
+  mes: { alto: 1010, pasos: [jardin, toca('Noviembre', false)] },
 };
-const NOMBRES = { cafe: 'Café después de las 2', celular: 'Celular en la cama', domicilios: 'Pedir comida por no cocinar' };
-await Promise.all(Object.entries(FOTOS).map(async ([k, [tema, w, h, caen]]) => {
-  const p = await (await nav.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, locale: 'es-CO', timezoneId: 'America/Bogota' })).newPage();
-  p.on('pageerror', (e) => console.log('ERROR', k, e.message));
-  p.on('console', (m) => ['error', 'warning'].includes(m.type()) && console.log('CONSOLA', k, m.text()));
+/** La lista llena, un nombre larguísimo y con el teclado abierto: solo para revisar. */
+const RAROS = {
+  iconos: { alto: 900, pide: 'iconos', pasos: [] },
+  lleno: { pasos: [nuevo, texto('Para dejar'), escribe('Trasnochar'), toca('Empezar a dejarlo'), (p) => p.waitForTimeout(500), nuevo, texto('Para dejar')] },
+  teclado: { alto: 380, pasos: [nuevo, texto('Para dejar'), escribe('Celular en la cama')] },
+  largo: { pasos: [toca(`Ver ${CAFE}`), toca('Cambiar'), (p) => p.getByLabel('Lo que estás dejando').fill('Supercalifragilisticoespialidoso y otras palabras larguísimas'), toca('Guardar'), (p) => p.waitForTimeout(500), toca('Cerrar')] },
+};
+const combinaciones = [
+  ...Object.entries(FOTOS).flatMap(([k, f]) => [[`${k}`, f, 360, 'claro'], [`${k}-noche`, f, 360, 'oscuro'], [`${k}-320`, f, 320, 'claro']]),
+  ...Object.entries(RAROS).map(([k, f]) => [`raro-${k}`, f, 320, 'claro']),
+];
+let malas = 0;
+const mal = (...x) => (malas++, console.log(...x));
+const una = async ([k, { alto = 740, pide = '', pasos }, w, tema]) => {
+  const p = await (await nav.newContext({ viewport: { width: w, height: alto }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, locale: 'es-CO', timezoneId: 'America/Bogota' })).newPage();
+  p.setDefaultTimeout(4000);
+  p.on('pageerror', (e) => mal('ERROR', k, e.message));
+  p.on('console', (m) => ['error', 'warning'].includes(m.type()) && mal('CONSOLA', k, m.text()));
   await p.clock.setFixedTime(new Date(tema === 'oscuro' ? '2026-12-27T20:10:00-05:00' : '2026-12-27T15:10:00-05:00'));
-  await p.goto(`file://${pagina}#tema=${tema}`);
-  await p.waitForTimeout(700);
-  for (const c of caen) {
-    await p.getByRole('button', { name: `Hoy caí: ${NOMBRES[c]}` }).tap();
-    await p.waitForTimeout(300);
+  await p.goto(`file://${pagina}#tema=${tema}&${pide}`);
+  await p.waitForTimeout(500);
+  for (const paso of pasos) {
+    await paso(p).catch((e) => mal('NO PUDO', k, e.message.split('\n')[0]));
+    await p.waitForTimeout(420);
   }
-  if (k === 'corta') await p.locator('.contenido').evaluate((c) => c.scrollTo(0, 0));
-  await p.waitForTimeout(caen.length && k !== 'corta' ? 7500 : 900);
-  const malos = await p.evaluate(() => [
-    ...(document.documentElement.scrollWidth > innerWidth || [...document.querySelectorAll('.contenido')].some((c) => c.scrollWidth > c.clientWidth) ? ['SE SALE'] : []),
-    ...[...document.querySelectorAll('button')].filter((b) => b.checkVisibility() && (b.offsetWidth < 43.5 || b.offsetHeight < 43.5)).map((b) => `pequeño: ${b.getAttribute('aria-label') ?? b.textContent} ${b.offsetWidth}x${b.offsetHeight}`),
-  ]);
-  if (malos.length) console.log(k, malos);
+  await p.waitForTimeout(500);
+  const malos = await p.evaluate(() => {
+    const capa = [...document.querySelectorAll('.hoja')].at(-1) ?? document;
+    const nombre = (b) => b.getAttribute('aria-label') ?? b.textContent;
+    return [
+      ...(document.documentElement.scrollWidth > innerWidth || [...document.querySelectorAll('.contenido, .hoja-cuerpo')].some((c) => c.scrollWidth > c.clientWidth + 1) ? ['se sale'] : []),
+      ...[...capa.querySelectorAll('button:not(:disabled)')].filter((b) => b.checkVisibility() && (b.offsetWidth < 43.5 || b.offsetHeight < 43.5)).map((b) => `pequeño: ${nombre(b)} ${b.offsetWidth}x${b.offsetHeight}`),
+      ...[...capa.querySelectorAll('button')].filter((b) => b.scrollWidth > b.clientWidth + 1 && !b.matches('.h-flores *')).map((b) => `cortado: ${nombre(b)}`),
+    ];
+  });
+  if (malos.length) mal(k, malos);
   await p.screenshot({ path: join(salida, `${k}.png`) });
   await p.context().close();
-}));
+};
+await Promise.all([1, 2, 3, 4].map(async () => { for (let x = combinaciones.shift(); x; x = combinaciones.shift()) await una(x); }));
 await nav.close();
+console.log(malas ? `${malas} cosas por mirar` : 'Todo bien');

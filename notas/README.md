@@ -37,7 +37,7 @@ mejoran uno a uno ([el orden](02-modulos.md#el-orden-primero-muchos-módulos)). 
 - **Me toca probarla en mi celular:** qué mirar está al final de esas notas.
 - **Mejoras anotadas para más adelante:** [el menú con lo que hay en la casa, más recetas, acomodar Inicio y la barra de abajo](modulos-finales.md#mejoras-a-lo-que-ya-existe).
 - **De últimas:** [El pueblito](modulos-finales.md).
-- **Por decidir:** [si me gusta la primera pantalla de lo que estoy dejando](07-decisiones-abiertas.md), si el carro y la moto van dentro de La
+- **Por decidir:** [si lo que estoy dejando se programa como está en el boceto](07-decisiones-abiertas.md), si el carro y la moto van dentro de La
   casa, y si conectamos la app con [Google Drive](15-proteger-mis-datos.md).
 
 > La idea: una app para el celular con una tienda de módulos adentro. Cada persona agrega
@@ -78,7 +78,7 @@ mejoran uno a uno ([el orden](02-modulos.md#el-orden-primero-muchos-módulos)). 
 | [29-inicio.md](29-inicio.md) | Inicio: lo de hoy, el panal, el orden y el botón de anotar. Qué cambió del boceto, cómo se probó y qué reviso yo |
 | [30-el-diario.md](30-el-diario.md) | El diario, dentro de Ánimo: qué es, quién lo puede ver, cómo cuida lo que escribo y qué reviso yo |
 | [31-experimentos.md](31-experimentos.md) | Experimentos: probar un cambio por dos semanas y ver qué pasó. En pausa |
-| [32-habitos-que-se-dejan.md](32-habitos-que-se-dejan.md) | Los malos hábitos, dentro de Hábitos: la cubeta con huecos, qué falta dibujar y qué falta decidir. Va en boceto |
+| [32-habitos-que-se-dejan.md](32-habitos-que-se-dejan.md) | Los malos hábitos, dentro de Hábitos: la cubeta con huecos, cada pantalla y qué falta decidir. Va en boceto |
 | [modulos-finales.md](modulos-finales.md) | Ideas que me gustan para el final, cuando ya haya muchos módulos. La primera: El pueblito. También las mejoras a lo que ya existe, los logros («Mi panal») y los Easter eggs |
 | [bitacora.md](bitacora.md) | Lo que ya se decidió, con fecha |
 

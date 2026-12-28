@@ -124,3 +124,4 @@ las otras notas hasta que las apruebe.
 | 2026-12-27 | Dije «dale, push a main»: **la 0.25.0, el diario de Ánimo, quedó en `main`** y publicada. |
 | 2026-12-27 | Pedí **Experimentos**, probar un cambio por dos semanas y ver qué pasó, y enseguida lo dejé **para después** ([31](31-experimentos.md)). **Sueño** también va después: me interesa mucho. |
 | 2026-12-27 | Pedí que Hábitos tenga también **los malos hábitos, los que se dejan:** son los huecos de la cubeta. Ya está el boceto de la primera pantalla ([32](32-habitos-que-se-dejan.md)). Falta decir si me gusta. |
+| 2026-12-27 | **Decidida la 58: me gustó la primera pantalla de lo que estoy dejando.** Ya está el boceto completo ([32](32-habitos-que-se-dejan.md)). Falta decir si se programa así. |

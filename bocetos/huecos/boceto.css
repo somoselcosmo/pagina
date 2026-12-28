@@ -19,7 +19,7 @@
 
 /* ---- En la matera ---- */
 .hu-matera { position: relative; }
-.hu-grietas { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.hu-grietas { position: absolute; z-index: 2; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; fill: none; stroke-linecap: round; stroke-linejoin: round; }
 .hu-grieta { stroke: var(--hu-grieta); stroke-width: 5; }
 .hu-sello { stroke: var(--hu-oro); stroke-width: 6.5; transition: stroke-dasharray 0.6s ease, stroke-dashoffset 0.6s ease; }
 .hu-chorro { stroke: var(--hu-agua); stroke-width: 10; stroke-dasharray: 100; animation: hu-sale 0.5s ease-in backwards; }
@@ -49,3 +49,55 @@
 .hu-cai { flex: none; text-align: center; min-width: 58px; min-height: 44px; padding: 0 14px; border-radius: 22px; box-shadow: inset 0 0 0 1.5px var(--linea-fuerte); color: var(--texto); font-size: 0.9375rem; font-weight: 800; transition: background-color 0.15s ease; }
 .hu-cai[aria-pressed='true'] { background: var(--hu-agua-suave); box-shadow: inset 0 0 0 1.5px var(--hu-agua); color: var(--hu-agua-texto); }
 @media (prefers-reduced-motion: reduce) { .hu-chorro, .hu-brillo, .hu-charco, .hu-gota { animation: none; } }
+
+/* ---- La primera vez ---- */
+.tarjeta.hu-primero { display: flex; gap: 12px; margin-top: 14px; }
+.tarjeta.hu-primero > * + * { margin-top: 0; }
+.hu-primero > .icono { flex: none; color: var(--hu-agua-texto); }
+.hu-primero h2 { font-size: 1.125rem; line-height: 1.25; }
+.hu-primero .suave { margin-top: 4px; line-height: 1.4; }
+.hu-primero-botones { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+
+/* ---- Uno nuevo ---- */
+.hu-pasalo { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 52px; margin-top: 12px; padding: 10px 14px; border-radius: 18px; background: var(--hu-agua-suave); color: var(--texto); line-height: 1.35; text-align: left; }
+.hu-pasalo .icono { flex: none; color: var(--hu-agua-texto); }
+.hu-pasalo b { color: var(--hu-agua-texto); }
+.hu-conque { margin-top: 10px; }
+.hu-conque .flor { flex: none; width: 24px; margin: -2px 0 -2px -4px; }
+.hu-otra { margin-top: 12px; }
+.hoja-cuerpo h3 + .ayuda { margin-top: -4px; }
+
+/* ---- Cómo va ---- */
+.hu-hoja .cabeza-detalle > .hu-aro { width: 50px; height: 50px; }
+.hu-sellando { padding: 12px 14px 11px; border-radius: 20px; background: var(--panel-suave); }
+.hu-larga { display: block; width: 100%; height: 40px; overflow: visible; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.hu-larga path { vector-effect: non-scaling-stroke; }
+.hu-larga .hu-grieta { stroke-width: 3; }
+.hu-larga .hu-sello { stroke-width: 5; }
+:root[data-tema='oscuro'] .hu-larga .hu-grieta { stroke: #0f0603; }
+.hu-sellando p { margin-top: 7px; font-size: 0.9375rem; line-height: 1.35; color: var(--texto-2); }
+.hu-sellando b { color: var(--texto); }
+.hu-tapa { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 60px; padding: 8px 12px 8px 14px; border-radius: 20px; box-shadow: inset 0 0 0 1.5px var(--linea-fuerte); text-align: left; }
+.hu-tapa > .flor { flex: none; width: 40px; }
+.hu-tapa-icono { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--principal-suave); color: var(--principal-texto); }
+.hu-tapa .fila-texto { flex: 1; min-width: 0; max-width: none; }
+.hu-tapa .fila-nota { margin: 0; }
+.hu-tapa > .icono { flex: none; color: var(--texto-2); }
+.boton.hu-boton { background: var(--hu-agua-suave); color: var(--hu-agua-texto); box-shadow: inset 0 0 0 1.5px var(--hu-agua); }
+.boton.hu-ya { background: var(--hu-agua-texto); color: var(--panel); box-shadow: none; }
+.hoja-pie > div > .boton:only-child { width: 100%; }
+.hu-mes-dia { color: var(--texto); }
+.hu-mes-dia:not(.cayo, .es-hoy)::before { content: ''; position: absolute; inset: auto 0 5px; width: 14px; height: 3px; margin: auto; border-radius: 2px; background: var(--hu-oro); }
+.hu-mes-dia svg { fill: var(--hu-agua-texto); }
+.hu-mes-dia.cayo { color: var(--panel); font-weight: 900; }
+.hu-mes-dia.cayo > span { margin-top: 7px; }
+.hu-mes-dia.cayo.es-hoy::before { display: none; }
+
+/* ---- El jardín ---- */
+.hu-regado { display: block; margin-top: 4px; }
+.h-repisa .hu-matera { z-index: 1; width: min(82px, 88%); margin-bottom: -2px; }
+.h-repisa .hu-matera > .matera { width: 100%; margin: 0; }
+.h-hoja-mes .hu-matera { width: min(46%, 168px); margin-inline: auto; }
+.h-hoja-mes .hu-matera > .matera { width: 100%; }
+.h-hoja-mes h3 { margin-bottom: 2px; }
+.h-lista-mes .hu-aro { width: 40px; height: 40px; }

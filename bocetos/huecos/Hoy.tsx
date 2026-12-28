@@ -16,19 +16,23 @@ import { algunos, DIAS, LETRAS, notaDe } from '../../src/modulos/habitos/textos'
 import type { Rato } from '../../src/modulos/habitos/tipos';
 import { useMarcar } from '../../src/modulos/habitos/Vuelo';
 
-import Grietas from './Grietas';
-import RenglonHueco from './Hueco';
-import { abiertosEl, type Hueco } from './huecos';
+import ConGrietas, { lasDelDia } from './Grietas';
+import RenglonHueco, { IconoHueco, PrimerHueco } from './Hueco';
+import { abiertosEl, activos, type Hueco } from './huecos';
 
 type Grupo = Rato | 'descansan';
 
 interface Props {
   huecos: readonly Hueco[];
   alCaer: (id: string, fecha: string) => void;
-  alVer: () => void;
+  alVer: (id: string) => void;
+  /** Empezar a dejar algo */
+  alDejar: () => void;
+  invita: boolean;
+  alNoInvitar: () => void;
 }
 
-export default function Hoy({ huecos, alCaer, alVer }: Props) {
+export default function Hoy({ huecos, alCaer, alVer, alDejar, invita, alNoInvitar }: Props) {
   const { datos, hoy, cambiar } = useHabitos();
   /** El día que se está mirando, si no es hoy. */
   const [otro, setOtro] = useState('');
@@ -51,7 +55,7 @@ export default function Hoy({ huecos, alCaer, alVer }: Props) {
   const [habia, setHabia] = useState({ listo, llega: false });
   if (habia.listo !== listo) setHabia({ listo, llega: listo && esHoy });
 
-  if (!datos.habitos.some((h) => !h.hasta)) return <Primero />;
+  if (!datos.habitos.some((h) => !h.hasta) && !activos(huecos).length) return <Primero />;
   const matera = (
     <Matera
       flores={materaDe(datos, fecha, hoy)}
@@ -69,7 +73,7 @@ export default function Hoy({ huecos, alCaer, alVer }: Props) {
       <section className="tarjeta h-frente" aria-label="Cómo va el día">
         <div className="h-frente-texto" ref={textos}>
           <ComoVa dia={dia} fecha={fecha} noche={noche} />
-          {huecos.length > 0 && <SeRiega cuantos={abiertosEl(huecos, fecha).length} esHoy={esHoy} />}
+          {activos(huecos).length > 0 && <SeRiega cuantos={abiertosEl(huecos, fecha).length} esHoy={esHoy} />}
           {!esHoy && (
             <button type="button" className="enlace" onClick={() => setOtro('')}>
               Volver a hoy
@@ -77,10 +81,7 @@ export default function Hoy({ huecos, alCaer, alVer }: Props) {
           )}
         </div>
         <div ref={sitio} className={vuelos.length ? 'h-llegando' : undefined}>
-          <div className="hu-matera">
-            {matera}
-            <Grietas huecos={huecos} fecha={fecha} hoy={hoy} />
-          </div>
+          <ConGrietas de={lasDelDia(huecos, fecha, hoy)}>{matera}</ConGrietas>
         </div>
         <Semana fecha={fecha} alEscoger={setOtro} huecos={huecos} />
       </section>
@@ -106,17 +107,16 @@ export default function Hoy({ huecos, alCaer, alVer }: Props) {
           </UnGrupo>
         );
       })}
-      {huecos.length > 0 && (
+      {!huecos.length && invita && <PrimerHueco alDejar={alDejar} alCerrar={alNoInvitar} />}
+      {activos(huecos).length > 0 && (
         <section className="h-grupo hu-grupo">
           <h2>
-            <Icono tamano={22}>
-              <path d="M8.2 19.3a8.2 8.2 0 1 1 7.6 0" />
-            </Icono>
+            <IconoHueco />
             Lo que estoy dejando
           </h2>
           <ul className="tarjeta h-lista">
-            {huecos.map((h) => (
-              <RenglonHueco key={h.id} h={h} fecha={fecha} hoy={hoy} alCaer={() => alCaer(h.id, fecha)} alVer={alVer} />
+            {activos(huecos).map((h) => (
+              <RenglonHueco key={h.id} h={h} fecha={fecha} hoy={hoy} alCaer={() => alCaer(h.id, fecha)} alVer={() => alVer(h.id)} />
             ))}
           </ul>
         </section>
