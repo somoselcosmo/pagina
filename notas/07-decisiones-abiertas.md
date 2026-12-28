@@ -7,7 +7,7 @@ la [bitácora](bitacora.md).
 
 | N.º | Decisión | Recomendación |
 |---|---|---|
-| ~~61~~ | ~~¿Lo que estoy dejando, en Hábitos, se programa como está en el boceto?~~ ([32](32-habitos-que-se-dejan.md)) | **Decidido:** sí. Quedó en la versión 0.26.0, en la rama |
+| ~~61~~ | ~~¿Lo que estoy dejando, en Hábitos, se programa como está en el boceto?~~ ([32](32-habitos-que-se-dejan.md)) | **Decidido:** sí. Quedó en la versión 0.26.0 |
 | ~~58~~ | ~~¿Me gusta la primera pantalla de lo que estoy dejando?~~ ([32](32-habitos-que-se-dejan.md)) | **Decidido:** sí. Dije «sigue con las otras pantallas» |
 | ~~59~~ | ~~Un día en que no anoto nada, ¿cuenta como un día sin caer?~~ ([32](32-habitos-que-se-dejan.md#lo-que-quedó-decidido)) | **Decidido:** sí. Si se me olvidó, lo corrijo |
 | ~~60~~ | ~~¿Con cuántos días queda sellada una grieta?~~ ([32](32-habitos-que-se-dejan.md#lo-que-quedó-decidido)) | **Decidido:** 30 |

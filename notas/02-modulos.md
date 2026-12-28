@@ -72,7 +72,7 @@ Así se escogió Mercado, el 24 de diciembre: une Alimentación con Finanzas.
 3. Si una idea cabe dentro de un módulo que ya existe, no se hace aparte. Se anota aquí y espera a que haya
    muchos más módulos.
 
-**Lo último programado:** [lo que estoy dejando](32-habitos-que-se-dejan.md), dentro de Hábitos. Va en la rama.
+**Lo último programado:** [lo que estoy dejando](32-habitos-que-se-dejan.md), dentro de Hábitos.
 
 **Lo que está esperando:** [Experimentos](31-experimentos.md) y **Sueño**: dije que me interesa mucho, y va después. Las recetas y el menú de la semana, que eran lo único anotado aquí, ya están
 programados dentro de Alimentación: [la Cocina](25-la-cocina.md).

@@ -1,7 +1,7 @@
 # Lo que estoy dejando, dentro de Hábitos (0.26.0)
 
 **Pedido el 27 de diciembre de 2026.** No es un módulo aparte: es una parte nueva de [Hábitos](19-habitos.md). Vi el boceto completo y dije
-«dale, prográmalo». Está **en la rama, no en `main`**: falta que yo diga «pásalo a main».
+«dale, prográmalo». Está **en `main`** desde ese mismo día.
 
 ## La idea: la cubeta con huecos
 

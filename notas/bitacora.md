@@ -126,3 +126,4 @@ las otras notas hasta que las apruebe.
 | 2026-12-27 | Pedí que Hábitos tenga también **los malos hábitos, los que se dejan:** son los huecos de la cubeta. Ya está el boceto de la primera pantalla ([32](32-habitos-que-se-dejan.md)). Falta decir si me gusta. |
 | 2026-12-27 | **Decidida la 58: me gustó la primera pantalla de lo que estoy dejando.** Ya está el boceto completo ([32](32-habitos-que-se-dejan.md)). Falta decir si se programa así. |
 | 2026-12-27 | Vi el boceto completo de lo que estoy dejando y dije **«dale, prográmalo»** (61), con sus tres reglas (59 y 60, y hasta cuatro a la vez). Programado en la versión 0.26.0, en la rama ([32](32-habitos-que-se-dejan.md)). |
+| 2026-12-27 | Dije «pásalo a main»: **la 0.26.0, lo que estoy dejando, quedó en `main`** y publicada. |
