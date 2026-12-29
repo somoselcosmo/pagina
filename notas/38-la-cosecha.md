@@ -52,6 +52,52 @@ Si un módulo no se usó, su pantalla no sale.
 - **La imagen para compartir** se puede hacer como la de la Ruana, en `src/modulos/animo/imagen.ts`.
 - Falta decidir cómo se ven más de tres frascos: Claude propone una repisa por cada tres meses.
 
+## Cómo hacerla mejor (propuesta de Claude, sin decidir)
+
+El 29 de diciembre de 2026 vi el boceto completo, me gustó mucho y pregunté si se podía hacer mejor. Claude revisó el boceto y dijo que sí.
+
+**Lo que le falta al boceto**
+
+- **Cuenta lo que ya se ve en cada módulo.** Finanzas tiene su resumen del mes, Ánimo su Ruana y cada hábito su mes.
+- **Cada pantalla habla de un solo módulo.** Lo que otras apps no tienen es que aquí todo vive junto, y eso no se usa.
+- **Sería igual todos los meses.** Las mismas seis, en el mismo orden.
+- **Termina y no pasa nada.**
+- **La imagen para compartir** dice cuántos días usé cada módulo. A quien no tiene la app no le dice nada.
+
+**Cómo quedaría: cinco pantallas, en menos de un minuto**
+
+1. **El mes tiene nombre.** La tapa dice «El mes del ajiaco». Lo propone la app, por lo que hizo distinto a ese mes, y yo lo puedo cambiar. En la
+   repisa quedan doce nombres, y eso es lo que se comparte.
+2. **Lo que lo hizo distinto.** Solo las dos o tres cosas más especiales: primeras veces, lo que más, lo que cambió. Los dibujos del boceto
+   salen cuando les toca. Lo demás queda al tocar el frasco.
+3. **La corazonada.** Cruza dos módulos: «Los días que te moviste, tu cielo estuvo más despejado. ¿Será? En febrero lo miramos». La cosecha que
+   sigue contesta: se repitió, o fue casualidad. Es la puerta a [Experimentos](31-experimentos.md).
+4. **Mi frase.** «¿Qué quieres recordar de enero?». Un renglón, si quiero. Queda pegado al frasco, y al año se vuelve a abrir solo.
+5. **La semilla.** Escojo una sola cosa para el mes que viene, y la cosecha siguiente empieza por ella. **Es Siembras, pero adentro:** ya no
+   sería algo aparte.
+
+**La corazonada necesita cuidado.** Claude lo probó con meses inventados al azar, donde nada tenía que ver con nada (12 cruces por mes):
+
+| Cómo se escoge | Qué pasa |
+|---|---|
+| Decir todo lo que cambie un 15 % | «Descubre» algo falso todos los meses |
+| Una sola corazonada, y mirar solo esa en los dos meses que siguen | De cada 100 falsas se confirman unas 5. De las que sí eran, 8 o más de cada 10 |
+
+- Por eso nunca se da por cierta el primer mes, y siempre dice que coincidió, no que una cosa causa la otra.
+- Se compara entre semana con entre semana, y fin de semana con fin de semana.
+- Con pocos datos no sale.
+
+**Las reglas del nombre:** nunca sale de la plata, el peso, el ánimo ni nada del médico, porque se ve en la repisa y se comparte.
+
+**Dos errores del boceto que hay que corregir de todas formas**
+
+- **Ánimo sale sin pedir permiso.** La regla de la app es que quien quiera ver el cielo pide permiso antes, con un interruptor que empieza
+  apagado ([17](17-la-cartelera.md)). También vale para la corazonada.
+- **La plata sale aunque la tenga escondida.** Finanzas tiene un botón para tapar las cifras, y la cosecha lo tiene que respetar.
+
+**Para programarla así:** Mi panal deja de guardar lo que se cocinó cuando sus dos celdas de platos están llenas. Para saber qué fue una primera
+vez hay que guardarlo aparte.
+
 ## Después: Siembras
 
 Es la otra mitad de la idea: poner metas propias y verlas crecer. Reemplaza lo de las doce uvas, porque pedí transformarlo en otra cosa con la
