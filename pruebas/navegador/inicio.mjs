@@ -88,7 +88,13 @@ prueba('lo escrito a lápiz sale con su hora, primero que lo demás, y se tacha'
     igual((await guardado(p, 'almanaque')).notas.find((n) => n.id === 'n2').hechas, [HOY]);
   });
 
-prueba('lo que no se resuelve ahí lleva a donde se hace, y «atrás» vuelve a Inicio', llenos, async ({ p, tocar, atras, sinHoja }) => {
+/** Restaurantes se pasa de su límite hoy, sea el día del mes que sea. */
+const pasado = (() => {
+  const d = llenos.datos;
+  const iba = d.movimientos.filter((m) => m.categoria === 'Restaurantes' && m.fecha.slice(0, 7) === HOY.slice(0, 7)).reduce((s, m) => s + m.monto, 0);
+  return { ...d, presupuestos: { ...d.presupuestos, Restaurantes: iba + 1000 }, movimientos: [...d.movimientos, { id: 'pasa', tipo: 'gasto', monto: 90000, categoria: 'Restaurantes', fecha: HOY, nota: '' }] };
+})();
+prueba('lo que no se resuelve ahí lleva a donde se hace, y «atrás» vuelve a Inicio', { ...llenos, datos: pasado }, async ({ p, tocar, atras, sinHoja }) => {
   await tocar(/^Cocinar /);
   await p.locator('.co-cocinar').waitFor();
   await atras(); // pasa por el menú de la semana
