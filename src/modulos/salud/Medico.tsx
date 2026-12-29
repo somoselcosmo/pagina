@@ -1,5 +1,5 @@
 /* Lo del médico: la cita que sigue, lo que toma, lo que ha sentido y lo de una emergencia. */
-import { useLayoutEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { fechaCercana, horaDe } from '../../base/fechas';
 import { limpiar, paraLlamar } from '../../base/formato';
 import { useContando, useDespedir } from '../../base/movimiento';
@@ -11,7 +11,7 @@ import { useConQuePagar, type Pago } from '../gastos';
 import { llevaHoy, sentir, tomar } from './cambios';
 import { CATEGORIA, pagarCita, pedirEnMercado } from './conOtros';
 import { comoSeToma, cuandoEs, cuantasQuedan, debajo, enGrande, enMayuscula, lasCitas, pedida, porPagar, seAcaba } from './consulta';
-import { useSalud } from './contexto';
+import { alLlegar, useSalud } from './contexto';
 import { salud } from './datos';
 import { conEmergencia } from './leer';
 import { Grande } from './piezas';
@@ -146,8 +146,14 @@ function Costo() {
 
 function LoQueToma() {
   const { datos, abrir } = useSalud();
+  const yo = useRef<HTMLElement>(null);
+  // Desde Inicio se llega a marcarlo: queda a la vista.
+  useEffect(() => {
+    if (alLlegar.enLoQueToma) yo.current?.scrollIntoView({ block: 'center', behavior: 'instant' });
+    delete alLlegar.enLoQueToma;
+  }, []);
   return (
-    <section className="sa-parte">
+    <section className="sa-parte" ref={yo}>
       <div className="sa-titulo">
         <h3>Lo que tomas</h3>
         <button type="button" className="enlace" onClick={() => abrir({ que: 'remedio' })}>

@@ -2,7 +2,7 @@ import { deLista } from '../../base/deshacer';
 import type { Recibe } from '../asuntos';
 import { deMoverse } from '../ejercicio';
 import { cambiarHabito, nuevoHabito, pausar, sembrar } from './cambios';
-import { planActual } from './cuentas';
+import { estadoEn, planActual } from './cuentas';
 import { floresLibres } from './flores';
 import { TODOS_LOS_DIAS, type DatosHabitos, type Habito, type Plan } from './tipos';
 
@@ -28,6 +28,9 @@ export function planDeEjercicio(d: DatosHabitos): { dias: number; habitos: numbe
   const fijos = new Set(planes.flatMap((p) => (p.veces ? [] : p.dias)));
   return { dias: Math.min(7, fijos.size + planes.reduce((t, p) => t + p.veces, 0)), habitos: planes.length };
 }
+
+/** Si ese día toca hacer ejercicio y falta. Los de «unas veces por semana» no tienen día. */
+export const tocaEjercicio = (d: DatosHabitos, fecha: string, hoy: string) => losDeEjercicio(d).some((h) => !planActual(h).veces && estadoEn(h, fecha, hoy) === 'falta');
 
 /** El mismo hábito, tantos días por semana. Los días que ya había escogido se respetan hasta donde alcance. */
 function enTantos({ dias, veces }: Pick<Plan, 'dias' | 'veces'>, n: number): Pick<Plan, 'dias' | 'veces'> {

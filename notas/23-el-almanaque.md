@@ -50,7 +50,7 @@ Es el que más mira a los demás, pero **no les cambia nada**. Si no tengo ningu
 | Finanzas | Lo que toca pagar y lo que me va a entrar | Cuánto gasté y cuánto me entró |
 | Alimentación | Desde la 0.17.0, lo que voy a cocinar y lo que hay que dejar en agua ([25](25-la-cocina.md)) | El agua, las comidas que anoté y lo que cociné |
 | Mercado | El día de mercar y cuántas cosas faltan | Dónde merqué |
-| Hábitos | | Cuántos cumplí, sin decir cuáles |
+| Hábitos | Desde la 0.32.0, los días que me toca ejercicio ([39](39-un-solo-plan-de-ejercicio.md)) | Cuántos cumplí, sin decir cuáles |
 | La casa | Lo que toca hacer | Lo que hice |
 | [La estantería](24-la-estanteria.md), desde la 0.16.0 | Lo que hay que devolver | Lo que terminé |
 | [Salud](28-salud.md), desde la 0.23.0 | Que me toca medirme, o que tengo una cita y a qué hora. No dice con quién | El ejercicio que hice |

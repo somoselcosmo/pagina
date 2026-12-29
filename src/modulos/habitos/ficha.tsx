@@ -28,7 +28,7 @@ export const ficha: Ficha<DatosHabitos, Descartados> = {
     'Cada mes siembras una matera, y la anterior queda en tu repisa',
   ],
   guarda:
-    'Tus hábitos y los días en que los cumples. Lo que quieres dejar y los días en que caes, que ningún otro módulo puede ver. Si siembras el de tomar agua y tienes Alimentación, los vasos se anotan allá, y aquí se mira y se guarda cuántos van cada día. Lo mismo con los de hacer ejercicio y Salud: quedan anotados allá, y aquí se mira qué días los hiciste. Alimentación mira cuántos días por semana piensas hacer ejercicio, para tu meta de comida, y los cambia aquí si tú lo escoges allá. Si pones el de tus gastos, mira si ese día anotaste algo en Finanzas, sin mirar cuánto. Nada de eso sale de tu celular.',
+    'Tus hábitos y los días en que los cumples. Lo que quieres dejar y los días en que caes, que ningún otro módulo puede ver. Si siembras el de tomar agua y tienes Alimentación, los vasos se anotan allá, y aquí se mira y se guarda cuántos van cada día. Lo mismo con los de hacer ejercicio y Salud: quedan anotados allá, y aquí se mira qué días los hiciste. Alimentación mira cuántos días por semana piensas hacer ejercicio, para tu meta de comida, y los cambia aquí si tú lo escoges allá. Almanaque mira qué días te toca. Si pones el de tus gastos, mira si ese día anotaste algo en Finanzas, sin mirar cuánto. Nada de eso sale de tu celular.',
   anota: 'Un hábito nuevo',
   sello: 'florecida',
 

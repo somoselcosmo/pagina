@@ -75,6 +75,13 @@ export const borrarRemedio = (d: DatosSalud, id: string): DatosSalud => ({ ...d,
 
 /** Cuántas lleva hoy. */
 export const llevaHoy = (r: Pick<Remedio, 'fecha' | 'veces'>, hoy: string) => (r.fecha === hoy ? r.veces : 0);
+/** «Si me duele», «Cuando haya alergia»: no es de todos los días. */
+const soloAVeces = (dice: string) => /^(s[oó]lo |[uú]nicamente )?(si|cuando|en caso)\b/i.test(dice.trim());
+/** De lo que se toma todos los días, cuántas van hoy y cuántas son. */
+export function loDeHoy({ remedios }: Pick<DatosSalud, 'remedios'>, hoy: string): { van: number; son: number } {
+  const diarios = remedios.filter((r) => !soloAVeces(r.dice));
+  return { van: diarios.reduce((n, r) => n + llevaHoy(r, hoy), 0), son: diarios.reduce((n, r) => n + r.alDia, 0) };
+}
 /** Se tomó una más. Si hoy ya estaban todas, devuelve la última: se marcó sin querer. */
 export const tomar = (d: DatosSalud, id: string, hoy: string): DatosSalud =>
   enRemedio(d, id, (r) => {

@@ -6,6 +6,7 @@ import { alContestar, conActividad, preguntar } from '../src/modulos/alimentacio
 import { recibe as deComida } from '../src/modulos/alimentacion/recibe';
 import type { DatosAlimentacion } from '../src/modulos/alimentacion/tipos';
 import { nuevoHabito, pausar, quitarHabito, sembrar } from '../src/modulos/habitos/cambios';
+import { comparte } from '../src/modulos/habitos/comparte';
 import { planActual } from '../src/modulos/habitos/cuentas';
 import { planDeEjercicio, recibe } from '../src/modulos/habitos/deEjercicio';
 import { leerHabitos } from '../src/modulos/habitos/leer';
@@ -29,6 +30,20 @@ describe('cuántos días de ejercicio dicen los hábitos', () => {
     expect(planDeEjercicio(con(['Hacer más ejercicio', [0, 1, 3, 4]]))).toEqual({ dias: 4, habitos: 1 });
     expect(planDeEjercicio(con(['Correr', [0, 2]], ['Ir al gimnasio', [2, 4]]))).toEqual({ dias: 3, habitos: 2 });
     expect(planDeEjercicio(con(['Correr', [0, 2, 4]], ['Nadar', [], 6]))).toEqual({ dias: 7, habitos: 2 });
+  });
+  it('dice qué días tocan, desde hoy: los hechos, los de «unas veces por semana» y los pausados no', () => {
+    const tocan = (d: DatosHabitos) => comparte.tareas!(d, HOY).map((t) => t.fecha);
+    // HOY es miércoles: martes, miércoles y viernes.
+    const d = con(['Correr', [1, 2]], ['Ir al gimnasio', [2, 4]]);
+    expect(tocan(d).slice(0, 5)).toEqual([HOY, '2027-01-01', '2027-01-05', '2027-01-06', '2027-01-08']);
+    expect(comparte.tareas!(d, HOY)[0]).toMatchObject({ nombre: 'Hacer ejercicio', soloEseDia: true });
+    // Hasta el fin del mes que sigue, aunque hoy sea el primero de uno largo.
+    expect(comparte.tareas!(d, '2027-07-01').at(-1)!.fecha > '2027-08-26').toBe(true);
+    const hecho = { ...d, habitos: d.habitos.map((h) => ({ ...h, hechos: { [HOY]: 1 } })) };
+    expect(tocan(hecho)[0]).toBe('2027-01-01');
+    expect([tocan(con(['Nadar', [], 3]))]).toEqual([[]]);
+    const p = con(['Correr', [2]]);
+    expect([tocan(pausar(p, p.habitos[0].id, HOY, true)), tocan(quitarHabito(p, p.habitos[0].id, HOY))]).toEqual([[], []]);
   });
   it('no cuentan los cortos, los de otra cosa, los pausados ni los quitados', () => {
     const otros = con(['Leer', [0, 1]]);

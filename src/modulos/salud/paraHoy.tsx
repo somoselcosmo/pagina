@@ -3,6 +3,7 @@ import { diasEntre, mayuscula, sumarDias } from '../../base/fechas';
 import { verCartelera } from '../cartelera';
 import { otraMeta } from '../comidaYEjercicio';
 import type { Pendiente } from '../ficha';
+import { loDeHoy } from './cambios';
 import { comparte, SE_CALLA } from './comparte';
 import { alLlegar } from './contexto';
 import { diaMes, proxima } from './cuentas';
@@ -10,7 +11,7 @@ import { Reloj } from './piezas';
 import { QUE } from './ques';
 import type { DatosSalud } from './tipos';
 
-/** El cronómetro si está andando, las citas de hoy y de mañana, medirse otra vez y si la meta de comida ya no cuadra. */
+/** El cronómetro si está andando, las citas de hoy y de mañana, lo que falta tomarse, medirse otra vez y si la meta de comida ya no cuadra. */
 export function paraHoy(d: DatosSalud, hoy: string, ahora: string): Pendiente<DatosSalud>[] {
   const { marcha, citas, tomas } = d;
   const l: Pendiente<DatosSalud>[] = [];
@@ -23,6 +24,11 @@ export function paraHoy(d: DatosSalud, hoy: string, ahora: string): Pendiente<Da
     if (fecha === hoy ? hora && hora < ahora : fecha !== manana) continue;
     const cuando = [...(fecha === hoy && hora ? [] : [fecha === hoy ? 'Hoy' : 'Mañana']), ...(hora ? [aLaHora(hora)] : [])].join(' ');
     l.push({ id: `cita ${id}`, que: 'Tienes una cita', dato: mayuscula(cuando), ...(fecha === hoy ? { hora } : { deManana: true }), boton: 'Ver', ir: { vista: 'medico' } });
+  }
+  // Tampoco dice qué toma.
+  const { van, son } = loDeHoy(d, hoy);
+  if (van < son) {
+    l.push({ id: 'toma', que: 'Lo que tomas hoy', dato: van ? `${van === 1 ? 'Va' : 'Van'} ${van} de ${son}` : 'Todavía no lo has marcado', boton: 'Marcar', ir: { vista: 'medico', antes: () => (alLlegar.enLoQueToma = true) } });
   }
   const medirse = proxima(tomas);
   if (medirse && medirse <= hoy && diasEntre(medirse, hoy) <= SE_CALLA) {

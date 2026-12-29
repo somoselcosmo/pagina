@@ -18,7 +18,7 @@ const QUE_PONE: Partial<Record<IdModulo, string>> = {
   finanzas: 'Lo que hay que pagar y, por detrás, cuánto gastaste',
   alimentacion: 'Lo que vas a cocinar y, por detrás, el agua y las comidas que anotaste',
   mercado: 'El día de mercar y cuántas cosas faltan',
-  habitos: 'Por detrás, cuántos cumpliste',
+  habitos: 'Los días que te toca ejercicio y, por detrás, cuántos hábitos cumpliste',
   casa: 'Lo que toca limpiar o revisar',
   estanteria: 'Lo que hay que devolver y, por detrás, lo que terminaste',
   salud: 'Cuándo te mides otra vez y, por detrás, el ejercicio que hiciste',

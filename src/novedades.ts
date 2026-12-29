@@ -21,7 +21,7 @@ export const NOVEDADES: readonly [Novedad, ...Novedad[]] = [
     fecha: '2026-12-29',
     titulo: 'Un solo plan de ejercicio',
     modulo: 'habitos',
-    cosas: ['Tus días de Hábitos y los de tu comida se comparan, y tú escoges cuál vale.', 'Si primero lo dices en Alimentación, el hábito se siembra solo.', 'En Salud ves cuántos días van de tu plan.', 'Al marcar el ejercicio puedes decir cuánto duraste.'],
+    cosas: ['Tus días de Hábitos y los de tu comida se comparan, y tú escoges cuál vale.', 'Si primero lo dices en Alimentación, el hábito se siembra solo.', 'Almanaque pone el ejercicio en los días que escogiste.', 'Inicio te recuerda lo que tomas cada día, sin decir qué es.'],
   },
   {
     version: '0.31.0',

@@ -2,7 +2,7 @@
  * El plan de ejercicio es uno solo: los días que se ponen en Hábitos y lo que se contesta en Alimentación. Se prueba
  * empezando por cualquiera de los dos, lo que se ve en Inicio y en Salud, y decir cuánto duró. Con FOTOS=carpeta deja fotos.
  */
-import { ejemploComida } from '../ejemplo.mjs';
+import { ejemploAlmanaque, ejemploComida, ejemploSalud } from '../ejemplo.mjs';
 import { alimentacionAbierta, ALIMENTOS, celda, correr, dice, enFecha, guardado, igual, paraHoy, prueba } from './ayuda.mjs';
 
 const MIERCOLES = '2026-12-30';
@@ -161,6 +161,44 @@ prueba('al marcarlo se puede decir cuánto duró, y Salud lleva los días del pl
   await p.getByRole('button', { name: 'Moverme' }).or(p.getByRole('tab', { name: 'Moverme' })).first().tap();
   await dice(p.locator('.sa-plan'), 'Tu plan es de 4 días por semana. Va 1.');
   await foto(p, 'a-salud');
+});
+
+prueba('Almanaque pone el ejercicio en sus días, y al hacerlo se va de la hoja', { ...DIA, habitos: cuatro, almanaque: { ...ejemploAlmanaque(MIERCOLES), notas: [], pegada: MIERCOLES }, ajustes: ajustes('habitos', 'almanaque') }, async ({ p, tocar, atras }) => {
+  await tocar('Abrir Almanaque');
+  const suyo = p.locator('.al-taco [data-de="habitos"]').filter({ hasText: 'Hacer ejercicio' });
+  await suyo.first().waitFor();
+  await foto(p, 'b-almanaque');
+  await tocar('Semana');
+  await foto(p, 'c-semana');
+  igual(await p.locator('li[data-de="habitos"]').count(), 4);
+  await atras();
+  await atras();
+  await tocar('Abrir Hábitos');
+  await p.locator('.h-renglon').filter({ hasText: 'Hacer más ejercicio' }).locator('.h-marca').tap();
+  await atras();
+  await tocar('Abrir Almanaque');
+  await p.locator('.al-taco').first().waitFor();
+  await p.waitForTimeout(400);
+  igual(await suyo.count(), 0);
+});
+
+prueba('Inicio recuerda lo que falta tomarse, sin decir qué es, y lleva derecho a marcarlo', { ...DIA, salud: ejemploSalud(MIERCOLES, { citas: [], marcha: null }), ajustes: ajustes('salud'), alto: 568, ancho: 320 }, async ({ p, tocar, atras }) => {
+  const fila = p.locator('.lo-de-hoy li').filter({ hasText: 'Lo que tomas hoy' });
+  await dice(fila.locator('small'), 'Va 1 de 2');
+  igual(await p.locator('.lo-de-hoy').getByText('Loratadina').count(), 0);
+  await foto(p, 'd-inicio');
+  await tocar('Marcar: Lo que tomas hoy');
+  const suyo = p.getByRole('checkbox', { name: /Loratadina/ });
+  await suyo.waitFor();
+  await p.waitForTimeout(500);
+  const c = await suyo.boundingBox();
+  igual(c.y > 0 && c.y + c.height < p.viewportSize().height - 80, true);
+  await foto(p, 'e-medico');
+  await suyo.tap();
+  await atras();
+  await p.locator('.lo-de-hoy').waitFor();
+  await p.waitForTimeout(500);
+  igual(await fila.count(), 0);
 });
 
 await correr();

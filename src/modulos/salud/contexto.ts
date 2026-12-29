@@ -53,8 +53,8 @@ export interface EnSalud {
   conOtro: (hacer: () => Promise<() => Promise<unknown>>, aviso: string) => Promise<boolean>;
 }
 
-/** Desde Inicio se pidió ver lo de la comida, que en Moverme queda abajo. */
-export const alLlegar: { enComida?: true } = {};
+/** Desde Inicio se pidió ver algo que queda más abajo: lo de la comida, en Moverme, o lo que toma, en Médico. */
+export const alLlegar: { enComida?: true; enLoQueToma?: true } = {};
 
 export const Contexto = createContext<EnSalud>(null!);
 export const useSalud = () => useContext(Contexto);

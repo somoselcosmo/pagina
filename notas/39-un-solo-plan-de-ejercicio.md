@@ -20,6 +20,9 @@ celular y que yo diga «pásalo a main».
 - **Lo real sigue mandando:** Salud compara con lo que hice en cuatro semanas ([28](28-salud.md#el-ejercicio-y-la-comida)).
   Si contesto por eso, no vuelve a preguntar por el plan. Con trabajo físico, Salud no propone otra meta.
 - **En Salud** sale cuántos días van de los que me propuse.
+- **En Almanaque** salen los días que me toca, con «Hacer ejercicio». Cuando lo marco en Hábitos, se va de la hoja. Si un día no lo
+  hago, no pasa al siguiente. Si prendo el aviso de Almanaque, también lo dice. Los hábitos de «unas veces por semana» no salen,
+  porque no tienen día.
 - **Al marcar el ejercicio** puedo decir cuánto duré. Antes el día contaba, pero sumaba 0 minutos.
 
 ## Las reglas (propuestas de Claude)
@@ -32,11 +35,22 @@ celular y que yo diga «pásalo a main».
 - Si ya tenía mi perfil de antes y no tengo un hábito de ejercicio, no se siembra solo: se siembra cuando cambie esa respuesta.
 - Alimentación solo sabe cuántos días son y con cuántos hábitos, no cuáles.
 
+## Lo que tomo, en Inicio
+
+Va en la misma versión. Antes, lo que tomo todos los días solo se veía entrando a Médico. Ahora «Lo de hoy» dice «Lo que tomas hoy.
+Va 1 de 2», y «Marcar» lleva derecho a la lista. Cuando ya está todo, se quita.
+
+- No dice qué es: Inicio lo puede ver cualquiera que esté al lado.
+- Lo que tiene escrito «si me duele» o «cuando…» no se recuerda: no es de todos los días.
+- No suena a una hora: para eso sigue siendo mejor la alarma del celular.
+
 ## Qué debo revisar
 
 1. Abrir la app: como ya tengo los dos distintos, Inicio tiene que decirlo.
 2. Si las preguntas se entienden y los números de la meta me parecen bien.
 3. Marcar el ejercicio y tocar «¿Cuánto duraste?».
+4. Si en Almanaque los días de ejercicio ayudan o estorban. Se apagan en el botón de los sellos.
+5. Si el renglón de lo que tomo sirve o cansa.
 
 Dónde está: `src/modulos/alimentacion/plan.ts`, `HojaPlan.tsx` y `src/modulos/habitos/deEjercicio.ts`. Las pruebas:
 `pruebas/plan-de-ejercicio.test.ts` y `pruebas/navegador/plan.mjs`.

@@ -194,7 +194,7 @@ describe('lo de Estantería', () => {
 });
 
 describe('lo de Salud', () => {
-  const con = (x: Partial<DatosSalud>) => ({ ...(ejemploSalud(HOY) as DatosSalud), marcha: null, citas: [], tomas: [], ...x }) as DatosSalud;
+  const con = (x: Partial<DatosSalud>) => ({ ...(ejemploSalud(HOY) as DatosSalud), marcha: null, citas: [], tomas: [], remedios: [], ...x }) as DatosSalud;
   const cita = (id: string, fecha: string, hora = '') => ({ id, fecha, hora, con: 'Medicina general', donde: '', nota: '' }) as unknown as DatosSalud['citas'][number];
   const ver = (d: DatosSalud, ahora = '10:00') => deSalud(d, HOY, ahora).map((x) => [x.que, enTexto(x.dato), x.hora ?? '', !!x.deManana]);
 
@@ -202,6 +202,18 @@ describe('lo de Salud', () => {
     expect(ver(con({ citas: [cita('a', HOY, '15:00'), cita('b', HOY, '08:00'), cita('c', HOY), cita('d', MANANA, '09:00'), cita('e', sumarDias(HOY, 2))] }))).toEqual([
       ['Tienes una cita', 'A las 3:00 p. m.', '15:00', false], ['Tienes una cita', 'Hoy', '', false], ['Tienes una cita', 'Mañana a las 9:00 a. m.', '', true],
     ]);
+  });
+  it('lo que falta tomarse hoy, sin decir qué es. Lo que no es de todos los días no cuenta', () => {
+    const uno = (id: string, x: object) => ({ id, nombre: 'Omeprazol', dice: '', alDia: 1, quedan: null, trae: 30, fecha: '', veces: 0, pedido: '', ...x }) as DatosSalud['remedios'][number];
+    const dice = (...remedios: DatosSalud['remedios']) => ver(con({ remedios })).map(([que, dato]) => [que, dato]);
+    const [falta, ya] = [uno('a', { alDia: 2 }), uno('b', { fecha: HOY, veces: 1 })];
+    expect(dice(falta)).toEqual([['Lo que tomas hoy', 'Todavía no lo has marcado']]);
+    expect(dice(falta, ya)).toEqual([['Lo que tomas hoy', 'Va 1 de 3']]);
+    expect(dice({ ...falta, fecha: HOY, veces: 1 }, ya)).toEqual([['Lo que tomas hoy', 'Van 2 de 3']]);
+    // Lo de ayer no cuenta para hoy.
+    expect(dice(uno('c', { fecha: sumarDias(HOY, -1), veces: 1 }))).toHaveLength(1);
+    expect([dice(ya), dice(uno('d', { dice: 'Si me duele' }), uno('e', { dice: 'Solo cuando haya alergia' }))]).toEqual([[], []]);
+    expect(dice(uno('f', { dice: 'Una en ayunas' }), uno('g', { dice: 'Siempre con comida' }))).toHaveLength(1);
   });
   it('sin nada para hoy no dice nada', () => {
     expect(ver(con({}))).toEqual([]);
