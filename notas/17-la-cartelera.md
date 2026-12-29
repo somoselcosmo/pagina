@@ -62,14 +62,15 @@ nuevo necesita algo más, se agrega entonces.
 La cartelera solo deja mirar. Para que al terminar la compra el gasto quede también en Finanzas, Mercado le hace un
 **encargo:** «anota este gasto». Es más delicado, porque cambia mis datos. Por eso:
 
-1. **Solo con un toque mío.** Ningún módulo encarga nada por su cuenta.
+1. **Solo con un toque mío.** Hay una excepción, que pedí yo: al decir en Alimentación cuánto ejercicio voy a hacer, el hábito
+   se siembra solo, y se puede deshacer ([39](39-un-solo-plan-de-ejercicio.md)).
 2. **Lo anota el que lo recibe.** Mercado no entra a los datos de Finanzas: ella lo escribe a su manera, y queda igual
    que si lo hubiera anotado yo.
 3. **Todo o nada.** La compra y el gasto se guardan juntos. Si algo falla, no queda ninguno.
 4. **«Deshacer» quita solo eso,** aunque yo haya anotado otras cosas mientras tanto.
 5. **Si Finanzas no está agregada,** esa opción no sale.
 
-Hoy hay cinco encargos:
+Hoy hay seis encargos:
 
 | Encargo | Quién lo pide | Quién lo recibe |
 |---|---|---|
