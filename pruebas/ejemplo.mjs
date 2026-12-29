@@ -188,6 +188,8 @@ export function ejemploComida(hoy, alimentos) {
     cuerpo: { sexo: 'hombre', nacimiento: '1994-05-17', alturaCm: 172, pesoKg: 77, actividad: 'ligero', objetivo: 'bajar', ritmo: 'despacio' },
     metaKcal: null,
     nivelVisto: '',
+    planVisto: '',
+    porSembrar: false,
     metaAguaMl: null,
     registros,
     propios: [

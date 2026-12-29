@@ -464,3 +464,8 @@
   stroke-width: 0.8;
   stroke-linecap: round;
 }
+
+/* El botón de la meta, justo encima, se puede tocar un poco más allá de sus letras. */
+.sa-plan {
+  margin-top: 18px;
+}
