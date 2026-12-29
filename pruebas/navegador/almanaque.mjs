@@ -512,7 +512,7 @@ prueba('el aviso de una vez al día: llega con la app cerrada, sin plata y sin n
     await p.evaluate(() => navigator.serviceWorker.dispatchEvent(new MessageEvent('message', { data: { ver: 'almanaque' } })));
     await seVe(p, Number(HOY.slice(8)));
     await tocar('Quién pone su sello, y el aviso');
-    await p.getByText(/despertó a \S+ por última vez hoy a las 4:00/).waitFor();
+    await p.getByText(/despertó a La Colmena por última vez hoy a las 4:00/).waitFor();
     // Se puede ver uno ya mismo. Si después se quita el permiso en los ajustes del celular, lo dice.
     await tocar('Probar el aviso');
     const seVen = () => p.evaluate(async () => (await (await navigator.serviceWorker.getRegistration()).getNotifications()).map((n) => [n.title, n.body]));
