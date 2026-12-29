@@ -1,7 +1,8 @@
 # La cosecha del mes
 
 **Boceto del 29 de diciembre de 2026, sin programar.** Pedí buscar algo que le diera más valor a la app. De las ideas de Claude me gustó
-esta, y dije «dale, la cosecha». Ese «dale» es para el boceto de la primera pantalla.
+esta, y dije «dale, la cosecha». Después de ver la primera pantalla dije «dale, sigue con las otras pantallas»: el boceto está completo.
+Falta que diga «dale, prográmalo».
 
 ## Qué es
 
@@ -20,13 +21,17 @@ En `bocetos/cosecha/`. No está conectada a la app, y todos los datos son invent
 - La tapa dice el mes. Con eso se reconocen en la repisa.
 - Arriba hay seis rayitas: son las seis pantallas.
 
-## Las otras cinco (propuesta de Claude)
+## Las otras cinco
 
-1. **Plata:** cuánto entró, cuánto salió y cuánto quedó.
-2. **Cocina:** el plato que más cociné.
-3. **Hábitos y Casa:** la mejor semana, y lo que se hizo.
-4. **Ánimo:** cómo estuvo el cielo. Solo se ve aquí, nunca en la imagen para compartir.
-5. **Cierre:** el frasco va a la repisa, y se puede compartir una imagen sin plata ni ánimo.
+Todas las cosas van paradas en la misma repisa. Se pasa con el botón, con el dedo o tocando las rayitas.
+
+1. **Plata:** cuánto entró, cuánto salió y cuánto quedó, en dos pilas de monedas y el marranito. Abajo, en qué se fue más.
+2. **Cocina:** el plato que más cociné, grande, y los dos que siguen.
+3. **Mejor semana:** una flor por día. Entre más hábitos cumplí ese día, más alta. Abajo, lo que hice en Casa.
+4. **Ánimo:** el mes tejido con las lanas de la Ruana, una raya por día. Lo que escribo en el diario no sale.
+5. **Cierre:** el frasco baja a la repisa. Desde ahí se puede compartir una imagen, que nunca lleva plata ni ánimo.
+
+En Mi panal, debajo de la celda escogida, está «Mis cosechas», con los frascos. Al tocar uno se vuelve a ver ese mes.
 
 Si un módulo no se usó, su pantalla no sale.
 
@@ -41,6 +46,11 @@ Si un módulo no se usó, su pantalla no sale.
 
 - El menú de Cocina se borra al mes: hay que guardar el resumen apenas termine, no volver a calcularlo después.
 - Los días de cada módulo ya los dice su ficha, en `panal` ([37](37-mi-panal.md)).
+
+- **Si el mes cerró en rojo,** Plata tiene que decirlo sin regañar: «Salieron $ 120.000 más de lo que entró».
+- **El valor de cada moneda** cambia según el mes, para que las pilas quepan.
+- **La imagen para compartir** se puede hacer como la de la Ruana, en `src/modulos/animo/imagen.ts`.
+- Falta decidir cómo se ven más de tres frascos: Claude propone una repisa por cada tres meses.
 
 ## Después: Siembras
 

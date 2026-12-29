@@ -143,3 +143,4 @@ las otras notas hasta que las apruebe.
 | 2026-12-28 | El PC en el que se programó de la 0.28.1 a la 0.30.0 se apagó antes de subirlas. Claude las rearmó con lo que quedó escrito en el chat. La primera tanda de recetas y el cambio de «Lléname la semana» se volvieron a escribir. |
 | 2026-12-29 | Dije «Pásalo a main»: la 0.28.1, la 0.29.0 y la 0.30.0 pasan a `main`. |
 | 2026-12-29 | Dije «dale, la cosecha»: Claude hizo el boceto de la primera pantalla de **la cosecha del mes** ([38](38-la-cosecha.md)). Falta decir si me gusta. |
+| 2026-12-29 | Dije «dale, sigue con las otras pantallas»: el boceto de la cosecha quedó completo, con las seis y la repisa en Mi panal ([38](38-la-cosecha.md)). Falta decir «dale, prográmalo». |

@@ -15,7 +15,7 @@
 
 .cosecha {
   --madera: #d9a463; --madera-2: #b67d3e; --vidrio: #7d8aa8; --aire: rgb(255 255 255 / .55); --tapa: #3158bc; --tapa-2: #264692;
-  position: fixed; inset: 0; z-index: 50; display: grid; grid-template-rows: auto auto minmax(0, 1fr) auto; overflow: hidden;
+  position: fixed; inset: 0; z-index: 50; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; overflow: hidden;
   background: var(--fondo); color: var(--texto); clip-path: circle(0 at var(--x, 50%) var(--y, 20%)); visibility: hidden;
   transition: clip-path .5s cubic-bezier(.3, .7, .2, 1), visibility 0s .5s;
 }
@@ -24,8 +24,9 @@
 
 .c-arriba { display: flex; align-items: center; gap: 10px; padding: calc(10px + var(--seguro-arriba)) 8px 0 16px; }
 .c-pasos { flex: 1; display: flex; gap: 5px; }
-.c-pasos i { flex: 1; height: 5px; border-radius: 5px; background: var(--linea-fuerte); }
-.c-pasos i:first-child { background: var(--principal-texto); }
+.c-pasos button { flex: 1; height: 30px; padding: 0; border: 0; background: none; cursor: pointer; }
+.c-pasos button::before { content: ''; display: block; height: 5px; border-radius: 5px; background: var(--linea-fuerte); transition: background .3s; }
+.c-pasos .va::before { background: var(--principal-texto); }
 .c-cerrar { display: grid; place-items: center; width: 46px; height: 46px; border: 0; background: none; color: var(--texto); cursor: pointer; }
 .c-cerrar svg { width: 24px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; }
 
@@ -38,7 +39,7 @@
 .c-mesa::before, .c-mesa::after { content: ''; position: absolute; inset-inline: 0; bottom: 0; }
 .c-mesa::before { height: 28px; background: var(--madera); }
 .c-mesa::after { height: 10px; background: var(--madera-2); }
-.c-frasco { position: relative; z-index: 1; display: block; height: 100%; width: 100%; min-height: 0; overflow: visible; }
+.c-mesa > svg { position: relative; z-index: 1; display: block; height: 100%; width: 100%; min-height: 0; overflow: visible; }
 .c-vidrio { fill: var(--aire); stroke: var(--vidrio); stroke-width: 5; }
 .c-sombra { fill: rgb(60 30 0 / .28); }
 .c-capa text { fill: #3d2200; font: 800 15.5px 'Nunito App', sans-serif; }
@@ -51,11 +52,69 @@
 .c-tapa text { fill: #fff; font: 400 21px 'Caprasimo Boceto', serif; text-anchor: middle; }
 
 .c-abajo { padding: 16px 20px calc(14px + var(--seguro-abajo)); background: var(--panel); }
-.c-abajo p { margin: 0 auto 14px; max-width: 34em; text-align: center; text-wrap: pretty; }
+.c-abajo p { min-height: 2.9em; display: grid; place-items: center; margin: 0 auto 14px; max-width: 34em; text-align: center; text-wrap: pretty; }
 .c-abajo .boton { display: block; width: 100%; max-width: 420px; margin-inline: auto; }
-.c-abajo small { display: block; min-height: 1.4em; margin-top: 8px; text-align: center; color: var(--texto-2); font-weight: 600; }
+.c-pie { display: grid; place-items: center; height: 40px; margin-top: 4px; }
+.c-abajo small { color: var(--texto-2); font-weight: 600; }
+.c-compartir { min-height: 44px; padding: 0 16px; border: 0; background: none; color: var(--principal-texto); font: 800 1rem 'Nunito App', sans-serif; cursor: pointer; }
 .c-aparece { transition: opacity .5s, translate .5s; }
 .cosecha.sirviendo .c-aparece { opacity: 0; translate: 0 8px; }
 
-@media (max-height: 640px) { .c-abajo { padding-top: 12px; } .c-abajo p { margin-bottom: 10px; font-size: .9375rem; } .c-mesa { padding-top: 6px; } .c-capa text { font-size: 18px; } .c-abajo small { margin-top: 4px; } }
-@media (prefers-reduced-motion: reduce) { .cosecha, .cosecha *, .aviso-cosecha { transition: none !important; } }
+/* Una pantalla al lado de la otra: se pasan con el dedo o con el botón. */
+.c-tira { display: flex; overflow: auto hidden; scroll-snap-type: x mandatory; scrollbar-width: none; min-height: 0; }
+.c-tira::-webkit-scrollbar { display: none; }
+.c-tira > section { flex: none; width: 100%; min-width: 0; scroll-snap-align: start; scroll-snap-stop: always; display: grid; grid-template-rows: auto minmax(0, 1fr); }
+.c-que, .c-cuanto { fill: var(--texto-2); font: 700 14.5px 'Nunito App', sans-serif; text-anchor: middle; }
+.c-cuanto { fill: var(--texto); font-weight: 900; }
+.izq { text-anchor: start; }
+.c-moneda ellipse { fill: #ffd257; stroke: #b86f0e; stroke-width: 2; }
+.c-moneda .canto { fill: #f2a42a; stroke: #b86f0e; stroke-width: 2; }
+.c-humo { fill: none; stroke: var(--linea-fuerte); stroke-width: 6; stroke-linecap: round; }
+.c-loza { fill: #fffdf6; stroke: #7d8aa8; stroke-width: 4; } .c-loza2 { fill: none; stroke: #dae2f3; stroke-width: 2; }
+.c-tallo { fill: none; stroke: #5f9a3c; stroke-width: 5; stroke-linecap: round; } .c-hoja-verde { fill: #8ccb62; stroke: #457a28; stroke-width: 2; }
+.c-num { fill: #3d2200; font: 900 27px 'Nunito App', sans-serif; text-anchor: middle; }
+.c-matera { fill: #f08a56; stroke: #8a3a12; stroke-width: 3; } .c-dia { fill: #3a1503; font: 800 17px 'Nunito App', sans-serif; text-anchor: middle; }
+.c-raya path { fill: none; stroke: rgb(60 30 10 / .2); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.c-palo { fill: var(--madera-2); } .c-fleco { fill: none; stroke: #efe4cf; stroke-width: 3; stroke-linecap: round; }
+:root[data-tema='claro'] .c-fleco { stroke: #cdb98f; }
+.c-ovillo path { fill: none; stroke: rgb(60 30 10 / .32); stroke-width: 2; stroke-linecap: round; }
+.c-puesto path { fill: none; stroke: var(--borde); stroke-width: 6; stroke-dasharray: 16 14; } .c-puesto text { fill: var(--texto-2); font: 800 48px 'Nunito App', sans-serif; text-anchor: middle; }
+.c-atras { opacity: 0; transition: opacity .4s; } .guardado .c-atras { opacity: 1; }
+#viaja { transform: var(--lejos); transition: transform .8s cubic-bezier(.5, -.15, .3, 1.1); } .guardado #viaja { transform: var(--puesto); }
+.guardado .c-atras .c-puesto:first-child { display: none; }
+#viaja .c-tapa text, .repisa .c-tapa text { font-size: 34px; transform: translateY(5px); }
+
+/* Lo de cada escena entra cuando le toca. */
+@keyframes c-cae { from { opacity: 0; transform: translateY(-70px); } }
+@keyframes c-llega { from { opacity: 0; transform: translateY(26px); } }
+@keyframes c-brota { from { opacity: 0; transform: scaleY(.1); } }
+.c-tira > section:not(.aqui) :is(.c-moneda, .c-plato, .c-flor, .c-raya) { opacity: 0; }
+.aqui .c-moneda { animation: c-cae .32s calc(var(--i) * 45ms + .15s) cubic-bezier(.5, 0, .8, .6) both; }
+.aqui .c-plato { animation: c-llega .45s calc(var(--i) * 160ms + .1s) cubic-bezier(.2, .9, .3, 1.2) both; }
+.aqui .c-flor { transform-box: fill-box; transform-origin: bottom; animation: c-brota .6s calc(var(--i) * 80ms + .1s) cubic-bezier(.2, .9, .3, 1.25) both; }
+.aqui .c-raya { animation: c-aparece .2s calc(var(--i) * 45ms + .1s) both; }
+@keyframes c-aparece { from { opacity: 0; } }
+
+/* Mi panal, con la repisa. */
+.app-panal { position: fixed; inset: 0; z-index: 20; background: var(--fondo); visibility: hidden; opacity: 0; transition: opacity .25s, visibility 0s .25s; }
+.app-panal.se-ve { visibility: visible; opacity: 1; transition-delay: 0s; }
+.mis-cosechas h2 { font-size: 1.1875rem; }
+.repisa { position: relative; } .repisa svg { display: block; width: 100%; }
+.repisa, #postal { --madera: #d9a463; --madera-2: #b67d3e; --vidrio: #7d8aa8; --aire: rgb(255 255 255 / .55); --tapa: #3158bc; --tapa-2: #264692; }
+:root[data-tema='oscuro'] .repisa { --madera: #7b5630; --madera-2: #5a3d20; --aire: rgb(255 255 255 / .06); --tapa: #4a6fd0; --tapa-2: #35559f; }
+.repisa .m1 { fill: var(--madera); } .repisa .m2 { fill: var(--madera-2); }
+#otra-vez { position: absolute; inset: 0 auto 0 0; width: 33%; border: 0; border-radius: 14px; background: none; cursor: pointer; }
+#otra-vez:focus-visible { outline: 3px solid var(--principal-texto); }
+
+/* La imagen para compartir. */
+.c-velo { position: fixed; inset: 0; z-index: 60; display: grid; grid-template-columns: minmax(0, 1fr); align-items: end; background: var(--velo); opacity: 0; visibility: hidden; transition: opacity .25s, visibility 0s .25s; }
+.c-velo.se-ve { opacity: 1; visibility: visible; transition-delay: 0s; }
+.c-hoja { padding: 20px 20px calc(10px + var(--seguro-abajo)); border-radius: 28px 28px 0 0; background: var(--panel); text-align: center; }
+#postal { display: block; width: auto; height: min(56vh, 460px); margin: auto; border-radius: 18px; }
+#postal > text { fill: #3d2200; font: 400 34px 'Caprasimo Boceto', serif; text-anchor: middle; } #postal .chica { font-size: 19px; }
+.c-hoja p { margin: 12px 0; font-weight: 600; } .c-hoja .boton { display: block; width: 100%; max-width: 420px; margin: auto; }
+
+[hidden] { display: none !important; }
+
+@media (max-height: 640px) { .c-abajo { padding-top: 12px; } .c-abajo p { margin-bottom: 10px; font-size: .9375rem; } .c-mesa { padding-top: 6px; } .c-capa text { font-size: 18px; } .c-que, .c-cuanto { font-size: 17px; } .c-pie { margin-top: 0; } }
+@media (prefers-reduced-motion: reduce) { .cosecha, .cosecha *, .aviso-cosecha, .c-velo { transition: none !important; animation: none !important; } }
