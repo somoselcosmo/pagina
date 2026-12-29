@@ -1,7 +1,7 @@
 # La cosecha del mes
 
-**Programada el 29 de diciembre de 2026, en la versión 0.31.0.** Está en la rama, no en `main`: falta probarla en el celular y que yo diga
-«pásalo a main». El primer boceto tenía seis pantallas; pregunté si se podía hacer mejor y quedó en cinco. Después dije «Dale prográmalo», con
+**Programada el 29 de diciembre de 2026, en la versión 0.31.0.** Está en `main` desde ese día: dije «pásalo a main».
+Falta probarla en mi celular. El primer boceto tenía seis pantallas; pregunté si se podía hacer mejor y quedó en cinco. Después dije «Dale prográmalo», con
 las dos que faltaban por dibujar.
 
 ## Qué es
