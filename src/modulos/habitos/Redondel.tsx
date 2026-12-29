@@ -4,7 +4,7 @@ import { IconoHabito } from './iconos';
 import type { Habito } from './tipos';
 
 interface Props {
-  h: Pick<Habito, 'nombre' | 'forma' | 'color'>;
+  h: Pick<Habito, 'nombre' | 'forma' | 'color' | 'icono'>;
   hecho: boolean;
   lleva?: number;
   meta?: number;
@@ -22,7 +22,7 @@ export default function Redondel({ h, hecho, lleva = 0, meta = 1 }: Props) {
         <circle className="h-aro-fondo" r="34" />
         {meta > 1 && parte > 0 && <circle className="h-aro-va" r="34" pathLength="100" strokeDasharray={`${parte} 100`} transform="rotate(-90)" />}
         <g className="h-aro-icono" transform="translate(-21.6 -21.6) scale(1.8)">
-          <IconoHabito nombre={h.nombre} />
+          <IconoHabito nombre={h.nombre} icono={h.icono} />
         </g>
       </g>
       <g className="h-abierta">

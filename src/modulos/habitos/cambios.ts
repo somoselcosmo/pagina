@@ -9,7 +9,7 @@ import type { DatosHabitos, Habito, Hueco, Plan, Solo } from './tipos';
 /** Cada cambio devuelve otros datos: los de antes quedan iguales, para poder deshacer. */
 
 /** Lo que se escoge al sembrar un hábito, y lo que después se puede cambiar. */
-export type LoSuyo = Pick<Habito, 'nombre' | 'rato' | 'forma' | 'color' | 'solo'> & Pick<Plan, 'dias' | 'veces' | 'meta'>;
+export type LoSuyo = Pick<Habito, 'nombre' | 'rato' | 'forma' | 'color' | 'icono' | 'solo'> & Pick<Plan, 'dias' | 'veces' | 'meta'>;
 
 const cambiarUno = (d: DatosHabitos, id: string, hacer: (h: Habito) => Habito): DatosHabitos => ({ ...d, habitos: d.habitos.map((h) => (h.id === id ? hacer(h) : h)) });
 

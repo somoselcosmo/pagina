@@ -82,6 +82,80 @@
   width: 46px;
 }
 
+/* Su dibujo: se toca para escoger otro */
+.h-su-dibujo {
+  position: relative;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+}
+
+.h-su-dibujo > span {
+  animation: brotar 0.3s cubic-bezier(0.3, 1.4, 0.5, 1);
+}
+
+.h-su-dibujo > i {
+  position: absolute;
+  right: -4px;
+  bottom: -3px;
+  display: grid;
+  place-items: center;
+  width: 23px;
+  height: 23px;
+  border-radius: 50%;
+  background: var(--principal);
+  color: var(--sobre-principal);
+}
+
+.h-nombre {
+  display: flex;
+  align-items: flex-end;
+  gap: 13px;
+}
+
+.h-nombre > .campo {
+  flex: 1;
+  min-width: 0;
+}
+
+.h-dibujos {
+  margin-top: 12px;
+  animation: aparecer 0.2s ease;
+}
+
+.h-dibujo-solo {
+  display: grid;
+}
+
+.h-dibujos > div {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(48px, 1fr));
+  gap: 4px 2px;
+  margin-top: 8px;
+}
+
+.h-dibujos > div > button {
+  display: grid;
+  place-items: center;
+  justify-self: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+}
+
+.h-dibujos > div > button:active {
+  transform: scale(0.88);
+}
+
+.h-dibujos > div > [aria-pressed='true'] {
+  background: var(--principal-suave);
+  box-shadow: inset 0 0 0 2px var(--principal-texto);
+  color: var(--principal-texto);
+}
+
 /* Los siete días */
 .h-siete {
   display: grid;

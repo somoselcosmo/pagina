@@ -15,10 +15,10 @@ import { floresLibres } from '../flores';
 import { Propuestas } from '../Hoy';
 import { Aro } from '../Huecos';
 import { activos, esElMismo, nombreDelHueco, PARA_DEJAR, pareceDejar, TOPE } from '../losHuecos';
-import Redondel from '../Redondel';
 import { cuando, deCuantas, deUnirlo, DIAS, esDeVasos, LETRAS } from '../textos';
 import { LARGO, MAX_META, TODOS_LOS_DIAS, type Habito, type Hueco } from '../tipos';
 import ConQue, { enLimpio } from './ConQue';
+import { DibujosParaEscoger, SuDibujo } from './SuDibujo';
 
 type Modo = 'sembrar' | 'dejar';
 const MODOS = [
@@ -35,6 +35,7 @@ export function HojaSembrar({ texto: yaDice = '', modo: empieza = 'sembrar', alC
   /** Lo que se escoge tocando manda sobre lo que se entendió. */
   const [escogido, setEscogido] = useState<Partial<LoSuyo>>({});
   const [flores] = useState(() => floresLibres(datos));
+  const [dibujos, setDibujos] = useState(false);
   const campo = useRef<HTMLInputElement>(null);
   const dicho = entender(texto);
   // El agua y el ejercicio quedan listos aunque el otro módulo todavía no esté: si se agrega después, ya se marcan allá.
@@ -141,9 +142,12 @@ export function HojaSembrar({ texto: yaDice = '', modo: empieza = 'sembrar', alC
           flores={flores}
           sePuedeSolo={dicho!.solo !== '' && solos.includes(dicho!.solo) ? dicho!.solo : ''}
           arriba={
-            <div aria-live="polite">
-              <p className="ayuda">Así va a quedar:</p>
-              <AsiQueda suyo={suyo} />
+            <div>
+              <div aria-live="polite">
+                <p className="ayuda">Así va a quedar:</p>
+                <AsiQueda suyo={suyo} abierto={dibujos} alTocar={() => setDibujos(!dibujos)} />
+              </div>
+              {dibujos && <DibujosParaEscoger h={suyo} alEscoger={(icono) => (setEscogido((y) => ({ ...y, icono })), setDibujos(false))} />}
             </div>
           }
         />
@@ -162,7 +166,8 @@ export function HojaCambiar({ h, alCerrar }: { h: Habito; alCerrar: () => void }
   const { datos, hoy, cambiar } = useHabitos();
   const solos = useSolos();
   const { dias, veces, meta } = planActual(h);
-  const [suyo, setSuyo] = useState<LoSuyo>({ nombre: h.nombre, rato: h.rato, forma: h.forma, color: h.color, solo: h.solo, dias, veces, meta });
+  const [dibujos, setDibujos] = useState(false);
+  const [suyo, setSuyo] = useState<LoSuyo>({ nombre: h.nombre, rato: h.rato, forma: h.forma, color: h.color, icono: h.icono, solo: h.solo, dias, veces, meta });
   const [flores] = useState(() => floresLibres(datos, h));
   const poner = (x: Partial<LoSuyo>) => setSuyo((y) => ({ ...y, ...x }));
   const podria = h.solo || entender(suyo.nombre)?.solo || '';
@@ -187,16 +192,24 @@ export function HojaCambiar({ h, alCerrar }: { h: Habito; alCerrar: () => void }
         alCambiar={poner}
         flores={flores}
         sePuedeSolo={podria && (solos.includes(podria) || h.solo) ? podria : ''}
-        arriba={<CampoTexto etiqueta="Nombre" valor={suyo.nombre} alCambiar={(nombre) => poner({ nombre })} maximo={LARGO.nombre} />}
+        arriba={
+          <div>
+            <div className="h-nombre">
+              <SuDibujo h={suyo} abierto={dibujos} alTocar={() => setDibujos(!dibujos)} />
+              <CampoTexto etiqueta="Nombre" valor={suyo.nombre} alCambiar={(nombre) => poner({ nombre })} maximo={LARGO.nombre} />
+            </div>
+            {dibujos && <DibujosParaEscoger h={suyo} alEscoger={(icono) => (poner({ icono }), setDibujos(false))} />}
+          </div>
+        }
       />
     </Hoja>
   );
 }
 
-function AsiQueda({ suyo }: { suyo: LoSuyo }) {
+function AsiQueda({ suyo, abierto, alTocar }: { suyo: LoSuyo; abierto: boolean; alTocar: () => void }) {
   return (
     <div className="h-queda">
-      <Redondel h={suyo} hecho={false} />
+      <SuDibujo h={suyo} abierto={abierto} alTocar={alTocar} />
       <span className="fila-texto">
         <span className="fila-titulo">{suyo.nombre}</span>
         <span className="fila-nota">

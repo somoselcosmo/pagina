@@ -20,7 +20,7 @@ export interface Junta {
 const elDeAqui = <T extends { id: string; nombre: string }>(l: readonly T[], x: T, sigue: (h: T) => boolean) =>
   l.find((h) => h.id === x.id) ?? l.find((h) => sigue(h) && sigue(x) && sinTildes(h.nombre) === sinTildes(x.nombre));
 
-const comoEs = (h: Habito) => JSON.stringify([h.nombre, h.rato, h.forma, h.color, h.solo, h.hasta, { ...planActual(h), desde: '' }]);
+const comoEs = (h: Habito) => JSON.stringify([h.nombre, h.rato, h.forma, h.color, h.icono, h.solo, h.hasta, { ...planActual(h), desde: '' }]);
 
 const loSuyo = (h: Hueco) => JSON.stringify([h.nombre, h.tapa, h.dejado]);
 

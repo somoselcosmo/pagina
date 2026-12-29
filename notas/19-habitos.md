@@ -64,6 +64,16 @@ Trabaja como el agua, pero con [Salud](28-salud.md).
   app lo dice.
 - **Sin Salud,** es un hábito como los demás.
 
+## El dibujo se puede escoger (0.32.1)
+
+- **Sigue saliendo solo del nombre:** «Ducharme» trae la ducha. Si no reconoce nada, trae la flor.
+- **Al sembrar o en «Cambiar» toco el dibujo** y salen todos. El que escojo manda, aunque después cambie el nombre.
+  «Automático» vuelve al del nombre.
+- **Dibujos nuevos:** frasco, tarro de crema, peinilla, máquina de afeitar y estrella. También reconoce más palabras, como
+  sérum, tónico, gotas, crema, peinarme y afeitarme.
+- **La flor es aparte:** sale al cumplirlo y en la matera, como siempre.
+- **Lo que estoy dejando** tiene sus propios dibujos, y esos no se escogen.
+
 ## Cómo decidió Claude que funcionara
 
 | Qué | Por qué |

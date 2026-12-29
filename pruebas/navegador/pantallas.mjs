@@ -720,6 +720,9 @@ async function deHabitos(t, letra) {
     await mirar(`Un hábito, otro mes (${cual})`);
     await tocar('Cambiar');
     await mirar(`Cambiar (${cual})`);
+    await tocar('Cambiar el dibujo');
+    await mirar(`Cambiar, los dibujos (${cual})`);
+    await tocar('Cambiar el dibujo');
     await tocar('Escoger días');
     await mirar(`Cambiar, los días (${cual})`);
     await tocar('Unas veces por semana');
@@ -759,6 +762,8 @@ async function deHabitos(t, letra) {
   const campo = p.getByRole('textbox', { name: 'Qué quieres hacer' });
   await campo.fill('Tomar 30 vasos de agua con Supercalifragilisticoespialidoso todos los días por la mañana');
   await mirar('Nuevo, con algo escrito');
+  await tocar('Cambiar el dibujo');
+  await mirar('Nuevo, los dibujos');
   await tocar('Sembrar');
   await t.sinHoja();
   await mirar('Hoy, con uno más');

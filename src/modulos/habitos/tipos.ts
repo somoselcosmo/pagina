@@ -1,4 +1,5 @@
 import type { ColorFlor, Forma } from '../dibujos/Flor';
+import type { Cual } from './iconos';
 
 /** A qué hora del día va. 'dia' es a cualquier hora. */
 export type Rato = 'manana' | 'dia' | 'noche';
@@ -25,6 +26,8 @@ export interface Habito {
   rato: Rato;
   forma: Forma;
   color: ColorFlor;
+  /** El dibujo que se escogió. Sin él, sale del nombre */
+  icono?: Cual;
   solo: Solo;
   /** Del más viejo al de ahora. Siempre hay por lo menos uno */
   planes: Plan[];

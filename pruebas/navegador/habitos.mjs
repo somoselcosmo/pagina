@@ -109,6 +109,41 @@ prueba('dos toques seguidos siembran uno solo, y lo que se quita se puede deshac
   await dice(frente(p), 'Hoy llevas 0 de 1 Falta Meditar.');
 });
 
+prueba('el dibujo se puede escoger: manda sobre el del nombre, y se vuelve al automático', { habitos: habitos('nada') }, async ({ p, tocar, boton, sinHoja }) => {
+  const dibujo = () => p.locator('.hoja .h-su-dibujo .h-aro-icono').innerHTML();
+  const dibujos = p.getByRole('group', { name: 'Su dibujo' });
+  await tocar('Abrir Hábitos');
+  await tocar('Nuevo');
+  await campo(p).fill('Lo que no conoce');
+  const flor = await dibujo();
+  await campo(p).fill('Echarme minoxidil');
+  const frasco = await dibujo();
+  cierto(flor !== frasco, 'no reconoció el minoxidil');
+  await campo(p).fill('Lo que no conoce');
+  await tocar('Cambiar el dibujo');
+  if (process.env.FOTOS) await p.waitForTimeout(500).then(() => p.screenshot({ path: `${process.env.FOTOS}/dibujos.png` }));
+  await dibujos.getByRole('button', { name: 'Frasco' }).tap();
+  igual(await dibujos.count(), 0);
+  igual(await dibujo(), frasco);
+  // Sigue ahí aunque cambie el nombre.
+  await campo(p).fill('Ducharme');
+  igual(await dibujo(), frasco);
+  await tocar('Sembrar');
+  await sinHoja();
+  igual((await lista(p))[0].icono, 'frasco');
+  igual(await marca(p, 'Ducharme').locator('.h-aro-icono').innerHTML(), frasco);
+  await tocar('Ver Ducharme');
+  await tocar('Cambiar');
+  await tocar('Cambiar el dibujo');
+  igual(await dibujos.getByRole('button', { name: 'Frasco' }).getAttribute('aria-pressed'), 'true');
+  if (process.env.FOTOS) await p.waitForTimeout(500).then(() => p.screenshot({ path: `${process.env.FOTOS}/cambiar.png` }));
+  await boton('Automático, según el nombre').tap();
+  cierto((await dibujo()) !== frasco, 'no volvió al del nombre');
+  await tocar('Guardar');
+  await p.waitForTimeout(150);
+  igual((await lista(p))[0].icono, undefined);
+});
+
 prueba('un toque lo marca y otro lo devuelve: la flor se abre, la matera se llena y la semana cambia', { habitos: habitos('hoy') }, async ({ p, tocar }) => {
   await tocar('Abrir Hábitos');
   await dice(frente(p), 'Hoy llevas 3 de 5 Faltan Tomar agua y Leer 20 minutos.');

@@ -8,6 +8,7 @@ import { sinCambio } from '../src/modulos/habitos/deshacer';
 import { entender } from '../src/modulos/habitos/entender';
 import { ficha } from '../src/modulos/habitos/ficha';
 import { floresLibres, laMasAlta, materaDe, materaPasada, pinturaDe } from '../src/modulos/habitos/flores';
+import { cualIcono, DIBUJOS } from '../src/modulos/habitos/iconos';
 import { juntar } from '../src/modulos/habitos/juntar';
 import { leerHabitos } from '../src/modulos/habitos/leer';
 import { activos, elMasLargo, enMes, grietasDe, grietasDelMes, losDelDia, nombreDelHueco, notaDelHueco, PARA_DEJAR, pareceDejar, sellado, seRego, sinCaer } from '../src/modulos/habitos/losHuecos';
@@ -315,6 +316,32 @@ describe('cómo se dicen', () => {
     expect(floresLibres(d, d.habitos[0])[0]).toEqual({ forma: 'corazon', color: 'rosado' });
     // Con más hábitos que flores, siempre queda alguna para la suya.
     expect(floresLibres(datos(), { forma: 'sol', color: 'azul' })[0]).toEqual({ forma: 'sol', color: 'azul' });
+  });
+});
+
+describe('el dibujo de cada hábito', () => {
+  it.each([
+    ['Echarme minoxidil', 'frasco'], ['Minoxidil en la barba', 'frasco'], ['Sérum de noche', 'frasco'], ['Tónico', 'frasco'], ['Echarme las gotas', 'frasco'],
+    ['Crema de manos', 'tarro'], ['Crema hidratante', 'tarro'], ['Peinarme', 'peinilla'], ['Cepillarme el pelo', 'peinilla'], ['Afeitarme', 'afeitar'],
+    ['Cepillarme los dientes', 'diente'], ['Ducharme', 'ducha'], ['Tomar agua', 'gota'], ['Hidratarme', 'gota'], ['Protector solar', 'sol'], ['Limpiar la casa', 'brillo'],
+    ['Cepillar al perro', 'huella'], ['Algo que no conoce', 'flor'],
+  ])('%s: %s', (nombre, dibujo) => {
+    expect(cualIcono(nombre)).toBe(dibujo);
+    expect(DIBUJOS.map(([d]) => d)).toContain(dibujo);
+  });
+  it('el que se escoge se guarda, sigue si cambia el nombre, y se puede volver al automático', () => {
+    const d = cambiarHabito(datos(uno()), 'h', suyo({ nombre: 'Lo de la noche', icono: 'frasco' }), HOY);
+    expect(leerHabitos(JSON.parse(JSON.stringify(d))).datos.habitos[0].icono).toBe('frasco');
+    expect(leerHabitos({ habitos: [{ ...uno(), icono: 'dragón' }] }).datos.habitos[0]).not.toHaveProperty('icono');
+    expect(nuevoHabito(suyo({ icono: 'frasco' }), HOY).icono).toBe('frasco');
+    expect(cambiarHabito(d, 'h', suyo({ icono: undefined }), HOY).habitos[0].icono).toBeUndefined();
+  });
+  it('deshacer una marca no se lleva el dibujo, y deshacer el dibujo no se lleva la marca', () => {
+    const antes = datos(uno([20]));
+    const marcado = tocar(antes, 'h', HOY);
+    expect(sinCambio(cambiarHabito(marcado, 'h', suyo({ icono: 'frasco' }), HOY), antes, marcado).habitos[0]).toMatchObject({ icono: 'frasco', hechos: antes.habitos[0].hechos });
+    const conFrasco = cambiarHabito(antes, 'h', suyo({ icono: 'frasco' }), HOY);
+    expect(sinCambio(tocar(conFrasco, 'h', HOY), antes, conFrasco)).toEqual(marcado);
   });
 });
 

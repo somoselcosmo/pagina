@@ -2,6 +2,7 @@ import { DatosMasNuevos } from '../../base/cajon';
 import { lista, numero, objeto, repartidorDeIds, texto } from '../../base/crudo';
 import { esFecha } from '../../base/fechas';
 import { esColorFlor, esForma } from '../dibujos/Flor';
+import { esDibujo } from './iconos';
 import { conHuecos, lugarLibre } from './losHuecos';
 import { MAX_META, SOLOS, TODOS_LOS_DIAS, type DatosHabitos, type Habito, type Hueco, type Plan, type Rato } from './tipos';
 
@@ -53,6 +54,7 @@ export function leerHabitos(crudo: unknown): { datos: DatosHabitos; descartados:
       rato: h.rato === 'manana' || h.rato === 'noche' ? (h.rato as Rato) : 'dia',
       forma: esForma(h.forma) ? h.forma : 'corazon',
       color: esColorFlor(h.color) ? h.color : 'rosado',
+      ...(esDibujo(h.icono) && { icono: h.icono }),
       solo: SOLOS.find((s) => s === h.solo) ?? '',
       planes,
       hasta: esFecha(h.hasta) ? h.hasta : '',

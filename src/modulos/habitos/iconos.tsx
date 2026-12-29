@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { sinTildes } from '../../base/formato';
 import Icono, { type NombreIcono } from '../../piezas/Icono';
 
-/** El dibujito de cada hábito sale de su nombre: no hay que escogerlo. Van sobre un cuadro de 24, como los de la app. */
+/** El dibujito de cada hábito sale de su nombre, o es el que se escoja. Van sobre un cuadro de 24, como los de la app. */
 const PROPIOS = {
   libro: <path d="M12 6.8C10 5.2 7 4.7 3.8 5v13.2c3.2-.3 6.2.2 8.2 1.8 2-1.6 5-2.1 8.2-1.8V5C17 4.7 14 5.2 12 6.8zM12 6.8V20" />,
   cama: <path d="M3.5 19v-6.2a2 2 0 0 1 2-2h13a2 2 0 0 1 2 2V19M3.5 16.2h17M5.5 10.8V7a1.8 1.8 0 0 1 1.8-1.8h9.4A1.8 1.8 0 0 1 18.5 7v3.8M9 10.8V9h6v1.8" />,
@@ -48,17 +48,66 @@ const PROPIOS = {
       <path d="M6.1 6.1l11.8 11.8" />
     </>
   ),
+  frasco: <path d="M10.3 6V4.2a1.7 1.7 0 0 1 3.4 0V6M8.8 6h6.4v2.8H8.8zM9.8 8.8v1.3c-2 .6-3.3 1.9-3.3 3.9v4.8a2 2 0 0 0 2 2h7a2 2 0 0 0 2-2V14c0-2-1.3-3.3-3.3-3.9V8.8M6.5 15.2h11" />,
+  tarro: <path d="M6 5.2h12a1 1 0 0 1 1 1V9a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V6.2a1 1 0 0 1 1-1zM6.2 10v7.4a2.4 2.4 0 0 0 2.4 2.4h6.8a2.4 2.4 0 0 0 2.4-2.4V10M9.6 14.9h4.8" />,
+  peinilla: <path d="M4.6 6.8h14.8a1.4 1.4 0 0 1 1.4 1.4V11H3.2V8.2a1.4 1.4 0 0 1 1.4-1.4zM3.9 11v6.4M7.1 11v5M10.4 11v5M13.6 11v5M16.9 11v5M20.1 11v6.4" />,
+  afeitar: <path d="M5.5 4h13a1 1 0 0 1 1 1v3a1 1 0 0 1-1 1h-13a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1zM8 6.5h8M12 9v3.2M10.3 12.2h3.4l-.5 7.3a1.2 1.2 0 0 1-2.4 0z" />,
+  estrella: <path d="M12 3.6l2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z" />,
   ducha: <path d="M4.5 20V7.2a3 3 0 0 1 6-.3M7.3 9.8a3.3 3.3 0 0 1 6.5-1.7zM11.5 13v1.5M15 11.5V13M14 16.5V18M18 14.5V16M17.5 19v1.2" />,
 } satisfies Record<string, ReactNode>;
 
-type Cual = keyof typeof PROPIOS | NombreIcono;
+/** Los que se pueden escoger, en el orden en que salen, y cómo los dice el lector de pantalla. */
+const NOMBRES = {
+  flor: 'Flor',
+  frasco: 'Frasco',
+  tarro: 'Tarro de crema',
+  pastilla: 'Pastilla',
+  ducha: 'Ducha',
+  diente: 'Diente',
+  peinilla: 'Peinilla',
+  afeitar: 'Máquina de afeitar',
+  brillo: 'Brillo',
+  gota: 'Gota de agua',
+  taza: 'Taza',
+  alimentos: 'Manzana',
+  restaurantes: 'Cubiertos',
+  peso: 'Báscula',
+  pesa: 'Pesa',
+  zapato: 'Zapato',
+  bici: 'Bicicleta',
+  loto: 'Persona meditando',
+  cama: 'Cama',
+  luna: 'Luna',
+  amanecer: 'Amanecer',
+  sol: 'Sol',
+  reloj: 'Reloj',
+  calendario: 'Calendario',
+  libro: 'Libro',
+  lapiz: 'Lápiz',
+  globo: 'Globo de hablar',
+  telefono: 'Teléfono',
+  celular: 'Celular',
+  musica: 'Música',
+  salud: 'Corazón',
+  estrella: 'Estrella',
+  metas: 'Bandera',
+  billete: 'Billete',
+  hoja: 'Mata',
+  huella: 'Huella',
+  sin: 'Prohibido',
+} satisfies Partial<Record<keyof typeof PROPIOS | NombreIcono, string>>;
+
+export type Cual = keyof typeof NOMBRES;
+export const DIBUJOS = Object.entries(NOMBRES) as [Cual, string][];
+export const esDibujo = (x: unknown): x is Cual => typeof x === 'string' && Object.hasOwn(NOMBRES, x);
 
 /** Se mira de arriba abajo: lo que se deja de hacer va primero, para que «no ver el celular» no sea un celular. */
 const POR_PALABRA: readonly (readonly [Cual, RegExp])[] = [
   ['sin', /^(?:no|dejar|evitar|cero|nada)\b|\bsin (?:azucar|dulces?|gaseosas?|fumar|alcohol|trago)|menos (?:azucar|dulces?)/],
   ['celular', /celular|pantallas?|redes|instagram|tiktok|telefono lejos/],
   ['pastilla', /pastillas?|vitaminas?|medicina|medicamentos?|remedios?|droga|suplementos?|creatina|colageno/],
-  ['gota', /\bagua\b|hidrat/],
+  ['frasco', /minoxidil|\bserums?\b|\btonicos?\b|\bgotas\b|gotero|\blocion|perfume|jarabe|\bampollas?\b/],
+  ['gota', /\bagua\b|hidrat(?!ante)/],
   ['hoja', /regar|matas?\b|plantas?|jardin|huerta/],
   ['huella', /perr|gat[oa]|mascota/],
   ['telefono', /llamar|telefono|hablar con|escribirle/],
@@ -66,6 +115,8 @@ const POR_PALABRA: readonly (readonly [Cual, RegExp])[] = [
   ['cama', /tender|\bcama\b/],
   ['luna', /dormir|acostar|sueno|siesta/],
   ['amanecer', /madrugar|levantar|despertar/],
+  ['peinilla', /pein|cepill\w* (?:el |mi )?(?:pelo|cabello)/],
+  ['afeitar', /afeit|rasur|\bbarba\b/],
   ['diente', /dientes?|dental|cepill|enjuague/],
   ['ducha', /duchar|banar|bano|ducha/],
   ['zapato', /camin|trotar|correr|pasos|andar|pasear/],
@@ -80,10 +131,12 @@ const POR_PALABRA: readonly (readonly [Cual, RegExp])[] = [
   ['alimentos', /frutas?|verduras?|ensalada|desayun|almorz|almuerzo|cenar|cena|comer|comida|saludable/],
   ['restaurantes', /cocinar|preparar/],
   ['sol', /\bsol\b|protector|bloqueador/],
-  ['brillo', /orden|limpi|lavar|barrer|trapear|aseo|recoger|loza|platos|organizar|crema|piel|cara|skincare/],
+  ['tarro', /\bcremas?\b|hidratante|humectante|pomada|mascarilla/],
+  ['brillo', /orden|limpi|lavar|barrer|trapear|aseo|recoger|loza|platos|organizar|piel|cara|skincare/],
   ['salud', /orar|rezar|misa|familia|mama|papa|hij[oa]s?|abrazar|amor/],
   ['peso', /\bpeso\b|pesarme/],
   ['calendario', /plane|agenda|semana/],
+  ['reloj', /puntual|a tiempo/],
   ['metas', /trabaj|proyecto|program|meta/],
 ];
 
@@ -117,7 +170,8 @@ export function IconoDeHueco({ nombre }: { nombre: string }) {
   return cual === 'flor' || /uñas/i.test(nombre) ? <Icono>{PROPIOS.sin}</Icono> : <IconoHabito nombre={nombre} />;
 }
 
-export function IconoHabito({ nombre }: { nombre: string }) {
-  const cual = cualIcono(nombre);
+/** El que se escogió o, si no, el que sale del nombre. */
+export function IconoHabito({ nombre, icono }: { nombre: string; icono?: Cual }) {
+  const cual = icono ?? cualIcono(nombre);
   return Object.hasOwn(PROPIOS, cual) ? <Icono>{PROPIOS[cual as keyof typeof PROPIOS]}</Icono> : <Icono nombre={cual as NombreIcono} />;
 }
