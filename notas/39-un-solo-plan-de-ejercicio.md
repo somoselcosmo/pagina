@@ -2,8 +2,8 @@
 
 **2026-12-29.** Puse «hacer más ejercicio» cuatro días en Hábitos y después, en Alimentación, el nivel más alto. Nada me
 avisó de que no cuadraban. Pedí que los días que marco en Hábitos se tengan en cuenta, y que si empiezo por Alimentación
-el hábito se cree solo, o quede guardado para cuando agregue Hábitos. Está en la rama, no en `main`: falta probarla en el
-celular y que yo diga «pásalo a main».
+el hábito se cree solo, o quede guardado para cuando agregue Hábitos. Está en `main` desde el 29 de diciembre de 2026:
+falta probarla en mi celular.
 
 ## Cómo funciona
 

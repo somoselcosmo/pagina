@@ -119,7 +119,8 @@ prueba('el cronómetro sigue aunque se salga de ahí o se cierre la app', { salu
   await dice(p.locator('.sa-vas'), /^Bici: vas en 12:\d\d$/);
   await p.clock.fastForward('13:00');
   await p.goto(url);
-  await dice(paraHoy(p), /^Bici Vas en 25:\d\d Ver$/);
+  // Lo que está pasando va de primero.
+  await dice(paraHoy(p).first(), /^Bici Vas en 25:\d\d Ver$/);
   await tocar('Ver: Bici');
   await tocar('Terminar');
   await aviso('Montaste en bici 25 minutos');
@@ -350,6 +351,8 @@ prueba('el hábito de hacer ejercicio se marca en Hábitos o en Salud, y es una 
 });
 
 prueba('Almanaque dice cuándo toca medirse, y lo que se hizo queda tachado', { ...enFecha('2027-01-26'), salud: lleno, almanaque: ejemploAlmanaque(SABADO) }, async ({ p, tocar }) => {
+  // Lo que falta tomarse va antes, y esto queda con las otras.
+  await tocar(/^Ver las otras/);
   await dice(paraHoy(p, 'Medirme'), 'Medirme otra vez Te toca hoy Medirme');
   await tocar('Abrir Almanaque');
   await p.getByText('Medirme otra vez').first().waitFor();
