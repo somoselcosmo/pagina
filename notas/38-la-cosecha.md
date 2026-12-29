@@ -57,9 +57,7 @@ Claude lo probó con meses inventados al azar, donde nada tenía que ver con nad
 
 - El menú de Cocina se borra al mes: hay que guardar el resumen apenas termine, no volver a calcularlo después.
 - Los días de cada módulo ya los dice su ficha, en `panal` ([37](37-mi-panal.md)).
-
-- **Si el mes cerró en rojo,** Plata tiene que decirlo sin regañar: «Salieron $ 120.000 más de lo que entró».
-- **El valor de cada moneda** cambia según el mes, para que las pilas quepan.
+- **Si el mes cerró en rojo,** los números tienen que decirlo sin regañar: «Salieron $ 120.000 más de lo que entró».
 - Mi panal deja de guardar lo que se cocinó cuando sus dos celdas de platos están llenas. Para saber qué fue una primera vez hay que guardarlo
   aparte.
 - **La imagen para compartir** se puede hacer como la de la Ruana, en `src/modulos/animo/imagen.ts`.
