@@ -265,6 +265,9 @@ describe('guardado', () => {
   it('lo que no sirve se descarta sin fallar', () => {
     for (const x of [null, 3, 'x', [], { frascos: 4 }, { frascos: [null, 7, { mes: '2027-13' }, { mes: 5 }], cielo: 'quizás' }]) expect(leerCosecha(x)).toEqual(NADA);
     expect(leerCosecha(JSON.parse(JSON.stringify(lleno)))).toEqual(lleno);
+    // La corazonada que miró dos meses juntos trae más de 31 días.
+    const dosMeses = conFrasco(NADA, MES, { guardado: HOY, foto: { ...unaFoto, cora: { par: 'mover-cielo', es: 'casualidad', con: [40, 33], sin: [21, 15] } } });
+    expect(leerCosecha(JSON.parse(JSON.stringify(dosMeses)))).toEqual(dosMeses);
     // Un frasco dañado sigue con lo que se escribió, y se vuelve a calcular.
     expect(leerCosecha({ frascos: [{ mes: MES, guardado: HOY, foto: 3, frase: ' Hola ', semilla: { texto: '' } }] }).frascos).toEqual([{ mes: MES, guardado: '', nombre: '', frase: 'Hola', semilla: null, foto: null, revisto: false }]);
     expect(() => leerCosecha({ version: 2 })).toThrow();

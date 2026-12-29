@@ -102,9 +102,10 @@ function leerSemilla(crudo: unknown): Semilla | null {
   return { id, texto: suyo, meta: id ? Math.max(1, entero(s.meta)) : 0, antes: id ? entero(s.antes) : 0, fue: uno(s.fue, ['flor', 'crece', 'no']) };
 }
 
+/** Hasta dos meses: la última vez se miran juntos. */
 const leerLado = (x: unknown): Lado => {
-  const dias = entero(lista(x)[0], 31);
-  return [dias, Math.min(dias, entero(lista(x)[1], 31))];
+  const dias = entero(lista(x)[0], 62);
+  return [dias, Math.min(dias, entero(lista(x)[1], 62))];
 };
 function leerCora(crudo: unknown): Corazonada | null {
   const c = objeto(crudo);
