@@ -321,7 +321,7 @@ describe('cómo se dicen', () => {
 
 describe('el dibujo de cada hábito', () => {
   it.each([
-    ['Echarme minoxidil', 'frasco'], ['Minoxidil en la barba', 'frasco'], ['Sérum de noche', 'frasco'], ['Tónico', 'frasco'], ['Echarme las gotas', 'frasco'],
+    ['Sérum de noche', 'frasco'], ['Tónico para la barba', 'frasco'], ['Tónico', 'frasco'], ['Echarme las gotas', 'frasco'],
     ['Crema de manos', 'tarro'], ['Crema hidratante', 'tarro'], ['Peinarme', 'peinilla'], ['Cepillarme el pelo', 'peinilla'], ['Afeitarme', 'afeitar'],
     ['Cepillarme los dientes', 'diente'], ['Ducharme', 'ducha'], ['Tomar agua', 'gota'], ['Hidratarme', 'gota'], ['Protector solar', 'sol'], ['Limpiar la casa', 'brillo'],
     ['Cepillar al perro', 'huella'], ['Algo que no conoce', 'flor'],

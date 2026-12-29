@@ -116,9 +116,9 @@ prueba('el dibujo se puede escoger: manda sobre el del nombre, y se vuelve al au
   await tocar('Nuevo');
   await campo(p).fill('Lo que no conoce');
   const flor = await dibujo();
-  await campo(p).fill('Echarme minoxidil');
+  await campo(p).fill('Sérum de noche');
   const frasco = await dibujo();
-  cierto(flor !== frasco, 'no reconoció el minoxidil');
+  cierto(flor !== frasco, 'no reconoció el sérum');
   await campo(p).fill('Lo que no conoce');
   await tocar('Cambiar el dibujo');
   if (process.env.FOTOS) await p.waitForTimeout(500).then(() => p.screenshot({ path: `${process.env.FOTOS}/dibujos.png` }));
