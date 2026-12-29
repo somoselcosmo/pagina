@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Boceto de la cosecha del mes</title>
-<meta name="claude:search" content="Boceto para celular de la cosecha del mes de La Colmena, con datos inventados. Un resumen mensual de seis pantallas, tipo resumen del año: el frasco de miel por capas, la plata, lo que más se cocinó, la mejor semana de hábitos, el ánimo tejido día por día y la repisa donde se guardan los frascos en Mi panal.">
+<meta name="claude:search" content="Boceto para celular de la cosecha del mes de La Colmena, con datos inventados. Cinco pantallas: el frasco de miel con el nombre del mes, lo que lo hizo distinto, una corazonada que cruza dos módulos, una frase para recordar y la semilla del mes siguiente. Al final el frasco queda en una repisa. Resumen mensual con metas.">
 <link rel="stylesheet" href="app.css">
 <link rel="stylesheet" href="cosecha.css">
 </head>
@@ -21,27 +21,21 @@
     <button type="button" class="c-cerrar" id="cerrar" aria-label="Cerrar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
   </div>
   <div class="c-tira" id="tira">
-    <section><div class="c-titulo"><h2>Tu cosecha de enero</h2><p class="c-aparece">Anotaste algo 29 de los 31 días</p></div><div class="c-mesa"><svg id="frasco" role="img" aria-label="Un frasco de miel por capas: Hábitos 29 días, Finanzas 21, Alimentación 17, Casa 12 y Estantería 10"></svg></div></section>
-    <section><div class="c-titulo"><h2>Te quedaron $ 660.000</h2><p>De lo que entró en enero</p></div><div class="c-mesa"><svg id="plata" role="img" aria-label="Entraron 3.200.000, salieron 2.540.000 y quedaron 660.000 pesos"></svg></div></section>
-    <section><div class="c-titulo"><h2>Enero supo a ajiaco</h2><p>Lo cocinaste 4 veces</p></div><div class="c-mesa"><svg id="cocina" role="img" aria-label="Ajiaco, 4 veces. Mojarra, 3. Bistec, 2"></svg></div></section>
-    <section><div class="c-titulo"><h2>Tu mejor semana</h2><p>Del 11 al 17: cumpliste 31 de 35 hábitos</p></div><div class="c-mesa"><svg id="semana" role="img" aria-label="Hábitos cumplidos: lunes 4, martes 5, miércoles 5, jueves 3, viernes 5, sábado 4 y domingo 5"></svg></div></section>
-    <section><div class="c-titulo"><h2>Así se tejió tu ánimo</h2><p>Cada raya es un día</p></div><div class="c-mesa"><svg id="animo" role="img" aria-label="Sol con viento 11 días, despejado 9 y nublado 5"></svg></div></section>
-    <section><div class="c-titulo"><h2 id="fin-titulo">Tu primer frasco</h2><p id="fin-dice">El de febrero ya se está llenando</p></div><div class="c-mesa"><svg id="fin" role="img" aria-label="La repisa, con puesto para enero, febrero y marzo"></svg></div></section>
+    <section><div class="c-titulo c-aparece"><h2 id="t-nombre"></h2><p>Fue lo que más cocinaste: 4 veces</p></div><div class="c-mesa"><svg id="frasco" aria-hidden="true"></svg><button type="button" class="c-toca" id="ver-numeros" aria-label="Ver los números de enero"></button></div></section>
+    <section><div class="c-titulo"><h2>Lo que hizo distinto a enero</h2></div><div class="c-mesa"><svg id="distinto" role="img" aria-label="Tu primer libro, La vorágine. Tu mejor semana, del 11 al 17. Primera vez que cocinas ajiaco"></svg></div></section>
+    <section><div class="c-titulo"><h2 id="t-cora"></h2><p id="d-cora"></p></div><div class="c-mesa"><svg id="cora" role="img"></svg></div></section>
+    <section><div class="c-titulo"><h2>¿Qué quieres recordar de enero?</h2></div><div class="c-mesa"><svg id="recuerdo" aria-hidden="true"></svg></div></section>
+    <section><div class="c-titulo"><h2 id="t-fin"></h2><p id="d-fin"></p></div><div class="c-mesa"><svg id="fin" aria-hidden="true"></svg></div></section>
   </div>
   <div class="c-abajo">
     <p id="nota" aria-live="polite"></p>
+    <label class="c-campo" id="campo-frase" hidden><span>Tu frase de enero, si quieres</span><input id="frase" type="text" maxlength="70" autocomplete="off" enterkeyhint="done" placeholder="El día que…"></label>
+    <div class="c-semillas" id="semillas" role="group" aria-label="Qué siembras" hidden></div>
     <button type="button" class="boton" id="seguir"></button>
-    <div class="c-pie"><small id="dice">Boceto, con datos inventados</small><button type="button" class="c-compartir" id="compartir" hidden>Compartir una imagen</button></div>
+    <div class="c-pie"><small id="dice">Boceto, con datos inventados</small><button type="button" class="c-enlace" id="otro" hidden></button></div>
   </div>
 </div>
-<div class="c-velo" id="velo" role="dialog" aria-modal="true" aria-label="La imagen para compartir" inert>
-  <div class="c-hoja">
-    <svg id="postal" viewBox="0 0 300 375" role="img" aria-label="Un frasco de miel de enero, sobre fondo amarillo"></svg>
-    <p id="postal-dice">Así se vería. No lleva plata ni ánimo.</p>
-    <button type="button" class="boton" id="enviar">Compartir</button>
-    <button type="button" class="c-compartir" id="no-enviar">Volver</button>
-  </div>
-</div>
+<div class="c-velo" id="velo" role="dialog" aria-modal="true" inert><div class="c-hoja" id="hoja"></div></div>
 <script src="dibujos.js"></script>
 <script src="cosecha.js"></script>
 </body>
