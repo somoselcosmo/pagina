@@ -820,7 +820,7 @@ async function deAnimo(t, letra) {
   await ir('Diario');
   await mirar('El diario');
   await tocar('Dame una pregunta');
-  await p.getByLabel('Lo que quieras contar').fill(`Con mi hermano en el cerro. ${'Supercalifragilisticoespialidosamentedeliciosoconquesoyarroz. '.repeat(6)}`);
+  await p.locator('.ad-parte textarea').last().fill(`Con mi hermano en el cerro. ${'Supercalifragilisticoespialidosamentedeliciosoconquesoyarroz. '.repeat(6)}`);
   await p.getByText('Guardado', { exact: true }).waitFor();
   await mirar('El diario, con una pregunta y algo escrito');
   await tocar('Guardar frase');

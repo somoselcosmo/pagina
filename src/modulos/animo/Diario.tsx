@@ -1,10 +1,11 @@
 import { useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
+import { flushSync } from 'react-dom';
 import { diasEntre, fechaDe, nombreDia, sumarDias } from '../../base/fechas';
 import { useSeDuerme } from '../../base/dormir';
 import Icono from '../../piezas/Icono';
 import { climaDe, CLIMAS, escena, esDuro, lanaDe } from './climas';
 import { useAnimo } from './contexto';
-import { porDia, PREGUNTAS } from './delDiario';
+import { conPregunta, enUno, partes, porDia, PREGUNTAS, sinPreguntas, type Parte } from './delDiario';
 import { EN_REPOSO } from './Hoy';
 import Paisaje from './Paisaje';
 import { hilera, Puntos } from './Tejido';
@@ -71,11 +72,84 @@ export default function Diario({ dia, alIr, alVerTodas }: Props) {
 function Hoja({ dia, marcas, estrena }: { dia: string; marcas: readonly Marca[]; estrena: boolean }) {
   const { datos, hoy, abrir } = useAnimo();
   const { texto, quedo, alEmpezar, alEscribir } = useLoEscrito(dia, datos.escritos.find((e) => e.id === dia)?.texto ?? '');
-  const [pregunta, setPregunta] = useState(-1);
   const [empezo] = useState(estrena);
-  const campo = useRef<HTMLTextAreaElement>(null);
+  const papeles = useRef<HTMLDivElement>(null);
   const ultima = marcas.at(-1);
-  const preguntas = PREGUNTAS[ultima && esDuro(ultima) ? 'duro' : 'normal'];
+  const suyas = partes(texto);
+  const otra = texto.length < LARGO.hoja - 100 ? conPregunta(texto, PREGUNTAS[ultima && esDuro(ultima) ? 'duro' : 'normal']) : null;
+  const preguntar = () => {
+    // Queda puesta antes de seguir: el teclado solo se abre si el cursor llega con el mismo toque.
+    flushSync(() => alEscribir(otra!));
+    papeles.current!.querySelector<HTMLTextAreaElement>('.ad-parte:last-child textarea')!.focus();
+  };
+
+  return (
+    <>
+      <main className="contenido ad-hoja">
+        <h2>{nombreDia(dia)}</h2>
+        {empezo && <p className="suave ad-estrena">Una hoja por cada día. Lo que marques con la cometa también sale aquí. Se guarda sola, y ningún otro módulo la ve.</p>}
+        {marcas.length > 0 && (
+          <ul className="ad-marcas">
+            {marcas.map((m) => {
+              const { nombre } = CLIMAS[climaDe(m)];
+              return (
+                <li key={m.id} style={{ '--lana': lanaDe(m) } as CSSProperties}>
+                  <button type="button" onClick={() => abrir({ que: 'marca', fecha: dia, id: m.id })}>
+                    <b>{nombre}</b> {m.hora && <span>{horaDe(m.hora)}</span>}
+                    {m.texto && <em>{m.texto}</em>}
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        )}
+        <div ref={papeles}>
+          {suyas.map((p, i) => (
+            <Papel
+              key={i}
+              {...p}
+              deUltimo={i === suyas.length - 1}
+              nada={p.pregunta ? 'Escribe aquí' : dia === hoy ? 'Cuenta lo que quieras de hoy' : '¿Qué recuerdas de este día?'}
+              cabe={Math.max(0, LARGO.hoja - texto.length) + p.texto.length}
+              alEmpezar={alEmpezar}
+              alEscribir={(t) => alEscribir(enUno(suyas.with(i, { ...p, texto: t })))}
+            />
+          ))}
+        </div>
+        <p className="suave ad-guardado" role="status">
+          {texto.length >= LARGO.hoja ? 'La hoja se llenó.' : quedo && 'Guardado'}
+        </p>
+      </main>
+      <div className="ad-pie">
+        {otra && (
+          <button type="button" className="enlace" onClick={preguntar}>
+            {suyas.at(-1)!.pregunta ? 'Otra pregunta' : 'Dame una pregunta'}
+          </button>
+        )}
+        {sinPreguntas(texto).trim() && (
+          <button type="button" className="enlace" onClick={() => abrir({ que: 'frase', fecha: dia, texto })}>
+            <Icono nombre="paraguas" tamano={18} />
+            Guardar frase
+          </button>
+        )}
+      </div>
+    </>
+  );
+}
+
+interface PropsPapel extends Parte {
+  /** Es donde se sigue escribiendo: tiene más sitio */
+  deUltimo: boolean;
+  /** Lo que se lee si está en blanco */
+  nada: string;
+  /** Cuántas letras caben */
+  cabe: number;
+  alEmpezar: () => void;
+  alEscribir: (texto: string) => void;
+}
+/** Donde se escribe. Si es la respuesta a una pregunta, la lleva encima. */
+function Papel({ pregunta, texto, deUltimo, nada, cabe, alEmpezar, alEscribir }: PropsPapel) {
+  const campo = useRef<HTMLTextAreaElement>(null);
 
   // El papel crece con lo escrito: no hay una cajita que se corra por dentro. Lo que se está leyendo no se mueve.
   useLayoutEffect(() => {
@@ -100,69 +174,16 @@ function Hoja({ dia, marcas, estrena }: { dia: string; marcas: readonly Marca[];
     });
     mide.observe(c);
     return () => mide.disconnect();
-  }, [texto]);
+  }, [texto, deUltimo]);
 
   return (
-    <>
-      <main className="contenido ad-hoja">
-        <h2>{nombreDia(dia)}</h2>
-        {empezo && <p className="suave ad-estrena">Una hoja por cada día. Lo que marques con la cometa también sale aquí. Se guarda sola, y ningún otro módulo la ve.</p>}
-        {marcas.length > 0 && (
-          <ul className="ad-marcas">
-            {marcas.map((m) => {
-              const { nombre } = CLIMAS[climaDe(m)];
-              return (
-                <li key={m.id} style={{ '--lana': lanaDe(m) } as CSSProperties}>
-                  <button type="button" onClick={() => abrir({ que: 'marca', fecha: dia, id: m.id })}>
-                    <b>{nombre}</b> {m.hora && <span>{horaDe(m.hora)}</span>}
-                    {m.texto && <em>{m.texto}</em>}
-                  </button>
-                </li>
-              );
-            })}
-          </ul>
-        )}
-        {pregunta >= 0 && (
-          <p className="ad-pregunta" key={pregunta} aria-live="polite">
-            {preguntas[pregunta % preguntas.length]}
-          </p>
-        )}
-        <textarea
-          ref={campo}
-          aria-label="Lo que quieras contar"
-          value={texto}
-          maxLength={LARGO.hoja}
-          placeholder={pregunta >= 0 ? 'Escribe aquí' : dia === hoy ? 'Cuenta lo que quieras de hoy' : '¿Qué recuerdas de este día?'}
-          enterKeyHint="enter"
-          onFocus={alEmpezar}
-          onChange={(e) => alEscribir(e.target.value)}
-        />
-        <p className="suave ad-guardado" role="status">
-          {texto.length >= LARGO.hoja ? 'La hoja se llenó.' : quedo && 'Guardado'}
+    <div className="ad-parte">
+      {pregunta && (
+        <p className="ad-pregunta" key={pregunta} aria-live="polite">
+          {pregunta}
         </p>
-      </main>
-      <div className="ad-pie">
-        <button
-          type="button"
-          className="enlace"
-          onClick={() => {
-            setPregunta((n) => n + 1);
-            const c = campo.current!;
-            if (document.activeElement === c) return;
-            c.focus();
-            // Se sigue donde se iba, no al principio.
-            c.setSelectionRange(texto.length, texto.length);
-          }}
-        >
-          {pregunta < 0 ? 'Dame una pregunta' : 'Otra pregunta'}
-        </button>
-        {texto.trim() && (
-          <button type="button" className="enlace" onClick={() => abrir({ que: 'frase', fecha: dia, texto })}>
-            <Icono nombre="paraguas" tamano={18} />
-            Guardar frase
-          </button>
-        )}
-      </div>
-    </>
+      )}
+      <textarea ref={campo} aria-label={pregunta || 'Lo que quieras contar'} value={texto} maxLength={cabe} placeholder={nada} enterKeyHint="enter" onFocus={alEmpezar} onChange={(e) => alEscribir(e.target.value)} />
+    </div>
   );
 }

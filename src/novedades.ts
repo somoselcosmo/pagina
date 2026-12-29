@@ -17,6 +17,13 @@ export type Novedad = {
  */
 export const NOVEDADES: readonly [Novedad, ...Novedad[]] = [
   {
+    version: '0.32.1',
+    fecha: '2026-12-29',
+    titulo: 'Arreglos pequeños',
+    modulo: 'animo',
+    cosas: ['En el diario, la pregunta se queda guardada con tu respuesta.', 'Si pides otra, va debajo: caben varias en la misma hoja.'],
+  },
+  {
     version: '0.32.0',
     fecha: '2026-12-29',
     titulo: 'Un solo plan de ejercicio',

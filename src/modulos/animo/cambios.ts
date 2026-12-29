@@ -1,4 +1,5 @@
 import { poner, quitar } from '../../base/listas';
+import { enLimpio } from './delDiario';
 import { conEscritos, enOrden } from './orden';
 import type { Cosa, DatosAnimo, Marca, Punto } from './tipos';
 
@@ -25,7 +26,7 @@ export const sacarDelParaguas = (d: DatosAnimo, id: string): DatosAnimo =>
 export const correrCortina = (d: DatosAnimo, cortina: boolean): DatosAnimo => ({ ...d, cortina });
 
 /** La hoja de ese día queda diciendo esto. Tal cual, con sus espacios: se guarda mientras se escribe. Sin nada, se quita. */
-export const escribir = (d: DatosAnimo, fecha: string, texto: string): DatosAnimo => ({
-  ...d,
-  ...conEscritos(texto.trim() ? poner(d.escritos, { id: fecha, texto }) : quitar(d.escritos, fecha)),
-});
+export function escribir(d: DatosAnimo, fecha: string, hoja: string): DatosAnimo {
+  const texto = enLimpio(hoja);
+  return { ...d, ...conEscritos(texto ? poner(d.escritos, { id: fecha, texto }) : quitar(d.escritos, fecha)) };
+}

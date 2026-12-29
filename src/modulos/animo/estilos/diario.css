@@ -134,6 +134,19 @@
   text-wrap: balance;
 }
 
+/* Entre una respuesta y la pregunta que sigue. */
+.ad-parte + .ad-parte {
+  margin-top: 22px;
+}
+
+.ad-parte:not(:last-child) textarea {
+  min-height: 1.6em;
+}
+
+.ad-lista strong {
+  color: var(--principal-texto);
+}
+
 .ad-hoja textarea {
   display: block;
   width: 100%;

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useAviso, useGuardar } from '../../piezas/avisos';
 import { escribir } from './cambios';
 import { animo } from './datos';
+import { enLimpio } from './delDiario';
 
 /** Lo que se espera después de la última letra: guardar en cada una gastaría batería. */
 const ESPERA_MS = 500;
@@ -28,23 +29,23 @@ export function useLoEscrito(fecha: string, guardado: string) {
     let borro = false;
     const bien = await guardar(() =>
       animo.cambiar((d) => {
-        borro = !dice.trim() && d.escritos.some((e) => e.id === fecha);
+        borro = !enLimpio(dice) && d.escritos.some((e) => e.id === fecha);
         return escribir(d, fecha, dice);
       }),
     );
     // Si entretanto se escribió más, eso sigue por guardar.
     if (!bien || porGuardar.get(fecha) !== dice) return;
     porGuardar.delete(fecha);
-    setQuedo(!!dice.trim());
+    setQuedo(!!enLimpio(dice));
     const era = habia.current;
     if (borro && era.trim()) {
       avisar({ texto: 'La hoja quedó en blanco', deshacer: () => animo.cambiar((d) => (d.escritos.some((e) => e.id === fecha) ? d : escribir(d, fecha, era))) });
     }
   }, [fecha, guardar, avisar]);
 
-  // Lo que cambia por otro lado, como «Deshacer» u otra pestaña, también se ve aquí.
+  // Lo que cambia por otro lado, como «Deshacer» u otra pestaña, también se ve aquí. Una pregunta sin contestar no se guarda, pero sigue a la vista.
   useEffect(() => {
-    if (!porGuardar.has(fecha)) setTexto(guardado);
+    if (!porGuardar.has(fecha)) setTexto((t) => (enLimpio(t) === guardado ? t : guardado));
   }, [fecha, guardado]);
 
   useEffect(() => {

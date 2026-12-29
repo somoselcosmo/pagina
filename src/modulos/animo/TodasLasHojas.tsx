@@ -1,13 +1,21 @@
-import { useMemo, type CSSProperties, type ReactNode } from 'react';
+import { Fragment, useMemo, type CSSProperties, type ReactNode } from 'react';
 import { diaSemana, diasDelMes, fechaCorta, nombreDia, nombreMes, sumarMeses } from '../../base/fechas';
 import { limpiar } from '../../base/formato';
 import Icono from '../../piezas/Icono';
 import { useAnimo } from './contexto';
-import { buscar, enCuantos, porDia } from './delDiario';
+import { buscar, enCuantos, partes, porDia } from './delDiario';
 import { hilera, Puntos } from './Tejido';
 
 /** Más no se alcanzan a mirar: es mejor escribir otra palabra. */
 const TOPE = 100;
+
+/** El comienzo de la hoja. Lo que se contestó va con su pregunta. */
+const conSusPreguntas = (texto: string) =>
+  partes(texto.slice(0, 240)).map(({ pregunta, texto: t }, i) => (
+    <Fragment key={i}>
+      {pregunta && <strong>{pregunta}</strong>} {t}{' '}
+    </Fragment>
+  ));
 
 export interface Busca {
   texto: string;
@@ -114,7 +122,7 @@ export default function TodasLasHojas({ busca, alBuscar, alAbrir, alVolver }: Pr
               })}
             </div>
             {delMes.length ? (
-              <ul className="ad-lista">{delMes.map((e) => fila(e.id, nombreDia(e.id).replace(/ de .*/, ''), e.texto.slice(0, 240)))}</ul>
+              <ul className="ad-lista">{delMes.map((e) => fila(e.id, nombreDia(e.id).replace(/ de .*/, ''), conSusPreguntas(e.texto)))}</ul>
             ) : (
               <p className="suave ad-cuantas">{datos.escritos.length ? 'Este mes no escribiste. Toca un día si quieres contar algo.' : 'Cuando escribas, tus hojas quedan aquí. Toca un día para empezar.'}</p>
             )}

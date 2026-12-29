@@ -562,20 +562,55 @@ prueba('el diario: una frase pasa al paraguas solo si se escoge', { ...enFecha(V
   await dice(hoja(p).locator('.a-hizo-bien .suave'), 'Lo guardaste el 24 de diciembre');
 });
 
-prueba('el diario: las preguntas ayudan a empezar, y en un día duro son otras', { ...enFecha(VIERNES), animo: con(marcaDe('a', '2026-12-24', 'tormenta')) }, async ({ p, tocar }) => {
+prueba('el diario: la pregunta se queda con su respuesta, y en un día duro son otras', { ...enFecha(VIERNES), ancho: 320, alto: 568, tema: 'dark', animo: con(marcaDe('a', '2026-12-24', 'tormenta')) }, async ({ p, tocar, atras }) => {
+  const [mar, quien, distinto] = ['¿Qué quieres recordar de este día dentro de un año?', '¿Con quién hablaste, y de qué?', '¿Qué salió distinto a lo que esperabas?'];
+  const foto = (n) => process.env.FOTOS && p.waitForTimeout(400).then(() => p.screenshot({ path: `${process.env.FOTOS}/${n}.png` }));
+  const activo = () => p.evaluate(() => document.activeElement.getAttribute('aria-label'));
   await tocar('Abrir Ánimo');
   await tocar('Diario');
   await tocar('Dame una pregunta');
-  await dice(p.locator('.ad-pregunta'), '¿Qué quieres recordar de este día dentro de un año?');
-  cierto(await papel(p).evaluate((c) => c === document.activeElement), 'no quedó listo para escribir');
-  await p.keyboard.type('El mar');
-  await quedo(p);
-  await papel(p).evaluate((c) => (c.setSelectionRange(0, 0), c.blur()));
+  await dice(p.locator('.ad-pregunta'), mar);
+  igual(await activo(), mar, 'no quedó listo para escribir');
+  // Sin contestar, se cambia por otra. Y no se guarda.
   await tocar('Otra pregunta');
-  await p.keyboard.type('!');
-  igual(await papel(p).inputValue(), 'El mar!', 'no sigue donde iba');
-  await dice(p.locator('.ad-pregunta'), '¿Con quién hablaste, y de qué?');
+  await dice(p.locator('.ad-pregunta'), quien);
+  await p.waitForTimeout(700);
+  igual(await escritos(p), []);
+  await dice(p.locator('.ad-pregunta'), quien);
+  await p.keyboard.type('Con mi mamá');
+  await quedo(p);
+  igual(await escritos(p), [[VIERNES, `${quien}\nCon mi mamá`]]);
+  await foto('pregunta');
+  // Se sale y se vuelve: siguen las dos.
+  await atras();
+  await tocar('Diario');
+  await dice(p.locator('.ad-pregunta'), quien);
+  igual(await p.getByLabel(quien).inputValue(), 'Con mi mamá');
+  // Ya contestada, la otra va debajo y no la reemplaza.
+  await tocar('Otra pregunta');
+  igual(await activo(), distinto);
+  await p.keyboard.type('La lluvia');
+  await quedo(p);
+  // Van seguidas, sin un hueco entre las dos.
+  const [una, dos] = [await p.getByLabel(quien).boundingBox(), await p.locator('.ad-pregunta').last().boundingBox()];
+  cierto(una.height < 40 && dos.y - una.y - una.height < 40, `quedó un hueco: ${una.height} de alto`);
+  await foto('dos-preguntas');
+  igual(await escritos(p), [[VIERNES, `${quien}\nCon mi mamá\n${distinto}\nLa lluvia`]]);
+  // Al borrar una respuesta se va con su pregunta.
+  await p.getByLabel(quien).fill('');
+  await quedo(p);
+  igual(await escritos(p), [[VIERNES, `${distinto}\nLa lluvia`]]);
+  await p.getByLabel(quien).fill('Con Andrés');
+  await quedo(p);
+  await tocar('Guardar frase');
+  igual(await p.locator('.ad-frases li').allInnerTexts(), ['Con Andrés', 'La lluvia']);
+  await atras();
+  await tocar('Buscar y ver todas las hojas');
+  await dice(p.locator('.ad-lista'), `Hoy ${quien} Con Andrés ${distinto} La lluvia`);
+  await foto('todas');
+  await atras();
   await tocar('Jueves, 24 de diciembre');
+  igual(await p.locator('.ad-pregunta').count(), 0);
   await tocar('Dame una pregunta');
   await dice(p.locator('.ad-pregunta'), '¿Qué fue lo más pesado de este día?');
 });

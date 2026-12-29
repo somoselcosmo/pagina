@@ -8,6 +8,7 @@ import { MAXIMO_DIA_ML, VASO_ML } from '../modulos/alimentacion/avocado/lib/agua
 import { crearRegistro } from '../modulos/alimentacion/avocado/lib/nutricion';
 import { nuevaNota, ponerNota, tachar } from '../modulos/almanaque/cambios';
 import { marcar as marcarCielo, escribir } from '../modulos/animo/cambios';
+import { conMas } from '../modulos/animo/delDiario';
 import { CLIMAS } from '../modulos/animo/climas';
 import { ponerTarea, ponerVez } from '../modulos/casa/cambios';
 import { empezar, mover, ponerCosa, terminar } from '../modulos/estanteria/cambios';
@@ -190,7 +191,7 @@ export function entregar(e: Sale, c: Contexto): Partial<Contexto> {
       return { animo: marcarCielo(c.animo, { id: nuevoId(), fecha, hora: fecha === c.hoy ? c.ahora : '', ...x.punto, que: x.trae, texto: x.texto }) };
     case 'diario': {
       const ya = c.animo.escritos.find((y) => y.id === fecha)?.texto;
-      return { animo: escribir(c.animo, fecha, ya ? `${ya}\n\n${x.texto}` : x.texto) };
+      return { animo: escribir(c.animo, fecha, ya ? conMas(ya, x.texto) : x.texto) };
     }
     case 'hecho':
       if (e.a === 'habitos') return { habitos: marcarHabito(h, x.id, fecha, 1) };

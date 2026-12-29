@@ -4,7 +4,7 @@ import { sumarDias } from '../src/base/fechas';
 import { correrCortina, escribir, guardarCosa, marcar, quitarMarca, sacarDelParaguas } from '../src/modulos/animo/cambios';
 import { climaDe, CLIMAS, CLIMAS_IDS, colorDeArriba, esBueno, escena, esDuro, lanaDe, PUESTOS } from '../src/modulos/animo/climas';
 import { climasDe, colaDe, contar, enElParaguas, HILERAS, hileras, losUltimos, ruanas, vanDuros } from '../src/modulos/animo/cuentas';
-import { buscar, frases, porDia } from '../src/modulos/animo/delDiario';
+import { buscar, conMas, conPregunta, enLimpio, enUno, frases, partes, porDia, PREGUNTAS } from '../src/modulos/animo/delDiario';
 import { sinCambio } from '../src/modulos/animo/deshacer';
 import { comparte } from '../src/modulos/animo/comparte';
 import { ficha } from '../src/modulos/animo/ficha';
@@ -304,6 +304,32 @@ describe('el diario', () => {
   it('parte en frases', () => {
     expect(frases('Subimos despacio. ¿Y luego?\n\nMe alegré  por él…\nFin')).toEqual(['Subimos despacio.', '¿Y luego?', 'Me alegré por él…', 'Fin']);
     expect(frases('  ')).toEqual([]);
+  });
+  it('la pregunta se guarda con su respuesta, y lo demás sigue letra por letra', () => {
+    const [q1, q2] = PREGUNTAS.normal;
+    const hoja = `Suelto \n\n${q1}\nEl mar \n\nazul\n${q2}\nMi mamá`;
+    expect(partes(hoja)).toEqual([{ pregunta: '', texto: 'Suelto \n' }, { pregunta: q1, texto: 'El mar \n\nazul' }, { pregunta: q2, texto: 'Mi mamá' }]);
+    for (const t of [hoja, '', '\n', `${q1}\n`, `\n${q1}\nx\n`, `Hoy me dije ${q1}\n`]) expect(enUno(partes(t))).toBe(t);
+    // Sin contestar no se guarda, ni deja una hoja con solo preguntas.
+    expect([enLimpio(hoja), enLimpio(`${q1}\nEl mar\n${q2}\n `), enLimpio(`${q1}\n`), enLimpio(`\n${q1}\nx`)]).toEqual([hoja, `${q1}\nEl mar`, '', `${q1}\nx`]);
+    expect(con([24, `${q1}\n`]).escritos).toEqual([]);
+    const d = con([24, hoja]);
+    expect(leerAnimo(JSON.parse(JSON.stringify(d))).datos).toEqual(d);
+    // Se busca y se escogen frases en lo suyo, no en las preguntas.
+    expect([buscar(d, 'recordar').length, buscar(d, 'mama').length, frases(hoja)]).toEqual([0, 1, ['Suelto', 'El mar', 'azul', 'Mi mamá']]);
+    // Lo que llega de Mensajería no se mete en una respuesta.
+    expect([conMas('Hola', 'Más'), conMas(`${q1}\nEl mar`, 'Más'), conMas(hoja, 'Más')]).toEqual(['Hola\n\nMás', `Más\n${q1}\nEl mar`, `Suelto \n\n\nMás\n${q1}\nEl mar \n\nazul\n${q2}\nMi mamá`]);
+  });
+  it('otra pregunta: cambia la que no se ha contestado, y no repite las contestadas', () => {
+    const l = ['¿Con quién hablaste, y de qué?', '¿Qué dejaste para mañana?', '¿Qué parte ya pasó?'];
+    expect(conPregunta('', l)).toBe(`${l[0]}\n`);
+    expect(conPregunta(`${l[0]}\n`, l)).toBe(`${l[1]}\n`);
+    expect(conPregunta(`${l[2]}\n`, l)).toBe(`${l[0]}\n`);
+    expect(conPregunta('Hola', l)).toBe(`Hola\n${l[0]}\n`);
+    expect(conPregunta(`${l[1]}\nNada`, l)).toBe(`${l[1]}\nNada\n${l[2]}\n`);
+    expect(conPregunta(`${l[1]}\nNada\n${l[0]}\n`, l)).toBe(`${l[1]}\nNada\n${l[2]}\n`);
+    // Contestadas todas, o si solo queda la que ya se ve, no hay otra.
+    expect([conPregunta(l.map((q) => `${q}\nSí`).join('\n'), l), conPregunta(`${l[0]}\nSí\n${l[1]}\nSí\n${l[2]}\n`, l)]).toEqual([null, null]);
   });
   it('con diez años de datos no se demora', () => {
     const d = { ...datos(Array.from({ length: 3650 }, (_, i) => una(String(i), sumarDias(HOY, i - 3650), 'sol'))), escritos: Array.from({ length: 3650 }, (_, i) => ({ id: sumarDias(HOY, i - 3650), texto: 'Una hoja de tamaño normal, con sus cosas. '.repeat(10) })) };
