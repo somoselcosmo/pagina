@@ -1,10 +1,11 @@
 /* Moverme: empezar ahora, lo que hice esta semana, semana por semana y qué tiene que ver con la comida. */
 import { useMemo } from 'react';
+import { useCartelera } from '../cartelera';
 import { ACTIVIDADES } from './actividades';
 import Comida from './Comida';
 import { arrancar } from './cambios';
 import { useSalud } from './contexto';
-import { cifra, lunesDe, minutos, semanas as lasSemanas } from './cuentas';
+import { cifra, diasDeEsta, lunesDe, minutos, semanas as lasSemanas } from './cuentas';
 import Escena from './Escena';
 import Hechos from './Hechos';
 import { Chips, Fuente, Grande, Reloj } from './piezas';
@@ -19,6 +20,8 @@ export default function Moverme() {
   const semanas = useMemo(() => lasSemanas(movs, hoy), [movs, hoy]);
   const llevo = minutos(semanas.at(-1)!.dias);
   const suyos = useMemo(() => movs.filter((m) => m.fecha >= lunesDe(hoy) && m.fecha <= hoy).toReversed(), [movs, hoy]);
+  const plan = useCartelera('planDeEjercicio')?.[0]?.dias ?? 0;
+  const van = diasDeEsta(movs, hoy);
   const empezar = async () => {
     if (await cambiar((d) => (d.marcha ? d : arrancar(d, que, Date.now())))) tapar({ que: 'marcha' });
   };
@@ -31,6 +34,12 @@ export default function Moverme() {
           Cambiar la meta
         </button>
       </p>
+
+      {plan > 0 && (
+        <p className="sa-bajo sa-plan">
+          {van >= plan ? `Ya hiciste los ${plan === 1 ? '' : `${plan} `}días de tu plan.` : `Tu plan es de ${plan} ${plan === 1 ? 'día' : 'días'} por semana. ${van ? `${van === 1 ? 'Va' : 'Van'} ${van}.` : 'Todavía no va ninguno.'}`}
+        </p>
+      )}
 
       <section className="sa-ahora">
         <Escena que={ACTIVIDADES[marcha?.que ?? que]} alto={132} en={0.46} />

@@ -2,13 +2,16 @@ import { useCallback, useEffect, useRef, useState, type RefObject } from 'react'
 import { createPortal } from 'react-dom';
 import { nuevoId } from '../../base/formato';
 import { sinMovimiento } from '../../base/movimiento';
-import { useAviso, vibrar } from '../../piezas/avisos';
+import { useAviso, useGuardar, vibrar } from '../../piezas/avisos';
 import Flor, { type CualFlor } from '../dibujos/Flor';
 import type { ControlMatera } from '../dibujos/Matera';
 import { tocar } from './cambios';
 import type { Cambiar } from './contexto';
 import { noSeDevuelve, type DelDia } from './cuentas';
-import { useAnotar, useJuntos } from './enLosDos';
+import { elDe } from '../ejercicio';
+import { conMinutos, useAnotar, useJuntos } from './enLosDos';
+import HojaCuanto from './hojas/HojaCuanto';
+import type { Habito } from './tipos';
 import { SE_CORRIGE } from './textos';
 
 const VUELA_MS = 520;
@@ -65,6 +68,9 @@ export function useMarcar(fecha: string, cambiar: Cambiar, sitio: RefObject<HTML
   const propio = useRef<ControlMatera>(null);
   const control = suControl ?? propio;
   const [viajes, setViajes] = useState<Viaje[]>([]);
+  /** El ejercicio del que se está diciendo cuánto duró */
+  const [cuanto, setCuanto] = useState<Habito | null>(null);
+  const guardar = useGuardar();
   const [sonrie, setSonrie] = useState(0);
   useEffect(() => {
     if (!sonrie) return;
@@ -81,12 +87,29 @@ export function useMarcar(fecha: string, cambiar: Cambiar, sitio: RefObject<HTML
     anotar(h, fecha, (d) => tocar(d, h.id, fecha));
     vibrar();
     if (lleva + 1 !== meta) return;
+    // Su nombre no dice cuánto: sin eso, en Salud suma el día pero no los minutos.
+    if (h.solo === 'ejercicio' && juntos(h) && !elDe(h.nombre).min) avisar({ texto: 'Quedó también en Salud', seguir: { texto: '¿Cuánto duraste?', hacer: () => setCuanto(h) } });
     const flor = sitio.current?.querySelector(`[data-flor="${CSS.escape(h.id)}"]`)?.getBoundingClientRect();
     const ventana = sitio.current?.closest('.contenido')?.getBoundingClientRect();
     const seVe = flor && ventana && flor.top >= ventana.top - 8 && flor.bottom <= ventana.bottom;
     if (!seVe || sinMovimiento()) return caer();
     setViajes((l) => [...l, { id: nuevoId(), flor: { forma: h.forma, color: h.color }, desde: boton.querySelector('.h-redondel')!.getBoundingClientRect(), hasta: flor }]);
   };
-  const vuelos = viajes.map((v) => <UnVuelo key={v.id} viaje={v} alCaer={caer} alAcabar={() => setViajes((l) => l.filter((x) => x.id !== v.id))} />);
-  return { marcar, vuelos, control, sonrie: sonrie > 0 };
+  const vuelos = (
+    <>
+      {viajes.map((v) => (
+        <UnVuelo key={v.id} viaje={v} alCaer={caer} alAcabar={() => setViajes((l) => l.filter((x) => x.id !== v.id))} />
+      ))}
+      {cuanto && (
+        <HojaCuanto
+          h={cuanto}
+          alCerrar={() => setCuanto(null)}
+          alGuardar={async (min) => {
+            if (await guardar(() => conMinutos(cuanto, fecha, min), { texto: `Quedó en Salud: ${min} minutos` })) setCuanto(null);
+          }}
+        />
+      )}
+    </>
+  );
+  return { marcar, vuelos, llegando: viajes.length > 0, control, sonrie: sonrie > 0 };
 }

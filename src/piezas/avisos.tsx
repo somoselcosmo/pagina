@@ -8,6 +8,8 @@ export interface Aviso {
   texto: string;
   /** Si viene, el aviso trae un botón «Deshacer» */
   deshacer?: () => Promise<unknown>;
+  /** Un botón para seguir con lo que se acaba de hacer. No va con `deshacer` */
+  seguir?: { texto: string; hacer: () => void };
   error?: boolean;
   /** Solo sale si no hay otro: no le quita a nadie su «Deshacer» */
   siCabe?: true;
@@ -26,7 +28,7 @@ export function ProveedorAvisos({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     if (!aviso) return;
-    const t = aviso.saliendo ? window.setTimeout(() => setAviso(null), 180) : window.setTimeout(quitar, aviso.error ? 8000 : aviso.deshacer ? 6000 : 2600);
+    const t = aviso.saliendo ? window.setTimeout(() => setAviso(null), 180) : window.setTimeout(quitar, aviso.error ? 8000 : aviso.deshacer || aviso.seguir ? 6000 : 2600);
     return () => window.clearTimeout(t);
   }, [aviso]);
 
@@ -52,12 +54,23 @@ export function ProveedorAvisos({ children }: { children: ReactNode }) {
             <div
               className={`aviso${aviso.error ? ' aviso-error' : ''}${aviso.saliendo ? ' aviso-saliendo' : ''}`}
               key={aviso.id}
-              onClick={aviso.deshacer ? undefined : quitar}
+              onClick={aviso.deshacer || aviso.seguir ? undefined : quitar}
             >
               <span>{aviso.texto}</span>
               {aviso.deshacer && (
                 <button type="button" onClick={deshacer}>
                   Deshacer
+                </button>
+              )}
+              {aviso.seguir && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    aviso.seguir!.hacer();
+                    setAviso(null);
+                  }}
+                >
+                  {aviso.seguir.texto}
                 </button>
               )}
             </div>

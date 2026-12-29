@@ -39,6 +39,13 @@ export function anotarAlla(id: string, fecha: string, hacer: (d: DatosHabitos) =
   return este;
 }
 
+/** Al marcarlo no se dijo cuánto duró: queda en Salud, en el que ese hábito anotó. */
+export function conMinutos(h: Habito, fecha: string, min: number): Promise<unknown> {
+  const este = cola.then(() => encargar(habitos, (d) => d, 'ejercicio', { id: idAlla(h.id, fecha), fecha, que: elDe(h.nombre).que, min, hecho: true }));
+  cola = este.catch(() => {});
+  return este;
+}
+
 /** Para marcar un hábito desde una pantalla. `hacer` es el cambio, como si todo se guardara aquí. */
 export function useAnotar(cambiar: Cambiar) {
   const guardar = useGuardar({ seguidos: true });

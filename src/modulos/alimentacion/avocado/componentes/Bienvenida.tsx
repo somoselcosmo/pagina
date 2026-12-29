@@ -6,6 +6,7 @@ import { useCapa } from '../lib/useCapa';
 import type { Actividad, Objetivo, Perfil, Ritmo, Sexo } from '../lib/tipos';
 import Confirmar from './Confirmar';
 import Icono from './Icono';
+import { conTusDias } from '../../plan';
 import { useAviso } from './aviso';
 import { RUTA_AGUACATE } from './MedidorAguacate';
 import {
@@ -225,7 +226,7 @@ export default function Bienvenida({ alTerminar, alRestaurar }: Props) {
           <>
             <h1>{PREGUNTA_EJERCICIO}</h1>
             <p className="ayuda">{AYUDA_EJERCICIO} Lo puedes cambiar cuando quieras en Ajustes.</p>
-            <ListaOpciones opciones={ACTIVIDADES} valor={b.actividad} alElegir={(actividad) => elegir({ actividad })} />
+            <ListaOpciones opciones={conTusDias(ACTIVIDADES)} valor={b.actividad} alElegir={(actividad) => elegir({ actividad })} />
           </>
         )}
 

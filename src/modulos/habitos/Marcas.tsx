@@ -18,8 +18,7 @@ export default function Marcas({ hoy, alAbrir }: PropsMarcas) {
   const datos = useDatos(hoy);
   const guardar = useGuardar({ seguidos: true });
   const cambiar = useCallback<Cambiar>((hacer) => guardar(() => habitos.cambiar(hacer)), [guardar]);
-  const { marcar, vuelos, sonrie } = useMarcar(hoy, cambiar, laMatera.sitio, laMatera.control);
-  const llegando = vuelos.length > 0;
+  const { marcar, vuelos, llegando, sonrie } = useMarcar(hoy, cambiar, laMatera.sitio, laMatera.control);
   useEffect(() => contarVuelo({ llegando, sonrie }), [llegando, sonrie]);
   useEffect(() => () => contarVuelo({ llegando: false, sonrie: false }), []);
 

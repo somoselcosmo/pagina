@@ -78,6 +78,12 @@ export function ultimasCuatro({ movs, vacias }: Pick<DatosSalud, 'movs' | 'vacia
       return { lunes, dias: suyos.some(Boolean) ? suyos.filter((n) => n >= YA_CUENTA).length : vacias[lunes] === 'quieto' ? 0 : null };
     });
 }
+/** Cuántos días de esta semana ya cuentan. */
+export function diasDeEsta(movs: readonly Mov[], hoy: string): number {
+  const dias = new Map<string, number>();
+  for (const m of movs) if (m.fecha >= lunesDe(hoy) && m.fecha <= hoy) dias.set(m.fecha, (dias.get(m.fecha) ?? 0) + (m.min || YA_CUENTA));
+  return [...dias.values()].filter((n) => n >= YA_CUENTA).length;
+}
 /** La semana vacía por la que hay que preguntar: la más vieja primero. */
 export const porPreguntar = (d: Pick<DatosSalud, 'movs' | 'vacias'>, hoy: string) => ultimasCuatro(d, hoy).find((s) => s.dias === null && !d.vacias[s.lunes])?.lunes;
 

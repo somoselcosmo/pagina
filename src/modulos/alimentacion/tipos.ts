@@ -31,6 +31,10 @@ export interface DatosAlimentacion {
   metaKcal: number | null;
   /** El día en que dijo con cuánto ejercicio cuenta su meta, o en que contestó que la dejaba así. '' si todavía no */
   nivelVisto: string;
+  /** Lo que ya contestó sobre su plan de ejercicio (plan.ts): lo que dijo aquí y los días de Hábitos. '' si nada */
+  planVisto: string;
+  /** Dijo que va a hacer ejercicio, y falta sembrar el hábito: Hábitos todavía no está */
+  porSembrar: boolean;
   /** Meta de agua puesta a mano, en ml. Si no hay, se calcula. */
   metaAguaMl: number | null;
   /** En el orden en que se anotaron */

@@ -15,6 +15,7 @@ import { salud } from './datos';
 export default function Comida() {
   const { datos, hoy, abrir, cambiar } = useSalud();
   const niveles = useCartelera('metasDeComida');
+  const plan = useCartelera('planDeEjercicio')?.[0]?.dias ?? 0;
   const guardar = useGuardar();
   const yo = useRef<HTMLElement>(null);
   useEffect(() => {
@@ -31,7 +32,7 @@ export default function Comida() {
   const otra = otraMeta(niveles, semanas, hoy);
   const contestar = (nivel: Nivel, aviso: string) => {
     let alReves: Awaited<ReturnType<typeof encargar<typeof datos, 'metaDeComida'>>>;
-    guardar(async () => void (alReves = await encargar(salud, (d) => d, 'metaDeComida', { id: 'meta', nivel: nivel.id, fecha: hoy })), { texto: aviso, deshacer: () => alReves((d) => d) });
+    guardar(async () => void (alReves = await encargar(salud, (d) => d, 'metaDeComida', { id: 'meta', nivel: nivel.id, fecha: hoy, plan })), { texto: aviso, deshacer: () => alReves((d) => d) });
   };
   return (
     <section ref={yo} className="sa-parte sa-comida">

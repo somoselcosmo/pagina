@@ -69,6 +69,7 @@ async function arrancar() {
   // Lo normal es que los módulos ya estén en el celular y abran de una. Si alguno falta, no se espera más.
   await Promise.race([modulos, new Promise((r) => setTimeout(r, 1500))]);
   vigilarModulos();
+  for (const m of MODULOS) m.alArrancar?.();
   vigilarVersiones().catch((e) => console.warn('Sin modo sin internet:', e));
   raiz.render(
     <StrictMode>

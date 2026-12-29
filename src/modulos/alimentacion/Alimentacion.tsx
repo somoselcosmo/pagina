@@ -13,7 +13,9 @@ import { escucharTimbre } from './cocina/coccion';
 import Cocina from './cocina/Cocina';
 import { Lugar } from './cocina/lugar';
 import { alimentacion } from './datos';
+import HojaPlan from './HojaPlan';
 import { prestarPagina } from './pagina';
+import { alLlegar, enPantalla } from './plan';
 import { conectar } from './puente';
 import type { Comida } from './tipos';
 
@@ -94,6 +96,7 @@ export default function Alimentacion({ vista, anotar, alSalir }: PropsPantalla) 
           />
         )}
         <Timbre />
+        <Plan guardar={guardar} />
       </ProveedorAvisos>
     </Lugar.Provider>,
     lugar,
@@ -112,6 +115,23 @@ function mostrarLoUltimo(lugar: HTMLElement, comida: Comida) {
       renglon?.querySelector<HTMLElement>('button')?.focus({ preventScroll: true, focusVisible: false } as FocusOptions);
     }),
   );
+}
+
+/** Siembra o pregunta por el plan de ejercicio, al contestarlo en Avocado o si se viene de Inicio a eso. */
+function Plan({ guardar }: { guardar: (cambio: () => Promise<unknown>) => Promise<boolean> }) {
+  const avisar = useAviso();
+  const [abierta, setAbierta] = useState(!!alLlegar.aPreguntar);
+  useEffect(() => {
+    delete alLlegar.aPreguntar;
+    enPantalla.alCambiar = () => setAbierta(true);
+    enPantalla.alSembrar = (dias, deshacer) =>
+      avisar({ texto: `Quedó en Hábitos: hacer ejercicio, ${dias === 7 ? 'todos los días' : `${dias} días por semana`}`, deshacer: () => void guardar(deshacer) });
+    return () => {
+      delete enPantalla.alCambiar;
+      delete enPantalla.alSembrar;
+    };
+  }, [avisar]);
+  return abierta && <HojaPlan guardar={guardar} alCerrar={() => setAbierta(false)} />;
 }
 
 /** Si el reloj de la cocina se cumple y no se está viendo, además de sonar lo dice. */

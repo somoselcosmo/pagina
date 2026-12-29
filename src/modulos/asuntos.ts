@@ -34,6 +34,8 @@ export interface Asuntos {
   cumplidos: Cosa<{ fecha: string; hechos: number; total: number }>;
   /** Los vasos de agua que la persona se propuso tomar al día, desde un día y hasta antes de otro, o '' si sigue. Los días en pausa no salen */
   vasos: Cosa<{ desde: string; hasta: string; meta: number }>;
+  /** Cuántos días por semana piensa hacer ejercicio, y con cuántos hábitos. Sin decir cuáles. Vacío si no se propuso */
+  planDeEjercicio: Cosa<{ dias: number; habitos: number }>;
 
   // Los que siguen son datos de salud: el módulo que los mire lo dice en su ficha, en `guarda`.
   /** Lo que se comió */
@@ -80,8 +82,10 @@ export interface Encargos {
   agua: Cosa<{ fecha: string; vasos: number }>;
   /** Un hábito de hacer ejercicio, que se marcó o se devolvió. El id es del hábito y del día. `min` es 0 si no dice cuánto */
   ejercicio: Cosa<{ fecha: string; que: Ejercicio; min: number; hecho: boolean }>;
-  /** Con cuántos días de ejercicio cuenta la meta de comida. `nivel` es el id de una de las «metasDeComida»: si es la misma, la persona contestó que la deja así */
-  metaDeComida: Cosa<{ nivel: string; fecha: string }>;
+  /** Cuántos días por semana va a hacer ejercicio, desde `fecha` */
+  planDeEjercicio: Cosa<{ dias: number; fecha: string }>;
+  /** Con cuántos días de ejercicio cuenta la meta de comida. `nivel` es el id de una de las «metasDeComida»: si es la misma, la persona contestó que la deja así. `plan` son los días que pensaba hacer: contestó por los que de verdad hace, y ese plan ya no se le pregunta */
+  metaDeComida: Cosa<{ nivel: string; fecha: string; plan: number }>;
 }
 
 export type Encargo = keyof Encargos;

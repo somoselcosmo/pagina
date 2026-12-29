@@ -67,7 +67,7 @@ describe('cuándo se propone otra', () => {
 
 describe('lo que se contesta queda en Alimentación', () => {
   const { anotar, quitar } = recibe.metaDeComida!;
-  const x = (nivel: string) => ({ id: 'meta', nivel, fecha: HOY });
+  const x = (nivel: string) => ({ id: 'meta', nivel, fecha: HOY, plan: 0 });
   it('cambia solo con cuánto ejercicio cuenta, y se puede deshacer', () => {
     const antes = persona();
     const despues = anotar(antes, x('moderado'));

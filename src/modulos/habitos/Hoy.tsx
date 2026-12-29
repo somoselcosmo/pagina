@@ -26,7 +26,7 @@ export default function Hoy() {
   const fecha = otro && otro < hoy ? otro : hoy;
   const esHoy = fecha === hoy;
   const sitio = useRef<HTMLDivElement>(null);
-  const { marcar, vuelos, control, sonrie } = useMarcar(fecha, cambiar, sitio);
+  const { marcar, vuelos, llegando, control, sonrie } = useMarcar(fecha, cambiar, sitio);
   const textos = useSinEncoger();
   const dia = delDia(datos, fecha, hoy);
   const listo = todoListo(dia);
@@ -69,7 +69,7 @@ export default function Hoy() {
             </button>
           )}
         </div>
-        <div ref={sitio} className={vuelos.length ? 'h-llegando' : undefined}>
+        <div ref={sitio} className={llegando ? 'h-llegando' : undefined}>
           {matera}
         </div>
         <Semana fecha={fecha} alEscoger={setOtro} />

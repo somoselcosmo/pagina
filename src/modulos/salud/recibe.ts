@@ -11,7 +11,8 @@ export const recibe: Recibe<DatosSalud> = {
     anotar: (d, { id, fecha, que, min, hecho }) => {
       const esta = d.movs.find((m) => m.id === id);
       if (!hecho) return esta?.deHabito ? { ...d, movs: quitar(d.movs, id) } : d;
-      if (esta) return d;
+      // El mismo, y ahora dice cuánto duró.
+      if (esta) return esta.deHabito && min && min !== esta.min ? { ...d, movs: d.movs.map((m) => (m === esta ? { ...m, min: Math.min(TOPE.min[1], min) } : m)) } : d;
       const suyo = QUES.find((q) => q === que) ?? 'otro';
       return { ...d, movs: porFecha([...d.movs, { id, fecha, que: suyo, min: Math.min(TOPE.min[1], min), como: comoSuele(suyo), deHabito: true }]) };
     },

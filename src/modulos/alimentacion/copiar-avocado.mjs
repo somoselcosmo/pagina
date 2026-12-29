@@ -16,7 +16,7 @@ export const LOGO = join(import.meta.dirname, '../../../public/logos/clasico.svg
 /** Lo que aquí ya hace la app: arrancar y manejar el botón «atrás». */
 const SIN_COPIAR = ['main.tsx', 'global.d.ts', 'lib/atras.ts'];
 
-/** Lo único distinto: el sitio para guardar y el botón «atrás» salen de puente.ts, la barra de abajo trae «Cocina», y el agua es la del hábito (Agua.tsx). [en Avocado, aquí], uno o varios */
+/** Lo único distinto: el sitio para guardar y el botón «atrás» salen de puente.ts, la barra de abajo trae «Cocina», el agua es la del hábito (Agua.tsx), y la pregunta del ejercicio dice cuál va con los días de Hábitos (plan.ts). [en Avocado, aquí], uno o varios */
 export const CAMBIOS = {
   'lib/almacen.ts': [["Tomas } from './tipos';\n", "Tomas } from './tipos';\nimport { localStorage } from '../../puente';\n"]],
   'lib/useCapa.ts': [["import { abrirCapa } from './atras';\n", "import { abrirCapa } from '../../puente';\n"]],
@@ -26,8 +26,13 @@ export const CAMBIOS = {
     ["import BarraMacro from './BarraMacro';\nimport TarjetaAgua from './Agua';\n", "import BarraMacro from './BarraMacro';\n"],
     ['<TarjetaAgua ml={aguaMl} metaMl={metaAgua(perfil).ml} ', '<TarjetaAgua fecha={fecha} ml={aguaMl} '],
   ],
+  'componentes/Bienvenida.tsx': [
+    ["import Icono from './Icono';\n", "import Icono from './Icono';\nimport { conTusDias } from '../../plan';\n"],
+    ['opciones={ACTIVIDADES}', 'opciones={conTusDias(ACTIVIDADES)}'],
+  ],
   'componentes/Ajustes.tsx': [
-    ["import { metaAgua, textoVasos, VASO_ML } from '../lib/agua';\n", "import { metaAgua, textoVasos, VASO_ML } from '../lib/agua';\nimport { AguaEnAjustes } from '../../Agua';\n"],
+    ["import { metaAgua, textoVasos, VASO_ML } from '../lib/agua';\n", "import { metaAgua, textoVasos, VASO_ML } from '../lib/agua';\nimport { AguaEnAjustes } from '../../Agua';\nimport { conTusDias } from '../../plan';\n"],
+    ['opciones={ACTIVIDADES}', 'opciones={conTusDias(ACTIVIDADES)}'],
     ['<section className="grupo" aria-labelledby="titulo-agua">', '<AguaEnAjustes />\n      <section hidden className="grupo" aria-labelledby="titulo-agua">'],
   ],
 };

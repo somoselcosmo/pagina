@@ -17,6 +17,13 @@ export type Novedad = {
  */
 export const NOVEDADES: readonly [Novedad, ...Novedad[]] = [
   {
+    version: '0.32.0',
+    fecha: '2026-12-29',
+    titulo: 'Un solo plan de ejercicio',
+    modulo: 'habitos',
+    cosas: ['Tus días de Hábitos y los de tu comida se comparan, y tú escoges cuál vale.', 'Si primero lo dices en Alimentación, el hábito se siembra solo.', 'En Salud ves cuántos días van de tu plan.', 'Al marcar el ejercicio puedes decir cuánto duraste.'],
+  },
+  {
     version: '0.31.0',
     fecha: '2026-12-29',
     titulo: 'La cosecha del mes',

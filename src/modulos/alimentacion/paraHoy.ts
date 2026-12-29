@@ -1,5 +1,7 @@
 import { ajustes } from '../../base/ajustes';
 import { mayuscula, sumarDias } from '../../base/fechas';
+import { verCartelera } from '../cartelera';
+import { otraMeta } from '../comidaYEjercicio';
 import type { Pendiente, Puerta } from '../ficha';
 import { dejarListo, loDeHoy, platosDe, sinCambio as sinCambioEnCocina } from './cocina/cambios';
 import { laCoccion } from './cocina/coccion';
@@ -7,10 +9,12 @@ import { juntas } from './cocina/decir';
 import { ANTES } from './cocina/nombres';
 import { duracion } from './cocina/receta';
 import { recetario } from './cocina/recetas';
+import { alLlegar, enRango, preguntar } from './plan';
 import type { DatosAlimentacion } from './tipos';
 
-/** Lo de Cocina para hoy: lo que está al fuego, lo que toca cocinar y lo que hay que dejar listo para mañana. */
-export function paraHoy({ cocina }: DatosAlimentacion, hoy: string): Pendiente<DatosAlimentacion>[] {
+/** Lo que está al fuego, lo que toca cocinar, lo que hay que dejar listo para mañana y si el plan de ejercicio no cuadra. */
+export function paraHoy(d: DatosAlimentacion, hoy: string): Pendiente<DatosAlimentacion>[] {
+  const { cocina } = d;
   const recetas = recetario(cocina);
   const l: Pendiente<DatosAlimentacion>[] = [];
 
@@ -34,6 +38,13 @@ export function paraHoy({ cocina }: DatosAlimentacion, hoy: string): Pendiente<D
     const antes = ANTES[receta];
     if (!antes || hecho || listo || l.some((x) => x.id === `antes ${receta}`)) continue;
     l.push({ id: `antes ${receta}`, que: `Dejar ${antes}`, dato: 'Esta noche, para mañana', boton: 'Listo', hacer: (d) => ({ ...d, cocina: dejarListo(d.cocina, manana, receta) }), aviso: `Dejaste ${antes}` });
+  }
+
+  // Si lo que de verdad hace tampoco cuadra, Salud ya lo dice: manda eso.
+  const p = preguntar(d, verCartelera('planDeEjercicio'));
+  const dias = verCartelera('planDeEjercicio')?.[0]?.dias ?? 0;
+  if (p && dias && dias < 7 && !otraMeta(verCartelera('metasDeComida'), verCartelera('movidos'), hoy)) {
+    l.push({ id: 'plan', que: 'Tu plan de ejercicio no cuadra', dato: `En Hábitos, ${dias === 1 ? '1 día' : `${dias} días`}. En tu comida, ${p.de.actividad === 'sedentario' ? 'ninguno' : enRango(p.de.actividad)}`, boton: 'Ver', ir: { antes: () => (alLlegar.aPreguntar = true) } });
   }
   return l;
 }

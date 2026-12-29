@@ -85,6 +85,7 @@ mejoran uno a uno ([el orden](02-modulos.md#el-orden-primero-muchos-módulos)). 
 | [36-recetas-por-tandas.md](36-recetas-por-tandas.md) | Las recetas nuevas de Cocina, para revisar si son como las hacemos en la casa |
 | [37-mi-panal.md](37-mi-panal.md) | Los logros: qué celdas hay, cómo se llenan y las reglas |
 | [38-la-cosecha.md](38-la-cosecha.md) | El resumen de cada mes, en un frasco de miel: las pantallas, las reglas y qué revisar |
+| [39-un-solo-plan-de-ejercicio.md](39-un-solo-plan-de-ejercicio.md) | Los días de ejercicio de Hábitos y los de la comida son un solo plan: qué pregunta, qué siembra y qué revisar |
 | [modulos-finales.md](modulos-finales.md) | Ideas que me gustan para el final, cuando ya haya muchos módulos. La primera: El pueblito. También las mejoras a lo que ya existe, los logros («Mi panal») y los Easter eggs |
 | [bitacora.md](bitacora.md) | Lo que ya se decidió, con fecha |
 

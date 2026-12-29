@@ -173,6 +173,8 @@ export interface Ficha<D = unknown, X = unknown> {
   comparte?: Comparte<D>;
   /** Lo que los demás le pueden pedir que anote (encargos.ts) */
   recibe?: Recibe<D>;
+  /** Una sola vez, al abrir la app y con los datos ya leídos: lo que hace aunque su pantalla no se abra */
+  alArrancar?: () => void;
 
   /** Lo que llena celdas en Mi panal (src/panal) */
   panal: ParaElPanal<D>;

@@ -61,7 +61,7 @@ export function juntar(aqui: DatosAlimentacion, archivo: DatosAlimentacion): Jun
 
   // Las metas van juntas: las calorías, los datos con que se calculan y lo que contestó del ejercicio.
   const conMeta = aqui.cuerpo !== null || aqui.metaKcal !== null;
-  const { cuerpo, metaKcal, nivelVisto } = conMeta ? aqui : archivo;
+  const { cuerpo, metaKcal, nivelVisto, planVisto, porSembrar } = conMeta ? aqui : archivo;
   if (!conMeta && (cuerpo || metaKcal)) nuevos.metas++;
   const otraMeta = !igual([sinKilos(cuerpo), metaKcal], [sinKilos(archivo.cuerpo), archivo.metaKcal]);
   if (conMeta && (archivo.cuerpo || archivo.metaKcal) && otraMeta) distintos++;
@@ -76,6 +76,8 @@ export function juntar(aqui: DatosAlimentacion, archivo: DatosAlimentacion): Jun
       cuerpo,
       metaKcal,
       nivelVisto,
+      planVisto,
+      porSembrar,
       metaAguaMl: aqui.metaAguaMl ?? archivo.metaAguaMl,
       registros: juntarLista('registros', aqui.registros, archivo.registros),
       propios: juntarLista('propios', aqui.propios, archivo.propios),

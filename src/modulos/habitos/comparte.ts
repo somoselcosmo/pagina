@@ -1,12 +1,13 @@
 import { sumarDias } from '../../base/fechas';
 import type { Comparte } from '../asuntos';
 import { delDia } from './cuentas';
+import { planDeEjercicio } from './deEjercicio';
 import type { DatosHabitos } from './tipos';
 
 /** Hasta dónde se mira hacia atrás. */
 const DIAS = 400;
 
-/** Lo que Hábitos les deja ver a los demás módulos: cuántos se cumplieron cada día, sin decir cuáles, y cuánta agua se propuso tomar. */
+/** Lo que Hábitos les deja ver a los demás módulos: cuántos se cumplieron cada día, sin decir cuáles, y cuánta agua y cuánto ejercicio se propuso. */
 export const comparte: Comparte<DatosHabitos> = {
   cumplidos: (d, hoy) => {
     const empezo = d.habitos.map((h) => h.planes[0].desde).sort()[0];
@@ -17,6 +18,11 @@ export const comparte: Comparte<DatosHabitos> = {
       if (total) l.push({ id: f, fecha: f, hechos, total });
     }
     return l;
+  },
+  // Con eso Alimentación calcula la meta de comida, y Salud dice cuántos van de los que se propuso.
+  planDeEjercicio: (d) => {
+    const plan = planDeEjercicio(d);
+    return plan.dias ? [{ id: 'plan', ...plan }] : [];
   },
   // Con eso Alimentación sabe si muestra el agua, y hasta dónde se llena.
   vasos: (d, hoy) =>

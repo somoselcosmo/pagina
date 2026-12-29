@@ -7,6 +7,7 @@ import { perfilDe } from './cuentas';
 import type { DatosCocina } from './cocina/tipos';
 import { alimentacion } from './datos';
 import { leerAlimentacion, leerAvocado, sinDiario } from './leer';
+import { alContestar, enPantalla } from './plan';
 import type { DatosAlimentacion } from './tipos';
 
 /*
@@ -54,6 +55,7 @@ let pantalla: Pantalla;
 export function conectar(p: Pantalla) {
   pantalla = p;
   suyos = alimentacion.valor();
+  enPantalla.noEsDeAvocado = () => (suyos = null);
   const soltar = alimentacion.suscribir(() => {
     const esSuyo = suyos === null || suyos === alimentacion.valor();
     suyos = alimentacion.valor();
@@ -61,6 +63,7 @@ export function conectar(p: Pantalla) {
   });
   return () => {
     soltar();
+    delete enPantalla.noEsDeAvocado;
     // Lo último que se tocó puede ir todavía en camino: se termina de guardar, y si falla se avisa.
     pantalla = { ...p, alFallar: () => {}, alCambiar: () => {} };
   };
@@ -121,6 +124,8 @@ async function guardar(de: Map<string, string | null>) {
   }
   if (nombre !== null && nombre !== ajustes.valor().nombre) await ajustes.cambiar((a) => ({ ...a, nombre: nombre! }));
   const ahora = new Date().toISOString();
+  // Al restaurar una copia no contestó nada nuevo: no se le siembra ni se le pregunta.
+  const contesto = de.size !== TODO && !!cambios.cuerpo && cambios.cuerpo.actividad !== alimentacion.valor().cuerpo?.actividad;
   await alimentacion.cambiar(
     (d) =>
       (suyos = {
@@ -128,9 +133,10 @@ async function guardar(de: Map<string, string | null>) {
         ...cambios,
         permiso: d.permiso || ahora,
         permisoPeso: d.permisoPeso || (cambios.cuerpo ? ahora : ''),
-        nivelVisto: cambios.cuerpo && cambios.cuerpo.actividad !== d.cuerpo?.actividad ? hoyISO() : d.nivelVisto,
+        ...(contesto && alContestar(d, cambios.cuerpo, hoyISO())),
       }),
   );
+  if (contesto) enPantalla.alCambiar?.();
 }
 
 /** Cambia lo de Cocina. Como Avocado no lo usa, no hay que abrirlo otra vez: se queda donde estaba. */

@@ -9,6 +9,7 @@ import { juntar, type Junta } from './juntar';
 import { estaVacio, leerAlimentacion, type Descartados } from './leer';
 import { filasTotales, loDanado, loNuevo, loQueHay } from './paraTraer';
 import './porFuera.css';
+import { vigilarPlan } from './plan';
 import { recibe } from './recibe';
 import type { DatosAlimentacion } from './tipos';
 
@@ -23,9 +24,10 @@ export const ficha: Ficha<DatosAlimentacion, Descartados> = {
     'Tus propios alimentos, con los datos de la etiqueta',
     'Tu progreso de la semana',
     'Recetas paso a paso, el menú de la semana y la lista de lo que falta',
+    'Tu plan de ejercicio es el mismo de Hábitos: si los dos no cuadran, te pregunta cuál vale',
     'Si tienes Salud, tu meta tiene en cuenta los días que de verdad te mueves',
   ],
-  guarda: 'Lo que comes, el agua, los suplementos, tu peso y los datos con que se calcula tu meta; también tus recetas, tu menú y lo que hay en tu casa. Si tienes Mercado, mira qué compraste, para no volvértelo a pedir; si tienes Hábitos, mira cuántos vasos de agua te propusiste; y si tienes Salud, mira qué días hiciste ejercicio, para tu meta. Son datos de salud: se quedan en tu celular y los puedes borrar cuando quieras.',
+  guarda: 'Lo que comes, el agua, los suplementos, tu peso y los datos con que se calcula tu meta; también tus recetas, tu menú y lo que hay en tu casa. Si tienes Mercado, mira qué compraste, para no volvértelo a pedir; si tienes Hábitos, mira cuántos vasos de agua y cuántos días de ejercicio te propusiste, y si no hay un hábito de hacer ejercicio lo siembra; y si tienes Salud, mira qué días hiciste ejercicio, para tu meta. Son datos de salud: se quedan en tu celular y los puedes borrar cuando quieras.',
   anota: 'Una comida',
   sello: 'aguacate',
 
@@ -51,6 +53,7 @@ export const ficha: Ficha<DatosAlimentacion, Descartados> = {
     platos: (d) => Object.entries(d.cocina.menu).flatMap(([fecha, platos]) => platos.filter((p) => p.hecho).map((p) => `${fecha} ${p.receta}`)),
   },
   recibe,
+  alArrancar: vigilarPlan,
 
   vieneDe: 'avocado',
   juntar,

@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import { metaAgua, textoVasos, VASO_ML } from '../lib/agua';
 import { AguaEnAjustes } from '../../Agua';
+import { conTusDias } from '../../plan';
 import {
   aplicarRespaldo, contenidoCopia, crearRespaldo, guardarUltimaCopia, leerRespaldo, leerUltimaCopia,
   type DatosRestaurados,
@@ -459,7 +460,7 @@ function EditarCampo({
       {campo === 'altura' && <SelectorAltura valor={b.alturaCm} alCambiar={(alturaCm) => setB({ ...b, alturaCm })} />}
       {campo === 'peso' && <SelectorPeso valor={b.pesoKg} alCambiar={(pesoKg) => setB({ ...b, pesoKg })} />}
       {campo === 'actividad' && (
-        <ListaOpciones opciones={ACTIVIDADES} valor={b.actividad} alElegir={(actividad) => setB({ ...b, actividad })} />
+        <ListaOpciones opciones={conTusDias(ACTIVIDADES)} valor={b.actividad} alElegir={(actividad) => setB({ ...b, actividad })} />
       )}
       {campo === 'objetivo' && (
         <ListaOpciones opciones={OBJETIVOS} valor={b.objetivo} alElegir={(objetivo) => setB({ ...b, objetivo })} />
