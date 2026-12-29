@@ -5,6 +5,7 @@ import { useCajon } from './base/cajon';
 import { pasarEncima } from './base/movimiento';
 import { pendiente } from './base/version';
 import { useCapa } from './base/useCapa';
+import { cargarCosecha, type DeCosecha, type PorAbrir } from './cosecha/cargar';
 import { cargarMensajeria, type DeAnotar } from './mensajeria/cargar';
 import { ATAJOS } from './modulos/atajos';
 import { esModulo, modulo, type IdModulo, type Modulo } from './modulos/catalogo';
@@ -19,6 +20,7 @@ import TraerDatos, { type Fuente } from './pantallas/TraerDatos';
 import BarraAbajo from './piezas/BarraAbajo';
 import FaltaBajar from './piezas/FaltaBajar';
 import Icono from './piezas/Icono';
+import { useAviso } from './piezas/avisos';
 
 type Seccion = 'inicio' | 'ajustes';
 type Lugar =
@@ -28,7 +30,8 @@ type Lugar =
    * `directo`: se entró derecho a esa vista. «Atrás» sale del módulo, sin pasar por su entrada
    */
   | { en: IdModulo; vista: string; anotar?: boolean; directo?: true; desde?: Lugar }
-  | { en: 'panal' }
+  /** `repisa`: a donde están los frascos */
+  | { en: 'panal'; repisa?: true }
   | { en: 'traer'; fuente: Fuente; desde: Lugar };
 
 const SECCIONES = [
@@ -139,6 +142,14 @@ export default function App() {
     const hoja = await Promise.race([cargarMensajeria(), new Promise<null>((r) => setTimeout(r, 2000, null))]);
     setAnotando(() => hoja ?? HojaAnotar);
   };
+  /** La cosecha de un mes, encima de Inicio o de Mi panal. */
+  const [cosecha, setCosecha] = useState<{ Pantalla: ComponentType<DeCosecha>; que: PorAbrir } | null>(null);
+  const avisar = useAviso();
+  const abrirCosecha = async (que: PorAbrir) => {
+    const Pantalla = await cargarCosecha();
+    if (Pantalla) setCosecha({ Pantalla, que });
+    else avisar({ texto: 'No se pudo abrir. Vuelve a intentarlo.', error: true });
+  };
   const anotar = (id: IdModulo) => setLugar(entrada(id, true));
 
   const abrir = (id: IdModulo, vista?: string) => setLugar(derecho(id, vista));
@@ -191,8 +202,8 @@ export default function App() {
             }}
           />
         )}
-        {lugar.en === 'inicio' && <Inicio alAbrir={abrir} alAnotar={anotar} alTraer={() => traer('copia')} alPanal={() => setLugar({ en: 'panal' })} />}
-        {lugar.en === 'panal' && <MiPanal alVolver={() => setLugar(INICIO)} />}
+        {lugar.en === 'inicio' && <Inicio alAbrir={abrir} alAnotar={anotar} alTraer={() => traer('copia')} alPanal={() => setLugar({ en: 'panal' })} alCosecha={abrirCosecha} />}
+        {lugar.en === 'panal' && <MiPanal repisa={lugar.repisa} alVolver={() => setLugar(INICIO)} alCosecha={abrirCosecha} />}
         {lugar.en === 'ajustes' && <Ajustes alTraer={() => traer('copia')} alAbrir={abrir} />}
         {(lugar.en === 'inicio' || lugar.en === 'ajustes') && (
           <BarraAbajo
@@ -204,6 +215,17 @@ export default function App() {
           />
         )}
       </div>
+      {cosecha && (
+        <cosecha.Pantalla
+          {...cosecha.que}
+          enPanal={lugar.en === 'panal'}
+          alCerrar={() => setCosecha(null)}
+          alVerRepisa={() => {
+            setCosecha(null);
+            setLugar({ en: 'panal', repisa: true });
+          }}
+        />
+      )}
       {Anotando && (
         <Anotando
           modulos={modulos}

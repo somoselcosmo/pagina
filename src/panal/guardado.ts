@@ -12,14 +12,14 @@ export interface DatosPanal {
   nuevas: IdCelda[];
   /** Los días en que se abrió cada módulo, mientras su celda se llena */
   dias: Partial<Record<IdModulo, string[]>>;
-  /** Lo que se cocinó, «2026-12-28 ajiaco»: el menú solo se acuerda de un mes */
+  /** Lo que se cocinó, «2026-12-28 ajiaco»: el menú solo se acuerda de un mes. También lo usa la cosecha */
   platos: string[];
 }
 
 const esDia = (x: unknown): x is string => typeof x === 'string' && /^\d{4}-\d\d-\d\d$/.test(x);
 const textos = (x: unknown) => (Array.isArray(x) ? x.filter((y): y is string => typeof y === 'string') : []);
-/** Más platos que estos ya no hacen falta para nada. */
-const TOPE = 1000;
+/** Alcanza para años cocinando todos los días. */
+const TOPE = 5000;
 
 export function leerPanal(crudo: unknown): DatosPanal {
   const d = objeto(crudo);

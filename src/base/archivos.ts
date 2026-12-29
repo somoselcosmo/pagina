@@ -23,9 +23,23 @@ export function puedeCompartir(): boolean {
 }
 
 /** Abre el menú de compartir. Devuelve false si la persona lo cerró sin mandar nada. */
-export async function compartir(nombre: string, contenido: string): Promise<boolean> {
+export const compartir = (nombre: string, contenido: string) => mandar(comoTexto(nombre, contenido));
+
+const comoPng = (nombre: string, imagen: Blob) => new File([imagen], nombre, { type: 'image/png' });
+/** ¿Y deja mandar una imagen? */
+export function puedeCompartirImagen(): boolean {
   try {
-    await navigator.share({ files: [comoTexto(nombre, contenido)] });
+    return !!navigator.canShare?.({ files: [comoPng('prueba.png', new Blob(['prueba']))] });
+  } catch {
+    return false;
+  }
+}
+/** Lo mismo que `compartir`, con una imagen. */
+export const compartirImagen = (nombre: string, imagen: Blob) => mandar(comoPng(nombre, imagen));
+
+async function mandar(archivo: File): Promise<boolean> {
+  try {
+    await navigator.share({ files: [archivo] });
     return true;
   } catch (e) {
     if (e instanceof DOMException && e.name === 'AbortError') return false;

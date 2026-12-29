@@ -8,6 +8,7 @@ import { estaVacio, leerAvocado, tienePeso, VERSION_AVOCADO } from '../modulos/a
 import type { DatosAlimentacion } from '../modulos/alimentacion/tipos';
 import { juntarAprendido, leerAprendido, leerMensajeria, sinLoDe } from '../mensajeria/guardado';
 import type { Ensenado } from '../mensajeria/tipos';
+import { cosechaVacia, juntarCosecha, leerCosecha, sinLoDelModulo as cosechaSin, type DatosCosecha } from '../cosecha/guardado';
 import { juntarPanal, leerPanal, panalVacio, sinLoDelModulo, type DatosPanal } from '../panal/guardado';
 import type { Junto } from '../modulos/ficha';
 
@@ -41,13 +42,15 @@ export interface ArchivoCopia {
   aprendido?: readonly Ensenado[];
   /** Lo que lleva Mi panal, si hay */
   panal?: DatosPanal;
+  /** Los frascos de cada mes, si hay */
+  cosecha?: DatosCosecha;
 }
 
 export const datosDeAqui = () => deCada((m) => m.cajon.valor()) as DatosModulos;
 /** Lo mismo, al día en la pantalla. */
 export const useDatosDeAqui = () => deCada((m) => useCajon(m.cajon)) as DatosModulos;
 
-export function armarCopia(a: Ajustes, d: DatosModulos, ahora: string, aprendido: readonly Ensenado[] = [], panal?: DatosPanal): ArchivoCopia {
+export function armarCopia(a: Ajustes, d: DatosModulos, ahora: string, aprendido: readonly Ensenado[] = [], panal?: DatosPanal, cosecha?: DatosCosecha): ArchivoCopia {
   return {
     formato: FORMATO,
     version: VERSION,
@@ -57,6 +60,7 @@ export function armarCopia(a: Ajustes, d: DatosModulos, ahora: string, aprendido
     datos: deCada((m) => (m.vacio(d[m.id]) ? null : d[m.id])) as ArchivoCopia['datos'],
     ...(aprendido.length > 0 && { aprendido }),
     ...(panal && !panalVacio(panal) && { panal }),
+    ...(cosecha && !cosechaVacia(cosecha) && { cosecha }),
   };
 }
 
@@ -76,6 +80,8 @@ export type Leido = {
   aprendido?: Ensenado[];
   /** Mi panal. Las copias de antes de la 0.30.0 no lo traen */
   panal?: DatosPanal;
+  /** Los frascos. Las de antes de la 0.31.0 no los traen */
+  cosecha?: DatosCosecha;
 } & { [M in IdModulo]: LeidoDe<M> | null };
 
 /** Los módulos de los que el archivo trae algo. */
@@ -120,6 +126,7 @@ export function leerArchivo(texto: string): Leido {
         modulos: Array.isArray(x.modulos) ? x.modulos.filter(esModulo) : [],
         aprendido: leerAprendido(x.aprendido),
         ...(x.panal !== undefined && { panal: leerPanal(x.panal) }),
+        ...(x.cosecha !== undefined && { cosecha: leerCosecha(x.cosecha) }),
         ...deCada((m) => (datos[m.id] ? m.leer(datos[m.id]) : null)),
       } as Leido;
       if (!loQueTrae(leido).length) throw new ArchivoNoSirve('Esa copia no tiene nada anotado: se guardó antes de empezar.');
@@ -200,8 +207,9 @@ export type Antes = {
   modulos: IdModulo[];
   /** Lo que Mensajería sabía. Igual que el nombre, si no está se deja lo de ahora. */
   aprendido?: Ensenado[];
-  /** Mi panal, igual */
+  /** Mi panal y los frascos, igual */
   panal?: DatosPanal;
+  cosecha?: DatosCosecha;
   // Solo están los módulos que traía el archivo. null: no tenía nada anotado.
 } & { [M in IdModulo]?: DatosDe<M> | null };
 
@@ -215,6 +223,7 @@ export const antes = crearCajon<Antes | null>('antes', (crudo) => {
     modulos: Array.isArray(a.modulos) ? a.modulos.filter(esModulo) : [],
     ...('aprendido' in a && { aprendido: leerAprendido(a.aprendido) }),
     ...('panal' in a && { panal: leerPanal(a.panal) }),
+    ...('cosecha' in a && { cosecha: leerCosecha(a.cosecha) }),
     ...deCada((m) => (a[m.id] ? m.leer(a[m.id]).datos : null), MODULOS.filter((m) => m.id in a)),
   };
 });
@@ -222,7 +231,7 @@ export const antes = crearCajon<Antes | null>('antes', (crudo) => {
 export const enLaFoto = (foto: Partial<Antes>) => MODULOS.filter((m) => foto[m.id] !== undefined);
 
 /** Todo lo que cambia al traer un archivo o al devolverse. */
-const TODO = () => [...MODULOS.map((m) => m.id), 'ajustes', 'mensajeria', 'panal', 'antes'];
+const TODO = () => [...MODULOS.map((m) => m.id), 'ajustes', 'mensajeria', 'panal', 'cosecha', 'antes'];
 
 export async function traer(leido: Leido, modo: Modo): Promise<void> {
   await cambiarVarios(TODO(), (guardado) => {
@@ -237,6 +246,7 @@ export async function traer(leido: Leido, modo: Modo): Promise<void> {
       modulos: a.modulos,
       aprendido: sabia.aprendido,
       panal: leerPanal(guardado.panal),
+      cosecha: leerCosecha(guardado.cosecha),
       ...deCada((m) => (sinNada(m, habia[m.id]) ? null : habia[m.id]), trae),
     };
     const queda = deCada((m) => quedaria(m, habia[m.id], leido[m.id]!.datos, modo), trae);
@@ -247,8 +257,9 @@ export async function traer(leido: Leido, modo: Modo): Promise<void> {
       ...queda,
       ajustes: leido.modulos.reduce(ponerModulo, { ...a, nombre }),
       ...(aprendido.length > 0 && { mensajeria: modo === 'juntar' ? juntarAprendido(sabia, aprendido) : { ...sabia, aprendido } }),
-      // Lo ganado se junta siempre: aunque lo demás se reemplace, aquí no se pierde una celda.
+      // Lo ganado se junta siempre: aunque lo demás se reemplace, aquí no se pierde una celda ni un frasco.
       ...(leido.panal && { panal: juntarPanal(leerPanal(guardado.panal), leido.panal) }),
+      ...(leido.cosecha && { cosecha: juntarCosecha(leerCosecha(guardado.cosecha), leido.cosecha) }),
       antes: foto,
     };
   });
@@ -272,6 +283,7 @@ export async function devolver(): Promise<void> {
       ajustes: { ...a, nombre: foto.nombre ?? a.nombre, modulos: foto.modulos },
       ...(foto.aprendido && { mensajeria: { ...leerMensajeria(guardado.mensajeria), aprendido: foto.aprendido } }),
       ...(foto.panal && { panal: foto.panal }),
+      ...(foto.cosecha && { cosecha: foto.cosecha }),
       antes: undefined,
     };
   });
@@ -281,15 +293,15 @@ export async function devolver(): Promise<void> {
 
 /** Borra de verdad los datos de un módulo, también los que estén en la foto de «antes de traer». */
 export async function borrarDatos(id: IdModulo): Promise<void> {
-  await cambiarVarios([id, 'antes', 'ajustes', 'mensajeria', 'panal'], (guardado) => {
+  await cambiarVarios([id, 'antes', 'ajustes', 'mensajeria', 'panal', 'cosecha'], (guardado) => {
     const sinNombre = modulo(id).conNombre && { nombre: '' };
     const sabia = leerMensajeria(guardado.mensajeria);
     const sinEso = sinLoDe(sabia.aprendido, id);
-    const queda = { [id]: undefined, panal: sinLoDelModulo(leerPanal(guardado.panal), id), ...(sinEso.length < sabia.aprendido.length && { mensajeria: { ...sabia, aprendido: sinEso } }), ...(sinNombre && { ajustes: { ...leerAjustes(guardado.ajustes), ...sinNombre } }) };
+    const queda = { [id]: undefined, panal: sinLoDelModulo(leerPanal(guardado.panal), id), cosecha: cosechaSin(leerCosecha(guardado.cosecha), id), ...(sinEso.length < sabia.aprendido.length && { mensajeria: { ...sabia, aprendido: sinEso } }), ...(sinNombre && { ajustes: { ...leerAjustes(guardado.ajustes), ...sinNombre } }) };
     const foto = antes.leer(guardado.antes);
     if (!foto) return queda;
     const { [id]: _, ...resto } = foto;
-    return { ...queda, antes: enLaFoto(resto as Partial<Antes>).length ? { ...resto, ...sinNombre, ...(foto.aprendido && { aprendido: sinLoDe(foto.aprendido, id) }), ...(foto.panal && { panal: sinLoDelModulo(foto.panal, id) }) } : undefined };
+    return { ...queda, antes: enLaFoto(resto as Partial<Antes>).length ? { ...resto, ...sinNombre, ...(foto.aprendido && { aprendido: sinLoDe(foto.aprendido, id) }), ...(foto.panal && { panal: sinLoDelModulo(foto.panal, id) }), ...(foto.cosecha && { cosecha: cosechaSin(foto.cosecha, id) }) } : undefined };
   });
 }
 

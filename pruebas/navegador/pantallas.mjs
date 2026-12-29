@@ -5,7 +5,8 @@
  */
 import { comoAvocado, ejemplo, ejemploAlmanaque, ejemploAnimo, ejemploCasa, ejemploComida, ejemploCompleto, ejemploEstanteria, ejemploHabitos, ejemploHuecos, ejemploMercado, ejemploSalud, marcaDe, nota } from '../ejemplo.mjs';
 import { sumarDias } from '../../src/base/fechas.ts';
-import { ALIMENTOS, correr, HOY, panalLleno, prueba } from './ayuda.mjs';
+import { cosechaDe, diciembre, enero, frasco, platosDeEnero, PRIMERO } from '../ejemplo-cosecha.mjs';
+import { ALIMENTOS, correr, enFecha, HOY, panalLleno, prueba } from './ayuda.mjs';
 
 const sencillo = ejemplo(HOY);
 const completo = ejemploCompleto(HOY, 2_600_000);
@@ -212,7 +213,7 @@ function saludExagerada() {
  */
 function revisar([SE_DESLIZA, soloEncimados]) {
   const malas = new Set();
-  const capa = [...document.querySelectorAll('.hoja-fondo:not(.saliendo) .hoja')].at(-1) ?? [...document.querySelectorAll('.co-llena:not([inert])')].at(-1) ?? document.querySelector('.sa-encima:not(.saliendo)') ?? document.querySelector('.co-cocina') ?? document.querySelector('.app');
+  const capa = [...document.querySelectorAll('.hoja-fondo:not(.saliendo) .hoja')].at(-1) ?? [...document.querySelectorAll('.co-llena:not([inert])')].at(-1) ?? document.querySelector('.sa-encima:not(.saliendo), .cosecha:not(.saliendo)') ?? document.querySelector('.co-cocina') ?? document.querySelector('.app');
   const marco = capa.getBoundingClientRect();
   const nombre = (el) => `<${el.tagName.toLowerCase()} class="${el.className?.baseVal ?? el.className}"> «${(el.getAttribute('aria-label') || el.textContent || '').trim().slice(0, 50)}»`;
   const seVe = (el) => {
@@ -331,7 +332,7 @@ function revisar([SE_DESLIZA, soloEncimados]) {
   }
 
   // Lo de abajo siempre a la vista.
-  for (const el of capa.querySelectorAll('.hoja-pie button, .barra-abajo button, .pie-fijo button, .co-pie button')) {
+  for (const el of capa.querySelectorAll('.hoja-pie button, .barra-abajo button, .pie-fijo button, .co-pie button, .cs-abajo > .boton')) {
     if (el.closest('[inert]')) continue;
     const r = el.getBoundingClientRect();
     if (r.bottom > innerHeight + 1 || r.top < 0) malas.add(`no se ve completo: ${nombre(el)}`);
@@ -1442,9 +1443,78 @@ async function deMensajeria(t, letra) {
   terminar();
 }
 
+/** La cosecha: el aviso, cada pantalla con sus hojas, la repisa y el frasco que vuelve al año. */
+async function deCosecha(t, letra) {
+  const { p, tocar } = t;
+  const { mirar, cerrarUna, terminar } = await recorrer(t, letra);
+  const paso = async (n) => {
+    await p.locator('.cs-pasos button').nth(n).tap();
+    await p.waitForFunction((n) => document.querySelectorAll('.cs-tira > section')[n].matches('.aqui') && document.querySelector('.cs-tira').scrollLeft % document.querySelector('.cs-tira').clientWidth < 1, n);
+  };
+  const abierta = () => p.locator('.cosecha section.aqui').waitFor();
+  await mirar('Inicio, con el aviso de la cosecha');
+  await p.locator('.aviso-cosecha').tap();
+  await abierta();
+  await mirar('La semilla de antes');
+  await paso(1);
+  await p.locator('.cosecha:not(.sirviendo)').waitFor();
+  await mirar('El mes en su frasco');
+  await tocar('Cambiar el nombre');
+  await mirar('El nombre del mes');
+  await cerrarUna();
+  await tocar('Ver los números del mes');
+  await mirar('Los números del mes');
+  await cerrarUna();
+  await paso(2);
+  await mirar('Lo que lo hizo distinto');
+  await paso(3);
+  await mirar('El permiso para mirar el cielo');
+  await tocar('Sí, puedes mirar');
+  await mirar('La corazonada');
+  await paso(4);
+  await p.getByLabel('En una frase, si quieres').fill('Fuimos al mar con todos y Lucas vio las olas por primera vez en la vi');
+  await mirar('La frase');
+  await paso(5);
+  await tocar('Escribir otra');
+  await p.getByLabel('Algo chiquito y concreto').fill('Llamar a mi mamá todos los domingo');
+  await mirar('Escribir una semilla');
+  await tocar('Sembrar esta');
+  await t.sinHoja();
+  await mirar('Qué se siembra');
+  await tocar('Sembrar y guardar el frasco');
+  await p.getByRole('button', { name: 'Compartir una imagen' }).waitFor();
+  await mirar('El mes guardado');
+  await tocar('Compartir una imagen');
+  await mirar('Compartir una imagen');
+  await cerrarUna();
+  await tocar('Verlo en la repisa');
+  await p.locator('.cosecha').waitFor({ state: 'detached' });
+  await mirar('La repisa');
+  terminar();
+}
+async function alAno(t, letra) {
+  const { p } = t;
+  const { mirar, terminar } = await recorrer(t, letra);
+  await mirar('Inicio, con el frasco de hace un año');
+  await p.locator('.aviso-cosecha').tap();
+  await p.locator('.cosecha section.aqui').waitFor();
+  await mirar('El frasco de hace un año');
+  terminar();
+}
+const LA_COSECHA = {
+  ...enero(), panal: { ...panalLleno(), platos: platosDeEnero },
+  cosecha: cosechaDe([...['2026-08', '2026-09', '2026-11'].map((mes) => frasco(mes, 'El mes de los tres libros', [['finanzas', 20], ['casa', 3]], { nombre: 'Supercalifragilistico mes así' })), diciembre()]),
+};
+const DE_HACE_UN_ANO = { ...enero(), cosecha: cosechaDe([diciembre({ nombre: 'Supercalifragilistico mes así', frase: 'Fuimos al mar con todos y Lucas vio las olas por primera vez en la vi' })], 'no') };
+
 for (const [tamano, medidas] of TAMANOS) {
   for (const [variante, lleno, letra] of VARIANTES) {
     const opciones = { ...medidas, tema: letra === 16 ? 'light' : 'dark' };
+    // Lo suyo ya es exagerado: con esos datos no cambia.
+    if (!variante.includes('exagerados')) {
+      prueba(`La cosecha en ${tamano}${variante}`, { ...opciones, ...LA_COSECHA, ...enFecha(PRIMERO) }, (t) => deCosecha(t, letra));
+      prueba(`La cosecha de hace un año en ${tamano}${variante}`, { ...opciones, ...DE_HACE_UN_ANO, ...enFecha('2027-12-16') }, (t) => alAno(t, letra));
+    }
     prueba(`Finanzas en ${tamano}${variante}`, { ...opciones, ...lleno, panal: { ...panalLleno('platos', 'pez', 'lista'), platos: ['2026-02-03 ajiaco', '2026-02-05 sudado'] } }, (t) => finanzas(t, letra));
     prueba(`Cocina en ${tamano}${variante}`, { ...opciones, ...lleno, comida: { ...comida, cocina: lleno.comida.cocina }, ajustes: undefined }, (t) => deCocina(t, letra));
     prueba(`Cocina sin perfil en ${tamano}${variante}`, { ...opciones, comida: { version: 2, cocina: lleno.comida.cocina }, almanaque: lleno.almanaque, ajustes: { version: 1, nombre: '', modulos: ['alimentacion', 'almanaque'], desde: new Date().toISOString(), ultimaCopia: new Date().toISOString() } }, (t) => deCocinaSola(t, letra));

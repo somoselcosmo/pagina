@@ -33,7 +33,8 @@ function diasDe(p: DatosPanal, id: IdModulo, { datos, hoy }: DeDonde): string[] 
   return [...new Set([...(p.dias[id] ?? []), ...anotados])].filter((f) => f.length === 10 && f <= hoy).sort().slice(0, DIAS_DE_USO);
 }
 
-function platosDe(p: DatosPanal, { datos, hoy }: DeDonde): string[] {
+/** Todo lo que se ha cocinado. */
+export function platosDe(p: DatosPanal, { datos, hoy }: Pick<DeDonde, 'datos' | 'hoy'>): string[] {
   const hay = MODULOS.flatMap((m) => sinFallar(m.id, () => m.panal.platos?.(datos[m.id]) ?? [], [])).filter((x) => x.slice(0, 10) <= hoy);
   const limite = sumarDias(hoy, -SIGUE_EN_EL_MENU);
   return [...new Set([...p.platos.filter((x) => x.slice(0, 10) < limite), ...hay])].sort();
@@ -49,7 +50,7 @@ export const metaDe = (id: IdCelda) => (id === 'todo' ? MODULOS.length : esModul
 
 /** Cuánto lleva cada celda. Una llena lo lleva todo, aunque lo anotado ya no esté. */
 export function loQueLleva(p: DatosPanal, de: DeDonde): Record<IdCelda, number> {
-  const platos = p.llenas.platos && p.llenas.pez ? [] : platosDe(p, de);
+  const platos = platosDe(p, de);
   const deModulos = Object.assign({}, ...MODULOS.map((m) => sinFallar(m.id, () => m.panal.lleva?.(de.datos[m.id]) ?? {}, {}))) as Partial<Record<IdCelda, number>>;
   const suelto: Partial<Record<IdCelda, number>> = {
     ...deModulos,
@@ -72,7 +73,7 @@ export function loQueLleva(p: DatosPanal, de: DeDonde): Record<IdCelda, number> 
 export function alDia(p: DatosPanal, de: DeDonde): DatosPanal {
   const lleva = loQueLleva(p, de);
   const recien = CELDAS.filter((id) => !p.llenas[id] && lleva[id] >= metaDe(id));
-  const platos = p.llenas.platos && p.llenas.pez ? [] : platosDe(p, de);
+  const platos = platosDe(p, de);
   const mismos = platos.length === p.platos.length && platos.every((x, i) => x === p.platos[i]);
   if (!recien.length && mismos) return p;
   const llenas = { ...p.llenas };

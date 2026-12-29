@@ -146,3 +146,4 @@ las otras notas hasta que las apruebe.
 | 2026-12-29 | Dije «dale, sigue con las otras pantallas»: el boceto de la cosecha quedó completo, con las seis y la repisa en Mi panal ([38](38-la-cosecha.md)). Falta decir «dale, prográmalo». |
 | 2026-12-29 | Me gustó mucho el boceto de la cosecha y pregunté si se podía hacer mejor. Claude propuso que cada mes tenga nombre, una corazonada, mi frase y una semilla para el mes que sigue ([38](38-la-cosecha.md)). Falta que yo decida. |
 | 2026-12-29 | Dije «dale, rehaz el boceto así»: la cosecha quedó en cinco pantallas, con el nombre del mes, la corazonada, mi frase y la semilla ([38](38-la-cosecha.md)). Falta decir «dale, prográmalo». |
+| 2026-12-29 | Dije «Dale prográmalo y las haces al programar»: **la cosecha del mes** quedó en la versión 0.31.0, con las dos pantallas que faltaban ([38](38-la-cosecha.md)). Falta probarla en el celular y que diga «pásalo a main». |

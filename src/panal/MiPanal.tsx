@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { ajustes } from '../base/ajustes';
 import { useCajon } from '../base/cajon';
+import type { PorAbrir } from '../cosecha/cargar';
+import Repisa from '../cosecha/Repisa';
 import { useDatosDeAqui } from '../base/copia';
 import { fechaCercana } from '../base/fechas';
 import { useHoy } from '../base/useHoy';
@@ -15,8 +17,15 @@ import { DibujoDeHecho } from './dibujos';
 import { panal } from './guardado';
 import { revisarPanal, yaSeVieron } from './vigilar';
 
-/** Mi panal: los logros. Cada celda se va llenando de miel, y una llena no se vacía nunca. */
-export default function MiPanal({ alVolver }: { alVolver: () => void }) {
+interface Props {
+  /** Se viene a ver los frascos */
+  repisa?: true;
+  alVolver: () => void;
+  alCosecha: (que: PorAbrir) => void;
+}
+
+/** Mi panal: los logros, y los frascos de cada mes. Cada celda se va llenando de miel, y una llena no se vacía nunca. */
+export default function MiPanal({ repisa, alVolver, alCosecha }: Props) {
   const p = useCajon(panal);
   const a = useCajon(ajustes);
   const hoy = useHoy();
@@ -25,6 +34,9 @@ export default function MiPanal({ alVolver }: { alVolver: () => void }) {
   /** Las que se llenaron desde la última vez que se entró: la miel les sube a la vista. */
   const [estrena, setEstrena] = useState<readonly IdCelda[]>(p.nuevas);
   const vistas = useRef(false);
+  useEffect(() => {
+    if (repisa) document.querySelector('.mis-cosechas')?.scrollIntoView({ block: 'center' });
+  }, [repisa]);
   useEffect(() => {
     if (vistas.current) return;
     vistas.current = true;
@@ -92,6 +104,7 @@ export default function MiPanal({ alVolver }: { alVolver: () => void }) {
         <Detalle id={sel} hoy={hoy} dia={p.llenas[sel]} lleva={lleva[sel]} oculta={oculta(sel)} sigue={sel === laQueSigue(p, lleva)} puesto={!esModulo(sel) || a.modulos.includes(sel)}>
           {dibujo(sel)}
         </Detalle>
+        <Repisa alAbrir={alCosecha} />
         <p className="ayuda mp-ayuda">Un día cuenta cuando abres el módulo o anotas algo en él. Nadie más ve esto: se queda en tu celular y en tus copias.</p>
       </main>
     </>

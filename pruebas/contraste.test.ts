@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import css from '../src/estilos/base.css?raw';
+import deCosecha from '../src/estilos/cosecha.css?raw';
 import delPanal from '../src/estilos/panal.css?raw';
 import deTodos from '../src/estilos/colores.css?raw';
 import deAvocado from '../src/modulos/alimentacion/avocado/estilos.css?raw';
@@ -7,6 +8,7 @@ import deCocina from '../src/modulos/alimentacion/cocina/cocina.css?raw';
 import porFuera from '../src/modulos/alimentacion/porFuera.css?raw';
 import papel from '../src/modulos/almanaque/estilos/papel.css?raw';
 import sellos from '../src/modulos/sellos.css?raw';
+import { MIELES } from '../src/cosecha/mieles';
 import { CIELOS } from '../src/modulos/almanaque/paisajes';
 import deAlmanaque from '../src/modulos/almanaque/porFuera.css?raw';
 import deAnimo from '../src/modulos/animo/porFuera.css?raw';
@@ -82,6 +84,18 @@ const TEXTOS_PANAL: Pares = [['texto-2', 'cera']];
 const mielClara: Colores = { ...claro, ...bloque(delPanal, ':root {') };
 medir('Mi panal, claro', mielClara, TEXTOS_PANAL, FORMAS_PANAL);
 medir('Mi panal, oscuro', { ...mielClara, ...oscuro, ...bloque(delPanal, ":root[data-tema='oscuro'] {") }, TEXTOS_PANAL, FORMAS_PANAL);
+
+// ---------- La cosecha ----------
+
+const frascoClaro: Colores = { ...claro, ...bloque(deCosecha, ':is(.repisa, .cosecha, .cs-postal) {'), blanco: '#ffffff' };
+const TEXTOS_FRASCO: Pares = [['blanco', 'tapa'], ['blanco', 'tapa-2'], ['texto', 'fondo'], ['texto-2', 'fondo'], ['principal-texto', 'fondo']];
+const FORMAS_FRASCO: Pares = [['vidrio', 'fondo']];
+medir('la cosecha, claro', frascoClaro, TEXTOS_FRASCO, FORMAS_FRASCO);
+medir('la cosecha, oscuro', { ...frascoClaro, ...oscuro, ...bloque(deCosecha, ":root[data-tema='oscuro'] :is(.repisa, .cosecha) {") }, TEXTOS_FRASCO, FORMAS_FRASCO);
+it('en la cosecha, las letras se leen sobre todas las mieles, el aviso y el papel', () => {
+  for (const c of [...MIELES, claro.miel ?? '#ffc23d', '#fffaf0', '#ffc23d']) expect(contraste('#3d2200', c), c).toBeGreaterThanOrEqual(4.5);
+  expect(contraste('#7b6a4c', '#fffaf0')).toBeGreaterThanOrEqual(4.5);
+});
 
 // ---------- Cocina, con los colores de Avocado ----------
 

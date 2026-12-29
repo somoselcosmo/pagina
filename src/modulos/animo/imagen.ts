@@ -1,25 +1,8 @@
 import { descargar } from '../../base/archivos';
+import { comoImagen, comoPng } from '../../base/sacarDibujo';
 import { contar, type Dia } from './cuentas';
 import { CLIMAS } from './climas';
 import { LANAS } from '../dibujos/Cometa';
-
-/** Lo que el dibujo toma de los estilos de la app: por fuera de ella no los tiene. */
-const ESTILOS = ['fill', 'fill-opacity', 'stroke', 'stroke-width', 'stroke-dasharray', 'stroke-linecap', 'stroke-linejoin', 'opacity'];
-
-/** El mismo dibujo, con sus estilos puestos: así se puede sacar de la pantalla. Las letras se escriben aparte. */
-function suelto(dibujo: SVGSVGElement, ancho: number, alto: number): string {
-  const copia = dibujo.cloneNode(true) as SVGSVGElement;
-  const [de, a] = [dibujo, copia].map((x) => [...x.querySelectorAll<SVGElement>('path, rect, circle, g')]);
-  de.forEach((x, i) => {
-    const suyo = getComputedStyle(x);
-    for (const e of ESTILOS) a[i].style.setProperty(e, suyo.getPropertyValue(e));
-  });
-  for (const t of copia.querySelectorAll('text')) t.remove();
-  copia.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
-  copia.setAttribute('width', String(ancho));
-  copia.setAttribute('height', String(alto));
-  return new XMLSerializer().serializeToString(copia);
-}
 
 const [ANCHO, ALTO] = [1080, 1500];
 
@@ -44,10 +27,7 @@ export async function pintarRuana(dibujo: SVGSVGElement, dias: readonly Dia[], f
 
   const [x, y, w] = [76, 210, 928];
   const talla = w / 340;
-  const img = new Image();
-  img.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(suelto(dibujo, w, 404 * talla))}`;
-  await img.decode();
-  c.drawImage(img, x, y, w, 404 * talla);
+  c.drawImage(await comoImagen(dibujo, w, 404 * talla), x, y, w, 404 * talla);
   for (const t of dibujo.querySelectorAll('text')) escribir(t.textContent, x + Number(t.getAttribute('x')) * talla, y + Number(t.getAttribute('y')) * talla, '700 30px', texto2, 'left');
 
   // Los climas que hubo, del que más al que menos, repartidos en renglones de cuatro.
@@ -64,7 +44,7 @@ export async function pintarRuana(dibujo: SVGSVGElement, dias: readonly Dia[], f
     c.fill();
     escribir(CLIMAS[clima].nombre, cx - mide / 2 + 38, cy, '700 27px', texto, 'left');
   });
-  return new Promise((bien, mal) => lienzo.toBlob((b) => (b ? bien(b) : mal(new Error('no se pudo pintar la ruana'))), 'image/png'));
+  return comoPng(lienzo);
 }
 
 export async function guardarRuana(dibujo: SVGSVGElement, dias: readonly Dia[], fechas: string, hasta: string): Promise<string> {

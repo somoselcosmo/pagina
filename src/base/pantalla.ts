@@ -11,7 +11,7 @@ import { sinMovimiento } from './movimiento';
 
 const PASA = { duration: 240, easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)', id: 'alto' };
 /** Las pantallas que llegan hasta abajo. Las de Alimentación tienen las suyas. */
-const PANTALLAS = '.app, .pantalla-completa, .bienvenida, .co-cocina, .sa-encima';
+const PANTALLAS = '.app, .pantalla-completa, .bienvenida, .co-cocina, .sa-encima, .cosecha';
 /** Lo que tarda en irse el teclado, por mucho. Si después la pantalla sigue chica, es por otra cosa: hay dos apps a la vez. */
 const SE_VA_MS = 600;
 

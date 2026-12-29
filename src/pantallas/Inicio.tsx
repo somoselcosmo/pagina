@@ -10,6 +10,8 @@ import { useHoy } from '../base/useHoy';
 import { pendiente } from '../base/version';
 import { modulo, type IdModulo } from '../modulos/catalogo';
 import type { Puerta } from '../modulos/ficha';
+import AvisoCosecha from '../cosecha/AvisoCosecha';
+import type { PorAbrir } from '../cosecha/cargar';
 import EntradaPanal from '../panal/EntradaPanal';
 import { usePaquetes } from '../modulos/paquetes';
 import Campana from '../piezas/Campana';
@@ -26,9 +28,10 @@ interface Props {
   /** En un celular nuevo: recuperar lo que hay en una copia */
   alTraer: () => void;
   alPanal: () => void;
+  alCosecha: (que: PorAbrir) => void;
 }
 
-export default function Inicio({ alAbrir, alAnotar, alTraer, alPanal }: Props) {
+export default function Inicio({ alAbrir, alAnotar, alTraer, alPanal, alCosecha }: Props) {
   const { modulos } = useCajon(ajustes);
   const hoy = useHoy();
   const vacio = modulos.length === 0;
@@ -59,6 +62,7 @@ export default function Inicio({ alAbrir, alAnotar, alTraer, alPanal }: Props) {
       <main className="contenido pila inicio">
         <AvisoInstalar />
         <AvisoCopia hoy={hoy} />
+        {!vacio && !ordenando && <AvisoCosecha alAbrir={alCosecha} />}
         {vacio ? (
           <section className="empieza">
             <h2>¿Por dónde quieres empezar?</h2>

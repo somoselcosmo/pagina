@@ -55,4 +55,7 @@ La idea y lo que falta por pensar están en [módulos finales](modulos-finales.m
 `pruebas/panal.test.ts` (las cuentas, el guardado y la copia) y `pruebas/navegador/panal.mjs` (en un celular simulado). También se mira en
 todos los tamaños de pantalla y en oscuro, con las demás.
 
+Desde la 0.31.0, Mi panal tiene también la repisa de los frascos ([38](38-la-cosecha.md)), y guarda siempre lo que se cocinó: antes dejaba de hacerlo
+cuando las dos celdas de platos estaban llenas.
+
 Falta usarlo en un celular de verdad.

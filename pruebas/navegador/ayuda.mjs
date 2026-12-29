@@ -30,11 +30,18 @@ export const panalLleno = (...menos) => ({
   nuevas: [], dias: {}, platos: [],
 });
 
+/** El frasco del mes pasado, ya guardado: así su aviso no sale los primeros días del mes en las pruebas que no son de la cosecha. */
+export const cosechaGuardada = () => {
+  const [a, m] = HOY.split('-').map(Number);
+  const mes = m === 1 ? `${a - 1}-12` : `${a}-${String(m - 1).padStart(2, '0')}`;
+  return { version: 1, cielo: '', frascos: [{ mes, guardado: HOY, nombre: 'Un mes tranquilo', frase: '', semilla: null, foto: { capas: [{ id: 'finanzas', dias: 12 }], nombres: [], distinto: [], tambien: [], cora: null }, revisto: false }] };
+};
+
 const pruebas = [];
 /**
  * Anota una prueba. `opciones`: ancho, alto, tema, agente (qué celular dice ser), datos
  * (finanzas ya guardadas), comida (Alimentación ya guardada), mercado, habitos, animo, casa, almanaque, estanteria y salud
- * (ya guardados), ajustes, antes, mensajeria, panal, ruta, quieto (el celular pide menos movimiento), sinInternet (deja guardar la app para abrirla sin
+ * (ya guardados), ajustes, antes, mensajeria, panal, cosecha, ruta, quieto (el celular pide menos movimiento), sinInternet (deja guardar la app para abrirla sin
  * internet) y permitirErrores.
  */
 export const prueba = (nombre, opciones, hacer) => pruebas.push({ nombre, opciones, hacer });
@@ -95,7 +102,7 @@ export async function alimentacionAbierta(p) {
 export const abierta = (p) => p.locator('#raiz .app').waitFor({ state: 'attached' });
 
 /** Guarda datos directamente en el celular simulado, como si ya se hubiera usado la app. */
-export async function sembrar(p, { finanzas, alimentacion, mercado, habitos, animo, casa, almanaque, estanteria, salud, ajustes, antes, mensajeria, panal }) {
+export async function sembrar(p, { finanzas, alimentacion, mercado, habitos, animo, casa, almanaque, estanteria, salud, ajustes, antes, mensajeria, panal, cosecha }) {
   const ahora = new Date().toISOString();
   const con = Object.entries({ finanzas, alimentacion, mercado, habitos, animo, casa, almanaque, estanteria, salud }).filter(([, datos]) => datos).map(([id]) => id);
   const modulos = con.length ? con : ['finanzas'];
@@ -120,7 +127,7 @@ export async function sembrar(p, { finanzas, alimentacion, mercado, habitos, ani
       canal.postMessage(Object.keys(cajones));
       canal.close();
     },
-    { finanzas, alimentacion, mercado, habitos, animo, casa, almanaque, estanteria, salud, antes, mensajeria, panal, ajustes: ajustes ?? { version: 1, nombre, modulos, desde: ahora, ultimaCopia: ahora } },
+    { finanzas, alimentacion, mercado, habitos, animo, casa, almanaque, estanteria, salud, antes, mensajeria, panal, cosecha, ajustes: ajustes ?? { version: 1, nombre, modulos, desde: ahora, ultimaCopia: ahora } },
   );
 }
 
@@ -306,7 +313,7 @@ export async function correr({ carpeta = process.env.CARPETA ?? 'dist', aLaVez =
         if (o.datos || o.comida || o.mercado || o.habitos || o.animo || o.casa || o.almanaque || o.estanteria || o.salud || o.ajustes || o.antes) {
           await p.goto(`${url}/`);
           await abierta(p);
-          await sembrar(p, { finanzas: o.datos, alimentacion: o.comida, mercado: o.mercado, habitos: o.habitos, animo: o.animo, casa: o.casa, almanaque: o.almanaque, estanteria: o.estanteria, salud: o.salud, ajustes: o.ajustes, antes: o.antes, mensajeria: o.mensajeria, panal: o.panal ?? panalLleno() });
+          await sembrar(p, { finanzas: o.datos, alimentacion: o.comida, mercado: o.mercado, habitos: o.habitos, animo: o.animo, casa: o.casa, almanaque: o.almanaque, estanteria: o.estanteria, salud: o.salud, ajustes: o.ajustes, antes: o.antes, mensajeria: o.mensajeria, panal: o.panal ?? panalLleno(), cosecha: o.cosecha ?? cosechaGuardada() });
         }
         await p.goto(url + o.ruta);
         await abierta(p);

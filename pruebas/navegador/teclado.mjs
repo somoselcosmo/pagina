@@ -6,7 +6,8 @@
  * Se prueba cada campo de cada hoja. En Alimentación, que es Avocado tal cual, se cuidan los botones.
  */
 import { ejemploAlmanaque, ejemploAnimo, ejemploCasa, ejemploComida, ejemploCompleto, ejemploEstanteria, ejemploHabitos, ejemploHuecos, ejemploMercado, ejemploSalud } from '../ejemplo.mjs';
-import { ALIMENTOS, cierto, correr, HOY, igual, prueba } from './ayuda.mjs';
+import { cosechaDe, enero, PRIMERO } from '../ejemplo-cosecha.mjs';
+import { ALIMENTOS, cierto, correr, enFecha, HOY, igual, prueba } from './ayuda.mjs';
 
 const datos = ejemploCompleto(HOY);
 const comida = ejemploComida(HOY, ALIMENTOS);
@@ -93,7 +94,7 @@ function revisar({ alto, teclado, sistema }) {
   }
   const hoja = [...document.querySelectorAll('.hoja-fondo:not(.saliendo) .hoja')].at(-1);
   // Al escribir una nota se guardan los números de Finanzas: solo se revisan los botones que quedan.
-  const pie = [...(hoja ?? document).querySelectorAll('.hoja-pie button, .ad-pie button, .bienvenida-pie button, .pie-fijo button, .co-llena .co-pie button')];
+  const pie = [...(hoja ?? document).querySelectorAll('.hoja-pie button, .ad-pie button, .bienvenida-pie button, .pie-fijo button, .co-llena .co-pie button, .cosecha:not([inert]) .cs-abajo > .boton')];
   const botones = pie.filter((b) => b.checkVisibility());
   if (pie.length && !botones.length) malas.push('no quedó ningún botón para guardar');
   for (const b of botones) seVe(b, `el botón «${b.getAttribute('aria-label') ?? b.textContent}»`);
@@ -116,7 +117,7 @@ async function recorrer({ p, tocar, sinHoja }, c) {
       await p.waitForTimeout(260);
       const hojas = p.locator('.hoja-fondo:not(.saliendo) .hoja');
       const llena = p.locator('.co-llena');
-      const capa = (await hojas.count()) ? hojas.last() : (await llena.count()) ? llena.last() : p.locator('#root, .app');
+      const capa = (await hojas.count()) ? hojas.last() : (await llena.count()) ? llena.last() : p.locator((await p.locator('.cosecha').count()) ? '.cosecha section.aqui, .cosecha .cs-abajo' : '#root, .app');
       const todos = capa.locator('input:not([type=date]):not([type=time]):not([type=month]):not([type=radio]):not([type=checkbox]):not([type=file]):not([inputmode=none]), textarea');
       for (let i = 0; i < (await todos.count()); i++) {
         const campo = todos.nth(i);
@@ -597,6 +598,25 @@ async function salud(t, c) {
   terminar(13);
 }
 
+async function cosecha(t, c) {
+  const { p, tocar } = t;
+  const { campos, cerrarUna, terminar } = await recorrer(t, c);
+  await p.locator('.aviso-cosecha').tap();
+  await p.locator('.cosecha.sirviendo').waitFor();
+  await p.locator('.cosecha:not(.sirviendo)').waitFor();
+  await tocar('Cambiar el nombre');
+  await campos('El nombre del mes');
+  await cerrarUna();
+  await p.locator('.cs-pasos button').nth(2).tap();
+  await p.getByLabel('En una frase, si quieres').waitFor();
+  await p.waitForTimeout(500);
+  await campos('La frase');
+  await p.locator('.cs-pasos button').last().tap();
+  await tocar(/^Escribir/);
+  await campos('La semilla');
+  terminar(3);
+}
+
 for (const c of CELULARES) {
   const opciones = { ancho: c.ancho, alto: c.alto, tema: c.sistema === 'iphone' ? 'dark' : 'light' };
   prueba(`Finanzas en ${c.nombre}`, { ...opciones, datos }, (t) => finanzas(t, c));
@@ -608,6 +628,7 @@ for (const c of CELULARES) {
   prueba(`Almanaque en ${c.nombre}`, { ...opciones, ...conAlmanaque }, (t) => almanaque(t, c));
   prueba(`Estantería en ${c.nombre}`, { ...opciones, ...conEstanteria }, (t) => estanteria(t, c));
   prueba(`Salud en ${c.nombre}`, { ...opciones, ...conSalud }, (t) => salud(t, c));
+  prueba(`La cosecha en ${c.nombre}`, { ...opciones, ...enero(), cosecha: cosechaDe([], 'no'), ...enFecha(PRIMERO) }, (t) => cosecha(t, c));
 }
 
 await correr({ aLaVez: 5 });

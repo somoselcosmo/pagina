@@ -17,6 +17,13 @@ export type Novedad = {
  */
 export const NOVEDADES: readonly [Novedad, ...Novedad[]] = [
   {
+    version: '0.31.0',
+    fecha: '2026-12-29',
+    titulo: 'La cosecha del mes',
+    icono: 'inicio',
+    cosas: ['Cada mes queda en un frasco de miel, con su nombre y lo que lo hizo distinto.', 'Le puedes pegar una frase: en un año el frasco se abre y te la muestra.', 'Siembras una sola cosa para el mes que sigue, y después ves cómo le fue.', 'Los frascos quedan en una repisa, en Mi panal, y van en la copia.'],
+  },
+  {
     version: '0.30.0',
     fecha: '2026-12-28',
     titulo: 'Mi panal',
