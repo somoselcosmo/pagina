@@ -10,7 +10,7 @@ import { csvMovimientos } from '../src/modulos/finanzas/excel';
 import { alMes, atrasadas, conPago, fechasDe, parecido, pendientes, porPagarEsteMes, proxima, proximoPago, volverFijo } from '../src/modulos/finanzas/fijos';
 import { hayNuevo, juntar } from '../src/modulos/finanzas/juntar';
 import { leerFinanzas, sinTocar } from '../src/modulos/finanzas/leer';
-import { acumulado, contraElAnterior, historia, marcha, promedio, redondo } from '../src/modulos/finanzas/ritmo';
+import { acumulado, contraElAnterior, historia, loQueHay, marcha, promedio, redondo } from '../src/modulos/finanzas/ritmo';
 import { loDeSiempre, notasPara, porUso } from '../src/modulos/finanzas/sugerencias';
 import { FUERA, PRINCIPAL, type Cada, type DatosFinanzas, type Deuda, type Fijo, type Movimiento } from '../src/modulos/finanzas/tipos';
 
@@ -285,6 +285,18 @@ describe('cómo va el mes', () => {
     // El mes que empieza tiene el tope completo. Uno sin nada anotado, de antes o de después, no.
     expect(marcha(ponerTope(con(), 500), '2026-12', HOY)).toMatchObject({ queda: 500, parte: 1, estado: 'bien' });
     expect(['2026-03', '2027-01'].map((mes) => marcha(ponerTope(d, 500), mes, HOY).estado)).toEqual(['vacio', 'vacio']);
+  });
+  it('lo que hay hoy cuadra con lo de antes, los saldos que se pusieron y lo del mes', () => {
+    const cuadra = (x: typeof d) => {
+      const [l, m] = [loQueHay(x, HOY), marcha(x, '2026-12', HOY)];
+      expect(l.antes + l.ajustes + m.balance - l.despues).toBe(l.hay);
+      return l;
+    };
+    expect(cuadra(d)).toEqual({ hay: 400_000, antes: -1_400_000, ajustes: 0, despues: 0 });
+    // Un saldo puesto no es ingreso, y lo de después de hoy todavía no está.
+    const conSaldo = ajustarSaldo(d, 'principal', 2_500_000, HOY);
+    expect(cuadra(conSaldo)).toMatchObject({ hay: 2_500_000, ajustes: 2_100_000 });
+    expect(cuadra(ponerMovimiento(conSaldo, mov('gasto', 50_000, 'Mercado', '2026-12-31')))).toMatchObject({ hay: 2_500_000, despues: -50_000 });
   });
   it('dice de dónde sale y a dónde llega la plata, cada cosa por su lado', () => {
     const l = ponerMovimiento(d, mov('ingreso', 1_000_000, 'Vivienda', '2026-12-10')).movimientos.filter((m) => m.fecha.startsWith('2026-12'));

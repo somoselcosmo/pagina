@@ -1,5 +1,5 @@
 import { diasDelMes, mesDe, sumarMeses } from '../../base/fechas';
-import { delMes, resumenMes, total } from './cuentas';
+import { delMes, efecto, resumenMes, saldo, total } from './cuentas';
 import { porPagarEsteMes } from './fijos';
 import type { DatosFinanzas, TipoMovimiento } from './tipos';
 
@@ -44,6 +44,28 @@ export function marcha(d: DatosFinanzas, mes: string, hoy: string): Marcha {
     estado: !ingresos && !gastos && !(d.tope && esteMes) ? 'vacio' : !base ? 'sinbase' : queda < 0 ? 'pasado' : 'bien',
     dias, porPagar,
     alDia: base && dias && libre > 0 ? paraDecir(libre / dias) : null,
+  };
+}
+
+export interface LoQueHay {
+  hay: number;
+  /** Lo que ya había cuando empezó el mes */
+  antes: number;
+  /** Los saldos que se pusieron o se corrigieron este mes: no son gasto ni ingreso */
+  ajustes: number;
+  /** Lo que ya está anotado este mes para después de hoy: todavía no cuenta en lo que hay */
+  despues: number;
+}
+
+/** De dónde sale lo que hay hoy: antes + ajustes + lo que entró − lo que salió − después. */
+export function loQueHay(d: DatosFinanzas, hoy: string): LoQueHay {
+  const mes = mesDe(hoy);
+  const hay = saldo(d, hoy);
+  return {
+    hay,
+    antes: saldo(d, `${mes}-00`),
+    ajustes: d.traslados.filter((t) => t.fecha.startsWith(mes)).reduce((t, x) => t + efecto(x), 0),
+    despues: saldo(d, `${mes}-31`) - hay,
   };
 }
 

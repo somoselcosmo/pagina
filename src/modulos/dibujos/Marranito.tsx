@@ -13,18 +13,20 @@ interface Props {
   cara: Cara;
   /** Cambia cuando se anota algo: la moneda entra o sale por la ranura */
   moneda?: { id: string; va: 'entra' | 'sale' };
+  /** Qué más pasa al tocarlo, además del brinco */
+  alTocar?: () => void;
   /** Lo que se lee sobre la barriga */
   children?: ReactNode;
 }
 
 /** Una alcancía cuyo contorno es un medidor. Al tocarla da un brinco. */
-export default function Marranito({ parte, desde = 0, cara, moneda, children }: Props) {
+export default function Marranito({ parte, desde = 0, cara, moneda, alTocar, children }: Props) {
   const id = useId();
   /** Lo último que le pasó. Cada moneda cuenta una sola vez, y cada toque es un brinco. */
   const [paso, setPaso] = useState<{ n: number; va?: 'entra' | 'sale' | 'toque'; moneda?: string }>({ n: 0 });
   if (moneda && moneda.id !== paso.moneda) setPaso({ n: paso.n + 1, va: moneda.va, moneda: moneda.id });
   return (
-    <div className="marranito" data-cara={cara} onClick={() => setPaso((a) => ({ ...a, n: a.n + 1, va: 'toque' }))}>
+    <div className="marranito" data-cara={cara} onClick={() => (setPaso((a) => ({ ...a, n: a.n + 1, va: 'toque' })), alTocar?.())}>
       <svg viewBox="0 0 320 236" aria-hidden="true" focusable="false">
         <defs>
           <radialGradient id={`${id}g`} cx="45%" cy="50%" r="65%">

@@ -273,7 +273,7 @@ prueba('de un mes que no ha llegado se habla de lo que viene', con({ movimientos
   await tocar('Abrir Finanzas');
   await p.getByRole('heading', { name: 'Cómo vas' }).waitFor();
   await tocar('Mes siguiente');
-  await dice(p.locator('.mes .marranito'), `Te quedarían ${plata(340_000)} de ${plata(400_000)}`);
+  await dice(p.locator('.mes .marranito'), `Te quedarían ${plata(340_000)} de tu tope de ${plata(400_000)}`);
   await p.getByText(`Quedarían ${plata(10_000)}`).waitFor();
   igual(await p.getByRole('heading', { name: 'Cómo vas' }).count(), 0);
   await ir(p, 'Presupuesto');
@@ -357,6 +357,32 @@ prueba('varias veces atrasadas se dejan pasar todas juntas', con({ fijos: [{ id:
   await p.locator('.pendientes .fila', { hasText: 'En 6 días' }).waitFor();
 });
 
+/** Con plata de antes y un saldo que se puso: «Tienes hoy» es más de lo que queda del mes. */
+const conDeAntes = con({
+  movimientos: [mov('v', 'ingreso', 150_000, 'Salario', dia(-40)), mov('a', 'ingreso', 300_000, 'Salario', HOY), mov('b', 'gasto', 60_000, 'Mercado', HOY)],
+  cuentas: [{ id: 'principal', nombre: 'Principal', clase: 'efectivo' }, { id: 'banco', nombre: 'Banco', clase: 'banco' }],
+  traslados: [{ id: 't', de: '', a: 'banco', monto: 80_000, fecha: HOY, nota: '' }],
+});
+prueba('el marranito dice qué cuenta, qué hay aparte, y al tocarlo explica cada cifra', conDeAntes, async ({ p, tocar, boton, sinHoja }) => {
+  const cuenta = (n) => p.getByRole('region', { name: n, exact: true });
+  const foto = (n) => process.env.FOTOS && p.waitForTimeout(700).then(() => p.screenshot({ path: `${process.env.FOTOS}/${n}.png` }));
+  await tocar('Abrir Finanzas');
+  await dice(p.locator('.mes .marranito'), new RegExp(`^Te quedan ${plata(240_000).replace('$', '\\$')} de lo que entró en [a-z]+$`));
+  await p.locator('.consejo', { hasText: 'Aparte tienes' }).filter({ hasText: 'de antes y de saldos que pusiste' }).waitFor();
+  cierto((await texto(p.locator('.consejo').last())).includes(plata(230_000)), 'no dijo lo que hay aparte');
+  await foto('marranito');
+  await p.locator('.marranito').tap();
+  await cuenta('Te quedan').waitFor();
+  await foto('claras');
+  const hoy = await texto(cuenta('Tienes hoy'));
+  for (const n of [150_000, 80_000, 300_000, 60_000, 470_000]) cierto(hoy.includes(plata(n)), `falta ${n} en: ${hoy}`);
+  await tocar('Cerrar');
+  await sinHoja();
+  await tocar('¿De dónde salen estas cifras?');
+  await tocar('Ponerle un tope al mes');
+  await p.getByRole('dialog', { name: 'Tope del mes' }).waitFor();
+});
+
 prueba('con un tope, el marranito mide contra él y avisa si se pasa', lleno, async ({ p, tocar, teclear, aviso, sinHoja }) => {
   const gastos = lleno.datos.movimientos.filter((m) => m.tipo === 'gasto' && m.fecha.startsWith(HOY.slice(0, 7))).reduce((s, m) => s + m.monto, 0);
   const cerdito = p.locator('.mes .marranito');
@@ -369,7 +395,7 @@ prueba('con un tope, el marranito mide contra él y avisa si se pasa', lleno, as
   await aviso('Tope guardado');
   await sinHoja();
   await ir(p, 'Resumen');
-  await dice(cerdito, `Te quedan ${plata(9_000_000 - gastos)} de ${plata(9_000_000)}`);
+  await dice(cerdito, `Te quedan ${plata(9_000_000 - gastos)} de tu tope de ${plata(9_000_000)}`);
   igual([await cerdito.getAttribute('data-cara'), await p.locator('.cuentas-mes div').count()], ['bien', 3]);
   await ir(p, 'Presupuesto');
   await tocar('Cambiar');
@@ -377,7 +403,7 @@ prueba('con un tope, el marranito mide contra él y avisa si se pasa', lleno, as
   await tocar('Guardar tope');
   await sinHoja();
   await ir(p, 'Resumen');
-  await dice(cerdito, `Te pasaste por ${plata(gastos - 5000)} de ${plata(5000)}`);
+  await dice(cerdito, `Te pasaste por ${plata(gastos - 5000)} de tu tope de ${plata(5000)}`);
   igual(await cerdito.getAttribute('data-cara'), 'mal');
   await ir(p, 'Presupuesto');
   await tocar('Cambiar');

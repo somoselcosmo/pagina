@@ -21,7 +21,7 @@ import Grande from './piezas/Grande';
 import { Corta, Estado, Fila } from './piezas/partes';
 import { usePasar } from './piezas/pasar';
 import SelectorMes from './piezas/SelectorMes';
-import { marcha, paraDecir, type Marcha } from './ritmo';
+import { loQueHay, marcha, paraDecir, type Marcha } from './ritmo';
 import { PRINCIPAL, type TipoMovimiento } from './tipos';
 
 export default function Resumen({ alTraer }: { alTraer: () => void }) {
@@ -110,6 +110,7 @@ function ElMes() {
   const m = marcha(datos, mes, hoy);
   const pasar = usePasar((hacia) => alCambiarMes(sumarMeses(mes, hacia)));
   const corre = mes === mesDe(hoy);
+  const explicar = () => abrir({ que: 'cuentas-claras' });
   const { etiqueta, valor } = enLaBarriga(m, delMesSeDice(mes, hoy));
   return (
     <section className="tarjeta mes" aria-label="El mes" {...pasar}>
@@ -117,10 +118,11 @@ function ElMes() {
         parte={m.estado === 'pasado' ? 1 : m.parte}
         cara={m.estado === 'vacio' ? 'dormido' : m.estado === 'pasado' ? 'mal' : 'bien'}
         moneda={recien?.va && { id: recien.id, va: recien.va }}
+        alTocar={m.estado === 'vacio' ? undefined : explicar}
       >
         <span className="m-etiqueta">{etiqueta}</span>
         {valor !== null && <Grande valor={valor} tope="2.25rem" />}
-        {valor !== null && m.base > 0 && <span className="m-de">de {p.plata(m.base)}</span>}
+        {valor !== null && m.base > 0 && <span className="m-de">{m.conTope ? `de tu tope de ${p.plata(m.base)}` : `de lo que entró en ${mesEnFrase(mes, hoy).split(' ')[0]}`}</span>}
       </Marranito>
       {m.estado !== 'vacio' && (
         <dl className="cuentas-mes">
@@ -145,6 +147,12 @@ function ElMes() {
         </dl>
       )}
       <Consejo m={m} />
+      {corre && !m.conTope && m.estado === 'bien' && <Aparte />}
+      {m.estado !== 'vacio' && (
+        <button type="button" className="enlace" onClick={explicar}>
+          ¿De dónde salen estas cifras?
+        </button>
+      )}
       {corre && !m.conTope && (m.estado === 'sinbase' || m.estado === 'pasado') && (
         <button type="button" className="boton boton-suave" onClick={() => abrir({ que: 'tope' })}>
           Poner un tope al mes
@@ -159,6 +167,20 @@ function enLaBarriga(m: Marcha, seDice: ReturnType<typeof delMesSeDice>): { etiq
   if (m.estado === 'sinbase') return { etiqueta: seDice.gastado, valor: m.gastos };
   if (m.estado === 'pasado') return { etiqueta: seDice.pasado, valor: -m.queda };
   return { etiqueta: seDice.quedan, valor: m.queda };
+}
+
+/** Lo que hay y no entró este mes: sin decirlo, el marranito no cuadra con lo que se tiene hoy. */
+function Aparte() {
+  const { datos, hoy, mes } = useFinanzas();
+  const p = usePlata();
+  const { antes, ajustes } = loQueHay(datos, hoy);
+  if (antes + ajustes <= 0) return null;
+  const deDonde = !ajustes ? `de antes de ${mesEnFrase(mes, hoy)}` : !antes ? 'de saldos que pusiste' : 'de antes y de saldos que pusiste';
+  return (
+    <p className="consejo">
+      Aparte tienes <b>{p.plata(antes + ajustes)}</b> {deDonde}.
+    </p>
+  );
 }
 
 /** Una frase con lo que sirve saber de ese mes. */

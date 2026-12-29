@@ -21,7 +21,7 @@ export const NOVEDADES: readonly [Novedad, ...Novedad[]] = [
     fecha: '2026-12-29',
     titulo: 'Arreglos pequeños',
     modulo: 'animo',
-    cosas: ['En el diario, la pregunta se queda guardada con tu respuesta.', 'Si pides otra, va debajo: caben varias en la misma hoja.', 'En Hábitos, toca el dibujo de un hábito para escoger otro.', 'Hay dibujos nuevos: frasco, tarro, peinilla, afeitar y estrella.'],
+    cosas: ['El diario guarda la pregunta con tu respuesta, y caben varias en una hoja.', 'En Hábitos, toca el dibujo de un hábito para escoger otro. Hay cinco nuevos.', 'En Finanzas, toca el marranito y te explica de dónde salen las cifras.', 'También te dice cuánta plata tienes aparte de lo que entró en el mes.'],
   },
   {
     version: '0.32.0',

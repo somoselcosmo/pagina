@@ -20,6 +20,8 @@ export type HojaFinanzas =
   | { que: 'editar-categoria'; tipo: TipoMovimiento; nombre?: string; alTerminar?: (nombre: string) => void }
   | { que: 'limite'; categoria: string }
   | { que: 'tope' }
+  /** De dónde salen las cifras del mes que se está viendo */
+  | { que: 'cuentas-claras' }
   | { que: 'fijo'; id?: string; como?: Partial<Fijo> }
   | { que: 'cuentas' }
   | { que: 'cuenta'; id: string }

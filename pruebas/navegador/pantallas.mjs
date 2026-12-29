@@ -545,6 +545,11 @@ async function finanzas(t, letra) {
   await p.getByText('Ver los seis meses en una tabla').tap();
   await mirar('Resumen, seis meses');
   await subir();
+  await p.locator('.mes .marranito').tap();
+  await p.locator('.cuenta-clara').first().waitFor();
+  await mirar('De dónde salen las cifras');
+  await cerrar();
+  await subir();
   await boton('Mes anterior').tap();
   await mirar('Resumen, otro mes');
   await subir();

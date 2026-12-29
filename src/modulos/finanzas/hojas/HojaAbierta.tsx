@@ -5,6 +5,7 @@ import { HojaCategoria, HojaEditarCategoria } from './HojasCategoria';
 import { HojaCuenta, HojaCuentas, HojaEditarCuenta, HojaSaldo } from './HojasCuenta';
 import { HojaDeuda, HojaEditarDeuda, HojaPago } from './HojasDeuda';
 import HojaFijo from './HojaFijo';
+import HojaCuentasClaras from './HojaCuentasClaras';
 import { HojaLimite, HojaTope } from './HojasLimite';
 import { HojaAporte, HojaEditarMeta, HojaMeta } from './HojasMeta';
 
@@ -59,6 +60,8 @@ export default function HojaAbierta({ hoja: h, alCerrar }: { hoja: HojaFinanzas;
       return <HojaLimite categoria={h.categoria} alCerrar={alCerrar} />;
     case 'tope':
       return <HojaTope alCerrar={alCerrar} />;
+    case 'cuentas-claras':
+      return <HojaCuentasClaras alCerrar={alCerrar} />;
     case 'fijo':
       return <HojaFijo fijo={una(d.fijos, h.id)} como={h.como} alCerrar={alCerrar} />;
     case 'cuentas':

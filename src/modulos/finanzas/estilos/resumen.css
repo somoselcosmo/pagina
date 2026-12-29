@@ -133,6 +133,67 @@
   color: var(--texto);
 }
 
+.mes > .enlace {
+  display: block;
+  width: fit-content;
+  margin-inline: auto;
+}
+
+.m-de {
+  text-wrap: balance;
+}
+
+/* ---- De dónde salen las cifras ---- */
+
+.cuenta-clara {
+  padding: 14px 16px;
+  border-radius: 22px;
+  background: var(--panel-suave);
+}
+
+.cuenta-clara dl {
+  display: grid;
+  gap: 6px;
+}
+
+.cuenta-clara dl > div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 14px;
+}
+
+.cuenta-clara dt {
+  min-width: 0;
+  color: var(--texto-2);
+}
+
+.cuenta-clara dd {
+  flex: none;
+  font-weight: 700;
+}
+
+.cuenta-clara dl > :last-child:not(:first-child) {
+  padding-top: 8px;
+  border-top: 1.5px solid var(--linea-fuerte);
+}
+
+.cuenta-clara dl > :last-child > dt {
+  color: var(--texto);
+  font-weight: 700;
+}
+
+.cuenta-clara dl > :last-child > dd {
+  font-size: 1.1875rem;
+  font-weight: 900;
+}
+
+.cuenta-clara > .suave {
+  margin-top: 8px;
+  font-size: 0.9375rem;
+  line-height: 1.35;
+}
+
 .pc-nombre + .suave {
   white-space: nowrap;
   font-size: 0.875rem;

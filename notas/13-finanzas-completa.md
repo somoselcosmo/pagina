@@ -49,6 +49,15 @@ Es una propuesta de Claude: se cambia si no me gusta.
 - **Se mueve con lo que toco:** las secciones y los meses entran de lado, las hojas se cierran
   bajándolas con el dedo, las cifras cuentan y lo que borro se va de la lista.
 
+## El marranito explica sus cuentas (0.32.1)
+
+No entendía por qué «Tienes hoy» y «Te quedan» no eran la misma cifra. Ahora:
+
+- **La barriga dice contra qué mide:** «de lo que entró en diciembre» o «de tu tope de…».
+- **Debajo sale lo que hay aparte:** lo de antes del mes y los saldos que puse, que no cuentan como ingreso.
+- **Al tocar el marranito** se abre la cuenta completa, con mis números: lo que queda, lo que puedo gastar al día y lo que
+  tengo hoy.
+
 ## Reglas que quedaron
 
 - **Nada se anota solo.** Un pago fijo se recuerda, y yo lo confirmo.
