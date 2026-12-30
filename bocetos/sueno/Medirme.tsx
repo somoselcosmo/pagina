@@ -1,4 +1,4 @@
-/* Medirme, como quedaría: el pulso al despertar y en la cama, y las otras tres a cualquier hora. Cuelga de Cómo voy. */
+/* Medirme, como quedaría: el pulso al despertar y en la cama, la fuerza a cualquier hora, y el cuerpo con el metro. Cuelga de Cómo voy. */
 import { diasEntre } from '../../src/base/fechas';
 import { useSalud } from '../../src/modulos/salud/contexto';
 import { cifra, diaMes, lasMedidas, proxima } from '../../src/modulos/salud/cuentas';
@@ -8,6 +8,8 @@ import { Grande } from '../../src/modulos/salud/piezas';
 import { POSE } from '../../src/modulos/salud/poses';
 import { MEDIDA } from '../../src/modulos/salud/textos';
 import type { Id } from '../../src/modulos/salud/tipos';
+import Icono from '../../src/piezas/Icono';
+import { useSueno } from './contexto';
 import { Acostado } from './LaNoche';
 import { cobija } from './noche';
 
@@ -27,6 +29,7 @@ const EnLaCama = () => (
 
 export default function Medirme() {
   const { datos, hoy, tapar } = useSalud();
+  const { zonas, verCuerpo } = useSueno();
   const cuando = proxima(datos.tomas);
   const dias = diasEntre(hoy, cuando);
   const pares = lasMedidas(datos.tomas);
@@ -57,9 +60,18 @@ export default function Medirme() {
       </section>
       <section className="sa-parte">
         <h3>A cualquier hora</h3>
-        <p className="sa-bajo">Las otras tres, de corrido. Son unos 5 minutos.</p>
-        <ul className="sa-poses">{(['silla', 'plancha', 'cintura'] as const).map((id) => renglon(id, MEDIDA[id].dura))}</ul>
-        <button type="button" className={`boton so-las-tres${dias > 0 ? ' boton-suave' : ''}`} onClick={() => mide('silla', 'plancha', 'cintura')}>{dias > 0 ? 'Hacerlas otra vez hoy' : 'Hacer las tres'}</button>
+        <p className="sa-bajo">Las dos de fuerza, de corrido. Son unos 3 minutos.</p>
+        <ul className="sa-poses">{(['silla', 'plancha'] as const).map((id) => renglon(id, MEDIDA[id].dura))}</ul>
+        <button type="button" className={`boton so-las-tres${dias > 0 ? ' boton-suave' : ''}`} onClick={() => mide('silla', 'plancha')}>{dias > 0 ? 'Hacerlas otra vez hoy' : 'Hacer las dos'}</button>
+      </section>
+      <section className="sa-parte">
+        <h3>Con el metro</h3>
+        <p className="sa-bajo">Las zonas del cuerpo que quieras seguir. Tú las escoges.</p>
+        <button type="button" className="so-ir" onClick={verCuerpo}>
+          <Quieto {...POSE.cintura} cuadro={CUADRO} lineas={5} />
+          <span><strong>Tu cuerpo</strong>{zonas.length} {zonas.length === 1 ? 'zona' : 'zonas'}</span>
+          <Icono nombre="adelante" tamano={18} grosor={2.4} />
+        </button>
       </section>
       <p className="sa-pie">Necesitas una silla sin brazos y un metro. Toca una medida para hacer solo esa.</p>
     </>

@@ -12,11 +12,14 @@ import Icono from '../../src/piezas/Icono';
 import { useSueno } from './contexto';
 import { compara } from './cuentas';
 import DosCobijas from './DosCobijas';
+import { cuenta } from './zonas';
 
 export default function Voy() {
   const { datos, hoy, abrir, ir } = useSalud();
-  const { noches, mostrar } = useSueno();
-  const { movs, tomas, meta } = datos;
+  const { noches, mostrar, medidas, zonas, quiere, verCuerpo } = useSueno();
+  const { movs, meta } = datos;
+  // La cintura ya no dice si estoy en mejor forma: va con lo del cuerpo.
+  const tomas = useMemo(() => datos.tomas.map(({ cintura: _, ...t }) => t), [datos.tomas]);
   const { antes, ahora } = useMemo(() => {
     const l = semanas(movs, hoy);
     return { antes: laDeAntes(l, hoy), ahora: l.at(-1)!.dias };
@@ -57,12 +60,17 @@ export default function Voy() {
         </div>
       )}
       <div className="sa-titulo">
-        <h3>Las cuatro medidas</h3>
+        <h3>Las tres medidas</h3>
         <p>Arriba, hace un mes. Abajo, la última.</p>
       </div>
       <ul className="sa-medidas">
         {pares.map((p) => <li key={p.id}><Medida par={p} suelta={false} alTocar={() => abrir({ que: 'medida', id: p.id })} /></li>)}
       </ul>
+      <button type="button" className="so-ir" onClick={verCuerpo}>
+        <Quieto {...POSE.cintura} cuadro={[1.14, 1.02]} lineas={5} />
+        <span><strong>Tu cuerpo</strong>{cuenta(quiere, medidas, zonas).corto}</span>
+        <Icono nombre="adelante" tamano={18} grosor={2.4} />
+      </button>
       <button type="button" className="so-ir" onClick={() => ir('medico')}>
         <Quieto {...POSE.silla} cuadro={[1.14, 1.02]} lineas={5} />
         <span><strong>Medirme</strong>{toca ? 'Ya te toca' : `Otra vez el ${diaMes(cuando)}`}</span>

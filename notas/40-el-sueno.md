@@ -9,11 +9,12 @@ Pedí dos cosas: mirar qué debe quedarse y qué debe irse de Salud, y saber dó
 
 | | Qué | Por qué |
 |---|---|---|
-| **Se queda** | La carrera contra mí de hace un mes, moverme con cronómetro, las cuatro medidas y Médico | Contestan la pregunta de Salud: ¿estoy en mejor forma que hace un mes? |
+| **Se queda** | La carrera contra mí de hace un mes, moverme con cronómetro, el pulso, la silla, la plancha y Médico | Contestan la pregunta de Salud: ¿estoy en mejor forma que hace un mes? |
 | **Cambia de puesto** | **Medirme** sale de la barra de abajo y queda al final de Cómo voy | Se usa una vez al mes, y tenía el mismo puesto que lo de todos los días |
 | **Cambia cómo se mide** | **El pulso** se toma al despertar, sin levantarme | Es cuando mejor sale 🔎. Hoy va junto con lo demás, y por eso pide descansar 10 minutos |
-| **Se va** | Los 10 minutos de descanso | Sin el pulso, lo demás no los necesita: de unos 15 minutos queda en unos 5 🧮 |
+| **Se va** | Los 10 minutos de descanso | Sin el pulso, lo demás no los necesita: las dos de fuerza toman unos 3 minutos 🧮 |
 | **Se va** | La pregunta «¿Qué tan duro?» al anotar | Se pregunta cada vez y casi no se usa: solo decide si sale una frase en Moverme ✅ |
+| **Cambia** | La cintura pasa a ser [Tu cuerpo](#tu-cuerpo-en-vez-de-solo-la-cintura): varias zonas, las que yo escoja | Lo pedí: la cintura sola no dice cuánto ha crecido el músculo |
 | **Entra** | **Dormir,** en el puesto que deja Medirme | Es de todos los días, como moverme |
 
 Queda así: **Cómo voy · Moverme · (+) · Dormir.** Médico sigue arriba a la derecha.
@@ -27,12 +28,35 @@ justo cuando marco que ya desperté.
 |---|---|---|
 | Todos los días | Lo que me moví y lo que dormí | Dos toques |
 | Una vez al mes, tres mañanas seguidas | El pulso, en la cama. Vale el del medio 🧮. Si solo lo tomo una mañana, vale ese | 30 segundos |
-| Una vez al mes, a cualquier hora | Pararme de una silla, plancha y cintura | Unos 5 minutos 🧮 |
+| Una vez al mes, a cualquier hora | Pararme de una silla y plancha | Unos 3 minutos 🧮 |
+| Una vez al mes, sin haber hecho ejercicio antes | Las zonas del cuerpo, con el metro | Según cuántas escoja |
 
 - **Tres mañanas y no una,** porque el pulso cambia de un día a otro ([28](28-salud.md#cuándo-dice-que-mejoré)). Así un número raro no
   daña la comparación.
 - **Si lo mío casi siempre es fuerte,** como correr, con 75 minutos a la semana basta 🔎. Eso se escoge una vez, en la meta, y no cada
   vez que anoto.
+
+## Tu cuerpo, en vez de solo la cintura
+
+La pedí el 30 de diciembre: medir zonas, para notar cuánto ha crecido cada una. Está en el boceto, en Cómo voy y en Medirme.
+
+- **Escojo las zonas:** cuello, pecho, brazo, antebrazo, cintura, cadera, muslo y pantorrilla. Si quito una, lo que medí no se borra.
+- **Un cuerpo con un metro en cada zona,** y al lado cuánto mide y cuánto cambió. Toco una y la mido, con cómo se hace y mes por mes.
+- **Mira mi meta de peso de Alimentación,** que ya la tiene ✅, y mi peso. Falta que Alimentación deje ver la meta a Salud. No se
+  pregunta dos veces, y sin Alimentación, Salud la pregunta.
+
+| Mi meta | Qué contesta | Buena señal |
+|---|---|---|
+| Subir de peso | ¿Qué ha crecido? | Crecen el brazo o el muslo, y la cintura casi no |
+| Mantener | ¿Ha cambiado mi cuerpo? | Sigue igual, o crece el brazo y baja la cintura |
+| Bajar de peso | ¿Cuánto ha bajado la cintura? | Baja la cintura, y el brazo y el muslo casi no |
+
+- **El metro no distingue músculo de grasa.** Lo dice: es una pista, no una prueba. Por eso conviene dejar la cintura entre las zonas.
+- **Siempre igual:** del mismo lado, con el brazo suelto, de pie y sin apretar el metro 🔎.
+- **Menos de 1 cm es «casi igual»,** y menos de 2 en pecho, cintura y cadera 🧮. No se encontró un estudio de cuánto se equivoca uno al
+  medirse solo el brazo o el muslo ❓.
+- **No cuenta en «¿Estoy en mejor forma?»:** crecer o bajar no es bueno ni malo por sí solo.
+- **La cintura que ya medí** pasa sola a Tu cuerpo.
 
 ## Dormir
 
@@ -107,6 +131,7 @@ probarlos primero.
 | N.º | Decisión | Recomendación |
 |---|---|---|
 | 64 | ¿Dormir va dentro de Salud, en el puesto de Medirme? | Sí. Medirme queda en Cómo voy |
+| 66 | ¿Tu cuerpo, con zonas y según mi meta de peso, va como está en el boceto? | Sí |
 | 65 | ¿Se quita «¿Qué tan duro?», y el pulso pasa a la mañana? | Sí a las dos |
 
 **Y una idea mía de antes:** que Sueño se desbloqueara al terminar [Cumbre](modulos-finales.md#para-después-cumbre-y-lo-que-se-desbloquea). Si va
@@ -127,4 +152,5 @@ Se leyeron en los extractos del buscador: desde donde trabaja Claude no se podí
 - Dormir peor por estar pendiente del número, y lo que no sabe un aparato: [Baron y otros, 2017](https://pubmed.ncbi.nlm.nih.gov/27855740/). Son solo tres casos
 - El ejercicio ayuda un poco a dormir: [Kredlow y otros, 2015](https://pubmed.ncbi.nlm.nih.gov/25596964/), 66 estudios
 - Cuándo es insomnio: [NHLBI](https://www.nhlbi.nih.gov/health/insomnia)
+- Cómo se mide cada zona con el metro: [CDC, manual de NHANES 2021](https://wwwn.cdc.gov/nchs/data/nhanes/public/2021/manuals/2021-Anthropometry-Procedures-Manual-508.pdf) y [NIHR Southampton](https://www.uhs.nhs.uk/Media/Southampton-Clinical-Research/Procedures/BRCProcedures/Procedure-for-adult-circumference-measurements.pdf)
 - El pulso y los minutos de ejercicio: en [28](28-salud.md#fuentes)

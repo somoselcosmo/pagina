@@ -382,6 +382,144 @@
   font-weight: 650;
 }
 
+/* ---- Tu cuerpo ---- */
+
+.so-cuerpo {
+  position: relative;
+  margin-top: 14px;
+}
+
+.so-cuerpo ul {
+  position: absolute;
+  right: 0;
+  left: 48%;
+}
+
+.so-cuerpo li button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  height: 100%;
+  color: var(--texto-2);
+  font-size: 0.9375rem;
+  text-align: left;
+}
+
+.so-cuerpo strong {
+  display: block;
+  color: var(--texto);
+  font-size: 1.0625rem;
+}
+
+.so-cuerpo li b {
+  color: var(--texto);
+  font-size: 1.375rem;
+  font-stretch: 88%;
+  text-align: right;
+}
+
+.so-cuerpo li b.casi {
+  color: var(--texto-2);
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1.15;
+}
+
+.so-metro path {
+  fill: none;
+  stroke-linecap: round;
+}
+
+.so-metro .guia {
+  stroke: var(--linea-fuerte);
+  animation: aparece-metro 0.4s ease both;
+  animation-delay: inherit;
+}
+
+.so-metro .cinta,
+.so-meses path {
+  stroke: var(--texto);
+  stroke-width: 5;
+  stroke-dasharray: 1;
+  animation: rodea 0.5s ease both;
+  animation-delay: inherit;
+}
+
+@keyframes rodea { from { stroke-dashoffset: 1; } }
+@keyframes aparece-metro { from { opacity: 0; } }
+
+.so-meses svg {
+  display: block;
+  overflow: visible;
+}
+
+.so-meses path {
+  fill: none;
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+}
+
+.so-meses circle,
+.so-meses text {
+  fill: var(--texto-2);
+}
+
+.so-meses text {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.so-meses .mes {
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.so-meses .yo :is(circle, text:not(.mes)) {
+  fill: var(--texto);
+}
+
+.so-zonas {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin: 8px 0 14px;
+}
+
+.so-prueba {
+  margin-top: 24px;
+}
+
+.so-prueba p {
+  margin-bottom: 8px;
+  color: var(--texto-2);
+  font-size: 0.875rem;
+}
+
+.so-zonas button {
+  text-align: center;
+  min-height: 52px;
+  border-radius: 16px;
+  background: var(--panel-suave);
+  color: var(--texto);
+  font-size: 1.0625rem;
+  font-weight: 600;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.so-zonas button[aria-pressed='true'] {
+  background: var(--principal);
+  color: var(--sobre-principal);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .so-metro path,
+  .so-meses path {
+    animation: none;
+  }
+}
+
 /* ---- La barra del boceto, que no es de la app ---- */
 
 .so-boceto {

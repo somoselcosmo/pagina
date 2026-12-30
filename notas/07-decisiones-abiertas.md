@@ -8,7 +8,8 @@ la [bitácora](bitacora.md).
 | N.º | Decisión | Recomendación |
 |---|---|---|
 | 64 | ¿Dormir va dentro de Salud, en el puesto de Medirme? ([40](40-el-sueno.md)) | **Sí.** Dormir es de todos los días y Medirme, de una vez al mes: queda en Cómo voy |
-| 65 | ¿Se quita «¿Qué tan duro?», y el pulso pasa a la mañana? ([40](40-el-sueno.md#cómo-se-mide-cada-cosa)) | **Sí a las dos.** La pregunta casi no se usa, y el pulso sale mejor en la cama. Medirse pasa de unos 15 minutos a unos 5 |
+| 66 | ¿Se miden varias zonas del cuerpo, y no solo la cintura, según mi meta de peso? ([40](40-el-sueno.md#tu-cuerpo-en-vez-de-solo-la-cintura)) | **Sí,** como está en el boceto |
+| 65 | ¿Se quita «¿Qué tan duro?», y el pulso pasa a la mañana? ([40](40-el-sueno.md#cómo-se-mide-cada-cosa)) | **Sí a las dos.** La pregunta casi no se usa, y el pulso sale mejor en la cama. Medirse pasa de unos 15 minutos a unos 3, más el metro |
 | ~~63~~ | ~~¿La mensajería se programa como está en el boceto completo?~~ ([33](33-la-mensajeria.md)) | **Decidido:** sí. Quedó en la versión 0.27.0 |
 | ~~62~~ | ~~¿Me gusta la primera pantalla de La mensajería?~~ ([33](33-la-mensajeria.md)) | **Decidido:** sí. Dije «sigue con lo siguiente» |
 | ~~61~~ | ~~¿Lo que estoy dejando, en Hábitos, se programa como está en el boceto?~~ ([32](32-habitos-que-se-dejan.md)) | **Decidido:** sí. Quedó en la versión 0.26.0 |

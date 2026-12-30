@@ -31,6 +31,9 @@ import Icono from '../../src/piezas/Icono';
 import { Sueno, type EnSueno, type HojaSueno, type Momento } from './contexto';
 import { dura, hm, type Noche } from './cuentas';
 import { HOY, LEVANTA, META, NOCHES, SALUD } from './datos';
+import Cuerpo from './Cuerpo';
+import { HojaZona, HojaZonas } from './HojaZona';
+import { EMPIEZA, MEDIDAS, ZONA, type Quiere } from './zonas';
 import Dormir from './Dormir';
 import HojaAnotar from './HojaAnotar';
 import HojaMetaSueno from './HojaMetaSueno';
@@ -44,7 +47,8 @@ const SECCIONES = [
   { id: 'mover', texto: 'Moverme', icono: 'corriendo' },
   { id: 'medir', texto: 'Dormir', icono: 'luna' },
 ] as const;
-const ORDEN: VistaSalud[] = ['voy', 'medico', 'mover', 'medir'];
+type Vista = VistaSalud | 'cuerpo';
+const ORDEN: Vista[] = ['voy', 'medico', 'cuerpo', 'mover', 'medir'];
 
 type Modo = 'dia' | 'noche' | 'despertar' | 'primera';
 const MODOS: [Modo, string][] = [['dia', 'De día'], ['noche', 'De noche'], ['despertar', 'Al despertar'], ['primera', 'Primera vez']];
@@ -67,12 +71,16 @@ function Boceto() {
 
 function Salud({ modo }: { modo: Modo }) {
   const avisar = useAviso();
-  const [vista, setVista] = useState<VistaSalud>('medir');
+  const [vista, setVista] = useState<Vista>('medir');
   const [hoy, setHoy] = useState(modo === 'despertar' ? MANANA : HOY);
   // Al despertar toca medirse: la última vez fue hace un mes.
   const [datos, setDatos] = useState<DatosSalud>(() => (modo === 'despertar' ? { ...SALUD, tomas: SALUD.tomas.slice(0, -1) } : SALUD));
   const [noches, setNoches] = useState<Noche[]>(modo === 'primera' ? [] : NOCHES);
   const [suMeta, setSuMeta] = useState({ meta: META, levanta: LEVANTA });
+  const [medidas, setMedidas] = useState(MEDIDAS.subir);
+  const [quiere, setQuiere] = useState<Quiere>('subir');
+  const [zonas, setZonas] = useState(EMPIEZA.subir);
+  const vuelve = useRef<Vista>('medico');
   const [momento, setMomento] = useState<Momento>(modo === 'noche' ? 'noche' : modo === 'despertar' ? 'dormido' : 'dia');
   const [que, setQue] = useState<Que>(() => SALUD.movs.at(-1)!.que);
   const [marcha, setMarcha] = useState(false);
@@ -109,8 +117,12 @@ function Salud({ modo }: { modo: Modo }) {
     },
     quitarNoche: (x) => { setNoches(noches.filter((o) => o.fecha !== x.fecha)); avisar({ texto: 'Quedó borrada', deshacer: async () => setNoches([...noches]) }); },
     conMeta: (meta, levanta) => { setSuMeta({ meta, levanta }); avisar({ texto: `Tu meta quedó en ${hm(meta)}` }); },
+    quiere, probar: (q) => { setQuiere(q); setMedidas(MEDIDAS[q]); setZonas(EMPIEZA[q]); },
+    medidas, zonas, conZonas: setZonas,
+    ponerZona: (z, n) => { setMedidas({ ...medidas, [z]: medidas[z] ? [...medidas[z].slice(0, -1), n] : [n] }); avisar({ texto: `${ZONA[z].titulo}: quedó guardado`, deshacer: async () => setMedidas(medidas) }); },
+    verCuerpo: () => { vuelve.current = vista; setVista('cuerpo'); },
     tocaElPulso: proxima(datos.tomas) <= hoy,
-  }), [noches, suMeta, momento, mostrar, noSePuede, modo, hoy, avisar, datos]);
+  }), [noches, suMeta, momento, mostrar, noSePuede, modo, hoy, avisar, datos, medidas, zonas, quiere, vista]);
 
   // Al acostarse se apaga la luz, también con el tema claro.
   const apagada = momento === 'dormido' && vista === 'medir';
@@ -118,7 +130,7 @@ function Salud({ modo }: { modo: Modo }) {
     raiz.toggleAttribute('data-apagada', apagada);
     ponerTema();
   }, [apagada]);
-  const enMedirme = vista === 'medico';
+  const adentro = vista === 'medico' ? 'Medirme' : vista === 'cuerpo' ? 'Tu cuerpo' : undefined;
   const giro = useGiro(String(ORDEN.indexOf(vista)));
   return (
     <Contexto value={enSalud}>
@@ -126,14 +138,14 @@ function Salud({ modo }: { modo: Modo }) {
         <div className="app modulo-salud">
           <div className="pantalla">
             <header className="cabeza">
-              <button type="button" className="boton-icono" onClick={() => (enMedirme ? setVista('voy') : noSePuede('Aquí se vuelve a Inicio'))} aria-label="Volver"><Icono nombre="atras" /></button>
-              <h1 key={String(enMedirme)} className="aparece">{enMedirme ? 'Medirme' : 'Salud'}</h1>
-              {!enMedirme && <button type="button" className="boton boton-suave boton-corto" onClick={() => noSePuede('Médico queda igual')}>Médico</button>}
+              <button type="button" className="boton-icono" onClick={() => (adentro ? setVista(vista === 'cuerpo' ? vuelve.current : 'voy') : noSePuede('Aquí se vuelve a Inicio'))} aria-label="Volver"><Icono nombre="atras" /></button>
+              <h1 key={adentro ?? ''} className="aparece">{adentro ?? 'Salud'}</h1>
+              {!adentro && <button type="button" className="boton boton-suave boton-corto" onClick={() => noSePuede('Médico queda igual')}>Médico</button>}
             </header>
             <main className="contenido" key={vista} data-giro={giro}>
-              {vista === 'medir' ? <Dormir /> : vista === 'mover' ? <Moverme /> : enMedirme ? <Medirme /> : <Voy />}
+              {vista === 'medir' ? <Dormir /> : vista === 'mover' ? <Moverme /> : vista === 'cuerpo' ? <Cuerpo /> : vista === 'medico' ? <Medirme /> : <Voy />}
             </main>
-            <BarraAbajo etiqueta="Secciones de Salud" botones={SECCIONES} actual={enMedirme ? 'voy' : vista} alIr={setVista} central={{ texto: 'Anotar', icono: 'mas', accion: () => mostrar({ que: 'anotar', cual: vista === 'medir' ? 'dormi' : 'movi' }) }} />
+            <BarraAbajo etiqueta="Secciones de Salud" botones={SECCIONES} actual={vista === 'medico' || vista === 'cuerpo' ? 'voy' : vista} alIr={setVista} central={{ texto: 'Anotar', icono: 'mas', accion: () => mostrar({ que: 'anotar', cual: vista === 'medir' ? 'dormi' : 'movi' }) }} />
           </div>
         </div>
         {marcha && datos.marcha && <EnMarcha marcha={datos.marcha} />}
@@ -142,6 +154,8 @@ function Salud({ modo }: { modo: Modo }) {
           if (h.que === 'noche') return <HojaNoche key={cual} de={h.de} alCerrar={alCerrar} />;
           if (h.que === 'anotar' && 'cual' in h) return <HojaAnotar key={cual} {...h} alCerrar={alCerrar} />;
           if (h.que === 'meta') return vista === 'medir' ? <HojaMetaSueno key={cual} alCerrar={alCerrar} /> : <HojaMeta key={cual} alCerrar={alCerrar} />;
+          if (h.que === 'zona') return <HojaZona key={cual} z={h.z} alCerrar={alCerrar} />;
+          if (h.que === 'zonas') return <HojaZonas key={cual} alCerrar={alCerrar} />;
           if (h.que === 'semana') return <HojaSemana key={cual} lunes={h.lunes} alCerrar={alCerrar} />;
           if (h.que === 'medida') return <HojaMedida key={cual} id={h.id} alCerrar={alCerrar} />;
           if (h.que === 'corregir') return <HojaCorregir key={cual} id={h.id} fecha={h.fecha} alCerrar={alCerrar} />;
