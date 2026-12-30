@@ -103,9 +103,6 @@ export function silla(s: number): Cuerpo {
 /** La silla, donde queda la cadera al sentarse. */
 export const laSilla = (): Cosas => { const { cadera } = silla(0); const [x, y] = [cadera.x, cadera.y + 0.074]; return { lineas: [[[x - 0.13, y - 0.33], [x - 0.1, y], [x + 0.17, y]], [[x - 0.09, y], [x - 0.115, 0]], [[x + 0.15, y], [x + 0.165, 0]]] }; };
 
-/** Sentado, con dos dedos en el cuello. */
-export const conPulso = (): Cuerpo => { const c = apoya(arma({ ...SENTADO, cerca: { ...SENTADO.cerca, brazo: 64, codo: 157 }, lejos: { ...SENTADO.lejos, brazo: 22, codo: 66 } })); return corre(c, 0.23 - c.cerca.tobillo.x, 0); };
-
 /** En plancha, sobre los antebrazos. `aire` es la respiración, de −1 a 1. */
 export function plancha(aire = 0): Cuerpo {
   const s = 9.4 + aire * 0.35;

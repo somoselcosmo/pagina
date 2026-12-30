@@ -25,12 +25,12 @@ Y de Alimentación mira qué como más, para proponerme qué comprar.
 | Módulo | Lo que cuelga |
 |---|---|
 | Finanzas | Los gastos e ingresos. Cómo va este mes el límite de cada categoría. El próximo pago fijo o de deuda, y los que ya hice. Cómo se llaman mis cuentas, sin decir cuánta plata hay |
-| Alimentación | Lo que comí, el agua y el peso de cada día. Desde la 0.17.0, también el menú de [la Cocina](25-la-cocina.md): qué se cocina cada día, para cuántos, y qué ya se cocinó. No lo que lleva cada receta. Desde la 0.23.0, los suplementos y la meta según los días de ejercicio: los mira [Salud](28-salud.md) |
+| Alimentación | Lo que comí, el agua y el peso de cada día. Desde la 0.17.0, también el menú de [la Cocina](25-la-cocina.md): qué se cocina cada día, para cuántos, y qué ya se cocinó. No lo que lleva cada receta. Desde la 0.23.0, los suplementos y la meta según los días de ejercicio: los mira [Salud](28-salud.md). Desde la 0.33.0, si quiero subir, mantener o bajar de peso: lo mira [Tu cuerpo](40-el-sueno.md) |
 | Mercado | Cuántas cosas faltan, sin decir cuáles, qué día suelo mercar y cuándo merqué. Desde la 0.19.0, también qué compré: lo mira [la Cocina](25-la-cocina.md). No lo que costó: ese gasto ya lo cuelga Finanzas, y se contaría dos veces |
 | Hábitos | Cuántos cumplí cada día, sin decir cuáles. Desde la 0.21.0, también cuántos vasos de agua me propuse: con eso [Alimentación muestra el agua](19-habitos.md#el-agua-es-un-hábito-0210). Desde la 0.32.0, cuántos días de ejercicio me propuse y qué días me toca ([39](39-un-solo-plan-de-ejercicio.md)) |
 | La casa | Lo que toca hacer y lo que ya hice |
 | La estantería | Lo que hay que devolver y lo que terminé. No los nombres de la gente, ni qué me pareció |
-| Salud | El ejercicio que hice y cuántos días me moví cada semana, cuándo toca medirme y que hay una cita, con su hora. No dice lo que me medí, con quién es la cita ni qué tomo |
+| Salud | El ejercicio que hice, desde la 0.33.0 cuánto dormí cada noche, y cuántos días me moví cada semana, cuándo toca medirme y que hay una cita, con su hora. No dice lo que me medí, con quién es la cita ni qué tomo |
 | Ánimo | Cómo estuvo el cielo y lo que guardé en el paraguas. **Es íntimo:** quien lo quiera ver me pide permiso antes, con un interruptor que empieza apagado. La cosecha del mes ([38](38-la-cosecha.md)) no pasa por la cartelera, y también pide ese permiso |
 
 Lo de Mercado, Hábitos, La casa y Ánimo llegó en la 0.15.0, y lo de La estantería en la 0.16.0, con [El almanaque](23-el-almanaque.md), que era el único que lo miraba. Desde la 0.19.0, la Cocina también mira lo de Mercado.

@@ -102,6 +102,9 @@ export const DEMASIADO = 5 * 3_600_000;
 
 // ---------- Cuándo se mide ----------
 
+/** Al despertar, tres mañanas: las que caen en estos días son de una misma vez, y vale la del medio. */
+const VENTANA = 6;
+export const MANANAS = 3;
 /** El mismo día del otro mes, o el último si ese mes es más corto. */
 export const enUnMes = (f: string) => {
   const mes = sumarMeses(mesDe(f), 1);
@@ -115,17 +118,45 @@ export function proxima(tomas: readonly Toma[]): string {
   const ultima = tomas.at(-1);
   if (!ultima) return '';
   const completa = tomas.findLast((t) => cuantas(t) > 1);
-  return enUnMes((completa && diasEntre(completa.fecha, ultima.fecha) <= VIEJA ? completa : ultima).fecha);
+  if (completa && diasEntre(completa.fecha, ultima.fecha) <= VIEJA) return enUnMes(completa.fecha);
+  // De tres mañanas de pulso, la primera.
+  return enUnMes(ultima.pulso ? vecesDelPulso(tomas).at(-1)!.desde : ultima.fecha);
 }
 
 // ---------- Contra cuál se compara ----------
 
 /** Con menos días que estos no hay nada que comparar. */
 const MINIMO = 20;
+/** Las mañanas del pulso, agrupadas por vez. */
+function vecesDelPulso(tomas: readonly Toma[]): { desde: string; fecha: string; suyos: number[] }[] {
+  const veces: { desde: string; fecha: string; suyos: number[] }[] = [];
+  for (const { fecha, pulso } of tomas) {
+    if (!pulso) continue;
+    const va = veces.at(-1);
+    if (va && diasEntre(va.desde, fecha) <= VENTANA) Object.assign(va, { fecha, suyos: [...va.suyos, pulso] });
+    else veces.push({ desde: fecha, fecha, suyos: [pulso] });
+  }
+  return veces;
+}
+const delMedio = (l: readonly number[]) => {
+  const [o, m] = [l.toSorted((a, b) => a - b), l.length >> 1];
+  return l.length % 2 ? o[m] : Math.round((o[m - 1] + o[m]) / 2);
+};
+/** Las tomas de una medida. Del pulso, una sola por vez: la del medio. */
+const lasDe = (tomas: readonly Toma[], id: Id): Toma[] => (id === 'pulso' ? vecesDelPulso(tomas).map(({ fecha, suyos }) => ({ id: fecha, fecha, pulso: delMedio(suyos) })) : tomas.filter((t) => t[id]));
+/** Si hoy, al despertar, toca el pulso: cuál de las tres mañanas es. 0 si no toca. No se le pide a quien nunca se lo ha tomado. */
+export function tocaPulso(tomas: readonly Toma[], hoy: string): number {
+  const va = vecesDelPulso(tomas).at(-1);
+  if (!va || va.fecha >= hoy) return 0;
+  if (va.suyos.length < MANANAS && diasEntre(va.desde, hoy) <= VENTANA) return va.suyos.length + 1;
+  const tarde = diasEntre(enUnMes(va.desde), hoy);
+  return tarde >= 0 && tarde <= 14 ? 1 : 0;
+}
+
 /** Lo que se midió un mes antes de ese día: la más cercana a treinta días. */
 export function deAntes(tomas: readonly Toma[], id: Id, fecha: string): Toma | undefined {
   const lejos = (t: Toma) => Math.abs(diasEntre(t.fecha, fecha) - 30);
-  return tomas.filter((t) => t[id] && diasEntre(t.fecha, fecha) >= MINIMO).reduce<Toma | undefined>((a, b) => (a && lejos(a) < lejos(b) ? a : b), undefined);
+  return lasDe(tomas, id).filter((t) => diasEntre(t.fecha, fecha) >= MINIMO).reduce<Toma | undefined>((a, b) => (a && lejos(a) < lejos(b) ? a : b), undefined);
 }
 /** La última de una medida, con la suya de un mes antes. */
 export interface Par {
@@ -137,25 +168,24 @@ export interface Par {
   desde: string;
 }
 export function parDe(tomas: readonly Toma[], id: Id): Par | undefined {
-  const ultima = tomas.findLast((t) => t[id]);
+  const ultima = lasDe(tomas, id).at(-1);
   if (!ultima) return undefined;
   const antes = deAntes(tomas, id, ultima.fecha);
   return { id, ahora: ultima[id]!, fecha: ultima.fecha, antes: antes?.[id], desde: antes?.fecha ?? '' };
 }
 export const lasMedidas = (tomas: readonly Toma[]): Par[] => IDS.flatMap((id) => parDe(tomas, id) ?? []);
 
-/** Las que no piden fuerza: hay a quien el médico solo le deja estas. */
-export const SUAVES: readonly Id[] = ['pulso', 'cintura'];
+/** Las que piden fuerza: se hacen de corrido, a cualquier hora. */
+export const FUERZA: readonly Id[] = ['silla', 'plancha'];
+const conFuerza = (t: Toma) => FUERZA.some((id) => t[id]);
 /** Lo que se midió en una misma vez, aunque fuera en varios días: hasta esa fecha, y desde donde ya sería otra. */
-const deEsaVez = (tomas: readonly Toma[], fecha: string) => IDS.filter((id) => tomas.some((t) => t[id] && t.fecha <= fecha && diasEntre(t.fecha, fecha) < MINIMO));
-/** Lo que falta para terminar esta vez: lo que se midió la otra o, si es la primera, las cuatro. */
+const deEsaVez = (tomas: readonly Toma[], fecha: string) => FUERZA.filter((id) => tomas.some((t) => t[id] && t.fecha <= fecha && diasEntre(t.fecha, fecha) < MINIMO));
+/** Lo que falta para terminar esta vez las de fuerza: lo que se midió la otra o, si es la primera, las dos. */
 export function porMedir(tomas: readonly Toma[], hoy: string): Id[] {
-  const ultima = tomas.at(-1);
+  const ultima = tomas.findLast(conFuerza);
   if (!ultima || diasEntre(ultima.fecha, hoy) >= MINIMO) return [];
-  const [hechas, otra] = [deEsaVez(tomas, ultima.fecha), tomas.findLast((t) => diasEntre(t.fecha, ultima.fecha) >= MINIMO)];
-  if (otra) return deEsaVez(tomas, otra.fecha).filter((id) => !hechas.includes(id));
-  // Con esas dos, la primera vez ya está completa: escogió no hacer fuerza.
-  return hechas.join() === SUAVES.join() ? [] : IDS.filter((id) => !hechas.includes(id));
+  const [hechas, otra] = [deEsaVez(tomas, ultima.fecha), tomas.findLast((t) => conFuerza(t) && diasEntre(t.fecha, ultima.fecha) >= MINIMO)];
+  return (otra ? deEsaVez(tomas, otra.fecha) : FUERZA).filter((id) => !hechas.includes(id));
 }
 
 const NUMEROS = ['cero', 'un', 'dos', 'tres', 'cuatro', 'cinco', 'seis', 'siete', 'ocho', 'nueve', 'diez', 'once'];
@@ -180,16 +210,15 @@ export interface Cambio {
   dice: string;
 }
 /** Una diferencia de esto o menos no cuenta como cambio: medir a mano no es tan exacto, y el cuerpo cambia de un día a otro. Son cálculo propio (notas/28-salud.md). */
-const CASI: Record<Id, (antes: number) => number> = { pulso: () => 4, silla: () => 2, plancha: (antes) => Math.max(5, antes * 0.15), cintura: () => 2 };
+const CASI: Record<Id, (antes: number) => number> = { pulso: () => 4, silla: () => 2, plancha: (antes) => Math.max(5, antes * 0.15) };
 const UNIDAD: Record<Id, (n: number, mas: string) => string> = {
   pulso: (n, mas) => `${cifra(n)} ${n === 1 ? 'latido' : 'latidos'} ${mas} por minuto`,
   silla: (n, mas) => `${cifra(n)} ${n === 1 ? 'vez' : 'veces'} ${mas} en 30 segundos`,
   plancha: (n, mas) => `${cifra(n)} ${n === 1 ? 'segundo' : 'segundos'} ${mas}`,
-  cintura: (n, mas) => `${cifra(n)} ${n === 1 ? 'centímetro' : 'centímetros'} ${mas}`,
 };
 export function compara(id: Id, antes: number, ahora: number): Cambio {
   const d = Math.round((ahora - antes) * 10) / 10;
-  if (!d) return { queda: 'igual', dice: { pulso: `Los mismos ${ahora} latidos por minuto`, silla: ahora === 1 ? 'La misma vez' : `Las mismas ${ahora} veces`, plancha: ahora === 1 ? 'El mismo segundo' : `Los mismos ${cifra(ahora)} segundos`, cintura: `Los mismos ${cifra(ahora)} centímetros` }[id] };
+  if (!d) return { queda: 'igual', dice: { pulso: `Los mismos ${ahora} latidos por minuto`, silla: ahora === 1 ? 'La misma vez' : `Las mismas ${ahora} veces`, plancha: ahora === 1 ? 'El mismo segundo' : `Los mismos ${cifra(ahora)} segundos` }[id] };
   const dice = UNIDAD[id](Math.abs(d), d > 0 ? 'más' : 'menos');
   if (Math.abs(d) <= CASI[id](antes)) return { queda: 'casi', dice };
   return { queda: d > 0 === (id === 'silla' || id === 'plancha') ? 'mejor' : 'peor', dice };
@@ -204,8 +233,8 @@ export function pulsoDe(toques: readonly number[]): number | undefined {
   return Math.round((latidos * 60) / (toques.at(-1)! - toques[0]));
 }
 
-const N = ['cero', 'una', 'dos', 'tres', 'cuatro'];
-export const SOLA: Record<Id, string> = { pulso: 'el pulso', silla: 'la silla', plancha: 'la plancha', cintura: 'la cintura' };
+const N = ['cero', 'una', 'dos', 'tres'];
+export const SOLA: Record<Id, string> = { pulso: 'el pulso', silla: 'la silla', plancha: 'la plancha' };
 
 export interface Respuesta {
   /** En dos renglones */

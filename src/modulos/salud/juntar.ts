@@ -1,6 +1,6 @@
-import { porFecha } from './orden';
+import { conVersion, porFecha } from './orden';
 import type { Cuanto } from './paraTraer';
-import { IDS, type Cita, type DatosSalud, type Emergencia, type Mov, type Remedio, type Sentido, type Toma } from './tipos';
+import { IDS, NADA, ZONAS, type Cita, type DatosSalud, type Emergencia, type Medido, type Mov, type Noche, type Remedio, type Sentido, type Toma } from './tipos';
 
 /*
  * Junta lo que ya hay en la app con lo que trae un archivo, sin duplicar nada. Lo de aquí manda: del archivo solo se
@@ -17,6 +17,7 @@ export interface Junta {
 
 const deMov = (m: Mov) => [m.fecha, m.que, m.min, m.como];
 const deCita = (c: Cita) => [c.que, c.fecha, c.hora, c.donde];
+const deNoche = (n: Noche) => [n.dormi, n.desperto, n.amanecio];
 /** Cuántas quedan cambia todos los días: no cuenta. */
 const deRemedio = (r: Remedio) => [r.nombre, r.dice, r.alDia];
 const deSentido = (s: Sentido) => [s.fecha, s.que];
@@ -40,29 +41,42 @@ export function juntar(aqui: DatosSalud, archivo: DatosSalud): Junta {
   const remedios = nuevas(aqui.remedios, archivo.remedios, deRemedio);
   const senti = nuevas(aqui.senti, archivo.senti, deSentido);
 
-  const tomas = new Map<string, Toma>(aqui.tomas.map((t) => [t.id, t]));
-  let conAlgo = 0;
-  for (const suya of archivo.tomas) {
-    const mia = tomas.get(suya.id);
-    if (mia) distintos += IDS.filter((id) => mia[id] && suya[id] && mia[id] !== suya[id]).length;
-    if (mia && IDS.every((id) => mia[id] || !suya[id])) continue;
-    conAlgo++;
-    tomas.set(suya.id, { ...suya, ...mia });
-  }
+  /** Lo que se midió, día por día: a cada uno le llega lo que le falta. */
+  const porDias = <T extends { id: string; fecha: string }>(mias: readonly T[], suyas: readonly T[], partes: readonly (keyof T)[]): { todas: T[]; conAlgo: number } => {
+    const dias = new Map(mias.map((t) => [t.id, t]));
+    let conAlgo = 0;
+    for (const suya of suyas) {
+      const mia = dias.get(suya.id);
+      if (mia) distintos += partes.filter((k) => mia[k] && suya[k] && mia[k] !== suya[k]).length;
+      if (mia && partes.every((k) => mia[k] || !suya[k])) continue;
+      conAlgo++;
+      dias.set(suya.id, { ...suya, ...mia });
+    }
+    return { todas: porFecha([...dias.values()]), conAlgo };
+  };
+  const tomas = porDias<Toma>(aqui.tomas, archivo.tomas, IDS);
+  const cuerpo = porDias<Medido>(aqui.cuerpo, archivo.cuerpo, ZONAS);
+  const noches = nuevas(aqui.noches, archivo.noches, deNoche);
 
   const emergencia = laEmergencia(aqui.emergencia, archivo.emergencia);
   return {
-    datos: {
+    datos: conVersion({
       ...aqui,
       movs: porFecha([...aqui.movs, ...movs]),
-      tomas: porFecha([...tomas.values()]),
+      tomas: tomas.todas,
       vacias: { ...archivo.vacias, ...aqui.vacias },
       citas: porFecha([...aqui.citas, ...citas]),
       remedios: [...aqui.remedios, ...remedios],
       senti: porFecha([...aqui.senti, ...senti]),
       emergencia,
-    },
-    nuevos: { movs: movs.length, tomas: conAlgo, citas: citas.length, remedios: remedios.length, senti: senti.length, emergencia: Number(JSON.stringify(emergencia) !== JSON.stringify(aqui.emergencia)) },
+      noches: porFecha([...aqui.noches, ...noches]),
+      cuerpo: cuerpo.todas,
+      // Si aquí no se ha escogido nada, lo que diga el archivo.
+      sueno: JSON.stringify(aqui.sueno) === JSON.stringify(NADA.sueno) ? archivo.sueno : aqui.sueno,
+      zonas: aqui.zonas.length ? aqui.zonas : archivo.zonas,
+      quiere: aqui.quiere || archivo.quiere,
+    }),
+    nuevos: { movs: movs.length, tomas: tomas.conAlgo, noches: noches.length, cuerpo: cuerpo.conAlgo, citas: citas.length, remedios: remedios.length, senti: senti.length, emergencia: Number(JSON.stringify(emergencia) !== JSON.stringify(aqui.emergencia)) },
     distintos,
   };
 }

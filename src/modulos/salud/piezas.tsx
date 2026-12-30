@@ -42,7 +42,9 @@ export function Encima({ titulo, alSalir, children }: { titulo: string; alSalir:
 interface PropsMasMenos {
   n: number;
   /** Lo que va después del número: «min» */
-  de: string;
+  de?: string;
+  /** Si el número se dice de otra forma: «7 h 15» */
+  enLetras?: string;
   /** Lo que cambia cada toque: «5 minutos» */
   que: string;
   alCambiar: (n: number) => void;
@@ -53,7 +55,7 @@ interface PropsMasMenos {
   escribir?: string;
 }
 /** Más y menos, con el número en la mitad. */
-export function MasMenos({ n, de, que, alCambiar, paso = 1, min = 0, max = 999, escribir }: PropsMasMenos) {
+export function MasMenos({ n, de, enLetras, que, alCambiar, paso = 1, min = 0, max = 999, escribir }: PropsMasMenos) {
   // Si no va en un número redondo, el primer toque lo lleva al que sigue: de 32, a 35 o a 30.
   const va = (d: number) => alCambiar(Math.min(max, Math.max(min, (d > 0 ? Math.floor(n / paso) + 1 : Math.ceil(n / paso) - 1) * paso)));
   return (
@@ -65,7 +67,7 @@ export function MasMenos({ n, de, que, alCambiar, paso = 1, min = 0, max = 999, 
         <Escrito n={n} etiqueta={escribir} alCambiar={(x) => alCambiar(Math.min(max, Math.max(min, x)))} cifras={String(max).length} />
       ) : (
         <p aria-live="polite">
-          <b>{cifra(n)}</b> {de}
+          <b>{enLetras ?? cifra(n)}</b> {de}
         </p>
       )}
       <button type="button" onClick={() => va(1)} disabled={n >= max} aria-label={`Sumar ${que}`}>

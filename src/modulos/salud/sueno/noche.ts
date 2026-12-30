@@ -1,8 +1,7 @@
 /* La noche, dibujada: el cuerpo acostado, la cobija de líneas que llega hasta donde se despertó, y el cuerpo que se levanta. Todo en estaturas, con la cama en y = 0. */
-import { apoya, arma, corre, entre, type Angulos, type Cuerpo, type Punto } from '../../src/modulos/salud/cuerpo';
-import { curva, figura } from '../../src/modulos/salud/figura';
-
-export type Amanecio = 'descansado' | 'normal' | 'cansado';
+import { apoya, arma, corre, entre, type Angulos, type Cuerpo, type Punto } from '../cuerpo';
+import { curva, figura } from '../figura';
+import type { Amanecio } from '../tipos';
 
 const ACOSTADO: Angulos = { inclina: -90, cabeza: -74, cerca: { muslo: 93, rodilla: 8, tobillo: -24, brazo: 84, codo: 34 }, lejos: { muslo: 91, rodilla: 4, tobillo: -20, brazo: 82, codo: 46 } };
 /** Cómo se para al levantarse: descansado se estira, y cansado va encorvado. */
@@ -12,22 +11,39 @@ const DE_PIE: Record<Amanecio, Angulos> = {
   cansado: { inclina: 15, cabeza: 48, cerca: { muslo: 9, rodilla: 16, tobillo: 7, brazo: 5, codo: 12 }, lejos: { muslo: 4, rodilla: 12, tobillo: 8, brazo: 0, codo: 12 } },
 };
 
-const suave = (u: number) => { const t = Math.min(1, Math.max(0, u)); return t * t * (3 - 2 * t); };
+/** De 0 a 1, despacio al empezar y al terminar. */
+export const suave = (u: number) => {
+  const t = Math.min(1, Math.max(0, u));
+  return t * t * (3 - 2 * t);
+};
 
 /** Acostado, con la coronilla en x = 0 y la espalda en la cama. `aire` es la respiración, de 0 a 1. */
 export function acostado(aire = 0): Cuerpo {
   const c = arma({ ...ACOSTADO, cerca: { ...ACOSTADO.cerca, codo: ACOSTADO.cerca.codo + aire * 4 } });
-  const xs = figura(c, 2).cuerpo.lineas.flat().map((p) => p.x);
+  const xs = figura(c, 2)
+    .cuerpo.lineas.flat()
+    .map((p) => p.x);
   return corre(c, -Math.min(...xs), -0.073);
 }
-export const largoAcostado = (() => { const f = figura(acostado(), 2); return Math.max(...f.cuerpo.pie!.map((p) => p.x)); })();
+export const largoAcostado = (() => {
+  const f = figura(acostado(), 2);
+  return Math.max(...f.cuerpo.pie!.map((p) => p.x));
+})();
 
 /** Levantándose: 0 es acostado y 1, de pie, con los pies en x = 0. */
 export function levanta(u: number, como: Amanecio): Cuerpo {
   const t = suave(u);
   const c = apoya(arma(entre(ACOSTADO, DE_PIE[como], t)));
   // Mientras está acostado lo que toca la cama es la espalda.
-  const hunde = t < 0.5 ? Math.max(0, ...figura(c, 2).cuerpo.lineas.flat().map((p) => p.y)) : 0;
+  const hunde =
+    t < 0.5
+      ? Math.max(
+          0,
+          ...figura(c, 2)
+            .cuerpo.lineas.flat()
+            .map((p) => p.y),
+        )
+      : 0;
   return corre(c, -c.cerca.talon.x - 0.05, -hunde);
 }
 
@@ -36,7 +52,10 @@ const encima = (() => {
   const f = figura(acostado(), 6);
   const puntos = [f.cuerpo, ...f.lejos].flatMap((p) => [...p.lineas.flat(), ...(p.pie ?? [])]).filter((p) => p.x > 0.2);
   const N = 60;
-  const crudo = Array.from({ length: N + 1 }, (_, i) => { const x = (i / N) * largoAcostado; return Math.max(0.03, ...puntos.filter((p) => Math.abs(p.x - x) < 0.02).map((p) => -p.y)); });
+  const crudo = Array.from({ length: N + 1 }, (_, i) => {
+    const x = (i / N) * largoAcostado;
+    return Math.max(0.03, ...puntos.filter((p) => Math.abs(p.x - x) < 0.02).map((p) => -p.y));
+  });
   return (x: number) => {
     const k = Math.min(N, Math.max(0, (x / largoAcostado) * N));
     const cerca = crudo.slice(Math.max(0, Math.round(k) - 2), Math.round(k) + 3);
@@ -104,5 +123,12 @@ export function delCorazon(hasta: number, como: Amanecio): Punto[] {
   return [...salen, ...sube];
 }
 /** La almohada: levanta un poco la cabeza. */
-export const ALMOHADA: Punto[] = [{ x: 0.2, y: -0.002 }, { x: 0.185, y: -0.03 }, { x: 0.1, y: -0.05 }, { x: 0, y: -0.052 }, { x: -0.055, y: -0.03 }, { x: -0.05, y: -0.002 }];
+export const ALMOHADA: Punto[] = [
+  { x: 0.2, y: -0.002 },
+  { x: 0.185, y: -0.03 },
+  { x: 0.1, y: -0.05 },
+  { x: 0, y: -0.052 },
+  { x: -0.055, y: -0.03 },
+  { x: -0.05, y: -0.002 },
+];
 export const linea = (ps: Punto[], alto: number, x: number, y: number) => curva(ps, alto, x, y);

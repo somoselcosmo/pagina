@@ -164,7 +164,8 @@ export function Aguante({ antes, alFin }: { antes?: Antes; alFin: (n: number) =>
     if (!linea.current) return;
     const cabe = Math.max(60, (antes?.n ?? 0) * 1.3, s * 1.06);
     const x = (t: number) => (1 + (t / cabe) * (w - 2)).toFixed(1);
-    const raya = (t: number, y: number, alto: number) => `M1 ${y}H${x(t)}${Array.from({ length: Math.floor(t / 10) + 1 }, (_, i) => `M${x(i * 10)} ${y}v${-alto * 0.45}`).join('')}M${x(t)} ${y}v${-alto}`;
+    const raya = (t: number, y: number, alto: number) =>
+      `M1 ${y}H${x(t)}${Array.from({ length: Math.floor(t / 10) + 1 }, (_, i) => `M${x(i * 10)} ${y}v${-alto * 0.45}`).join('')}M${x(t)} ${y}v${-alto}`;
     linea.current.setAttribute('d', raya(s, 70, 28));
     if (antes) vieja.current!.setAttribute('d', raya(antes.n, 22, 13));
   });

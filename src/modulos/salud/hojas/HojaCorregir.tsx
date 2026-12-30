@@ -4,7 +4,7 @@ import Hoja from '../../../piezas/Hoja';
 import Pie from '../../../piezas/Pie';
 import { borrarMedida, medir } from '../cambios';
 import { useSalud } from '../contexto';
-import Metro, { parteDe, tieneRegla } from '../Metro';
+import Metro, { reglaDe } from '../Metro';
 import { MasMenos } from '../piezas';
 import { MEDIDA } from '../textos';
 import { TOPE, type Id } from '../tipos';
@@ -14,7 +14,7 @@ export default function HojaCorregir({ id, fecha, alCerrar }: { id: Id; fecha: s
   const { datos, hoy, cambiar } = useSalud();
   const [era] = useState(() => datos.tomas.find((t) => t.id === fecha)?.[id] ?? TOPE[id][0]);
   const [n, setN] = useState(era);
-  const m = MEDIDA[id];
+  const [m, regla] = [MEDIDA[id], reglaDe(id)];
   const guardar = async () => {
     if (n === era || (await cambiar((d) => medir(d, fecha, { [id]: n }), 'Quedó corregido'))) alCerrar();
   };
@@ -29,8 +29,8 @@ export default function HojaCorregir({ id, fecha, alCerrar }: { id: Id; fecha: s
       alCerrar={alCerrar}
       pie={<Pie texto="Guardar" alGuardar={guardar} eliminar={{ etiqueta: 'Borrar', accion: quitar }} />}
     >
-      <MasMenos n={n} de={m.unidad} que={m.toque} paso={parteDe(id)} min={TOPE[id][0]} max={TOPE[id][1]} alCambiar={setN} />
-      {tieneRegla(id) && <Metro id={id} n={n} alCambiar={setN} />}
+      <MasMenos n={n} de={m.unidad} que={m.toque} min={TOPE[id][0]} max={TOPE[id][1]} alCambiar={setN} />
+      {regla && <Metro regla={regla} n={n} alCambiar={setN} />}
     </Hoja>
   );
 }

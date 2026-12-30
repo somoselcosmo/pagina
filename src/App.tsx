@@ -27,9 +27,10 @@ type Lugar =
   | { en: Seccion }
   /**
    * `desde`: el módulo de donde se vino a mirar este. Al salir se vuelve a él.
+   * `antes`: la vista de ese módulo a la que devuelve «atrás», si no es su entrada.
    * `directo`: se entró derecho a esa vista. «Atrás» sale del módulo, sin pasar por su entrada
    */
-  | { en: IdModulo; vista: string; anotar?: boolean; directo?: true; desde?: Lugar }
+  | { en: IdModulo; vista: string; anotar?: boolean; directo?: true; antes?: string; desde?: Lugar }
   /** `repisa`: a donde están los frascos */
   | { en: 'panal'; repisa?: true }
   | { en: 'traer'; fuente: Fuente; desde: Lugar };
@@ -68,7 +69,7 @@ function lugarInicial(): Lugar {
 function anterior(l: Lugar): Lugar {
   if (l.en === 'traer') return l.desde;
   if (!enModulo(l)) return INICIO;
-  return l.vista !== modulo(l.en).entrada && !l.directo ? { ...entrada(l.en), desde: l.desde } : (l.desde ?? INICIO);
+  return l.vista !== modulo(l.en).entrada && !l.directo ? { ...entrada(l.en), ...(l.antes && { vista: l.antes }), desde: l.desde } : (l.desde ?? INICIO);
 }
 
 /** Qué tan adentro queda cada lugar. */
@@ -172,7 +173,7 @@ export default function App() {
           <paquete.Pantalla
             vista={aqui.vista}
             anotar={aqui.anotar}
-            alCambiarVista={(vista) => setLugar({ en: aqui.en, vista, desde: aqui.desde })}
+            alCambiarVista={(vista, antes) => setLugar({ en: aqui.en, vista, antes, desde: aqui.desde })}
             alSalir={() => setLugar(aqui.desde ?? INICIO)}
             alIrA={(id, vista) => setLugar({ ...derecho(id, vista), desde: { en: aqui.en, vista: aqui.vista, desde: aqui.desde } })}
             alTraer={() => traer(modulo(aqui.en).vieneDe ?? 'copia')}

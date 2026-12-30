@@ -23,6 +23,7 @@ export const comparte: Comparte<DatosAlimentacion> = {
   comidas: (d) => d.registros.map(({ id, fecha, comida, nombre, gramos, kcal }) => ({ id, fecha, comida, nombre, gramos, kcal })),
   agua: (d) => Object.entries(d.agua).map(([fecha, ml]) => ({ id: fecha, fecha, ml })),
   peso: (d) => Object.entries(d.pesos).map(([fecha, kg]) => ({ id: fecha, fecha, kg })),
+  metaDePeso: (d) => (d.cuerpo ? [{ id: 'meta', quiere: d.cuerpo.objetivo }] : []),
   suplementos: (d) => d.suplementos.map(({ id, nombre, cantidad = '' }) => ({ id, nombre, cantidad })),
   metasDeComida: losNiveles,
   // Lo que no se cocinó en su día ya no se hace: no queda atrasado.

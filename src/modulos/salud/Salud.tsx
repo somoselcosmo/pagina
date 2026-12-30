@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type ComponentType, type ReactNode } from 'react';
 import { useCajon } from '../../base/cajon';
 import { useSeDuerme } from '../../base/dormir';
 import { useGiro } from '../../base/movimiento';
@@ -11,6 +11,7 @@ import type { PropsPantalla } from '../ficha';
 import HojaCosto from '../HojaCosto';
 import { CATEGORIA } from './conOtros';
 import { Contexto, type EnSalud, type HojaSalud, type LoDeEncima, type VistaSalud } from './contexto';
+import Cuerpo from './Cuerpo';
 import { salud } from './datos';
 import { sinCambio } from './deshacer';
 import EnMarcha from './EnMarcha';
@@ -22,23 +23,30 @@ import HojaEmergencia from './hojas/HojaEmergencia';
 import HojaLlevar from './hojas/HojaLlevar';
 import HojaMedida from './hojas/HojaMedida';
 import HojaMeta from './hojas/HojaMeta';
+import HojaMetaSueno from './hojas/HojaMetaSueno';
 import HojaRemedio from './hojas/HojaRemedio';
 import HojaSemana from './hojas/HojaSemana';
 import HojaSenti from './hojas/HojaSenti';
+import HojaZona from './hojas/HojaZona';
+import HojaZonas from './hojas/HojaZonas';
 import Medico from './Medico';
 import Medicion from './medicion/Medicion';
 import Medirme from './Medirme';
 import Moverme from './Moverme';
+import Dormir from './sueno/Dormir';
 import type { DatosSalud, Que } from './tipos';
 import Voy from './Voy';
 
 const SECCIONES = [
   { id: 'voy', texto: 'Cómo voy', icono: 'carrera' },
   { id: 'mover', texto: 'Moverme', icono: 'corriendo' },
-  { id: 'medir', texto: 'Medirme', icono: 'cronometro' },
+  { id: 'dormir', texto: 'Dormir', icono: 'luna' },
 ] as const;
-/** Lo del médico no está en la barra: se entra por arriba y cuelga de Cómo voy. Al pasar de una a otra, el lado depende de este orden. */
-const ORDEN: VistaSalud[] = ['voy', 'medico', 'mover', 'medir'];
+/** Lo que no está en la barra cuelga de Cómo voy. */
+const ADENTRO: Partial<Record<VistaSalud, string>> = { medico: 'Médico', medir: 'Medirme', cuerpo: 'Tu cuerpo' };
+/** Al pasar de una a otra, el lado depende de este orden. */
+const ORDEN: VistaSalud[] = ['voy', 'medico', 'medir', 'cuerpo', 'mover', 'dormir'];
+const VISTAS: Record<VistaSalud, ComponentType> = { voy: Voy, mover: Moverme, dormir: Dormir, medir: Medirme, cuerpo: Cuerpo, medico: Medico };
 /** El fondo de Salud (porFuera.css). */
 const FONDO = { claro: '#EEF0F1', oscuro: '#121416' };
 
@@ -105,36 +113,40 @@ export default function Salud({ vista: v, alCambiarVista, alSalir, anotar }: Pro
 
   const [que, setQue] = useState<Que>(() => datos.marcha?.que ?? datos.movs.at(-1)?.que ?? 'caminar');
   const giro = useGiro(String(ORDEN.indexOf(vista)));
-  // Si se llegó derecho a lo del médico, como desde Almanaque, al volver se sale por donde se vino.
-  const derecho = useRef(vista === 'medico');
+  // Si se llegó derecho a una de adentro, como a Médico desde Almanaque, al volver se sale por donde se vino.
+  const adentro = ADENTRO[vista];
+  const derecho = useRef(!!adentro);
+  /** A Tu cuerpo se llega desde Cómo voy o desde Medirme. */
+  const deMedirme = useRef(false);
   const ir = useCallback(
     (a: VistaSalud) => {
       derecho.current = false;
-      if (a !== vista) alCambiarVista(a);
+      deMedirme.current = vista === 'medir' && a === 'cuerpo';
+      if (a !== vista) alCambiarVista(a, deMedirme.current ? 'medir' : undefined);
     },
     [vista, alCambiarVista],
   );
   const enSalud = useMemo((): EnSalud => ({ datos, hoy, que, setQue, ir, abrir, tapar, dejar, cambiar, conOtro }), [datos, hoy, que, ir, abrir, tapar, dejar, cambiar, conOtro]);
-  const enMedico = vista === 'medico';
+  const Vista = VISTAS[vista] ?? Voy;
   return (
     <Contexto value={enSalud}>
       <header className="cabeza">
-        <button type="button" className="boton-icono" onClick={() => (enMedico && !derecho.current ? ir('voy') : alSalir())} aria-label="Volver">
+        <button type="button" className="boton-icono" onClick={() => (adentro && !derecho.current ? ir(deMedirme.current ? 'medir' : 'voy') : alSalir())} aria-label="Volver">
           <Icono nombre="atras" />
         </button>
-        <h1 key={vista === 'medico' ? 'medico' : 'salud'} className="aparece">
-          {enMedico ? 'Médico' : 'Salud'}
+        <h1 key={adentro ?? 'Salud'} className="aparece">
+          {adentro ?? 'Salud'}
         </h1>
-        {!enMedico && (
+        {!adentro && (
           <button type="button" className="boton boton-suave boton-corto" onClick={() => ir('medico')}>
             Médico
           </button>
         )}
       </header>
       <Contenido key={vista} giro={giro}>
-        {enMedico ? <Medico /> : vista === 'mover' ? <Moverme /> : vista === 'medir' ? <Medirme /> : <Voy />}
+        <Vista />
       </Contenido>
-      <BarraAbajo etiqueta="Secciones de Salud" botones={SECCIONES} actual={enMedico ? 'voy' : vista} alIr={ir} central={{ texto: 'Anotar', icono: 'mas', accion: () => abrir({ que: 'anotar' }) }} />
+      <BarraAbajo etiqueta="Secciones de Salud" botones={SECCIONES} actual={adentro ? 'voy' : (vista as Exclude<VistaSalud, 'medico' | 'medir' | 'cuerpo'>)} alIr={ir} central={{ texto: 'Anotar', icono: 'mas', accion: () => abrir(vista === 'dormir' ? { que: 'noche', conMovi: true } : { que: 'anotar' }) }} />
       {encima?.que === 'marcha' && datos.marcha && <EnMarcha marcha={datos.marcha} />}
       {encima?.que === 'medicion' && <Medicion ids={encima.ids} />}
       {hojas.map(({ n, hoja: h }) => {
@@ -150,7 +162,10 @@ export default function Salud({ vista: v, alCambiarVista, alSalir, anotar }: Pro
         if (h.que === 'compre') return <HojaCompre key={n} {...h} alCerrar={alCerrar} />;
         if (h.que === 'senti') return <HojaSenti key={n} {...h} alCerrar={alCerrar} />;
         if (h.que === 'emergencia') return <HojaEmergencia key={n} {...h} alCerrar={alCerrar} />;
-        return <HojaAnotar key={n} {...h} alCerrar={alCerrar} />;
+        if (h.que === 'sueno') return <HojaMetaSueno key={n} {...h} alCerrar={alCerrar} />;
+        if (h.que === 'zona') return <HojaZona key={n} {...h} alCerrar={alCerrar} />;
+        if (h.que === 'zonas') return <HojaZonas key={n} alCerrar={alCerrar} />;
+        return <HojaAnotar key={n} de={h} alCerrar={alCerrar} />;
       })}
     </Contexto>
   );

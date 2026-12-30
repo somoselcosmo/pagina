@@ -13,18 +13,20 @@ import type { DatosSalud } from './tipos';
 
 export const ficha: Ficha<DatosSalud, Descartados> = {
   nombre: 'Salud',
-  frase: 'Muévete, mídete una vez al mes y mira si estás en mejor forma que antes.',
+  frase: 'Muévete, duerme bien y mira si estás en mejor forma que antes.',
   estado: 'listo',
   hace: [
     'Tu semana contra la de hace un mes, como una carrera contra ti',
     'Un cronómetro para cuando te mueves. Lo que ya hiciste se anota corriendo el dedo',
-    'Cuatro medidas al mes, sin aparatos, y una respuesta en letras grandes: en qué estás mejor y en qué no',
+    'Si duermes lo suficiente: anotas a qué hora te dormiste y despertaste, y te dice qué te ayuda a dormir',
+    'Tres medidas al mes, sin aparatos, y una respuesta en letras grandes: en qué estás mejor y en qué no',
+    'Tu cuerpo con el metro: escoges las zonas y ves cuánto cambia cada una, según tu meta de peso',
     'Lo del médico: tus citas, lo que tomas, lo que has sentido y una hoja lista para llevar',
     'Si tienes Alimentación, te dice cuándo tu meta de comida ya no cuadra con lo que te mueves',
     'Lo que se está acabando se pide en Mercado, lo que pagaste queda en Finanzas y las citas salen en Almanaque, si los tienes',
   ],
   guarda:
-    'Qué ejercicio haces, lo que te midas (el pulso, la silla, la plancha y la cintura) y lo del médico: tus citas, lo que tomas, lo que has sentido y tus datos para una emergencia. Los otros módulos ven el ejercicio y qué día tienes una cita, sin decir con quién. Salud mira tu peso y tus suplementos en Alimentación, para la hoja del médico; en Mercado, si ya compraste lo que pediste; y en Finanzas, tus cuentas, para decir con cuál pagaste. Nada de eso sale de tu celular.',
+    'Qué ejercicio haces, a qué hora te duermes y te despiertas, lo que te midas (el pulso, la silla, la plancha y las zonas del cuerpo) y lo del médico: tus citas, lo que tomas, lo que has sentido y tus datos para una emergencia. Los otros módulos ven el ejercicio, cuánto dormiste y qué día tienes una cita, sin decir con quién. Salud mira en Alimentación tu peso, tu meta de peso y tus suplementos; en Mercado, si ya compraste lo que pediste; y en Finanzas, tus cuentas, para decir con cuál pagaste. Nada de eso sale de tu celular.',
   anota: 'Un ejercicio',
   sello: 'corriendo',
 
@@ -42,7 +44,7 @@ export const ficha: Ficha<DatosSalud, Descartados> = {
   vacio: estaVacio,
   sinNada,
   comparte,
-  panal: { dias: (d) => [...d.movs, ...d.tomas].map((x) => x.fecha) },
+  panal: { dias: (d) => [...d.movs, ...d.tomas, ...d.noches, ...d.cuerpo].map((x) => x.fecha) },
   recibe,
 
   juntar,

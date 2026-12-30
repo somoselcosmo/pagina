@@ -1,13 +1,12 @@
-/* El trazo de cada medida: los mismos 13 latidos, las veces que me paro, los segundos en plancha y los centímetros. */
+/* El trazo de cada medida: los mismos 13 latidos, las veces que me paro y los segundos en plancha. */
 import type { Id } from './tipos';
 
 export const LARGO = 240;
-/** Cuánto cabe en el ancho: lo que tardan 13 latidos, las veces, los segundos y los centímetros. */
+/** Cuánto cabe en el ancho: lo que tardan 13 latidos, las veces y los segundos. */
 const CABE: Record<Id, (n: number[]) => number> = {
   pulso: (n) => Math.max(...n.map((x) => 720 / x)) * 1.03,
   silla: (n) => Math.max(18, ...n),
   plancha: (n) => Math.max(60, ...n),
-  cintura: (n) => Math.max(100, ...n),
 };
 export const loQueCabe = (id: Id, n: number[]) => CABE[id](n);
 /** Cuánto ocupa, para que el más largo tarde más en dibujarse. */

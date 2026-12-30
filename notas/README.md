@@ -37,9 +37,9 @@ mejoran uno a uno ([el orden](02-modulos.md#el-orden-primero-muchos-módulos)). 
 - **Me toca probarla en mi celular:** qué mirar está al final de esas notas.
 - **Mejoras anotadas para más adelante:** [el menú con lo que hay en la casa, más recetas, acomodar Inicio y la barra de abajo](modulos-finales.md#mejoras-a-lo-que-ya-existe).
 - **De últimas:** [El pueblito](modulos-finales.md).
-- **Por mirar:** [el boceto del sueño, dentro de Salud](40-el-sueno.md), con lo que se queda y lo que se va de ese módulo. Y en la rama
-  `claude/arreglos-pequenos` espera [la revisión de Salud, 0.32.2](28-salud.md#la-revisión-0322): falta que diga «pásalo a main».
-- **Por decidir:** [si el sueño va así, y cuándo sigue Experimentos](07-decisiones-abiertas.md), si el carro y la moto van dentro de La
+- **Espera que diga «pásalo a main»:** [Dormir y Tu cuerpo, dentro de Salud](40-el-sueno.md), versión 0.33.0, en la rama
+  `claude/youthful-mayer-34tx7h`. Trae también [la revisión de Salud, 0.32.2](28-salud.md#la-revisión-0322).
+- **Por decidir:** [cuándo sigue Experimentos](07-decisiones-abiertas.md), si el carro y la moto van dentro de La
   casa, y si conectamos la app con [Google Drive](15-proteger-mis-datos.md).
 
 > La idea: una app para el celular con módulos adentro. Cada persona descarga
@@ -88,7 +88,7 @@ mejoran uno a uno ([el orden](02-modulos.md#el-orden-primero-muchos-módulos)). 
 | [37-mi-panal.md](37-mi-panal.md) | Los logros: qué celdas hay, cómo se llenan y las reglas |
 | [38-la-cosecha.md](38-la-cosecha.md) | El resumen de cada mes, en un frasco de miel: las pantallas, las reglas y qué revisar |
 | [39-un-solo-plan-de-ejercicio.md](39-un-solo-plan-de-ejercicio.md) | Los días de ejercicio de Hábitos y los de la comida son un solo plan: qué pregunta, qué siembra y qué revisar |
-| [40-el-sueno.md](40-el-sueno.md) | El sueño, dentro de Salud: qué se queda y qué se va, cómo se mide cada cosa, el boceto de Dormir y las reglas |
+| [40-el-sueno.md](40-el-sueno.md) | El sueño, dentro de Salud: qué se queda y qué se va, cómo se mide cada cosa, Dormir, Tu cuerpo y las reglas |
 | [modulos-finales.md](modulos-finales.md) | Ideas que me gustan para el final, cuando ya haya muchos módulos. La primera: El pueblito. También las mejoras a lo que ya existe, los logros («Mi panal») y los Easter eggs |
 | [bitacora.md](bitacora.md) | Lo que ya se decidió, con fecha |
 

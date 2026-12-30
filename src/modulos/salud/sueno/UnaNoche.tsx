@@ -1,39 +1,43 @@
 /* Una noche para corregirla con el dedo: se corre la cabeza hasta la hora en que se durmió, o la punta de la cobija hasta la hora en que se despertó. */
 import { useMemo, useRef, useState, type KeyboardEvent } from 'react';
-import { useAncho } from '../../src/modulos/salud/Dibujo';
-import { useDeLado } from '../../src/modulos/salud/deLado';
-import { curva } from '../../src/modulos/salud/figura';
-import { dura, enPalabras, hm, hora, horaCorta, type Noche } from './cuentas';
+import { useAncho } from '../Dibujo';
+import { useDeLado } from '../deLado';
+import { curva } from '../figura';
+import { dura, enPalabras, hm, hora, horaCorta } from './cuentas';
+import { NOCHE } from '../tipos';
+import type { LoDeNoche } from '../cambios';
 import { Acostado } from './LaNoche';
 import { cobija } from './noche';
 
 type Punta = 'dormi' | 'desperto';
-/** De 1 a 16 horas, de a 5 minutos. */
-const [MIN, MAX, PASO, PISO, LADOS] = [60, 960, 5, 112, 24];
+const [MIN, MAX] = NOCHE;
+/** De a 5 minutos. Se despierta en el día de esa noche: de las 12:00 a las 11:55. */
+const [PASO, TARDE, PISO, LADOS] = [5, 1435, 112, 24];
 /** Las puntas se agarran por arriba: así el dedo no tapa ni el cuerpo ni la cobija. */
 const MANGO = 24;
 /** Lo que se ve: once horas, o más si la noche fue más larga. */
-const vistaDe = ({ dormi, desperto }: Pick<Noche, Punta>): [number, number] => {
+const vistaDe = ({ dormi, desperto }: Pick<LoDeNoche, Punta>): [number, number] => {
   const ancho = Math.max(690, desperto - dormi + 200);
   const medio = (dormi + desperto) / 2;
   return [medio - ancho / 2, medio + ancho / 2];
 };
 /** Lleva una punta a esa hora, sin cruzarse con la otra. */
-export const llevar = (n: Noche, cual: Punta, min: number): Noche => {
+export const llevar = (n: LoDeNoche, cual: Punta, min: number): LoDeNoche => {
   const m = Math.round(min / PASO) * PASO;
-  return { ...n, [cual]: cual === 'dormi' ? Math.min(n.desperto - MIN, Math.max(n.desperto - MAX, m)) : Math.max(n.dormi + MIN, Math.min(n.dormi + MAX, m)) };
+  return { ...n, [cual]: cual === 'dormi' ? Math.min(n.desperto - MIN, Math.max(n.desperto - MAX, m)) : Math.max(n.dormi + MIN, 0, Math.min(n.dormi + MAX, TARDE, m)) };
 };
 /** La hora que se escribió, en el día que le toca: antes de despertarse, o después de dormirse. */
-export const escribir = (n: Noche, cual: Punta, enElDia: number): Noche => {
-  let m = enElDia;
-  if (cual === 'dormi') while (m >= n.desperto) m -= 1440;
-  else while (m <= n.dormi) m += 1440;
-  if (cual === 'desperto') while (m - n.dormi > 1440) m -= 1440;
-  const nueva = { ...n, [cual]: m };
-  return dura(nueva) >= MIN && dura(nueva) <= MAX ? nueva : llevar(n, cual, m);
+export const escribir = (n: LoDeNoche, cual: Punta, enElDia: number): LoDeNoche => {
+  const nueva = { ...n, [cual]: enElDia };
+  if (nueva.dormi >= nueva.desperto) nueva.dormi -= 1440;
+  else if (dura(nueva) > 1440) nueva.dormi += 1440;
+  if (dura(nueva) >= MIN && dura(nueva) <= MAX) return nueva;
+  // Si no queda bien ni al principio ni al final del día, manda la hora que se escribió.
+  if (cual === 'desperto' && nueva.dormi + MIN > TARDE) return { ...nueva, dormi: nueva.desperto - MIN };
+  return llevar({ ...nueva, [cual]: n[cual] }, cual, nueva[cual]);
 };
 
-export default function UnaNoche({ n, alCambiar }: { n: Noche; alCambiar: (n: Noche) => void }) {
+export default function UnaNoche({ n, alCambiar }: { n: LoDeNoche; alCambiar: (n: LoDeNoche) => void }) {
   const caja = useRef<HTMLDivElement>(null);
   const w = useAncho(caja);
   const [vista, setVista] = useState(() => vistaDe(n));
@@ -75,9 +79,20 @@ export default function UnaNoche({ n, alCambiar }: { n: Noche; alCambiar: (n: No
       {plan && (
         <svg width={w} height={PISO + 44} aria-hidden="true">
           <path className="piso" d={`M0 ${PISO + 0.5}H${w}${horas.map((m) => `M${x(m).toFixed(1)} ${PISO + 1}v${(m / 60) % 3 ? 5 : 10}`).join('')}`} />
-          {horas.filter((m) => !((m / 60) % 3)).map((m) => <text key={m} x={x(m)} y={PISO + 38} textAnchor="middle">{horaCorta(m).replace(':00', '')}</text>)}
-          <Acostado alto={plan.alto} x={x(n.dormi)} piso={PISO} lineas={6}><path className="so-tapa" d={plan.tapa} /><path className="so-cobija" d={plan.lineas} /></Acostado>
-          <text className="so-son" {...son} y={MANGO + 9}>{hm(dura(n))}</text>
+          {horas
+            .filter((m) => !((m / 60) % 3))
+            .map((m) => (
+              <text key={m} x={x(m)} y={PISO + 38} textAnchor="middle">
+                {horaCorta(m).replace(':00', '')}
+              </text>
+            ))}
+          <Acostado alto={plan.alto} x={x(n.dormi)} piso={PISO} lineas={6}>
+            <path className="so-tapa" d={plan.tapa} />
+            <path className="so-cobija" d={plan.lineas} />
+          </Acostado>
+          <text className="so-son" {...son} y={MANGO + 9}>
+            {hm(dura(n))}
+          </text>
           {(['dormi', 'desperto'] as const).map((cual) => (
             <g key={cual} className="so-punta" transform={`translate(${x(n[cual]).toFixed(1)} ${MANGO})`}>
               <path d={`M0 0V${PISO - MANGO}`} />
@@ -87,9 +102,22 @@ export default function UnaNoche({ n, alCambiar }: { n: Noche; alCambiar: (n: No
           ))}
         </svg>
       )}
-      {w > 0 && (['dormi', 'desperto'] as const).map((cual) => (
-        <i key={cual} className="so-mango" role="slider" tabIndex={0} aria-label={cual === 'dormi' ? 'Me dormí' : 'Me desperté'} aria-valuemin={cual === 'dormi' ? n.desperto - MAX : n.dormi + MIN} aria-valuemax={cual === 'dormi' ? n.desperto - MIN : n.dormi + MAX} aria-valuenow={n[cual]} aria-valuetext={`${hora(n[cual])}. Son ${enPalabras(dura(n))}`} style={{ left: x(n[cual]), top: MANGO }} onKeyDown={conTecla(cual)} />
-      ))}
+      {w > 0 &&
+        (['dormi', 'desperto'] as const).map((cual) => (
+          <i
+            key={cual}
+            className="so-mango"
+            role="slider"
+            tabIndex={0}
+            aria-label={cual === 'dormi' ? 'Me dormí' : 'Me desperté'}
+            aria-valuemin={cual === 'dormi' ? n.desperto - MAX : Math.max(0, n.dormi + MIN)}
+            aria-valuemax={cual === 'dormi' ? n.desperto - MIN : Math.min(TARDE, n.dormi + MAX)}
+            aria-valuenow={n[cual]}
+            aria-valuetext={`${hora(n[cual])}. Son ${enPalabras(dura(n))}`}
+            style={{ left: x(n[cual]), top: MANGO }}
+            onKeyDown={conTecla(cual)}
+          />
+        ))}
     </div>
   );
 }

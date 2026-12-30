@@ -73,7 +73,8 @@ export interface Puerta {
 export interface PropsPantalla {
   /** La parte del módulo que se está viendo. Si tiene una sola, siempre es `entrada` */
   vista: string;
-  alCambiarVista: (vista: string) => void;
+  /** `antes`: a cuál devuelve «atrás», si no es a la entrada */
+  alCambiarVista: (vista: string, antes?: string) => void;
   /** Entrar directo a anotar */
   anotar?: boolean;
   alSalir: () => void;

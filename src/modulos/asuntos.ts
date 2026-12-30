@@ -44,6 +44,8 @@ export interface Asuntos {
   agua: Cosa<{ fecha: string; ml: number }>;
   /** El peso de cada día en que se anotó */
   peso: Cosa<{ fecha: string; kg: number }>;
+  /** Lo que quiere con su peso */
+  metaDePeso: Cosa<{ quiere: 'subir' | 'mantener' | 'bajar' }>;
   /** Los suplementos que toma. `cantidad` es como la escribió, «5 g», o '' */
   suplementos: Cosa<{ nombre: string; cantidad: string }>;
   /** El ejercicio que se hizo. `min` es 0 si no se sabe cuánto. `deHabito`: está como lo dejó el hábito que lo marcó, y su id es el del encargo */

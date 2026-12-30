@@ -3,17 +3,19 @@
 **Está en `main` desde el 27 de diciembre de 2026.** Quedó como el boceto que vi, con los cambios de
 [abajo](#qué-cambió-del-boceto). El 30 de diciembre se [revisó completa](#la-revisión-0322): lo que se arregló es la 0.32.2.
 
+**Desde la 0.33.0** tiene también [Dormir y Tu cuerpo](40-el-sueno.md), y lo que dice esta nota ya está al día con eso.
+
 ## Qué es
 
 Contesta una sola pregunta: **¿estoy en mejor forma que hace un mes?** Para eso me muevo, me mido una vez al mes y veo qué
 cambió. Es solo para mí, y me compara conmigo, no con los demás.
 
-1. **Cómo voy.** Contesta en letras grandes: «Sí, en tres de cuatro». Debajo corro contra mí de hace un mes, hasta la raya de
-   la meta, y están las cuatro medidas. Toco una y salen todos sus meses, qué muestra y de dónde sale.
+1. **Cómo voy.** Contesta en letras grandes: «Sí, en dos de tres». Debajo corro contra mí de hace un mes, hasta la raya de
+   la meta, y están el sueño y las tres medidas. Toco una y salen todos sus meses, qué muestra y de dónde sale.
 2. **Moverme.** Escojo qué voy a hacer y prendo el cronómetro, que sigue contando aunque cierre la app. Debajo está lo de cada
    semana, y ahí corrijo o anoto lo que me faltó.
-3. **Anotar** (la moneda). Escojo qué hice y llevo el cuerpo con el dedo hasta los minutos. Digo qué tan duro fue y qué día.
-4. **Medirme.** Una vez al mes y sin aparatos: me lleva [paso a paso](#cómo-se-toma-cada-medida). Puedo saltarme una,
+3. **Anotar** (la moneda). Escojo qué hice y llevo el cuerpo con el dedo hasta los minutos. Digo qué día fue. También anoto lo que dormí.
+4. **Medirme** (al final de Cómo voy). Una vez al mes y sin aparatos: me lleva [paso a paso](#cómo-se-toma-cada-medida). Puedo saltarme una,
    repetirla o hacer solo esa. Si quedó a medias, dice cuáles me faltan y sigue desde ahí.
 5. **Médico** (arriba a la derecha).
    - **Las citas** se escriben como se dicen: «Odontología el jueves a las 3».
@@ -42,19 +44,18 @@ Pedí revisar todo Salud: había un error al medirse, y no se entendía qué era
 | **En la silla había que tocar «más» muchas veces** | También se corre una regla con el dedo, como en la cintura |
 | Un aviso podía tapar el botón de empezar a medirse | Sale arriba |
 
-Lo que se propone cambiar, quitar o meter está en [40](40-el-sueno.md#qué-se-queda-y-qué-se-va-de-salud), con el boceto del sueño. Cambia
-pantallas: primero lo veo.
+Lo que cambió, se quitó o entró después está en [40](40-el-sueno.md#qué-se-queda-y-qué-se-va-de-salud).
 
 ## Cómo se toma cada medida
 
 | Medida | Cómo | Qué muestra |
 |---|---|---|
-| **Pulso en reposo** | Al despertar, sin salir de la cama 🔎. A otra hora, descanso 10 minutos. Pongo dos dedos en el cuello y toco la pantalla con cada latido, por 30 segundos | Lo normal es de 60 a 100, y en deportistas de 40 a 60 🔎. Con el ejercicio tiende a bajar 🔎 |
+| **Pulso en reposo** | Al despertar, sin salir de la cama 🔎, tres mañanas seguidas. Pongo dos dedos en el cuello y toco la pantalla con cada latido, por 30 segundos | Lo normal es de 60 a 100, y en deportistas de 40 a 60 🔎. Con el ejercicio tiende a bajar 🔎 |
 | **Pararme de una silla** | Las veces que me paro en 30 segundos. Los pies van en el piso, la espalda recta y las manos cruzadas en los hombros. Cuento en voz alta y el celular suena al final: si ya iba de la mitad para arriba, esa cuenta 🔎 | Fuerza y aguante de las piernas. La prueba es del CDC de Estados Unidos, que la usa con personas mayores 🔎 |
 | **Aguantar en plancha** | El celular va en el piso, y lo toco cuando paro. Avisa cuando paso lo de hace un mes | Cuánto aguantan el abdomen y la espalda. Un estudio con 84 adultos la encontró confiable 🔎 |
-| **Cintura** | Con un metro, justo encima del hueso de la cadera y después de botar el aire 🔎 | Puede cambiar aunque el peso siga igual ❓ |
+| **Cintura** y [otras zonas](40-el-sueno.md#tu-cuerpo-en-vez-de-solo-la-cintura) | Con un metro. La cintura, justo encima del hueso de la cadera y después de botar el aire 🔎 | Puede cambiar aunque el peso siga igual ❓ |
 
-- **Antes de empezar avisa:** si el médico me pidió no hacer esfuerzo, solo el pulso y la cintura. Y que pare si algo me duele,
+- **Antes de empezar avisa:** si el médico me pidió no hacer esfuerzo, las dos de fuerza no las hago. Y que pare si algo me duele,
   me mareo o me falta el aire.
 - **El pulso no se daña** si se me pasa un latido o toco dos veces. Si hay muy pocos, pide repetir y no inventa un número.
 - **La pantalla se queda prendida** mientras corre una medida. Si se apagara, el celular no sonaría.
@@ -193,7 +194,7 @@ A Avocado por dentro no se le cambió nada.
 3. ¿La respuesta de «Cómo voy» se siente justa?
 4. Con una cita de verdad: ¿entendió cómo la escribí? ¿La hoja le sirve al médico?
 5. ¿Compartir e imprimir la hoja abren lo que espero?
-6. Lo de la 0.32.2: ¿las cuatro medidas se hacen de corrido, sin que se cierre? ¿Se entiende qué es la meta y qué quiere decir
+6. Lo de la 0.32.2: ¿las medidas se hacen de corrido, sin que se cierre? ¿Se entiende qué es la meta y qué quiere decir
    cada número?
 
 ## Cómo se escogió la idea

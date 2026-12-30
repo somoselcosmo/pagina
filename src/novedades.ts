@@ -17,6 +17,13 @@ export type Novedad = {
  */
 export const NOVEDADES: readonly [Novedad, ...Novedad[]] = [
   {
+    version: '0.33.0',
+    fecha: '2026-12-30',
+    titulo: 'Dormir y Tu cuerpo',
+    modulo: 'salud',
+    cosas: ['Anota a qué hora te dormiste y mira si duermes lo suficiente.', 'Toca «Me voy a dormir»: al despertar, las horas ya están puestas.', 'En Tu cuerpo, escoge qué zonas medir y mira cuánto cambian.', 'El pulso se toma al despertar. Medirme ahora está en Cómo voy.'],
+  },
+  {
     version: '0.32.2',
     fecha: '2026-12-30',
     titulo: 'Salud, más clara',

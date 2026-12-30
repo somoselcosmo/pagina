@@ -1,9 +1,10 @@
 import { createContext, useContext } from 'react';
 import type { Pago } from '../gastos';
-import type { LoDeCita, LoDeRemedio, LoDeSentido, LoSuyo } from './cambios';
-import type { DatosSalud, Emergencia, Id, Que } from './tipos';
+import type { LoDeCita, LoDeNoche, LoDeRemedio, LoDeSentido, LoSuyo } from './cambios';
+import type { DatosSalud, Emergencia, Id, MetaDeSueno, Que, Zona } from './tipos';
 
-export type VistaSalud = 'voy' | 'mover' | 'medir' | 'medico';
+/** Médico, Medirme y Tu cuerpo no están en la barra: cuelgan de Cómo voy. */
+export type VistaSalud = 'voy' | 'mover' | 'dormir' | 'medir' | 'cuerpo' | 'medico';
 
 /** Una cita a medio escribir: lo escrito, y lo que se escogió con el dedo. */
 export type CitaAMedias = { texto: string; donde: string } & Partial<Pick<LoDeCita, 'fecha' | 'hora'>>;
@@ -11,6 +12,12 @@ export type CitaAMedias = { texto: string; donde: string } & Partial<Pick<LoDeCi
 export type HojaSalud =
   /** Anotar algo o, con `id`, corregirlo. `borrador` es lo que ya se había escogido, y `cronometro`, si se quedó prendido */
   | { que: 'anotar'; id?: string; fecha?: string; borrador?: LoSuyo; cronometro?: true }
+  /** Una noche: la que falta o, con `fecha`, la de ese día. `conMovi` es si se llegó por la moneda de anotar, donde también se escoge lo que me moví */
+  | { que: 'noche'; fecha?: string; borrador?: LoDeNoche; conMovi?: true }
+  | { que: 'sueno'; borrador?: MetaDeSueno }
+  /** Medir una zona del cuerpo, y escoger cuáles se siguen */
+  | { que: 'zona'; zona: Zona; borrador?: number }
+  | { que: 'zonas' }
   | { que: 'meta' }
   /** Lo de una semana, por su lunes */
   | { que: 'semana'; lunes: string }
@@ -53,8 +60,8 @@ export interface EnSalud {
   conOtro: (hacer: () => Promise<() => Promise<unknown>>, aviso: string) => Promise<boolean>;
 }
 
-/** Desde Inicio se pidió ver algo que queda más abajo: lo de la comida, en Moverme, o lo que toma, en Médico. */
-export const alLlegar: { enComida?: true; enLoQueToma?: true } = {};
+/** Desde Inicio se pidió ver algo que queda más abajo: lo de la comida, en Moverme, o lo que toma, en Médico. O se dijo que ya se va a dormir, o que ya despertó. */
+export const alLlegar: { enComida?: true; enLoQueToma?: true; meAcuesto?: true; yaDesperte?: true } = {};
 
 export const Contexto = createContext<EnSalud>(null!);
 export const useSalud = () => useContext(Contexto);

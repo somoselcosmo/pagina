@@ -20,11 +20,45 @@ export interface Mov {
   deHabito?: true;
 }
 
-/** Las cuatro medidas. */
-export const IDS = ['pulso', 'silla', 'plancha', 'cintura'] as const;
+/** Las tres medidas que dicen si está en mejor forma. */
+export const IDS = ['pulso', 'silla', 'plancha'] as const;
 export type Id = (typeof IDS)[number];
 /** Lo que se midió un día. Hay una sola por día, y su id es la fecha. */
 export type Toma = { id: string; fecha: string } & Partial<Record<Id, number>>;
+
+// ---------- El sueño ----------
+
+/** Cómo amaneció. */
+export const AMANECIO = ['descansado', 'normal', 'cansado'] as const;
+export type Amanecio = (typeof AMANECIO)[number];
+/** Una noche. Hay una sola por día, y su id es la fecha: la del día en que se despertó. Las horas van en minutos desde la medianoche de ese día: antes de las 12 son negativas. */
+export interface Noche {
+  id: string;
+  fecha: string;
+  dormi: number;
+  desperto: number;
+  amanecio?: Amanecio;
+}
+/** Lo más corta y lo más larga que puede ser una noche, en minutos. */
+export const NOCHE = [60, 960] as const;
+/** Cuánto quiere dormir, y a qué hora se levanta casi siempre. En minutos. */
+export interface MetaDeSueno {
+  meta: number;
+  levanta: number;
+}
+/** Siete horas es lo mínimo para un adulto (notas/40-el-sueno.md). */
+export const SUENO: MetaDeSueno = { meta: 420, levanta: 360 };
+
+// ---------- El cuerpo, con el metro ----------
+
+/** Este nombre queda en los datos: después no se cambia. */
+export const ZONAS = ['cuello', 'pecho', 'brazo', 'antebrazo', 'cintura', 'cadera', 'muslo', 'pantorrilla'] as const;
+export type Zona = (typeof ZONAS)[number];
+/** Los centímetros de cada zona que se midió un día. Su id es la fecha. */
+export type Medido = { id: string; fecha: string } & Partial<Record<Zona, number>>;
+/** Qué quiere con su peso. */
+export const QUIERES = ['subir', 'mantener', 'bajar'] as const;
+export type Quiere = (typeof QUIERES)[number];
 
 /** El cronómetro. Va con la hora del reloj: así sigue contando con la pantalla apagada o la app cerrada. */
 export interface Marcha {
@@ -96,7 +130,8 @@ export interface Emergencia {
 }
 
 export interface DatosSalud {
-  version: 1;
+  /** La 2 trae el sueño y las zonas del cuerpo. Mientras no haya nada de eso es la 1, y la abre también una versión anterior de la app */
+  version: 1 | 2;
   /** Del más viejo al más nuevo */
   movs: Mov[];
   /** De la más vieja a la más nueva */
@@ -113,12 +148,23 @@ export interface DatosSalud {
   /** De lo más viejo a lo más nuevo */
   senti: Sentido[];
   emergencia: Emergencia;
+  /** De la más vieja a la más nueva */
+  noches: Noche[];
+  sueno: MetaDeSueno;
+  /** Cuándo tocó «Me voy a dormir», en milisegundos. 0 si está despierto */
+  acostado: number;
+  /** De lo más viejo a lo más nuevo */
+  cuerpo: Medido[];
+  /** Las zonas que sigue. Vacía: las que van con lo que quiere */
+  zonas: Zona[];
+  /** Lo que contestó aquí, si ningún otro módulo lo sabe */
+  quiere: Quiere | '';
 }
 
 /** Los minutos de la semana: es lo mínimo que recomienda la OMS para adultos, si el ejercicio es medio (notas/28-salud.md). */
 export const META = 150;
 export const SIN_EMERGENCIA: Emergencia = { sangre: '', alergias: '', eps: '', avisar: '', telefono: '' };
-export const NADA: DatosSalud = { version: 1, movs: [], tomas: [], meta: META, marcha: null, vacias: {}, citas: [], remedios: [], senti: [], emergencia: SIN_EMERGENCIA };
+export const NADA: DatosSalud = { version: 1, movs: [], tomas: [], meta: META, marcha: null, vacias: {}, citas: [], remedios: [], senti: [], emergencia: SIN_EMERGENCIA, noches: [], sueno: SUENO, acostado: 0, cuerpo: [], zonas: [], quiere: '' };
 
 /** Hasta dónde llega cada número: caben todos los que se pueden poner en la pantalla. */
 export const TOPE = {
@@ -127,10 +173,11 @@ export const TOPE = {
   pulso: [25, 250],
   silla: [1, 200],
   plancha: [1, 3600],
-  cintura: [30, 250],
+  sueno: [300, 600],
+  zona: [10, 250],
   alDia: [1, 24],
   quedan: [0, 999],
   trae: [1, 999],
-} as const satisfies Record<'min' | 'meta' | 'alDia' | 'quedan' | 'trae' | Id, readonly [number, number]>;
+} as const satisfies Record<'min' | 'meta' | 'sueno' | 'zona' | 'alDia' | 'quedan' | 'trae' | Id, readonly [number, number]>;
 /** Hasta dónde llega cada texto. */
 export const LARGO = { que: 60, donde: 60, pregunta: 160, nombre: 60, dice: 80, senti: 200, alergias: 160, eps: 60, avisar: 60, telefono: 25 };

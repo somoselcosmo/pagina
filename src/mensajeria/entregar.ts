@@ -19,7 +19,7 @@ import type { NombreDibujo } from '../modulos/finanzas/piezas/Dibujo';
 import type { DatosFinanzas } from '../modulos/finanzas/tipos';
 import { caer, marcar as marcarHabito } from '../modulos/habitos/cambios';
 import { agregar, marcar as echarALaBolsa } from '../modulos/mercado/cambios';
-import { anotar as anotarMov, medir, ponerCita, sentir, tomar } from '../modulos/salud/cambios';
+import { anotar as anotarMov, medir, medirZona, ponerCita, sentir, tomar } from '../modulos/salud/cambios';
 import { comoSuele, QUE } from '../modulos/salud/ques';
 import type { Contexto, Sale } from './tipos';
 
@@ -182,7 +182,7 @@ export function entregar(e: Sale, c: Contexto): Partial<Contexto> {
     case 'senti':
       return { salud: sentir(c.salud, { fecha, que: x.texto }) };
     case 'medida':
-      return { salud: medir(c.salud, fecha, { [x.cual]: x.valor }) };
+      return { salud: x.cual === 'cintura' ? medirZona(c.salud, fecha, 'cintura', x.valor) : medir(c.salud, fecha, { pulso: x.valor }) };
     case 'cita':
       return { salud: ponerCita(c.salud, nuevoId(), { que: x.con, fecha, hora: x.hora, donde: '' }) };
     case 'remedio':

@@ -194,7 +194,7 @@ describe('lo de Estantería', () => {
 });
 
 describe('lo de Salud', () => {
-  const con = (x: Partial<DatosSalud>) => ({ ...(ejemploSalud(HOY) as DatosSalud), marcha: null, citas: [], tomas: [], remedios: [], ...x }) as DatosSalud;
+  const con = (x: Partial<DatosSalud>) => ({ ...(ejemploSalud(HOY) as unknown as DatosSalud), marcha: null, noches: [], citas: [], tomas: [], remedios: [], ...x }) as DatosSalud;
   const cita = (id: string, fecha: string, hora = '') => ({ id, fecha, hora, con: 'Medicina general', donde: '', nota: '' }) as unknown as DatosSalud['citas'][number];
   const ver = (d: DatosSalud, ahora = '10:00') => deSalud(d, HOY, ahora).map((x) => [x.que, enTexto(x.dato), x.hora ?? '', !!x.deManana]);
 

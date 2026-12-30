@@ -2,9 +2,9 @@ import { isoDe } from '../../base/fechas';
 import { nuevoId } from '../../base/formato';
 import { poner, quitar } from '../../base/listas';
 import { loQueVa } from './cuentas';
-import { porFecha } from './orden';
+import { conVersion, porFecha } from './orden';
 import { comoSuele } from './ques';
-import { TOPE, type Cita, type DatosSalud, type Emergencia, type Id, type Mov, type Que, type Remedio, type Sentido, type Toma, type Vacia } from './tipos';
+import { TOPE, type Cita, type DatosSalud, type Emergencia, type Id, type Medido, type MetaDeSueno, type Mov, type Noche, type Que, type Quiere, type Remedio, type Sentido, type Toma, type Vacia, type Zona } from './tipos';
 
 /** Cada cambio devuelve otros datos: los de antes quedan iguales, para poder deshacer. */
 
@@ -35,6 +35,27 @@ export function borrarMedida(d: DatosSalud, fecha: string, id: Id): DatosSalud {
   const { [id]: _, ...queda } = d.tomas.find((t) => t.id === fecha) ?? { id: fecha, fecha };
   return { ...d, tomas: Object.keys(queda).length > 2 ? poner(d.tomas, queda as Toma) : quitar(d.tomas, fecha) };
 }
+
+// ---------- El sueño ----------
+
+/** Lo que se escoge de una noche. */
+export type LoDeNoche = Omit<Noche, 'id'>;
+export const acostarse = (d: DatosSalud, ahora: number): DatosSalud => conVersion({ ...d, acostado: ahora });
+export const levantarse = (d: DatosSalud): DatosSalud => conVersion({ ...d, acostado: 0 });
+/** La pone o cambia la de ese día. `desperto` es si con ella se acaba la noche que estaba pasando. */
+export const ponerNoche = (d: DatosSalud, suya: LoDeNoche, desperto = false): DatosSalud => conVersion({ ...d, noches: porFecha(poner(d.noches, { id: suya.fecha, ...suya })), acostado: desperto ? 0 : d.acostado });
+export const borrarNoche = (d: DatosSalud, fecha: string): DatosSalud => conVersion({ ...d, noches: quitar(d.noches, fecha) });
+export const conSueno = (d: DatosSalud, sueno: MetaDeSueno): DatosSalud => conVersion({ ...d, sueno });
+
+// ---------- El cuerpo ----------
+
+export const medirZona = (d: DatosSalud, fecha: string, zona: Zona, cm: number): DatosSalud => conVersion({ ...d, cuerpo: porFecha(poner(d.cuerpo, { ...d.cuerpo.find((m) => m.id === fecha), [zona]: cm, id: fecha, fecha } as Medido)) });
+export function borrarZona(d: DatosSalud, fecha: string, zona: Zona): DatosSalud {
+  const { [zona]: _, ...queda } = d.cuerpo.find((m) => m.id === fecha) ?? { id: fecha, fecha };
+  return conVersion({ ...d, cuerpo: Object.keys(queda).length > 2 ? poner(d.cuerpo, queda as Medido) : quitar(d.cuerpo, fecha) });
+}
+export const conZonas = (d: DatosSalud, zonas: readonly Zona[]): DatosSalud => conVersion({ ...d, zonas: [...zonas] });
+export const conQuiere = (d: DatosSalud, quiere: Quiere | ''): DatosSalud => conVersion({ ...d, quiere });
 
 // ---------- El cronómetro ----------
 

@@ -4,7 +4,7 @@ import { sumarDias } from '../src/base/fechas';
 import { yaHecho } from '../src/modulos/almanaque/textos';
 import { agregarRemedio, anotar, arrancar, borrar, borrarCita, borrarMedida, cambiarRemedio, comprar, conGasto, conMeta, contarSemana, corregir, descartar, llevaHoy, loAnotado, medir, pausar, pedir, ponerCita, preguntar, quitarPregunta, seguir, sentir, terminar, tomar } from '../src/modulos/salud/cambios';
 import { comparte } from '../src/modulos/salud/comparte';
-import { compara, cuantoHace, deAntes, diaMes, enUnMes, laDeAntes, lasMedidas, loQueVa, lunesDe, minutos, porMedir, porPreguntar, proxima, pulsoDe, reloj, respuesta, semanas, ultimasCuatro } from '../src/modulos/salud/cuentas';
+import { compara, cuantoHace, deAntes, diaMes, enUnMes, laDeAntes, lasMedidas, loQueVa, lunesDe, minutos, porMedir, porPreguntar, proxima, pulsoDe, reloj, respuesta, semanas, tocaPulso, ultimasCuatro } from '../src/modulos/salud/cuentas';
 import { comoSeToma, cuandoEs, debajo, enGrande, enLaLista, enMayuscula, enTexto, lasCitas, paraLlevar, pedida, porPagar, seAcaba } from '../src/modulos/salud/consulta';
 import { sinCambio } from '../src/modulos/salud/deshacer';
 import { juntar } from '../src/modulos/salud/juntar';
@@ -23,22 +23,22 @@ const toma = (fecha: string, x: Partial<Toma>): Toma => ({ id: fecha, fecha, ...
 const datos = (x: Partial<DatosSalud> = {}): DatosSalud => ({ ...NADA, ...x });
 
 describe('leer lo guardado', () => {
-  it('lo del ejemplo sale igual', () => expect(leerSalud(ejemploSalud(HOY))).toEqual({ datos: ejemploSalud(HOY), descartados: { movs: 0, tomas: 0, citas: 0, remedios: 0, senti: 0 } }));
+  it('lo del ejemplo sale igual', () => expect(leerSalud(ejemploSalud(HOY))).toEqual({ datos: ejemploSalud(HOY), descartados: { movs: 0, tomas: 0, noches: 0, cuerpo: 0, citas: 0, remedios: 0, senti: 0 } }));
   it('sin nada guardado, empieza vacío', () => {
     for (const x of [undefined, null, 'x', [], {}]) expect(leerSalud(x).datos).toEqual(NADA);
     expect(sinNada(NADA)).toBe(true);
   });
-  it('si los guardó una versión más nueva, no los toca', () => expect(() => leerSalud({ version: 2 })).toThrow(DatosMasNuevos));
+  it('si los guardó una versión más nueva, no los toca', () => expect(() => leerSalud({ version: 3 })).toThrow(DatosMasNuevos));
   it('lo que no se entiende se cuenta, y lo demás se arregla', () => {
     const { datos: d, descartados } = leerSalud({
       version: 1,
       movs: [mov('2026-12-20'), { fecha: '2026-02-31', que: 'caminar', min: 30 }, { fecha: '2026-12-19', que: 'volar', min: 45.4, como: 'durísimo' }, { fecha: '2026-12-18', que: 'correr', min: 0 }, { fecha: '2026-12-17', que: 'correr', min: 0, deHabito: true }, 7],
-      tomas: [toma('2026-12-26', { pulso: 72.4, silla: -3 }), toma('2026-12-26', { cintura: 88.26 }), toma('2026-11-26', {}), toma('ayer', { pulso: 70 })],
+      tomas: [toma('2026-12-26', { pulso: 72.4, silla: -3 }), { fecha: '2026-12-26', cintura: 88.26 }, toma('2026-11-26', {}), toma('ayer', { pulso: 70 })],
       meta: 1, marcha: { que: 'correr', empezo: 5, desde: 9, lleva: -4, corre: true }, vacias: { '2026-12-14': 'quieto', '2026-12-07': 'x', nada: 'quieto' },
     });
     expect(d.movs.map((m) => [m.fecha, m.que, m.min, m.como, !!m.deHabito])).toEqual([['2026-12-17', 'correr', 0, 'medio', true], ['2026-12-19', 'otro', 45, 'medio', false], ['2026-12-20', 'caminar', 30, 'medio', false]]);
     expect(new Set(d.movs.map((m) => m.id)).size).toBe(3);
-    expect(d.tomas).toEqual([toma('2026-12-26', { pulso: 72, cintura: 88.5 })]);
+    expect(d.tomas).toEqual([toma('2026-12-26', { pulso: 72 })]);
     expect([d.meta, d.marcha, d.vacias]).toEqual([10, { que: 'correr', empezo: 5, desde: 9, lleva: 0, corre: true }, { '2026-12-14': 'quieto' }]);
     expect(descartados).toMatchObject({ movs: 3, tomas: 2 });
   });
@@ -159,19 +159,26 @@ describe('medirse', () => {
     expect(proxima([completa, toma('2027-02-20', { pulso: 71 })])).toBe('2027-03-20');
   });
   it('si quedó a medias, faltan las que no alcanzó', () => {
-    const [cuatro, tres] = [{ pulso: 71, silla: 14, plancha: 30, cintura: 88 }, ['silla', 'plancha', 'cintura']];
+    const [tres, dos] = [{ pulso: 71, silla: 14, plancha: 30 }, { silla: 14, plancha: 30 }];
     const en = (...tomas: Toma[]) => porMedir(tomas, HOY);
-    expect([en(), en(toma(HOY, cuatro)), en(toma(HOY, { pulso: 71 }))]).toEqual([[], [], tres]);
-    // La primera vez puede ir de a poco, y quien no debe hacer fuerza ya terminó con dos.
-    expect(en(toma('2026-12-20', { pulso: 71 }), toma(HOY, { silla: 14, plancha: 30 }))).toEqual(['cintura']);
-    expect([en(toma(HOY, { pulso: 71, cintura: 88 })), en(toma(HOY, { pulso: 71, silla: 14 }))]).toEqual([[], ['plancha', 'cintura']]);
-    // Después, las que se midió la otra vez, aunque esa haya sido en dos días. Una suelta a mitad de mes no pide las demás.
-    expect(en(toma('2026-11-24', { pulso: 78 }), toma('2026-11-26', { silla: 14 }), toma(HOY, { pulso: 71 }))).toEqual(['silla']);
-    expect(en(toma('2026-12-11', cuatro), toma(HOY, { pulso: 71 }))).toEqual([]);
-    expect(en(toma('2026-11-20', cuatro), toma('2026-12-04', { pulso: 74 }), toma(HOY, { pulso: 71 }))).toEqual(tres);
-    // Y si ya pasó mucho, no falta nada: toca empezar otra vez.
-    expect(en(toma('2026-12-06', { pulso: 71 }))).toEqual([]);
-    expect(en(toma('2026-12-07', { pulso: 71 }))).toEqual(tres);
+    // El pulso va aparte, al despertar: no pide las otras ni las otras lo piden.
+    expect([en(), en(toma(HOY, tres)), en(toma(HOY, { pulso: 71 })), en(toma(HOY, dos))]).toEqual([[], [], [], []]);
+    // La primera vez, las dos, aunque sea en dos días.
+    expect([en(toma(HOY, { silla: 14 })), en(toma('2026-12-20', { silla: 14 }), toma(HOY, { plancha: 30 }))]).toEqual([['plancha'], []]);
+    // Después, las que se midió la otra vez. Y si ya pasó mucho, no falta nada: toca empezar otra vez.
+    expect(en(toma('2026-11-24', { silla: 14 }), toma(HOY, { silla: 15 }))).toEqual([]);
+    expect(en(toma('2026-11-20', dos), toma(HOY, { plancha: 31 }))).toEqual(['silla']);
+    expect([en(toma('2026-12-06', { silla: 14 })), en(toma('2026-12-07', { silla: 14 }))]).toEqual([[], ['plancha']]);
+  });
+  it('el pulso se toma tres mañanas, y vale el del medio', () => {
+    const tres = [toma('2026-11-26', { pulso: 78 }), toma('2026-12-26', { pulso: 90 }), toma('2026-12-27', { pulso: 71 }), toma('2026-12-28', { pulso: 74 })];
+    expect(lasMedidas(tres)).toEqual([{ id: 'pulso', ahora: 74, fecha: '2026-12-28', antes: 78, desde: '2026-11-26' }]);
+    expect([proxima(tres), tres.length].join()).toBe('2027-01-26,4');
+    const toca = (n: number, hoy: string) => tocaPulso(tres.slice(0, n), hoy);
+    // Nunca, el mismo día, al mes, y las dos que siguen. La cuarta no se pide, ni se insiste más de dos semanas.
+    expect([toca(0, HOY), toca(1, '2026-11-26'), toca(1, '2026-12-25'), toca(1, HOY), toca(2, '2026-12-27'), toca(3, '2026-12-28'), toca(4, '2026-12-29'), toca(1, '2027-01-20')]).toEqual([0, 0, 0, 1, 2, 3, 0, 0]);
+    // Si solo se lo tomó una, vale esa.
+    expect(lasMedidas(tres.slice(0, 2))[0].ahora).toBe(90);
   });
   it('un número dice qué es: la primera vez siempre, y después solo si el pulso se sale de lo normal', () => {
     expect([[71, true], [71, false], [60, false], [100, false]].map(([n, primera]) => queQuiereDecir('pulso', n as number, primera as boolean)?.slice(0, 23))).toEqual(['Son latidos por minuto.', undefined, undefined, undefined]);
@@ -193,26 +200,23 @@ describe('medirse', () => {
     expect([compara('silla', 14, 16).queda, compara('silla', 14, 17).queda]).toEqual(['casi', 'mejor']);
     // La plancha, según cuánto aguantaba: cinco segundos no son lo mismo en 20 que en 120.
     expect([[20, 25], [20, 14], [120, 138], [120, 139]].map(([a, b]) => compara('plancha', a, b).queda)).toEqual(['casi', 'peor', 'casi', 'mejor']);
-    expect(compara('cintura', 88, 85.5)).toEqual({ queda: 'mejor', dice: '2,5 centímetros menos' });
-    expect(compara('cintura', 88, 86).queda).toBe('casi');
-    expect(compara('cintura', 88.5, 88.5).dice).toBe('Los mismos 88,5 centímetros');
   });
   it.each([[30, 'un mes'], [21, 'un mes'], [61, 'dos meses'], [100, 'tres meses'], [365, 'un año'], [740, 'dos años']])('después de %i días es hace %s', (dias, dice) => expect(cuantoHace(sumarDias(HOY, -dias), HOY)).toBe(dice));
 });
 
 describe('la respuesta es honesta', () => {
-  const antes = { pulso: 78, silla: 14, plancha: 35, cintura: 88 };
+  const antes = { pulso: 78, silla: 14, plancha: 35 };
   const dice = (tomas: Toma[], hoy = HOY) => respuesta(tomas, hoy).dice.join(' ');
   const con = (a: Partial<Toma>, b: Partial<Toma>) => dice([toma('2026-11-26', a), toma(HOY, b)]);
-  it('con el ejemplo del boceto', () => expect(respuesta(lleno.tomas, HOY)).toEqual({ dice: ['Sí, en tres', 'de cuatro'], que: 'hace un mes', sabe: true }));
+  it('con el ejemplo del boceto', () => expect(respuesta(lleno.tomas, HOY)).toEqual({ dice: ['Sí, en', 'las tres'], que: 'hace un mes', sabe: true }));
   it.each([
-    [antes, { pulso: 70, silla: 18, plancha: 50, cintura: 85 }, 'Sí, en las cuatro'],
+    [antes, { pulso: 70, silla: 18, plancha: 50 }, 'Sí, en las tres'],
     [antes, antes, 'Igual que hace un mes'],
-    [antes, { pulso: 70, silla: 18, plancha: 20, cintura: 92 }, 'En dos sí, en dos no'],
-    [antes, { pulso: 70, silla: 10, plancha: 20, cintura: 88 }, 'En una sí, en dos no'],
-    [antes, { pulso: 85, silla: 14, plancha: 35, cintura: 88 }, 'Esta vez no'],
+    [antes, { pulso: 70, silla: 18, plancha: 20 }, 'Sí, en dos de tres'],
+    [antes, { pulso: 70, silla: 10, plancha: 20 }, 'En una sí, en dos no'],
+    [antes, { pulso: 85, silla: 14, plancha: 35 }, 'Esta vez no'],
     [antes, { pulso: 70 }, 'Sí, en el pulso'],
-    [antes, { pulso: 70, cintura: 85 }, 'Sí, en las dos'],
+    [antes, { pulso: 70, silla: 18 }, 'Sí, en las dos'],
   ])('de %o a %o', (a, b, da) => expect(con(a, b)).toBe(da));
   it('sin con qué comparar no inventa', () => {
     expect(dice([])).toBe('Todavía no sé');
@@ -245,7 +249,7 @@ describe('el pulso', () => {
 });
 
 describe('juntar con lo que trae un archivo', () => {
-  it('con lo mismo no cambia nada', () => expect(juntar(lleno, lleno)).toEqual({ datos: lleno, nuevos: { movs: 0, tomas: 0, citas: 0, remedios: 0, senti: 0, emergencia: 0 }, distintos: 0 }));
+  it('con lo mismo no cambia nada', () => expect(juntar(lleno, lleno)).toEqual({ datos: lleno, nuevos: { movs: 0, tomas: 0, noches: 0, cuerpo: 0, citas: 0, remedios: 0, senti: 0, emergencia: 0 }, distintos: 0 }));
   it('agrega lo que falta, y lo de aquí manda', () => {
     const aqui = datos({ movs: [mov('2026-12-20', 30, { id: 'a' })], tomas: [toma(HOY, { pulso: 72 })], meta: 200, vacias: { '2026-12-07': 'quieto' } });
     const archivo = datos({ movs: [mov('2026-12-20', 45, { id: 'a' }), mov('2026-12-10', 25, { id: 'b' })], tomas: [toma('2026-11-26', { silla: 14 }), toma(HOY, { pulso: 80, silla: 17 })], vacias: { '2026-12-07': 'olvido', '2026-12-14': 'olvido' } });
@@ -256,9 +260,9 @@ describe('juntar con lo que trae un archivo', () => {
     expect(nuevos).toMatchObject({ movs: 1, tomas: 2 });
   });
   it('dice qué hay', () => {
-    expect(loQueHay(lleno)).toEqual(['19 veces que te moviste', '4 días con tus medidas', '2 citas', '2 remedios', '2 cosas que sentiste', 'tus datos para una emergencia']);
-    expect(enPartes({ movs: 1, tomas: 1, citas: 1, remedios: 1, senti: 1 })).toEqual(['1 vez que te moviste', '1 día con tus medidas', '1 cita', '1 remedio', '1 cosa que sentiste']);
-    expect(filasTotales(lleno)).toEqual([['Veces que te moviste', '19'], ['Minutos en total', '670'], ['Días con tus medidas', '4'], ['Citas', '2'], ['Remedios', '2'], ['Cosas que sentiste', '2']]);
+    expect(loQueHay(lleno)).toEqual(['19 veces que te moviste', '4 días con tus medidas', '42 noches', '4 días con el metro', '2 citas', '2 remedios', '2 cosas que sentiste', 'tus datos para una emergencia']);
+    expect(enPartes({ movs: 1, tomas: 1, noches: 1, cuerpo: 1, citas: 1, remedios: 1, senti: 1 })).toEqual(['1 vez que te moviste', '1 día con tus medidas', '1 noche', '1 día con el metro', '1 cita', '1 remedio', '1 cosa que sentiste']);
+    expect(filasTotales(lleno)).toEqual([['Veces que te moviste', '19'], ['Minutos en total', '670'], ['Días con tus medidas', '4'], ['Noches', '42'], ['Días con el metro', '4'], ['Citas', '2'], ['Remedios', '2'], ['Cosas que sentiste', '2']]);
     expect([estaVacio(NADA), estaVacio(lleno), loQueHay(NADA)]).toEqual([true, false, []]);
   });
 });
@@ -332,7 +336,7 @@ describe('leer lo del médico', () => {
     expect([d.citas, d.remedios].map((l) => new Set(l.map((x) => x.id)).size)).toEqual([3, 3]);
     expect(d.senti.map((s) => s.que.length)).toEqual([LARGO.senti, 5]);
     expect(d.emergencia).toEqual({ ...SIN_EMERGENCIA, alergias: 'Penicilina' });
-    expect(descartados).toEqual({ movs: 0, tomas: 0, citas: 2, remedios: 1, senti: 1 });
+    expect(descartados).toEqual({ movs: 0, tomas: 0, noches: 0, cuerpo: 0, citas: 2, remedios: 1, senti: 1 });
   });
   it('con solo una cosa ya no está vacío', () => {
     for (const x of [{ citas: [cita(HOY)] }, { remedios: [remedio()] }, { senti: [{ id: 's', fecha: HOY, que: 'Mareo' }] }, { emergencia: { ...SIN_EMERGENCIA, sangre: 'O+' as const } }]) expect(estaVacio(datos(x))).toBe(false);
@@ -423,7 +427,8 @@ describe('la hoja para llevar', () => {
       ['Lo que tomo', 'Omeprazol 20 mg / Una en ayunas', 'Loratadina 10 mg / Una antes de dormir', 'Creatina / 5 g'],
       ['Mis alergias', 'Penicilina'],
       ['Cuánto me muevo', 'Estas cuatro semanas: 95, 140, 165 y 190 minutos'],
-      ['Mis medidas', 'Pulso en reposo / 72 por minuto / El 26 de diciembre. Un mes antes, 78', 'Pararme de una silla / 17 veces / El 26 de diciembre. Un mes antes, 14', 'Aguantar en plancha / 48 segundos / El 26 de diciembre. Un mes antes, 35', 'Cintura / 88 cm / El 26 de diciembre. Un mes antes, 88', 'Peso / 78,4 kg / El 20 de diciembre'],
+      ['Cuánto duermo', expect.stringMatching(/^En promedio, [67] h( \d\d)? por noche \/ Anoté 28 noches en cuatro semanas$/)],
+      ['Mis medidas', 'Pulso en reposo / 72 por minuto / El 26 de diciembre. Un mes antes, 78', 'Pararme de una silla / 17 veces / El 26 de diciembre. Un mes antes, 14', 'Aguantar en plancha / 48 segundos / El 26 de diciembre. Un mes antes, 35', 'Cintura / 88 cm / El 26 de diciembre. Tres meses antes, 91', 'Peso / 78,4 kg / El 20 de diciembre'],
     ]);
   });
   it('lo que no hay no sale, y lo viejo tampoco', () => {
@@ -433,7 +438,7 @@ describe('la hoja para llevar', () => {
   });
   it('en un mensaje va con sus preguntas', () => {
     const [, c] = lleno.citas;
-    const texto = enTexto(c, paraLlevar({ ...lleno, movs: [], tomas: lleno.tomas.slice(0, 1) }, { peso: null, suplementos: null }, HOY), HOY).replace(NBSP, ' ');
+    const texto = enTexto(c, paraLlevar({ ...lleno, movs: [], noches: [], tomas: lleno.tomas.slice(0, 1) }, { peso: null, suplementos: null }, HOY), HOY).replace(NBSP, ' ');
     expect(texto.split('\n\n').slice(0, 3)).toEqual([
       'Medicina general. Martes 29 de diciembre, 3:00 p. m.',
       'Lo que quiero preguntar\n- ¿Puedo seguir trotando?',
@@ -484,6 +489,6 @@ describe('lo del médico, con los demás', () => {
     const { datos: d, nuevos, distintos } = juntar(aqui, archivo);
     expect([d.citas.map((c) => c.que), d.remedios.map((r) => r.quedan), d.senti.length]).toEqual([['Odontología', 'Odontología'], [2, 8], 2]);
     expect(d.emergencia).toEqual({ ...SIN_EMERGENCIA, sangre: 'O+', avisar: 'Ana' });
-    expect([nuevos, distintos]).toEqual([{ movs: 0, tomas: 0, citas: 1, remedios: 1, senti: 2, emergencia: 1 }, 1]);
+    expect([nuevos, distintos]).toEqual([{ movs: 0, tomas: 0, noches: 0, cuerpo: 0, citas: 1, remedios: 1, senti: 2, emergencia: 1 }, 1]);
   });
 });

@@ -22,11 +22,13 @@ function leer(): Tema {
 
 let elegido: Tema = typeof window === 'undefined' ? 'sistema' : leer();
 let barra = COLOR_BARRA;
+/** Con la luz apagada todo va oscuro, y la barra de arriba, negra. */
+let apagada = false;
 
 function aplicar() {
-  const visto = elegido === 'sistema' ? (prefiereOscuro().matches ? 'oscuro' : 'claro') : elegido;
+  const visto = apagada ? 'oscuro' : elegido === 'sistema' ? (prefiereOscuro().matches ? 'oscuro' : 'claro') : elegido;
   document.documentElement.dataset.tema = visto;
-  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', barra[visto]);
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', apagada ? '#000000' : barra[visto]);
 }
 
 export function vigilarTema() {
@@ -64,6 +66,27 @@ export function useColorDeBarra(suya: typeof COLOR_BARRA) {
       aplicar();
     };
   }, [suya]);
+}
+
+/** Lo que tarda en apagarse o prenderse, con un poco más. */
+const LUZ = 1300;
+let cambiando = 0;
+/** Apaga la luz mientras `si`: la pantalla queda negra, aunque el tema sea el claro. Los colores cambian despacio solo en ese rato (`data-luz`). */
+export function useLuzApagada(si: boolean) {
+  useLayoutEffect(() => {
+    if (!si) return;
+    const poner = (esta: boolean) => {
+      apagada = esta;
+      const raiz = document.documentElement;
+      raiz.toggleAttribute('data-luz', true);
+      raiz.toggleAttribute('data-apagada', esta);
+      aplicar();
+      window.clearTimeout(cambiando);
+      cambiando = window.setTimeout(() => raiz.removeAttribute('data-luz'), LUZ);
+    };
+    poner(true);
+    return () => poner(false);
+  }, [si]);
 }
 
 export const useTema = () =>

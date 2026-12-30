@@ -10,8 +10,17 @@ export default function LaHora({ titulo, min, alCambiar }: { titulo: string; min
         type="time"
         value={deReloj(min)}
         // En el computador el reloj se abre desde cualquier parte. Dentro de otra página el navegador no deja, y se escribe.
-        onClick={(e) => { try { e.currentTarget.showPicker(); } catch { /* se escribe */ } }}
-        onChange={(e) => { const [h, m] = e.target.value.split(':').map(Number); if (!Number.isNaN(m)) alCambiar(h * 60 + m); }}
+        onClick={(e) => {
+          try {
+            e.currentTarget.showPicker();
+          } catch {
+            /* se escribe */
+          }
+        }}
+        onChange={(e) => {
+          const [h, m] = e.target.value.split(':').map(Number);
+          if (!Number.isNaN(m)) alCambiar(h * 60 + m);
+        }}
       />
     </label>
   );

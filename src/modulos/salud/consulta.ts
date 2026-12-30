@@ -4,8 +4,10 @@ import { diasEntre, fechaCorta, mayuscula, MESES, nombreDe, sumarDias } from '..
 import { cuantos, enLista, sinTildes } from '../../base/formato';
 import type { Colgado } from '../cartelera';
 import { cifra, cuantoHace, lasMedidas, minutos, semanas } from './cuentas';
+import { enCuatroSemanas, hm } from './sueno/cuentas';
 import { MEDIDA } from './textos';
 import type { Cita, DatosSalud, Remedio } from './tipos';
+import { comoVan } from './zonas';
 
 /** Con mayúscula la primera letra, aunque antes vaya un signo: «¿Puedo…». Si empieza por un número, se queda como está. */
 export const enMayuscula = (t: string) => t.replace(/^[^\p{L}\p{N}]*\p{L}/u, (x) => x.toLocaleUpperCase('es'));
@@ -97,6 +99,9 @@ export function paraLlevar(d: DatosSalud, { peso, suplementos }: DeOtros, hoy: s
     const cuando = `El ${fechaCorta(p.fecha, hoy)}`;
     return { que: MEDIDA[p.id].titulo, es: `${cifra(p.ahora)} ${MEDIDA[p.id].unidad}`, dice: p.antes ? `${cuando}. ${mayuscula(cuantoHace(p.desde, p.fecha))} antes, ${cifra(p.antes)}` : cuando };
   });
+  const cintura = comoVan(d.cuerpo).cintura;
+  if (cintura) medidas.push({ que: 'Cintura', es: `${cifra(cintura.ahora.cm)} cm`, dice: `El ${fechaCorta(cintura.ahora.fecha, hoy)}${cintura.antes ? `. ${mayuscula(cuantoHace(cintura.antes.fecha, cintura.ahora.fecha))} antes, ${cifra(cintura.antes.cm)}` : ''}` });
+  const duerme = enCuatroSemanas(d.noches, hoy);
   const pesa = peso?.reduce<(typeof peso)[number] | undefined>((a, b) => (a && a.fecha > b.fecha ? a : b), undefined);
   if (pesa) medidas.push({ que: 'Peso', es: `${cifra(pesa.kg)} kg`, dice: `El ${fechaCorta(pesa.fecha, hoy)}` });
   return [
@@ -107,6 +112,7 @@ export function paraLlevar(d: DatosSalud, { peso, suplementos }: DeOtros, hoy: s
     },
     { titulo: 'Mis alergias', filas: d.emergencia.alergias ? [{ que: d.emergencia.alergias }] : [] },
     { titulo: 'Cuánto me muevo', filas: van.some(Boolean) ? [{ que: `${SEMANAS[van.length - 1]}: ${enLista(van.map(cifra))} ${van.at(-1) === 1 ? 'minuto' : 'minutos'}` }] : [] },
+    { titulo: 'Cuánto duermo', filas: duerme ? [{ que: `En promedio, ${hm(duerme.promedio)} por noche`, dice: `Anoté ${duerme.noches} noches en cuatro semanas` }] : [] },
     { titulo: 'Mis medidas', filas: medidas },
   ].filter((p) => p.filas.length);
 }

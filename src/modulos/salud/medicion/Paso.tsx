@@ -1,14 +1,13 @@
 /* Una medida, de principio a fin: se lee cómo es, corre el tiempo y queda el número. */
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useSinApagarse } from '../../../base/despierta';
-import { conMetro, conPulso, laSilla, plancha, silla, type Actividad } from '../actividades';
-import { compara, SUAVES } from '../cuentas';
-import { Quieto } from '../Dibujo';
+import { laSilla, plancha, silla, type Actividad } from '../actividades';
+import { compara, FUERZA } from '../cuentas';
 import Escena from '../Escena';
 import { Queda, Trazos } from '../Medida';
-import Metro, { parteDe, tieneRegla } from '../Metro';
+import Metro, { reglaDe } from '../Metro';
 import { MasMenos } from '../piezas';
-import { POSE } from '../poses';
+import EnLaCama from '../sueno/EnLaCama';
 import { MEDIDA, queQuiereDecir } from '../textos';
 import { TOPE, type Id } from '../tipos';
 import { Aguante, CuentaAtras, DURA, Latidos, Silla, type Antes } from './enVivo';
@@ -16,7 +15,7 @@ import { avisa } from './senal';
 
 type Fase = 'lee' | 'cuenta' | 'corre' | 'queda';
 /** Lo que se propone la primera vez. */
-const EMPIEZA: Record<Id, number> = { pulso: 72, silla: 14, plancha: 30, cintura: 85 };
+const EMPIEZA: Record<Id, number> = { pulso: 72, silla: 14, plancha: 30 };
 /** Lo que ocupan la barra de arriba y el botón de abajo. */
 const LO_FIJO = 130;
 /** Qué parte de lo que queda ocupa el cuerpo, hasta cuántos pixeles, y cuánto aire lleva encima. */
@@ -24,7 +23,6 @@ const CUADRO: Record<Id, { parte: number; tope: number; cielo: number; en: numbe
   pulso: { parte: 0.3, tope: 216, cielo: 0.86, en: 0.46 },
   silla: { parte: 0.3, tope: 216, cielo: 1.06, en: 0.46 },
   plancha: { parte: 0.46, tope: 270, cielo: 0.42, en: 0.5 },
-  cintura: { parte: 0.265, tope: 190, cielo: 1, en: 0.5 },
 };
 /** Lo que hay que saber antes de una que pide fuerza. */
 export const Cuidado = () => (
@@ -47,8 +45,8 @@ interface Props {
   alSeguir: (n: number) => void;
 }
 export default function Paso({ id, antes, ultimo, sola, dice, alSeguir }: Props) {
-  const m = MEDIDA[id];
-  const [fase, setFase] = useState<Fase>(id === 'cintura' ? 'queda' : 'lee');
+  const [m, regla] = [MEDIDA[id], reglaDe(id)];
+  const [fase, setFase] = useState<Fase>('lee');
   const [n, setN] = useState(ultimo ?? EMPIEZA[id]);
   const [pocos, setPocos] = useState(false);
   const [toques, setToques] = useState(0);
@@ -58,9 +56,7 @@ export default function Paso({ id, antes, ultimo, sola, dice, alSeguir }: Props)
   const veces = antes?.n;
   const viva = useMemo((): Pick<Actividad, 'en' | 'cosas' | 'foto' | 'avanza' | 'soloEje'> => {
     const quieta = { foto: 0, avanza: 0, soloEje: true };
-    if (id === 'pulso') return { ...quieta, en: conPulso, cosas: laSilla };
     if (id === 'plancha') return { ...quieta, en: (t) => plancha(Math.sin(t * 1.9)) };
-    if (id === 'cintura') return { ...quieta, en: conMetro };
     // Mientras corre el tiempo es el cuerpo de la otra vez, a su ritmo. Si no hay, espera sentado.
     const sube = (t: number) => (!empezo.current ? vaiven(t, 2.8) : veces ? vaiven((performance.now() - empezo.current) / 1000, DURA / veces) : 0);
     return { ...quieta, en: (t) => silla(sube(t)), cosas: laSilla };
@@ -94,9 +90,9 @@ export default function Paso({ id, antes, ultimo, sola, dice, alSeguir }: Props)
         <h2 ref={titulo} tabIndex={-1}>
           {m.titulo}
         </h2>
-        {id === 'cintura' ? (
-          <div className="sa-escena sa-con-metro" style={{ height: alto }}>
-            <Quieto {...POSE.cintura} className="yo" lineas={7} />
+        {id === 'pulso' ? (
+          <div className="sa-escena so-late-aqui" style={{ height: alto }}>
+            <EnLaCama style={{ height: alto }} />
           </div>
         ) : (
           <Escena que={viva} alto={alto} cielo={cielo} en={en} sigue />
@@ -109,7 +105,7 @@ export default function Paso({ id, antes, ultimo, sola, dice, alSeguir }: Props)
               </p>
             )}
             <ol className="sa-ojo">
-              {sola && !SUAVES.includes(id) && (
+              {sola && FUERZA.includes(id) && (
                 <li>
                   <Cuidado /> Si el médico te pidió no hacer esfuerzo, esta no la hagas.
                 </li>
@@ -126,10 +122,9 @@ export default function Paso({ id, antes, ultimo, sola, dice, alSeguir }: Props)
         {fase === 'corre' && id === 'pulso' && <Latidos antes={antes} alFin={listo} alTocar={() => setToques((t) => t + 1)} />}
         {fase === 'queda' && (
           <>
-            {id === 'cintura' && <p className="sa-como">{m.como.join(' ')}</p>}
             {id === 'silla' && <p className="sa-como sa-otra">¿Cuántas veces te paraste?</p>}
-            <MasMenos n={n} de={m.unidad} que={m.toque} paso={parteDe(id)} min={TOPE[id][0]} max={TOPE[id][1]} alCambiar={setN} />
-            {tieneRegla(id) && <Metro id={id} n={n} alCambiar={setN} />}
+            <MasMenos n={n} de={m.unidad} que={m.toque} min={TOPE[id][0]} max={TOPE[id][1]} alCambiar={setN} />
+            {regla && <Metro regla={regla} n={n} alCambiar={setN} />}
             {quiereDecir && <p className="sa-como">{quiereDecir}</p>}
             {cambio && (
               <div className="sa-medida" data-corre>
@@ -155,11 +150,9 @@ export default function Paso({ id, antes, ultimo, sola, dice, alSeguir }: Props)
             <button type="button" className="boton" onClick={() => alSeguir(n)}>
               {dice}
             </button>
-            {id !== 'cintura' && (
-              <button type="button" className="enlace" onClick={() => pasaA('lee')}>
-                Repetir
-              </button>
-            )}
+            <button type="button" className="enlace" onClick={() => pasaA('lee')}>
+              Repetir
+            </button>
           </>
         )}
       </footer>

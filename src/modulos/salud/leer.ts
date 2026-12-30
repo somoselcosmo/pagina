@@ -2,18 +2,48 @@ import { DatosMasNuevos } from '../../base/cajon';
 import { lista, numero, objeto, repartidorDeIds, texto } from '../../base/crudo';
 import { esFecha, esHora, sumarDias } from '../../base/fechas';
 import { limpiar } from '../../base/formato';
-import { porFecha } from './orden';
-import { COMOS, IDS, LARGO, META, NADA, QUES, SANGRES, TOPE, type Cita, type DatosSalud, type Emergencia, type Id, type Marcha, type Mov, type Remedio, type Sentido, type Toma, type Vacia } from './tipos';
+import { conVersion, porFecha } from './orden';
+import { AMANECIO, COMOS, IDS, LARGO, META, NADA, NOCHE, QUES, QUIERES, SANGRES, SUENO, TOPE, ZONAS, type Cita, type DatosSalud, type Emergencia, type Marcha, type Medido, type MetaDeSueno, type Mov, type Noche, type Remedio, type Sentido, type Toma, type Vacia } from './tipos';
 
-export type Descartados = Record<'movs' | 'tomas' | 'citas' | 'remedios' | 'senti', number>;
+export type Descartados = Record<'movs' | 'tomas' | 'noches' | 'cuerpo' | 'citas' | 'remedios' | 'senti', number>;
 
 /** Un día que existe: «2026-02-31» no. */
 const esDia = (f: unknown): f is string => esFecha(f) && sumarDias(f, 0) === f;
 const entre = (x: unknown, [menos, mas]: readonly [number, number]) => Math.min(mas, Math.max(menos, numero(x)));
 const entero = (x: unknown, tope: readonly [number, number]) => Math.round(entre(x, tope));
 const escrito = (x: unknown, de: keyof typeof LARGO) => limpiar(texto(x)).slice(0, LARGO[de]).trim();
-/** La cintura va de a medio centímetro; lo demás, en enteros. */
-const redondo = (id: Id, n: number) => (id === 'cintura' ? Math.round(n * 2) / 2 : Math.round(n));
+/** El metro va de a medio centímetro. */
+const centimetros = (x: unknown) => Math.round(entre(x, TOPE.zona) * 2) / 2;
+const UN_DIA = 1440;
+
+function lasNoches(l: unknown, descartados: Descartados): Noche[] {
+  const noches = new Map<string, Noche>();
+  for (const y of lista(l)) {
+    const x = objeto(y);
+    const [dormi, desperto] = [x.dormi, x.desperto].map((n) => (typeof n === 'number' ? Math.round(n) : NaN));
+    const dura = desperto - dormi;
+    if (!esDia(x.fecha) || !(dura >= NOCHE[0] && dura <= NOCHE[1]) || desperto < 0 || desperto > UN_DIA) descartados.noches++;
+    else noches.set(x.fecha, { id: x.fecha, fecha: x.fecha, dormi, desperto, ...(AMANECIO.includes(x.amanecio as never) && { amanecio: x.amanecio as Noche['amanecio'] }) });
+  }
+  return porFecha([...noches.values()]);
+}
+
+/** Lo que se midió con el metro. La cintura iba antes con las otras medidas: de ahí pasa sola. */
+function elCuerpo(l: unknown, tomas: unknown, descartados: Descartados): Medido[] {
+  const dias = new Map<string, Medido>();
+  for (const [suyo, y] of [...lista(tomas).map((t) => [false, t] as const), ...lista(l).map((t) => [true, t] as const)]) {
+    const x = objeto(y);
+    const suyas = Object.fromEntries((suyo ? ZONAS : (['cintura'] as const)).flatMap((z) => (numero(x[z]) > 0 ? [[z, centimetros(x[z])]] : [])));
+    if (esDia(x.fecha) && Object.keys(suyas).length) dias.set(x.fecha, { ...dias.get(x.fecha), ...suyas, id: x.fecha, fecha: x.fecha });
+    else if (suyo) descartados.cuerpo++;
+  }
+  return porFecha([...dias.values()]);
+}
+
+function laMetaDeSueno(x: unknown): MetaDeSueno {
+  const s = objeto(x);
+  return { meta: s.meta === undefined ? SUENO.meta : entero(s.meta, TOPE.sueno), levanta: s.levanta === undefined ? SUENO.levanta : entero(s.levanta, [0, UN_DIA - 1]) };
+}
 
 function laMarcha(x: unknown): Marcha | null {
   const m = objeto(x);
@@ -80,8 +110,8 @@ function laEmergencia(x: unknown): Emergencia {
 
 export function leerSalud(crudo: unknown): { datos: DatosSalud; descartados: Descartados } {
   const d = objeto(crudo);
-  if (numero(d.version) > 1) throw new DatosMasNuevos();
-  const descartados: Descartados = { movs: 0, tomas: 0, citas: 0, remedios: 0, senti: 0 };
+  if (numero(d.version) > 2) throw new DatosMasNuevos();
+  const descartados: Descartados = { movs: 0, tomas: 0, noches: 0, cuerpo: 0, citas: 0, remedios: 0, senti: 0 };
 
   const unId = repartidorDeIds();
   const movs: Mov[] = [];
@@ -99,15 +129,15 @@ export function leerSalud(crudo: unknown): { datos: DatosSalud; descartados: Des
   const tomas = new Map<string, Toma>();
   for (const y of lista(d.tomas)) {
     const x = objeto(y);
-    const suyas = Object.fromEntries(IDS.flatMap((id) => (numero(x[id]) > 0 ? [[id, redondo(id, entre(x[id], TOPE[id]))]] : [])));
+    const suyas = Object.fromEntries(IDS.flatMap((id) => (numero(x[id]) > 0 ? [[id, entero(x[id], TOPE[id])]] : [])));
     // Dos del mismo día son una sola.
     if (esDia(x.fecha) && Object.keys(suyas).length) tomas.set(x.fecha, { id: x.fecha, fecha: x.fecha, ...tomas.get(x.fecha), ...suyas });
-    else descartados.tomas++;
+    // Un día en que solo se midió la cintura no está dañado: está en el cuerpo.
+    else if (!esDia(x.fecha) || !(numero(x.cintura) > 0)) descartados.tomas++;
   }
 
   return {
-    datos: {
-      version: 1,
+    datos: conVersion({
       movs: porFecha(movs),
       tomas: porFecha([...tomas.values()]),
       meta: d.meta === undefined ? META : entero(d.meta, TOPE.meta),
@@ -117,12 +147,18 @@ export function leerSalud(crudo: unknown): { datos: DatosSalud; descartados: Des
       remedios: losRemedios(d.remedios, descartados),
       senti: porFecha(loQueSintio(d.senti, descartados)),
       emergencia: laEmergencia(d.emergencia),
-    },
+      noches: lasNoches(d.noches, descartados),
+      sueno: laMetaDeSueno(d.sueno),
+      acostado: Math.max(0, numero(d.acostado)),
+      cuerpo: elCuerpo(d.cuerpo, d.tomas, descartados),
+      zonas: ZONAS.filter((z) => lista(d.zonas).includes(z)),
+      quiere: QUIERES.find((q) => q === d.quiere) ?? '',
+    }),
     descartados,
   };
 }
 
 export const conEmergencia = ({ emergencia }: Pick<DatosSalud, 'emergencia'>) => Object.values(emergencia).some(Boolean);
-export const estaVacio = (d: DatosSalud) => ![d.movs, d.tomas, d.citas, d.remedios, d.senti].some((l) => l.length) && !conEmergencia(d);
+export const estaVacio = (d: DatosSalud) => ![d.movs, d.tomas, d.noches, d.cuerpo, d.citas, d.remedios, d.senti].some((l) => l.length) && !conEmergencia(d);
 /** Ni siquiera hay un cronómetro andando, ni otra meta. */
-export const sinNada = (d: DatosSalud) => estaVacio(d) && !d.marcha && d.meta === NADA.meta;
+export const sinNada = (d: DatosSalud) => estaVacio(d) && !d.marcha && d.meta === NADA.meta && d.version === 1;

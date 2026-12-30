@@ -1,5 +1,5 @@
 import { deLista, deNombres, dePares, dePartes } from '../../base/deshacer';
-import { porFecha } from './orden';
+import { conVersion, porFecha } from './orden';
 import type { Cita, DatosSalud, Remedio } from './tipos';
 
 const deCita = (ahora: Cita, antes: Cita, despues: Cita): Cita => ({ ...dePartes(ahora, antes, despues), preguntas: deNombres(ahora.preguntas, antes.preguntas, despues.preguntas) });
@@ -11,9 +11,8 @@ function deRemedio(ahora: Remedio, antes: Remedio, despues: Remedio): Remedio {
 
 /** Devuelve solo lo que cambió de `antes` a `despues`. Lo que se anotó entretanto se queda. */
 export function sinCambio(ahora: DatosSalud, antes: DatosSalud, despues: DatosSalud): DatosSalud {
-  const suelto = <K extends 'meta' | 'marcha' | 'emergencia'>(k: K): DatosSalud[K] => (antes[k] === despues[k] ? ahora[k] : antes[k]);
-  return {
-    version: 1,
+  const suelto = <K extends 'meta' | 'marcha' | 'emergencia' | 'sueno' | 'acostado' | 'zonas' | 'quiere'>(k: K): DatosSalud[K] => (antes[k] === despues[k] ? ahora[k] : antes[k]);
+  return conVersion({
     movs: porFecha(deLista(ahora.movs, antes.movs, despues.movs)),
     tomas: porFecha(deLista(ahora.tomas, antes.tomas, despues.tomas)),
     meta: suelto('meta'),
@@ -23,5 +22,12 @@ export function sinCambio(ahora: DatosSalud, antes: DatosSalud, despues: DatosSa
     remedios: deLista(ahora.remedios, antes.remedios, despues.remedios, deRemedio),
     senti: porFecha(deLista(ahora.senti, antes.senti, despues.senti)),
     emergencia: suelto('emergencia'),
-  };
+    noches: porFecha(deLista(ahora.noches, antes.noches, despues.noches)),
+    sueno: suelto('sueno'),
+    acostado: suelto('acostado'),
+    // En un día se miden varias zonas: solo vuelve la que cambió.
+    cuerpo: porFecha(deLista(ahora.cuerpo, antes.cuerpo, despues.cuerpo, dePartes)),
+    zonas: suelto('zonas'),
+    quiere: suelto('quiere'),
+  });
 }

@@ -1,17 +1,27 @@
-/* Cómo voy: si estoy en mejor forma, la carrera contra mí y lo que me medí. */
+/* Cómo voy: si estoy en mejor forma, la carrera contra mí, lo que duermo y lo que me medí. De aquí cuelgan Tu cuerpo y Medirme. */
 import { useMemo } from 'react';
 import { diasEntre } from '../../base/fechas';
 import { enLista } from '../../base/formato';
+import Icono from '../../piezas/Icono';
 import Carrera from './Carrera';
 import { useSalud } from './contexto';
 import { cifra, diaMes, haceCuanto, laDeAntes, lasMedidas, porMedir, proxima, respuesta, semanas, SOLA } from './cuentas';
-import Medida from './Medida';
+import { useQuiere } from './Cuerpo';
+import { Quieto } from './Dibujo';
+import Medida, { Queda } from './Medida';
 import { Grande } from './piezas';
+import { POSE } from './poses';
+import { compara } from './sueno/cuentas';
+import DosCobijas from './sueno/DosCobijas';
 import { enCincoDias } from './textos';
 import { IDS } from './tipos';
+import { comoVan, cuenta, lasZonas } from './zonas';
+
+const CUADRO: [number, number] = [1.14, 1.02];
 
 export default function Voy() {
-  const { datos, hoy, abrir, tapar } = useSalud();
+  const { datos, hoy, abrir, tapar, ir } = useSalud();
+  const { quiere } = useQuiere();
   const { movs, tomas, meta } = datos;
   const { antes, ahora } = useMemo(() => {
     const l = semanas(movs, hoy);
@@ -22,16 +32,17 @@ export default function Voy() {
   const comparo = pares.some((p) => p.antes);
   const toca = !!cuando && !faltan.length && diasEntre(hoy, cuando) <= 0;
   const hace = haceCuanto(pares);
-  const medirme = () => tapar({ que: 'medicion', ids: [...IDS] });
+  const sueno = compara(datos.noches, hoy);
+  const cuerpo = cuenta(quiere || 'mantener', comoVan(datos.cuerpo), lasZonas(datos.zonas, quiere, datos.cuerpo));
   return (
     <>
       <h2 className="sa-pregunta">¿Estoy en mejor forma que {r.que}?</h2>
       <Grande en={r.dice} abre key={r.dice.join()} />
-      {!cuando && <p className="sa-bajo">Mídete hoy, son unos 15 minutos. En un mes te contesto.</p>}
+      {!cuando && <p className="sa-bajo">Mídete hoy, son unos minutos. En un mes te contesto.</p>}
       {toca && (
         <div className="sa-toca">
           <p className="sa-bajo">{cuando === hoy ? 'Hoy te toca medirte otra vez.' : `Te tocaba medirte otra vez el ${diaMes(cuando)}.`}</p>
-          <button type="button" className="boton" onClick={medirme}>
+          <button type="button" className="boton" onClick={() => ir('medir')}>
             Medirme
           </button>
         </div>
@@ -43,10 +54,39 @@ export default function Voy() {
         </p>
       </div>
       <Carrera antes={antes} ahora={ahora} meta={meta} />
+      {(sueno || movs.length > 0 || datos.noches.length > 0) && (
+        <>
+          <div className="sa-titulo">
+            <h3>Tu sueño</h3>
+            <p>Lo que duermes por noche</p>
+          </div>
+          {sueno ? (
+            <ul className="sa-medidas">
+              <li>
+                <button type="button" className="sa-medida" onClick={() => ir('dormir')}>
+                  <span className="sa-medida-dice">
+                    <strong>{sueno.dice}</strong>
+                    <Queda queda={sueno.queda} />
+                    <span>En promedio, las últimas dos semanas</span>
+                  </span>
+                  <DosCobijas antes={sueno.antes} ahora={sueno.ahora} dice={['Hace un mes', 'Ahora']} />
+                </button>
+              </li>
+            </ul>
+          ) : (
+            <div className="so-renglon">
+              <p>{datos.noches.length ? 'En un mes te digo si duermes más.' : 'Todavía no sé cuánto duermes.'}</p>
+              <button type="button" className="enlace" onClick={() => (datos.noches.length ? ir('dormir') : abrir({ que: 'noche' }))}>
+                {datos.noches.length ? 'Ver' : 'Anotar anoche'}
+              </button>
+            </div>
+          )}
+        </>
+      )}
       {pares.length ? (
         <>
           <div className="sa-titulo">
-            <h3>{pares.length === IDS.length ? 'Las cuatro medidas' : 'Tus medidas'}</h3>
+            <h3>{pares.length === IDS.length ? 'Las tres medidas' : 'Tus medidas'}</h3>
             <p>{comparo ? `Arriba, ${hace ? `hace ${hace}` : 'la de antes'}. Abajo, ${pares.every((p) => p.fecha === hoy) ? 'hoy' : 'la última'}.` : 'Tu punto de partida.'}</p>
           </div>
           <ul className="sa-medidas">
@@ -56,7 +96,7 @@ export default function Voy() {
               </li>
             ))}
           </ul>
-          {faltan.length > 0 ? (
+          {faltan.length > 0 && (
             <div className="sa-pie sa-lo-que-falta">
               <p>
                 Te {faltan.length === 1 ? 'falta' : 'faltan'} {enLista(faltan.map((id) => SOLA[id]))}.
@@ -65,13 +105,11 @@ export default function Voy() {
                 Medir lo que falta
               </button>
             </div>
-          ) : (
-            !toca && <p className="sa-pie">Te mides otra vez el {diaMes(cuando)}.</p>
           )}
         </>
       ) : (
         <div className="sa-empieza">
-          <button type="button" className="boton" onClick={medirme}>
+          <button type="button" className="boton" onClick={() => ir('medir')}>
             Medirme por primera vez
           </button>
           <button type="button" className="boton boton-suave" onClick={() => abrir({ que: 'anotar' })}>
@@ -79,6 +117,26 @@ export default function Voy() {
           </button>
         </div>
       )}
+      <div className="so-puertas">
+        <button type="button" className="so-ir" onClick={() => ir('cuerpo')}>
+          <Quieto {...POSE.cintura} cuadro={CUADRO} lineas={5} />
+          <span>
+            <strong>Tu cuerpo</strong>
+            {cuerpo.corto}
+          </span>
+          <Icono nombre="adelante" tamano={18} grosor={2.4} />
+        </button>
+        {cuando && (
+          <button type="button" className="so-ir" onClick={() => ir('medir')}>
+            <Quieto {...POSE.silla} cuadro={CUADRO} lineas={5} />
+            <span>
+              <strong>Medirme</strong>
+              {!datos.tomas.some((t) => t.silla || t.plancha) ? 'Falta la fuerza' : diasEntre(hoy, cuando) <= 0 ? 'Ya te toca' : `Otra vez el ${diaMes(cuando)}`}
+            </span>
+            <Icono nombre="adelante" tamano={18} grosor={2.4} />
+          </button>
+        )}
+      </div>
     </>
   );
 }

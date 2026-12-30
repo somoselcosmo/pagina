@@ -1,7 +1,7 @@
 # El sueño, dentro de Salud
 
-**Es un boceto del 30 de diciembre de 2026. No está programado:** primero lo veo, y se hace cuando diga «dale, prográmalo». Está en
-`bocetos/sueno/`, con datos inventados y sin conectar a la app. Casi todo lo de aquí lo propone Claude.
+**Programado en la versión 0.33.0,** el 30 de diciembre de 2026: vi el boceto y dije «dale, prográmalo así». Está en la rama
+`claude/youthful-mayer-34tx7h`; falta probarlo en mi celular y que diga «pásalo a main». El boceto se borró y sigue en el historial.
 
 Pedí dos cosas: mirar qué debe quedarse y qué debe irse de Salud, y saber dónde va el sueño o qué reemplaza.
 
@@ -11,7 +11,7 @@ Pedí dos cosas: mirar qué debe quedarse y qué debe irse de Salud, y saber dó
 |---|---|---|
 | **Se queda** | La carrera contra mí de hace un mes, moverme con cronómetro, el pulso, la silla, la plancha y Médico | Contestan la pregunta de Salud: ¿estoy en mejor forma que hace un mes? |
 | **Cambia de puesto** | **Medirme** sale de la barra de abajo y queda al final de Cómo voy | Se usa una vez al mes, y tenía el mismo puesto que lo de todos los días |
-| **Cambia cómo se mide** | **El pulso** se toma al despertar, sin levantarme | Es cuando mejor sale 🔎. Hoy va junto con lo demás, y por eso pide descansar 10 minutos |
+| **Cambia cómo se mide** | **El pulso** se toma al despertar, sin levantarme | Es cuando mejor sale 🔎. Antes iba junto con lo demás, y por eso pedía descansar 10 minutos |
 | **Se va** | Los 10 minutos de descanso | Sin el pulso, lo demás no los necesita: las dos de fuerza toman unos 3 minutos 🧮 |
 | **Se va** | La pregunta «¿Qué tan duro?» al anotar | Se pregunta cada vez y casi no se usa: solo decide si sale una frase en Moverme ✅ |
 | **Cambia** | La cintura pasa a ser [Tu cuerpo](#tu-cuerpo-en-vez-de-solo-la-cintura): varias zonas, las que yo escoja | Lo pedí: la cintura sola no dice cuánto ha crecido el músculo |
@@ -33,17 +33,16 @@ justo cuando marco que ya desperté.
 
 - **Tres mañanas y no una,** porque el pulso cambia de un día a otro ([28](28-salud.md#cuándo-dice-que-mejoré)). Así un número raro no
   daña la comparación.
-- **Si lo mío casi siempre es fuerte,** como correr, con 75 minutos a la semana basta 🔎. Eso se escoge una vez, en la meta, y no cada
-  vez que anoto.
+- **Si lo mío casi siempre es fuerte,** como correr, con 75 minutos a la semana basta 🔎. Por ahora la meta se cambia a mano.
 
 ## Tu cuerpo, en vez de solo la cintura
 
-La pedí el 30 de diciembre: medir zonas, para notar cuánto ha crecido cada una. Está en el boceto, en Cómo voy y en Medirme.
+La pedí el 30 de diciembre: medir zonas, para notar cuánto cambia cada una. Se entra desde Cómo voy y desde Medirme.
 
 - **Escojo las zonas:** cuello, pecho, brazo, antebrazo, cintura, cadera, muslo y pantorrilla. Si quito una, lo que medí no se borra.
 - **Un cuerpo con un metro en cada zona,** y al lado cuánto mide y cuánto cambió. Toco una y la mido, con cómo se hace y mes por mes.
-- **Mira mi meta de peso de Alimentación,** que ya la tiene ✅, y mi peso. Falta que Alimentación deje ver la meta a Salud. No se
-  pregunta dos veces, y sin Alimentación, Salud la pregunta.
+- **Mira mi meta de peso de Alimentación,** y mi peso: ahora la deja ver a Salud ✅. No se pregunta dos veces, y sin
+  Alimentación, Salud la pregunta una vez.
 
 | Mi meta | Qué contesta | Buena señal |
 |---|---|---|
@@ -56,6 +55,8 @@ La pedí el 30 de diciembre: medir zonas, para notar cuánto ha crecido cada una
 - **Menos de 1 cm es «casi igual»,** y menos de 2 en pecho, cintura y cadera 🧮. No se encontró un estudio de cuánto se equivoca uno al
   medirse solo el brazo o el muslo ❓.
 - **No cuenta en «¿Estoy en mejor forma?»:** crecer o bajar no es bueno ni malo por sí solo.
+- **Compara con lo de hace unos tres meses,** si hay, y nunca con algo de hace menos de 20 días 🧮. Lo que no se ha medido no dice que
+  siguió igual.
 - **La cintura que ya medí** pasa sola a Tu cuerpo.
 
 ## Dormir
@@ -106,41 +107,51 @@ Entre el ejercicio y las medidas sale el sueño: «Duermes 36 minutos más», co
 
 | Módulo | Qué pasa |
 |---|---|
-| Inicio | De noche dice «Duérmete antes de las 11», con «Me voy a dormir». Por la mañana, «Ya desperté» |
-| Hábitos | Si tengo uno de dormir temprano o dormir 7 horas, se marca solo |
+| Inicio | De noche dice «Duérmete antes de las 11», con «Me voy a dormir», solo si ya anoté alguna noche. Por la mañana, «Ya desperté» |
 | Almanaque | Cuánto dormí cada noche |
-| Ánimo | Si yo lo permito, si amanezco de mejor ánimo cuando duermo bien |
-| La cosecha del mes | La mejor semana de sueño, y otra corazonada |
-| La mensajería | «Anoche dormí de 11 a 6» |
-| Médico | En la hoja para llevar, cuánto duermo en promedio |
+| Alimentación | Le deja ver a Salud qué quiero con mi peso |
+| Médico | En la hoja para llevar, cuánto duermo en promedio y la cintura |
+| La mensajería | «Mi cintura está en 86» queda en Tu cuerpo |
 
-## Qué falta para programarlo
+## Qué cambió del boceto
 
-- Guardar las noches con lo de Salud, sin dañar lo que ya hay, y que una versión anterior no las borre.
-- Medirme en dos partes: el pulso, en tres mañanas, y lo demás.
-- Lo que hoy dice «¿Qué tan duro?» se queda guardado, aunque ya no se pregunte.
-- Que las horas sirvan también para quien trabaja de noche.
-- Las siestas van después.
-- Todas las pruebas de siempre: una mano, pantallas pequeñas, claro y oscuro, y el teclado.
+- **De noche,** debajo de «Me voy a dormir» también se ven las últimas noches.
+- **Si se me olvidó «Ya desperté»,** hay una pantalla que pregunta a qué hora fue, y puedo no anotar esa noche.
+- **Me volví a dormir:** es la misma noche, y solo cambia la hora de despertar. Una siesta por la tarde no la daña.
+- **Quien trabaja de noche** pone a qué hora se levanta, y la app cuenta desde ahí qué es «de noche» para esa persona.
+- **La fuerza y el pulso no se piden uno al otro.** Si solo hice uno, Medirme dice qué falta.
+- **Lo guardado:** desde que anoto una noche o una zona, una versión anterior a la 0.33.0 no abre Salud, a propósito, para no borrarlas.
+- Lo que ya contesté en «¿Qué tan duro?» se queda guardado, aunque ya no se pregunte.
+
+## Qué falta
+
+- **Hábitos:** que uno de dormir temprano o dormir 7 horas se marque solo.
+- **La mensajería:** entender «anoche dormí de 11 a 6».
+- **La cosecha del mes:** la mejor semana de sueño, y otra corazonada.
+- **Ánimo:** si yo lo permito, ver si amanezco de mejor ánimo cuando duermo bien.
+- **Las siestas.**
 
 **Más adelante,** si se puede: que el celular cuente solo las veces que me paro de la silla, y que tome el pulso con la cámara. Hay que
 probarlos primero.
 
-## Por decidir
+## Decidido
 
-| N.º | Decisión | Recomendación |
-|---|---|---|
-| 64 | ¿Dormir va dentro de Salud, en el puesto de Medirme? | Sí. Medirme queda en Cómo voy |
-| 66 | ¿Tu cuerpo, con zonas y según mi meta de peso, va como está en el boceto? | Sí |
-| 65 | ¿Se quita «¿Qué tan duro?», y el pulso pasa a la mañana? | Sí a las dos |
+Las decisiones 64, 65 y 66 quedaron en **sí** el 30 de diciembre: Dormir va dentro de Salud, el pulso pasa a la mañana y se quita «¿Qué tan
+duro?», y las zonas van según mi meta de peso. Sueño ya no se desbloquea con
+[Cumbre](modulos-finales.md#para-después-cumbre-y-lo-que-se-desbloquea): eso queda para Experimentos.
 
-**Y una idea mía de antes:** que Sueño se desbloqueara al terminar [Cumbre](modulos-finales.md#para-después-cumbre-y-lo-que-se-desbloquea). Si va
-dentro de Salud, es mejor que salga desde el comienzo, y dejar Experimentos para eso.
+## Qué revisar en mi celular
 
-## Cómo se probó el boceto
+1. **Una noche de verdad:** ¿la pantalla negra molesta en lo oscuro? Por la mañana, ¿las dos horas quedaron bien?
+2. **Correr las puntas de la noche** con el dedo: ¿se deja, o es mejor escribir la hora?
+3. **El pulso en la cama,** tres mañanas: ¿me lo pide a tiempo, y es fácil?
+4. **Tu cuerpo:** ¿son las zonas que me importan? ¿Se entiende por dónde va el metro?
+5. **¿Encuentro Medirme** ahora que está en Cómo voy?
 
-En celulares simulados de 320, 360 y 390 puntos de ancho, en claro y en oscuro: el recorrido completo con el dedo, corriendo las
-puntas, escribiendo las horas, deshaciendo, y con el movimiento apagado. No se ha probado en un celular de verdad.
+## Cómo se probó
+
+En celulares simulados de 320, 360 y 390 puntos de ancho, en claro y en oscuro: una noche completa cerrando la app, corregir con el dedo y
+escribiendo la hora, borrar, deshacer, y con el movimiento apagado. No se ha probado en un celular de verdad.
 
 ## Fuentes
 

@@ -2,12 +2,13 @@ import { diasEntre } from '../../base/fechas';
 import type { Comparte } from '../asuntos';
 import { proxima, ultimasCuatro } from './cuentas';
 import { QUE } from './ques';
+import { dura, hm } from './sueno/cuentas';
 import type { DatosSalud } from './tipos';
 
 /** Después de tantos días sin medirse, deja de salir en la lista de lo que hay que hacer. */
 export const SE_CALLA = 14;
 
-/** Lo que Salud les deja ver a los demás módulos: qué ejercicio se hizo, cuándo toca medirse y qué día hay una cita. No dice lo que se midió, ni con quién es la cita, ni nada más de lo del médico. */
+/** Lo que Salud les deja ver a los demás módulos: qué ejercicio se hizo, cuánto se durmió, cuándo toca medirse y qué día hay una cita. No dice lo que se midió, ni con quién es la cita, ni nada más de lo del médico. */
 export const comparte: Comparte<DatosSalud> = {
   ejercicio: (d) => d.movs.map(({ id, fecha, que, min, deHabito }) => ({ id, fecha, que, min, deHabito: !!deHabito })),
   movidos: (d, hoy) => ultimasCuatro(d, hoy).flatMap(({ lunes, dias }) => (dias === null ? [] : [{ id: lunes, semana: lunes, dias }])),
@@ -20,7 +21,9 @@ export const comparte: Comparte<DatosSalud> = {
   },
   hechos: (d) => [
     ...d.movs.map(({ id, fecha, que, min }) => ({ id, fecha, nombre: min ? `${QUE[que].hacer} ${min} ${min === 1 ? 'minuto' : 'minutos'}` : QUE[que].hacer, en: 'mover' })),
-    ...d.tomas.map(({ fecha }, i) => ({ id: `medidas ${fecha}`, fecha, nombre: i ? OTRA_VEZ : 'Medirme por primera vez' })),
+    // Las mañanas del pulso que siguen a la primera son la misma vez.
+    ...d.tomas.flatMap(({ fecha }, i) => (i && diasEntre(d.tomas[i - 1].fecha, fecha) <= 1 ? [] : [{ id: `medidas ${fecha}`, fecha, nombre: i ? OTRA_VEZ : 'Medirme por primera vez', en: 'medir' }])),
+    ...d.noches.map((n) => ({ id: `noche ${n.fecha}`, fecha: n.fecha, nombre: `Dormir ${hm(dura(n))}`, en: 'dormir' })),
   ],
 };
 const OTRA_VEZ = 'Medirme otra vez';

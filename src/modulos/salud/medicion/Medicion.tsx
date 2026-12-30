@@ -1,33 +1,33 @@
 /* La medición guiada, un paso a la vez. Cada medida se guarda al terminarla: si se sale a la mitad, lo que ya se midió queda. */
 import { useEffect, useRef, useState } from 'react';
-import { enLista } from '../../../base/formato';
 import Icono from '../../../piezas/Icono';
 import { medir } from '../cambios';
 import { useSalud } from '../contexto';
-import { cuantoHace, deAntes, parDe, SOLA, SUAVES } from '../cuentas';
+import { cuantoHace, deAntes, parDe, tocaPulso } from '../cuentas';
 import { Encima, Grande } from '../piezas';
 import type { Id } from '../tipos';
 import Paso, { Cuidado } from './Paso';
 import { callar } from './senal';
 
-const LISTO = 'Quedaron tus medidas de hoy';
-/** 'el pulso y la cintura' */
-const lasQue = (l: readonly Id[]) => enLista(l.map((x) => SOLA[x]));
-
 export default function Medicion({ ids }: { ids: Id[] }) {
   const { datos, hoy, tapar, ir, cambiar } = useSalud();
   useEffect(() => callar, []);
-  const [lista, setLista] = useState(ids);
   const [paso, setPaso] = useState(ids.length > 1 ? -1 : 0);
   /** Lo que había antes de empezar: a eso se vuelve al deshacer. */
   const alEmpezar = useRef(datos);
   const midio = useRef(false);
-  const id = lista[paso];
-  const esLaUltima = paso + 1 === lista.length;
+  const id = ids[paso];
+  const esLaUltima = paso + 1 === ids.length;
+
+  // El pulso se toma tres mañanas seguidas: si faltan, lo dice.
+  const soloPulso = ids.join() === 'pulso';
+  const [cual] = useState(() => tocaPulso(datos.tomas, hoy) || (datos.tomas.some((t) => t.pulso) ? 0 : 1));
+  const LISTO = !soloPulso ? 'Quedaron tus medidas de hoy' : cual === 1 || cual === 2 ? 'Quedó tu pulso. Mañana otra vez, al despertar' : 'Quedó tu pulso de hoy';
 
   const acabar = () => {
     tapar();
-    if (midio.current) ir('voy');
+    // El pulso se toma desde donde se estaba, recién despierto: ahí se queda.
+    if (midio.current && !soloPulso) ir('voy');
   };
   const salir = async () => {
     if (midio.current) await cambiar((d) => d, LISTO, alEmpezar.current);
@@ -40,21 +40,16 @@ export default function Medicion({ ids }: { ids: Id[] }) {
     else setPaso(paso + 1);
   };
   const antes = id && deAntes(datos.tomas, id, hoy);
-  // Si faltaban unas, solo se habla de esas.
-  const con = (x: Id) => lista.includes(x);
-  const suaves = lista.filter((x) => SUAVES.includes(x));
-  const conFuerza = suaves.length < lista.length;
-  const aLaMano = [con('silla') && 'una silla sin brazos, contra la pared', con('cintura') && 'un metro'].filter(Boolean).join(', y ');
   return (
     <Encima titulo="Medirme" alSalir={salir}>
       <header className="cabeza">
         <button type="button" className="boton-icono" onClick={salir} aria-label="Salir. Lo que ya mediste queda guardado">
           <Icono nombre="cerrar" />
         </button>
-        <div className="sa-van-pasos" role="img" aria-label={paso < 0 ? `${lista.length} medidas` : `Medida ${paso + 1} de ${lista.length}`}>
-          {lista.length > 1 && lista.map((x, i) => <i key={x} data-ya={i < paso || undefined} data-va={i === paso || undefined} />)}
+        <div className="sa-van-pasos" role="img" aria-label={paso < 0 ? `${ids.length} medidas` : `Medida ${paso + 1} de ${ids.length}`}>
+          {ids.length > 1 && ids.map((x, i) => <i key={x} data-ya={i < paso || undefined} data-va={i === paso || undefined} />)}
         </div>
-        {paso >= 0 && lista.length > 1 ? (
+        {paso >= 0 && ids.length > 1 ? (
           <button type="button" className="enlace" onClick={() => (esLaUltima ? salir() : setPaso(paso + 1))}>
             Saltar
           </button>
@@ -67,44 +62,21 @@ export default function Medicion({ ids }: { ids: Id[] }) {
           <div className="sa-paso">
             <Grande en={['Antes de', 'empezar']} />
             <ul className="sa-ojo">
-              {conFuerza && (
-                <>
-                  <li>
-                    <b>Si el médico te pidió no hacer esfuerzo,</b> {suaves.length ? `haz solo ${lasQue(suaves)}` : 'estas no las hagas'}.
-                  </li>
-                  <li>
-                    <Cuidado />
-                  </li>
-                </>
-              )}
-              {aLaMano && (
-                <li>
-                  <b>Ten a la mano</b> {aLaMano}.
-                </li>
-              )}
-              {con('pulso') && (
-                <li>
-                  <b>Descansa 10 minutos</b> en la silla. El pulso va primero, por eso.
-                </li>
-              )}
+              <li>
+                <b>Si el médico te pidió no hacer esfuerzo,</b> estas no las hagas.
+              </li>
+              <li>
+                <Cuidado />
+              </li>
+              <li>
+                <b>Ten a la mano</b> una silla sin brazos, contra la pared.
+              </li>
             </ul>
           </div>
           <footer className="sa-botones">
             <button type="button" className="boton" onClick={() => setPaso(0)}>
-              {con('pulso') ? 'Ya descansé, empecemos' : 'Empecemos'}
+              Empecemos
             </button>
-            {conFuerza && suaves.length > 0 && (
-              <button
-                type="button"
-                className="boton boton-suave"
-                onClick={() => {
-                  setLista(suaves);
-                  setPaso(0);
-                }}
-              >
-                Solo {lasQue(suaves)}
-              </button>
-            )}
           </footer>
         </>
       ) : (

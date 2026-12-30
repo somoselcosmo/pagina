@@ -10,13 +10,15 @@ import { LARGO, largoDe, loQueCabe, trazo } from '../trazos';
 
 /** Cuántas se muestran: así cada una se ve entera. */
 const CUANTAS = 6;
+/** Del pulso hay tres mañanas cada vez. */
+const MANANAS = 9;
 const mes = (f: string) => MESES[Number(f.slice(5, 7)) - 1];
 
 /** Una medida, mes por mes, y cómo se toma. Al tocar un mes se corrige. */
 export default function HojaMedida({ id, alCerrar }: { id: Id; alCerrar: () => void }) {
   const { datos, abrir, tapar } = useSalud();
   const m = MEDIDA[id];
-  const suyas = datos.tomas.flatMap((t) => (t[id] ? [{ fecha: t.fecha, n: t[id] }] : [])).slice(-CUANTAS);
+  const suyas = datos.tomas.flatMap((t) => (t[id] ? [{ fecha: t.fecha, n: t[id] }] : [])).slice(id === 'pulso' ? -MANANAS : -CUANTAS);
   const cabe = loQueCabe(id, suyas.map((t) => t.n));
   const mas = Math.max(...suyas.map((t) => largoDe(id, t.n)));
   // Si en un mes hay dos, se dice el día.

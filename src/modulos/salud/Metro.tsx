@@ -1,24 +1,27 @@
-/* La regla: se corre con el dedo y se lee en la raya. Sirve para lo que la persona cuenta o mide por fuera: la cintura y la silla. */
+/* La regla: se corre con el dedo y se lee en la raya. Sirve para lo que la persona cuenta o mide por fuera: las zonas del cuerpo y la silla. */
 import { useRef, type KeyboardEvent } from 'react';
 import { cifra } from './cuentas';
 import { useDeLado } from './deLado';
 import { useAncho } from './Dibujo';
 import { TOPE, type Id } from './tipos';
 
+interface DeRegla {
+  /** Lo que cambia cada toque */
+  parte: number;
+  tope: readonly [number, number];
+  que: string;
+  de: string;
+}
+
 /** Lo que mide uno en la pantalla. */
 const UNO = 15;
-const REGLA = {
-  cintura: { parte: 0.5, que: 'Centímetros de cintura', de: 'centímetros' },
-  silla: { parte: 1, que: 'Las veces que te paraste', de: 'veces' },
-} as const;
-export type ConRegla = keyof typeof REGLA;
-export const tieneRegla = (id: Id): id is ConRegla => id in REGLA;
-/** Lo que cambia cada toque de más o de menos. */
-export const parteDe = (id: Id) => (tieneRegla(id) ? REGLA[id].parte : 1);
+const REGLA: Partial<Record<Id, DeRegla>> = {
+  silla: { parte: 1, tope: TOPE.silla, que: 'Las veces que te paraste', de: 'veces' },
+};
+/** La regla de una medida, si tiene. */
+export const reglaDe = (id: Id) => REGLA[id];
 
-export default function Metro({ id, n, alCambiar }: { id: ConRegla; n: number; alCambiar: (n: number) => void }) {
-  const { parte, que, de: unidad } = REGLA[id];
-  const [menos, mas] = TOPE[id];
+export default function Metro({ regla: { parte, tope: [menos, mas], que, de: unidad }, n, alCambiar }: { regla: DeRegla; n: number; alCambiar: (n: number) => void }) {
   const cabe = (v: number) => Math.min(mas, Math.max(menos, Math.round(v / parte) * parte));
   const caja = useRef<HTMLDivElement>(null);
   const desde = useRef(n);

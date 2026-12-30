@@ -494,14 +494,34 @@ const DE_MOVERSE = [
   [8, 'futbol', 60, 'fuerte'], [6, 'caminar', 35], [5, 'caminar', 35], [4, 'correr', 30, 'fuerte'], [2, 'bailar', 45], [1, 'caminar', 40], [0, 'correr', 40, 'fuerte'],
 ];
 /** Tres meses de medidas, y la de hoy. */
-const DE_MEDIRSE = [[91, 82, 12, 20, 91], [61, 80, 13, 28, 90], [30, 78, 14, 35, 88], [0, 72, 17, 48, 88]];
+const DE_MEDIRSE = [[91, 82, 12, 20], [61, 80, 13, 28], [30, 78, 14, 35], [0, 72, 17, 48]];
+/** Los mismos días, con el metro: la cintura, el brazo y el muslo. */
+const DEL_CUERPO = [[91, 91, 29, 52], [61, 90, 29.5, 52], [30, 88, 30, 52.5], [0, 88, 30.5, 53]];
+/** La última semana de dormir, de anoche hacia atrás: a qué hora se durmió y se despertó, en minutos desde la medianoche. */
+const DE_DORMIR = [[-75, 370, 'descansado'], [-65, 365, 'normal'], [-10, 360, 'cansado'], [-70, 365, 'descansado'], [10, 485, 'normal'], [-20, 440, 'normal'], [5, 360, 'cansado']];
+/** Un número que parece al azar, pero siempre es el mismo. */
+const comoAlAzar = (n) => (((Math.sin(n * 91.7 + 4.1) * 1e4) % 1) + 1) % 1;
+/** Seis semanas de noches: hace un mes se acostaba más tarde, y si se movió, un poco antes. */
+function nochesDe(de) {
+  return Array.from({ length: 42 }, (_, d) => {
+    const fecha = de(d);
+    let [dormi, desperto, amanecio] = DE_DORMIR[d] ?? [];
+    if (d > 6) {
+      const seMovio = DE_MOVERSE.some(([m]) => m === d + 1);
+      dormi = Math.round((-72 + d * 1.5 + comoAlAzar(d) * 60 - (seMovio ? 34 : 0)) / 5) * 5;
+      desperto = Math.round((352 + comoAlAzar(d + 50) * 24) / 5) * 5;
+      amanecio = dormi < -60 ? 'descansado' : desperto - dormi < 390 ? 'cansado' : 'normal';
+    }
+    return { id: fecha, fecha, dormi, desperto, amanecio };
+  }).reverse();
+}
 /** Un mes y medio moviéndose cada vez más. Con el sábado 26 de diciembre de 2026 sale igual al boceto. */
 export function ejemploSalud(hoy, x = {}) {
   const de = (dias) => correr(hoy, -dias);
   return {
-    version: 1,
+    version: 2,
     movs: DE_MOVERSE.map(([dias, que, min, como = 'medio']) => ({ id: `m-${dias}`, fecha: de(dias), que, min, como })),
-    tomas: DE_MEDIRSE.map(([dias, pulso, silla, plancha, cintura]) => ({ id: de(dias), fecha: de(dias), pulso, silla, plancha, cintura })),
+    tomas: DE_MEDIRSE.map(([dias, pulso, silla, plancha]) => ({ id: de(dias), fecha: de(dias), pulso, silla, plancha })),
     meta: 150,
     marcha: null,
     vacias: {},
@@ -518,6 +538,12 @@ export function ejemploSalud(hoy, x = {}) {
       { id: 's-2', fecha: de(4), que: 'Dolor en la espalda baja al levantarme' },
     ],
     emergencia: { sangre: 'O+', alergias: 'Penicilina', eps: 'EPS de ejemplo', avisar: 'Mamá', telefono: '300 000 0000' },
+    noches: nochesDe(de),
+    sueno: { meta: 420, levanta: 360 },
+    acostado: 0,
+    cuerpo: DEL_CUERPO.map(([dias, cintura, brazo, muslo]) => ({ id: de(dias), fecha: de(dias), cintura, brazo, muslo })),
+    zonas: [],
+    quiere: '',
     ...x,
   };
 }

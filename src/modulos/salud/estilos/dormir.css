@@ -1,4 +1,4 @@
-/* Lo del sueño. Lo demás es de Salud, tal como está. */
+/* Dormir y Tu cuerpo. */
 
 .so-noche {
   min-height: min(47.2vw + 46px, 242px);
@@ -169,7 +169,7 @@
   height: 56px;
 }
 
-.so-las-tres {
+.so-las-dos {
   width: 100%;
   margin-top: 18px;
 }
@@ -350,7 +350,15 @@
   color: var(--sobre-principal);
 }
 
-/* ---- La puerta a Medirme ---- */
+/* ---- Las puertas a Tu cuerpo y a Medirme ---- */
+
+.so-puertas {
+  margin-top: 22px;
+}
+
+.sa-parte > .so-ir {
+  margin-top: 12px;
+}
 
 .so-ir {
   display: grid;
@@ -480,21 +488,17 @@
   fill: var(--texto);
 }
 
+.so-quiere {
+  display: grid;
+  gap: 10px;
+  margin-top: 20px;
+}
+
 .so-zonas {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 8px;
   margin: 8px 0 14px;
-}
-
-.so-prueba {
-  margin-top: 24px;
-}
-
-.so-prueba p {
-  margin-bottom: 8px;
-  color: var(--texto-2);
-  font-size: 0.875rem;
 }
 
 .so-zonas button {
@@ -518,47 +522,6 @@
   .so-meses path {
     animation: none;
   }
-}
-
-/* ---- La barra del boceto, que no es de la app ---- */
-
-.so-boceto {
-  position: fixed;
-  z-index: 1;
-  inset: 0 0 auto;
-  display: flex;
-  align-items: center;
-  max-width: 560px;
-  height: 44px;
-  margin-inline: auto;
-  padding-inline: 10px;
-  background: #22292e;
-  color: #f0f2f2;
-  font-size: 0.8125rem;
-  overflow-x: auto;
-  scrollbar-width: none;
-}
-
-.so-boceto b {
-  margin-right: 3px;
-}
-
-.so-boceto button {
-  flex: none;
-  min-height: 44px;
-  padding-inline: 7px;
-  color: #b9c1c7;
-  font-weight: 700;
-}
-
-.so-boceto button[aria-pressed='true'] {
-  color: #fff;
-  box-shadow: inset 0 -3px #ff5a52;
-}
-
-.so-boceto ~ .app,
-.app {
-  padding-top: 44px;
 }
 
 /* ---- Recién despierto ---- */
@@ -604,7 +567,7 @@
 @property --sobre-principal { syntax: '<color>'; inherits: true; initial-value: #ffffff; }
 @property --antes { syntax: '<color>'; inherits: true; initial-value: #7a858d; }
 
-.app.modulo-salud {
+:root[data-luz] .app.modulo-salud {
   transition-property: --fondo, --panel, --panel-suave, --texto, --texto-2, --linea, --linea-fuerte, --principal, --sobre-principal, --antes;
   transition-duration: 1.1s;
   transition-timing-function: ease;
@@ -628,8 +591,7 @@
   opacity: 0.45;
 }
 
-.barra-abajo,
-.cabeza .boton {
+:root[data-luz] :is(.barra-abajo, .cabeza .boton) {
   transition: opacity 1.1s ease;
 }
 
@@ -639,9 +601,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .app.modulo-salud,
-  .barra-abajo,
-  .cabeza .boton {
+  :root[data-luz] .app.modulo-salud,
+  :root[data-luz] :is(.barra-abajo, .cabeza .boton) {
     transition: none;
   }
 }

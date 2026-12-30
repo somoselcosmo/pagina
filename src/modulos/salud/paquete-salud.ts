@@ -3,6 +3,7 @@ import './estilos/salud.css';
 import './estilos/moverme.css';
 import './estilos/medirme.css';
 import './estilos/medico.css';
+import './estilos/dormir.css';
 
 export { default as Pantalla } from './Salud';
 export { default as Celda } from './CeldaSalud';

@@ -1,19 +1,25 @@
 /* La noche como una cobija: la meta está a 7 horas de la almohada, y se ve si alcanzó. Al tocarla se repite. */
 import { useId, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
-import { sinMovimiento } from '../../src/base/movimiento';
-import { CuerpoVivo, pinta, useAncho } from '../../src/modulos/salud/Dibujo';
-import { borde, curva, figura, type Parte } from '../../src/modulos/salud/figura';
-import { dura, enPalabras, hm, hora, type Noche } from './cuentas';
-import { acostado, ALMOHADA, cobija, delCorazon, levanta } from './noche';
+import { sinMovimiento } from '../../../base/movimiento';
+import { CuerpoVivo, pinta, useAncho } from '../Dibujo';
+import { borde, curva, figura, type Parte } from '../figura';
+import { dura, enPalabras, enHoras, hm, hora } from './cuentas';
+import type { Noche } from '../tipos';
+import { acostado, ALMOHADA, cobija, delCorazon, levanta, suave } from './noche';
 
 /** La cobija empieza en el pecho. */
 const DESDE = 0.31;
-const suave = (u: number) => { const t = Math.min(1, Math.max(0, u)); return t * t * (3 - 2 * t); };
 /** El cuerpo acostado, con más o menos líneas. El brazo es angosto: con pocas no se empasta. */
 const CON = Object.fromEntries([3, 6].map((n) => [n, { ...figura(acostado(), n), brazo: figura(acostado(), 4).brazo }]));
 
 export const Partes = ({ ps, alto, x, piso, lejos }: { ps: Parte[]; alto: number; x: number; piso: number; lejos?: boolean }) =>
-  ps.map((p, i) => <g key={i} className={lejos ? 'lejos' : 'cerca'}>{p.pie && <path className="pie" d={curva(p.pie, alto, x, piso, true)} />}<path className="tapa" d={curva(borde(p), alto, x, piso, true)} /><path d={p.lineas.map((l) => curva(l, alto, x, piso)).join('')} /></g>);
+  ps.map((p, i) => (
+    <g key={i} className={lejos ? 'lejos' : 'cerca'}>
+      {p.pie && <path className="pie" d={curva(p.pie, alto, x, piso, true)} />}
+      <path className="tapa" d={curva(borde(p), alto, x, piso, true)} />
+      <path d={p.lineas.map((l) => curva(l, alto, x, piso)).join('')} />
+    </g>
+  ));
 
 interface Lecho {
   /** Se ve el corazón, despacio */
@@ -28,10 +34,19 @@ export function Acostado({ alto, x, piso, lineas = 6, late, children }: Lecho & 
   return (
     <>
       <path className="so-almohada" d={curva(ALMOHADA, alto, x, piso)} />
-      <g className="sa-cuerpo"><Partes ps={f.lejos} {...{ alto, x, piso }} lejos /><Partes ps={[f.cuerpo]} {...{ alto, x, piso }} /></g>
+      <g className="sa-cuerpo">
+        <Partes ps={f.lejos} {...{ alto, x, piso }} lejos />
+        <Partes ps={[f.cuerpo]} {...{ alto, x, piso }} />
+      </g>
       {children}
-      <g className="sa-cuerpo"><Partes ps={[f.brazo]} {...{ alto, x, piso }} /></g>
-      {late && <g className="sa-cuerpo yo so-late" transform={`translate(${x + f.corazon.x * alto} ${piso + f.corazon.y * alto})`}><circle className="late" r={Math.max(2.4, alto * 0.021)} /></g>}
+      <g className="sa-cuerpo">
+        <Partes ps={[f.brazo]} {...{ alto, x, piso }} />
+      </g>
+      {late && (
+        <g className="sa-cuerpo yo so-late" transform={`translate(${x + f.corazon.x * alto} ${piso + f.corazon.y * alto})`}>
+          <circle className="late" r={Math.max(2.4, alto * 0.021)} />
+        </g>
+      )}
     </>
   );
 }
@@ -49,7 +64,7 @@ export function medidas(w: number, meta: number, min: number) {
 const [CORRE, SUBE] = [2100, 1000];
 const VECES = 15;
 interface Props {
-  n: Noche;
+  n: Pick<Noche, 'dormi' | 'desperto' | 'amanecio'>;
   meta: number;
   dice: string;
 }
@@ -68,10 +83,23 @@ export default function LaNoche({ n, meta, dice }: Props) {
     const en = (l: Parameters<typeof curva>[0]) => curva(l, m.alto, m.x, m.piso);
     const corazon = delCorazon(hasta, como);
     return {
-      ...m, fin, tapa: `${en(c.borde)}Z`, lineas: [...c.lineas, c.doblez].map(en).join(''), corazon: en(corazon),
+      ...m,
+      fin,
+      tapa: `${en(c.borde)}Z`,
+      lineas: [...c.lineas, c.doblez].map(en).join(''),
+      corazon: en(corazon),
       // Hasta dónde va la raya roja cuando se acaba la noche, y de ahí en adelante sube con el cuerpo.
-      late: m.x + corazon[0].x * m.alto, empieza: m.x + corazon[Math.max(0, corazon.length - 13)].x * m.alto,
-      veces: Array.from({ length: VECES }, (_, i) => { const u = 0.12 + (0.82 * i) / (VECES - 1); return { u, d: figura(levanta(u, como), 2).estela.map((l) => curva(l, m.alto, fin, m.piso)).join('') }; }),
+      late: m.x + corazon[0].x * m.alto,
+      empieza: m.x + corazon[Math.max(0, corazon.length - 13)].x * m.alto,
+      veces: Array.from({ length: VECES }, (_, i) => {
+        const u = 0.12 + (0.82 * i) / (VECES - 1);
+        return {
+          u,
+          d: figura(levanta(u, como), 2)
+            .estela.map((l) => curva(l, m.alto, fin, m.piso))
+            .join(''),
+        };
+      }),
     };
   }, [w, min, meta, como]);
 
@@ -111,25 +139,48 @@ export default function LaNoche({ n, meta, dice }: Props) {
   }, [plan, vez]);
 
   return (
-    <button type="button" ref={caja} className="sa-carrera so-noche" onClick={() => setVez(vez + 1)} aria-label={`${dice} dormiste ${enPalabras(min)}: de ${hora(n.dormi)} a ${hora(n.desperto)}. La meta es ${enPalabras(meta)}. Tocar para repetir la noche.`}>
+    <button
+      type="button"
+      ref={caja}
+      className="sa-carrera so-noche"
+      onClick={() => setVez(vez + 1)}
+      aria-label={`${dice} dormiste ${enPalabras(min)}: de ${hora(n.dormi)} a ${hora(n.desperto)}. La meta es ${enPalabras(meta)}. Tocar para repetir la noche.`}
+    >
       {plan && (
         <svg width={w} height={plan.piso + 26} viewBox={`0 0 ${w} ${plan.piso + 26}`} aria-hidden="true">
-          <clipPath id={`${id}h`}><rect ref={raya} height={plan.piso + 26} /></clipPath>
-          <clipPath id={`${id}r`}><rect ref={roja} height={plan.piso + 26} /></clipPath>
+          <clipPath id={`${id}h`}>
+            <rect ref={raya} height={plan.piso + 26} />
+          </clipPath>
+          <clipPath id={`${id}r`}>
+            <rect ref={roja} height={plan.piso + 26} />
+          </clipPath>
           <path className="piso fuerte" d={`M0 ${plan.piso + 0.5}H${w}`} />
           <g className="meta">
             <path d={`M${plan.meta} 19V${plan.piso}`} />
-            <text x={plan.meta} y="13" textAnchor="middle">{hm(meta).replace(/ h$/, ' horas')}</text>
+            <text x={plan.meta} y="13" textAnchor="middle">
+              {enHoras(meta)}
+            </text>
           </g>
-          <g className="sa-estela yo">{plan.veces.map((v) => <path key={v.u} d={v.d} style={{ '--o': 0.14 + 0.44 * v.u ** 1.8 } as CSSProperties} />)}</g>
-          <text className="so-cual" x="16" y="40">{dice}</text>
+          <g className="sa-estela yo">
+            {plan.veces.map((v) => (
+              <path key={v.u} d={v.d} style={{ '--o': 0.14 + 0.44 * v.u ** 1.8 } as CSSProperties} />
+            ))}
+          </g>
+          <text className="so-cual" x="16" y="40">
+            {dice}
+          </text>
           <text className="so-cuanto" x="15" y="76" ref={num} />
           <Acostado alto={plan.alto} x={plan.x} piso={plan.piso}>
-            <g clipPath={`url(#${id}h)`}><path className="so-tapa" d={plan.tapa} /><path className="so-cobija" d={plan.lineas} /></g>
+            <g clipPath={`url(#${id}h)`}>
+              <path className="so-tapa" d={plan.tapa} />
+              <path className="so-cobija" d={plan.lineas} />
+            </g>
           </Acostado>
           <path className="sa-rastro" d={plan.corazon} clipPath={`url(#${id}r)`} />
           <CuerpoVivo ref={yo} className="yo" alto={plan.alto} />
-          <text className="dice" x="16" y={plan.piso + 20}>{hora(n.dormi)}</text>
+          <text className="dice" x="16" y={plan.piso + 20}>
+            {hora(n.dormi)}
+          </text>
           <text className="dice" y={plan.piso + 20} textAnchor="middle" ref={ahora} />
         </svg>
       )}
