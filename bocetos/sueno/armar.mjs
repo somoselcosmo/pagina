@@ -8,7 +8,7 @@ const sale = process.argv[2] ?? `${aqui}/dist`;
 const NADA = /\/(cartelera|encargos|atras|AvisoVersion)$/;
 const { output } = [
   await build({
-    root: aqui, configFile: false, logLevel: 'error', publicDir: false,
+    root: aqui, base: './', configFile: false, logLevel: 'error', publicDir: false,
     plugins: [{ name: 'nada', enforce: 'pre', resolveId: (que) => (NADA.test(que) ? `${aqui}/nada.ts` : undefined) }],
     build: { write: false, cssCodeSplit: false, assetsInlineLimit: 0, rollupOptions: { input: `${aqui}/boceto.tsx`, external: [/\/letra\/nunito/], output: { format: 'iife', entryFileNames: 'boceto.js', assetFileNames: '[name][extname]' } } },
   }),
