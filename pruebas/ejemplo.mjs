@@ -541,7 +541,7 @@ export function ejemploSalud(hoy, x = {}) {
     noches: nochesDe(de),
     sueno: { meta: 420, levanta: 360 },
     acostado: 0,
-    cuerpo: DEL_CUERPO.map(([dias, cintura, brazo, muslo]) => ({ id: de(dias), fecha: de(dias), cintura, brazo, muslo })),
+    cuerpo: DEL_CUERPO.map(([dias, cintura, brazo, muslo]) => ({ id: de(dias), fecha: de(dias), brazo, cintura, muslo })),
     zonas: [],
     quiere: '',
     ...x,

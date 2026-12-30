@@ -8,7 +8,7 @@ import type { Noche } from '../tipos';
 import { cobija } from './noche';
 import { Acostado } from './LaNoche';
 
-const [ALTO, FILA, ARRIBA, DERECHA] = [46, 42, 24, 82];
+const [ALTO, FILA, ARRIBA, DERECHA] = [46, 44, 24, 82];
 
 interface Props {
   noches: readonly Noche[];

@@ -99,7 +99,7 @@ prueba('la hoja para llevar se arma sola, lleva las preguntas, y se comparte o s
   const { p, tocar, aviso, sinHoja } = t;
   await alMedico(t);
   await tocar('Ver la hoja para llevar');
-  igual(await hoja(p).locator('section h3').allInnerTexts(), ['Lo que quiero preguntar', 'Lo que he sentido', 'Lo que tomo', 'Mis alergias', 'Cuánto me muevo', 'Mis medidas']);
+  igual(await hoja(p).locator('section h3').allInnerTexts(), ['Lo que quiero preguntar', 'Lo que he sentido', 'Lo que tomo', 'Mis alergias', 'Cuánto me muevo', 'Cuánto duermo', 'Mis medidas']);
   // Lo de Alimentación también va: lo que toma ahí y su peso.
   await dice(parte(p, 'Lo que tomo'), /Omeprazol 20 mg Una en ayunas Loratadina 10 mg Una antes de dormir Creatina 5 g/);
   await dice(parte(p, 'Mis medidas'), /Peso [\d,]+ kg El \d+ de diciembre$/);
@@ -125,7 +125,7 @@ prueba('la hoja para llevar se arma sola, lleva las preguntas, y se comparte o s
   igual(impresa, 'impresa');
   const partes = mensaje.text.replace(/\u00a0/g, ' ').split('\n\n');
   igual(partes.slice(0, 2), ['Medicina general. Martes 29 de diciembre, 3:00 p. m.', 'Lo que quiero preguntar\n- ¿Puedo seguir trotando?\n- ¿Cada cuánto me hago exámenes?']);
-  igual(partes.length, 7);
+  igual(partes.length, 8);
   // Cerrar el menú de compartir no es una falla. Si el celular no comparte, se copia.
   await p.evaluate(() => Object.defineProperty(navigator, 'share', { configurable: true, value: async () => { throw new DOMException('', 'AbortError'); } }));
   await tocar('Compartir');
@@ -361,11 +361,11 @@ prueba('desde Salud, «atrás» y la flecha llevan de Médico a Cómo voy; y con
   const { p, tocar, atras } = t;
   await alMedico(t);
   await atras();
-  await dice(grande(p), 'Sí, en tres de cuatro');
+  await dice(grande(p), 'Sí, en las tres');
   await tocar('Médico');
   await dice(grande(p), 'Martes 29, 3:00 p. m.');
   await tocar('Volver');
-  await dice(grande(p), 'Sí, en tres de cuatro');
+  await dice(grande(p), 'Sí, en las tres');
   await tocar('Volver');
   await celda(p, 'salud').waitFor();
 });

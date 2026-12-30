@@ -6,6 +6,7 @@ export const porFecha = <T extends { fecha: string; hora?: string }>(l: readonly
 
 /** Con algo del sueño o del cuerpo, los datos van en la versión 2: así una app anterior no los abre, en vez de borrarlos. */
 export const conVersion = (d: Omit<DatosSalud, 'version'>): DatosSalud => ({
+  ...{ version: 1 }, // va de primera
   ...d,
   version: d.noches.length || d.cuerpo.length || d.zonas.length || d.acostado || d.quiere || d.sueno.meta !== SUENO.meta || d.sueno.levanta !== SUENO.levanta ? 2 : 1,
 });

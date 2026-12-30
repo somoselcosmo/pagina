@@ -34,7 +34,7 @@ function elCuerpo(l: unknown, tomas: unknown, descartados: Descartados): Medido[
   for (const [suyo, y] of [...lista(tomas).map((t) => [false, t] as const), ...lista(l).map((t) => [true, t] as const)]) {
     const x = objeto(y);
     const suyas = Object.fromEntries((suyo ? ZONAS : (['cintura'] as const)).flatMap((z) => (numero(x[z]) > 0 ? [[z, centimetros(x[z])]] : [])));
-    if (esDia(x.fecha) && Object.keys(suyas).length) dias.set(x.fecha, { ...dias.get(x.fecha), ...suyas, id: x.fecha, fecha: x.fecha });
+    if (esDia(x.fecha) && Object.keys(suyas).length) dias.set(x.fecha, { id: x.fecha, fecha: x.fecha, ...dias.get(x.fecha), ...suyas });
     else if (suyo) descartados.cuerpo++;
   }
   return porFecha([...dias.values()]);
