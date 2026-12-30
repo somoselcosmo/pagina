@@ -103,7 +103,7 @@ export function Latidos({ antes, alTocar, alFin }: { antes?: Antes; alTocar: () 
   );
 }
 
-/** Treinta segundos sin tocar nada: las manos van en los hombros. El cuerpo gris va al ritmo de la otra vez. */
+/** Treinta segundos sin tocar nada: las manos van en los hombros. El cuerpo gris va al ritmo de la otra vez; la primera, solo corre el tiempo. */
 export function Silla({ antes, alFin }: { antes?: Antes; alFin: () => void }) {
   const caja = useRef<HTMLDivElement>(null);
   const falta = useRef<HTMLElement>(null);
@@ -127,20 +127,18 @@ export function Silla({ antes, alFin }: { antes?: Antes; alFin: () => void }) {
           <b ref={falta}>{DURA}</b>segundos
         </p>
         {antes && (
-          <>
-            <p className="sa-faltan">
-              Hace {antes.hace} ibas en <b ref={iba}>0</b>
-            </p>
-            <div ref={caja} className="sa-en-vivo sa-bajito">
-              {w > 0 && (
-                <svg width={w} height="38" className="sa-trazos silla" aria-hidden="true">
-                  <path className="antes" d={`M1 33${`c${c} 0 ${c} -26 ${2 * c} -26s${c} 26 ${2 * c} 26`.repeat(antes.n)}`} />
-                  <path ref={aguja} className="sa-aguja" />
-                </svg>
-              )}
-            </div>
-          </>
+          <p className="sa-faltan">
+            Hace {antes.hace} ibas en <b ref={iba}>0</b>
+          </p>
         )}
+        <div ref={caja} className="sa-en-vivo sa-bajito">
+          {w > 0 && (
+            <svg width={w} height="38" className="sa-trazos silla" aria-hidden="true">
+              {antes ? <path className="antes" d={`M1 33${`c${c} 0 ${c} -26 ${2 * c} -26s${c} 26 ${2 * c} 26`.repeat(antes.n)}`} /> : <path className="piso" d={`M0 33.5H${w}`} />}
+              <path ref={aguja} className="sa-aguja" />
+            </svg>
+          )}
+        </div>
       </div>
       <p className="sa-voz">Cuenta en voz alta. Cuando suene, para.</p>
     </>

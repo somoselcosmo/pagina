@@ -4,7 +4,7 @@ import Hoja from '../../../piezas/Hoja';
 import Pie from '../../../piezas/Pie';
 import { borrarMedida, medir } from '../cambios';
 import { useSalud } from '../contexto';
-import Metro from '../Metro';
+import Metro, { parteDe, tieneRegla } from '../Metro';
 import { MasMenos } from '../piezas';
 import { MEDIDA } from '../textos';
 import { TOPE, type Id } from '../tipos';
@@ -29,8 +29,8 @@ export default function HojaCorregir({ id, fecha, alCerrar }: { id: Id; fecha: s
       alCerrar={alCerrar}
       pie={<Pie texto="Guardar" alGuardar={guardar} eliminar={{ etiqueta: 'Borrar', accion: quitar }} />}
     >
-      <MasMenos n={n} de={m.unidad} que={m.toque} paso={id === 'cintura' ? 0.5 : 1} min={TOPE[id][0]} max={TOPE[id][1]} alCambiar={setN} />
-      {id === 'cintura' && <Metro n={n} alCambiar={setN} />}
+      <MasMenos n={n} de={m.unidad} que={m.toque} paso={parteDe(id)} min={TOPE[id][0]} max={TOPE[id][1]} alCambiar={setN} />
+      {tieneRegla(id) && <Metro id={id} n={n} alCambiar={setN} />}
     </Hoja>
   );
 }

@@ -46,7 +46,13 @@ export function Trazos({ id, antes, ahora, hace }: { id: Id; antes?: number; aho
   );
 }
 
-export default function Medida({ par: { id, antes, ahora, desde, fecha }, alTocar }: { par: Par; alTocar: () => void }) {
+interface Props {
+  par: Par;
+  /** Las otras ya se comparan y esta todavía no: se dice por qué */
+  suelta: boolean;
+  alTocar: () => void;
+}
+export default function Medida({ par: { id, antes, ahora, desde, fecha }, suelta, alTocar }: Props) {
   const caja = useRef<HTMLButtonElement>(null);
   const [corre, setCorre] = useState(false);
   // Los trazos se dibujan cuando se llega a ellos.
@@ -68,7 +74,7 @@ export default function Medida({ par: { id, antes, ahora, desde, fecha }, alToca
       <span className="sa-medida-dice">
         <strong>{MEDIDA[id].titulo}</strong>
         {cambio && <Queda queda={cambio.queda} />}
-        <span>{cambio?.dice ?? 'De aquí sales'}</span>
+        <span>{cambio?.dice ?? `${MEDIDA[id].enQue}${suelta ? '. De aquí sales' : ''}`}</span>
       </span>
       <Trazos {...{ id, antes, ahora }} hace={desde && cuantoHace(desde, fecha)} />
     </button>

@@ -1,8 +1,8 @@
 /* Medirme: cuándo toca otra vez, y qué se mide. */
-import { diasEntre } from '../../base/fechas';
+import { diasEntre, mayuscula } from '../../base/fechas';
 import Icono from '../../piezas/Icono';
 import { useSalud } from './contexto';
-import { cifra, diaMes, lasMedidas, proxima } from './cuentas';
+import { cifra, diaMes, lasMedidas, porMedir, proxima, SOLA } from './cuentas';
 import { Quieto } from './Dibujo';
 import { Grande } from './piezas';
 import { POSE } from './poses';
@@ -14,21 +14,30 @@ const CUADRO: [number, number] = [1.14, 1.02];
 export default function Medirme() {
   const { datos, hoy, tapar } = useSalud();
   const cuando = proxima(datos.tomas);
-  const falta = cuando ? diasEntre(hoy, cuando) : 0;
+  const dias = cuando ? diasEntre(hoy, cuando) : 0;
   const pares = lasMedidas(datos.tomas);
+  // Si quedó a medias, lo primero es terminar.
+  const faltan = porMedir(datos.tomas, hoy);
+  /** En dos renglones; lo que falta, cada una en el suyo. */
   const grande = () => {
+    if (faltan.length) return faltan.map((id, i, { length }) => `${i ? (i === length - 1 ? 'y ' : '') + SOLA[id] : mayuscula(SOLA[id])}${i < length - 2 ? ',' : ''}`);
     if (!cuando) return ['Cuatro', 'medidas'];
-    if (falta <= 0) return [falta ? 'Ya' : 'Hoy', 'te toca'];
+    if (dias <= 0) return [dias ? 'Ya' : 'Hoy', 'te toca'];
     const [dia, ...mes] = diaMes(cuando).split(' ');
     return [`El ${dia}`, mes.join(' ')];
   };
+  const [pregunta, dice, boton] = faltan.length
+    ? ['¿Qué me falta medir?', 'Lo que ya te mediste quedó guardado. Sigue cuando puedas.', 'Medir lo que falta']
+    : !cuando
+      ? ['Tu punto de partida', 'Son unos 15 minutos, y 10 son para descansar. En un mes las repites y ves qué cambió.', 'Medirme por primera vez']
+      : ['¿Cuándo me mido otra vez?', 'Una vez al mes, siempre de la misma forma: así la comparación es justa.', dias > 0 ? 'Medirme otra vez hoy' : 'Medirme'];
   return (
     <>
-      <h2 className="sa-pregunta">{cuando ? '¿Cuándo me mido otra vez?' : 'Tu punto de partida'}</h2>
+      <h2 className="sa-pregunta">{pregunta}</h2>
       <Grande en={grande()} abre />
-      <p className="sa-bajo">{cuando ? 'Una vez al mes, siempre de la misma forma: así la comparación es justa.' : 'Son unos 15 minutos, y 10 son para descansar. En un mes las repites y ves qué cambió.'}</p>
-      <button type="button" className={`boton sa-medir${falta > 0 ? ' boton-suave' : ''}`} onClick={() => tapar({ que: 'medicion', ids: [...IDS] })}>
-        {!cuando ? 'Medirme por primera vez' : falta > 0 ? 'Medirme otra vez hoy' : 'Medirme'}
+      <p className="sa-bajo">{dice}</p>
+      <button type="button" className={`boton sa-medir${!faltan.length && dias > 0 ? ' boton-suave' : ''}`} onClick={() => tapar({ que: 'medicion', ids: faltan.length ? faltan : [...IDS] })}>
+        {boton}
       </button>
       <ul className="sa-poses">
         {IDS.map((id) => {

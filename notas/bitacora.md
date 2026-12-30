@@ -153,3 +153,4 @@ las otras notas hasta que las apruebe.
 | 2026-12-29 | El segundo arreglo: si la app no reconoce el hábito, siempre ponía una flor. Propuse poder escoger el dibujo, y dije «dale» ([19](19-habitos.md)). También en la 0.32.1, en la rama. |
 | 2026-12-29 | El tercer arreglo: no entendía las cifras del marranito de Finanzas. Dije «dale, arregla lo del marranito»: ahora dice contra qué mide, qué hay aparte, y al tocarlo explica la cuenta ([13](13-finanzas-completa.md)). También en la 0.32.1, en la rama. |
 | 2026-12-29 | Dije «pasa a main estos tres cambios»: la 0.32.1, con los tres arreglos pequeños, pasa a `main`. |
+| 2026-12-30 | Pedí revisar todo Salud: qué falla, qué no se entiende, qué se queda y qué se va, y después los bocetos del sueño. Lo que fallaba y lo que no se entendía quedó arreglado en la 0.32.2, en la rama `claude/arreglos-pequenos` ([28](28-salud.md#la-revisión-0322)). Falta que diga «pásalo a main». |

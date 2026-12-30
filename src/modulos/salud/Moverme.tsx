@@ -29,7 +29,7 @@ export default function Moverme() {
     <>
       <Grande en={[`${cifra(llevo)} min`]} />
       <p className="sa-bajo">
-        {llevo > meta ? `Esta semana, ${cifra(llevo - meta)} más que tu meta.` : llevo === meta ? 'Esta semana. Justo tu meta.' : `Esta semana. Te ${meta - llevo === 1 ? 'falta 1' : `faltan ${cifra(meta - llevo)}`} para la meta.`}{' '}
+        de ejercicio esta semana{llevo > meta ? `, ${cifra(llevo - meta)} más que tu meta.` : llevo === meta ? ': justo tu meta.' : `. Te ${meta - llevo === 1 ? 'falta 1' : `faltan ${cifra(meta - llevo)}`} para la meta.`}{' '}
         <button type="button" className="enlace" onClick={() => abrir({ que: 'meta' })}>
           Cambiar la meta
         </button>

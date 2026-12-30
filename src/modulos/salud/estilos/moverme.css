@@ -210,6 +210,13 @@
   }
 }
 
+/* Abajo están los botones: el aviso sale arriba, y deja libres la X y «Saltar». */
+:root:has(.sa-encima:not(.saliendo)) .avisos {
+  --desde: -16px;
+  align-items: flex-start;
+  padding-top: calc(60px + var(--seguro-arriba));
+}
+
 .sa-botones {
   flex: none;
   display: grid;

@@ -17,6 +17,13 @@ export type Novedad = {
  */
 export const NOVEDADES: readonly [Novedad, ...Novedad[]] = [
   {
+    version: '0.32.2',
+    fecha: '2026-12-30',
+    titulo: 'Salud, más clara',
+    modulo: 'salud',
+    cosas: ['La primera vez que te mides, la prueba de la silla ya no falla.', 'La meta dice qué es: minutos de ejercicio en toda la semana.', 'Cada medida explica su número. En el pulso, lo normal es de 60 a 100.', 'Si una medición queda a medias, te dice qué falta y sigue desde ahí.'],
+  },
+  {
     version: '0.32.1',
     fecha: '2026-12-29',
     titulo: 'Arreglos pequeños',

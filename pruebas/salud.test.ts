@@ -4,13 +4,14 @@ import { sumarDias } from '../src/base/fechas';
 import { yaHecho } from '../src/modulos/almanaque/textos';
 import { agregarRemedio, anotar, arrancar, borrar, borrarCita, borrarMedida, cambiarRemedio, comprar, conGasto, conMeta, contarSemana, corregir, descartar, llevaHoy, loAnotado, medir, pausar, pedir, ponerCita, preguntar, quitarPregunta, seguir, sentir, terminar, tomar } from '../src/modulos/salud/cambios';
 import { comparte } from '../src/modulos/salud/comparte';
-import { compara, cuantoHace, deAntes, diaMes, enUnMes, laDeAntes, lasMedidas, loQueVa, lunesDe, minutos, porPreguntar, proxima, pulsoDe, reloj, respuesta, semanas, ultimasCuatro } from '../src/modulos/salud/cuentas';
+import { compara, cuantoHace, deAntes, diaMes, enUnMes, laDeAntes, lasMedidas, loQueVa, lunesDe, minutos, porMedir, porPreguntar, proxima, pulsoDe, reloj, respuesta, semanas, ultimasCuatro } from '../src/modulos/salud/cuentas';
 import { comoSeToma, cuandoEs, debajo, enGrande, enLaLista, enMayuscula, enTexto, lasCitas, paraLlevar, pedida, porPagar, seAcaba } from '../src/modulos/salud/consulta';
 import { sinCambio } from '../src/modulos/salud/deshacer';
 import { juntar } from '../src/modulos/salud/juntar';
 import { estaVacio, leerSalud, sinNada } from '../src/modulos/salud/leer';
 import { enPartes, filasTotales, loQueHay } from '../src/modulos/salud/paraTraer';
 import { recibe } from '../src/modulos/salud/recibe';
+import { queQuiereDecir } from '../src/modulos/salud/textos';
 import { LARGO, NADA, QUES, SIN_EMERGENCIA, type Cita, type DatosSalud, type Mov, type Remedio, type Toma } from '../src/modulos/salud/tipos';
 import { ejemploSalud } from './ejemplo.mjs';
 
@@ -157,6 +158,26 @@ describe('medirse', () => {
     // Pero si la completa ya quedó muy atrás, cuenta la suelta.
     expect(proxima([completa, toma('2027-02-20', { pulso: 71 })])).toBe('2027-03-20');
   });
+  it('si quedó a medias, faltan las que no alcanzó', () => {
+    const [cuatro, tres] = [{ pulso: 71, silla: 14, plancha: 30, cintura: 88 }, ['silla', 'plancha', 'cintura']];
+    const en = (...tomas: Toma[]) => porMedir(tomas, HOY);
+    expect([en(), en(toma(HOY, cuatro)), en(toma(HOY, { pulso: 71 }))]).toEqual([[], [], tres]);
+    // La primera vez puede ir de a poco, y quien no debe hacer fuerza ya terminó con dos.
+    expect(en(toma('2026-12-20', { pulso: 71 }), toma(HOY, { silla: 14, plancha: 30 }))).toEqual(['cintura']);
+    expect([en(toma(HOY, { pulso: 71, cintura: 88 })), en(toma(HOY, { pulso: 71, silla: 14 }))]).toEqual([[], ['plancha', 'cintura']]);
+    // Después, las que se midió la otra vez, aunque esa haya sido en dos días. Una suelta a mitad de mes no pide las demás.
+    expect(en(toma('2026-11-24', { pulso: 78 }), toma('2026-11-26', { silla: 14 }), toma(HOY, { pulso: 71 }))).toEqual(['silla']);
+    expect(en(toma('2026-12-11', cuatro), toma(HOY, { pulso: 71 }))).toEqual([]);
+    expect(en(toma('2026-11-20', cuatro), toma('2026-12-04', { pulso: 74 }), toma(HOY, { pulso: 71 }))).toEqual(tres);
+    // Y si ya pasó mucho, no falta nada: toca empezar otra vez.
+    expect(en(toma('2026-12-06', { pulso: 71 }))).toEqual([]);
+    expect(en(toma('2026-12-07', { pulso: 71 }))).toEqual(tres);
+  });
+  it('un número dice qué es: la primera vez siempre, y después solo si el pulso se sale de lo normal', () => {
+    expect([[71, true], [71, false], [60, false], [100, false]].map(([n, primera]) => queQuiereDecir('pulso', n as number, primera as boolean)?.slice(0, 23))).toEqual(['Son latidos por minuto.', undefined, undefined, undefined]);
+    for (const n of [59, 101]) for (const primera of [true, false]) expect(queQuiereDecir('pulso', n, primera)).toMatch(/lo normal es de 60 a 100.*háblalo con el médico\.$/i);
+    expect([queQuiereDecir('silla', 14, true), queQuiereDecir('silla', 14, false)]).toEqual([expect.stringMatching(/^Es tu punto de partida/), undefined]);
+  });
   it('cada medida se compara con la suya de un mes antes', () => {
     const tomas = [toma('2026-10-20', { pulso: 80 }), toma('2026-11-24', { pulso: 78, silla: 14 }), toma('2026-12-10', { pulso: 75 }), toma(HOY, { pulso: 72 })];
     expect(deAntes(tomas, 'pulso', HOY)?.fecha).toBe('2026-11-24');
@@ -167,10 +188,13 @@ describe('medirse', () => {
   });
   it('mejor, igual, casi igual y peor', () => {
     expect(compara('pulso', 78, 72)).toEqual({ queda: 'mejor', dice: '6 latidos menos por minuto' });
-    expect([compara('pulso', 72, 78).queda, compara('pulso', 72, 70).queda]).toEqual(['peor', 'casi']);
+    expect([compara('pulso', 72, 78).queda, compara('pulso', 72, 68).queda]).toEqual(['peor', 'casi']);
     expect(compara('silla', 14, 15)).toEqual({ queda: 'casi', dice: '1 vez más en 30 segundos' });
-    expect([compara('silla', 14, 16).queda, compara('plancha', 35, 30).queda]).toEqual(['mejor', 'peor']);
-    expect(compara('cintura', 88, 86.5)).toEqual({ queda: 'mejor', dice: '1,5 centímetros menos' });
+    expect([compara('silla', 14, 16).queda, compara('silla', 14, 17).queda]).toEqual(['casi', 'mejor']);
+    // La plancha, según cuánto aguantaba: cinco segundos no son lo mismo en 20 que en 120.
+    expect([[20, 25], [20, 14], [120, 138], [120, 139]].map(([a, b]) => compara('plancha', a, b).queda)).toEqual(['casi', 'peor', 'casi', 'mejor']);
+    expect(compara('cintura', 88, 85.5)).toEqual({ queda: 'mejor', dice: '2,5 centímetros menos' });
+    expect(compara('cintura', 88, 86).queda).toBe('casi');
     expect(compara('cintura', 88.5, 88.5).dice).toBe('Los mismos 88,5 centímetros');
   });
   it.each([[30, 'un mes'], [21, 'un mes'], [61, 'dos meses'], [100, 'tres meses'], [365, 'un año'], [740, 'dos años']])('después de %i días es hace %s', (dias, dice) => expect(cuantoHace(sumarDias(HOY, -dias), HOY)).toBe(dice));

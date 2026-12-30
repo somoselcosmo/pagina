@@ -1,7 +1,7 @@
 # Salud (0.23.0)
 
 **Está en `main` desde el 27 de diciembre de 2026.** Quedó como el boceto que vi, con los cambios de
-[abajo](#qué-cambió-del-boceto). Se agrega desde la Tienda.
+[abajo](#qué-cambió-del-boceto). El 30 de diciembre se [revisó completa](#la-revisión-0322): lo que se arregló es la 0.32.2.
 
 ## Qué es
 
@@ -14,7 +14,7 @@ cambió. Es solo para mí, y me compara conmigo, no con los demás.
    semana, y ahí corrijo o anoto lo que me faltó.
 3. **Anotar** (la moneda). Escojo qué hice y llevo el cuerpo con el dedo hasta los minutos. Digo qué tan duro fue y qué día.
 4. **Medirme.** Una vez al mes y sin aparatos: me lleva [paso a paso](#cómo-se-toma-cada-medida). Puedo saltarme una,
-   repetirla o hacer solo esa.
+   repetirla o hacer solo esa. Si quedó a medias, dice cuáles me faltan y sigue desde ahí.
 5. **Médico** (arriba a la derecha).
    - **Las citas** se escriben como se dicen: «Odontología el jueves a las 3».
    - **Lo que tomo** se marca con un toque. Me dice cuántas quedan y cuándo se están acabando.
@@ -27,12 +27,29 @@ cambió. Es solo para mí, y me compara conmigo, no con los demás.
 **El estilo:** gris grafito, una letra seria (Archivo) y un cuerpo hecho de líneas, sin cara. Lo único rojo es el corazón. En
 todas partes se compara igual: el trazo delgado y gris es de hace un mes, y el grueso, de hoy.
 
+## La revisión (0.32.2)
+
+Pedí revisar todo Salud: había un error al medirse, y no se entendía qué era la meta de 150.
+
+| Qué estaba mal | Cómo quedó |
+|---|---|
+| **La primera vez, la prueba de la silla cerraba la pantalla** al terminar la cuenta de 3 segundos. Buscaba el dibujo de la vez pasada, y no había. Estaba así desde la 0.22.0 ✅ | Se hacen las cuatro de corrido. Las pruebas no lo vieron porque siempre empezaban con meses de datos: ahora hay una que empieza de cero |
+| **«Meta, 150 min» parecía de latidos.** Salía sin título, al lado de un cuerpo con el corazón rojo y justo encima del pulso | Son **minutos de ejercicio en toda la semana**, lo mínimo que recomienda la OMS 🔎. Ahora la carrera tiene su título, «Tu ejercicio», y dice «Meta de la semana: 150 minutos» |
+| **Los números no decían qué eran** | La primera vez, cada uno se explica: «Son latidos por minuto. En reposo, lo normal en un adulto es de 60 a 100» 🔎. Si el pulso se sale de ahí, dice que lo repita y, si siempre sale así, que lo hable con el médico |
+| **Si la medición quedaba a medias,** decía «te mides otra vez en un mes» | Dice cuáles faltan, con un botón que sigue desde ahí. A quien solo se midió el pulso y la cintura no le pide más: son las que no piden fuerza |
+| **«Mejor» y «peor» salían por diferencias muy pequeñas** | Los [márgenes](#cuándo-dice-que-mejoré) son más anchos |
+| **La palabra «meta» era de tres cosas:** el ejercicio, la comida y los días del plan | La de la comida ahora dice «tu meta de comida» |
+| **En la silla había que tocar «más» muchas veces** | También se corre una regla con el dedo, como en la cintura |
+| Un aviso podía tapar el botón de empezar a medirse | Sale arriba |
+
+Lo que se propone cambiar, quitar o meter va aparte, porque cambia pantallas: primero lo veo.
+
 ## Cómo se toma cada medida
 
 | Medida | Cómo | Qué muestra |
 |---|---|---|
-| **Pulso en reposo** | Descanso 10 minutos, pongo dos dedos en el cuello y toco la pantalla con cada latido, por 30 segundos | Lo normal es de 60 a 100, y en deportistas de 40 a 60 🔎. Con el ejercicio tiende a bajar 🔎 |
-| **Pararme de una silla** | Las veces que me paro en 30 segundos. Las manos van cruzadas en los hombros: cuento en voz alta y el celular suena al final | Fuerza y aguante de las piernas. La prueba es del CDC de Estados Unidos, que la usa con personas mayores 🔎 |
+| **Pulso en reposo** | Al despertar, sin salir de la cama 🔎. A otra hora, descanso 10 minutos. Pongo dos dedos en el cuello y toco la pantalla con cada latido, por 30 segundos | Lo normal es de 60 a 100, y en deportistas de 40 a 60 🔎. Con el ejercicio tiende a bajar 🔎 |
+| **Pararme de una silla** | Las veces que me paro en 30 segundos. Los pies van en el piso, la espalda recta y las manos cruzadas en los hombros. Cuento en voz alta y el celular suena al final: si ya iba de la mitad para arriba, esa cuenta 🔎 | Fuerza y aguante de las piernas. La prueba es del CDC de Estados Unidos, que la usa con personas mayores 🔎 |
 | **Aguantar en plancha** | El celular va en el piso, y lo toco cuando paro. Avisa cuando paso lo de hace un mes | Cuánto aguantan el abdomen y la espalda. Un estudio con 84 adultos la encontró confiable 🔎 |
 | **Cintura** | Con un metro, justo encima del hueso de la cadera y después de botar el aire 🔎 | Puede cambiar aunque el peso siga igual ❓ |
 
@@ -44,14 +61,15 @@ todas partes se compara igual: el trazo delgado y gris es de hace un mes, y el g
 
 ### Cuándo dice que mejoré
 
-Medir a mano no es exacto, y una diferencia pequeña no quiere decir nada. Estos márgenes son de Claude 🧮:
+Medir a mano no es exacto, y el cuerpo cambia de un día a otro. Una diferencia pequeña no quiere decir nada. Estos márgenes son
+de Claude 🧮, y en la 0.32.2 se hicieron más anchos:
 
-| Medida | Es «casi igual» si cambió hasta |
-|---|---|
-| Pulso | 2 latidos |
-| Silla | 1 vez |
-| Plancha | 3 segundos |
-| Cintura | 1 centímetro |
+| Medida | Es «casi igual» si cambió hasta | Por qué |
+|---|---|---|
+| Pulso | 4 latidos | En 92.457 adultos, una de cada cinco personas tuvo una semana en la que cambió 10 o más 🔎 |
+| Silla | 2 veces | En un estudio, menos de 2,5 no se distingue del error, y a la segunda sale mejor solo por haber ensayado 🔎 |
+| Plancha | El 15 %, y por lo menos 5 segundos | En un estudio con otra forma de plancha, el error fue de unos 13 segundos 🔎 |
+| Cintura | 2 centímetros | Al medirse uno mismo, el error va de 0,2 a 1,9 🔎 |
 
 - **Si empeoré, lo dice:** «En una sí, en dos no», o «Esta vez no».
 - **Solo compara lo que medí las dos veces,** cada una con la suya más cercana a un mes antes. Tienen que haber pasado 20 días,
@@ -79,7 +97,7 @@ equivocaba en un 27 % 🔎.
    contesta en Moverme.
 3. **La meta la cambio yo,** con un toque. Si toco «Dejarla», no vuelve a preguntar en cuatro semanas.
 4. **No anotar no es lo mismo que no moverse.** Si una semana está vacía, primero pregunta cuál de las dos fue.
-5. El mismo día lo reconoce, en Moverme: «Hoy te moviste 45 minutos. Ya está en tu meta».
+5. El mismo día lo reconoce, en Moverme: «Hoy te moviste 45 minutos. Tu meta de comida ya cuenta con eso».
 6. No toca la meta si la puse a mano, ni si dije «Todos los días y trabajo físico», porque ahí también cuenta mi trabajo.
 7. Los mínimos de Avocado siguen: 1.200 kcal para mujeres y 1.500 para hombres. Por dentro, Avocado no cambió.
 
@@ -174,6 +192,8 @@ A Avocado por dentro no se le cambió nada.
 3. ¿La respuesta de «Cómo voy» se siente justa?
 4. Con una cita de verdad: ¿entendió cómo la escribí? ¿La hoja le sirve al médico?
 5. ¿Compartir e imprimir la hoja abren lo que espero?
+6. Lo de la 0.32.2: ¿las cuatro medidas se hacen de corrido, sin que se cierre? ¿Se entiende qué es la meta y qué quiere decir
+   cada número?
 
 ## Cómo se escogió la idea
 
@@ -193,6 +213,9 @@ A Avocado por dentro no se le cambió nada.
 - El 123: [Decreto 4366 de 2006, Función Pública](https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=22391) y [la CRC, sobre dónde funciona](https://www.crcom.gov.co/es/noticias/comunicado-prensa/crc-recuerda-las-medidas-para-garantizar-las-comunicaciones-durante)
 - La cruz roja: [Ley 875 de 2004, Senado](http://www.secretariasenado.gov.co/senado/basedoc/ley_0875_2004.html)
 - El pulso en reposo: [MedlinePlus](https://medlineplus.gov/spanish/ency/article/003399.htm), y [cómo lo baja el ejercicio](https://pubmed.ncbi.nlm.nih.gov/30513777/), un estudio de 2018
+- El pulso, al despertar: [Asociación Americana del Corazón](https://www.heart.org/en/health-topics/high-blood-pressure/the-facts-about-high-blood-pressure/all-about-heart-rate-pulse) y [Mayo Clinic](https://www.mayoclinic.org/healthy-lifestyle/fitness/expert-answers/heart-rate/faq-20057979)
+- Cuánto cambia cada medida sin que pase nada: [el pulso](https://pmc.ncbi.nlm.nih.gov/articles/PMC7001906/) (Quer y otros, 2020), [la silla](https://pubmed.ncbi.nlm.nih.gov/35592902/), [la plancha](https://scholarsarchive.byu.edu/etd/1845) y [la cintura](https://pmc.ncbi.nlm.nih.gov/articles/PMC4855335)
+- Las del 30 de diciembre se leyeron en los extractos del buscador: desde donde trabaja Claude no se podían abrir esas páginas
 - Cómo se toma el pulso: [Mayo Clinic](https://www.mayoclinic.org/es/healthy-lifestyle/adult-health/in-depth/how-to-take-pulse/art-20482581)
 - La prueba de la silla: [CDC](https://www.cdc.gov/steadi/media/pdfs/STEADI-Assessment-30Sec-508.pdf)
 - La plancha: [un estudio de 2025](https://www.mdpi.com/2076-3417/15/5/2722) con 84 adultos de 18 a 62 años

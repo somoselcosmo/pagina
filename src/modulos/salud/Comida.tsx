@@ -39,7 +39,7 @@ export default function Comida() {
       <h3>Tu comida lo tiene en cuenta</h3>
       {min > 0 && de.hasta > 0 && (
         <p>
-          Hoy te moviste {min} {min === 1 ? 'minuto' : 'minutos'}. Ya está en tu meta.
+          Hoy te moviste {min} {min === 1 ? 'minuto' : 'minutos'}. Tu meta de comida ya cuenta con eso.
         </p>
       )}
       {vacia ? (
@@ -64,7 +64,7 @@ export default function Comida() {
         <OtraMeta otra={otra} dijiste="En Alimentación dijiste" alContestar={contestar} />
       ) : (
         <p>
-          Tu meta es de {conPuntos(de.kcal)} kcal y cuenta con que {loQueDijo(de, 'te mueves', 'no haces ejercicio')}. {semanas.length < 4 ? 'Con cuatro semanas anotadas te digo si toca cambiarla.' : 'Si eso cambia, aquí te aviso.'}
+          Tu meta de comida es de {conPuntos(de.kcal)} kcal y cuenta con que {loQueDijo(de, 'te mueves', 'no haces ejercicio')}. {semanas.length < 4 ? 'Con cuatro semanas anotadas te digo si toca cambiarla.' : 'Si eso cambia, aquí te aviso.'}
         </p>
       )}
     </section>

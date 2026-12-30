@@ -15,6 +15,23 @@ const grande = (p) => p.locator('.contenido .sa-respuesta');
 const suCelda = (p, de = 'salud') => celda(p, de);
 const cuanto = (p) => p.locator('.hoja .sa-masmenos b');
 const encima = (p) => p.locator('.sa-encima');
+const cuantas = async (p) => Number(await texto(encima(p).locator('.sa-masmenos b')));
+/** Toca la pantalla con doce latidos, uno cada 0,84 segundos. El reloj solo anda lo que se le diga: si no, un computador ocupado cuenta menos. */
+async function tocarLatidos(p) {
+  const pantalla = p.locator('.sa-toque');
+  await p.clock.pauseAt(await p.evaluate(() => Date.now() + 50));
+  for (let i = 0; i < 12; i++) {
+    await pantalla.tap();
+    await p.clock.fastForward(840);
+  }
+  await p.clock.fastForward('00:25');
+  await p.clock.resume();
+}
+/** Espera la cuenta para empezar, y después lo que se diga. */
+async function correElReloj(p, cuenta, despues) {
+  for (let i = 0; i <= cuenta; i++) await p.clock.fastForward(1000);
+  await p.clock.fastForward(despues);
+}
 
 prueba('la primera vez: se descarga, se anota lo de hoy y sale en Inicio', enFecha(SABADO), async ({ p, descargar, tocar, aviso, sinHoja }) => {
   await descargar('Salud');
@@ -168,31 +185,21 @@ prueba('las cuatro medidas, una por una, y con ellas cambia la respuesta', { sal
   await tocar('Ya descansé, empecemos');
   await p.getByRole('heading', { name: 'Pulso en reposo' }).waitFor();
   await tocar('Empezar los 30 segundos');
-  const pantalla = p.locator('.sa-toque');
-  // El reloj solo anda lo que se le diga: si no, un computador ocupado cuenta menos latidos.
-  await p.clock.pauseAt(await p.evaluate(() => Date.now() + 50));
-  for (let i = 0; i < 12; i++) {
-    await pantalla.tap();
-    await p.clock.fastForward(840);
-  }
-  await p.clock.fastForward('00:25');
-  await p.clock.resume();
-  const latidos = Number(await texto(encima(p).locator('.sa-masmenos b')));
+  await tocarLatidos(p);
+  const latidos = await cuantas(p);
   cierto(latidos > 55 && latidos < 75, `contó ${latidos} latidos por minuto`);
   await tocar('Guardar y seguir');
   await p.getByRole('heading', { name: 'Pararme de una silla' }).waitFor();
   await tocar('Empezar los 30 segundos');
-  for (let i = 0; i < 4; i++) await p.clock.fastForward(1000);
-  await p.clock.fastForward('00:31');
+  await correElReloj(p, 3, '00:31');
   await dice(encima(p).locator('.sa-otra'), '¿Cuántas veces te paraste?');
   await tocar('Sumar 1 vez');
   await tocar('Guardar y seguir');
   await p.getByRole('heading', { name: 'Aguantar en plancha' }).waitFor();
   await tocar('Empezar');
-  for (let i = 0; i < 6; i++) await p.clock.fastForward(1000);
-  await p.clock.fastForward('00:58');
+  await correElReloj(p, 5, '00:58');
   await tocar('Toca aquí cuando pares');
-  const aguanto = Number(await texto(encima(p).locator('.sa-masmenos b')));
+  const aguanto = await cuantas(p);
   cierto(aguanto >= 57 && aguanto <= 62, `aguantó ${aguanto} segundos`);
   await tocar('Guardar y seguir');
   await p.getByRole('heading', { name: 'Cintura' }).waitFor();
@@ -206,6 +213,54 @@ prueba('las cuatro medidas, una por una, y con ellas cambia la respuesta', { sal
   await boton('Deshacer').tap();
   await p.locator('.sa-toca').waitFor();
   igual((await suyo(p)).tomas.length, lleno.tomas.length - 1);
+});
+
+prueba('la primera vez se miden las cuatro, sin nada de antes. Si queda a medias, dice qué falta y sigue desde ahí', { salud: { ...lleno, movs: [], tomas: [] }, antesDeAbrir: (p) => p.clock.install({ time: new Date(`${SABADO}T07:00:00-05:00`) }) }, async ({ p, tocar, aviso }) => {
+  const significa = encima(p).locator('.sa-masmenos ~ .sa-como');
+  await tocar('Abrir Salud');
+  // La meta es de ejercicio: que no se confunda con los latidos.
+  await dice(p.locator('.contenido .sa-titulo').first(), 'Tu ejercicio Meta de la semana: 150 minutos. Son unos 30 minutos, cinco días. Caminar también cuenta.');
+  await tocar('Medirme por primera vez');
+  await tocar('Ya descansé, empecemos');
+  await tocar('Empezar los 30 segundos');
+  await tocarLatidos(p);
+  await dice(significa, 'Son latidos por minuto. En reposo, lo normal en un adulto es de 60 a 100.');
+  for (let i = 0; i < 31; i++) await tocar('Sumar 1 latido por minuto');
+  await dice(significa, /Si siempre te sale así, háblalo con el médico\.$/);
+  for (let i = 0; i < 31; i++) await tocar('Quitar 1 latido por minuto');
+  await tocar('Guardar y seguir');
+  await tocar('Empezar los 30 segundos');
+  await correElReloj(p, 3, '00:09');
+  cierto(await p.locator('.sa-en-vivo svg').isVisible(), 'no se ve correr el tiempo de la silla');
+  await tocar('Salir. Lo que ya mediste queda guardado');
+  await aviso('Quedaron tus medidas de hoy');
+  await dice(p.locator('.sa-medida-dice'), 'Pulso en reposo Latidos por minuto');
+  await dice(p.locator('.sa-lo-que-falta p'), 'Te faltan la silla, la plancha y la cintura.');
+  await ir(p, 'Medirme');
+  await dice(grande(p), 'La silla, la plancha y la cintura');
+  await tocar('Medir lo que falta');
+  // Sin el pulso no hay que descansar.
+  await dice(encima(p).locator('.sa-ojo'), /^Si el médico te pidió no hacer esfuerzo, haz solo la cintura\. Para .* Ten a la mano una silla sin brazos, contra la pared, y un metro\.$/);
+  await tocar('Empecemos');
+  await tocar('Empezar los 30 segundos');
+  await correElReloj(p, 3, '00:31');
+  // De 14 a 22 no se llega de a uno: se corre la regla.
+  const regla = await encima(p).getByRole('slider', { name: 'Las veces que te paraste' }).boundingBox();
+  await arrastrar(p, [regla.x + 260, regla.y + 30], [regla.x + 260 - 8 * 15, regla.y + 32]);
+  await p.waitForFunction(() => document.querySelector('.sa-encima .sa-masmenos b').textContent !== '14');
+  const veces = await cuantas(p);
+  cierto(veces >= 20 && veces <= 22, `la regla quedó en ${veces}`);
+  await dice(significa, /^Es tu punto de partida/);
+  await tocar('Guardar y seguir');
+  await tocar('Empezar');
+  await correElReloj(p, 5, '00:20');
+  await tocar('Toca aquí cuando pares');
+  await tocar('Guardar y seguir');
+  await tocar('Guardar');
+  await dice(grande(p), 'En un mes te cuento');
+  const [t, ...mas] = (await suyo(p)).tomas;
+  igual([Object.keys(t).sort(), t.silla, mas.length], [['cintura', 'fecha', 'id', 'plancha', 'pulso', 'silla'], veces, 0]);
+  igual(await p.locator('.sa-lo-que-falta').count(), 0);
 });
 
 prueba('si se sale a la mitad, lo que ya se midió queda; y si no se midió nada, no pasa nada', { ...DE_HOY, salud: { ...lleno, tomas: lleno.tomas.slice(0, -1) } }, async ({ p, tocar, aviso, atras }) => {
@@ -248,7 +303,7 @@ prueba('la meta de la semana se cambia, y se ve en la carrera y en Inicio', DE_H
   await tocar('Guardar');
   await aviso('Tu meta quedó en 200 minutos');
   await sinHoja();
-  await dice(p.locator('.contenido > .sa-bajo').first(), 'Esta semana. Te faltan 10 para la meta. Cambiar la meta');
+  await dice(p.locator('.contenido > .sa-bajo').first(), 'de ejercicio esta semana. Te faltan 10 para la meta. Cambiar la meta');
   await tocar('Volver');
   await dice(suCelda(p), 'Salud 190 min');
 });
@@ -274,10 +329,10 @@ prueba('Alimentación tiene en cuenta los días que de verdad me moví: Inicio l
   const noCuadra = paraHoy(p, 'Tu meta de comida');
   await dice(noCuadra, 'Tu meta de comida ya no cuadra Te mueves más de lo que dijiste Ver');
   await tocar('Ver: Tu meta de comida ya no cuadra');
-  await dice(p.locator('.sa-comida'), /^Tu comida lo tiene en cuenta Hoy te moviste 40 minutos\. Ya está en tu meta\. En Alimentación dijiste que te movías 1 o 2 días por semana\. .*2, 3, 4 y 4/);
+  await dice(p.locator('.sa-comida'), /^Tu comida lo tiene en cuenta Hoy te moviste 40 minutos\. Tu meta de comida ya cuenta con eso\. En Alimentación dijiste que te movías 1 o 2 días por semana\. .*2, 3, 4 y 4/);
   await tocar('Subir mi meta a 2.062 kcal');
   await aviso('Tu meta de comida subió a 2.062 kcal');
-  await dice(p.locator('.sa-comida'), /Hoy te moviste 40 minutos\. Ya está en tu meta\./);
+  await dice(p.locator('.sa-comida'), /Hoy te moviste 40 minutos\. Tu meta de comida ya cuenta con eso\./);
   igual(await suya(), ['moderado', SABADO]);
   await tocar('Deshacer');
   await boton('Subir mi meta a 2.062 kcal').waitFor();
@@ -285,7 +340,7 @@ prueba('Alimentación tiene en cuenta los días que de verdad me moví: Inicio l
   // Si contesta que la deja, no vuelve a preguntar por un tiempo.
   await tocar('Dejarla en 1.829');
   await aviso('Tu meta de comida sigue en 1.829 kcal');
-  await dice(p.locator('.sa-comida'), /Tu meta es de 1\.829 kcal y cuenta con que te mueves 1 o 2 días por semana\. Si eso cambia, aquí te aviso\.$/);
+  await dice(p.locator('.sa-comida'), /Tu meta de comida es de 1\.829 kcal y cuenta con que te mueves 1 o 2 días por semana\. Si eso cambia, aquí te aviso\.$/);
   igual(await suya(), ['ligero', SABADO]);
   await tocar('Volver');
   await suCelda(p).waitFor();

@@ -144,6 +144,20 @@ export function parDe(tomas: readonly Toma[], id: Id): Par | undefined {
 }
 export const lasMedidas = (tomas: readonly Toma[]): Par[] => IDS.flatMap((id) => parDe(tomas, id) ?? []);
 
+/** Las que no piden fuerza: hay a quien el médico solo le deja estas. */
+export const SUAVES: readonly Id[] = ['pulso', 'cintura'];
+/** Lo que se midió en una misma vez, aunque fuera en varios días: hasta esa fecha, y desde donde ya sería otra. */
+const deEsaVez = (tomas: readonly Toma[], fecha: string) => IDS.filter((id) => tomas.some((t) => t[id] && t.fecha <= fecha && diasEntre(t.fecha, fecha) < MINIMO));
+/** Lo que falta para terminar esta vez: lo que se midió la otra o, si es la primera, las cuatro. */
+export function porMedir(tomas: readonly Toma[], hoy: string): Id[] {
+  const ultima = tomas.at(-1);
+  if (!ultima || diasEntre(ultima.fecha, hoy) >= MINIMO) return [];
+  const [hechas, otra] = [deEsaVez(tomas, ultima.fecha), tomas.findLast((t) => diasEntre(t.fecha, ultima.fecha) >= MINIMO)];
+  if (otra) return deEsaVez(tomas, otra.fecha).filter((id) => !hechas.includes(id));
+  // Con esas dos, la primera vez ya está completa: escogió no hacer fuerza.
+  return hechas.join() === SUAVES.join() ? [] : IDS.filter((id) => !hechas.includes(id));
+}
+
 const NUMEROS = ['cero', 'un', 'dos', 'tres', 'cuatro', 'cinco', 'seis', 'siete', 'ocho', 'nueve', 'diez', 'once'];
 /** 'un mes', 'dos meses', 'un año' */
 export function cuantoHace(desde: string, hasta: string): string {
@@ -165,8 +179,8 @@ export interface Cambio {
   queda: Quedo;
   dice: string;
 }
-/** Una diferencia de esto o menos no cuenta como cambio: medir a mano no es tan exacto. Son cálculo propio (notas/28-salud.md). */
-const CASI: Record<Id, number> = { pulso: 2, silla: 1, plancha: 3, cintura: 1 };
+/** Una diferencia de esto o menos no cuenta como cambio: medir a mano no es tan exacto, y el cuerpo cambia de un día a otro. Son cálculo propio (notas/28-salud.md). */
+const CASI: Record<Id, (antes: number) => number> = { pulso: () => 4, silla: () => 2, plancha: (antes) => Math.max(5, antes * 0.15), cintura: () => 2 };
 const UNIDAD: Record<Id, (n: number, mas: string) => string> = {
   pulso: (n, mas) => `${cifra(n)} ${n === 1 ? 'latido' : 'latidos'} ${mas} por minuto`,
   silla: (n, mas) => `${cifra(n)} ${n === 1 ? 'vez' : 'veces'} ${mas} en 30 segundos`,
@@ -177,7 +191,7 @@ export function compara(id: Id, antes: number, ahora: number): Cambio {
   const d = Math.round((ahora - antes) * 10) / 10;
   if (!d) return { queda: 'igual', dice: { pulso: `Los mismos ${ahora} latidos por minuto`, silla: ahora === 1 ? 'La misma vez' : `Las mismas ${ahora} veces`, plancha: ahora === 1 ? 'El mismo segundo' : `Los mismos ${cifra(ahora)} segundos`, cintura: `Los mismos ${cifra(ahora)} centímetros` }[id] };
   const dice = UNIDAD[id](Math.abs(d), d > 0 ? 'más' : 'menos');
-  if (Math.abs(d) <= CASI[id]) return { queda: 'casi', dice };
+  if (Math.abs(d) <= CASI[id](antes)) return { queda: 'casi', dice };
   return { queda: d > 0 === (id === 'silla' || id === 'plancha') ? 'mejor' : 'peor', dice };
 }
 
@@ -191,7 +205,7 @@ export function pulsoDe(toques: readonly number[]): number | undefined {
 }
 
 const N = ['cero', 'una', 'dos', 'tres', 'cuatro'];
-const SOLA: Record<Id, string> = { pulso: 'el pulso', silla: 'la silla', plancha: 'la plancha', cintura: 'la cintura' };
+export const SOLA: Record<Id, string> = { pulso: 'el pulso', silla: 'la silla', plancha: 'la plancha', cintura: 'la cintura' };
 
 export interface Respuesta {
   /** En dos renglones */

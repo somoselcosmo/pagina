@@ -1,15 +1,18 @@
 /* La medición guiada, un paso a la vez. Cada medida se guarda al terminarla: si se sale a la mitad, lo que ya se midió queda. */
 import { useEffect, useRef, useState } from 'react';
+import { enLista } from '../../../base/formato';
 import Icono from '../../../piezas/Icono';
 import { medir } from '../cambios';
 import { useSalud } from '../contexto';
-import { cuantoHace, deAntes, parDe } from '../cuentas';
+import { cuantoHace, deAntes, parDe, SOLA, SUAVES } from '../cuentas';
 import { Encima, Grande } from '../piezas';
 import type { Id } from '../tipos';
-import Paso from './Paso';
+import Paso, { Cuidado } from './Paso';
 import { callar } from './senal';
 
 const LISTO = 'Quedaron tus medidas de hoy';
+/** 'el pulso y la cintura' */
+const lasQue = (l: readonly Id[]) => enLista(l.map((x) => SOLA[x]));
 
 export default function Medicion({ ids }: { ids: Id[] }) {
   const { datos, hoy, tapar, ir, cambiar } = useSalud();
@@ -37,6 +40,11 @@ export default function Medicion({ ids }: { ids: Id[] }) {
     else setPaso(paso + 1);
   };
   const antes = id && deAntes(datos.tomas, id, hoy);
+  // Si faltaban unas, solo se habla de esas.
+  const con = (x: Id) => lista.includes(x);
+  const suaves = lista.filter((x) => SUAVES.includes(x));
+  const conFuerza = suaves.length < lista.length;
+  const aLaMano = [con('silla') && 'una silla sin brazos, contra la pared', con('cintura') && 'un metro'].filter(Boolean).join(', y ');
   return (
     <Encima titulo="Medirme" alSalir={salir}>
       <header className="cabeza">
@@ -59,34 +67,44 @@ export default function Medicion({ ids }: { ids: Id[] }) {
           <div className="sa-paso">
             <Grande en={['Antes de', 'empezar']} />
             <ul className="sa-ojo">
-              <li>
-                <b>Si el médico te pidió no hacer esfuerzo,</b> haz solo el pulso y la cintura.
-              </li>
-              <li>
-                <b>Para</b> si algo te duele, te mareas o te falta el aire.
-              </li>
-              <li>
-                <b>Ten a la mano</b> una silla sin brazos, contra la pared, y un metro.
-              </li>
-              <li>
-                <b>Descansa 10 minutos</b> en la silla. El pulso va primero, por eso.
-              </li>
+              {conFuerza && (
+                <>
+                  <li>
+                    <b>Si el médico te pidió no hacer esfuerzo,</b> {suaves.length ? `haz solo ${lasQue(suaves)}` : 'estas no las hagas'}.
+                  </li>
+                  <li>
+                    <Cuidado />
+                  </li>
+                </>
+              )}
+              {aLaMano && (
+                <li>
+                  <b>Ten a la mano</b> {aLaMano}.
+                </li>
+              )}
+              {con('pulso') && (
+                <li>
+                  <b>Descansa 10 minutos</b> en la silla. El pulso va primero, por eso.
+                </li>
+              )}
             </ul>
           </div>
           <footer className="sa-botones">
             <button type="button" className="boton" onClick={() => setPaso(0)}>
-              Ya descansé, empecemos
+              {con('pulso') ? 'Ya descansé, empecemos' : 'Empecemos'}
             </button>
-            <button
-              type="button"
-              className="boton boton-suave"
-              onClick={() => {
-                setLista(['pulso', 'cintura']);
-                setPaso(0);
-              }}
-            >
-              Solo pulso y cintura
-            </button>
+            {conFuerza && suaves.length > 0 && (
+              <button
+                type="button"
+                className="boton boton-suave"
+                onClick={() => {
+                  setLista(suaves);
+                  setPaso(0);
+                }}
+              >
+                Solo {lasQue(suaves)}
+              </button>
+            )}
           </footer>
         </>
       ) : (
@@ -95,6 +113,7 @@ export default function Medicion({ ids }: { ids: Id[] }) {
           id={id}
           antes={antes && { n: antes[id]!, hace: cuantoHace(antes.fecha, hoy) }}
           ultimo={parDe(datos.tomas, id)?.ahora}
+          sola={ids.length === 1}
           dice={esLaUltima ? 'Guardar' : 'Guardar y seguir'}
           alSeguir={guardar}
         />

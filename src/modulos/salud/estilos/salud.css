@@ -283,6 +283,10 @@
   font-weight: 500;
 }
 
+.sa-medida-dice > span:last-child {
+  grid-column: 1 / -1;
+}
+
 .sa-trazos {
   display: block;
   width: 100%;
@@ -405,6 +409,11 @@
   display: grid;
   gap: 8px;
   margin-top: 22px;
+}
+
+.sa-lo-que-falta {
+  display: grid;
+  gap: 12px;
 }
 
 .sa-toca {

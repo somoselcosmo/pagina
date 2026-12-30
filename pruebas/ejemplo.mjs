@@ -382,7 +382,9 @@ const EN_LA_CASA = [
 /** Lo que Casa guarda. Con `alDia` no hay nada que ya toque; `cosas` deja solo esas. Nadie de aquí existe, ni sus teléfonos. */
 export function ejemploCasa(hoy, { alDia = false, cosas } = {}) {
   const tareas = EN_LA_CASA.filter(([cosa]) => !cosas || cosas.includes(cosa)).map(([cosa, nombre, cada, faltan, quien, costo]) => {
-    const toca = correr(hoy, alDia && faltan < 1 ? cada * 30 - 2 : faltan);
+    let toca = correr(hoy, alDia && faltan < 1 ? cada * 30 - 2 : faltan);
+    // Tres meses después del 30 de septiembre es el 30 de diciembre: a un 31 no se llega, y le toca al otro día.
+    if (otroMes(otroMes(toca, -cada), cada) !== toca) toca = correr(toca, 1);
     const [una, otra] = [otroMes(toca, -cada), otroMes(toca, -2 * cada)];
     const vez = (id, fecha, costo) => ({ id: `ve-${cosa}-${id}`, fecha, quien, costo });
     return { id: `ta-${cosa}`, cosa, nombre, cada, desde: otra, veces: [vez(1, otra, Math.round((costo * 0.9) / 1000) * 1000), vez(2, una, costo)] };

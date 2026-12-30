@@ -2,14 +2,14 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useSinApagarse } from '../../../base/despierta';
 import { conMetro, conPulso, laSilla, plancha, silla, type Actividad } from '../actividades';
-import { compara } from '../cuentas';
+import { compara, SUAVES } from '../cuentas';
 import { Quieto } from '../Dibujo';
 import Escena from '../Escena';
 import { Queda, Trazos } from '../Medida';
-import Metro from '../Metro';
+import Metro, { parteDe, tieneRegla } from '../Metro';
 import { MasMenos } from '../piezas';
 import { POSE } from '../poses';
-import { MEDIDA } from '../textos';
+import { MEDIDA, queQuiereDecir } from '../textos';
 import { TOPE, type Id } from '../tipos';
 import { Aguante, CuentaAtras, DURA, Latidos, Silla, type Antes } from './enVivo';
 import { avisa } from './senal';
@@ -26,6 +26,12 @@ const CUADRO: Record<Id, { parte: number; tope: number; cielo: number; en: numbe
   plancha: { parte: 0.46, tope: 270, cielo: 0.42, en: 0.5 },
   cintura: { parte: 0.265, tope: 190, cielo: 1, en: 0.5 },
 };
+/** Lo que hay que saber antes de una que pide fuerza. */
+export const Cuidado = () => (
+  <>
+    <b>Para</b> si algo te duele, te mareas o te falta el aire.
+  </>
+);
 /** De 0 a 1 y de vuelta. */
 const vaiven = (t: number, dura: number) => (1 - Math.cos((2 * Math.PI * t) / dura)) / 2;
 
@@ -34,11 +40,13 @@ interface Props {
   antes?: Antes;
   /** El último número que se anotó: de ahí se empieza a corregir */
   ultimo?: number;
+  /** Se mide solo esta: nadie avisó antes de empezar */
+  sola: boolean;
   /** Lo que dice el botón de guardar */
   dice: string;
   alSeguir: (n: number) => void;
 }
-export default function Paso({ id, antes, ultimo, dice, alSeguir }: Props) {
+export default function Paso({ id, antes, ultimo, sola, dice, alSeguir }: Props) {
   const m = MEDIDA[id];
   const [fase, setFase] = useState<Fase>(id === 'cintura' ? 'queda' : 'lee');
   const [n, setN] = useState(ultimo ?? EMPIEZA[id]);
@@ -77,6 +85,7 @@ export default function Paso({ id, antes, ultimo, dice, alSeguir }: Props) {
     pasaA(id === 'pulso' ? 'corre' : 'cuenta');
   };
   const cambio = antes && compara(id, antes.n, n);
+  const quiereDecir = queQuiereDecir(id, n, !antes);
   const { parte, tope, cielo, en } = CUADRO[id];
   const alto = Math.min((window.innerHeight - LO_FIJO) * parte, tope);
   return (
@@ -100,6 +109,11 @@ export default function Paso({ id, antes, ultimo, dice, alSeguir }: Props) {
               </p>
             )}
             <ol className="sa-ojo">
+              {sola && !SUAVES.includes(id) && (
+                <li>
+                  <Cuidado /> Si el médico te pidió no hacer esfuerzo, esta no la hagas.
+                </li>
+              )}
               {m.como.map((c) => (
                 <li key={c}>{c}</li>
               ))}
@@ -114,8 +128,9 @@ export default function Paso({ id, antes, ultimo, dice, alSeguir }: Props) {
           <>
             {id === 'cintura' && <p className="sa-como">{m.como.join(' ')}</p>}
             {id === 'silla' && <p className="sa-como sa-otra">¿Cuántas veces te paraste?</p>}
-            <MasMenos n={n} de={m.unidad} que={m.toque} paso={id === 'cintura' ? 0.5 : 1} min={TOPE[id][0]} max={TOPE[id][1]} alCambiar={setN} />
-            {id === 'cintura' && <Metro n={n} alCambiar={setN} />}
+            <MasMenos n={n} de={m.unidad} que={m.toque} paso={parteDe(id)} min={TOPE[id][0]} max={TOPE[id][1]} alCambiar={setN} />
+            {tieneRegla(id) && <Metro id={id} n={n} alCambiar={setN} />}
+            {quiereDecir && <p className="sa-como">{quiereDecir}</p>}
             {cambio && (
               <div className="sa-medida" data-corre>
                 <span className="sa-medida-dice">

@@ -8,8 +8,10 @@ import { borde, curva, figura, type Figura, type Parte } from './figura';
 export function useCaja(ref: RefObject<HTMLElement | null>): [w: number, h: number] {
   const [[w, h], setCaja] = useState([0, 0]);
   useLayoutEffect(() => {
+    // Puede no estar: es mejor quedarse sin un dibujo que sin la pantalla.
+    if (!ref.current) return;
     const mira = new ResizeObserver(([e]) => setCaja([Math.round(e.contentRect.width), Math.round(e.contentRect.height)]));
-    mira.observe(ref.current!);
+    mira.observe(ref.current);
     return () => mira.disconnect();
   }, [ref]);
   return [w, h];

@@ -36,12 +36,9 @@ export default function Carrera({ antes, ahora, meta }: Props) {
     const pisoB = antes ? pisoA + grande * 1.06 + 30 : ARRIBA + grande * 1.06 + 12;
     const x0 = grande * 0.27 + 6;
     const porMinuto = (w - x0 - grande * 0.43) / Math.max(minutos(ahora), minutos(antes?.dias ?? []), meta * 1.15);
-    const raya = x0 + meta * porMinuto;
     return {
       h: pisoB + 27,
-      meta: raya,
-      // Centrado en la raya, sin salirse de la pantalla.
-      rotulo: Math.min(w - 54, Math.max(54, raya)),
+      meta: x0 + meta * porMinuto,
       antes: antes && camino(antes.dias, { alto: chico, piso: pisoA, x0, porMinuto, cada: chico * 0.075 }),
       ahora: camino(ahora, { alto: grande, piso: pisoB, x0, porMinuto, sigue: true, cada: grande * 0.05 }),
     };
@@ -97,8 +94,8 @@ export default function Carrera({ antes, ahora, meta }: Props) {
           <path className="piso fuerte" d={`M0 ${plan.ahora.piso + 0.5}H${w}`} />
           <g className="meta">
             <path d={`M${plan.meta} ${ARRIBA}V${plan.ahora.piso}`} />
-            <text x={plan.rotulo} y={ARRIBA - 5} textAnchor="middle">
-              {`meta, ${cifra(meta)} min`}
+            <text x={plan.meta} y={ARRIBA - 5} textAnchor="middle">
+              meta
             </text>
           </g>
           {plan.antes && (
@@ -123,7 +120,7 @@ export default function Carrera({ antes, ahora, meta }: Props) {
           <path className="sa-rastro" d={plan.ahora.corazon} clipPath={`url(#${hasta})`} />
           <CuerpoVivo ref={yo} className="yo" alto={plan.ahora.alto} />
           <text className="dice yo" x="16" y={plan.ahora.piso + 20}>
-            Esta semana, <tspan ref={minYo} className="cifra" /> min
+            Esta semana, <tspan ref={minYo} className="cifra" /> minutos
           </text>
         </svg>
       )}
