@@ -5,6 +5,8 @@ import { ejemploAnimo, marcaDe } from '../ejemplo.mjs';
 import { arrastrar, celda, cierto, correr, dice, enFecha, guardado, HOY, igual, prueba, texto } from './ayuda.mjs';
 
 const VIERNES = '2026-12-25';
+/** Las preguntas del diario, tal como están en el código: aquí no se puede importar ese archivo. */
+const PREGUNTAS = Object.fromEntries([...(await readFile(new URL('../../src/modulos/animo/delDiario.ts', import.meta.url), 'utf8')).matchAll(/^  (normal|duro): \[\n([\s\S]*?)\n  \],$/gm)].map(([, cual, l]) => [cual, l.split('\n').map((x) => x.trim().slice(1, -2))]));
 /** Solo lo de hoy, en ese orden. */
 const soloHoy = (...climas) => ejemploAnimo(HOY, { hace: 0, deHoy: climas });
 const con = (...marcas) => ({ version: 1, marcas, cosas: [], cortina: false });
@@ -563,17 +565,21 @@ prueba('el diario: una frase pasa al paraguas solo si se escoge', { ...enFecha(V
 });
 
 prueba('el diario: la pregunta se queda con su respuesta, y en un día duro son otras', { ...enFecha(VIERNES), ancho: 320, alto: 568, tema: 'dark', animo: con(marcaDe('a', '2026-12-24', 'tormenta')) }, async ({ p, tocar, atras }) => {
-  const [mar, quien, distinto] = ['¿Qué quieres recordar de este día dentro de un año?', '¿Con quién hablaste, y de qué?', '¿Qué salió distinto a lo que esperabas?'];
+  // Salen al azar: se lee cuál tocó.
+  const cual = () => texto(p.locator('.ad-pregunta').last());
   const foto = (n) => process.env.FOTOS && p.waitForTimeout(400).then(() => p.screenshot({ path: `${process.env.FOTOS}/${n}.png` }));
   const activo = () => p.evaluate(() => document.activeElement.getAttribute('aria-label'));
   await tocar('Abrir Ánimo');
   await tocar('Diario');
   await tocar('Dame una pregunta');
-  await dice(p.locator('.ad-pregunta'), mar);
-  igual(await activo(), mar, 'no quedó listo para escribir');
+  const primera = await cual();
+  cierto(PREGUNTAS.normal.includes(primera), `no es de un día normal: ${primera}`);
+  igual(await activo(), primera, 'no quedó listo para escribir');
   // Sin contestar, se cambia por otra. Y no se guarda.
   await tocar('Otra pregunta');
-  await dice(p.locator('.ad-pregunta'), quien);
+  const quien = await cual();
+  igual(await p.locator('.ad-pregunta').count(), 1);
+  cierto(quien !== primera, 'salió la misma');
   await p.waitForTimeout(700);
   igual(await escritos(p), []);
   await dice(p.locator('.ad-pregunta'), quien);
@@ -588,6 +594,8 @@ prueba('el diario: la pregunta se queda con su respuesta, y en un día duro son 
   igual(await p.getByLabel(quien).inputValue(), 'Con mi mamá');
   // Ya contestada, la otra va debajo y no la reemplaza.
   await tocar('Otra pregunta');
+  const distinto = await cual();
+  cierto(![primera, quien].includes(distinto), 'repitió una que ya había salido');
   igual(await activo(), distinto);
   await p.keyboard.type('La lluvia');
   await quedo(p);
@@ -612,7 +620,48 @@ prueba('el diario: la pregunta se queda con su respuesta, y en un día duro son 
   await tocar('Jueves, 24 de diciembre');
   igual(await p.locator('.ad-pregunta').count(), 0);
   await tocar('Dame una pregunta');
-  await dice(p.locator('.ad-pregunta'), '¿Qué fue lo más pesado de este día?');
+  cierto(PREGUNTAS.duro.includes(await cual()), `no es de un día duro: ${await cual()}`);
+});
+
+prueba('ayer sin marcar: se marca desde Hoy, y cualquier otro día, desde su hoja del diario', { ...enFecha(VIERNES), animo: con(marcaDe('a', '2026-12-21', 'sol'), marcaDe('b', '2026-12-23', 'lluvia')) }, async ({ p, tocar, aviso, sinHoja, boton }) => {
+  await tocar('Abrir Ánimo');
+  const deAyer = p.getByRole('button', { name: 'Marcar mi cielo de ayer' });
+  // Mientras se marca hoy no estorba, y después sigue ahí.
+  await deAyer.waitFor();
+  await llevar(p, A_SOL);
+  await deAyer.waitFor({ state: 'hidden' });
+  await tocar('Guardar');
+  await aviso('Guardado');
+  await deAyer.tap();
+  await dice(hoja(p).locator('.hoja-cabeza'), 'Marcar este día Jueves, 24 de diciembre');
+  await tocar('Despejado');
+  await hoja(p).getByRole('button', { name: 'Guardar', exact: true }).tap();
+  await aviso('Marcaste el 24 de diciembre');
+  await sinHoja();
+  await deAyer.waitFor({ state: 'hidden' });
+  igual((await marcas(p)).map((m) => [m.fecha, m.hora === '']), [['2026-12-21', false], ['2026-12-23', false], ['2026-12-24', true], [VIERNES, false]]);
+  // Lo de hoy no cambió.
+  await dice(dicho(p), /^Sol con viento/);
+
+  await tocar('Diario');
+  const deEse = p.getByRole('button', { name: 'Marcar mi cielo de ese día' });
+  igual(await deEse.count(), 0, 'hoy se marca con la cometa');
+  await tocar('Martes, 22 de diciembre');
+  await deEse.tap();
+  await tocar('Neblina');
+  await tocar('Guardar');
+  await aviso('Marcaste el 22 de diciembre');
+  await sinHoja();
+  await dice(p.locator('.ad-marcas'), 'Neblina');
+  igual(await deEse.count(), 0);
+  await tocar('Lunes, 21 de diciembre');
+  igual(await deEse.count(), 0, 'ya estaba marcado');
+});
+
+prueba('a quien apenas empieza no se le dice que le faltó ayer', { ...enFecha(VIERNES), animo: con(marcaDe('a', VIERNES, 'sol')) }, async ({ p, tocar }) => {
+  await tocar('Abrir Ánimo');
+  await p.getByText('Tapar mi cielo en Inicio').waitFor();
+  cierto(!(await p.getByText('Marcar mi cielo de ayer').isVisible()), 'le dice que le faltó ayer');
 });
 
 await correr();

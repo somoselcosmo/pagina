@@ -4,7 +4,7 @@ import { sumarDias } from '../src/base/fechas';
 import { correrCortina, escribir, guardarCosa, marcar, quitarMarca, sacarDelParaguas } from '../src/modulos/animo/cambios';
 import { climaDe, CLIMAS, CLIMAS_IDS, colorDeArriba, esBueno, escena, esDuro, lanaDe, PUESTOS } from '../src/modulos/animo/climas';
 import { climasDe, colaDe, contar, enElParaguas, HILERAS, hileras, losUltimos, ruanas, vanDuros } from '../src/modulos/animo/cuentas';
-import { buscar, conMas, conPregunta, enLimpio, enUno, frases, partes, porDia, PREGUNTAS } from '../src/modulos/animo/delDiario';
+import { alAzar, buscar, conMas, conPregunta, contestadas, enLimpio, enUno, frases, partes, porDia, porPreguntar, PREGUNTAS } from '../src/modulos/animo/delDiario';
 import { sinCambio } from '../src/modulos/animo/deshacer';
 import { comparte } from '../src/modulos/animo/comparte';
 import { ficha } from '../src/modulos/animo/ficha';
@@ -322,14 +322,28 @@ describe('el diario', () => {
   });
   it('otra pregunta: cambia la que no se ha contestado, y no repite las contestadas', () => {
     const l = ['¿Con quién hablaste, y de qué?', '¿Qué dejaste para mañana?', '¿Qué parte ya pasó?'];
-    expect(conPregunta('', l)).toBe(`${l[0]}\n`);
-    expect(conPregunta(`${l[0]}\n`, l)).toBe(`${l[1]}\n`);
-    expect(conPregunta(`${l[2]}\n`, l)).toBe(`${l[0]}\n`);
-    expect(conPregunta('Hola', l)).toBe(`Hola\n${l[0]}\n`);
-    expect(conPregunta(`${l[1]}\nNada`, l)).toBe(`${l[1]}\nNada\n${l[2]}\n`);
-    expect(conPregunta(`${l[1]}\nNada\n${l[0]}\n`, l)).toBe(`${l[1]}\nNada\n${l[2]}\n`);
+    expect([conPregunta('', l[0]), conPregunta(`${l[0]}\n`, l[1]), conPregunta('Hola', l[0])]).toEqual([`${l[0]}\n`, `${l[1]}\n`, `Hola\n${l[0]}\n`]);
+    expect(conPregunta(`${l[1]}\nNada\n${l[0]}\n`, l[2])).toBe(`${l[1]}\nNada\n${l[2]}\n`);
+    expect([porPreguntar('Hola', l), porPreguntar(`${l[0]}\n`, l), porPreguntar(`${l[1]}\nNada\n${l[0]}\n`, l)]).toEqual([l, [l[1], l[2]], [l[2]]]);
     // Contestadas todas, o si solo queda la que ya se ve, no hay otra.
-    expect([conPregunta(l.map((q) => `${q}\nSí`).join('\n'), l), conPregunta(`${l[0]}\nSí\n${l[1]}\nSí\n${l[2]}\n`, l)]).toEqual([null, null]);
+    expect([porPreguntar(l.map((q) => `${q}\nSí`).join('\n'), l), porPreguntar(`${l[0]}\nSí\n${l[1]}\nSí\n${l[2]}\n`, l)]).toEqual([[], []]);
+  });
+  it('la pregunta sale al azar: primero las que no han salido y, si ya salieron todas, las de hace más tiempo', () => {
+    const l = ['a', 'b', 'c', 'd'];
+    const pueden = (salieron: string[]) => [...new Set(Array.from({ length: 40 }, (_, i) => alAzar(l, salieron, i / 40)))].sort();
+    expect([pueden([]), pueden(['b', 'x']), pueden(['a', 'c', 'd']), pueden(['c', 'a', 'b', 'd', 'c'])]).toEqual([l, ['a', 'c', 'd'], ['b'], ['a', 'b']]);
+    expect(alAzar(['a'], ['a'], 0.999)).toBe('a');
+    // Un mes contestando una distinta cada día no repite ninguna.
+    const salieron: string[] = [];
+    for (let i = 0; i < PREGUNTAS.normal.length; i++) salieron.push(alAzar(PREGUNTAS.normal, salieron));
+    expect([new Set(salieron).size, salieron.length >= 30]).toEqual([PREGUNTAS.normal.length, true]);
+    const [q1, q2] = PREGUNTAS.normal;
+    expect(contestadas(con([22, `${q2}\nSí`], [23, 'Suelto'], [24, `Algo\n${q1}\nNo\n${q2}\nTampoco`]).escritos)).toEqual([q2, q1, q2]);
+  });
+  it('las preguntas caben, son una sola línea y ninguna está repetida', () => {
+    const todas = Object.values(PREGUNTAS).flat();
+    expect(new Set(todas).size).toBe(todas.length);
+    for (const q of todas) expect([q, q.trim() === q, q.includes('\n'), q.length <= 62, /^(¿|Si .*¿).*\?$/.test(q)]).toEqual([q, true, false, true, true]);
   });
   it('con diez años de datos no se demora', () => {
     const d = { ...datos(Array.from({ length: 3650 }, (_, i) => una(String(i), sumarDias(HOY, i - 3650), 'sol'))), escritos: Array.from({ length: 3650 }, (_, i) => ({ id: sumarDias(HOY, i - 3650), texto: 'Una hoja de tamaño normal, con sus cosas. '.repeat(10) })) };

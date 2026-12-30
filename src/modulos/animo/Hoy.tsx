@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { hoyISO } from '../../base/fechas';
+import { hoyISO, sumarDias } from '../../base/fechas';
 import { sinMovimiento } from '../../base/movimiento';
 import Icono from '../../piezas/Icono';
 import type { Clima } from '../dibujos/Cometa';
@@ -26,6 +26,9 @@ export default function Hoy() {
   const deHoy = datos.marcas.filter((m) => m.fecha === hoy);
   const ultima = deHoy.at(-1);
   const reposo = ultima ?? EN_REPOSO;
+  // Ayer se pasó sin marcar. A quien apenas empieza no se le dice.
+  const ayer = sumarDias(hoy, -1);
+  const faltaAyer = datos.marcas[0]?.fecha < ayer && !datos.marcas.some((m) => m.fecha === ayer);
   const cielo = useRef<ControlCielo>(null);
   const telar = useRef<HTMLDivElement>(null);
   /** El clima por donde va pasando la cometa mientras el dedo la lleva */
@@ -147,6 +150,12 @@ export default function Hoy() {
               </button>
             </div>
           </div>
+        </div>
+        <div className="a-tapar" data-abierto={borrador || !faltaAyer ? undefined : ''} inert={!!borrador || !faltaAyer}>
+          <button type="button" className="enlace" onClick={() => abrir({ que: 'marca', fecha: ayer })}>
+            <Icono nombre="cometa" tamano={20} />
+            Marcar mi cielo de ayer
+          </button>
         </div>
         <div className="a-tapar" data-abierto={borrador ? undefined : ''} inert={!!borrador}>
           <label className="interruptor">

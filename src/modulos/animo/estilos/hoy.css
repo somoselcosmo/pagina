@@ -148,13 +148,20 @@
   opacity: 1;
 }
 
-.a-tapar > label {
+.a-tapar > * {
   overflow: clip;
   min-height: 0;
 }
 
-.a-tapar[data-abierto] > label {
+.a-tapar[data-abierto] > * {
   min-height: 48px;
+}
+
+.a-tapar > .enlace {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  text-align: left;
 }
 
 .a-mas > div {

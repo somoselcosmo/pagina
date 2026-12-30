@@ -13,12 +13,16 @@ Hoy en Ánimo marco el cielo y puedo escribir un renglón corto. El diario es pa
 4. **«Dame una pregunta»,** si no sé por dónde empezar. Si el día fue de lluvia o tormenta, las preguntas son otras.
    Desde la 0.32.1, **la pregunta se queda con mi respuesta.** Si pido otra, va debajo: caben varias en la misma hoja. La que no contesto no se
    guarda, y si borro la respuesta, la pregunta se va con ella. Lo que escribí antes de esa versión quedó sin su pregunta, porque no se guardaba.
+   Desde la 0.33.4 **salen al azar.** Antes eran seis, siempre en el mismo orden, y cada día empezaba por la misma. Ahora son 32, y 14 para un
+   día duro (las escribió Claude). Primero van las que no he contestado hace poco ni he visto desde que abrí la app. Se pueden agregar más, pero no
+   cambiar las que ya hay: en una hoja guardada, la pregunta se reconoce por su texto exacto.
 5. **La semana en lana.** Cada día es un pedazo de tejido, del color de su cielo. Lo toco y leo ese día. El punto dice que escribí.
 6. **Todas las hojas** (la lupa). Un mes tejido, para ir a cualquier día, y debajo lo que escribí ese mes. Si busco una palabra, salen los
    días de todos los meses donde está, con o sin tilde. También busca en lo que escribí al mover la cometa.
 7. **Guardar frase.** Lo que escribí sale partido en frases. Toco las que quiero volver a leer y pasan al paraguas.
 8. **Corregir una marca.** La toco en la hoja del día, y se abre la misma pantalla de siempre.
-9. **Sin rachas ni regaños.** Un día sin escribir está bien.
+9. **Marcar un día que se pasó,** desde la 0.33.4: si ese día no marqué mi cielo, en su hoja hay un botón para marcarlo.
+10. **Sin rachas ni regaños.** Un día sin escribir está bien.
 
 ## Qué cambió en Ánimo
 

@@ -14,6 +14,7 @@ const comida = ejemploComida(HOY, ALIMENTOS);
 const mercado = ejemploMercado(HOY, { lista: 'tienda' });
 const habitos = ejemploHabitos(HOY, { huecos: ejemploHuecos(HOY) });
 const animo = ejemploAnimo(HOY, { deHoy: ['ventarron'] });
+animo.marcas = animo.marcas.filter((m) => m.fecha !== sumarDias(HOY, -1)); // ayer se pasó sin marcar
 const casa = ejemploCasa(HOY);
 const almanaque = ejemploAlmanaque(HOY);
 const estanteria = ejemploEstanteria(HOY);
@@ -835,6 +836,9 @@ async function deAnimo(t, letra) {
   await p.locator('.aviso').waitFor({ state: 'detached', timeout: 12_000 });
   await ir('Diario');
   await mirar('El diario');
+  await p.locator('.ad-semana button').nth(5).tap();
+  await mirar('El diario, ayer');
+  await p.locator('.ad-semana button').last().tap();
   await tocar('Dame una pregunta');
   await p.locator('.ad-parte textarea').last().fill(`Con mi hermano en el cerro. ${'Supercalifragilisticoespialidosamentedeliciosoconquesoyarroz. '.repeat(6)}`);
   await p.getByText('Guardado', { exact: true }).waitFor();

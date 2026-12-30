@@ -14,7 +14,8 @@ Cómo me siento, como si fuera el clima. **Muevo una cometa y el cielo entero ca
    que me hacen bien. Trae un minuto para respirar: la tormenta se calma con cada soplo.
 4. **La ruana.** Cada día teje una hilera con el color de mi cielo. Al año queda entera, y la guardo como imagen.
 5. **La cortina.** Toco «Tapar mi cielo en Inicio» y nadie ve cómo estoy. Hasta la 0.23.0 se cerraba en Inicio.
-6. **Corregir.** Toco un día de la ruana. Ahí lo cambio, lo quito, o marco uno que se me pasó.
+6. **Corregir.** Toco un día de la ruana. Ahí lo cambio, lo quito, o marco uno que se me pasó. Desde la 0.33.4, si ayer quedó sin
+   marcar, en Hoy sale «Marcar mi cielo de ayer», y cualquier otro día se marca también desde su hoja del diario.
 7. **El diario,** desde la 0.25.0: una hoja por día, para contar lo demás ([30](30-el-diario.md)).
 
 ### Los siete climas

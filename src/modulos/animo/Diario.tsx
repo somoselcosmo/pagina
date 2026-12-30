@@ -5,7 +5,7 @@ import { useSeDuerme } from '../../base/dormir';
 import Icono from '../../piezas/Icono';
 import { climaDe, CLIMAS, escena, esDuro, lanaDe } from './climas';
 import { useAnimo } from './contexto';
-import { conPregunta, enUno, partes, porDia, PREGUNTAS, sinPreguntas, type Parte } from './delDiario';
+import { alAzar, conPregunta, contestadas, enUno, partes, porDia, porPreguntar, PREGUNTAS, sinPreguntas, type Parte } from './delDiario';
 import { EN_REPOSO } from './Hoy';
 import Paisaje from './Paisaje';
 import { hilera, Puntos } from './Tejido';
@@ -14,6 +14,8 @@ import { LARGO, type Marca } from './tipos';
 import { useLoEscrito } from './useLoEscrito';
 
 const LETRAS = ['D', 'L', 'M', 'M', 'J', 'V', 'S'];
+/** Las preguntas que ya se vieron desde que se abrió la app, también las que se saltaron. */
+const salieron: string[] = [];
 
 interface Props {
   dia: string;
@@ -76,10 +78,15 @@ function Hoja({ dia, marcas, estrena }: { dia: string; marcas: readonly Marca[];
   const papeles = useRef<HTMLDivElement>(null);
   const ultima = marcas.at(-1);
   const suyas = partes(texto);
-  const otra = texto.length < LARGO.hoja - 100 ? conPregunta(texto, PREGUNTAS[ultima && esDuro(ultima) ? 'duro' : 'normal']) : null;
+  // Un día que pasó y no se marcó se marca aquí. De antes de estrenar la ruana, solo los de esta semana: no se llena de lana sin teñir.
+  const hace = diasEntre(dia, hoy);
+  const sePuedeMarcar = !ultima && hace > 0 && (hace < 7 || dia > (datos.marcas[0]?.fecha ?? hoy));
+  const quedan = texto.length < LARGO.hoja - 100 ? porPreguntar(texto, PREGUNTAS[ultima && esDuro(ultima) ? 'duro' : 'normal']) : [];
   const preguntar = () => {
+    const una = alAzar(quedan, [...contestadas(datos.escritos), ...salieron]);
+    salieron.push(una);
     // Queda puesta antes de seguir: el teclado solo se abre si el cursor llega con el mismo toque.
-    flushSync(() => alEscribir(otra!));
+    flushSync(() => alEscribir(conPregunta(texto, una)));
     papeles.current!.querySelector<HTMLTextAreaElement>('.ad-parte:last-child textarea')!.focus();
   };
 
@@ -103,6 +110,12 @@ function Hoja({ dia, marcas, estrena }: { dia: string; marcas: readonly Marca[];
             })}
           </ul>
         )}
+        {sePuedeMarcar && (
+          <button type="button" className="enlace ad-marcar" onClick={() => abrir({ que: 'marca', fecha: dia })}>
+            <Icono nombre="cometa" tamano={20} />
+            Marcar mi cielo de ese día
+          </button>
+        )}
         <div ref={papeles}>
           {suyas.map((p, i) => (
             <Papel
@@ -121,7 +134,7 @@ function Hoja({ dia, marcas, estrena }: { dia: string; marcas: readonly Marca[];
         </p>
       </main>
       <div className="ad-pie">
-        {otra && (
+        {quedan.length > 0 && (
           <button type="button" className="enlace" onClick={preguntar}>
             {suyas.at(-1)!.pregunta ? 'Otra pregunta' : 'Dame una pregunta'}
           </button>
