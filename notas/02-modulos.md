@@ -80,7 +80,7 @@ Así se escogió Mercado, el 24 de diciembre: une Alimentación con Finanzas.
 
 **No es un módulo:** [La mensajería](33-la-mensajeria.md), otra manera de anotar desde Inicio: se escribe todo junto y cada cosa queda en su módulo. Programada en la 0.27.0.
 
-**Lo que está esperando:** [Experimentos](31-experimentos.md) y **Sueño**: dije que me interesa mucho, y va después. Las recetas y el menú de la semana, que eran lo único anotado aquí, ya están
+**Lo que está esperando:** [Experimentos](31-experimentos.md). **Sueño** ya tiene boceto, y va dentro de Salud ([40](40-el-sueno.md)). Las recetas y el menú de la semana, que eran lo único anotado aquí, ya están
 programados dentro de Alimentación: [la Cocina](25-la-cocina.md).
 
 ### Finanzas

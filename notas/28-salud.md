@@ -42,7 +42,8 @@ Pedí revisar todo Salud: había un error al medirse, y no se entendía qué era
 | **En la silla había que tocar «más» muchas veces** | También se corre una regla con el dedo, como en la cintura |
 | Un aviso podía tapar el botón de empezar a medirse | Sale arriba |
 
-Lo que se propone cambiar, quitar o meter va aparte, porque cambia pantallas: primero lo veo.
+Lo que se propone cambiar, quitar o meter está en [40](40-el-sueno.md#qué-se-queda-y-qué-se-va-de-salud), con el boceto del sueño. Cambia
+pantallas: primero lo veo.
 
 ## Cómo se toma cada medida
 

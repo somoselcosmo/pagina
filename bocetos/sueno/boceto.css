@@ -1,0 +1,509 @@
+/* Lo del sueño. Lo demás es de Salud, tal como está. */
+
+.so-noche {
+  min-height: min(47.2vw + 46px, 242px);
+}
+
+.so-cobija,
+.so-almohada {
+  fill: none;
+  stroke: var(--texto);
+  stroke-width: 1;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.so-almohada {
+  stroke: var(--antes);
+  stroke-width: 1.2;
+}
+
+.sa-carrera .so-tapa,
+.so-tapa {
+  fill: var(--detras);
+  stroke: none;
+}
+
+.sa-carrera .so-cual,
+.sa-carrera .so-cuanto {
+  fill: var(--texto);
+  paint-order: stroke;
+  stroke: var(--detras);
+  stroke-width: 7px;
+  stroke-linejoin: round;
+}
+
+.so-cual {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.so-cuanto {
+  font-size: 37px;
+  font-weight: 740;
+  font-stretch: 88%;
+  letter-spacing: -0.02em;
+}
+
+/* ---- Noche por noche, y las dos cobijas ---- */
+
+:is(.so-noches, .so-dos) .otro :is(.so-cobija, .sa-cuerpo path) {
+  stroke: var(--antes);
+}
+
+:is(.so-noches, .so-dos) :is(.so-tapa, .sa-cuerpo .tapa) {
+  stroke: none;
+}
+
+.so-noches {
+  margin-top: 12px;
+}
+
+.so-noches .sa-numero {
+  font-size: 19px;
+}
+
+.so-hora path {
+  stroke: var(--linea);
+}
+
+.so-falta {
+  fill: none;
+  stroke: var(--texto-2);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-dasharray: 0.1 5;
+}
+
+.so-tope {
+  stroke: var(--texto-2);
+}
+
+.so-dos {
+  display: block;
+  min-width: 0;
+}
+
+.so-dos svg {
+  display: block;
+  overflow: visible;
+}
+
+.so-cifras b {
+  font-size: 1.75rem;
+  white-space: nowrap;
+}
+
+.so-cifras span:not(.oculto) {
+  white-space: nowrap;
+}
+
+/* ---- Qué me ayuda a dormir ---- */
+
+.so-ayuda {
+  padding: 13px 0 16px;
+  border-top: 1px solid var(--linea);
+}
+
+.so-ayuda h4 {
+  margin: 0;
+  font-size: 1.0625rem;
+  font-weight: 650;
+  line-height: 1.3;
+}
+
+.so-uno {
+  margin-top: 11px;
+}
+
+.so-uno p {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  color: var(--texto-2);
+  font-size: 0.9375rem;
+  font-weight: 500;
+}
+
+.so-uno b {
+  font-size: 1.1875rem;
+  font-stretch: 90%;
+}
+
+.so-uno.yo b {
+  color: var(--texto);
+}
+
+.so-uno svg {
+  display: block;
+  overflow: visible;
+}
+
+.so-uno path {
+  fill: none;
+  stroke: var(--texto);
+  stroke-width: 0.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.so-uno .so-tapa,
+.so-uno .sa-cuerpo .tapa {
+  fill: var(--detras);
+  stroke: none;
+}
+
+.so-uno.otro :is(.so-cobija, .sa-cuerpo path),
+.so-uno .mal path {
+  stroke: var(--antes);
+}
+
+.so-uno .atras {
+  opacity: 0.45;
+}
+
+/* ---- Medirme ---- */
+
+.so-en-la-cama .sa-quieto {
+  height: 56px;
+}
+
+.so-las-tres {
+  width: 100%;
+  margin-top: 18px;
+}
+
+.sa-parte + .sa-pie {
+  margin-top: 26px;
+}
+
+.so-dicho .enlace {
+  margin-block: -10px;
+}
+
+.so-renglon {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 2px;
+  font-weight: 600;
+}
+
+.so-pie {
+  margin-top: 14px;
+  color: var(--texto-2);
+  font-size: 0.9375rem;
+}
+
+/* La noche que falta: va en puntos. */
+.sa-carrera .so-espera {
+  stroke: var(--antes);
+  stroke-width: 1.4;
+  stroke-dasharray: 0.1 6;
+}
+
+/* ---- La hoja de una noche ---- */
+
+.so-horas {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.so-la-hora {
+  position: relative;
+  display: grid;
+  align-content: end;
+  gap: 1px;
+  padding: 10px 14px 11px;
+  border-radius: 16px;
+  background: var(--panel-suave);
+}
+
+.so-la-hora.quieta {
+  background: none;
+}
+
+.so-la-hora span {
+  color: var(--texto-2);
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1.25;
+}
+
+.so-la-hora b {
+  font-size: min(1.45rem, 6.6vw);
+  font-stretch: 92%;
+  letter-spacing: -0.015em;
+  white-space: nowrap;
+}
+
+/* El campo del celular va encima, sin verse: al tocar en cualquier parte sale su reloj. */
+.so-la-hora input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+}
+
+.so-la-hora:focus-within {
+  outline: 2px solid var(--principal);
+  outline-offset: 2px;
+}
+
+.so-una {
+  position: relative;
+  margin: 10px calc(-1 * var(--lado)) 0;
+  touch-action: pan-y;
+  cursor: grab;
+  user-select: none;
+}
+
+.so-una svg {
+  display: block;
+}
+
+.so-una path {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.so-una .piso {
+  stroke: var(--linea-fuerte);
+}
+
+.so-una .so-tapa,
+.so-una .sa-cuerpo .tapa,
+.so-una .sa-cuerpo .pie {
+  fill: var(--detras);
+}
+
+.so-una text {
+  fill: var(--texto-2);
+  font-size: 13.5px;
+  font-weight: 500;
+}
+
+.so-una .so-son {
+  fill: var(--texto);
+  font-size: 27px;
+  font-weight: 740;
+  font-stretch: 90%;
+  letter-spacing: -0.015em;
+}
+
+.so-punta path {
+  stroke: var(--texto);
+}
+
+.so-punta circle {
+  fill: var(--principal);
+  stroke: var(--detras);
+  stroke-width: 3;
+}
+
+.so-punta .so-flechas {
+  stroke: var(--sobre-principal);
+  stroke-width: 1.8;
+}
+
+.so-mango {
+  position: absolute;
+  width: 48px;
+  height: 48px;
+  margin: -24px 0 0 -24px;
+  border-radius: 50%;
+}
+
+.so-como {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+
+.so-como button {
+  display: grid;
+  justify-items: center;
+  gap: 5px;
+  padding: 9px 4px 10px;
+  border-radius: 16px;
+  color: var(--texto-2);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.so-como .sa-quieto {
+  height: 88px;
+}
+
+.so-como button[aria-pressed='true'] {
+  --detras: var(--principal);
+  --tinta: var(--sobre-principal);
+  --antes: var(--sobre-principal);
+
+  background: var(--principal);
+  color: var(--sobre-principal);
+}
+
+/* ---- La puerta a Medirme ---- */
+
+.so-ir {
+  display: grid;
+  grid-template-columns: 62px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  margin-top: 4px;
+  padding: 12px 0;
+  border-top: 1px solid var(--linea);
+  color: var(--texto);
+  text-align: left;
+}
+
+.so-ir .sa-quieto {
+  height: 54px;
+}
+
+.so-ir span {
+  color: var(--texto-2);
+  font-size: 0.9375rem;
+  font-weight: 500;
+}
+
+.so-ir strong {
+  display: block;
+  color: var(--texto);
+  font-size: 1.0625rem;
+  font-weight: 650;
+}
+
+/* ---- La barra del boceto, que no es de la app ---- */
+
+.so-boceto {
+  position: fixed;
+  z-index: 1;
+  inset: 0 0 auto;
+  display: flex;
+  align-items: center;
+  max-width: 560px;
+  height: 44px;
+  margin-inline: auto;
+  padding-inline: 10px;
+  background: #22292e;
+  color: #f0f2f2;
+  font-size: 0.8125rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.so-boceto b {
+  margin-right: 3px;
+}
+
+.so-boceto button {
+  flex: none;
+  min-height: 44px;
+  padding-inline: 7px;
+  color: #b9c1c7;
+  font-weight: 700;
+}
+
+.so-boceto button[aria-pressed='true'] {
+  color: #fff;
+  box-shadow: inset 0 -3px #ff5a52;
+}
+
+.so-boceto ~ .app,
+.app {
+  padding-top: 44px;
+}
+
+/* ---- Recién despierto ---- */
+
+.so-noche + .sa-empieza .enlace {
+  justify-self: center;
+}
+
+.so-toca {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: 14px;
+  padding: 12px 14px 12px 16px;
+  border-radius: 18px;
+  background: var(--panel);
+}
+
+.so-toca p {
+  flex: 1;
+  color: var(--texto-2);
+  font-size: 0.9375rem;
+  font-weight: 500;
+  line-height: 1.35;
+}
+
+.so-toca strong {
+  display: block;
+  color: var(--texto);
+  font-size: 1.0625rem;
+}
+
+/* ---- Se apaga la luz al acostarse, y se prende al despertar ---- */
+
+@property --fondo { syntax: '<color>'; inherits: true; initial-value: #eef0f1; }
+@property --panel { syntax: '<color>'; inherits: true; initial-value: #ffffff; }
+@property --panel-suave { syntax: '<color>'; inherits: true; initial-value: #e0e4e6; }
+@property --texto { syntax: '<color>'; inherits: true; initial-value: #1a1f23; }
+@property --texto-2 { syntax: '<color>'; inherits: true; initial-value: #545d64; }
+@property --linea { syntax: '<color>'; inherits: true; initial-value: #dadfe2; }
+@property --linea-fuerte { syntax: '<color>'; inherits: true; initial-value: #aab3b9; }
+@property --principal { syntax: '<color>'; inherits: true; initial-value: #22292e; }
+@property --sobre-principal { syntax: '<color>'; inherits: true; initial-value: #ffffff; }
+@property --antes { syntax: '<color>'; inherits: true; initial-value: #7a858d; }
+
+.app.modulo-salud {
+  transition-property: --fondo, --panel, --panel-suave, --texto, --texto-2, --linea, --linea-fuerte, --principal, --sobre-principal, --antes;
+  transition-duration: 1.1s;
+  transition-timing-function: ease;
+}
+
+:root[data-apagada] .app.modulo-salud {
+  --fondo: #000000;
+  --panel: #000000;
+  --panel-suave: #15181a;
+  --texto: #a3aaaf;
+  --texto-2: #757d83;
+  --linea: #15181a;
+  --linea-fuerte: #30363a;
+  --principal: #24292d;
+  --principal-texto: #a3aaaf;
+  --sobre-principal: #c9cfd3;
+  --antes: #596268;
+}
+
+:root[data-apagada] :is(.barra-abajo, .cabeza .boton) {
+  opacity: 0.45;
+}
+
+.barra-abajo,
+.cabeza .boton {
+  transition: opacity 1.1s ease;
+}
+
+/* Dormido, el corazón va más despacio. */
+.so-late .late {
+  animation-duration: calc(60s / 52);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app.modulo-salud,
+  .barra-abajo,
+  .cabeza .boton {
+    transition: none;
+  }
+}

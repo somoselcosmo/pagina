@@ -188,7 +188,8 @@ que uno se encuentra sin buscarlas. La lista sigue abierta.
   palabras y ejemplos propios, sin copiar capítulos, sin usar su nombre para vender y sin decir que es oficial. Si se vende,
   conviene consultarlo con un abogado.
 - **Por decidir:** cómo se desbloquea (completar todos los capítulos, o cierto avance) y si Cumbre tiene que existir
-  antes de que Experimentos y Sueño se empiecen.
+  antes de que Experimentos y Sueño se empiecen. El 30 de diciembre pedí empezar el boceto de Sueño: va dentro de Salud
+  ([40](40-el-sueno.md)).
 
 ## Para mejorar después: la primera versión
 
