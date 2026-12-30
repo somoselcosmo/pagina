@@ -43,6 +43,11 @@ prueba('en /pagina/ abre, se puede instalar, y sin internet sirven los atajos', 
   const completa = (url) => new URL(url, donde).href;
   igual([completa(m.start_url), completa(m.scope)], [`${s.url}/`, `${s.url}/`]);
   for (const i of m.icons) igual((await contexto.request.get(completa(i.src))).status(), 200, i.src);
+  // Los del iPhone: el primero va dentro de la página, y el otro es un archivo que sí está. Los dos se pueden pintar.
+  const deIphone = await p.locator('link[rel=apple-touch-icon]').evaluateAll((l) =>
+    Promise.all(l.map((e) => new Promise((bien) => Object.assign(new Image(), { onload: ({ target: i }) => bien([e.href.slice(0, 15), i.naturalWidth, i.naturalHeight]), onerror: () => bien([e.href, 'no abre']), src: e.href })))),
+  );
+  igual(deIphone, [['data:image/png;', 180, 180], [`${s.url}/iconos/iphone-180.png`.slice(0, 15), 180, 180]]);
   await s.cerrar();
   await contexto.setOffline(true);
   const [gasto, plato] = m.shortcuts.map((a) => completa(a.url));

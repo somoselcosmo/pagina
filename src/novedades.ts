@@ -17,6 +17,13 @@ export type Novedad = {
  */
 export const NOVEDADES: readonly [Novedad, ...Novedad[]] = [
   {
+    version: '0.33.5',
+    fecha: '2026-12-30',
+    titulo: 'El ícono en iPhone',
+    icono: 'instalar',
+    cosas: ['En iPhone, el ícono ya viene dentro de la app, para que no salga una letra.'],
+  },
+  {
     version: '0.33.4',
     fecha: '2026-12-30',
     titulo: 'Preguntas y días sin marcar',

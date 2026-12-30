@@ -17,6 +17,15 @@ const ponerNombre: Plugin = {
   transformIndexHtml: (html) => html.replaceAll('%NOMBRE%', NOMBRE).replaceAll('%NOMBRE_CORTO%', NOMBRE_CORTO),
 };
 
+/** El ícono del iPhone va escrito dentro de la página (index.html). */
+const ponerIcono: Plugin = {
+  name: 'poner-icono',
+  transformIndexHtml: {
+    order: 'pre', // antes de que Vite mire las direcciones de la página
+    handler: (html) => html.replace('%ICONO_IPHONE%', `data:image/png;base64,${readFileSync(new URL('./public/iconos/iphone-180.png', import.meta.url), 'base64')}`),
+  },
+};
+
 /** GitHub Pages no lee public/_headers: la regla más importante va también dentro de la página. */
 const ponerReglas: Plugin = {
   name: 'poner-reglas',
@@ -113,6 +122,7 @@ export default defineConfig({
   plugins: [
     react(),
     ponerNombre,
+    ponerIcono,
     ponerReglas,
     cadaUnoEnLoSuyo,
     anotarPaquetes,

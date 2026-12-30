@@ -42,7 +42,7 @@ await writeFile(join(iconos, 'icono.svg'), icono);
 const navegador = await traerPlaywright().chromium.launch();
 const pagina = await navegador.newPage();
 for (const [archivo, lado, dibujo] of [
-  ['icono-180.png', 180, icono],
+  ['iphone-180.png', 180, icono],
   ['icono-192.png', 192, icono],
   ['icono-512.png', 512, icono],
   // Android recorta este en círculo o en gota: la C va más pequeña para que no le corten las puntas.
