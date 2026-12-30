@@ -1,7 +1,7 @@
 /* Conocer, descargar y quitar módulos, guardar una copia, traer datos y devolverse. */
 import { readFile } from 'node:fs/promises';
 import { comoAvocado, ejemplo, ejemploAlmanaque, ejemploAnimo, ejemploCasa, ejemploComida, ejemploCompleto, ejemploEstanteria, ejemploHabitos, ejemploHuecos, ejemploMercado, ejemploSalud } from '../ejemplo.mjs';
-import { ALIMENTOS, celda, cierto, correr, dice, guardado, HOY, igual, prueba, texto } from './ayuda.mjs';
+import { ALIMENTOS, celda, cierto, correr, dice, guardado, guardarApp, HOY, igual, prueba, texto } from './ayuda.mjs';
 
 /** Como lo guarda Mis Finanzas, y como lo guardaba esta app hasta la versión 0.6.0. */
 const datos = ejemplo(HOY);
@@ -258,6 +258,50 @@ prueba('en un celular nuevo, Inicio lleva directo a traer la copia', {}, async (
   await tocar('Ya la usaba: traer mi copia');
   await p.getByRole('heading', { name: 'Traer datos' }).waitFor();
   cierto(await p.getByRole('radio', { name: 'Esta app' }).isChecked(), 'no quedó escogida la copia de esta app');
+});
+
+prueba('si el celular cierra la app mientras se escoge la copia, al abrirla se sigue ahí, una sola vez', {}, async ({ p, contexto, url, tocar }) => {
+  const abrirSelector = async (q) => {
+    const selector = q.waitForEvent('filechooser');
+    await q.getByRole('button', { name: 'Escoger el archivo', exact: true }).tap();
+    return selector;
+  };
+  await tocar('Ya la usaba: traer mi copia');
+  await abrirSelector(p);
+  await p.close();
+  const q = await contexto.newPage();
+  q.setDefaultTimeout(5000);
+  await q.goto(url);
+  await q.getByText('La app se cerró al escoger el archivo').waitFor();
+  // Escoger el archivo, y que después se cierre, ya es otra cosa.
+  await (await abrirSelector(q)).setFiles({ name: 'copia.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(datos)) });
+  await q.getByRole('button', { name: 'Traer estos datos', exact: true }).tap();
+  await q.getByText('Tus datos ya están aquí').waitFor();
+  igual((await guardado(q, 'finanzas')).movimientos.length, datos.movimientos.length);
+  await q.goto(url);
+  await celda(q, 'finanzas').waitFor();
+});
+
+prueba('una copia que se manda con «Compartir» llega a «Traer datos», y no se queda guardada aparte', { sinInternet: true }, async ({ p, url, tocar }) => {
+  await guardarApp(p);
+  const mandar = async (contenido) => {
+    // Como lo hace el celular: desde afuera de la app.
+    await p.goto('about:blank');
+    await p.setContent(`<form method="post" enctype="multipart/form-data" action="${url}/recibir-copia"><input type="file" name="copia"><button>Compartir</button></form>`);
+    await p.locator('input').setInputFiles({ name: 'copia-modulos.txt', mimeType: 'text/plain', buffer: Buffer.from(contenido) });
+    await p.locator('button').click();
+    await p.getByRole('heading', { name: 'Traer datos' }).waitFor();
+  };
+  await mandar('esto no es');
+  await p.getByText(/no es una copia/).waitFor();
+  await mandar(JSON.stringify(datos));
+  await tocar('Traer estos datos');
+  await p.getByText('Tus datos ya están aquí').waitFor();
+  igual((await guardado(p, 'finanzas')).movimientos.length, datos.movimientos.length);
+  igual(await guardado(p, 'recibido'), undefined);
+  igual(new URL(p.url()).search, '');
+  await tocar('Ver mis finanzas');
+  await p.locator('.franja .cifra').waitFor();
 });
 
 prueba('una copia hecha con la versión anterior de la app se trae completa', {}, async ({ p, tocar }) => {

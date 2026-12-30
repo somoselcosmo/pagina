@@ -5,6 +5,7 @@
  */
 import { cambiarCajones, leerCajon } from './base/almacen';
 import { alDespertar, CAJON_AVISO, ETIQUETA, leerAviso, loQueSeAvisa, paraMostrar } from './base/avisoDelDia';
+import { ABRE, RECIBE, recibir } from './base/recibido';
 import { claveDe, completar, conTurno, loQueHay, lugarDe, pausa, type Archivo } from './base/bajar';
 
 declare const self: ServiceWorkerGlobalScope & { __WB_MANIFEST: Archivo[] };
@@ -136,6 +137,11 @@ async function responder(request: Request, a: Archivo) {
 
 self.addEventListener('fetch', (e) => {
   const { request } = e;
+  // Una copia que se mandó desde Archivos o Drive, con «Compartir».
+  if (request.method === 'POST' && request.url === `${DIRECCION}${RECIBE}`) {
+    const abrir = () => Response.redirect(`${DIRECCION}?abrir=${ABRE}`, 303);
+    return e.respondWith(recibir(request).then(abrir, abrir));
+  }
   if (request.method !== 'GET') return;
   const esLaApp = request.mode === 'navigate' && [DIRECCION, PAGINA].includes(request.url.split(/[?#]/)[0]);
   const a = POR_DIRECCION.get(esLaApp ? PAGINA : request.url);

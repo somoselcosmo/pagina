@@ -1,13 +1,15 @@
 import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
 import {
-  ArchivoNoSirve, conPermiso, devolver, faltaPermiso, leerArchivo, loQueTrae, MAX_ARCHIVO, planear, traer, useDatosDeAqui, type DatosModulos, type Leido, type Modo, type Plan, type PlanModulo,
+  ArchivoNoSirve, conPermiso, devolver, faltaPermiso, leerArchivo, loQueTrae, planear, traer, useDatosDeAqui, type DatosModulos, type Leido, type Modo, type Plan, type PlanModulo,
 } from '../base/copia';
 import { momento } from '../base/fechas';
 import { cuantos, enLista } from '../base/formato';
 import { useGiro } from '../base/movimiento';
+import { escogiendo, MAX_ARCHIVO, tomarRecibido } from '../base/recibido';
 import { useHoy } from '../base/useHoy';
 import { AvisoSalud, FALTA_PERMISO, TextoPermisoPeso } from '../modulos/alimentacion/Permiso';
 import type { IdModulo, Modulo } from '../modulos/catalogo';
+import { NOMBRE } from '../nombre';
 import { useGuardar } from '../piezas/avisos';
 import Casilla from '../piezas/Casilla';
 import Comparar from '../piezas/Comparar';
@@ -22,6 +24,7 @@ const FUENTES = [
   { valor: 'avocado', texto: 'Avocado' },
   { valor: 'copia', texto: 'Esta app' },
 ] as const;
+export const esFuente = (x: unknown): x is Fuente => FUENTES.some((f) => f.valor === x);
 
 /** De dónde sale el archivo, según lo que se vaya a traer. */
 const PASOS: Record<Fuente, { abrir: string; boton: string; archivo: string; queda: string }> = {
@@ -48,12 +51,14 @@ const PASOS: Record<Fuente, { abrir: string; boton: string; archivo: string; que
 interface Props {
   /** Desde dónde se quiere traer, si ya se sabe */
   fuente: Fuente;
+  /** Se llegó aquí al abrir la app: con una copia que se compartió, o porque el celular la cerró al escoger el archivo */
+  como?: 'llega' | 'seCerro';
   alVolver: () => void;
   /** Al terminar: a un módulo, o a Inicio si el archivo traía varios */
   alVer: (id: IdModulo | null) => void;
 }
 
-export default function TraerDatos({ fuente: inicial, alVolver, alVer }: Props) {
+export default function TraerDatos({ fuente: inicial, como, alVolver, alVer }: Props) {
   const aqui = useDatosDeAqui();
   const hoy = useHoy();
   const guardar = useGuardar();
@@ -73,12 +78,10 @@ export default function TraerDatos({ fuente: inicial, alVolver, alVer }: Props) 
     contenido.current?.scrollTo(0, 0);
   }, [paso]);
 
-  const abrir = async (f: File | undefined) => {
-    if (!f) return;
+  const leer = async (sacar: () => Promise<string>) => {
     setError('');
     try {
-      if (f.size > MAX_ARCHIVO) throw new ArchivoNoSirve('Ese archivo es demasiado grande para ser una copia.');
-      const l = leerArchivo(await f.text());
+      const l = leerArchivo(await sacar());
       setLeido(l);
       setFuente(l.de);
       setModo('juntar');
@@ -89,7 +92,35 @@ export default function TraerDatos({ fuente: inicial, alVolver, alVer }: Props) 
       setError(e instanceof ArchivoNoSirve ? e.message : 'No se pudo leer el archivo. Escógelo otra vez.');
     }
   };
-  const escoger = () => archivo.current?.click();
+  const abrir = (f: File | undefined) =>
+    f &&
+    leer(async () => {
+      if (f.size > MAX_ARCHIVO) throw new ArchivoNoSirve('Ese archivo es demasiado grande para ser una copia.');
+      return f.text();
+    });
+  const escoger = () => {
+    escogiendo(fuente);
+    archivo.current?.click();
+  };
+  useEffect(() => {
+    // Se cerró el selector sin escoger nada, o se salió de aquí.
+    const yaNo = () => escogiendo(null);
+    const campo = archivo.current!;
+    campo.addEventListener('cancel', yaNo);
+    return () => {
+      campo.removeEventListener('cancel', yaNo);
+      yaNo();
+    };
+  }, []);
+  useEffect(() => {
+    if (como !== 'llega') return;
+    void leer(async () => {
+      const llego = await tomarRecibido();
+      if (!llego) throw new ArchivoNoSirve('El archivo no alcanzó a llegar. Compártelo otra vez o escógelo aquí.');
+      return llego;
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const falta = leido && !hecho ? faltaPermiso(aqui.alimentacion, leido) : { comida: false, peso: false };
   const conPeso = !falta.peso || acepta.peso;
@@ -132,11 +163,21 @@ export default function TraerDatos({ fuente: inicial, alVolver, alVer }: Props) 
           aria-label="Archivo de copia"
           accept=".json,.txt,application/json,text/plain"
           onChange={(e) => {
-            abrir(e.target.files?.[0]);
+            escogiendo(null);
+            void abrir(e.target.files?.[0]);
             e.target.value = '';
           }}
         />
         <div className="pila" key={paso} data-giro={giro}>
+          {paso === '1-escoger' && como === 'seCerro' && (
+            <section className="tarjeta" role="status">
+              <h2>La app se cerró al escoger el archivo</h2>
+              <p>Puede pasar cuando al celular le falta memoria. Tu copia sigue donde estaba: escógela otra vez.</p>
+              <p>
+                Si se vuelve a cerrar, busca la copia en Archivos o en Drive, toca <b>Compartir</b> y escoge <b>{NOMBRE}</b>.
+              </p>
+            </section>
+          )}
           {paso === '1-escoger' && (
             <section className="tarjeta">
               <h2>¿De dónde los traes?</h2>

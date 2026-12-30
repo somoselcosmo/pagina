@@ -91,8 +91,6 @@ const NADA = () => deCada(() => null) as Record<IdModulo, null>;
 /** El archivo no sirve; el mensaje le dice a la persona qué hacer. */
 export class ArchivoNoSirve extends Error {}
 
-export const MAX_ARCHIVO = 40 * 1024 * 1024;
-
 const fechaTexto = (x: unknown) => (typeof x === 'string' ? x : '');
 
 export function leerArchivo(texto: string): Leido {

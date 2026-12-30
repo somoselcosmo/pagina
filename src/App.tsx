@@ -3,6 +3,7 @@ import { ajustes, ponerModulo } from './base/ajustes';
 import { yaSeVioVolver } from './base/atras';
 import { useCajon } from './base/cajon';
 import { pasarEncima } from './base/movimiento';
+import { ABRE, quedoEscogiendo } from './base/recibido';
 import { pendiente } from './base/version';
 import { useCapa } from './base/useCapa';
 import { cargarCosecha, type DeCosecha, type PorAbrir } from './cosecha/cargar';
@@ -16,7 +17,7 @@ import { usarModulo } from './panal/vigilar';
 import Ajustes from './pantallas/Ajustes';
 import Inicio from './pantallas/Inicio';
 import HojaAnotar from './pantallas/inicio/HojaAnotar';
-import TraerDatos, { type Fuente } from './pantallas/TraerDatos';
+import TraerDatos, { esFuente, type Fuente } from './pantallas/TraerDatos';
 import BarraAbajo from './piezas/BarraAbajo';
 import FaltaBajar from './piezas/FaltaBajar';
 import Icono from './piezas/Icono';
@@ -33,7 +34,8 @@ type Lugar =
   | { en: IdModulo; vista: string; anotar?: boolean; directo?: true; antes?: string; desde?: Lugar }
   /** `repisa`: a donde están los frascos */
   | { en: 'panal'; repisa?: true }
-  | { en: 'traer'; fuente: Fuente; desde: Lugar };
+  /** `llega`: la copia se mandó con «Compartir». `seCerro`: el celular cerró la app mientras se escogía el archivo */
+  | { en: 'traer'; fuente: Fuente; desde: Lugar; como?: 'llega' | 'seCerro' };
 
 const SECCIONES = [
   { id: 'inicio', texto: 'Inicio', icono: 'inicio' },
@@ -59,8 +61,10 @@ function lugarInicial(): Lugar {
   const pide = new URLSearchParams(location.search);
   const [abrir, ver] = [pide.get('abrir'), pide.get('ver')];
   if (pendiente()) return INICIO; // ahí se sigue descargando
-  if (!abrir && !ver) return INICIO;
+  const escogia = quedoEscogiendo();
+  if (!abrir && !ver) return esFuente(escogia) ? { en: 'traer', fuente: escogia, desde: INICIO, como: 'seCerro' } : INICIO;
   history.replaceState(null, '', location.pathname);
+  if (abrir === ABRE) return { en: 'traer', fuente: 'copia', desde: INICIO, como: 'llega' };
   const id = ATAJOS.find((x) => x.abrir === abrir)?.modulo;
   return estaPuesto(id) ? entrada(id, true) : estaPuesto(ver) ? entrada(ver) : INICIO;
 }
@@ -194,6 +198,7 @@ export default function App() {
         {lugar.en === 'traer' && (
           <TraerDatos
             fuente={lugar.fuente}
+            como={lugar.como}
             alVolver={() => setLugar(lugar.desde)}
             alVer={(id) => {
               if (!id) return setLugar(INICIO);
