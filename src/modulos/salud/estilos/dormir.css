@@ -13,6 +13,12 @@
   stroke-linejoin: round;
 }
 
+.so-cama {
+  fill: none;
+  stroke: var(--antes);
+  stroke-linejoin: round;
+}
+
 .so-almohada {
   stroke: var(--antes);
   stroke-width: 1.2;

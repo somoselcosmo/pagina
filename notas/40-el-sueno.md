@@ -115,6 +115,8 @@ Entre el ejercicio y las medidas sale el sueño: «Duermes 36 minutos más», co
 
 ## Qué cambió del boceto
 
+- **Levantarse y acostarse:** en el boceto el cuerpo giraba tieso, y no me gustó: nadie se levanta así. Ahora hay una cama; se apoya en los
+  codos, se sienta, baja los pies, se para y ahí sí se estira. Al acostarse hace lo mismo al revés.
 - **De noche,** debajo de «Me voy a dormir» también se ven las últimas noches.
 - **Si se me olvidó «Ya desperté»,** hay una pantalla que pregunta a qué hora fue, y puedo no anotar esa noche.
 - **Me volví a dormir:** es la misma noche, y solo cambia la hora de despertar. Una siesta por la tarde no la daña.

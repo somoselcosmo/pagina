@@ -5,7 +5,7 @@ import { CuerpoVivo, pinta, useAncho } from '../Dibujo';
 import { borde, curva, figura, type Parte } from '../figura';
 import { dura, enPalabras, enHoras, hm, hora } from './cuentas';
 import type { Noche } from '../tipos';
-import { acostado, ALMOHADA, cobija, delCorazon, levanta, suave } from './noche';
+import { acostado, ALMOHADA, CAMA, cobija, delCorazon, laCama, levanta, SUBE, suave } from './noche';
 
 /** La cobija empieza en el pecho. */
 const DESDE = 0.31;
@@ -55,14 +55,17 @@ export function Acostado({ alto, x, piso, lineas = 6, late, children }: Lecho & 
 export function medidas(w: number, meta: number, min: number) {
   const cabe = Math.min(158, w * 0.38);
   const x = Math.round(w * 0.03) + 4;
-  const porMin = (w - x - cabe * 0.27) / Math.max(min, meta * 1.12);
+  const porMin = (w - x - cabe * 0.4) / Math.max(min, meta * 1.12);
   // En una noche muy corta el cuerpo no cabría acostado: se hace más pequeño.
   const alto = Math.min(cabe, Math.max(60, (min * porMin) / 1.12));
-  return { alto, x, porMin, piso: Math.round(20 + cabe * 1.24), meta: x + meta * porMin };
+  const piso = Math.round(20 + cabe * 1.24);
+  return { alto, x, porMin, piso, cama: Math.round(piso - CAMA * alto), meta: x + meta * porMin };
 }
 
-const [CORRE, SUBE] = [2100, 1000];
-const VECES = 15;
+/** Lo que tarda en pasar la noche, y en levantarse: sin afán. */
+const [CORRE, SE_LEVANTA] = [1900, 3000];
+const TODO = CORRE + SE_LEVANTA;
+const VECES = 13;
 interface Props {
   n: Pick<Noche, 'dormi' | 'desperto' | 'amanecio'>;
   meta: number;
@@ -80,7 +83,7 @@ export default function LaNoche({ n, meta, dice }: Props) {
     const fin = m.x + min * m.porMin;
     const hasta = (fin - m.x) / m.alto;
     const c = cobija({ desde: DESDE, hasta: hasta - 0.02, abierta: true });
-    const en = (l: Parameters<typeof curva>[0]) => curva(l, m.alto, m.x, m.piso);
+    const en = (l: Parameters<typeof curva>[0]) => curva(l, m.alto, m.x, m.cama);
     const corazon = delCorazon(hasta, como);
     return {
       ...m,
@@ -88,11 +91,12 @@ export default function LaNoche({ n, meta, dice }: Props) {
       tapa: `${en(c.borde)}Z`,
       lineas: [...c.lineas, c.doblez].map(en).join(''),
       corazon: en(corazon),
+      patas: laCama(m.alto, m.x, m.cama, fin),
       // Hasta dónde va la raya roja cuando se acaba la noche, y de ahí en adelante sube con el cuerpo.
       late: m.x + corazon[0].x * m.alto,
-      empieza: m.x + corazon[Math.max(0, corazon.length - 13)].x * m.alto,
+      empieza: m.x + corazon[Math.max(0, corazon.length - SUBE - 1)].x * m.alto,
       veces: Array.from({ length: VECES }, (_, i) => {
-        const u = 0.12 + (0.82 * i) / (VECES - 1);
+        const u = 0.2 + (0.58 * i) / (VECES - 1);
         return {
           u,
           d: figura(levanta(u, como), 2)
@@ -108,15 +112,19 @@ export default function LaNoche({ n, meta, dice }: Props) {
     if (!plan) return;
     const svg = caja.current!.querySelector('svg')!;
     const veces = [...svg.querySelectorAll<SVGPathElement>('.sa-estela path')];
+    /** Hasta dónde va la raya roja: no se devuelve. */
+    let sube = 0;
     const cuadro = (t: number) => {
-      const [va, u] = [suave(t / CORRE), Math.min(1, Math.max(0, (t - CORRE * 0.93) / SUBE))];
+      const [va, u] = [suave(t / CORRE), Math.min(1, Math.max(0, (t - CORRE) / SE_LEVANTA))];
       const desde = plan.x + DESDE * plan.alto - 6;
       const punta = desde + (plan.fin - desde) * va;
       raya.current!.setAttribute('width', String(punta + 1));
       const c = figura(levanta(u, como), 6);
-      yo.current!.style.visibility = u ? '' : 'hidden';
+      sube = Math.max(sube, plan.fin + c.corazon.x * plan.alto);
+      // Sale de la cobija de a poco, no de un golpe.
+      yo.current!.style.opacity = String(suave(u / 0.1));
       if (u) pinta(yo.current!, c, plan.alto, plan.fin, plan.piso);
-      roja.current!.setAttribute('width', String(u > 0.3 ? plan.fin + c.corazon.x * plan.alto : Math.min(punta, plan.late + (plan.empieza - plan.late) * va)));
+      roja.current!.setAttribute('width', String(u ? sube : Math.min(punta, plan.late + (plan.empieza - plan.late) * va)));
       veces.forEach((p, i) => p.classList.toggle('ya', u >= plan.veces[i].u));
       svg.classList.toggle('llego', min >= meta && punta >= plan.meta - 0.5);
       num.current!.textContent = hm(Math.round(min * va));
@@ -124,13 +132,13 @@ export default function LaNoche({ n, meta, dice }: Props) {
       ahora.current!.textContent = hora(Math.round((n.dormi + min * va) / 5) * 5);
       ahora.current!.setAttribute('x', String(Math.min(w - 40, Math.max(plan.x + 118, punta))));
     };
-    if (sinMovimiento()) return cuadro(CORRE + SUBE);
+    if (sinMovimiento()) return cuadro(TODO);
     let [cuadros, desde] = [0, 0];
     const sigue = (h: number) => {
       desde ||= h;
-      const t = Math.min(CORRE + SUBE, h - desde);
+      const t = Math.min(TODO, h - desde);
       cuadro(t);
-      if (t < CORRE + SUBE) cuadros = requestAnimationFrame(sigue);
+      if (t < TODO) cuadros = requestAnimationFrame(sigue);
     };
     cuadro(0);
     cuadros = requestAnimationFrame(sigue);
@@ -163,14 +171,15 @@ export default function LaNoche({ n, meta, dice }: Props) {
           </g>
           <g className="sa-estela yo">
             {plan.veces.map((v) => (
-              <path key={v.u} d={v.d} style={{ '--o': 0.14 + 0.44 * v.u ** 1.8 } as CSSProperties} />
+              <path key={v.u} d={v.d} style={{ '--o': 0.14 + 0.4 * v.u ** 1.8 } as CSSProperties} />
             ))}
           </g>
           <text className="so-cual" x="16" y="40">
             {dice}
           </text>
           <text className="so-cuanto" x="15" y="76" ref={num} />
-          <Acostado alto={plan.alto} x={plan.x} piso={plan.piso}>
+          <path className="so-cama" d={plan.patas} />
+          <Acostado alto={plan.alto} x={plan.x} piso={plan.cama}>
             <g clipPath={`url(#${id}h)`}>
               <path className="so-tapa" d={plan.tapa} />
               <path className="so-cobija" d={plan.lineas} />

@@ -4,10 +4,10 @@ import { sinMovimiento } from '../../../base/movimiento';
 import { CuerpoVivo, pinta, useAncho } from '../Dibujo';
 import { curva, figura } from '../figura';
 import { enHoras, hora } from './cuentas';
-import { ALMOHADA, cobija, largoAcostado, levanta, suave } from './noche';
+import { ALMOHADA, cobija, BORDE, laCama, largoAcostado, levanta, suave } from './noche';
 import { Acostado, medidas } from './LaNoche';
 
-const [BAJA, TAPA] = [900, 1500];
+const [BAJA, TAPA] = [2000, 2700];
 interface Props {
   /** Desde cuándo hasta cuándo, en minutos */
   de: number;
@@ -25,19 +25,19 @@ export default function PorDormir({ de, a, meta, acostado, vacia }: Props) {
   const id = useId();
   const m = w ? medidas(w, meta, a - de) : undefined;
   // Sin nadie de pie no hace falta tanto alto.
-  if (m && vacia) m.piso = Math.round(20 + m.alto * 0.66);
-  const pies = m ? m.x + (largoAcostado + 0.02) * m.alto : 0;
+  if (m && vacia) m.piso = m.cama = Math.round(20 + m.alto * 0.66);
+  const borde = m ? m.x + BORDE * m.alto : 0;
   const c = m && cobija({ hasta: ((a - de) * m.porMin) / m.alto, cuantas: 6 });
   // Mientras está de pie, la cama lo espera tendida, de la almohada hasta la hora de levantarse.
   const espera = m && cobija({ desde: acostado || vacia ? largoAcostado * 0.97 : 0.24, hasta: ((a - de) * m.porMin) / m.alto, cuantas: 6, tendida: !acostado && !vacia });
   useLayoutEffect(() => {
     if (!m) return;
     const cuadro = (t: number) => {
-      const u = 1 - suave(t / BAJA);
+      const u = 1 - t / BAJA;
       const ya = t >= BAJA;
       yo.current!.style.display = ya ? 'none' : '';
       cama.current!.style.display = ya ? '' : 'none';
-      if (!ya) pinta(yo.current!, figura(levanta(u, 'normal'), 6), m.alto, pies, m.piso);
+      if (!ya) pinta(yo.current!, figura(levanta(u, 'normal'), 6), m.alto, borde, m.piso);
       raya.current!.setAttribute('width', String(m.x + 0.31 * m.alto - 6 + largoAcostado * 0.86 * m.alto * suave((t - BAJA) / (TAPA - BAJA))));
     };
     if (!acostado && !vacia) return cuadro(0);
@@ -67,19 +67,20 @@ export default function PorDormir({ de, a, meta, acostado, vacia }: Props) {
               {enHoras(meta)}
             </text>
           </g>
-          {!acostado && !vacia && <path className="so-almohada" d={curva(ALMOHADA, m.alto, m.x, m.piso)} />}
+          {!vacia && <path className="so-cama" d={laCama(m.alto, m.x, m.cama, m.x + (a - de) * m.porMin)} />}
+          {!acostado && !vacia && <path className="so-almohada" d={curva(ALMOHADA, m.alto, m.x, m.cama)} />}
           <path
             className="so-espera"
             d={espera!.lineas
               .slice(1)
-              .map((l) => curva(l, m.alto, m.x, m.piso))
+              .map((l) => curva(l, m.alto, m.x, m.cama))
               .join('')}
           />
           <g ref={cama}>
-            <Acostado alto={m.alto} x={m.x} piso={m.piso} late>
+            <Acostado alto={m.alto} x={m.x} piso={m.cama} late>
               <g clipPath={`url(#${id}h)`}>
-                <path className="so-tapa" d={`${curva(c.borde, m.alto, m.x, m.piso)}Z`} />
-                <path className="so-cobija" d={[...c.lineas, c.doblez].map((l) => curva(l, m.alto, m.x, m.piso)).join('')} />
+                <path className="so-tapa" d={`${curva(c.borde, m.alto, m.x, m.cama)}Z`} />
+                <path className="so-cobija" d={[...c.lineas, c.doblez].map((l) => curva(l, m.alto, m.x, m.cama)).join('')} />
               </g>
             </Acostado>
           </g>

@@ -5,7 +5,7 @@ import { curva, figura } from '../figura';
 import { hm } from './cuentas';
 import { Acostado } from './LaNoche';
 import type { Amanecio, Noche } from '../tipos';
-import { cobija, levanta } from './noche';
+import { cobija, dePie } from './noche';
 
 const Uno = ({ dice, cuanto, clase, children }: { dice: string; cuanto: string; clase: 'yo' | 'otro'; children: ReactNode }) => (
   <div className={`so-uno ${clase}`}>
@@ -43,7 +43,7 @@ const [ALTO, PISO] = [36, 46];
 /** Lo de más atrás va aparte, para que se vea más claro. */
 const TRAZO = Object.fromEntries(
   (['descansado', 'normal', 'cansado'] as const).map((como) => {
-    const f = figura(levanta(1, como), 3);
+    const f = figura(dePie(como), 3);
     return [como, [f.lejos, [f.cuerpo, f.brazo]].map((ps) => ps.flatMap((p) => p.lineas.map((l) => curva(l, ALTO))).join(''))];
   }),
 ) as Record<Amanecio, [atras: string, cerca: string]>;
