@@ -282,6 +282,36 @@ prueba('si el celular cierra la app mientras se escoge la copia, al abrirla se s
   await celda(q, 'finanzas').waitFor();
 });
 
+for (const hay of [true, false])
+  prueba(`«Abrir de otra forma» trae la copia ${hay ? 'con el otro selector' : 'aunque el navegador no tenga otro selector'}`, {
+    antesDeAbrir: (p) =>
+      p.addInitScript(
+        ([hay, contenido]) => {
+          window.showOpenFilePicker = hay
+            ? async () => {
+                if (!window.yaSe) {
+                  window.yaSe = true;
+                  throw new DOMException('', 'AbortError');
+                }
+                return [{ getFile: async () => new File([contenido], 'copia') }];
+              }
+            : undefined;
+        },
+        [hay, JSON.stringify(datos)],
+      ),
+  }, async ({ p, tocar }) => {
+    await tocar('Ya la usaba: traer mi copia');
+    if (hay) {
+      await tocar('Abrir de otra forma');
+      igual(await p.locator('.error').count(), 0, 'arrepentirse no es un error');
+      igual(await p.evaluate(() => localStorage.getItem('escogiendo-copia')), null);
+      await tocar('Abrir de otra forma');
+    } else await escogerArchivo(p, tocar, 'Abrir de otra forma', JSON.stringify(datos), 'copia');
+    await tocar('Traer estos datos');
+    await p.getByText('Tus datos ya están aquí').waitFor();
+    igual((await guardado(p, 'finanzas')).movimientos.length, datos.movimientos.length);
+  });
+
 prueba('una copia que se manda con «Compartir» llega a «Traer datos», y no se queda guardada aparte', { sinInternet: true }, async ({ p, url, tocar }) => {
   await guardarApp(p);
   const mandar = async (contenido) => {

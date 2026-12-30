@@ -17,6 +17,13 @@ export type Novedad = {
  */
 export const NOVEDADES: readonly [Novedad, ...Novedad[]] = [
   {
+    version: '0.33.2',
+    fecha: '2026-12-30',
+    titulo: 'Otra forma de abrir tu copia',
+    icono: 'traer',
+    cosas: ['Si la app se cierra al escoger la copia, toca «Abrir de otra forma».'],
+  },
+  {
     version: '0.33.1',
     fecha: '2026-12-30',
     titulo: 'Traer tu copia, más fácil',
