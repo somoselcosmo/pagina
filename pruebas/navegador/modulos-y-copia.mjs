@@ -282,35 +282,106 @@ prueba('si el celular cierra la app mientras se escoge la copia, al abrirla se s
   await celda(q, 'finanzas').waitFor();
 });
 
-for (const hay of [true, false])
-  prueba(`«Abrir de otra forma» trae la copia ${hay ? 'con el otro selector' : 'aunque el navegador no tenga otro selector'}`, {
-    antesDeAbrir: (p) =>
-      p.addInitScript(
-        ([hay, contenido]) => {
-          window.showOpenFilePicker = hay
-            ? async () => {
-                if (!window.yaSe) {
-                  window.yaSe = true;
-                  throw new DOMException('', 'AbortError');
-                }
-                return [{ getFile: async () => new File([contenido], 'copia') }];
-              }
-            : undefined;
-        },
-        [hay, JSON.stringify(datos)],
-      ),
-  }, async ({ p, tocar }) => {
-    await tocar('Ya la usaba: traer mi copia');
-    if (hay) {
-      await tocar('Abrir de otra forma');
-      igual(await p.locator('.error').count(), 0, 'arrepentirse no es un error');
-      igual(await p.evaluate(() => localStorage.getItem('escogiendo-copia')), null);
-      await tocar('Abrir de otra forma');
-    } else await escogerArchivo(p, tocar, 'Abrir de otra forma', JSON.stringify(datos), 'copia');
-    await tocar('Traer estos datos');
-    await p.getByText('Tus datos ya están aquí').waitFor();
-    igual((await guardado(p, 'finanzas')).movimientos.length, datos.movimientos.length);
-  });
+prueba('la página de rescate: si se cierra al escoger lo dice, y la copia de otro navegador se puede pegar', {}, async ({ p, contexto, navegador, url, tocar }) => {
+  await tocar('Ya la usaba: traer mi copia');
+  await p.getByRole('link', { name: '¿Se cierra la app? Tráela así' }).tap();
+  const [boton, cerro] = [(q, n) => q.getByRole('button', { name: n, exact: true }), 'La página se cerró al abrir tus archivos'];
+  await boton(p, 'Escoger el archivo').waitFor();
+  cierto(!(await p.getByText(cerro).isVisible()), 'todavía no se ha cerrado');
+  // El celular la cierra con el selector abierto.
+  await Promise.all([p.waitForEvent('filechooser'), boton(p, 'Escoger el archivo').tap()]);
+  await p.close();
+  const q = await contexto.newPage();
+  q.setDefaultTimeout(5000);
+  await q.goto(`${url}/rescate.html`);
+  await q.getByText(cerro).waitFor();
+  cierto((await texto(q.locator('#datos'))).includes('tocó escoger'), 'no dice qué pasó');
+
+  // En otro navegador sí se puede escoger, y de ahí se copia.
+  const otro = await navegador.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, permissions: ['clipboard-read', 'clipboard-write'] });
+  const r = await otro.newPage();
+  r.setDefaultTimeout(5000);
+  await r.goto(`${url}/rescate.html`);
+  const [selector] = await Promise.all([r.waitForEvent('filechooser'), boton(r, 'Escoger el archivo').tap()]);
+  await selector.setFiles({ name: 'copia.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(datos, null, 2)) });
+  await boton(r, 'Copiarla para pegarla en la app').tap();
+  await r.getByText(/^Copiada/).waitFor();
+  const copiado = await r.evaluate(() => navigator.clipboard.readText());
+  cierto(copiado.startsWith('COLMENA1:') && copiado.length < JSON.stringify(datos).length / 2, 'no quedó más corta');
+  // Ahí mismo también sirve, aunque la app no se haya abierto nunca.
+  await boton(r, 'Traerla a La Colmena aquí').tap();
+  await boton(r, 'Traer estos datos').tap();
+  await r.getByText('Tus datos ya están aquí').waitFor();
+  await otro.close();
+
+  const pegar = (t) => q.locator('#texto').evaluate((e, t) => {
+    const datos = new DataTransfer();
+    datos.setData('text/plain', t);
+    e.dispatchEvent(new ClipboardEvent('paste', { clipboardData: datos, bubbles: true, cancelable: true }));
+  }, t);
+  await pegar(copiado.slice(0, -200));
+  await q.getByText(/quedó incompleta/).waitFor();
+  cierto(!(await boton(q, 'Traerla a La Colmena aquí').isVisible()), 'dejó traer una copia cortada');
+  await pegar(copiado);
+  await boton(q, 'Traerla a La Colmena aquí').tap();
+  await boton(q, 'Traer estos datos').tap();
+  await q.getByText('Tus datos ya están aquí').waitFor();
+  igual((await guardado(q, 'finanzas')).movimientos.length, datos.movimientos.length);
+  igual(await guardado(q, 'recibido'), undefined);
+});
+
+const ANDROID = 'Mozilla/5.0 (Linux; Android 14; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/150.0.0.0 Mobile Safari/537.36';
+prueba('en Android, en el navegador los archivos se abren por el otro camino, también en Alimentación y en la de rescate', {
+  agente: ANDROID,
+  antesDeAbrir: (p) =>
+    p.addInitScript((contenido) => {
+      window.showOpenFilePicker = async () => {
+        window.veces = (window.veces ?? 0) + 1;
+        if (window.arrepentirse) throw new DOMException('', 'AbortError');
+        return [{ getFile: async () => new File([contenido], 'copia.json') }];
+      };
+    }, JSON.stringify(datos)),
+}, async ({ p, url, tocar }) => {
+  let normales = 0;
+  p.on('filechooser', () => normales++);
+  await tocar('Ya la usaba: traer mi copia');
+  await p.evaluate(() => (window.arrepentirse = true));
+  await tocar('Escoger el archivo');
+  await p.waitForFunction(() => window.veces === 1 && !localStorage.getItem('escogiendo-copia'));
+  igual(await p.locator('.error').count(), 0, 'arrepentirse no es un error');
+  await p.evaluate(() => (window.arrepentirse = false));
+  await tocar('Escoger el archivo');
+  await tocar('Traer estos datos');
+  await p.getByText('Tus datos ya están aquí').waitFor();
+  igual((await guardado(p, 'finanzas')).movimientos.length, datos.movimientos.length);
+  // Cualquier campo de archivos, como los de Avocado.
+  igual(await p.evaluate(async () => {
+    const campo = Object.assign(document.createElement('input'), { type: 'file', accept: '.json' });
+    document.body.append(campo);
+    const llego = new Promise((bien) => (campo.onchange = () => bien([campo.files[0].name, campo.accept])));
+    campo.click();
+    return llego;
+  }), ['copia.json', '']);
+  await p.goto(`${url}/rescate.html`);
+  await tocar('Escoger el archivo');
+  await p.getByText('Ya tengo tu copia').waitFor();
+  igual(normales, 0, 'se abrió el selector de siempre');
+});
+
+prueba('en Android, en la app instalada se usa el selector de siempre, sin pedir un tipo de archivo', {
+  agente: ANDROID,
+  antesDeAbrir: (p) =>
+    p.addInitScript(() => {
+      const de = window.matchMedia.bind(window);
+      window.matchMedia = (q) => (q.includes('standalone') ? { matches: true, addEventListener() {}, removeEventListener() {} } : de(q));
+      window.showOpenFilePicker = () => Promise.reject(new Error('por aquí no'));
+    }),
+}, async ({ p, tocar }) => {
+  await tocar('Ya la usaba: traer mi copia');
+  await escogerArchivo(p, tocar, 'Escoger el archivo', JSON.stringify(datos));
+  await p.getByRole('button', { name: 'Traer estos datos', exact: true }).waitFor();
+  igual(await p.locator('input[type=file]').getAttribute('accept'), null);
+});
 
 prueba('una copia que se manda con «Compartir» llega a «Traer datos», y no se queda guardada aparte', { sinInternet: true }, async ({ p, url, tocar }) => {
   await guardarApp(p);

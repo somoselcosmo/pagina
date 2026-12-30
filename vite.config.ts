@@ -124,6 +124,8 @@ export default defineConfig({
       filename: 'sw.ts',
       injectManifest: {
         // Lo que se guarda en el celular para funcionar sin internet: la base, y de los módulos agregados, todo.
+        // La página de rescate no: siempre se baja la más nueva, y si falla no detiene a la app.
+        globIgnores: ['rescate.*'],
         globPatterns: ['**/*.{js,css,html,svg,woff2}', 'modulos/**/*'],
         maximumFileSizeToCacheInBytes: 50 * 1024 * 1024,
         manifestTransforms: [(lista) => ({ manifest: conHuella([...lista.map((a) => a.url), 'manifest.webmanifest']), warnings: [] })],

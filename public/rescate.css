@@ -1,0 +1,112 @@
+/* La página de rescate va aparte de la app, a propósito: si la app no puede, esta sí. */
+:root {
+  color-scheme: light;
+  --fondo: #eef2fb;
+  --tarjeta: #fff;
+  --texto: #17213a;
+  --suave: #4b587a;
+  --boton: #2f57bd;
+  --en-boton: #fff;
+  --boton-suave: #dfe6f8;
+}
+:root[data-tema='oscuro'] {
+  color-scheme: dark;
+  --fondo: #0d1322;
+  --tarjeta: #182036;
+  --texto: #edf1fc;
+  --suave: #b3bedb;
+  --boton: #8fb0ff;
+  --en-boton: #0d1322;
+  --boton-suave: #27304b;
+}
+* {
+  box-sizing: border-box;
+}
+[hidden],
+.oculto {
+  display: none;
+}
+body {
+  margin: 0;
+  background: var(--fondo);
+  color: var(--texto);
+  font: 1.0625rem/1.5 system-ui, sans-serif;
+}
+main {
+  max-width: 34rem;
+  margin: auto;
+  padding: 1rem 1rem 3rem;
+}
+h1 {
+  margin: 0.5rem 0;
+  font-size: 1.6rem;
+}
+h2 {
+  margin: 0 0 0.5rem;
+  font-size: 1.2rem;
+  line-height: 1.3;
+}
+p {
+  margin: 0 0 0.75rem;
+}
+a {
+  display: inline-block;
+  padding: 0.7rem 0;
+  color: var(--texto);
+}
+section {
+  margin: 1rem 0;
+  padding: 1rem;
+  border-radius: 1.25rem;
+  background: var(--tarjeta);
+}
+.aviso {
+  border: 2px solid var(--boton);
+}
+ol {
+  margin: 0 0 1rem;
+  padding-left: 1.4rem;
+}
+li {
+  margin-bottom: 0.75rem;
+}
+button {
+  display: block;
+  width: 100%;
+  min-height: 3.25rem;
+  margin-top: 0.5rem;
+  padding: 0.5rem 1rem;
+  border: 0;
+  border-radius: 999px;
+  background: var(--boton);
+  color: var(--en-boton);
+  font: inherit;
+  font-weight: 700;
+}
+button.suave {
+  background: var(--boton-suave);
+  color: var(--texto);
+}
+textarea {
+  width: 100%;
+  margin-top: 0.4rem;
+  padding: 0.6rem;
+  border: 1px solid var(--suave);
+  border-radius: 0.75rem;
+  background: var(--fondo);
+  color: var(--texto);
+  font: inherit;
+}
+#mensaje {
+  font-weight: 700;
+}
+#mensaje:empty {
+  display: none;
+}
+pre {
+  margin: 0;
+  color: var(--suave);
+  font-size: 0.85rem;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}

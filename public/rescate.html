@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="robots" content="noindex" />
+    <title>Traer mi copia · La Colmena</title>
+    <script src="arranque.js"></script>
+    <link rel="stylesheet" href="rescate.css" />
+  </head>
+  <body>
+    <main>
+      <a href="./">Volver a La Colmena</a>
+      <h1>Traer mi copia</h1>
+      <p>Esta página es liviana y sirve cuando la app se cierra al escoger el archivo. Tu copia no sale de tu celular.</p>
+
+      <section id="cerro" class="aviso" hidden>
+        <h2>La página se cerró al abrir tus archivos</h2>
+        <p>Tu copia sigue bien. Sigue con el paso 2, que se hace desde el navegador.</p>
+      </section>
+
+      <p id="mensaje" role="status"></p>
+
+      <section id="lista" class="aviso" hidden>
+        <h2>Ya tengo tu copia</h2>
+        <p id="trae"></p>
+        <button type="button" id="seguir">Traerla a La Colmena aquí</button>
+        <button type="button" id="copiar" class="suave">Copiarla para pegarla en la app</button>
+      </section>
+
+      <section>
+        <h2>1. Escógela aquí</h2>
+        <button type="button" id="escoger">Escoger el archivo</button>
+        <input type="file" id="archivo" class="oculto" tabindex="-1" aria-label="Archivo de copia" />
+      </section>
+
+      <section>
+        <h2>2. Si se cierra, hazlo desde el navegador</h2>
+        <ol>
+          <li>
+            Copia la dirección de esta página:
+            <button type="button" id="direccion" class="suave">Copiar la dirección</button>
+          </li>
+          <li>Sal de la app, abre <b>el navegador</b> (Chrome, por ejemplo) y pega la dirección arriba.</li>
+          <li>Allá toca «Escoger el archivo» y después <b>«Traerla a La Colmena aquí»</b>. Al volver a la app, tus datos deben estar.</li>
+          <li>
+            Si en la app no salen, repite el paso 3, pero toca <b>«Copiarla para pegarla en la app»</b>. Después vuelve aquí y toca:
+            <button type="button" id="pegar">Pegar mi copia</button>
+          </li>
+        </ol>
+        <label for="texto">Si el botón no sirve, deja el dedo aquí y toca Pegar:</label>
+        <textarea id="texto" rows="2" autocomplete="off" spellcheck="false"></textarea>
+      </section>
+
+      <section>
+        <h2>Qué pasó en este celular</h2>
+        <p>Si nada sirve, toma una foto de esta parte y mándasela a quien te ayuda con la app. No tiene nada de lo que has anotado.</p>
+        <pre id="datos"></pre>
+      </section>
+    </main>
+    <script src="rescate.js"></script>
+  </body>
+</html>

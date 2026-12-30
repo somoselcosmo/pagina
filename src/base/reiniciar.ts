@@ -4,7 +4,7 @@ import { CAJON_AVISO, ETIQUETA } from './avisoDelDia';
 import { cosecha } from '../cosecha/guardado';
 import { panal } from '../panal/guardado';
 import { cambiarVarios } from './cajon';
-import { CAJON_RECIBIDO, ESCOGIENDO } from './recibido';
+import { CAJON_RECIBIDO, CAJON_RESCATE, ESCOGIENDO } from './recibido';
 import { ponerLaNueva, tomarPendiente } from './version';
 
 /** Lo pequeño que se recuerda en este celular, aparte de los datos. Lo de un módulo empieza por su nombre: «finanzas.oculta». */
@@ -18,7 +18,7 @@ export const esDeAqui = (clave: string) => SUELTAS.includes(clave) || MODULOS.so
  * Los archivos de la app se quedan, para que abra aunque no haya internet; los de los módulos los bota ella sola al volver.
  */
 export async function reiniciar() {
-  const cajones = ['ajustes', 'antes', mensajeria.clave, panal.clave, cosecha.clave, CAJON_AVISO, CAJON_RECIBIDO, ...MODULOS.map((m) => m.cajon.clave)];
+  const cajones = ['ajustes', 'antes', mensajeria.clave, panal.clave, cosecha.clave, CAJON_AVISO, CAJON_RECIBIDO, CAJON_RESCATE, ...MODULOS.map((m) => m.cajon.clave)];
   await cambiarVarios(cajones, () => Object.fromEntries(cajones.map((clave) => [clave, undefined])));
   for (const clave of Object.keys(localStorage)) if (esDeAqui(clave)) localStorage.removeItem(clave);
   tomarPendiente();

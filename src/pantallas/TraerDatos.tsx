@@ -9,7 +9,6 @@ import { escogiendo, MAX_ARCHIVO, tomarRecibido } from '../base/recibido';
 import { useHoy } from '../base/useHoy';
 import { AvisoSalud, FALTA_PERMISO, TextoPermisoPeso } from '../modulos/alimentacion/Permiso';
 import type { IdModulo, Modulo } from '../modulos/catalogo';
-import { NOMBRE } from '../nombre';
 import { useGuardar } from '../piezas/avisos';
 import Casilla from '../piezas/Casilla';
 import Comparar from '../piezas/Comparar';
@@ -47,8 +46,6 @@ const PASOS: Record<Fuente, { abrir: string; boton: string; archivo: string; que
     queda: 'Si la copia está en otro celular, pásala a este por Drive o por correo.',
   },
 };
-
-const ACEPTA = '.json,.txt,application/json,text/plain';
 
 interface Props {
   /** Desde dónde se quiere traer, si ya se sabe */
@@ -102,27 +99,7 @@ export default function TraerDatos({ fuente: inicial, como, alVolver, alVer }: P
     });
   const escoger = () => {
     escogiendo(fuente);
-    archivo.current!.accept = ACEPTA;
-    archivo.current!.click();
-  };
-  /** Por otro camino del navegador, y sin decirle qué archivos mostrar: en algunos celulares el de siempre cierra la app. */
-  const deOtraForma = async () => {
-    escogiendo(fuente);
-    const { showOpenFilePicker } = window as { showOpenFilePicker?: () => Promise<{ getFile: () => Promise<File> }[]> };
-    if (!showOpenFilePicker) {
-      archivo.current!.accept = '';
-      return archivo.current!.click();
-    }
-    try {
-      const [cual] = await showOpenFilePicker();
-      const f = await cual.getFile();
-      escogiendo(null);
-      await abrir(f);
-    } catch (e) {
-      escogiendo(null);
-      // Si se arrepintió, no hay nada que decir.
-      if (!(e instanceof DOMException && e.name === 'AbortError')) setError('No se pudo abrir el archivo. Prueba con «Escoger el archivo».');
-    }
+    archivo.current?.click();
   };
   useEffect(() => {
     // Se cerró el selector sin escoger nada, o se salió de aquí.
@@ -183,7 +160,7 @@ export default function TraerDatos({ fuente: inicial, como, alVolver, alVer }: P
           className="oculto"
           tabIndex={-1}
           aria-label="Archivo de copia"
-          accept={ACEPTA}
+          accept=".json,.txt,application/json,text/plain"
           onChange={(e) => {
             escogiendo(null);
             void abrir(e.target.files?.[0]);
@@ -194,10 +171,7 @@ export default function TraerDatos({ fuente: inicial, como, alVolver, alVer }: P
           {paso === '1-escoger' && como === 'seCerro' && (
             <section className="tarjeta" role="status">
               <h2>La app se cerró al escoger el archivo</h2>
-              <p>Puede pasar cuando al celular le falta memoria. Tu copia sigue donde estaba. Toca <b>Abrir de otra forma</b> y escógela otra vez.</p>
-              <p>
-                Si se vuelve a cerrar, busca la copia en Archivos o en Drive, toca <b>Compartir</b> y escoge <b>{NOMBRE}</b>.
-              </p>
+              <p>Pasa en algunos celulares. Tu copia sigue donde estaba. Toca <b>Tráela así</b>, aquí abajo: hay una manera que no abre el selector de archivos.</p>
             </section>
           )}
           {paso === '1-escoger' && (
@@ -292,9 +266,10 @@ export default function TraerDatos({ fuente: inicial, como, alVolver, alVer }: P
             <button type="button" className={como === 'seCerro' ? 'boton boton-suave' : 'boton'} onClick={escoger}>
               Escoger el archivo
             </button>
-            <button type="button" className={como === 'seCerro' ? 'boton' : 'boton boton-suave'} onClick={deOtraForma}>
-              Abrir de otra forma
-            </button>
+{/* Una página aparte y liviana, donde también se puede pegar (public/rescate.html). */}
+            <a className={como === 'seCerro' ? 'boton' : 'boton boton-suave'} href="./rescate.html">
+              ¿Se cierra la app? Tráela así
+            </a>
           </>
         )}
         {paso === '2-revisar' && plan && (

@@ -14,6 +14,8 @@ export const ABRE = 'copia';
 export const MAX_ARCHIVO = 40 * 1024 * 1024;
 
 export const CAJON_RECIBIDO = 'recibido';
+/** Lo que pasó en la página de rescate (public/rescate.js), que también deja la copia en el cajón de lo recibido. */
+export const CAJON_RESCATE = 'rescate';
 /** Guarda lo que llegó, solo mientras la app abre y lo lee. */
 export async function recibir(pedido: Request) {
   const archivo = (await pedido.formData()).get(CAMPO);

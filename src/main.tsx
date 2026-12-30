@@ -28,6 +28,7 @@ import { DatosMasNuevos } from './base/cajon';
 import { antes } from './base/copia';
 import { vigilarInstalacion } from './base/instalar';
 import { vigilarPantalla } from './base/pantalla';
+import { vigilarSelector } from './base/selector';
 import { vigilarTema } from './base/tema';
 import { abrirLaMasNueva, vigilarVersiones } from './base/version';
 import { mensajeria } from './mensajeria/guardado';
@@ -41,6 +42,7 @@ import Barrera from './piezas/Barrera';
 vigilarTema();
 vigilarPantalla();
 vigilarInstalacion();
+vigilarSelector();
 
 const raiz: Root = createRoot(document.getElementById('raiz')!);
 
