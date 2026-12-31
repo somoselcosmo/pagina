@@ -130,7 +130,7 @@ Entre el ejercicio y las medidas sale el sueño: «Duermes 36 minutos más», co
 - **Hábitos:** que uno de dormir temprano o dormir 7 horas se marque solo.
 - **La mensajería:** entender «anoche dormí de 11 a 6».
 - **La cosecha del mes:** la mejor semana de sueño, y otra corazonada.
-- **Ánimo:** si yo lo permito, ver si amanezco de mejor ánimo cuando duermo bien.
+- **Ánimo:** ver si estoy de mejor ánimo cuando duermo bien. Ya tiene boceto: [Dormir y mi cielo](41-dormir-y-mi-cielo.md).
 - **Las siestas.**
 
 **Más adelante,** si se puede: que el celular cuente solo las veces que me paro de la silla, y que tome el pulso con la cámara. Hay que
