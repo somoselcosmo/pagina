@@ -548,6 +548,21 @@ export function ejemploSalud(hoy, x = {}) {
   };
 }
 
+/** Ocho semanas de noches y de cielos: durmiendo bien, casi siempre sale claro. Con `seNota` en falso, el cielo va por su lado. */
+export function ejemploDormirYCielo(hoy, { seNota = true, dias = 56 } = {}) {
+  const suerte = azar(20261231);
+  const [noches, marcas] = [[], []];
+  for (let d = dias - 1; d >= 0; d--) {
+    const [fecha, cuanto, va, cual] = [correr(hoy, -d), suerte(), suerte(), suerte()];
+    const min = Math.round((275 + (cuanto < 0.4 ? cuanto * 320 : 90 + cuanto * 170)) / 5) * 5;
+    noches.push({ id: fecha, fecha, dormi: 360 - min, desperto: 360 });
+    const claro = va < (seNota ? (min >= 420 ? 0.82 : 0.26) : 0.5);
+    const clima = claro ? (cual < 0.6 ? 'despejado' : 'sol') : ['nublado', 'neblina', 'ventarron', 'lluvia', 'tormenta'][Math.floor(cual * 5)];
+    if (d % 11 !== 5) marcas.push(marcaDe(`dy-${d}`, fecha, clima));
+  }
+  return { salud: ejemploSalud(hoy, { noches, movs: [], tomas: [] }), animo: { version: 1, marcas, cosas: [], cortina: false } };
+}
+
 /** De todos los módulos, para Mensajería: el hábito de caminar se marca solo con lo de Salud, y también está dejando de fumar. */
 export function deLaMensajeria(hoy, alimentos) {
   const habitos = ejemploHabitos(hoy, { huecos: [...ejemploHuecos(hoy), { id: 'hu-fumar', nombre: 'Fumar', desde: '2026-12-01', caidas: [], tapa: null, lugar: 2, dejado: '' }] });

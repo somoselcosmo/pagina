@@ -4,7 +4,8 @@ import { ajustes, leerAjustes } from '../src/base/ajustes';
 import { cambiarVarios } from '../src/base/cajon';
 import { armarCopia, borrarDatos, datosDeAqui, devolver, leerArchivo, traer, type DatosModulos } from '../src/base/copia';
 import { sumarDias, sumarMeses } from '../src/base/fechas';
-import { azar, corazonadaDe, diasDelPar, hayCieloQueMirar, type Dia } from '../src/cosecha/corazonada';
+import { azar } from '../src/base/azar';
+import { corazonadaDe, diasDelPar, type Dia } from '../src/cosecha/corazonada';
 import { conSuNombre, diasAnotados, losNumeros, mejorSemana, mesesConFrasco, nombreDe, porAnunciar, porRecordar, resumir, type Fuente } from '../src/cosecha/cuentas';
 import { conFrasco, cosecha, juntarCosecha, LARGO, leerCosecha, ponerCielo, semillaPara, sinLoDelModulo, type Corazonada, type DatosCosecha, type Foto } from '../src/cosecha/guardado';
 import { delPlato, PLATOS } from '../src/cosecha/platos';
@@ -208,16 +209,15 @@ describe('la corazonada', () => {
     expect(ciertas.preguntas).toBeGreaterThan(0.5);
     expect(ciertas.si).toBeGreaterThan(0.8);
   }, 60_000);
-  it('el cielo solo se mira con permiso', () => {
+  it('el cielo se mira, menos si la persona lo apagó', () => {
     const f = vida(3, 0.55);
-    expect(hayCieloQueMirar(f, MES)).toBe(true);
-    for (const cielo of ['', 'no'] as const) expect(corazonadaDe(f, { ...NADA, cielo }, MES)?.par ?? '').not.toMatch(/cielo/);
-    expect(corazonadaDe(f, { ...NADA, cielo: 'si' }, MES)).toMatchObject({ par: 'mover-cielo', es: 'pregunta' });
+    for (const cielo of ['', 'si'] as const) expect(corazonadaDe(f, { ...NADA, cielo }, MES)).toMatchObject({ par: 'mover-cielo', es: 'pregunta' });
+    expect(corazonadaDe(f, { ...NADA, cielo: 'no' }, MES)?.par ?? '').not.toMatch(/cielo/);
   });
   it('con pocos días de un lado no dice nada, y de antes de empezar a anotar no supone', () => {
     const f = fuente({ salud: movs([dia(25), 'caminar'], [dia(27), 'caminar']), animo: { version: 1, marcas: Array.from({ length: 31 }, (_, i) => marcaDe(`a${i}`, dia(i + 1), 'sol')) } });
     expect(diasDelPar(f, 'mover-cielo', MES).map((x) => x.fecha)).toEqual([25, 26, 27, 28, 29, 30, 31].map((n) => dia(n)));
-    expect([hayCieloQueMirar(f, MES), corazonadaDe(f, { ...NADA, cielo: 'si' }, MES)]).toEqual([false, null]);
+    expect(corazonadaDe(f, { ...NADA, cielo: 'si' }, MES)).toBeNull();
   });
 });
 
@@ -296,7 +296,8 @@ describe('guardado', () => {
     const [f] = cosecha.valor().frascos;
     expect([f.frase, nombreDe(f), f.foto!.distinto, f.foto!.cora, f.foto!.capas]).toEqual(['Llegó Lucas', 'El mes de la casa', [], null, [{ id: 'animo', dias: 4 }]]);
     expect(leerCosecha(JSON.parse(JSON.stringify(sinLoDelModulo(cosecha.valor(), 'animo')))).frascos[0].guardado).toBe('2027-01-02');
-    expect(sinLoDelModulo(lleno, 'animo').cielo).toBe('');
+    // Si la persona lo había apagado, sigue apagado.
+    expect(sinLoDelModulo({ ...lleno, cielo: 'no' }, 'animo').cielo).toBe('no');
   });
   it('si se deja de mirar el cielo, se olvida lo que se vio con él', () => {
     expect(ponerCielo(lleno, false)).toMatchObject({ cielo: 'no', frascos: [{ foto: { cora: null }, frase: 'Llegó Lucas' }] });

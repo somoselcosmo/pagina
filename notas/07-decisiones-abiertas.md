@@ -7,8 +7,8 @@ la [bitácora](bitacora.md).
 
 | N.º | Decisión | Recomendación |
 |---|---|---|
-| 67 | ¿Se programa «Dormir y mi cielo» como está en el boceto? ([41](41-dormir-y-mi-cielo.md)) | Claude recomienda que sí |
-| 68 | ¿Almanaque y la cosecha ven el cielo de Ánimo sin pedir permiso? ([41](41-dormir-y-mi-cielo.md#ánimo-se-comparte-como-los-demás)) | Dije que Ánimo no se esconde de los demás módulos. Claude propone dejar el interruptor, pero prendido |
+| ~~67~~ | ~~¿Se programa «Dormir y mi cielo» como está en el boceto?~~ ([41](41-dormir-y-mi-cielo.md)) | **Decidido:** sí. Quedó en la versión 0.34.0 |
+| ~~68~~ | ~~¿Almanaque y la cosecha ven el cielo de Ánimo sin pedir permiso?~~ ([41](41-dormir-y-mi-cielo.md#ánimo-se-comparte-como-los-demás)) | **Decidido:** sí. El interruptor queda, prendido |
 | ~~64~~ | ~~¿Dormir va dentro de Salud, en el puesto de Medirme?~~ ([40](40-el-sueno.md)) | **Decidido:** sí. Quedó en la versión 0.33.0 |
 | ~~65~~ | ~~¿Se quita «¿Qué tan duro?», y el pulso pasa a la mañana?~~ ([40](40-el-sueno.md#cómo-se-mide-cada-cosa)) | **Decidido:** sí a las dos |
 | ~~66~~ | ~~¿Se miden varias zonas del cuerpo, según mi meta de peso?~~ ([40](40-el-sueno.md#tu-cuerpo-en-vez-de-solo-la-cintura)) | **Decidido:** sí, como estaba en el boceto |

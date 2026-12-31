@@ -152,6 +152,11 @@ describe('qué pasa a esta hora', () => {
     const [h] = comparte.hechos!(datos({ noches: [noche(0, -65)] }), HOY);
     expect([h.fecha, yaHecho(h.nombre).replace(NBSP, ' ')]).toEqual([HOY, 'Dormiste 7 h 05']);
   });
+  it('a los demás les dice cuánto durmió y cuánto quiere dormir, y no a qué hora', () => {
+    const d = datos({ noches: [noche(0, -65)] });
+    expect(comparte.noches!(d, HOY)).toEqual([{ id: HOY, fecha: HOY, min: 425 }]);
+    expect(comparte.metaDeSueno!(d, HOY)).toEqual([{ id: 'meta', min: 420 }]);
+  });
 });
 
 describe('corregir una noche', () => {

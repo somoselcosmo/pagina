@@ -274,15 +274,17 @@ describe('por detrás', () => {
   const lineas = (hoja: string, sellos = {}) => porDetras(datos([nota('cita', HOY, { hora: '12:00' }), nota('a', dia(-1), { hechas: [HOY] }), nota('b')], { sellos }), o, hoja).map((l) => l.dice);
   it('cuenta lo que pasó, y no regaña por lo que no', () => {
     const espacio = (t: string) => t.replace(/\s/g, ' ');
-    expect(porDetras(datos(), o, HOY, () => '$ ••••')[0].dice).toBe('Gastaste $ •••• en 3 cosas');
-    expect(lineas(HOY).map(espacio)).toEqual(['Gastaste $ 96.000 en 3 cosas', 'Cumpliste 3 de 5 hábitos', 'Tomaste 7 vasos de agua', 'Anotaste el desayuno y la cena', 'Limpiaste la lavadora por dentro', 'Cosa cita', 'Cosa a']);
-    expect([lineas(dia(-1)), lineas(dia(-2)), lineas(dia(-3))]).toEqual([['Cumpliste tus 5 hábitos'], [], []]);
+    expect(porDetras(datos(), o, HOY, () => '$ ••••')[1].dice).toBe('Gastaste $ •••• en 3 cosas');
+    expect(lineas(HOY).map(espacio)).toEqual(['Llovió y después estuvo despejado', 'Gastaste $ 96.000 en 3 cosas', 'Cumpliste 3 de 5 hábitos', 'Tomaste 7 vasos de agua', 'Anotaste el desayuno y la cena', 'Limpiaste la lavadora por dentro', 'Cosa cita', 'Cosa a']);
+    expect([lineas(dia(-1)), lineas(dia(-2)), lineas(dia(-3))]).toEqual([['Cumpliste tus 5 hábitos', 'Guardaste en el paraguas «la novena en la cuadra»'], [], []]);
   });
-  it('lo de Ánimo, solo si se prende', () => {
-    expect(lineas(HOY, { animo: true })[0]).toBe('Llovió y después estuvo despejado');
-    expect(lineas(dia(-1), { animo: true }).at(-1)).toBe('Guardaste en el paraguas «la novena en la cuadra»');
-    expect([{}, { animo: false }, { finanzas: true }].map((s) => pone(s, 'animo'))).toEqual([false, false, false]);
-    for (const sellos of [{}, { animo: false }]) {
+  it('lo de Ánimo sale como lo de los demás, y se puede apagar', () => {
+    expect([{}, { animo: true }, { finanzas: false }, { animo: false }].map((s) => pone(s, 'animo'))).toEqual([true, true, true, false]);
+    for (const sellos of [{}, { animo: true }]) {
+      expect(lineas(HOY, sellos)[0]).toBe('Llovió y después estuvo despejado');
+      expect(lineas(dia(-1), sellos).at(-1)).toBe('Guardaste en el paraguas «la novena en la cuadra»');
+    }
+    for (const sellos of [{ animo: false }]) {
       const visto = conSello(DE_ANIMO, sellos);
       expect([visto.cielos, visto.recuerdos]).toEqual([[], []]);
       for (let i = -9; i < 9; i++) {
@@ -305,8 +307,8 @@ describe('lo que dice al pie', () => {
     expect([pie('2027-01-08'), pie('2026-12-07'), pie(dia(3))]).toEqual(['Mañana empieza puente, hasta el lunes', 'Mañana es festivo: Inmaculada Concepción', 'El próximo festivo es el viernes: Año Nuevo']);
     expect(pie(HOY)).toBe('El próximo festivo es el viernes 1 de enero de 2027: Año Nuevo');
   });
-  it('con Ánimo prendido, cómo suele ser ese día', () => {
-    const d = datos([], { sellos: { animo: true } });
+  it('con Ánimo, cómo suele ser ese día', () => {
+    const d = datos();
     const con = { ...DE_ANIMO, recuerdos: [] };
     expect([alPie(d, con, HOY, HOY), alPie(d, con, dia(3), HOY), alPie(d, con, dia(10), HOY)]).toEqual(['Los viernes suele hacerte sol', 'Los lunes se te suelen nublar. Déjalo liviano', 'El próximo festivo es el lunes 11: Reyes Magos']);
     // Lo guardado hace menos de una semana todavía no es un recuerdo.

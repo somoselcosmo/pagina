@@ -1,8 +1,8 @@
 /* Ánimo en un celular simulado: mover la cometa, escribir, el paraguas, respirar, la ruana y la cortina. */
 import { readFile } from 'node:fs/promises';
 import { sumarDias } from '../../src/base/fechas.ts';
-import { ejemploAnimo, marcaDe } from '../ejemplo.mjs';
-import { arrastrar, celda, cierto, correr, dice, enFecha, guardado, HOY, igual, prueba, texto } from './ayuda.mjs';
+import { ejemploAnimo, ejemploDormirYCielo, ejemploSalud, marcaDe } from '../ejemplo.mjs';
+import { arrastrar, celda, cierto, correr, dice, enFecha, guardado, HOY, igual, prueba, sembrar, texto } from './ayuda.mjs';
 
 const VIERNES = '2026-12-25';
 /** Las preguntas del diario, tal como están en el código: aquí no se puede importar ese archivo. */
@@ -317,6 +317,82 @@ prueba('la ruana del año: lo que va tejido, sus lanas y la imagen para guardar'
   await tocar('La semana pasada');
   igual(await p.locator('li[data-abierta] .a-dias button').count(), 7);
   await atras();
+  await dicho(p).waitFor();
+});
+
+const horas = (p) => p.getByRole('slider', { name: 'Horas que dormí' });
+const enHoras = (p) => horas(p).getAttribute('aria-valuetext');
+/** El hilo ya llegó a esa columna y se quedó en la mitad. */
+const llego = (p, c) => p.waitForFunction((c) => Math.abs(parseFloat(document.querySelector('.an-horas').style.getPropertyValue('--x')) - ((c + 0.5) * 100) / 6) < 0.6, c);
+const enLaRuana = (p) => p.getByRole('heading', { name: 'Ruana', exact: true }).waitFor();
+
+prueba('dormir y mi cielo: se entra por Ruana, el hilo se pasea y el dedo lo lleva por las horas', { ...enFecha(VIERNES), ...ejemploDormirYCielo(VIERNES), ancho: 360, alto: 640 }, async ({ p, tocar, atras }) => {
+  const barra = () => p.evaluate(() => document.querySelector('meta[name="theme-color"]').content.toLowerCase());
+  await tocar('Abrir Ánimo');
+  await tocar('Ruana');
+  await tocar(/^Dormir y mi cielo/);
+  // Abre en la noche más corta y se pasea hasta donde más noches hay de las que llegan a la meta.
+  igual((await enHoras(p)).split(':')[0], '4 h o menos');
+  await llego(p, 3);
+  cierto(/^7 h: (Despejado|Sol con viento)\. \d+ de \d+ días$/.test(await enHoras(p)), await enHoras(p));
+  await dice(p.locator('.an-respuesta h2'), 'Con 7 h o más, tu cielo sale más claro');
+  const conSieteHoras = await barra();
+  const datos = await guardado(p, 'animo');
+  igual(await p.locator('.an-mono').count(), datos.marcas.length);
+  igual(await p.locator('.an-tira i').count(), datos.marcas.length);
+
+  // El dedo se lleva el hilo; al soltarlo, queda en la mitad de esa hora.
+  await horas(p).scrollIntoViewIfNeeded();
+  const c = await horas(p).boundingBox();
+  const en = (parte) => [c.x + c.width * parte, c.y + 40];
+  await arrastrar(p, en(0.6), en(0.27), { ms: 400, pasos: 20 });
+  await llego(p, 1);
+  cierto((await enHoras(p)).startsWith('5 h: '), await enHoras(p));
+  cierto((await barra()) !== conSieteHoras, 'la barra del celular no siguió el cielo');
+  // Un toque lo manda a esa hora.
+  await p.touchscreen.tap(...en(0.75));
+  await llego(p, 4);
+  // De arriba hacia abajo rueda la pantalla, y el hilo no se mueve.
+  await arrastrar(p, en(0.2), [c.x + c.width * 0.2, c.y - 160], { ms: 250, pasos: 12 });
+  cierto((await p.locator('.an').evaluate((e) => e.scrollTop)) > 40, 'la pantalla no rodó');
+  await llego(p, 4);
+  await horas(p).focus();
+  await p.keyboard.press('ArrowLeft');
+  await llego(p, 3);
+
+  // Se vuelve a la Ruana, con la flecha y con el «atrás» del celular.
+  await tocar('Volver');
+  await enLaRuana(p);
+  await tocar(/^Dormir y mi cielo/);
+  await horas(p).waitFor();
+  await atras();
+  await enLaRuana(p);
+});
+
+prueba('dormir y mi cielo: si no se nota, o si faltan días, lo dice', { ...enFecha(VIERNES), ...ejemploDormirYCielo(VIERNES, { seNota: false }), quieto: true }, async ({ p, tocar }) => {
+  await tocar('Abrir Ánimo');
+  await tocar('Ruana');
+  await tocar(/^Dormir y mi cielo/);
+  await dice(p.locator('.an-respuesta h2'), 'Por ahora no se nota diferencia');
+  await sembrar(p, ejemploDormirYCielo(VIERNES, { dias: 9 }));
+  await dice(p.locator('.an-respuesta h2'), 'Todavía no se sabe');
+  await dice(p.locator('.an-respuesta p').first(), /^Van \d+ días? de 7 h o más y \d+ de menos\. Con 7 de cada uno te digo si se nota\.$/);
+});
+
+prueba('dormir y mi cielo: sin Salud no sale, y sin noches lleva a anotarlas y vuelve', { ...enFecha(VIERNES), animo: con(marcaDe('a', VIERNES, 'sol')) }, async ({ p, tocar, boton, atras }) => {
+  await tocar('Abrir Ánimo');
+  await tocar('Ruana');
+  await enLaRuana(p);
+  igual(await boton(/^Dormir y mi cielo/).count(), 0);
+  await sembrar(p, { animo: con(marcaDe('a', VIERNES, 'sol')), salud: ejemploSalud(VIERNES, { noches: [] }) });
+  await tocar(/^Dormir y mi cielo/);
+  await tocar('Anotar cómo dormí');
+  await p.getByRole('navigation', { name: 'Secciones de Salud' }).waitFor();
+  await atras();
+  await dice(p.locator('.an-sin h2'), '¿Se te nota cuando duermes bien?');
+  // Con noches y sin un cielo de esos días, lo que falta es marcarlo.
+  await sembrar(p, { animo: con(marcaDe('a', '2026-10-01', 'sol')), salud: ejemploSalud(VIERNES) });
+  await tocar('Marcar mi cielo');
   await dicho(p).waitFor();
 });
 

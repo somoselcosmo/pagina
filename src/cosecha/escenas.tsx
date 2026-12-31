@@ -77,9 +77,9 @@ export const Repisas = ({ cosas }: { cosas: readonly Distinto[] }) => (
 // ---------- La corazonada ----------
 
 const ANCHO = 148;
-/** Dos frascos con un ovillo por día. `ve`: ya se sabe cuáles fueron los que sí. */
-export function Ovillos({ par, con, sin, ve, alto: H }: { par: Par; con: Lado; sin: Lado; ve: boolean; alto: number }) {
-  const alto = Math.min(230, H - (ve ? 84 : 78));
+/** Dos frascos con un ovillo por día. Los de color son los que sí. */
+export function Ovillos({ par, con, sin, alto: H }: { par: Par; con: Lado; sin: Lado; alto: number }) {
+  const alto = Math.min(230, H - 84);
   const mas = Math.max(con[0], sin[0]);
   // En las columnas que hagan falta para que quepan todos.
   const columnas = [4, 5, 6, 7, 8, 9].find((c) => Math.ceil(mas / c) * (128 / c) * 1.03 + 20 <= alto) ?? 9;
@@ -95,22 +95,20 @@ export function Ovillos({ par, con, sin, ve, alto: H }: { par: Par; con: Lado; s
           const [cx, cy, r] = [x + 10 + paso / 2 + (i % columnas) * paso + (fila % 2 ? 1.6 : -1.6), H - 11 - paso / 2 - fila * paso * 1.03, paso / 2 - 0.6];
           return (
             <g key={i} className="cs-cae" style={turno(i + desde)}>
-              <circle className={ve ? 'cs-bola' : 'cs-bola cs-sin'} cx={cx} cy={cy} r={r} fill={i < si ? (i % 3 ? '#f6bf3c' : '#8fd0e6') : '#a3a099'} />
-              {ve && <path className="cs-hilo" transform={`translate(${cx} ${cy}) scale(${r / 15.5})`} d="M-11-4Q2-10 11 4M-11 4Q0-2 6 11" />}
+              <circle className="cs-bola" cx={cx} cy={cy} r={r} fill={i < si ? (i % 3 ? '#f6bf3c' : '#8fd0e6') : '#a3a099'} />
+              <path className="cs-hilo" transform={`translate(${cx} ${cy}) scale(${r / 15.5})`} d="M-11-4Q2-10 11 4M-11 4Q0-2 6 11" />
             </g>
           );
         })}
-        <text className="cs-que" x={x + w / 2} y={H - alto - (ve ? 56 : 36)}>
+        <text className="cs-que" x={x + w / 2} y={H - alto - 56}>
           {titulo}
         </text>
-        <text className="cs-cuanto" x={x + w / 2} y={H - alto - (ve ? 34 : 14)}>
-          {ve ? `${si} de ${dias}` : `${dias} días`}
+        <text className="cs-cuanto" x={x + w / 2} y={H - alto - 34}>
+          {si} de {dias}
         </text>
-        {ve && (
-          <text className="cs-que" x={x + w / 2} y={H - alto - 14}>
-            {DICE[par].si}
-          </text>
-        )}
+        <text className="cs-que" x={x + w / 2} y={H - alto - 14}>
+          {DICE[par].si}
+        </text>
       </g>
     );
   };

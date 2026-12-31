@@ -26,7 +26,7 @@ export const ficha: Ficha<DatosSalud, Descartados> = {
     'Lo que se está acabando se pide en Mercado, lo que pagaste queda en Finanzas y las citas salen en Almanaque, si los tienes',
   ],
   guarda:
-    'Qué ejercicio haces, a qué hora te duermes y te despiertas, lo que te midas (el pulso, la silla, la plancha y las zonas del cuerpo) y lo del médico: tus citas, lo que tomas, lo que has sentido y tus datos para una emergencia. Los otros módulos ven el ejercicio, cuánto dormiste y qué día tienes una cita, sin decir con quién. Salud mira en Alimentación tu peso, tu meta de peso y tus suplementos; en Mercado, si ya compraste lo que pediste; y en Finanzas, tus cuentas, para decir con cuál pagaste. Nada de eso sale de tu celular.',
+    'Qué ejercicio haces, a qué hora te duermes y te despiertas, lo que te midas (el pulso, la silla, la plancha y las zonas del cuerpo) y lo del médico: tus citas, lo que tomas, lo que has sentido y tus datos para una emergencia. Los otros módulos ven el ejercicio, cuánto dormiste, cuánto quieres dormir y qué día tienes una cita, sin decir con quién. Salud mira en Alimentación tu peso, tu meta de peso y tus suplementos; en Mercado, si ya compraste lo que pediste; y en Finanzas, tus cuentas, para decir con cuál pagaste. Nada de eso sale de tu celular.',
   anota: 'Un ejercicio',
   sello: 'corriendo',
 

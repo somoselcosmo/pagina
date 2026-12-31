@@ -24,7 +24,7 @@ export const ficha: Ficha<DatosAlmanaque, Descartados> = {
     'Si quieres, un aviso al día con lo que toca',
   ],
   guarda:
-    'Lo que escribas a lápiz y cuándo lo tachas. Para llenar cada hoja mira, sin guardarlo ni cambiarlo, lo que tengas en los otros módulos: los pagos y cuánto gastaste, el menú de la semana, el agua y las comidas, lo que falta en Mercado, lo que toca en Casa, lo que hay que devolver en Estantería, el ejercicio que hiciste, cuándo te mides y qué día tienes una cita en Salud, y cuántos hábitos cumpliste y qué días te toca ejercicio. Escoges cuáles. Lo de Ánimo no lo mira, a no ser que tú lo prendas. Nada de eso sale de tu celular.',
+    'Lo que escribas a lápiz y cuándo lo tachas. Para llenar cada hoja mira, sin guardarlo ni cambiarlo, lo que tengas en los otros módulos: los pagos y cuánto gastaste, el menú de la semana, el agua y las comidas, lo que falta en Mercado, lo que toca en Casa, lo que hay que devolver en Estantería, el ejercicio que hiciste, cuándo te mides y qué día tienes una cita en Salud, cuántos hábitos cumpliste y qué días te toca ejercicio, y cómo estuvo tu cielo y lo del paraguas en Ánimo. Escoges cuáles. Nada de eso sale de tu celular.',
   anota: 'Algo para un día',
   sello: 'calendario',
 

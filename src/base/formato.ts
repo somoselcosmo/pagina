@@ -60,3 +60,9 @@ export const paraLlamar = (telefono: string): string => (telefono.trim().startsW
 
 export const nuevoId = (): string =>
   crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2);
+
+/** 445 → '7 h 25', con espacios que no se parten */
+export function hm(min: number): string {
+  const [h, m] = [Math.floor(min / 60), Math.round(min % 60)];
+  return m === 60 ? `${h + 1}\u00a0h` : !h ? `${m}\u00a0min` : m ? `${h}\u00a0h\u00a0${String(m).padStart(2, '0')}` : `${h}\u00a0h`;
+}

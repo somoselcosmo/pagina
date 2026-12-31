@@ -5,7 +5,7 @@ import { useGuardar } from '../piezas/avisos';
 import { cargarCosecha, desde, type PorAbrir } from './cargar';
 import { capasDe, diasAnotados, mesesConFrasco, mesSolo, nombreDe, type Fuente } from './cuentas';
 import { ALTO, Frasco, Matera, Puesto } from './Frasco';
-import { cosecha, frascoDe, ponerCielo, semillaPara, type DatosCosecha } from './guardado';
+import { cosecha, frascoDe, miraElCielo, ponerCielo, semillaPara, type DatosCosecha } from './guardado';
 import { avanceDe, CLASE } from './semillas';
 import { useFuente } from './useFuente';
 
@@ -92,7 +92,7 @@ export default function Repisa({ alAbrir }: { alAbrir: (que: PorAbrir) => void }
             Mirar también mi cielo
             <small>Para las corazonadas. Solo si estuvo claro o gris: el diario no se lee.</small>
           </span>
-          <input type="checkbox" role="switch" checked={d.cielo === 'si'} onChange={({ target: { checked: si } }) => void guardar(() => cosecha.cambiar((x) => ponerCielo(x, si)))} />
+          <input type="checkbox" role="switch" checked={miraElCielo(d)} onChange={({ target: { checked: si } }) => void guardar(() => cosecha.cambiar((x) => ponerCielo(x, si)))} />
         </label>
       )}
     </section>

@@ -1,18 +1,16 @@
 /* Las cuentas del sueño. Una noche lleva la fecha del día en que se despertó, y sus horas van en minutos desde la medianoche de ese día: antes de las 12 son negativas. */
 import { laHora } from '../../../base/cuando';
 import { diasEntre, fechaDe, isoDe, nombreDe, sumarDias } from '../../../base/fechas';
+import { hm } from '../../../base/formato';
 import { diaDe } from '../cuentas';
 import { NOCHE, type DatosSalud, type MetaDeSueno, type Noche } from '../tipos';
 
+export { hm };
+
 export const dura = (n: Pick<Noche, 'dormi' | 'desperto'>) => n.desperto - n.dormi;
 const p2 = (n: number) => String(n).padStart(2, '0');
-/** 445 → '7 h 25', con espacios que no se parten */
-export function hm(min: number): string {
-  const [h, m] = [Math.floor(min / 60), Math.round(min % 60)];
-  return m === 60 ? `${h + 1} h` : !h ? `${m} min` : m ? `${h} h ${p2(m)}` : `${h} h`;
-}
 /** 420 → '7 horas', 435 → '7 h 15' */
-export const enHoras = (meta: number) => hm(meta).replace(/ h$/, ' horas');
+export const enHoras = (meta: number) => hm(meta).replace(/\u00a0h$/, ' horas');
 /** 445 → '7 horas y 25 minutos' */
 export function enPalabras(min: number): string {
   const [h, m] = [Math.floor(min / 60), Math.round(min % 60)];

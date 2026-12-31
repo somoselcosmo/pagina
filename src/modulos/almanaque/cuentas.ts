@@ -17,8 +17,8 @@ import { laAnterior, laQueSigue, leToca, tachadaEn } from './veces';
 
 // ---------- Los otros módulos ----------
 
-/** Ánimo solo pone su sello si la persona lo prende. Los demás, si no lo apaga. */
-export const pone = (sellos: Sellos, id: IdModulo): boolean => (id === 'animo' ? sellos.animo === true : sellos[id] !== false);
+/** Cada uno pone su sello si la persona no se lo quita. */
+export const pone = (sellos: Sellos, id: IdModulo): boolean => sellos[id] !== false;
 
 /** Lo que se ve en la cartelera. null: ningún módulo lo lleva. */
 export interface DeOtros {
@@ -241,7 +241,7 @@ export function alPie(d: DatosAlmanaque, todo: DeOtros, hoja: string, hoy: strin
   const fiestaManana = festivo(manana);
   if (fiestaManana) return `Mañana es festivo: ${fiestaManana}`;
 
-  // Lo de Ánimo, si lo dejaron. En las hojas que están lejos no dice nada: todavía no se sabe.
+  // Lo de Ánimo, si no lo apagaron. En las hojas que están lejos no dice nada: todavía no se sabe.
   const { cielos, recuerdos } = conSello(todo, d.sellos);
   if (hoja >= hoy && diasEntre(hoy, hoja) < SEMANA) {
     const como = cielos ? suele(cielos, hoja, hoy) : undefined;

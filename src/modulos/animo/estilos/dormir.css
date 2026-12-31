@@ -1,10 +1,10 @@
-/* Lo de esta pantalla. Lo demás es de Ánimo, tal como está. */
+/* Dormir y mi cielo: los moños por horas, la respuesta y su entrada en Ruana. El cielo y la cometa están en cielo.css. */
 
-.cs .a-cielo {
+.an .a-cielo {
   flex: 1 0 clamp(190px, 36dvh, 330px);
 }
 
-.cs-dice {
+.an-dice {
   display: flex;
   justify-content: space-between;
   gap: 12px;
@@ -12,7 +12,7 @@
   line-height: 1.25;
 }
 
-.cs-dice p {
+.an-dice p {
   position: relative;
   z-index: 1;
   min-width: 0;
@@ -21,27 +21,26 @@
   background: var(--panel);
 }
 
-.cs-dice p + p {
+.an-dice p + p {
   text-align: right;
   animation: aparecer 0.22s ease-out;
 }
 
-.cs-dice :is(b, span) {
+.an-dice :is(b, span) {
   display: block;
 }
 
-.cs-dice b {
+.an-dice b {
   font-size: 1.375rem;
   font-weight: 800;
   line-height: 1.15;
 }
 
-/* La hora va debajo de «Si duermo», y el cielo, encima de cuántos días son. */
-.cs-dice span {
+.an-dice span {
   font-size: 0.9375rem;
 }
 
-.cs-horas {
+.an-horas {
   position: relative;
   margin: 10px -6px 0;
   touch-action: pan-y;
@@ -51,35 +50,35 @@
   border-radius: 14px;
 }
 
-.cs-horas svg {
+.an-horas svg {
   display: block;
   width: 100%;
   overflow: visible;
 }
 
-.cs-suya {
+.an-suya {
   fill: var(--panel-suave);
   opacity: 0;
   transition: opacity 0.18s ease;
 }
 
-[data-suya] .cs-suya {
+[data-suya] .an-suya {
   opacity: 1;
 }
 
-.cs-horas text {
+.an-horas text {
   fill: var(--texto-2);
   font-size: 14.5px;
   font-weight: 700;
   text-anchor: middle;
 }
 
-.cs-horas [data-suya] text {
+.an-horas [data-suya] text {
   fill: var(--texto);
   font-weight: 800;
 }
 
-.cs-meta {
+.an-meta {
   stroke: var(--borde);
   stroke-width: 1.6;
   stroke-dasharray: 1 5;
@@ -88,35 +87,35 @@
 }
 
 /* Los moños caen en su hora, y los de la hora escogida se paran. */
-.cs-mono {
-  animation: cs-cae 0.42s var(--suave) backwards;
+.an-mono {
+  animation: an-cae 0.42s var(--suave) backwards;
   animation-delay: calc(var(--c) * 55ms + var(--n) * 16ms);
   transition: transform 0.24s var(--suave);
   transition-delay: calc(var(--n) * 9ms);
 }
 
-[data-suya] .cs-mono {
+[data-suya] .an-mono {
   transform: scale(1.07);
 }
 
-@keyframes cs-cae {
+@keyframes an-cae {
   from {
     opacity: 0;
     transform: translateY(-46px) rotate(-24deg);
   }
 }
 
-.cs-mono .k-mono {
+.an-mono .k-mono {
   stroke: color-mix(in oklab, var(--mono), #0c2733 34%);
   stroke-width: 2px;
 }
 
-:root[data-tema='oscuro'] .cs-mono .k-mono {
+:root[data-tema='oscuro'] .an-mono .k-mono {
   stroke: color-mix(in oklab, var(--mono), #fff 30%);
 }
 
 /* El hilo de la cometa sigue hasta la hora, por detrás de lo que dice. */
-.cs-hilo {
+.an-hilo {
   position: absolute;
   top: -72px;
   bottom: calc(100% - 4px);
@@ -128,55 +127,69 @@
   pointer-events: none;
 }
 
-.cs-pie {
+.an-pie {
   margin-top: 8px;
   font-size: 0.875rem;
   line-height: 1.35;
 }
 
-.cs-respuesta {
+.an-respuesta {
   display: grid;
   gap: 12px;
   margin-top: 20px;
   padding-bottom: 8px;
 }
 
-.cs-respuesta h2 {
+.an-respuesta h2 {
   font-size: min(1.5rem, 7.4vw);
   line-height: 1.15;
   text-wrap: balance;
 }
 
-.cs-tira > p {
+.an-tira > p {
   display: flex;
   justify-content: space-between;
   gap: 10px;
 }
 
-.cs-tira > div {
+.an-tira > div {
   position: relative;
   display: flex;
   overflow: hidden;
   height: 30px;
   margin-top: 5px;
   border-radius: 8px;
-  transform-origin: 0 50%;
+  animation: a-encima 0.7s var(--suave) 0.3s backwards;
 }
 
-.cs-tira i {
+.an-tira i {
   flex: 1;
+}
+
+/* ---- Todavía no hay un día con las dos cosas ---- */
+
+.an-sin {
+  display: grid;
+  gap: 12px;
+  padding-top: 18px;
+}
+
+.an-sin h2 {
+  font-size: min(1.5rem, 7.4vw);
+  line-height: 1.15;
+  text-wrap: balance;
 }
 
 /* ---- La entrada, en Ruana ---- */
 
-.cs-entrada {
+.an-entrada {
   position: relative;
   display: flex;
   align-items: center;
   gap: 12px;
-  flex: none;
+  width: 100%;
   min-height: 64px;
-  margin: 0 var(--lado) 12px;
+  margin-top: 20px;
   padding: 10px 14px;
   border-radius: 18px;
   background: var(--panel);
@@ -184,53 +197,15 @@
   text-align: left;
 }
 
-.cs-entrada span {
+.an-entrada span {
   flex: 1;
   min-width: 0;
   color: var(--texto-2);
   font-size: 0.9375rem;
 }
 
-.cs-entrada b {
+.an-entrada b {
   display: block;
   color: var(--texto);
   font-size: 1.0625rem;
-}
-
-/* ---- La barra del boceto, que no es de la app ---- */
-
-.cs-boceto {
-  position: fixed;
-  z-index: 1;
-  inset: 0 0 auto;
-  display: flex;
-  align-items: center;
-  max-width: 560px;
-  height: 44px;
-  margin-inline: auto;
-  padding-inline: 12px;
-  background: #22292e;
-  color: #f0f2f2;
-  font-size: 0.875rem;
-}
-
-.cs-boceto b {
-  margin-right: 4px;
-}
-
-.cs-boceto button {
-  flex: none;
-  min-height: 44px;
-  padding-inline: 8px;
-  color: #b9c1c7;
-  font-weight: 700;
-}
-
-.cs-boceto button[aria-pressed='true'] {
-  color: #fff;
-  box-shadow: inset 0 -3px #ff5a52;
-}
-
-.app {
-  padding-top: 44px;
 }

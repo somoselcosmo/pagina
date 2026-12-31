@@ -1,5 +1,5 @@
 /* Dormir y Tu cuerpo en un celular simulado: la noche, la mañana, corregir con el dedo, y las zonas según la meta de peso. */
-import { ejemploAlmanaque, ejemploComida, ejemploSalud } from '../ejemplo.mjs';
+import { ejemploAlmanaque, ejemploComida, ejemploDormirYCielo, ejemploSalud } from '../ejemplo.mjs';
 import { ALIMENTOS, arrastrar, cierto, correr, dice, enFecha, guardado, igual, paraHoy, prueba, texto } from './ayuda.mjs';
 
 const SABADO = '2026-12-26';
@@ -113,6 +113,21 @@ prueba('la meta de sueño se cambia y mueve la hora de dormirse', { ...enFecha(S
   const { meta } = (await suyo(p)).sueno;
   cierto(meta > 420, `la meta quedó en ${meta}`);
   cierto((await texto(grande(p))) !== 'Casi siempre', 'la respuesta no cambió con la meta');
+});
+
+prueba('de Dormir se va a ver el cielo de cada noche, y se vuelve', { ...enFecha(SABADO, '12:10'), ...ejemploDormirYCielo(SABADO) }, async ({ p, tocar, atras }) => {
+  const enDormir = () => grande(p).waitFor();
+  await tocar('Abrir Salud');
+  await ir(p, 'Dormir');
+  await tocar(/^Dormir y mi cielo/);
+  await p.getByRole('slider', { name: 'Horas que dormí' }).waitFor();
+  await tocar('Volver');
+  await enDormir();
+  await tocar(/^Dormir y mi cielo/);
+  await p.getByRole('slider', { name: 'Horas que dormí' }).waitFor();
+  await atras();
+  await enDormir();
+  igual(await p.getByRole('navigation', { name: 'Secciones de Salud' }).getByRole('button', { name: 'Dormir', exact: true }).getAttribute('aria-current'), 'page');
 });
 
 prueba('desde la moneda se pasa de lo que me moví a lo que dormí', { ...enFecha(SABADO, '09:10'), salud: { ...lleno, noches: lleno.noches.slice(0, -1) } }, async ({ p, tocar, escoger, sinHoja }) => {

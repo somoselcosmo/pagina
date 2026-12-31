@@ -21,8 +21,7 @@ Al terminar el mes, un frasco de miel cuenta qué lo hizo distinto y deja algo p
    «A medias» o «No se dio».
 2. **El mes tiene nombre.** «Enero, el mes del ajiaco». Se puede cambiar por otro sugerido o por uno mío. Al tocar el frasco salen los números.
 3. **Lo que lo hizo distinto.** Hasta tres cosas, una por repisa: primeras veces, lo que más, la mejor semana.
-4. **La corazonada.** Cruza dos módulos y compara con un ovillo por día. Si no hay nada claro, no sale. La primera vez pide permiso para mirar el
-   cielo de Ánimo.
+4. **La corazonada.** Cruza dos módulos y compara con un ovillo por día. Si no hay nada claro, no sale.
 5. **Mi frase.** Un renglón, si quiero, en un papel pegado al frasco.
 6. **La semilla.** Una sola cosa para el mes que viene, sugerida o mía. **Es lo que iba a ser Siembras** (y antes, las doce uvas). Las metas de
    ahorro siguen en Finanzas.
@@ -36,7 +35,7 @@ Al final se puede compartir una imagen con el frasco y el nombre del mes. **Al a
 - **El nombre que propone la app** nunca sale de la plata, el peso, el ánimo ni nada del médico, porque se ve en la repisa y se comparte.
 - **La imagen** no lleva plata, ni ánimo, ni mi frase.
 - **La plata** sale tapada si está tapada en Finanzas. No se guarda en el frasco. Si el mes cerró en rojo, lo dice sin regañar.
-- **El cielo de Ánimo** se mira solo con permiso ([17](17-la-cartelera.md)), y se prende o se apaga en Mi panal. Al apagarlo se borra lo que se
+- **El cielo de Ánimo** se mira sin preguntar desde la 0.34.0 ([41](41-dormir-y-mi-cielo.md)), y se puede apagar en Mi panal. Al apagarlo se borra lo que se
   vio con él. El diario no se lee nunca.
 - **Todo se queda en el celular,** y los frascos van en la copia. Al traer una copia no se pierde ninguno.
 - Con menos de cinco días anotados no hay frasco.

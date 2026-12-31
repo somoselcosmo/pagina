@@ -77,6 +77,8 @@ export interface PropsPantalla {
   alCambiarVista: (vista: string, antes?: string) => void;
   /** Entrar directo a anotar */
   anotar?: boolean;
+  /** Se entró derecho a esa vista, como desde otro módulo: al volver se sale por donde se vino */
+  directo?: boolean;
   alSalir: () => void;
   /** Ir a otro módulo, o derecho a una de sus vistas. Al salir de él se vuelve a este */
   alIrA: (id: IdModulo, vista?: string) => void;

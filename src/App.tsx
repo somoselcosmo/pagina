@@ -177,9 +177,10 @@ export default function App() {
           <paquete.Pantalla
             vista={aqui.vista}
             anotar={aqui.anotar}
+            directo={aqui.directo}
             alCambiarVista={(vista, antes) => setLugar({ en: aqui.en, vista, antes, desde: aqui.desde })}
             alSalir={() => setLugar(aqui.desde ?? INICIO)}
-            alIrA={(id, vista) => setLugar({ ...derecho(id, vista), desde: { en: aqui.en, vista: aqui.vista, desde: aqui.desde } })}
+            alIrA={(id, vista) => setLugar({ ...derecho(id, vista), desde: { ...aqui, anotar: undefined } })}
             alTraer={() => traer(modulo(aqui.en).vieneDe ?? 'copia')}
           />
         )}

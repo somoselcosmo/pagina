@@ -1,4 +1,5 @@
 import { createContext, useContext } from 'react';
+import type { IdModulo } from '../catalogo';
 import type { Pago } from '../gastos';
 import type { LoDeCita, LoDeNoche, LoDeRemedio, LoDeSentido, LoSuyo } from './cambios';
 import type { DatosSalud, Emergencia, Id, MetaDeSueno, Que, Zona } from './tipos';
@@ -49,6 +50,8 @@ export interface EnSalud {
   que: Que;
   setQue: (q: Que) => void;
   ir: (v: VistaSalud) => void;
+  /** A otro módulo, derecho a una de sus vistas. Al salir de él se vuelve aquí */
+  irA: (id: IdModulo, vista: string) => void;
   abrir: (h: HojaSalud) => void;
   /** Abre el cronómetro o la medición y cierra las hojas. Sin nada, vuelve a lo que estaba */
   tapar: (x?: LoDeEncima) => void;

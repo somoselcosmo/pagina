@@ -28,8 +28,8 @@ Cómo me siento, como si fuera el clima. **Muevo una cometa y el cielo entero ca
 
 ## Qué usa de los otros módulos
 
-**Nada.** De los otros, el único que puede ver lo mío es [El almanaque](23-el-almanaque.md#con-los-otros-módulos), y solo
-si yo lo prendo allá: empieza apagado. El diario no lo ve ninguno. La Tienda dice qué se guarda. Nada sale del celular, salvo en la copia que yo
+Desde la 0.34.0, cuánto dormí, para [Dormir y mi cielo](41-dormir-y-mi-cielo.md). Mi cielo lo ven
+[El almanaque](23-el-almanaque.md#con-los-otros-módulos) y [la cosecha](38-la-cosecha.md), y allá lo puedo apagar. El diario no lo ve ninguno. La Tienda dice qué se guarda. Nada sale del celular, salvo en la copia que yo
 mande.
 
 ## Qué cambió del boceto

@@ -54,11 +54,11 @@ Es el que más mira a los demás, pero **no les cambia nada**. Si no tengo ningu
 | La casa | Lo que toca hacer | Lo que hice |
 | [La estantería](24-la-estanteria.md), desde la 0.16.0 | Lo que hay que devolver | Lo que terminé |
 | [Salud](28-salud.md), desde la 0.23.0 | Que me toca medirme, o que tengo una cita y a qué hora. No dice con quién | El ejercicio que hice |
-| Ánimo, **solo si lo prendo** | Al pie, a veces, algo de mi paraguas o cómo suele irme ese día | Cómo estuvo mi cielo |
+| Ánimo, desde la 0.34.0 sin tener que prenderlo | Al pie, a veces, algo de mi paraguas o cómo suele irme ese día | Cómo estuvo mi cielo |
 
-- **Escojo quién pone su sello** con el botón de arriba a la derecha. Todos empiezan prendidos, menos Ánimo.
-- **Ánimo empieza apagado** ([decisión 35](07-decisiones-abiertas.md)). Si lo prendo, solo se ve adentro de El almanaque:
-  no sale en Inicio ni en el aviso.
+- **Escojo quién pone su sello** con el botón de arriba a la derecha. Todos empiezan prendidos.
+- **Ánimo empezaba apagado** ([decisión 35](07-decisiones-abiertas.md)). Desde la 0.34.0 empieza prendido, como los demás
+  ([41](41-dormir-y-mi-cielo.md#ánimo-se-comparte-como-los-demás)). Solo se ve adentro de El almanaque: no sale en Inicio ni en el aviso.
 - Lo que ya pagué o ya hice en otro módulo sale tachado en la hoja de ese día.
 - Si en Finanzas tengo tapadas las cifras, aquí también salen tapadas.
 

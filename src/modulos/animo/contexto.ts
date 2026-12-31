@@ -1,8 +1,9 @@
 import { createContext, useContext } from 'react';
 import { nuevoId } from '../../base/formato';
+import type { IdModulo } from '../catalogo';
 import type { DatosAnimo, Punto, Que } from './tipos';
 
-export type VistaAnimo = 'hoy' | 'diario' | 'ruana' | 'mapa' | 'respirar';
+export type VistaAnimo = 'hoy' | 'diario' | 'ruana' | 'dormir' | 'mapa' | 'respirar';
 
 export type HojaAnimo =
   /** Lo que hace bien */
@@ -36,7 +37,9 @@ export interface EnAnimo {
   /** Guarda un cambio, lo dice y deja deshacerlo. Devuelve true solo si quedó guardado. */
   cambiar: (hacer: (d: DatosAnimo) => DatosAnimo, aviso?: string) => Promise<boolean>;
   ir: (v: VistaAnimo) => void;
-  /** Vuelve a donde estaba: a la pantalla de antes o, desde la principal, a Inicio */
+  /** A otro módulo, derecho a una de sus vistas. Al salir de él se vuelve aquí */
+  irA: (id: IdModulo, vista: string) => void;
+  /** Vuelve a donde estaba: a la pantalla de antes o, desde la principal, a Inicio. Si se llegó de otro módulo, a él */
   volver: () => void;
   borrador: Borrador | null;
   setBorrador: (hacer: (b: Borrador | null) => Borrador | null) => void;

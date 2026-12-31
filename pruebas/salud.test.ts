@@ -427,7 +427,7 @@ describe('la hoja para llevar', () => {
       ['Lo que tomo', 'Omeprazol 20 mg / Una en ayunas', 'Loratadina 10 mg / Una antes de dormir', 'Creatina / 5 g'],
       ['Mis alergias', 'Penicilina'],
       ['Cuánto me muevo', 'Estas cuatro semanas: 95, 140, 165 y 190 minutos'],
-      ['Cuánto duermo', expect.stringMatching(/^En promedio, [67] h( \d\d)? por noche \/ Anoté 28 noches en cuatro semanas$/)],
+      ['Cuánto duermo', expect.stringMatching(/^En promedio, [67]\sh(\s\d\d)? por noche \/ Anoté 28 noches en cuatro semanas$/)],
       ['Mis medidas', 'Pulso en reposo / 72 por minuto / El 26 de diciembre. Un mes antes, 78', 'Pararme de una silla / 17 veces / El 26 de diciembre. Un mes antes, 14', 'Aguantar en plancha / 48 segundos / El 26 de diciembre. Un mes antes, 35', 'Cintura / 88 cm / El 26 de diciembre. Tres meses antes, 91', 'Peso / 78,4 kg / El 20 de diciembre'],
     ]);
   });

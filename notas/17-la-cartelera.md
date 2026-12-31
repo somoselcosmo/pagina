@@ -30,8 +30,8 @@ Y de Alimentación mira qué como más, para proponerme qué comprar.
 | Hábitos | Cuántos cumplí cada día, sin decir cuáles. Desde la 0.21.0, también cuántos vasos de agua me propuse: con eso [Alimentación muestra el agua](19-habitos.md#el-agua-es-un-hábito-0210). Desde la 0.32.0, cuántos días de ejercicio me propuse y qué días me toca ([39](39-un-solo-plan-de-ejercicio.md)) |
 | La casa | Lo que toca hacer y lo que ya hice |
 | La estantería | Lo que hay que devolver y lo que terminé. No los nombres de la gente, ni qué me pareció |
-| Salud | El ejercicio que hice, desde la 0.33.0 cuánto dormí cada noche, y cuántos días me moví cada semana, cuándo toca medirme y que hay una cita, con su hora. No dice lo que me medí, con quién es la cita ni qué tomo |
-| Ánimo | Cómo estuvo el cielo y lo que guardé en el paraguas. **Es íntimo:** quien lo quiera ver me pide permiso antes, con un interruptor que empieza apagado. La cosecha del mes ([38](38-la-cosecha.md)) no pasa por la cartelera, y también pide ese permiso |
+| Salud | El ejercicio que hice, desde la 0.33.0 cuánto dormí cada noche, desde la 0.34.0 cuánto quiero dormir, y cuántos días me moví cada semana, cuándo toca medirme y que hay una cita, con su hora. No dice lo que me medí, con quién es la cita ni qué tomo |
+| Ánimo | Cómo estuvo el cielo y lo que guardé en el paraguas. No el diario, ni lo que escribí en un rato malo. Hasta la 0.33.5, quien lo quisiera ver me pedía permiso; desde la 0.34.0 [se comparte como lo demás](41-dormir-y-mi-cielo.md#ánimo-se-comparte-como-los-demás), y en El almanaque y en la cosecha del mes lo puedo apagar |
 
 Lo de Mercado, Hábitos, La casa y Ánimo llegó en la 0.15.0, y lo de La estantería en la 0.16.0, con [El almanaque](23-el-almanaque.md), que era el único que lo miraba. Desde la 0.19.0, la Cocina también mira lo de Mercado.
 

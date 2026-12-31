@@ -52,10 +52,14 @@ export interface Asuntos {
   ejercicio: Cosa<{ fecha: string; que: Ejercicio; min: number; deHabito: boolean }>;
   /** En las cuatro semanas completas de antes, cuántos días se movió. Las que no se saben no salen: no anotar no es lo mismo que no moverse */
   movidos: Cosa<{ semana: string; dias: number }>;
+  /** Cuánto se durmió cada noche, en minutos. La fecha es la del día en que se despertó */
+  noches: Cosa<{ fecha: string; min: number }>;
+  /** Cuánto quiere dormir, en minutos */
+  metaDeSueno: Cosa<{ min: number }>;
   /** Lo que da la meta de comida según los días de ejercicio por semana, de `desde` a `hasta`. `es`, la que tiene ahora; `vista`, el día en que contestó si la cambiaba, o ''. Si la puso a mano, no hay */
   metasDeComida: Cosa<{ desde: number; hasta: number; kcal: number; es: boolean; vista: string }>;
 
-  // Esto es íntimo: quien lo mire le pide permiso antes a la persona, con un interruptor que empieza apagado.
+  // Lo de Ánimo se comparte como lo demás. Quien lo mire de seguido, como Almanaque y la cosecha, deja apagarlo.
   /** Cómo estaba el cielo de Ánimo cada vez que se marcó. `hora` es '' si se marcó otro día, de memoria */
   cielos: Cosa<{ fecha: string; hora: string; clima: Clima }>;
   /** Lo que se guardó en el paraguas de Ánimo */

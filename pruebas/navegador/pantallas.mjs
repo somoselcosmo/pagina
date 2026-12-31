@@ -3,10 +3,10 @@
  * con datos exagerados. Busca cosas que se salen, textos cortados, botones muy pequeños
  * para el dedo y botones tapados. De Alimentación solo va Cocina: las demás son las de Avocado.
  */
-import { comoAvocado, ejemplo, ejemploAlmanaque, ejemploAnimo, ejemploCasa, ejemploComida, ejemploCompleto, ejemploEstanteria, ejemploHabitos, ejemploHuecos, ejemploMercado, ejemploSalud, marcaDe, nota } from '../ejemplo.mjs';
+import { comoAvocado, ejemplo, ejemploAlmanaque, ejemploAnimo, ejemploCasa, ejemploComida, ejemploCompleto, ejemploDormirYCielo, ejemploEstanteria, ejemploHabitos, ejemploHuecos, ejemploMercado, ejemploSalud, marcaDe, nota } from '../ejemplo.mjs';
 import { sumarDias } from '../../src/base/fechas.ts';
 import { cosechaDe, diciembre, enero, frasco, platosDeEnero, PRIMERO } from '../ejemplo-cosecha.mjs';
-import { ALIMENTOS, correr, enFecha, HOY, panalLleno, prueba } from './ayuda.mjs';
+import { ALIMENTOS, correr, enFecha, HOY, panalLleno, prueba, sembrar } from './ayuda.mjs';
 
 const sencillo = ejemplo(HOY);
 const completo = ejemploCompleto(HOY, 2_600_000);
@@ -799,6 +799,25 @@ async function deHabitos(t, letra) {
   terminar();
 }
 
+/** Lo mismo con una respuesta, con pocos días y sin nada. */
+async function deDormirYCielo(t, letra) {
+  const { p, tocar } = t;
+  const { mirar, ir, terminar } = await recorrer(t, letra);
+  await tocar('Abrir Ánimo');
+  await ir('Ruana');
+  await tocar(/^Dormir y mi cielo/);
+  await p.waitForFunction(() => parseFloat(document.querySelector('.an-horas').style.getPropertyValue('--x')) > 58);
+  await mirar('Dormir y mi cielo');
+  await p.getByRole('slider').focus();
+  await p.keyboard.press('End');
+  await mirar('Dormir y mi cielo, en la orilla');
+  await sembrar(p, ejemploDormirYCielo(HOY, { dias: 9 }));
+  await mirar('Dormir y mi cielo, con pocos días');
+  await sembrar(p, { animo: { version: 1, marcas: [], cosas: [], cortina: false }, salud: ejemploSalud(HOY) });
+  await mirar('Dormir y mi cielo, sin cielos');
+  terminar();
+}
+
 async function deAnimo(t, letra) {
   const { p, tocar, escoger } = t;
   const { mirar, ir, subir, cerrar, cerrarUna, terminar } = await recorrer(t, letra);
@@ -1513,8 +1532,6 @@ async function deCosecha(t, letra) {
   await paso(2);
   await mirar('Lo que lo hizo distinto');
   await paso(3);
-  await mirar('El permiso para mirar el cielo');
-  await tocar('Sí, puedes mirar');
   await mirar('La corazonada');
   await paso(4);
   await p.getByLabel('En una frase, si quieres').fill('Fuimos al mar con todos y Lucas vio las olas por primera vez en la vi');
@@ -1565,6 +1582,7 @@ for (const [tamano, medidas] of TAMANOS) {
     prueba(`Cocina sin perfil en ${tamano}${variante}`, { ...opciones, comida: { version: 2, cocina: lleno.comida.cocina }, almanaque: lleno.almanaque, ajustes: { version: 1, nombre: '', modulos: ['alimentacion', 'almanaque'], desde: new Date().toISOString(), ultimaCopia: new Date().toISOString() } }, (t) => deCocinaSola(t, letra));
     prueba(`Mercado en ${tamano}${variante}`, { ...opciones, ...lleno }, (t) => deMercado(t, letra));
     prueba(`Hábitos en ${tamano}${variante}`, { ...opciones, ...lleno }, (t) => deHabitos(t, letra));
+    if (!variante.includes('exagerados')) prueba(`Dormir y mi cielo en ${tamano}${variante}`, { ...opciones, ...ejemploDormirYCielo(HOY) }, (t) => deDormirYCielo(t, letra));
     prueba(`Ánimo en ${tamano}${variante}`, { ...opciones, ...lleno }, (t) => deAnimo(t, letra));
     prueba(`Casa en ${tamano}${variante}`, { ...opciones, ...lleno }, (t) => deCasa(t, letra));
     prueba(`Almanaque en ${tamano}${variante}`, { ...opciones, ...lleno }, (t) => deAlmanaque(t, letra));

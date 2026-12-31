@@ -319,12 +319,6 @@
   stroke-linecap: round;
 }
 
-.cs-bola.cs-sin {
-  fill: var(--panel-suave);
-  stroke: var(--borde);
-  stroke-dasharray: 3 3;
-}
-
 /* ---- Lo de abajo ---- */
 
 .cs-abajo {

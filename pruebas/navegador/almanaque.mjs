@@ -381,7 +381,7 @@ prueba('las cifras tapadas en Finanzas también van tapadas aquí', { ...enFecha
   await dice(esta(p), '23 El miércoles 23 fue así Gastaste $ •••• . Ver en Finanzas');
 });
 
-prueba('lo de Ánimo no se ve hasta que se prende, y nunca sale en Inicio', { ...enFecha(VIERNES), almanaque: ejemploAlmanaque(VIERNES), animo: ejemploAnimo(VIERNES) }, async (x) => {
+prueba('lo de Ánimo sale en su hoja, se puede apagar y nunca sale en Inicio', { ...enFecha(VIERNES), almanaque: ejemploAlmanaque(VIERNES), animo: ejemploAnimo(VIERNES) }, async (x) => {
   const { p, tocar, sinHoja, aviso } = x;
   const DE_ANIMO = /despejado|sol con viento|neblina|nubl|ventarr|llov|tormenta|paraguas|hacerte sol/i;
   /** Todas las hojas de dos semanas, y lo que dice Inicio, sin la celda de Ánimo. */
@@ -397,17 +397,17 @@ prueba('lo de Ánimo no se ve hasta que se prende, y nunca sale en Inicio', { ..
     await tocar('Hoy');
     return [DE_ANIMO.test(inicio), DE_ANIMO.test(todo), await esta(p).page().locator('[data-de=animo]').count()];
   };
-  igual((await mirar()).slice(0, 2), [false, false], 'apagado');
+  igual((await mirar()).slice(0, 2), [false, true], 'prendido');
   await tocar('Quién pone su sello, y el aviso');
   const interruptor = hoja(p).getByRole('switch', { name: /^Ánimo/ });
-  igual(await interruptor.isChecked(), false);
+  igual(await interruptor.isChecked(), true);
   await interruptor.tap();
-  await aviso('Ánimo pone su sello');
-  igual((await almanaque(p)).sellos, { animo: true });
+  await aviso('Ánimo ya no pone su sello');
+  igual((await almanaque(p)).sellos, { animo: false });
   await enHoja(p, 'Cerrar').tap();
   await sinHoja();
   await tocar('Volver');
-  igual((await mirar()).slice(0, 2), [false, true], 'prendido');
+  igual((await mirar()).slice(0, 2), [false, false], 'apagado');
 });
 
 prueba('sola también sirve: sin otros módulos no los menciona', { ...enFecha(VIERNES), almanaque: ejemploAlmanaque(VIERNES) }, async (x) => {

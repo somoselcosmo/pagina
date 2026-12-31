@@ -13,8 +13,8 @@ esta ley no aplica: deja por fuera lo que uno guarda para uso personal ✅.
 | Dato | Cómo se trata |
 |---|---|
 | Peso, estatura, sexo, fecha de nacimiento, comidas, suplementos | Como **datos de salud: sensibles**. Opcionales y con permiso aparte |
-| Cómo me siento, qué lo trajo y lo que escribo en [Ánimo](20-animo.md) y [su diario](30-el-diario.md) | Igual: **sensibles**. Mientras solo la uso yo no pide permiso; antes de que la use otra persona, sí |
-| Lo que me mido, mis citas, lo que tomo, lo que he sentido y mis datos para una emergencia, en [Salud](28-salud.md) | Igual: **sensibles**. Los otros módulos solo ven el ejercicio y que hay una cita, sin decir con quién. Antes de que la use otra persona, pide permiso aparte |
+| Cómo me siento, qué lo trajo y lo que escribo en [Ánimo](20-animo.md) y [su diario](30-el-diario.md) | Igual: **sensibles**. Los otros módulos ven el cielo y el paraguas ([41](41-dormir-y-mi-cielo.md#ánimo-se-comparte-como-los-demás)), no el diario. Mientras solo la uso yo no pide permiso; antes de que la use otra persona, sí |
+| Lo que me mido, mis citas, lo que tomo, lo que he sentido y mis datos para una emergencia, en [Salud](28-salud.md) | Igual: **sensibles**. Los otros módulos solo ven el ejercicio, cuánto dormí y que hay una cita, sin decir con quién. Antes de que la use otra persona, pide permiso aparte |
 | Lo que estoy dejando y los días en que caigo, en [Hábitos](32-habitos-que-se-dejan.md) | Igual: puede decir de mi salud. Ningún otro módulo lo ve, e Inicio no dice qué es |
 | Gastos, ingresos, metas y deudas | Privados. Con permiso; nunca se venden ni se comparten |
 | Lo que leo, veo y oigo, qué me pareció y a quién le presté algo, en [La estantería](24-la-estanteria.md) | Privado: se queda en el celular y en mi copia. Lo que uno lee dice mucho de uno, así que nunca se vende ni se comparte. El botón de WhatsApp solo abre el mensaje escrito: escojo a quién va, y nada sale hasta que yo lo mande |

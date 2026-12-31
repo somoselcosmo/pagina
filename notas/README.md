@@ -4,11 +4,11 @@ Aquí pulimos cada idea **antes** de escribir código.
 
 **En qué vamos:** etapa 1 ([01-vision.md](01-vision.md)), **creando módulos**: primero muchos, y después se
 mejoran uno a uno ([el orden](02-modulos.md#el-orden-primero-muchos-módulos)). Por ahora no se piensa en vender.
-- **En `main` está la 0.32.1**, [publicada en GitHub Pages](08-publicar.md). Trae Alimentación, que
+- **En `main` está la 0.34.0**, [publicada en GitHub Pages](08-publicar.md). Trae Alimentación, que
   [es Avocado](12-recuperar-avocado.md), Finanzas [revisada completa](13-finanzas-completa.md),
   [Mercado](18-mercado.md), [Hábitos](19-habitos.md), [Ánimo](20-animo.md), [La casa](22-la-casa.md),
   [El almanaque](23-el-almanaque.md), [La estantería](24-la-estanteria.md), [Salud](28-salud.md), y también Inicio con [el mismo estilo](14-mismo-estilo.md).
-- **Lo último que llegó a `main`:** [sin Tienda, y cada módulo se presenta](34-presentacion-de-cada-modulo.md); falta mirarlo en un celular de verdad. Antes, [el teclado, sin saltos](35-el-teclado.md), y [La mensajería](33-la-mensajeria.md): anotar todo junto desde Inicio. Antes, [lo que estoy dejando](32-habitos-que-se-dejan.md), dentro de Hábitos: los malos hábitos son grietas de la matera. Antes,
+- **Lo último que llegó a `main`:** [Dormir y mi cielo](41-dormir-y-mi-cielo.md), en Ánimo, y [Dormir y Tu cuerpo](40-el-sueno.md), en Salud. Antes, [un solo plan de ejercicio](39-un-solo-plan-de-ejercicio.md), [la cosecha del mes](38-la-cosecha.md) y [Mi panal](37-mi-panal.md). Antes, [sin Tienda, y cada módulo se presenta](34-presentacion-de-cada-modulo.md); falta mirarlo en un celular de verdad. Antes, [el teclado, sin saltos](35-el-teclado.md), y [La mensajería](33-la-mensajeria.md): anotar todo junto desde Inicio. Antes, [lo que estoy dejando](32-habitos-que-se-dejan.md), dentro de Hábitos: los malos hábitos son grietas de la matera. Antes,
   [el diario](30-el-diario.md), dentro de Ánimo. Antes, [el nuevo Inicio](29-inicio.md), con lo que falta hoy, los módulos en un panal y el botón de
   anotar. Antes, [Salud](28-salud.md), con el ejercicio, si estoy en mejor forma que hace un mes y lo del médico; y
   [el agua como hábito](19-habitos.md#el-agua-es-un-hábito-0210). Y antes, [el botón de reiniciar la aplicación](27-reiniciar.md), al final de Ajustes. Y antes, [del menú y de cada receta, lo que falta pasa a Mercado](25-la-cocina.md#del-menú-y-de-la-receta-a-mercado-0190),
@@ -37,8 +37,6 @@ mejoran uno a uno ([el orden](02-modulos.md#el-orden-primero-muchos-módulos)). 
 - **Me toca probarla en mi celular:** qué mirar está al final de esas notas.
 - **Mejoras anotadas para más adelante:** [el menú con lo que hay en la casa, más recetas, acomodar Inicio y la barra de abajo](modulos-finales.md#mejoras-a-lo-que-ya-existe).
 - **De últimas:** [El pueblito](modulos-finales.md).
-- **Espera que diga «pásalo a main»:** la 0.33.5, el ícono en iPhone, en la rama `claude/youthful-mayer-34tx7h`.
-- **Espera que diga «dale, prográmalo»:** [Dormir y mi cielo](41-dormir-y-mi-cielo.md), en la misma rama.
 - **Por decidir:** [cuándo sigue Experimentos](07-decisiones-abiertas.md), si el carro y la moto van dentro de La
   casa, y si conectamos la app con [Google Drive](15-proteger-mis-datos.md).
 
@@ -89,7 +87,7 @@ mejoran uno a uno ([el orden](02-modulos.md#el-orden-primero-muchos-módulos)). 
 | [38-la-cosecha.md](38-la-cosecha.md) | El resumen de cada mes, en un frasco de miel: las pantallas, las reglas y qué revisar |
 | [39-un-solo-plan-de-ejercicio.md](39-un-solo-plan-de-ejercicio.md) | Los días de ejercicio de Hábitos y los de la comida son un solo plan: qué pregunta, qué siembra y qué revisar |
 | [40-el-sueno.md](40-el-sueno.md) | El sueño, dentro de Salud: qué se queda y qué se va, cómo se mide cada cosa, Dormir, Tu cuerpo y las reglas |
-| [41-dormir-y-mi-cielo.md](41-dormir-y-mi-cielo.md) | Cuánto dormí contra cómo estuvo mi cielo. Es un boceto |
+| [41-dormir-y-mi-cielo.md](41-dormir-y-mi-cielo.md) | Cuánto dormí contra cómo estuvo mi cielo: cómo es, las reglas, qué comparte Ánimo y qué reviso yo |
 | [modulos-finales.md](modulos-finales.md) | Ideas que me gustan para el final, cuando ya haya muchos módulos. La primera: El pueblito. También las mejoras a lo que ya existe, los logros («Mi panal») y los Easter eggs |
 | [bitacora.md](bitacora.md) | Lo que ya se decidió, con fecha |
 

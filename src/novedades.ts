@@ -17,11 +17,16 @@ export type Novedad = {
  */
 export const NOVEDADES: readonly [Novedad, ...Novedad[]] = [
   {
-    version: '0.33.5',
-    fecha: '2026-12-30',
-    titulo: 'El ícono en iPhone',
-    icono: 'instalar',
-    cosas: ['En iPhone, el ícono ya viene dentro de la app, para que no salga una letra.'],
+    version: '0.34.0',
+    fecha: '2026-12-31',
+    titulo: 'Dormir y mi cielo',
+    modulo: 'animo',
+    cosas: [
+      'En Ruana y en Dormir: cómo estuvo tu cielo según las horas que dormiste.',
+      'Corres el dedo por las horas y la cometa vuela al cielo de esos días.',
+      'Almanaque y la cosecha ya ven tu cielo sin pedir permiso. Se puede apagar.',
+      'En iPhone, el ícono ya viene dentro de la app, para que no salga una letra.',
+    ],
   },
   {
     version: '0.33.4',

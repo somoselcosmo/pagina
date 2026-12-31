@@ -399,6 +399,13 @@
   font-weight: 650;
 }
 
+/* A Ánimo: no lleva un cuerpo dibujado. */
+.so-al-cielo {
+  grid-template-columns: 30px minmax(0, 1fr) auto;
+  margin-top: 18px;
+  border-bottom: 1px solid var(--linea);
+}
+
 /* ---- Tu cuerpo ---- */
 
 .so-cuerpo {

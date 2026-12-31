@@ -6,6 +6,7 @@ import { climaDe, CLIMAS, CLIMAS_IDS, colorDeArriba, esBueno, escena, esDuro, la
 import { climasDe, colaDe, contar, enElParaguas, HILERAS, hileras, losUltimos, ruanas, vanDuros } from '../src/modulos/animo/cuentas';
 import { alAzar, buscar, conMas, conPregunta, contestadas, enLimpio, enUno, frases, partes, porDia, porPreguntar, PREGUNTAS } from '../src/modulos/animo/delDiario';
 import { sinCambio } from '../src/modulos/animo/deshacer';
+import { columnaDe, conNoche, DIAS, elComun, respuesta } from '../src/modulos/animo/dormir';
 import { comparte } from '../src/modulos/animo/comparte';
 import { ficha } from '../src/modulos/animo/ficha';
 import { juntar } from '../src/modulos/animo/juntar';
@@ -351,5 +352,39 @@ describe('el diario', () => {
     expect(buscar(d, 'zzz')).toEqual([]);
     expect(porDia(d.marcas).size).toBe(3650);
     expect(performance.now() - desde).toBeLessThan(3000);
+  });
+});
+
+describe('dormir y mi cielo', () => {
+  const noche = (fecha: string, horas: number) => ({ fecha, min: horas * 60 });
+  /** Siete semanas: la noche es larga o corta un día sí y otro no, y el cielo va con ella tantas veces como diga. */
+  const vida = (vaConElla: (i: number) => boolean) => {
+    const dias = Array.from({ length: 49 }, (_, i) => ({ fecha: sumarDias(HOY, -i), larga: i % 2 === 0, i }));
+    return conNoche(dias.map((d) => una(d.fecha, d.fecha, d.larga === vaConElla(d.i) ? 'sol' : 'nublado')), dias.map((d) => noche(d.fecha, d.larga ? 8 : 5)), HOY);
+  };
+  it('junta la noche con el cielo del día en que se despertó, y solo si están las dos cosas', () => {
+    const marcas = [una('a', 24, 'sol'), una('b', 25, 'despejado'), una('c', 25, 'tormenta'), una('v', sumarDias(HOY, -DIAS), 'sol')];
+    const dias = conNoche(marcas, [noche(sumarDias(HOY, -DIAS), 8), noche(dic(23), 8), noche(dic(24), 6.5), noche(HOY, 7)], HOY);
+    expect(dias.map((d) => [d.fecha, d.min, d.claro])).toEqual([[dic(24), 390, true], [HOY, 420, false]]);
+    expect(dias[1].punto.altura).toBeCloseTo((CIELOS.despejado[1] + CIELOS.tormenta[1]) / 2);
+  });
+  it('cada noche va a su hora, y las muy cortas y las muy largas, a las orillas', () => expect([90, 299, 300, 419, 420, 540, 800].map(columnaDe)).toEqual([0, 0, 1, 2, 3, 5, 5]));
+  it('dice el cielo que más se repite, no el promedio', () => {
+    const dias = conNoche([una('a', 22, 'despejado'), una('b', 23, 'despejado'), una('c', 24, 'tormenta')], [22, 23, 24].map((n) => noche(dic(n), 7)), HOY);
+    expect(elComun(dias)).toMatchObject({ clima: 'despejado', veces: 2 });
+    expect(elComun([])).toBeUndefined();
+  });
+  it('solo dice que se nota si no parece casualidad', () => {
+    expect(respuesta(vida(() => true), 420)).toMatchObject({ es: 'si', largas: { claros: 25 }, cortas: { claros: 0 } });
+    expect(respuesta(vida((i) => i % 4 < 2), 420).es).toBe('no');
+    // Al revés no lo celebra: durmiendo más, el cielo salió menos claro.
+    expect(respuesta(vida(() => false), 420).es).toBe('no');
+  });
+  it('con menos de una semana de un lado, todavía no se sabe', () => {
+    const dias = vida(() => true);
+    expect(respuesta(dias.slice(0, 13), 420).es).toBe('falta');
+    expect(respuesta(dias.slice(0, 14), 420).es).toBe('si');
+    expect(respuesta(dias, 600).es).toBe('falta');
+    expect(respuesta([], 420)).toEqual({ es: 'falta', largas: { dias: [], claros: 0 }, cortas: { dias: [], claros: 0 } });
   });
 });

@@ -5,6 +5,7 @@ import { useGiro } from '../../base/movimiento';
 import { useAviso } from '../../piezas/avisos';
 import Icono from '../../piezas/Icono';
 import Segmento from '../../piezas/Segmento';
+import { useCartelera } from '../cartelera';
 import { useAnimo } from './contexto';
 import { contar, HILERAS, hileras, ruanas, type Dia } from './cuentas';
 import { guardarRuana } from './imagen';
@@ -16,7 +17,9 @@ const POCOS = 30;
 
 /** La ruana del año: entera, o semana por semana. */
 export default function VistaRuana() {
-  const { datos, hoy, volver } = useAnimo();
+  const { datos, hoy, ir, volver } = useAnimo();
+  /** Null si no hay dónde anotar cómo se duerme */
+  const noches = useCartelera('noches');
   const todas = ruanas(datos.marcas, hoy);
   // Mientras no se escoja otra, la de ahora: es la última.
   const [escogida, setCual] = useState(Infinity);
@@ -59,6 +62,16 @@ export default function VistaRuana() {
             <div key={`${ver}${cual}`} className="a-lo-tejido" data-giro={giro}>
               {ver === 'ano' ? <ElAno dias={dias} termina={ruana.termina} /> : <LasSemanas dias={dias} />}
             </div>
+            {noches && (
+              <button type="button" className="an-entrada" onClick={() => ir('dormir')}>
+                <Icono nombre="luna" />
+                <span>
+                  <b>Dormir y mi cielo</b>
+                  Si se te nota cuando duermes bien
+                </span>
+                <Icono nombre="adelante" tamano={20} />
+              </button>
+            )}
           </>
         ) : (
           <SinTejer />

@@ -123,6 +123,7 @@ Entre el ejercicio y las medidas sale el sueño: «Duermes 36 minutos más», co
 - **Quien trabaja de noche** pone a qué hora se levanta, y la app cuenta desde ahí qué es «de noche» para esa persona.
 - **La fuerza y el pulso no se piden uno al otro.** Si solo hice uno, Medirme dice qué falta.
 - **Lo guardado:** desde que anoto una noche o una zona, una versión anterior a la 0.33.0 no abre Salud, a propósito, para no borrarlas.
+- **Con Ánimo,** desde la 0.34.0: [Dormir y mi cielo](41-dormir-y-mi-cielo.md) dice si se me nota cuando duermo bien.
 - Lo que ya contesté en «¿Qué tan duro?» se queda guardado, aunque ya no se pregunte.
 
 ## Qué falta
@@ -130,7 +131,6 @@ Entre el ejercicio y las medidas sale el sueño: «Duermes 36 minutos más», co
 - **Hábitos:** que uno de dormir temprano o dormir 7 horas se marque solo.
 - **La mensajería:** entender «anoche dormí de 11 a 6».
 - **La cosecha del mes:** la mejor semana de sueño, y otra corazonada.
-- **Ánimo:** ver si estoy de mejor ánimo cuando duermo bien. Ya tiene boceto: [Dormir y mi cielo](41-dormir-y-mi-cielo.md).
 - **Las siestas.**
 
 **Más adelante,** si se puede: que el celular cuente solo las veces que me paro de la silla, y que tome el pulso con la cámara. Hay que

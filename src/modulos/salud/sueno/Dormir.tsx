@@ -1,7 +1,10 @@
 /* Dormir: si duermo lo suficiente, cómo fue anoche, noche por noche y qué me ayuda. */
 import { useEffect, useMemo } from 'react';
+import { ajustes } from '../../../base/ajustes';
+import { useCajon } from '../../../base/cajon';
 import { sumarDias } from '../../../base/fechas';
 import { useLuzApagada } from '../../../base/tema';
+import Icono from '../../../piezas/Icono';
 import { acostarse, levantarse, sentir } from '../cambios';
 import { alLlegar, useSalud } from '../contexto';
 import { MANANAS, tocaPulso } from '../cuentas';
@@ -39,6 +42,7 @@ export default function Dormir() {
       <>
         <DeNoche noche={noche!} acostado={false} />
         <NochePorNoche />
+        <AlCielo />
       </>
     );
   if (momento === 'olvido')
@@ -56,6 +60,7 @@ export default function Dormir() {
           </button>
         </div>
         <NochePorNoche />
+        <AlCielo />
       </>
     );
   return datos.noches.length ? <DeDia /> : <SinNoches />;
@@ -161,6 +166,8 @@ function DeDia() {
         </p>
       </section>
 
+      <AlCielo />
+
       <section className="sa-parte">
         <h3>Tu hora de dormirte</h3>
         <p className="so-dicho">
@@ -206,5 +213,22 @@ function NochePorNoche() {
       <p className="sa-dato">Dormirte y levantarte siempre a la misma hora, también los fines de semana, ayuda a dormir mejor.</p>
       <Fuente de={SUENO_CDC} />
     </section>
+  );
+}
+
+/** A la pantalla de Ánimo que junta estas noches con el cielo de cada día. */
+function AlCielo() {
+  const { datos, irA } = useSalud();
+  const conAnimo = useCajon(ajustes).modulos.includes('animo');
+  if (!conAnimo || !datos.noches.length) return null;
+  return (
+    <button type="button" className="so-ir so-al-cielo" onClick={() => irA('animo', 'dormir')}>
+      <Icono nombre="cometa" tamano={30} />
+      <span>
+        <strong>Dormir y mi cielo</strong>
+        Si se te nota cuando duermes bien
+      </span>
+      <Icono nombre="adelante" tamano={18} grosor={2.4} />
+    </button>
   );
 }

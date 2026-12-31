@@ -1,6 +1,7 @@
-import { diaSemana, diasDelMes, mesDe, mesesEntre } from '../base/fechas';
+import { azar, RARO } from '../base/azar';
+import { diasDelMes, mesesEntre } from '../base/fechas';
 import { asunto, cocino, completos, seMovio, type Fuente } from './cuentas';
-import { PARES, type Corazonada, type DatosCosecha, type Lado, type Par } from './guardado';
+import { miraElCielo, PARES, type Corazonada, type DatosCosecha, type Lado, type Par } from './guardado';
 
 /*
  * La corazonada: si los días en que pasa una cosa también pasa más la otra. Con tantas cosas anotadas, por pura casualidad casi siempre hay
@@ -8,7 +9,7 @@ import { PARES, type Corazonada, type DatosCosecha, type Lado, type Par } from '
  *
  * - Sale una sola, la más clara, y el primer mes es una pregunta. En los que siguen se mira esa misma, no otra.
  * - Entre semana se compara con entre semana, y el fin de semana con el fin de semana.
- * - Se cuenta de verdad qué tan raro sería que saliera así por azar (la prueba exacta de Fisher, por partes).
+ * - Se cuenta de verdad qué tan raro sería que saliera así por azar (src/base/azar.ts).
  *
  * Con meses inventados, de cada 100 que no son, se confirman unas 5 (pruebas/cosecha.test.ts).
  */
@@ -21,39 +22,8 @@ export interface Dia {
 }
 /** De cada lado, por lo menos una semana. */
 const CADA_LADO = 7;
-/** Así de raro tiene que ser que salga por azar: una de cada 20 veces. */
-const RARO = 0.05;
 /** Las que ya se contestaron no se vuelven a preguntar en estos meses. */
 const DESCANSA = 6;
-
-/** De cuántas formas se escogen k entre n, en logaritmos */
-const enLog: number[] = [0];
-const logFactorial = (n: number): number => {
-  while (enLog.length <= n) enLog.push(enLog[enLog.length - 1] + Math.log(enLog.length));
-  return enLog[n];
-};
-const logDe = (n: number, k: number) => logFactorial(n) - logFactorial(k) - logFactorial(n - k);
-
-/** Qué tan fácil sería que saliera así, o más, si no tuvieran nada que ver. */
-export function azar(dias: readonly Dia[]): number {
-  const partes = new Map<string, Dia[]>();
-  for (const d of dias) {
-    const cual = `${mesDe(d.fecha)} ${diaSemana(d.fecha) > 4}`;
-    partes.set(cual, [...(partes.get(cual) ?? []), d]);
-  }
-  // Lo que puede dar cada parte, sumado a lo de las demás.
-  let suma = [1];
-  let salio = 0;
-  for (const l of partes.values()) {
-    const [n, hizo, paso] = [l.length, l.filter((d) => d.hizo).length, l.filter((d) => d.paso).length];
-    salio += l.filter((d) => d.hizo && d.paso).length;
-    const da = Array.from({ length: Math.min(hizo, paso) + 1 }, (_, k) => (paso - k > n - hizo ? 0 : Math.exp(logDe(hizo, k) + logDe(n - hizo, paso - k) - logDe(n, paso))));
-    const nueva = Array<number>(suma.length + da.length - 1).fill(0);
-    suma.forEach((x, i) => da.forEach((y, k) => (nueva[i + k] += x * y)));
-    suma = nueva;
-  }
-  return Math.min(1, suma.slice(salio).reduce((s, x) => s + x, 0));
-}
 
 export const ladosDe = (dias: readonly Dia[]): { con: Lado; sin: Lado } => {
   const lado = (hizo: boolean): Lado => {
@@ -96,16 +66,12 @@ export function diasDelPar(f: Fuente, par: Par, mes: string): Dia[] {
   });
 }
 
-/** Con el cielo marcado bastantes días, y algo con qué compararlo: vale la pena pedir permiso. */
-export const hayCieloQueMirar = (f: Fuente, mes: string) =>
-  PARES.some((p) => p.endsWith('-cielo') && alcanza(diasDelPar(f, p, mes)));
-
 /** Lo que dice la corazonada de un mes, según lo que dijo en los anteriores. */
 export function corazonadaDe(f: Fuente, d: DatosCosecha, mes: string): Corazonada | null {
   const antes = d.frascos.filter((x) => x.guardado && x.mes < mes && x.foto?.cora).toReversed();
   const pendiente = antes.find((x) => mesesEntre(x.mes, mes) <= 2);
   const ultima = pendiente?.foto?.cora;
-  const puede = (p: Par) => !p.endsWith('-cielo') || d.cielo === 'si';
+  const puede = (p: Par) => !p.endsWith('-cielo') || miraElCielo(d);
   if (ultima && (ultima.es === 'pregunta' || ultima.es === 'espera') && puede(ultima.par)) {
     const { par } = ultima;
     const dias = diasDelPar(f, par, mes);

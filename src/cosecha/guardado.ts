@@ -81,7 +81,7 @@ export interface Frasco {
 
 export interface DatosCosecha {
   version: 1;
-  /** Si la corazonada puede mirar el cielo de Ánimo. '' si no se ha preguntado */
+  /** Si la corazonada mira el cielo de Ánimo. '' es que sí: solo deja de mirarlo si la persona lo apaga */
   cielo: '' | 'si' | 'no';
   /** Uno por mes, del más viejo al más nuevo */
   frascos: Frasco[];
@@ -203,7 +203,6 @@ export function sinLoDelModulo(d: DatosCosecha, id: IdModulo): DatosCosecha {
   const suyo = <T extends { de: IdModulo | '' }>(l: T[]) => l.filter((x) => x.de !== id);
   return {
     ...d,
-    ...(id === 'animo' && { cielo: '' }),
     frascos: sinCora(d, id).map((f) => {
       if (!f.foto) return f;
       const { capas, nombres, distinto, tambien } = f.foto;
@@ -217,6 +216,8 @@ export function sinLoDelModulo(d: DatosCosecha, id: IdModulo): DatosCosecha {
   };
 }
 
+/** Si la corazonada mira el cielo de Ánimo. */
+export const miraElCielo = (d: DatosCosecha) => d.cielo !== 'no';
 /** Si se deja de mirar el cielo, también se olvida lo que se había visto con él. */
 export const ponerCielo = (d: DatosCosecha, si: boolean): DatosCosecha => (si ? { ...d, cielo: 'si' } : { ...d, cielo: 'no', frascos: sinCora(d, 'animo') });
 

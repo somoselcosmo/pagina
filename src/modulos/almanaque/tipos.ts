@@ -23,7 +23,7 @@ export interface Nota {
   hasta: string;
 }
 
-/** Quién pone su sello. El que no está aquí, sí; menos Ánimo, que solo lo pone si la persona lo prende. */
+/** Quién pone su sello. El que no está aquí, sí. */
 export type Sellos = Partial<Record<IdModulo, boolean>>;
 
 export interface DatosAlmanaque {

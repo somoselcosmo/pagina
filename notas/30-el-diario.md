@@ -31,10 +31,10 @@ Hoy en Ánimo marco el cielo y puedo escribir un renglón corto. El diario es pa
 
 ## Quién lo puede ver
 
-- **Ningún otro módulo,** ni El almanaque, aunque le haya dado permiso de ver mi cielo.
+- **Ningún otro módulo,** ni El almanaque, aunque vea mi cielo.
 - **Inicio** no muestra nada de lo escrito.
-- **Al paraguas** no pasa solo: únicamente si escojo una frase. Esa frase sí la puede mostrar El almanaque, si le di permiso, como todo lo
-  que hay en el paraguas.
+- **Al paraguas** no pasa solo: únicamente si escojo una frase. Esa frase sí la puede mostrar El almanaque, como todo lo que hay en el
+  paraguas.
 - **Va en la copia de seguridad,** como todo lo demás. Quien abra esa copia lo puede leer.
 
 ## Por decidir

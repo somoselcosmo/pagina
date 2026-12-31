@@ -53,7 +53,7 @@ const FONDO = { claro: '#EEF0F1', oscuro: '#121416' };
 /** Lo que se dejó sin guardar y se pidió de vuelta desde afuera: espera a que se vuelva a entrar. */
 let pendiente: HojaSalud | undefined;
 
-export default function Salud({ vista: v, alCambiarVista, alSalir, anotar }: PropsPantalla) {
+export default function Salud({ vista: v, alCambiarVista, alSalir, alIrA, anotar }: PropsPantalla) {
   const vista = v as VistaSalud;
   const hoy = useHoy();
   const datos = useCajon(salud);
@@ -126,7 +126,7 @@ export default function Salud({ vista: v, alCambiarVista, alSalir, anotar }: Pro
     },
     [vista, alCambiarVista],
   );
-  const enSalud = useMemo((): EnSalud => ({ datos, hoy, que, setQue, ir, abrir, tapar, dejar, cambiar, conOtro }), [datos, hoy, que, ir, abrir, tapar, dejar, cambiar, conOtro]);
+  const enSalud = useMemo((): EnSalud => ({ datos, hoy, que, setQue, ir, irA: alIrA, abrir, tapar, dejar, cambiar, conOtro }), [datos, hoy, que, ir, alIrA, abrir, tapar, dejar, cambiar, conOtro]);
   const Vista = VISTAS[vista] ?? Voy;
   return (
     <Contexto value={enSalud}>

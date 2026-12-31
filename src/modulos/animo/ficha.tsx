@@ -20,9 +20,10 @@ export const ficha: Ficha<DatosAnimo, Descartados> = {
     'Un paraguas que guarda lo que te hizo bien, y te lo devuelve el día que llueve',
     'Un minuto para respirar, mientras la tormenta se va calmando',
     'Una ruana que se teje sola: cada día es una hilera, del color de tu cielo',
+    'Si tienes Salud, tus horas de sueño contra tu cielo: así ves si se te nota cuando duermes bien',
     'Una cortina para que nadie más vea tu cielo en Inicio',
   ],
-  guarda: 'Cómo estaba tu cielo cada vez que lo marcaste, a qué hora, qué lo trajo, lo que escribas y tu diario. Se queda en tu celular y lo puedes borrar cuando quieras. Los otros módulos no lo pueden ver; Almanaque ve tu cielo y lo del paraguas, pero solo si tú lo prendes allá, y la cosecha del mes mira si estuvo claro o gris, también solo con tu permiso. El diario no lo ve ninguno.',
+  guarda: 'Cómo estaba tu cielo cada vez que lo marcaste, a qué hora, qué lo trajo, lo que escribas y tu diario. Se queda en tu celular y lo puedes borrar cuando quieras. Ánimo mira en Salud cuánto duermes. Almanaque ve tu cielo y lo del paraguas, y la cosecha del mes, si estuvo claro o gris: las dos cosas las puedes apagar allá. El diario y lo que escribes en un mal rato no los ve ninguno.',
   anota: 'Cómo me siento',
   sello: 'cometa',
 

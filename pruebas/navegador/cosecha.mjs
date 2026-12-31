@@ -20,7 +20,7 @@ const abrir = async (p) => {
 };
 const cerrada = (p) => p.locator('.cosecha:not(.saliendo)').waitFor({ state: 'detached' });
 
-prueba('de Inicio a la repisa: la semilla, el nombre, la corazonada con permiso, la frase y guardar', con({ cosecha: cosechaDe([diciembre()]) }), async ({ p, boton, tocar, sinHoja }) => {
+prueba('de Inicio a la repisa: la semilla, el nombre, la corazonada, la frase y guardar', con({ cosecha: cosechaDe([diciembre()]) }), async ({ p, boton, tocar, sinHoja }) => {
   await dice(aviso(p), /Tu cosecha de enero está lista/);
   await abrir(p);
   // En diciembre se sembró cocinar más: 13 días, y la meta eran 12.
@@ -45,9 +45,6 @@ prueba('de Inicio a la repisa: la semilla, el nombre, la corazonada con permiso,
   await titulo(p, 'Lo que hizo distinto a enero');
   igual(await p.locator('.cs-cosa').count(), 3);
   await tocar('Seguir');
-  await titulo(p, '¿Miro también tu cielo?');
-  cierto(!/de 1\d/.test(await texto(p.locator('section.aqui'))), 'sin permiso no se cuenta el cielo');
-  await tocar('Sí, puedes mirar');
   await titulo(p, 'Tengo una corazonada');
   await dice(p.locator('section.aqui .cs-titulo p'), 'Los días que te moviste, tu cielo estuvo más claro');
   await tocar('Seguir');
@@ -74,29 +71,26 @@ prueba('de Inicio a la repisa: la semilla, el nombre, la corazonada con permiso,
   igual(await aviso(p).count(), 0);
 });
 
-prueba('«Ahora no» no vuelve a preguntar, y se puede prender en Mi panal', con({ cosecha: cosechaDe([]) }), async ({ p, boton, tocar, atras }) => {
+prueba('el cielo se mira sin preguntar, y se puede apagar en Mi panal', con({ cosecha: cosechaDe([]) }), async ({ p, boton, tocar, atras }) => {
   await abrir(p);
   // Sin semilla de antes, empieza por el frasco.
   await titulo(p, /^Enero, /);
   for (let i = 0; i < 2; i++) await boton('Seguir').tap();
   await titulo(p, 'Lo que hizo distinto a enero');
   await tocar('Seguir');
-  await tocar('Ahora no');
-  await titulo(p, '¿Qué quieres recordar de enero?');
+  await titulo(p, 'Tengo una corazonada');
+  igual(await p.locator('.cs-pasos button').count(), 5);
   await atras();
   await cerrada(p);
   await p.locator('.cosecha').waitFor({ state: 'detached' });
-  igual((await guardado(p, 'cosecha')).cielo, 'no');
-  await abrir(p);
-  igual(await p.locator('.cs-pasos button').count(), 4);
-  await tocar('Cerrar');
-  await cerrada(p);
   await tocar(/^Mi panal/);
   const cielo = p.getByRole('switch', { name: /Mirar también mi cielo/ });
-  igual(await cielo.isChecked(), false);
+  igual(await cielo.isChecked(), true);
   await cielo.tap();
+  await p.waitForFunction(() => !document.querySelector('.interruptor input').checked);
   await tocar(/^Abrir la cosecha de enero/);
-  igual(await p.locator('.cs-pasos button').count(), 5);
+  igual(await p.locator('.cs-pasos button').count(), 4);
+  igual((await guardado(p, 'cosecha')).cielo, 'no');
 });
 
 prueba('se pasa con el dedo, y se puede guardar sin frase y sin sembrar', con({ cosecha: cosechaDe([], 'no') }), async ({ p, tocar }) => {

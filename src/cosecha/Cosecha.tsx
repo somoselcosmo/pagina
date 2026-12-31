@@ -6,13 +6,13 @@ import { sinMovimiento } from '../base/movimiento';
 import { useGuardar, vibrar } from '../piezas/avisos';
 import Icono from '../piezas/Icono';
 import type { DeCosecha } from './cargar';
-import { DICE, diasDelPar, hayCieloQueMirar, ladosDe } from './corazonada';
+import { DICE } from './corazonada';
 import './cosecha.css';
 import { conSuNombre, elMesDe, fotoDe, mesSolo, nombreDe, resumir } from './cuentas';
 import Encima from './Encima';
 import { Ovillos, Repisas, useCabe, useServir } from './escenas';
 import { ALTO, ARRIBA, Frasco, Matera, Puesto, type Crecida } from './Frasco';
-import { conFrasco, cosecha, frascoDe, LARGO, PARES, ponerCielo, semillaPara, type Como, type Corazonada, type DatosCosecha, type Frasco as Guardado, type Semilla } from './guardado';
+import { conFrasco, cosecha, frascoDe, LARGO, semillaPara, type Como, type Corazonada, type DatosCosecha, type Frasco as Guardado, type Semilla } from './guardado';
 import { HojaCompartir, HojaNombre, HojaNumeros, HojaSemilla } from './hojas';
 import Recuerdo from './Recuerdo';
 import { avanceDe, CLASE, cuanto, laMeta, sePuedeSembrar, sugeridas, type Avance } from './semillas';
@@ -48,11 +48,9 @@ function ElMes({ mes, x, y, enPanal, alCerrar, alVerRepisa }: DeCosecha) {
   const [mesDicho, sigue] = [elMesDe(mes, f.hoy), mesSolo(sumarMeses(mes, 1))];
   const deAntes = semillaPara(d, mes);
   const siembra = sePuedeSembrar(f, mes);
-  /** Falta preguntar si se puede mirar el cielo. */
-  const pregunta = !guardado && !d.cielo && f.modulos.includes('animo') && !foto.cora && hayCieloQueMirar(f, mes);
 
   // Cuáles pantallas salen se decide al abrir: que no cambien mientras se pasan.
-  const [pasos] = useState<Paso[]>(() => [...(deAntes ? (['semilla'] as const) : []), 'frasco', 'distinto', ...(pregunta || foto.cora ? (['cora'] as const) : []), 'frase', 'fin']);
+  const [pasos] = useState<Paso[]>(() => [...(deAntes ? (['semilla'] as const) : []), 'frasco', 'distinto', ...(foto.cora ? (['cora'] as const) : []), 'frase', 'fin']);
   const [en, setEn] = useState(0);
   const paso = pasos[en];
   const [hoja, setHoja] = useState<'nombre' | 'numeros' | 'semilla' | 'compartir' | null>(null);
@@ -121,18 +119,12 @@ function ElMes({ mes, x, y, enPanal, alCerrar, alVerRepisa }: DeCosecha) {
   };
 
   // ---------- Lo que va abajo ----------
-  const cora = d.cielo || guardado || foto.cora ? foto.cora : null;
+  const { cora } = foto;
   const elegida = suyo?.semilla ?? null;
   const propuestas = useMemo(() => (siembra ? sugeridas(f, mes) : []), [siembra, f, mes]);
   const deCora = (): Abajo => {
-    if (pregunta) {
-      const contestar = (si: boolean) => cambiar((q) => ponerCielo(q, si));
-      return {
-        nota: 'Solo miro si estuvo claro o gris. Lo que escribes en el diario no lo leo.', boton: 'Sí, puedes mirar', alSeguir: () => void contestar(true),
-        otro: { texto: 'Ahora no', accion: () => void contestar(false).then((bien) => bien && seguir()) },
-      };
-    }
-    if (!cora) return { nota: d.cielo === 'si' ? 'Con lo que hay no se ve nada claro, y prefiero no inventar.' : 'Si cambias de idea, está en Mi panal.', boton: 'Seguir', alSeguir: seguir };
+    // Se borró algo mientras se miraba: ya no hay con qué decirla.
+    if (!cora) return { nota: 'Con lo que hay no se ve nada claro, y prefiero no inventar.', boton: 'Seguir', alSeguir: seguir };
     const nota = {
       pregunta: `¿Será, o fue casualidad? ${siembra ? `En ${sigue} lo miramos otra vez.` : ''}`,
       espera: siembra ? `En ${sigue} lo miramos por última vez.` : 'Falta mirarlo otro mes.',
@@ -223,7 +215,7 @@ function ElMes({ mes, x, y, enPanal, alCerrar, alVerRepisa }: DeCosecha) {
         </div>
       </Titulo>
     ),
-    cora: () => <PasoCora cora={cora} pregunta={pregunta} mes={mesSolo(mes)} ejemplo={() => PARES.filter((q) => q.endsWith('-cielo')).map((par) => ({ par, ...ladosDe(diasDelPar(f, par, mes)) })).sort((a, b) => Math.min(b.con[0], b.sin[0]) - Math.min(a.con[0], a.sin[0]))[0]} />,
+    cora: () => <PasoCora cora={cora} mes={mesSolo(mes)} />,
     frase: () => (
       <Titulo h2={`¿Qué quieres recordar de ${mesSolo(mes)}?`}>
         <Mesa>{(H) => <EnElCentro H={H}><Frasco capas={foto.capas} tapa={mayuscula(mesSolo(mes))} papel={frase.trim()} /></EnElCentro>}</Mesa>
@@ -380,24 +372,13 @@ function PasoFrasco({ titulo, porque, capas, tapa, aqui, servido, alServir, alTo
   );
 }
 
-interface DeCora {
-  cora: Corazonada | null;
-  pregunta: boolean;
-  mes: string;
-  /** Con qué se pintan los frascos antes de tener permiso: los días, sin decir cómo estuvo el cielo */
-  ejemplo: () => Omit<Corazonada, 'es'>;
-}
-function PasoCora({ cora, pregunta, mes, ejemplo }: DeCora) {
-  const d = cora && DICE[cora.par];
-  const [h2, dice] = pregunta
-    ? ['¿Miro también tu cielo?', 'Busco si tu ánimo coincide con algo que haces']
-    : !cora || !d
-      ? ['Nada claro este mes', 'Miré, y nada coincidió lo suficiente']
-      : { pregunta: ['Tengo una corazonada', d.dice], espera: ['Esta vez no se vio tan claro', `${d.eran}: puede que sí, puede que no`], confirmada: [`Se repitió en ${mes}`, d.otra], casualidad: ['Era casualidad', `${d.eran} no tenían que ver`] }[cora.es];
-  const suyo = cora ?? ejemplo();
+function PasoCora({ cora, mes }: { cora: Corazonada | null; mes: string }) {
+  if (!cora) return <Titulo h2="Nada claro este mes" dice="Miré, y nada coincidió lo suficiente">{null}</Titulo>;
+  const d = DICE[cora.par];
+  const [h2, dice] = { pregunta: ['Tengo una corazonada', d.dice], espera: ['Esta vez no se vio tan claro', `${d.eran}: puede que sí, puede que no`], confirmada: [`Se repitió en ${mes}`, d.otra], casualidad: ['Era casualidad', `${d.eran} no tenían que ver`] }[cora.es];
   return (
     <Titulo h2={h2} dice={dice}>
-      <Mesa>{(H) => <Ovillos {...suyo} ve={!!cora && !pregunta} alto={H} />}</Mesa>
+      <Mesa>{(H) => <Ovillos {...cora} alto={H} />}</Mesa>
     </Titulo>
   );
 }
