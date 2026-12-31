@@ -841,7 +841,8 @@ async function deAnimo(t, letra) {
   await tocar('Trabajo');
   await mirar('Hoy, con algo escrito');
   await tocar('Guardar');
-  await p.waitForFunction(() => !document.querySelector('.a-mas').dataset.abierto);
+  await p.locator('.aviso').waitFor();
+  await p.waitForFunction(() => !('abierto' in document.querySelector('.a-mas').dataset));
   await p.locator('.aviso').waitFor({ state: 'detached', timeout: 12_000 });
   await mirar('Hoy, después de guardar');
   await tocar('Ver lo que marcaste hoy');
@@ -1399,7 +1400,8 @@ async function primeraVez(t, letra, suyo) {
   await p.locator('.a-cielo').tap();
   await p.locator('.a-mas[data-abierto]').waitFor();
   await tocar('Guardar');
-  await p.waitForFunction(() => !document.querySelector('.a-mas').dataset.abierto);
+  await p.locator('.aviso').waitFor();
+  await p.waitForFunction(() => !('abierto' in document.querySelector('.a-mas').dataset));
   await ir('Ruana');
   await p.locator('.aviso').waitFor({ state: 'detached', timeout: 12_000 });
   await mirar('Ruana, con el primer día');
