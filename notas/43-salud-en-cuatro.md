@@ -1,7 +1,7 @@
 # Salud en cuatro partes (0.36.0)
 
 El 1 de enero de 2027 pedí enfocarnos en mejorar Salud, y que tenga cuatro partes: **Cómo voy, Registros, Sueño e Info.** Vi el boceto, pedí
-cambiar la animación del sueño y el historial, y dije «Dale, me gusta». **Está programado, en la rama y no en `main`.** El boceto se borró y
+cambiar la animación del sueño y el historial, y dije «Dale, me gusta». **Está programado y en `main`.** El boceto se borró y
 sigue en el historial de Git. Falta la segunda entrega: [los otros artículos de Info](#lo-que-falta).
 
 ## Las cuatro partes

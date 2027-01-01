@@ -1,0 +1,77 @@
+/* El molde de las instrucciones. Los colores son los del módulo. */
+.ins { display: flex; flex-direction: column; background: var(--fondo); }
+.ins-cabeza { display: grid; grid-template-columns: 44px minmax(0, 1fr) minmax(44px, auto); align-items: center; gap: 8px; min-height: 60px; padding: calc(8px + var(--seguro-arriba, 0px)) 12px 4px 8px; }
+.ins-pasos { display: flex; gap: 5px; }
+.ins-pasos i { flex: 1; height: 5px; border-radius: 3px; background: linear-gradient(var(--principal) 0 0) 0 / 0 100% no-repeat var(--linea); transition: background-size 0.4s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.ins-pasos .ya { background-size: 100% 100%; }
+.ins-saltar { min-height: 44px; padding-inline: 8px; color: var(--texto-2); font-weight: 680; }
+.ins-cuerpo { flex: 1; min-height: 0; overflow: hidden auto; overscroll-behavior: contain; padding: 14px 20px 20px; --lado: 20px; animation: ins-entra 0.34s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.ins-cuerpo.atras { animation-name: ins-vuelve; }
+@keyframes ins-entra { from { opacity: 0; transform: translateX(34px); } }
+@keyframes ins-vuelve { from { opacity: 0; transform: translateX(-34px); } }
+.ins-cuerpo h1 { margin: 0; outline: 0; font-size: min(2.25rem, 9.6vw); font-weight: 770; letter-spacing: -0.03em; line-height: 1.02; text-wrap: balance; }
+.ins-dice { margin: 10px 0 18px; color: var(--texto-2); font-size: 1.125rem; line-height: 1.4; }
+.ins-nota { margin-top: 14px; color: var(--texto-2); font-size: 0.9375rem; line-height: 1.45; }
+.ins-rotulo { margin-top: 14px; font-weight: 720; }
+.ins-medio { text-align: center; }
+.ins-pie { position: relative; padding: 10px 20px calc(14px + var(--seguro-abajo, 0px)); }
+/* Queda algo más abajo: se va borrando antes del botón. */
+.ins-pie::before { content: ''; position: absolute; inset: -44px 0 100%; background: linear-gradient(transparent, var(--fondo)); opacity: 0; pointer-events: none; transition: opacity 0.2s; }
+.ins-pie.hay-mas::before { opacity: 1; }
+/* Pantallas bajitas: la pregunta va antes de la luna. */
+@media (max-height: 620px) { .ins-cuerpo { padding-top: 4px; } .ins-cuerpo h1 { font-size: 1.625rem; } .ins-dice { margin: 6px 0 12px; font-size: 1rem; } .ins-noches .ln { order: 1; margin-top: 16px; } .ins-noches .ins-rotulo { margin-top: 0; } }
+
+/* 1. Escribir */
+.ins-toca { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 6px; }
+.ins-toca button { min-height: 44px; padding: 8px 14px; border: 1.5px solid var(--borde); border-radius: 999px; font-weight: 640; transition: background 0.2s, color 0.2s, transform 0.12s; }
+.ins-toca button:active { transform: scale(0.96); }
+.ins-toca button[aria-pressed='true'] { border-color: var(--principal); background: var(--principal); color: var(--sobre-principal); }
+
+/* Mientras se escribe, lo que importa es ver cómo queda. */
+.teclado-abierto .paso-escribir :is(.ins-dice, .ins-toca, .ins-nota) { display: none; }
+.teclado-abierto .paso-escribir h1 { font-size: 1.375rem; }
+
+/* 2. La meta */
+.ins-metas { display: grid; gap: 10px; }
+.ins-metas button { display: grid; grid-template-columns: 48px minmax(0, 1fr) auto; align-items: center; gap: 12px; min-height: 78px; padding: 8px 16px 8px 12px; border: 1.5px solid transparent; border-radius: 18px; background: var(--panel); text-align: left; transition: background 0.22s, color 0.22s, transform 0.12s; --detras: var(--panel); }
+.ins-metas button:active { transform: scale(0.985); }
+.ins-metas .sa-quieto { width: 48px; height: 60px; }
+.ins-metas span { color: var(--texto-2); font-size: 0.9375rem; line-height: 1.35; transition: color 0.22s; }
+.ins-metas strong { display: block; color: var(--texto); font-size: 1.125rem; font-weight: 720; transition: color 0.22s; }
+.ins-metas b { font-size: 1.625rem; font-weight: 760; letter-spacing: -0.02em; line-height: 1; text-align: right; font-variant-numeric: tabular-nums; }
+.ins-metas small { display: block; margin-top: 2px; font-size: 0.8125rem; font-weight: 560; letter-spacing: 0; }
+.ins-metas button[aria-checked='true'] { background: var(--principal); color: var(--sobre-principal); --detras: var(--principal); --tinta: var(--sobre-principal); }
+.ins-metas button[aria-checked='true'] :is(span, strong) { color: inherit; }
+
+/* 3. Las noches */
+.ins-noches { display: flex; flex-direction: column; }
+.ins-noches .ln { flex: none; margin-top: 0; }
+.ins .sa-masmenos b { font-size: min(2.5rem, 10.4vw); white-space: nowrap; }
+
+/* 4. Lo importante */
+.ins-importante li { display: grid; grid-template-columns: 30px minmax(0, 1fr); gap: 14px; padding-block: 18px; border-top: 1px solid var(--linea-fuerte); color: var(--texto-2); font-size: 1.0625rem; line-height: 1.45; }
+.ins-importante svg { margin-top: 1px; color: var(--texto); }
+.ins-importante li:first-child { border-top: 2px solid var(--texto); }
+.ins-importante li:first-child svg { color: var(--sangre); }
+.ins-importante strong { display: block; margin-bottom: 3px; color: var(--texto); font-size: 1.1875rem; font-weight: 740; letter-spacing: -0.01em; }
+
+/* 5. Dónde está cada cosa */
+.ins-cuenta { min-height: 190px; padding: 22px 20px; border-radius: 20px 20px 0 0; background: var(--principal); color: var(--sobre-principal); }
+.ins-cuenta > * { animation: ins-sube 0.3s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+@keyframes ins-sube { from { opacity: 0; transform: translateY(10px); } }
+.ins-cuenta strong { display: block; margin: 12px 0 4px; font-size: 1.625rem; font-weight: 760; letter-spacing: -0.02em; }
+.ins-cuenta p { font-size: 1.0625rem; line-height: 1.4; }
+.ins-barra { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); padding: 10px 2px; border-radius: 0 0 20px 20px; background: var(--panel); }
+.ins-barra button { display: grid; justify-items: center; gap: 3px; min-height: 60px; color: var(--texto-2); font-size: min(0.78rem, 3.1vw); font-weight: 680; }
+.ins-barra i { display: grid; place-items: center; width: min(52px, 100%); height: 32px; border-radius: 999px; transition: background 0.2s; }
+.ins-barra button[aria-pressed='true'] { color: var(--texto); }
+.ins-barra button[aria-pressed='true'] i { background: var(--principal-suave); }
+.ins-barra .moneda i { width: 32px; background: #fdb022; color: #1a1f23; }
+.ins-barra .moneda[aria-pressed='true'] i { background: #fdb022; box-shadow: 0 0 0 3px var(--principal-suave); }
+
+.ins-fin { display: flex; flex-direction: column; justify-content: center; }
+.ins-fin h1 { margin-top: 6px; }
+.ins-queda { border-top: 2px solid var(--texto); }
+.ins-queda li { display: flex; justify-content: space-between; gap: 12px; padding-block: 14px; border-bottom: 1px solid var(--linea); font-size: 1.0625rem; }
+.ins-queda b { font-weight: 740; white-space: nowrap; }
+@media (prefers-reduced-motion: reduce) { .ins-cuerpo, .ins-cuenta > * { animation: none; } }

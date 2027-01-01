@@ -91,6 +91,7 @@ mejoran uno a uno ([el orden](02-modulos.md#el-orden-primero-muchos-módulos)). 
 | [41-dormir-y-mi-cielo.md](41-dormir-y-mi-cielo.md) | Cuánto dormí contra cómo estuvo mi cielo: cómo es, las reglas, qué comparte Ánimo y qué reviso yo |
 | [42-dormir-es-un-habito.md](42-dormir-es-un-habito.md) | Las noches de Salud en Hábitos, en Anotar y en la cosecha: las reglas, qué se comparten y qué reviso yo |
 | [43-salud-en-cuatro.md](43-salud-en-cuatro.md) | Cómo voy, Registros, Sueño e Info: cómo es cada parte, qué falta y qué reviso yo |
+| [44-instrucciones-de-cada-modulo.md](44-instrucciones-de-cada-modulo.md) | Las instrucciones de la primera vez: cómo son, qué enseña y qué pide cada módulo, y qué es lo importante. Boceto con Salud |
 | [modulos-finales.md](modulos-finales.md) | Ideas que me gustan para el final, cuando ya haya muchos módulos. La primera: El pueblito. También las mejoras a lo que ya existe, los logros («Mi panal») y los Easter eggs |
 | [bitacora.md](bitacora.md) | Lo que ya se decidió, con fecha |
 
