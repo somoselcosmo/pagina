@@ -27,7 +27,7 @@ function cerro({ base, alto, n, f, lineas }: (typeof CERROS)[number], w: number)
     const pico = 0.55 * Math.abs(Math.sin(t)) + 0.28 * Math.abs(Math.sin(t * 2.3 + 1)) + 0.12 * Math.sin(t * 5.1);
     return base - alto * pico * (1 - k) ** 1.3 + k * 26;
   };
-  const linea = (k: number) => Array.from({ length: Math.ceil(w / 5) + 1 }, (_, i) => `${i ? 'L' : 'M'}${i * 5} ${de(i * 5, k).toFixed(1)}`).join('');
+  const linea = (k: number) => Array.from({ length: Math.ceil(w / 5) + 1 }, (_, i) => `${i ? 'L' : 'M'}${Math.min(w, i * 5)} ${de(Math.min(w, i * 5), k).toFixed(1)}`).join('');
   return { fondo: `${linea(0)}V${ALTO}H0Z`, filo: linea(0), lineas: Array.from({ length: lineas }, (_, i) => linea((i + 1) / lineas)).join('') };
 }
 

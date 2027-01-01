@@ -136,9 +136,11 @@ function Escribir() {
             )}
             {falta && <p className="sa-bajo">{falta}</p>}
           </div>
-          <button ref={boton} type="submit" className="boton" disabled={!listo || guardando}>
-            Guardar
-          </button>
+          <div className="rg-pie">
+            <button ref={boton} type="submit" className="boton" disabled={!listo || guardando}>
+              Guardar
+            </button>
+          </div>
         </>
       ) : (
         <p className="sa-bajo">Escribe como hablas. Si no fue hoy, di qué día.</p>

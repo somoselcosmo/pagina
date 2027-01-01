@@ -32,16 +32,25 @@
   font-weight: 480;
 }
 
-/* Aunque lo escrito sea largo o salga el teclado, queda a la mano: abajo de lo que se ve, y libre de la moneda. */
-.rg-escribe .boton {
-  position: sticky;
-  z-index: 1;
-  bottom: 24px;
-  margin-top: 10px;
+/* Aunque lo escrito sea largo o salga el teclado, queda a la mano: abajo de lo que se ve, libre de la moneda y con fondo, para que la lista no se
+   asome por los lados. Con el teclado guardado y algo por decir, no tapa la lista: se queda en su puesto. */
+.rg-pie {
+  padding: 10px 0 24px;
+  margin-bottom: -24px;
+  background: var(--fondo);
 }
 
-:root.teclado-abierto .rg-escribe .boton {
-  bottom: 8px;
+:root.teclado-abierto .rg-pie,
+.rg-pie:has(.boton:enabled) {
+  position: sticky;
+  z-index: 1;
+  /* Los 24 que la pantalla deja libres abajo */
+  bottom: -24px;
+}
+
+:root.teclado-abierto .rg-pie {
+  padding-bottom: 8px;
+  margin-bottom: -8px;
 }
 
 .rg-escribe .boton:disabled {
