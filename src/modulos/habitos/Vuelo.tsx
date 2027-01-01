@@ -8,7 +8,7 @@ import Flor, { type CualFlor } from '../dibujos/Flor';
 import type { ControlMatera } from '../dibujos/Matera';
 import { tocar } from './cambios';
 import type { Cambiar } from './contexto';
-import { noSeDevuelve, planActual, type DelDia } from './cuentas';
+import { noSeDevuelve, planEn, type DelDia } from './cuentas';
 import { alcanza } from '../dormir';
 import { elDe } from '../ejercicio';
 import { conMinutos, useAnotar, useJuntos, useNocheDe } from './enLosDos';
@@ -75,7 +75,7 @@ export function useMarcar(fecha: string, cambiar: Cambiar, sitio: RefObject<HTML
   const [cuanto, setCuanto] = useState<Habito | null>(null);
   /** El de dormir al que le falta la noche: se anota aquí mismo, y queda en Salud */
   const [deNoche, setDeNoche] = useState<Habito | null>(null);
-  const noche = useNocheDe()(fecha);
+  const nocheDe = useNocheDe();
   const guardar = useGuardar();
   const [sonrie, setSonrie] = useState(0);
   useEffect(() => {
@@ -90,7 +90,8 @@ export function useMarcar(fecha: string, cambiar: Cambiar, sitio: RefObject<HTML
 
   const marcar = ({ h, lleva, meta }: DelDia, boton: HTMLElement) => {
     // El de dormir se marca con la noche: si ya está anotada, no hay más que decir.
-    if (h.solo === 'sueno' && noche !== undefined && !h.hechos[fecha]) return noche ? avisar({ texto: `${comoFue(h, noche, fecha === hoyISO() ? 'Anoche' : 'Esa noche')}. ${SE_CORRIGE.sueno.hoy}` }) : setDeNoche(h);
+    const noche = h.hechos[fecha] ? undefined : nocheDe(h, fecha);
+    if (noche !== undefined) return noche ? avisar({ texto: `${comoFue(h, noche, fecha === hoyISO() ? 'Anoche' : 'Esa noche')}. ${SE_CORRIGE.sueno.hoy}` }) : setDeNoche(h);
     if (h.solo && noSeDevuelve(h, fecha, juntos(h))) return avisar({ texto: SE_CORRIGE[h.solo].hoy });
     anotar(h, fecha, (d) => tocar(d, h.id, fecha));
     vibrar();
@@ -108,7 +109,7 @@ export function useMarcar(fecha: string, cambiar: Cambiar, sitio: RefObject<HTML
       {viajes.map((v) => (
         <UnVuelo key={v.id} viaje={v} alCaer={caer} alAcabar={() => setViajes((l) => l.filter((x) => x.id !== v.id))} />
       ))}
-      {deNoche && <HojaNoche fecha={fecha} alAnotar={(n) => alcanza(n, planActual(deNoche).pide!) && caer()} alCerrar={() => setDeNoche(null)} />}
+      {deNoche && <HojaNoche fecha={fecha} alAnotar={(n) => alcanza(n, planEn(deNoche, fecha)!.pide!) && caer()} alCerrar={() => setDeNoche(null)} />}
       {cuanto && (
         <HojaCuanto
           h={cuanto}

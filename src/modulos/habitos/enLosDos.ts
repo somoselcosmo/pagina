@@ -6,7 +6,7 @@ import { deDormir } from '../dormir';
 import { encargar, hayQuien, useHayQuien } from '../encargos';
 import { quedoAlla } from './cambios';
 import type { Cambiar } from './contexto';
-import { cuantoLleva, seMarcoSolo } from './cuentas';
+import { cuantoLleva, planEn, seMarcoSolo } from './cuentas';
 import { habitos } from './datos';
 import { elDe } from '../ejercicio';
 import type { DatosHabitos, Habito, Solo } from './tipos';
@@ -66,10 +66,13 @@ export function metaQueCambia({ nombre, solo }: Pick<Habito, 'nombre' | 'solo'>,
 }
 
 export type LaNoche = NonNullable<Colgado<'noches'>>[number];
-/** La noche de un día, para los hábitos de dormir. null: no está anotada. undefined: no hay quien la lleve, y se marcan a mano. */
-export function useNocheDe(): (fecha: string) => LaNoche | null | undefined {
+/**
+ * La noche de un día, para un hábito de dormir. null: no está anotada. undefined: no la mira, y se marca a mano, porque no hay quien
+ * lleve las noches o porque ese día todavía no se marcaba solo.
+ */
+export function useNocheDe(): (h: Habito, fecha: string) => LaNoche | null | undefined {
   const [hay, noches] = [useHayQuien('noche'), useCartelera('noches')];
-  return (fecha) => (hay && noches ? (noches.find((n) => n.fecha === fecha) ?? null) : undefined);
+  return (h, fecha) => (hay && noches && h.solo === 'sueno' && planEn(h, fecha)?.pide ? (noches.find((n) => n.fecha === fecha) ?? null) : undefined);
 }
 
 /** Para marcar un hábito desde una pantalla. `hacer` es el cambio, como si todo se guardara aquí. */

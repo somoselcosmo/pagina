@@ -727,7 +727,9 @@ async function deHabitos(t, letra) {
   for (const cual of ['first', 'last']) {
     await p.locator('.h-renglon .boton-icono')[cual]().tap();
     await mirar(`Un hábito (${cual})`);
-    await p.locator('.h-dia:not(.hecho):is(button)').first().tap();
+    // El primer día del mes solo está el de hoy, y puede estar hecho.
+    const sinHacer = p.locator('.h-dia:not(.hecho):is(button)');
+    await ((await sinHacer.count()) ? sinHacer : p.locator('.h-dia:is(button)')).first().tap();
     await tocar('Mes anterior');
     await mirar(`Un hábito, otro mes (${cual})`);
     await tocar('Cambiar');

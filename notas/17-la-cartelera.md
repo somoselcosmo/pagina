@@ -27,10 +27,10 @@ Y de Alimentación mira qué como más, para proponerme qué comprar.
 | Finanzas | Los gastos e ingresos. Cómo va este mes el límite de cada categoría. El próximo pago fijo o de deuda, y los que ya hice. Cómo se llaman mis cuentas, sin decir cuánta plata hay |
 | Alimentación | Lo que comí, el agua y el peso de cada día. Desde la 0.17.0, también el menú de [la Cocina](25-la-cocina.md): qué se cocina cada día, para cuántos, y qué ya se cocinó. No lo que lleva cada receta. Desde la 0.23.0, los suplementos y la meta según los días de ejercicio: los mira [Salud](28-salud.md). Desde la 0.33.0, si quiero subir, mantener o bajar de peso: lo mira [Tu cuerpo](40-el-sueno.md) |
 | Mercado | Cuántas cosas faltan, sin decir cuáles, qué día suelo mercar y cuándo merqué. Desde la 0.19.0, también qué compré: lo mira [la Cocina](25-la-cocina.md). No lo que costó: ese gasto ya lo cuelga Finanzas, y se contaría dos veces |
-| Hábitos | Cuántos cumplí cada día, sin decir cuáles. Desde la 0.21.0, también cuántos vasos de agua me propuse: con eso [Alimentación muestra el agua](19-habitos.md#el-agua-es-un-hábito-0210). Desde la 0.32.0, cuántos días de ejercicio me propuse y qué días me toca ([39](39-un-solo-plan-de-ejercicio.md)) |
+| Hábitos | Cuántos cumplí cada día, sin decir cuáles. Desde la 0.21.0, también cuántos vasos de agua me propuse: con eso [Alimentación muestra el agua](19-habitos.md#el-agua-es-un-hábito-0210). Desde la 0.32.0, cuántos días de ejercicio me propuse y qué días me toca ([39](39-un-solo-plan-de-ejercicio.md)). Desde la 0.35.0, cómo se llaman los de dormir: los mira Salud ([42](42-dormir-es-un-habito.md)) |
 | La casa | Lo que toca hacer y lo que ya hice |
 | La estantería | Lo que hay que devolver y lo que terminé. No los nombres de la gente, ni qué me pareció |
-| Salud | El ejercicio que hice, desde la 0.33.0 cuánto dormí cada noche, desde la 0.34.0 cuánto quiero dormir, y cuántos días me moví cada semana, cuándo toca medirme y que hay una cita, con su hora. No dice lo que me medí, con quién es la cita ni qué tomo |
+| Salud | El ejercicio que hice, desde la 0.33.0 cuánto dormí cada noche, desde la 0.34.0 cuánto quiero dormir, desde la 0.35.0 a qué hora me dormí, y cuántos días me moví cada semana, cuándo toca medirme y que hay una cita, con su hora. No dice lo que me medí, con quién es la cita ni qué tomo |
 | Ánimo | Cómo estuvo el cielo y lo que guardé en el paraguas. No el diario, ni lo que escribí en un rato malo. Hasta la 0.33.5, quien lo quisiera ver me pedía permiso; desde la 0.34.0 [se comparte como lo demás](41-dormir-y-mi-cielo.md#ánimo-se-comparte-como-los-demás), y en El almanaque y en la cosecha del mes lo puedo apagar |
 
 Lo de Mercado, Hábitos, La casa y Ánimo llegó en la 0.15.0, y lo de La estantería en la 0.16.0, con [El almanaque](23-el-almanaque.md), que era el único que lo miraba. Desde la 0.19.0, la Cocina también mira lo de Mercado.
@@ -70,7 +70,7 @@ La cartelera solo deja mirar. Para que al terminar la compra el gasto quede tamb
 4. **«Deshacer» quita solo eso,** aunque yo haya anotado otras cosas mientras tanto.
 5. **Si Finanzas no está agregada,** esa opción no sale.
 
-Hoy hay seis encargos:
+Hoy hay nueve encargos:
 
 | Encargo | Quién lo pide | Quién lo recibe |
 |---|---|---|
@@ -80,6 +80,8 @@ Hoy hay seis encargos:
 | Poner cuántos días de ejercicio me propongo, desde la 0.32.0 | [Alimentación](39-un-solo-plan-de-ejercicio.md) | Hábitos |
 | Marcar que un día hice ejercicio, desde la 0.23.0 | [Hábitos](19-habitos.md) | [Salud](28-salud.md) |
 | Cambiar la meta de comida según los días que me muevo, desde la 0.23.0 | [Salud](28-salud.md) | Alimentación |
+| Anotar una noche, y cambiar cuánto quiero dormir, desde la 0.35.0 | [Hábitos](42-dormir-es-un-habito.md) | Salud |
+| Sembrar o unir el hábito de dormir, desde la 0.35.0 | [Salud](42-dormir-es-un-habito.md) | Hábitos |
 
 ## Cómo se usa al programar
 

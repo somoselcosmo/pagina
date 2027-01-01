@@ -678,7 +678,7 @@ prueba('en Hábitos, la flor se abre en su redondel y vuela hasta su tallo, y si
   await p.locator('.f-llega .f-colibri').waitFor();
   await p.locator('.h-volando').waitFor({ state: 'detached' });
   await quieta(p);
-  igual(await p.locator('.matera').getAttribute('data-cara'), 'feliz');
+  igual(await p.locator('.matera').first().getAttribute('data-cara'), 'feliz');
 });
 
 prueba('en Ánimo, al guardar se teje la hilera de hoy, y el cielo se queda quieto si nadie lo toca', { animo: ejemploAnimo(HOY, { deHoy: [] }), antesDeAbrir: (p) => p.clock.install() }, async ({ p, tocar }) => {

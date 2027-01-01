@@ -12,7 +12,8 @@ const campo = (p) => p.getByRole('textbox', { name: 'Qué quieres hacer' });
 const renglon = (p, nombre) => p.locator('.h-renglon').filter({ hasText: nombre });
 const marca = (p, nombre) => renglon(p, nombre).locator('.h-marca');
 const frente = (p) => p.locator('.h-frente-texto');
-const flor = (p, id) => p.locator(`.contenido .f-flor[data-flor="${id}"]`);
+/** La de hoy. Los primeros días del mes, más abajo está también la matera del mes pasado. */
+const flor = (p, id) => p.locator(`.contenido .f-flor[data-flor="${id}"]`).first();
 const TODOS = [0, 1, 2, 3, 4, 5, 6];
 
 /** Un día fijo, con sus datos: un viernes, para que en la semana haya días de antes. */

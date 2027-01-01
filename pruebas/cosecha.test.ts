@@ -6,7 +6,7 @@ import { armarCopia, borrarDatos, datosDeAqui, devolver, leerArchivo, traer, typ
 import { sumarDias, sumarMeses } from '../src/base/fechas';
 import { azar } from '../src/base/azar';
 import { corazonadaDe, diasDelPar, type Dia } from '../src/cosecha/corazonada';
-import { conSuNombre, diasAnotados, losNumeros, mejorSemana, mesesConFrasco, nombreDe, porAnunciar, porRecordar, resumir, type Fuente } from '../src/cosecha/cuentas';
+import { conSuNombre, diasAnotados, losNumeros, mejorSemana, mejorSueno, mesesConFrasco, nombreDe, porAnunciar, porRecordar, resumir, type Fuente } from '../src/cosecha/cuentas';
 import { conFrasco, cosecha, juntarCosecha, LARGO, leerCosecha, ponerCielo, semillaPara, sinLoDelModulo, type Corazonada, type DatosCosecha, type Foto } from '../src/cosecha/guardado';
 import { delPlato, PLATOS } from '../src/cosecha/platos';
 import { avanceDe, sugeridas } from '../src/cosecha/semillas';
@@ -69,6 +69,24 @@ describe('qué meses tienen frasco', () => {
 });
 
 describe('el nombre y lo que lo hizo distinto', () => {
+  it('cómo durmió: la mejor semana, las noches que alcanzó su meta y el promedio', () => {
+    /** Cada noche del mes, lo que durmió ese día: se despierta a las 6. */
+    const noches = (min: (n: number) => number, cuales = 31) => ({ version: 1, noches: Array.from({ length: cuales }, (_, i) => ({ id: dia(i + 1), fecha: dia(i + 1), dormi: 360 - min(i + 1), desperto: 360 })) });
+    // Del lunes 11 al domingo 17 durmió ocho horas; las demás noches, siete.
+    const bien = fuente({ salud: noches((n) => (n >= 11 && n <= 17 ? 480 : 420)) });
+    expect(mejorSueno(bien, MES)).toEqual({ lunes: dia(11), min: 480 });
+    const r = resumir(bien, NADA, MES);
+    expect(r.nombres[0]).toMatchObject({ nombre: 'El mes de dormir bien', de: 'salud' });
+    expect(r.distinto[0]).toMatchObject({ clase: 'dormir', titulo: 'Dormiste bien' });
+    expect(losNumeros(bien, MES).cifras.find((x) => x.que === 'Cada noche dormiste')).toBeDefined();
+    // Una sola semana buena se cuenta, pero no le da el nombre al mes.
+    const una = resumir(fuente({ salud: noches((n) => (n >= 11 && n <= 17 ? 450 : 300)) }), NADA, MES);
+    expect([una.distinto[0].titulo, una.nombres.some((x) => x.nombre === 'El mes de dormir bien')]).toEqual(['Tu mejor semana de sueño', false]);
+    // Si durmió poco no se lo saca en cara, y con pocas noches no se inventa un promedio.
+    const poco = fuente({ salud: noches(() => 300) });
+    expect([mejorSueno(poco, MES), resumir(poco, NADA, MES).distinto.some((x) => x.clase.startsWith('dormir'))]).toEqual([null, false]);
+    expect(losNumeros(fuente({ salud: noches(() => 480, 6) }), MES).cifras.some((x) => x.que === 'Cada noche dormiste')).toBe(false);
+  });
   it('todos los platos de la app tienen cómo decirse, y su nombre cabe', () => {
     expect([...PLATOS].sort()).toEqual(Object.keys(NOMBRES).sort());
     for (const id of PLATOS) expect(`El mes ${delPlato(id, [])}`.length, id).toBeLessThanOrEqual(LARGO.nombre);

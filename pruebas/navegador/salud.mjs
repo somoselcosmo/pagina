@@ -247,7 +247,8 @@ prueba('la primera vez, sin nada de antes. Si queda a medias, dice qué falta y 
   await tocar('Empecemos');
   await tocar('Empezar los 30 segundos');
   await correElReloj(p, 3, '00:09');
-  cierto(await p.locator('.sa-en-vivo svg').isVisible(), 'no se ve correr el tiempo de la silla');
+  // Se dibuja cuando ya se sabe el ancho, un instante después.
+  await p.locator('.sa-en-vivo svg').waitFor();
   await correElReloj(p, 0, '00:22');
   // De 14 a 22 no se llega de a uno: se corre la regla.
   const regla = await encima(p).getByRole('slider', { name: 'Las veces que te paraste' }).boundingBox();

@@ -29,7 +29,7 @@ Sirve solo. Si tengo los otros, los mira en la [cartelera](17-la-cartelera.md) y
 |---|---|
 | Alimentación | Los vasos de agua de cada día. Desde la 0.21.0 [son una sola cuenta](#el-agua-es-un-hábito-0210) |
 | Finanzas | Si ese día anoté algo, sin mirar cuánto. «Anotar mis gastos» se marca solo |
-| Salud | El ejercicio de cada día. Desde la 0.23.0 [es una sola cuenta](#el-ejercicio-también-es-uno-solo-0230) |
+| Salud | El ejercicio de cada día. Desde la 0.23.0 [es una sola cuenta](#el-ejercicio-también-es-uno-solo-0230). Desde la 0.35.0, también las noches: [dormir es un hábito](42-dormir-es-un-habito.md) |
 
 Los tres se pueden apagar en cada hábito. La Tienda dice qué se guarda. Nada sale del celular.
 

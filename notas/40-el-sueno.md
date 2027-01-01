@@ -128,10 +128,10 @@ Entre el ejercicio y las medidas sale el sueño: «Duermes 36 minutos más», co
 
 ## Qué falta
 
-- **Hábitos:** que uno de dormir temprano o dormir 7 horas se marque solo.
-- **La mensajería:** entender «anoche dormí de 11 a 6».
-- **La cosecha del mes:** la mejor semana de sueño, y otra corazonada.
 - **Las siestas.**
+
+Que el hábito de dormir se marque solo, que Anotar entienda «anoche dormí de 11 a 6» y la mejor semana de sueño en la cosecha ya están en la
+0.35.0 ([42](42-dormir-es-un-habito.md)).
 
 **Más adelante,** si se puede: que el celular cuente solo las veces que me paro de la silla, y que tome el pulso con la cámara. Hay que
 probarlos primero.

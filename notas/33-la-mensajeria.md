@@ -56,7 +56,7 @@ Si no está claro, pregunta. Nada se anota sin que yo lo vea antes en una tarjet
 | Módulo | Por ejemplo |
 |---|---|
 | Finanzas | «gasté 25 mil en el almuerzo», «me pagaron un millón doscientos», «Pedro me debe 30 mil», «ahorré 50 mil para el viaje», «saqué 200 mil del cajero», o el mensaje del banco pegado |
-| Salud | «caminé media hora», «me duele la cabeza», «tomé la loratadina», «el jueves a las 3 odontólogo» |
+| Salud | «caminé media hora», «anoche dormí de 11 a 6» ([42](42-dormir-es-un-habito.md)), «me duele la cabeza», «tomé la loratadina», «el jueves a las 3 odontólogo» |
 | Alimentación | «almorcé fríjoles con chicharrón», «dos vasos de agua», «peso 72 y medio» |
 | Ánimo | «estoy mamado», «hoy fue un día muy bueno» |
 | Hábitos | «tendí la cama», y también lo que estoy dejando: «hoy fumé» |

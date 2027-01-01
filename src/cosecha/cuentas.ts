@@ -204,10 +204,11 @@ export function mejorSueno(f: Fuente, mes: string): { lunes: string; min: number
 function deDormir(f: Fuente, mes: string): Candidato[] {
   const [noches, meta, semana] = [nochesDe(f, mes), asunto(f, 'metaDeSueno')[0]?.min ?? 420, mejorSueno(f, mes)];
   const buenas = noches.filter((n) => n.min >= meta).length;
-  const base = { de: 'salud' as const, dibujo: 'personaje', nombres: ['El mes de dormir bien'] };
+  const base = { de: 'salud' as const, dibujo: 'personaje' };
   const hay: Candidato[] = [];
-  if (noches.length >= 10 && buenas / noches.length >= 0.6) hay.push({ ...base, peso: 56 + Math.min(20, buenas), clase: 'dormir', titulo: 'Dormiste bien', dato: `${buenas} noches de ${hm(meta)} o más`, porque: `Dormiste ${hm(meta)} o más ${buenas} noches.`, tambien: `dormiste ${hm(meta)} o más ${buenas} noches` });
-  if (semana) hay.push({ ...base, peso: 64, clase: 'dormir-semana', titulo: 'Tu mejor semana de sueño', dato: `${deLaSemana(semana)}, ${hm(semana.min)} por noche`, porque: `${deLaSemana(semana)} dormiste ${hm(semana.min)} por noche.`, tambien: `tu mejor semana de sueño fue ${enMinuscula(deLaSemana(semana))}` });
+  if (noches.length >= 10 && buenas / noches.length >= 0.6) hay.push({ ...base, peso: 56 + Math.min(20, buenas), clase: 'dormir', titulo: 'Dormiste bien', nombres: ['El mes de dormir bien'], dato: `${buenas} noches de ${hm(meta)} o más`, porque: `Dormiste ${hm(meta)} o más ${buenas} noches.`, tambien: `dormiste ${hm(meta)} o más ${buenas} noches` });
+  // Una buena semana no le da el nombre a todo el mes.
+  if (semana) hay.push({ ...base, peso: 64, clase: 'dormir-semana', titulo: 'Tu mejor semana de sueño', dato: `${deLaSemana(semana)}, ${hm(semana.min)} por noche`, tambien: `tu mejor semana de sueño fue ${enMinuscula(deLaSemana(semana))}` });
   return hay;
 }
 

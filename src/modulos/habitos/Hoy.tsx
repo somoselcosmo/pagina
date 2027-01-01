@@ -262,7 +262,7 @@ function Renglon({ fila, fecha, alTocar }: { fila: DelDia; fecha: string; alToca
   const { hoy, abrir, recien } = useHabitos();
   const { h, estado, lleva, meta } = fila;
   const hecho = estado === 'hecho';
-  const nota = notaDe(fila, hoy, fecha === hoy, enLaSemana(h, fecha), useNocheDe()(fecha));
+  const nota = notaDe(fila, hoy, fecha === hoy, enLaSemana(h, fecha), useNocheDe()(h, fecha));
   const texto = (
     <>
       <Redondel h={h} hecho={hecho} lleva={lleva} meta={meta} />

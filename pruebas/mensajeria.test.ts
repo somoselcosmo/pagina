@@ -70,6 +70,12 @@ const deVerdad = { ...c, ...leidos } as Contexto;
 const listos = (frase: string) => repartir(frase, deVerdad).encargos.filter((e) => !faltaDe(e.dato));
 
 describe('cada cosa queda como si se hubiera anotado en su módulo', () => {
+  it('sin Salud, el hábito de dormir que se marca a mano cuenta las horas que pide', () => {
+    const suyo = { ...leidos.habitos as object, habitos: [{ ...(leidos.habitos as unknown as Contexto['habitos']).habitos[0], id: 'dor', nombre: 'Dormir 7 horas', solo: '', hechos: {}, vistos: {} }] };
+    const cx = { ...con({ sin: ['salud'] }), habitos: suyo } as unknown as Contexto;
+    const marca = (frase: string) => repartir(frase, cx).encargos.some((e) => e.a === 'habitos' && e.dato.que === 'hecho');
+    expect([marca('anoche dormí 5 horas'), marca('anoche dormí 8 horas')]).toEqual([false, true]);
+  });
   it('lo que se anota se vuelve a leer igual: nada se descarta', () => {
     const vistas = new Set<string>();
     for (const [frase] of (Object.values(FRASES) as unknown as Frase[][]).flat())

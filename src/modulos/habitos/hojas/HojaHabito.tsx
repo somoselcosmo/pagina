@@ -31,8 +31,8 @@ export default function HojaHabito({ h, alCerrar }: { h: Habito; alCerrar: () =>
     vibrar();
   };
   /** El de dormir se marca con la noche, que queda en Salud. */
-  const noche = useNocheDe()(hoy);
-  const conNoche = h.solo === 'sueno' && noche !== undefined && !h.hechos[hoy];
+  const noche = useNocheDe()(h, hoy);
+  const conNoche = noche !== undefined && !h.hechos[hoy];
   const alternar = () => {
     if (conNoche) return abrir({ que: 'noche', fecha: hoy });
     anotar(h, hoy, (d) => marcar(d, h.id, hoy, hecho ? 0 : 1));
@@ -161,7 +161,7 @@ function ElMes({ h }: { h: Habito }) {
   const dias = Array.from({ length: diasDelMes(mes) }, (_, i) => `${mes}-${String(i + 1).padStart(2, '0')}`);
   const hechos = dias.filter((f) => f <= hoy && cumplido(h, f)).length;
   const tocarDia = (f: string) => {
-    const noche = h.solo === 'sueno' && !h.hechos[f] ? nocheDe(f) : undefined;
+    const noche = h.hechos[f] ? undefined : nocheDe(h, f);
     if (noche !== undefined) return noche ? avisar({ texto: `${comoFue(h, noche, f === hoy ? 'Anoche' : 'Esa noche')}. ${SE_CORRIGE.sueno.hoy}` }) : abrir({ que: 'noche', fecha: f });
     if (h.solo && noSeDevuelveElDia(h, f, juntos)) return avisar({ texto: SE_CORRIGE[h.solo].eseDia });
     const si = !cumplido(h, f);

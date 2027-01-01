@@ -43,7 +43,7 @@ type UnaNoche = { min: number; dormi: number };
 /** Cómo fue la noche, según lo que mira ese hábito: 'Anoche, 7 h 15 min', 'Anoche te dormiste a las 11:20' */
 export const comoFue = (h: Pick<Habito, 'nombre'>, n: UnaNoche, cual: string) => (deDormir(h.nombre)?.que === 'temprano' ? `${cual} te dormiste a ${las(n.dormi)}` : `${cual}, ${hm(n.min)}`);
 
-/** Lo que va debajo del nombre en su renglón. `noche`, la de ese día: null si no está anotada, y undefined si ningún módulo las lleva */
+/** Lo que va debajo del nombre en su renglón. `noche`, si es el de dormir: la de ese día, o null si no está anotada */
 export function notaDe({ h, estado, lleva, meta }: DelDia, hoy: string, esHoy: boolean, enLaSemana: number, noche?: UnaNoche | null): string {
   if (estado === 'pausa') return 'En pausa';
   if (estado === 'descansa') return cadaCuanto(planActual(h));
@@ -53,8 +53,8 @@ export function notaDe({ h, estado, lleva, meta }: DelDia, hoy: string, esHoy: b
     if (seMarcoSolo(h, hoy) && esHoy) return 'Se marcó solo, con Finanzas';
     if (estado !== 'hecho' && esHoy) return 'Se marca solo cuando anotes algo en Finanzas';
   }
-  if (h.solo === 'sueno' && noche) return comoFue(h, noche, esHoy ? 'Anoche' : 'Esa noche');
-  if (h.solo === 'sueno' && noche === null && estado !== 'hecho') return esHoy ? 'Falta anotar la noche' : 'Esa noche no está anotada';
+  if (noche) return comoFue(h, noche, esHoy ? 'Anoche' : 'Esa noche');
+  if (noche === null && estado !== 'hecho') return esHoy ? 'Falta anotar la noche' : 'Esa noche no está anotada';
   const plan = planActual(h);
   if (plan.veces) return `${enLaSemana} de ${plan.veces} esta semana`;
   if (!esHoy) return cadaCuanto(plan);
