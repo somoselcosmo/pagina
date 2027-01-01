@@ -23,7 +23,7 @@ la [bitácora](bitacora.md).
 | ~~51~~ | ~~¿El diario lleva clave?~~ ([30](30-el-diario.md#por-decidir)) | **Decidido:** sin clave. Solo taparía la pantalla |
 | ~~49~~ | ~~¿Qué módulo sigue después de Salud?~~ ([30](30-el-diario.md)) | **Decidido:** ninguno por ahora. Sigue un diario dentro de Ánimo. La vaca no va: la menciono yo si algún día la considero |
 | 32 | ¿Carro y moto va dentro de La casa, en un garaje? ([22](22-la-casa.md#para-después)) | Sí, después de estrenar La casa. SOAT, tecnomecánica y aceite también se repiten cada tanto |
-| 23 | ¿Conectamos la app con Google Drive? ([15](15-proteger-mis-datos.md)) | Todavía no. El aviso ya sale cada semana y manda la copia a Drive. Conectarla, si escoger Drive cada vez me cansa |
+| 23 | ¿Conectamos la app con Google Drive? ([15](15-proteger-mis-datos.md)) | Todavía no. El aviso ya sale cada semana y manda la copia a Drive. Conectarla, si escoger Drive cada vez me cansa. El 1 de enero de 2027 dije que el tema de los datos en la nube queda para después, cuando le pueda prestar toda la atención |
 | ~~24~~ | ~~¿Cuál es el próximo módulo?~~ ([18](18-mercado.md)) | **Decidido:** la lista de mercado. Quedó en la versión 0.11.0 |
 | ~~25~~ | ~~¿Mercado se programa como está en el boceto?~~ ([18](18-mercado.md)) | **Decidido:** sí. Después de verlo dije «pásalo a main», sin pedir cambios |
 | ~~26~~ | ~~¿Qué módulo sigue después de Mercado?~~ ([19](19-habitos.md)) | **Decidido:** Hábitos. Quedó en la versión 0.12.0 |

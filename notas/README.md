@@ -38,7 +38,7 @@ mejoran uno a uno ([el orden](02-modulos.md#el-orden-primero-muchos-módulos)). 
 - **Mejoras anotadas para más adelante:** [el menú con lo que hay en la casa, más recetas, acomodar Inicio y la barra de abajo](modulos-finales.md#mejoras-a-lo-que-ya-existe).
 - **De últimas:** [El pueblito](modulos-finales.md).
 - **Por decidir:** [cuándo sigue Experimentos](07-decisiones-abiertas.md), si el carro y la moto van dentro de La
-  casa, y si conectamos la app con [Google Drive](15-proteger-mis-datos.md).
+  casa, y los datos en la nube, que quedan [para cuando les pueda prestar atención](15-proteger-mis-datos.md).
 
 > La idea: una app para el celular con módulos adentro. Cada persona descarga
 > solo los que necesita. Primero la uso yo; después se vende. Se llama **Colmena**.
