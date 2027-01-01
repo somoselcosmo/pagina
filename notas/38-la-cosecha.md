@@ -35,7 +35,7 @@ Al final se puede compartir una imagen con el frasco y el nombre del mes. **Al a
 - **El nombre que propone la app** nunca sale de la plata, el peso, el ánimo ni nada del médico, porque se ve en la repisa y se comparte.
 - **La imagen** no lleva plata, ni ánimo, ni mi frase.
 - **La plata** sale tapada si está tapada en Finanzas. No se guarda en el frasco. Si el mes cerró en rojo, lo dice sin regañar.
-- **Cómo dormí,** desde la 0.35.0 ([42](42-dormir-es-un-habito.md)): si alcancé mi meta casi todas las noches, mi mejor semana y el promedio. Si dormí poco no lo saca
+- **Cómo dormí,** desde la 0.35.0 ([42](42-dormir-es-un-habito.md)): si alcancé mi meta seis de cada diez noches o más, mi mejor semana y el promedio. Si dormí poco no lo saca
   en cara.
 - **El cielo de Ánimo** se mira sin preguntar desde la 0.34.0 ([41](41-dormir-y-mi-cielo.md)), y se puede apagar en Mi panal. Al apagarlo se borra lo que se
   vio con él. El diario no se lee nunca.

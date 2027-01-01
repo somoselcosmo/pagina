@@ -360,6 +360,9 @@ const VARIANTES = [
   [', letra grande', { datos: completo, comida, mercado, habitos, animo, casa, almanaque, estanteria, salud }, 22],
 ];
 
+const SABADO = '2026-12-26';
+const durmiendo = ejemploSalud(SABADO);
+
 /** Lo que se desliza hacia abajo en cada pantalla. */
 const SE_DESLIZA = '.hoja-cuerpo, .contenido, .co-rueda, .sa-paso';
 
@@ -657,6 +660,47 @@ async function finanzas(t, letra) {
   await mirar('Opciones');
   await tocar('Borrar los datos de Finanzas');
   await mirar('Borrar');
+  terminar();
+}
+
+/** El hábito de dormir, que se marca con las noches de Salud: cómo se siembra, la noche que falta, cómo va en Dormir y la noche dicha en Anotar. */
+async function deDormirYHabito(t, letra) {
+  const { p, tocar, atras } = t;
+  const { mirar, ir, cerrar, terminar } = await recorrer(t, letra);
+  await tocar('Abrir Hábitos');
+  await ir('Nuevo');
+  await p.getByRole('textbox', { name: 'Qué quieres hacer' }).fill('Dormir 8 horas y media');
+  await mirar('Sembrar el de dormir');
+  await tocar('Sembrar');
+  await t.sinHoja();
+  await mirar('Hoy, sin la noche');
+  await p.locator('.h-renglon').filter({ hasText: 'Dormir 8 horas' }).locator('.h-marca').tap();
+  await p.getByLabel('Me dormí a las').waitFor();
+  await mirar('La noche');
+  await tocar(/^Anotar \d/);
+  await t.sinHoja();
+  await p.locator('.aviso').waitFor({ state: 'detached', timeout: 12_000 });
+  await mirar('Hoy, con la noche');
+  await p.locator('.h-renglon').filter({ hasText: 'Dormir 8 horas' }).locator('.boton-icono').tap();
+  await mirar('El hábito de dormir');
+  await cerrar();
+  await atras();
+  await tocar('Abrir Salud');
+  await p.getByRole('navigation', { name: 'Secciones de Salud' }).getByRole('button', { name: 'Dormir', exact: true }).tap();
+  await p.getByRole('button', { name: /^Tu hábito: Dormir 8 horas/ }).waitFor();
+  await mirar('Dormir, con su hábito');
+  await p.getByRole('button', { name: /^(Cambiar la meta|Cambiar la hora de levantarme)$/ }).first().tap();
+  await mirar('La meta, con su hábito');
+  await cerrar();
+  await atras(); // a Cómo voy
+  await p.locator('.sa-carrera svg').waitFor();
+  await atras();
+  await p.getByRole('button', { name: 'Abrir Salud' }).waitFor();
+  await p.locator('.barra-central').tap();
+  await p.locator('.mj-campo textarea').fill('Anoche dormí de 11 a 6');
+  await p.locator('.mj-encargo .mj-cara').tap();
+  await p.locator('.mj-encargo.abierta').getByLabel('Me desperté').waitFor();
+  await mirar('Anotar una noche dicha');
   terminar();
 }
 
@@ -1586,6 +1630,7 @@ for (const [tamano, medidas] of TAMANOS) {
     prueba(`Cocina sin perfil en ${tamano}${variante}`, { ...opciones, comida: { version: 2, cocina: lleno.comida.cocina }, almanaque: lleno.almanaque, ajustes: { version: 1, nombre: '', modulos: ['alimentacion', 'almanaque'], desde: new Date().toISOString(), ultimaCopia: new Date().toISOString() } }, (t) => deCocinaSola(t, letra));
     prueba(`Mercado en ${tamano}${variante}`, { ...opciones, ...lleno }, (t) => deMercado(t, letra));
     prueba(`Hábitos en ${tamano}${variante}`, { ...opciones, ...lleno }, (t) => deHabitos(t, letra));
+    if (!variante.includes('exagerados')) prueba(`El hábito de dormir en ${tamano}${variante}`, { ...opciones, ...enFecha(SABADO, '09:10'), habitos: ejemploHabitos(SABADO), salud: { ...durmiendo, noches: durmiendo.noches.slice(0, -1) } }, (t) => deDormirYHabito(t, letra));
     if (!variante.includes('exagerados')) prueba(`Dormir y mi cielo en ${tamano}${variante}`, { ...opciones, ...ejemploDormirYCielo(HOY) }, (t) => deDormirYCielo(t, letra));
     prueba(`Ánimo en ${tamano}${variante}`, { ...opciones, ...lleno }, (t) => deAnimo(t, letra));
     prueba(`Casa en ${tamano}${variante}`, { ...opciones, ...lleno }, (t) => deCasa(t, letra));

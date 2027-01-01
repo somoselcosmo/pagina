@@ -100,6 +100,11 @@ prueba('se pasa con el dedo, y se puede guardar sin frase y sin sembrar', con({ 
   await titulo(p, 'Lo que hizo distinto a enero');
   await arrastrar(p, [330, 400], [40, 400]);
   await titulo(p, '¿Qué quieres recordar de enero?');
+  // El título cambia a mitad de camino. Mientras la tira se acomoda, un toque solo la detiene.
+  await p.waitForFunction(() => {
+    const t = document.querySelector('.cs-tira');
+    return Math.abs(t.scrollLeft - 2 * t.clientWidth) < 2;
+  });
   await tocar('Ahora no');
   await tocar('Guardar sin sembrar');
   await titulo(p, 'Enero queda guardado');

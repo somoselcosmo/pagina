@@ -16,7 +16,7 @@ que marco a mano, lo une en vez de crear otro.
 **En Anotar.** Entiende «anoche dormí de 11 a 6», «me acosté a las 11 y me levanté a las 6», «dormí 7 horas» y «me acosté a las 11». Si
 falta una hora, pone la de siempre y lo dice. En la tarjeta se corrigen las dos horas.
 
-**En la cosecha del mes.** «Dormiste bien», si alcancé mi meta casi todas las noches, «Tu mejor semana de sueño» y cuánto dormí cada noche.
+**En la cosecha del mes.** «Dormiste bien», si alcancé mi meta seis de cada diez noches o más, «Tu mejor semana de sueño» y cuánto dormí cada noche.
 
 ## Las reglas
 
@@ -54,8 +54,8 @@ Cómo amanecí no sale de Salud. «Cómo funciona» de Hábitos y de Salud lo di
 
 ## Cómo se probó
 
-En celulares simulados de 320, 360 y 390 puntos de ancho, en claro y en oscuro: sembrarlo, anotar la noche desde Hábitos y desde Inicio,
-crearlo desde Dormir, deshacer, cambiar la meta, y 33 frases en Anotar. No se ha probado en un celular de verdad.
+En celulares simulados de 320, 360 y 412 puntos de ancho y acostado, en claro y en oscuro, con letra grande: sembrarlo, anotar la noche desde
+Hábitos y desde Inicio, crearlo desde Dormir, deshacer y cambiar la meta. Y 33 frases en Anotar. No se ha probado en un celular de verdad.
 
 ## Qué reviso yo
 
