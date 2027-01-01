@@ -6,10 +6,16 @@ const aqui = import.meta.dirname;
 const sale = process.argv[2] ?? `${aqui}/dist`;
 /** Lo que en el boceto no hay: otros módulos, versiones nuevas, y el «atrás» de una app instalada. */
 const NADA = /\/(cartelera|encargos|atras|AvisoVersion)$/;
+/** En el resto de Salud, las noches también cambian: barras en vez del cuerpo tapado. */
+const nada = {
+  name: 'nada', enforce: 'pre',
+  resolveId: (que) => (NADA.test(que) ? `${aqui}/nada.ts` : /\/DosCobijas$/.test(que) ? `${aqui}/DosBarras.tsx` : undefined),
+  transform: (c, id) => (id.endsWith('/UnaNoche.tsx') ? c.replace(/<Acostado alto=[\s\S]*?<\/Acostado>/, '<rect className="no-franja" x={x(n.dormi)} y={PISO - 34} width={x(n.desperto) - x(n.dormi)} height={34} rx={8} />') : undefined),
+};
 const { output } = [
   await build({
     root: aqui, base: './', configFile: false, logLevel: 'error', publicDir: false,
-    plugins: [{ name: 'nada', enforce: 'pre', resolveId: (que) => (NADA.test(que) ? `${aqui}/nada.ts` : undefined) }],
+    plugins: [nada],
     build: { write: false, cssCodeSplit: false, assetsInlineLimit: 0, rollupOptions: { input: `${aqui}/boceto.tsx`, external: [/\/letra\/nunito/], output: { format: 'iife', entryFileNames: 'boceto.js', assetFileNames: '[name][extname]' } } },
   }),
 ].flat()[0];

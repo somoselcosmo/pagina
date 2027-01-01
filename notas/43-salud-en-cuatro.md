@@ -9,7 +9,7 @@ El 1 de enero de 2027 pedí enfocarnos en mejorar Salud, y que tenga cuatro part
 |---|---|---|
 | **Cómo voy** | Lo de hoy: si estoy en mejor forma, la carrera, el sueño y las medidas. Se suma «Semana por semana» | Esas semanas estaban en Moverme |
 | **Registros** | Escribo a mano qué ejercicio hice. Si tengo una meta de peso, están mis medidas. Debajo, todo lo anotado, día por día | Nueva. Reemplaza a Moverme |
-| **Sueño** | Lo mismo que Dormir ([40](40-el-sueno.md), [42](42-dormir-es-un-habito.md)), con otro nombre | Dormir |
+| **Sueño** | Lo de Dormir ([40](40-el-sueno.md), [42](42-dormir-es-un-habito.md)), con [otra animación y otro historial](#sueño) | Dormir |
 | **Info** | Artículos cortos, tipo enciclopedia | Nueva |
 
 Médico sigue arriba a la derecha, igual.
@@ -23,6 +23,24 @@ Médico sigue arriba a la derecha, igual.
 - **Las medidas** salen si tengo una meta de peso, la de Alimentación o la que diga en Salud. También se escriben en el mismo campo: «cintura 88».
   Sin meta, dice para qué sirve ponerla.
 - **El cronómetro** y **Pulso y fuerza** quedan al final, más pequeños.
+
+## Sueño
+
+Vi el primer boceto el 1 de enero y escribí: «Me gusta, pero no me convence la animación de sueño ni el historial». Claude entendió que hablaba
+del historial de Sueño, no del cuaderno de Registros. El cuerpo tapado con la cobija sale de todo Sueño.
+
+- **La noche es una luna.** Sale de detrás de las montañas a la hora en que me duermo y cruza el cielo. Cada punto del camino es una hora.
+    - Si dormí 7 horas o más, alcanza a ponerse. Si dormí menos, se queda arriba.
+    - El cielo aclara según la hora en que desperté, y la luna tiene la forma que de verdad tuvo esa noche (la cuenta ya está en Almanaque).
+    - Se toca para verla otra vez. Con el movimiento apagado, sale de una vez el final.
+- **El historial** tiene una barra por noche: arriba, cuando me dormí; abajo, cuando desperté. Se ven 7 noches o 4 semanas, con flechas para ir
+  más atrás. Hoy solo se ven las últimas siete.
+    - Las noches grises no llegaron a mi meta.
+    - Toco una noche y la luna de arriba cuenta esa. También se puede arrastrar el dedo.
+    - Dice el promedio y cuánto cambió frente al tiempo de antes.
+- **Antes de dormir,** la luna está por salir. Con «Me voy a dormir» se apaga la luz, igual que hoy.
+- **Al corregir una noche, en «Qué te ayuda» y en Cómo voy** también hay barras en vez del cuerpo tapado.
+- **Al programarlo:** quitar lo que ya no se use de `sueno/noche.ts`, cambiar lo que sale en Inicio, y dejar corregir noches de hace más de una semana.
 
 ## Info
 

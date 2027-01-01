@@ -34,7 +34,6 @@ import HojaZonas from '../../src/modulos/salud/hojas/HojaZonas';
 import Medirme from '../../src/modulos/salud/Medirme';
 import { comoSuele, QUE } from '../../src/modulos/salud/ques';
 import Semanas from '../../src/modulos/salud/Semanas';
-import Dormir from '../../src/modulos/salud/sueno/Dormir';
 import { ZONA } from '../../src/modulos/salud/zonas';
 import type { DatosSalud, Que } from '../../src/modulos/salud/tipos';
 import Voy from '../../src/modulos/salud/Voy';
@@ -44,6 +43,7 @@ import Icono from '../../src/piezas/Icono';
 import type { Dicho } from './entender';
 import Info from './Info';
 import { ponerMeta, useMeta } from './nada';
+import Sueno, { type Rato } from './Sueno';
 import Registros, { type Suyos } from './Registros';
 
 const SECCIONES = [
@@ -62,10 +62,11 @@ function Boceto() {
   const quiere = useMeta();
   const [datos, setDatos] = useState<DatosSalud>(() => salud.leer(ejemploSalud(hoy)));
   const [suyos, setSuyos] = useState<Suyos>({});
-  const [vista, setVista] = useState<Vista>('registros');
+  const [vista, setVista] = useState<Vista>('dormir');
   const antes = useRef<Vista>('registros');
   const [enfoca, setEnfoca] = useState(0);
   const [leidos, setLeidos] = useState<string[]>([]);
+  const [rato, setRato] = useState<Rato>('dia');
   const [que, setQue] = useState<Que>('caminar');
   const n = useRef(0);
   const [hojas, setHojas] = useState<{ n: number; h: HojaSalud }[]>([]);
@@ -109,8 +110,17 @@ function Boceto() {
     <Contexto value={enSalud}>
       <nav className="bo-boceto" aria-label="Opciones del boceto">
         <b>Boceto</b>
-        <button type="button" aria-pressed={quiere !== ''} onClick={() => ponerMeta('subir')}>Con meta de peso</button>
-        <button type="button" aria-pressed={quiere === ''} onClick={() => ponerMeta('')}>Sin meta</button>
+        {vista === 'dormir' ? (
+          <>
+            <button type="button" aria-pressed={rato === 'dia'} onClick={() => setRato('dia')}>De día</button>
+            <button type="button" aria-pressed={rato !== 'dia'} onClick={() => setRato('noche')}>Antes de dormir</button>
+          </>
+        ) : (
+          <>
+            <button type="button" aria-pressed={quiere !== ''} onClick={() => ponerMeta('subir')}>Con meta de peso</button>
+            <button type="button" aria-pressed={quiere === ''} onClick={() => ponerMeta('')}>Sin meta</button>
+          </>
+        )}
       </nav>
       <div className="app modulo-salud">
         <div className="pantalla">
@@ -127,13 +137,13 @@ function Boceto() {
               </>
             )}
             {vista === 'registros' && <Registros suyos={suyos} guardar={guardar} enfoca={enfoca} noSePuede={noSePuede} />}
-            {vista === 'dormir' && <Dormir />}
+            {vista === 'dormir' && <Sueno rato={rato} setRato={setRato} />}
             {vista === 'info' && <Info articulo={leidos.at(-1)} alAbrir={(id) => setLeidos([...leidos, id])} noSePuede={noSePuede} />}
             {vista === 'medir' && <Medirme />}
             {vista === 'cuerpo' && <Cuerpo />}
           </main>
           <BarraAbajo etiqueta="Secciones de Salud" botones={SECCIONES} actual={vista === 'medir' || vista === 'cuerpo' ? 'registros' : vista} alIr={ir}
-            central={{ texto: 'Anotar', icono: 'mas', accion: () => { if (vista === 'dormir') return enSalud.abrir({ que: 'noche' }); ir('registros'); setEnfoca((x) => x + 1); } }} />
+            central={{ texto: 'Anotar', icono: 'mas', accion: () => { if (vista === 'dormir' && rato === 'dia') return enSalud.abrir({ que: 'noche' }); ir('registros'); setEnfoca((x) => x + 1); } }} />
         </div>
       </div>
       {hojas.map(({ n: cual, h }) => {
