@@ -557,6 +557,26 @@ async function salud(t, c) {
   const enHoja = (nombre) => p.locator('.hoja-fondo:not(.saliendo) .hoja').last().getByRole('button', { name: nombre, exact: true });
   const parte = (titulo) => p.locator('section').filter({ has: p.getByRole('heading', { name: titulo, exact: true }) });
   await tocar('Abrir Salud');
+  const ir = (nombre) => p.getByRole('navigation', { name: 'Secciones de Salud' }).getByRole('button', { name: nombre, exact: true }).tap();
+  await ir('Info');
+  await campos('Info');
+  await ir('Registros');
+  await campos('Registros');
+  // Por largo que sea lo escrito, «Guardar» se ve y no tapa el campo.
+  const registro = p.locator('#rg-campo');
+  await registro.tap();
+  await abrirTeclado(p, c);
+  for (const que of ['Caminé 40 minutos ayer', ', sentadillas 3 de 12 con 20 kilos', ', pilates 45 minutos y cintura 87,5']) {
+    await registro.pressSequentially(que);
+    await p.waitForTimeout(160);
+    const { campo, boton, hasta } = await p.evaluate(() => {
+      const [campo, boton] = ['#rg-campo', '.rg-escribe .boton'].map((x) => document.querySelector(x).getBoundingClientRect().toJSON());
+      return { campo, boton, hasta: window.visualViewport.height };
+    });
+    if (boton.bottom > hasta || campo.bottom > boton.top + 1) malas.push(`Registros, al escribir «${que}»: el campo va hasta ${campo.bottom}, «Guardar» de ${boton.top} a ${boton.bottom}, y se ve hasta ${hasta}`);
+  }
+  await cerrarTeclado(p, c);
+  await registro.fill('');
   await tocar('Médico');
   await campos('Lo que ha sentido');
   await tocar('Ver la hoja para llevar');

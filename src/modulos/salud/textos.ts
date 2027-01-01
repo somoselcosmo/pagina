@@ -44,7 +44,6 @@ export function queQuiereDecir(id: Id, n: number, primera: boolean): string | un
   if (n < 60) return 'Lo normal es de 60 a 100. Menos de 60 es común en quien entrena mucho. Si no es tu caso y siempre te sale así, háblalo con el médico.';
   return primera ? 'Son latidos por minuto. En reposo, lo normal en un adulto es de 60 a 100.' : undefined;
 }
-export const UN_DIA = ['CDC de Estados Unidos', 'https://www.cdc.gov/physical-activity-basics/health-benefits/adults.html'] as const;
 export const LA_OMS = ['Organización Mundial de la Salud', 'https://www.who.int/es/news-room/fact-sheets/detail/physical-activity'] as const;
 
 /** La meta de la semana, en algo que se puede imaginar: «Son unos 30 minutos, cinco días.» */

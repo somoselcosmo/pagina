@@ -3,6 +3,8 @@
 **Programado en la versión 0.33.0,** el 30 de diciembre de 2026: vi el boceto y dije «dale, prográmalo así». Está en la rama
 `claude/youthful-mayer-34tx7h`; falta probarlo en mi celular y que diga «pásalo a main». El boceto se borró y sigue en el historial.
 
+**Desde la 0.36.0** se llama Sueño, y en vez del cuerpo tapado hay una luna y otro historial ([43](43-salud-en-cuatro.md#sueño)).
+
 Pedí dos cosas: mirar qué debe quedarse y qué debe irse de Salud, y saber dónde va el sueño o qué reemplaza.
 
 ## Qué se queda y qué se va de Salud

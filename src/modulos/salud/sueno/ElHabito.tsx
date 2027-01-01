@@ -1,4 +1,4 @@
-/* El hábito de dormir, en Dormir: cómo va con estas noches o, si no hay, que sea uno. Lo lleva Hábitos. */
+/* El hábito de dormir, en Sueño: cómo va con estas noches o, si no hay, que sea uno. Lo lleva Hábitos. */
 import { useState } from 'react';
 import { cuantos } from '../../../base/formato';
 import Icono from '../../../piezas/Icono';

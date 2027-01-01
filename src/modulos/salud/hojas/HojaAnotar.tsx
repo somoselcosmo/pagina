@@ -1,7 +1,6 @@
-/* La moneda de anotar: lo que me moví o lo que dormí. También corrige una de las dos. */
-import { useState, type ReactNode } from 'react';
+/* La hoja de una sola cosa: lo que se hizo un día, o una noche. */
+import type { ReactNode } from 'react';
 import Hoja from '../../../piezas/Hoja';
-import Segmento from '../../../piezas/Segmento';
 import { useSalud, type HojaSalud } from '../contexto';
 import { useLaNoche } from './laNoche';
 import { useLoQueHice } from './loQueHice';
@@ -17,25 +16,22 @@ export interface UnaHoja {
   pie: ReactNode;
   campos: ReactNode;
 }
-const CUAL = [
-  { valor: 'anotar', texto: 'Me moví' },
-  { valor: 'noche', texto: 'Dormí' },
-] as const;
 
 export default function HojaAnotar({ de, alCerrar }: { de: De; alCerrar: () => void }) {
+  return de.que === 'noche' ? <LaNoche {...de} alCerrar={alCerrar} /> : <LoQueHice {...de} alCerrar={alCerrar} />;
+}
+type Con<T> = T & { alCerrar: () => void };
+const LoQueHice = ({ alCerrar, ...de }: Con<Extract<De, { que: 'anotar' }>>) => <Una es={useLoQueHice(de, alCerrar)} alCerrar={alCerrar} />;
+const LaNoche = ({ alCerrar, ...de }: Con<Extract<De, { que: 'noche' }>>) => <Una es={useLaNoche(de, alCerrar)} alCerrar={alCerrar} />;
+
+function Una({ es, alCerrar }: { es: UnaHoja; alCerrar: () => void }) {
   const { dejar } = useSalud();
-  const [cual, setCual] = useState(de.que);
-  const hice = useLoQueHice(de.que === 'anotar' ? de : {}, alCerrar);
-  const noche = useLaNoche(de.que === 'noche' ? de : {}, alCerrar);
-  const es = cual === 'noche' ? noche : hice;
-  const lasDos = de.que === 'anotar' ? !de.id && !de.fecha && !de.cronometro : !!de.conMovi;
   const cerrar = () => {
-    if (es.aMedias) dejar(es.borrador.que === 'noche' && lasDos ? { ...es.borrador, conMovi: true } : es.borrador);
+    if (es.aMedias) dejar(es.borrador);
     alCerrar();
   };
   return (
     <Hoja titulo={es.titulo} subtitulo={es.subtitulo} clase="modulo-salud sa-letra" alCerrar={cerrar} aMedias={es.aMedias} pie={es.pie}>
-      {lasDos && <Segmento etiqueta="Qué anotar" valor={cual} alCambiar={setCual} opciones={CUAL} />}
       {es.campos}
     </Hoja>
   );

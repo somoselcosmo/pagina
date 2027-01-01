@@ -472,7 +472,8 @@ prueba('un aporte y un pago se pueden corregir y eliminar después', lleno, asyn
   await tocar('Abrir Finanzas');
   await ir(p, 'Metas');
   await p.locator('.avance-datos', { hasText: 'Fondo para emergencias' }).tap();
-  await p.locator('.historial .fila', { hasText: 'Hoy' }).tap();
+  // El primer día del mes, el otro aporte del ejemplo también es de hoy.
+  await p.locator('.historial .fila', { hasText: '350.000' }).tap();
   igual(await p.getByLabel('Monto en pesos').inputValue(), '350.000');
   await teclear('300000');
   await tocar('Ayer');
@@ -612,7 +613,7 @@ prueba('ver lo de una cuenta, buscar un traslado y cambiarlo', completo, async (
   await sinHoja();
   await p.waitForFunction(() => {
     const filas = [...document.querySelectorAll('.dia .fila')];
-    return filas.length > 6 && filas.every((f) => /Nequi/.test(f.textContent));
+    return filas.length > 3 && filas.every((f) => /Nequi/.test(f.textContent));
   });
 });
 

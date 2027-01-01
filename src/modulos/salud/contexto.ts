@@ -4,17 +4,19 @@ import type { Pago } from '../gastos';
 import type { LoDeCita, LoDeNoche, LoDeRemedio, LoDeSentido, LoSuyo } from './cambios';
 import type { DatosSalud, Emergencia, Id, MetaDeSueno, Que, Zona } from './tipos';
 
-/** Médico, Medirme y Tu cuerpo no están en la barra: cuelgan de Cómo voy. */
-export type VistaSalud = 'voy' | 'mover' | 'dormir' | 'medir' | 'cuerpo' | 'medico';
+/** Las cuatro de la barra, y las que cuelgan de ellas: el pulso y la fuerza, Tu cuerpo y Médico. */
+export type VistaSalud = 'voy' | 'registros' | 'dormir' | 'info' | 'medir' | 'cuerpo' | 'medico';
 
 /** Una cita a medio escribir: lo escrito, y lo que se escogió con el dedo. */
 export type CitaAMedias = { texto: string; donde: string } & Partial<Pick<LoDeCita, 'fecha' | 'hora'>>;
 
 export type HojaSalud =
-  /** Anotar algo o, con `id`, corregirlo. `borrador` es lo que ya se había escogido, y `cronometro`, si se quedó prendido */
+  /** Anotar algo de una semana o, con `id`, corregirlo. `borrador` es lo que ya se había escogido, y `cronometro`, si se quedó prendido */
   | { que: 'anotar'; id?: string; fecha?: string; borrador?: LoSuyo; cronometro?: true }
-  /** Una noche: la que falta o, con `fecha`, la de ese día. `conMovi` es si se llegó por la moneda de anotar, donde también se escoge lo que me moví */
-  | { que: 'noche'; fecha?: string; borrador?: LoDeNoche; conMovi?: true }
+  /** Una noche: la que falta o, con `fecha`, la de ese día */
+  | { que: 'noche'; fecha?: string; borrador?: LoDeNoche }
+  /** Escoger qué se va a hacer, y arrancar el cronómetro */
+  | { que: 'cronometro' }
   | { que: 'sueno'; borrador?: MetaDeSueno }
   /** Medir una zona del cuerpo, y escoger cuáles se siguen */
   | { que: 'zona'; zona: Zona; borrador?: number }
@@ -63,8 +65,8 @@ export interface EnSalud {
   conOtro: (hacer: () => Promise<() => Promise<unknown>>, aviso: string) => Promise<boolean>;
 }
 
-/** Desde Inicio se pidió ver algo que queda más abajo: lo de la comida, en Moverme, o lo que toma, en Médico. O se dijo que ya se va a dormir, o que ya despertó. */
-export const alLlegar: { enComida?: true; enLoQueToma?: true; meAcuesto?: true; yaDesperte?: true } = {};
+/** Lo que se hace apenas se llega. Desde Inicio se pidió ver algo que queda más abajo: lo de la comida, en Cómo voy, o lo que toma, en Médico. O se dijo que ya se va a dormir, o que ya despertó. Con `escribir`, el campo de Registros queda listo. */
+export const alLlegar: { escribir?: true; enComida?: true; enLoQueToma?: true; meAcuesto?: true; yaDesperte?: true } = {};
 
 export const Contexto = createContext<EnSalud>(null!);
 export const useSalud = () => useContext(Contexto);

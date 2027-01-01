@@ -1,4 +1,4 @@
-/* Dormir y Tu cuerpo en un celular simulado: la noche, la mañana, corregir con el dedo, y las zonas según la meta de peso. */
+/* Sueño y Tu cuerpo en un celular simulado: la noche, la mañana, corregir con el dedo, y las zonas según la meta de peso. */
 import { ejemploAlmanaque, ejemploComida, ejemploDormirYCielo, ejemploSalud } from '../ejemplo.mjs';
 import { ALIMENTOS, arrastrar, cierto, correr, dice, enFecha, guardado, igual, paraHoy, prueba, texto } from './ayuda.mjs';
 
@@ -46,14 +46,14 @@ prueba('de noche se acuesta desde Inicio, se apaga la luz, y por la mañana las 
 
 prueba('si se arrepiente, no queda nada; y al salir de ahí la luz vuelve', reloj('22:20'), async ({ p, tocar, boton }) => {
   await tocar('Abrir Salud');
-  await ir(p, 'Dormir');
+  await ir(p, 'Sueño');
   await dice(grande(p), 'Antes de las 11:00');
   await tocar(/^Me voy a dormir/);
   await dice(grande(p), 'Que descanses');
   await ir(p, 'Cómo voy');
   await p.locator('.sa-carrera svg').waitFor();
   cierto(!(await apagada(p)), 'Cómo voy quedó con la luz apagada');
-  await ir(p, 'Dormir');
+  await ir(p, 'Sueño');
   await tocar('Todavía no me duermo');
   await boton('Me voy a dormir').waitFor();
   await p.waitForTimeout(300);
@@ -62,7 +62,7 @@ prueba('si se arrepiente, no queda nada; y al salir de ahí la luz vuelve', relo
 
 prueba('si se le olvidó decir que despertó, pregunta en vez de inventar', { ...enFecha(SABADO), salud: { ...lleno, noches: lleno.noches.slice(0, -2), acostado: new Date('2026-12-24T23:00:00-05:00').getTime() } }, async ({ p, tocar, sinHoja }) => {
   await tocar('Abrir Salud');
-  await ir(p, 'Dormir');
+  await ir(p, 'Sueño');
   await dice(grande(p), '¿A qué hora despertaste?');
   await tocar('Anotar esa noche');
   await tocar(/^Anotar 7 h$/);
@@ -74,7 +74,7 @@ prueba('si se le olvidó decir que despertó, pregunta en vez de inventar', { ..
 
 prueba('la primera noche se anota y se corrige: con el dedo, escribiendo la hora, y se borra', { ...enFecha(SABADO, '09:10'), salud: { version: 1 } }, async ({ p, tocar, aviso, sinHoja }) => {
   await tocar('Abrir Salud');
-  await ir(p, 'Dormir');
+  await ir(p, 'Sueño');
   await dice(grande(p), 'Todavía no sé');
   await tocar('Anotar anoche');
   await tocar('Normal');
@@ -104,7 +104,7 @@ prueba('la primera noche se anota y se corrige: con el dedo, escribiendo la hora
 
 prueba('la meta de sueño se cambia y mueve la hora de dormirse', { ...enFecha(SABADO, '12:10'), salud: lleno }, async ({ p, tocar, sinHoja }) => {
   await tocar('Abrir Salud');
-  await ir(p, 'Dormir');
+  await ir(p, 'Sueño');
   await dice(grande(p), 'Casi siempre');
   await tocar('Cambiar la meta');
   await p.locator('.hoja').getByRole('button', { name: /^Sumar/ }).tap();
@@ -115,10 +115,10 @@ prueba('la meta de sueño se cambia y mueve la hora de dormirse', { ...enFecha(S
   cierto((await texto(grande(p))) !== 'Casi siempre', 'la respuesta no cambió con la meta');
 });
 
-prueba('de Dormir se va a ver el cielo de cada noche, y se vuelve', { ...enFecha(SABADO, '12:10'), ...ejemploDormirYCielo(SABADO) }, async ({ p, tocar, atras }) => {
+prueba('de Sueño se va a ver el cielo de cada noche, y se vuelve', { ...enFecha(SABADO, '12:10'), ...ejemploDormirYCielo(SABADO) }, async ({ p, tocar, atras }) => {
   const enDormir = () => grande(p).waitFor();
   await tocar('Abrir Salud');
-  await ir(p, 'Dormir');
+  await ir(p, 'Sueño');
   await tocar(/^Dormir y mi cielo/);
   await p.getByRole('slider', { name: 'Horas que dormí' }).waitFor();
   await tocar('Volver');
@@ -127,13 +127,13 @@ prueba('de Dormir se va a ver el cielo de cada noche, y se vuelve', { ...enFecha
   await p.getByRole('slider', { name: 'Horas que dormí' }).waitFor();
   await atras();
   await enDormir();
-  igual(await p.getByRole('navigation', { name: 'Secciones de Salud' }).getByRole('button', { name: 'Dormir', exact: true }).getAttribute('aria-current'), 'page');
+  igual(await p.getByRole('navigation', { name: 'Secciones de Salud' }).getByRole('button', { name: 'Sueño', exact: true }).getAttribute('aria-current'), 'page');
 });
 
-prueba('dormir se vuelve un hábito desde Dormir, y la meta es la misma en los dos', { ...enFecha(SABADO, '12:10'), salud: lleno, habitos: { version: 1, habitos: [], huecos: [] } }, async ({ p, tocar, aviso, sinHoja, boton }) => {
+prueba('dormir se vuelve un hábito desde Sueño, y la meta es la misma en los dos', { ...enFecha(SABADO, '12:10'), salud: lleno, habitos: { version: 1, habitos: [], huecos: [] } }, async ({ p, tocar, aviso, sinHoja, boton }) => {
   const suyos = async () => (await guardado(p, 'habitos')).habitos.map((h) => [h.nombre, h.solo]);
   await tocar('Abrir Salud');
-  await ir(p, 'Dormir');
+  await ir(p, 'Sueño');
   await tocar(/^Que dormir 7 horas sea un hábito/);
   await aviso('Quedó en Hábitos: Dormir 7 horas');
   igual(await suyos(), [['Dormir 7 horas', 'sueno']]);
@@ -153,16 +153,55 @@ prueba('dormir se vuelve un hábito desde Dormir, y la meta es la misma en los d
   await boton(new RegExp(`^Tu hábito: ${nombre}`)).waitFor();
 });
 
-prueba('desde la moneda se pasa de lo que me moví a lo que dormí', { ...enFecha(SABADO, '09:10'), salud: { ...lleno, noches: lleno.noches.slice(0, -1) } }, async ({ p, tocar, escoger, sinHoja }) => {
+const noche = (p, hace) => p.locator('.hi-noche').nth(6 - hace);
+const tocarNoche = async (p, hace) => {
+  const c = await noche(p, hace).boundingBox();
+  await p.touchscreen.tap(c.x + c.width / 2, c.y + 90);
+};
+prueba('el historial: se toca una noche y la luna la muestra, se corrige una vieja, y un día vacío se anota', { ...enFecha(SABADO, '12:10'), salud: { ...lleno, noches: lleno.noches.filter((n) => n.fecha !== '2026-12-24') } }, async ({ p, tocar, escoger, sinHoja }) => {
+  const dice1 = () => texto(p.locator('.ln-dice'));
   await tocar('Abrir Salud');
-  await ir(p, 'Dormir');
-  await tocar('Anotar');
-  await escoger('Me moví');
-  await tocar('Nadar');
-  await escoger('Dormí');
+  await ir(p, 'Sueño');
+  await dice(p.locator('.ln-cuanto'), '7 h 25');
+  igual(await dice1(), 'Anoche');
+  await p.locator('.hi').scrollIntoViewIfNeeded();
+  await tocarNoche(p, 1);
+  await dice(p.locator('.ln-dice'), 'Noche del jueves');
+  // Arrastrar por encima de un día vacío no abre nada.
+  const [a, b] = [await noche(p, 1).boundingBox(), await noche(p, 3).boundingBox()];
+  await arrastrar(p, [a.x + a.width / 2, a.y + 90], [b.x + b.width / 2, b.y + 92]);
+  await dice(p.locator('.ln-dice'), 'Noche del martes');
+  igual(await p.locator('.hoja').count(), 0);
+  await tocarNoche(p, 2);
+  await dice(p.locator('.hoja .hoja-cabeza'), /¿Cómo fue la noche\? Del miércoles al jueves/);
+  await tocar('Normal');
   await tocar(/^Anotar \d+ h/);
   await sinHoja();
-  igual([(await suyo(p)).noches.length, (await suyo(p)).movs.length], [lleno.noches.length, lleno.movs.length]);
+  cierto((await suyo(p)).noches.some((n) => n.fecha === '2026-12-24' && n.amanecio === 'normal'), 'no quedó la del día vacío');
+  await dice(p.locator('.ln-dice'), 'Noche del miércoles');
+  // Las de hace más tiempo también se ven y se corrigen.
+  await tocar('Más atrás');
+  await dice(p.locator('.hi-cuando span'), 'por noche, 13 dic a 19 dic');
+  await dice(p.locator('.ln-dice'), 'Noche del viernes 18 de diciembre');
+  await p.locator('.so-renglon .enlace').first().tap();
+  await dice(p.locator('.hoja .hoja-cabeza'), /Corregir la noche Del viernes 18 al sábado 19 de diciembre/);
+  await tocar('Cerrar');
+  await sinHoja();
+  await escoger('4 semanas');
+  igual(await p.locator('.hi-noche').count(), 28);
+});
+
+prueba('en Sueño, la moneda anota la noche; en lo demás, lleva a escribir lo que se hizo', { ...enFecha(SABADO, '09:10'), salud: { ...lleno, noches: lleno.noches.slice(0, -1) } }, async ({ p, tocar, sinHoja }) => {
+  await tocar('Abrir Salud');
+  await ir(p, 'Sueño');
+  await tocar('Anotar');
+  await tocar(/^Anotar \d+ h/);
+  await sinHoja();
+  igual((await suyo(p)).noches.length, lleno.noches.length);
+  await ir(p, 'Info');
+  await tocar('Anotar');
+  await p.waitForFunction(() => document.activeElement?.id === 'rg-campo');
+  igual(await p.getByRole('navigation', { name: 'Secciones de Salud' }).locator('[aria-current]').innerText(), 'Registros');
 });
 
 prueba('Tu cuerpo sigue la meta de peso de Alimentación: se mide una zona y se escogen otras', { ...enFecha(SABADO), salud: { ...lleno, cuerpo: lleno.cuerpo.slice(0, -1) }, comida: ejemploComida(SABADO, ALIMENTOS) }, async ({ p, tocar, aviso, sinHoja, boton }) => {
@@ -209,7 +248,7 @@ prueba('Almanaque dice cuánto durmió', { ...enFecha(SABADO), salud: lleno, alm
 
 prueba('con el movimiento apagado se ve todo, quieto', { ...enFecha(SABADO, '22:10'), salud: lleno, quieto: true, ancho: 320, alto: 600 }, async ({ p, tocar }) => {
   await tocar('Abrir Salud');
-  await ir(p, 'Dormir');
+  await ir(p, 'Sueño');
   await tocar(/^Me voy a dormir/);
   await dice(grande(p), 'Que descanses');
   await p.waitForTimeout(300);

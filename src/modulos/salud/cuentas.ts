@@ -66,7 +66,7 @@ export const YA_CUENTA = 20;
 export function ultimasCuatro({ movs, vacias }: Pick<DatosSalud, 'movs' | 'vacias'>, hoy: string): { lunes: string; dias: number | null }[] {
   if (!movs.length) return [];
   const minDe = new Map<string, number>();
-  // Lo que marcó un hábito sin decir cuánto también cuenta.
+  // Lo que no dice cuánto también cuenta: lo marcó un hábito, o van las series.
   for (const m of movs) minDe.set(m.fecha, (minDe.get(m.fecha) ?? 0) + (m.min || YA_CUENTA));
   const esta = lunesDe(hoy);
   return [28, 21, 14, 7]

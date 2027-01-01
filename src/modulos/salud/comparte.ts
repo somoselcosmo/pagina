@@ -1,7 +1,7 @@
 import { diasEntre } from '../../base/fechas';
 import type { Comparte } from '../asuntos';
 import { proxima, ultimasCuatro } from './cuentas';
-import { QUE } from './ques';
+import { loQueSeHizo } from './ques';
 import { dura, hm, limiteDe } from './sueno/cuentas';
 import type { DatosSalud } from './tipos';
 
@@ -22,7 +22,7 @@ export const comparte: Comparte<DatosSalud> = {
     ];
   },
   hechos: (d) => [
-    ...d.movs.map(({ id, fecha, que, min }) => ({ id, fecha, nombre: min ? `${QUE[que].hacer} ${min} ${min === 1 ? 'minuto' : 'minutos'}` : QUE[que].hacer, en: 'mover' })),
+    ...d.movs.map((m) => ({ id: m.id, fecha: m.fecha, nombre: loQueSeHizo(m), en: 'registros' })),
     // Las mañanas del pulso que siguen a la primera son la misma vez.
     ...d.tomas.flatMap(({ fecha }, i) => (i && diasEntre(d.tomas[i - 1].fecha, fecha) <= 1 ? [] : [{ id: `medidas ${fecha}`, fecha, nombre: i ? OTRA_VEZ : 'Medirme por primera vez', en: 'medir' }])),
     ...d.noches.map((n) => ({ id: `noche ${n.fecha}`, fecha: n.fecha, nombre: `Dormir ${hm(dura(n))}`, en: 'dormir' })),

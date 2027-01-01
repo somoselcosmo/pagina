@@ -27,7 +27,7 @@ export const comparte: Comparte<DatosHabitos> = {
     const plan = planDeEjercicio(d);
     return plan.dias ? [{ id: 'plan', ...plan }] : [];
   },
-  // Con eso Salud lo muestra en Dormir, y los dos quieren dormir lo mismo.
+  // Con eso Salud lo muestra en Sueño, y los dos quieren dormir lo mismo.
   habitosDeSueno: (d) => losDeDormir(d).map((h) => ({ id: h.id, nombre: h.nombre, unido: h.solo === 'sueno' })),
   // Con eso Almanaque pone el ejercicio en sus días. Si uno se pasa, no se corre al siguiente.
   tareas: (d, hoy) =>

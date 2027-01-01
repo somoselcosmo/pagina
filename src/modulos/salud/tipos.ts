@@ -14,9 +14,13 @@ export interface Mov {
   id: string;
   fecha: string;
   que: Que;
-  /** Minutos. 0: lo marcó un hábito, y no se sabe cuánto fue */
+  /** Minutos. 0: no se sabe cuánto fue. Lo marcó un hábito, o dice otra cosa en `detalle` */
   min: number;
   como: Como;
+  /** Como lo llama la persona, si no es uno de los de arriba: «Pilates» */
+  nombre?: string;
+  /** Lo que no son minutos: «3 series de 12 · 20 kg» */
+  detalle?: string;
   /** Está como lo dejó el hábito que lo marcó (recibe.ts). Al cambiarlo en Salud ya no es de él */
   deHabito?: true;
 }
@@ -130,8 +134,8 @@ export interface Emergencia {
 }
 
 export interface DatosSalud {
-  /** La 2 trae el sueño y las zonas del cuerpo. Mientras no haya nada de eso es la 1, y la abre también una versión anterior de la app */
-  version: 1 | 2;
+  /** La 2 trae el sueño y las zonas del cuerpo, y la 3, ejercicios con su nombre y sus series. Mientras no haya nada de eso es la 1, y la abre también una versión anterior de la app */
+  version: 1 | 2 | 3;
   /** Del más viejo al más nuevo */
   movs: Mov[];
   /** De la más vieja a la más nueva */
@@ -180,4 +184,4 @@ export const TOPE = {
   trae: [1, 999],
 } as const satisfies Record<'min' | 'meta' | 'sueno' | 'zona' | 'alDia' | 'quedan' | 'trae' | Id, readonly [number, number]>;
 /** Hasta dónde llega cada texto. */
-export const LARGO = { que: 60, donde: 60, pregunta: 160, nombre: 60, dice: 80, senti: 200, alergias: 160, eps: 60, avisar: 60, telefono: 25 };
+export const LARGO = { ejercicio: 40, detalle: 60, que: 60, donde: 60, pregunta: 160, nombre: 60, dice: 80, senti: 200, alergias: 160, eps: 60, avisar: 60, telefono: 25 };

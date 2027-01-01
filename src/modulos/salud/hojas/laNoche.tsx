@@ -11,13 +11,13 @@ import { Quieto } from '../Dibujo';
 import { Chips } from '../piezas';
 import { alDespertar, cualNoche, dura, entreDias, hm, lasSiete, limiteDe, propuesta } from '../sueno/cuentas';
 import LaHora from '../sueno/LaHora';
-import { levanta } from '../sueno/noche';
+import { dePie } from '../sueno/noche';
 import UnaNoche, { escribir } from '../sueno/UnaNoche';
 import { useSueno } from '../sueno/useSueno';
 import { AMANECIO, type Amanecio } from '../tipos';
 import type { UnaHoja } from './HojaAnotar';
 
-const POSE = Object.fromEntries(AMANECIO.map((como) => [como, levanta(1, como)])) as Record<Amanecio, Cuerpo>;
+const POSE = Object.fromEntries(AMANECIO.map((como) => [como, dePie(como)])) as Record<Amanecio, Cuerpo>;
 const CUADRO: [number, number] = [0.62, 1.26];
 
 /** Con `fecha`, la de ese día. */
@@ -50,7 +50,7 @@ export function useLaNoche({ fecha, borrador }: { fecha?: string; borrador?: LoD
   };
   return {
     titulo: era ? 'Corregir la noche' : '¿Cómo fue la noche?',
-    subtitulo: entreDias(sumarDias(n.fecha, -1), n.fecha),
+    subtitulo: entreDias(sumarDias(n.fecha, -1), n.fecha, hoy),
     aMedias: n.dormi !== base.dormi || n.desperto !== base.desperto || n.amanecio !== base.amanecio,
     borrador: { que: 'noche', fecha, borrador: n },
     pie: <Pie texto={`${era ? 'Guardar' : 'Anotar'} ${hm(dura(n))}`} alGuardar={guardar} eliminar={era && !despierta ? { etiqueta: 'Borrar', accion: quitar } : undefined} />,

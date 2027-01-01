@@ -2,6 +2,7 @@ import { isoDe } from '../../base/fechas';
 import { nuevoId } from '../../base/formato';
 import { poner, quitar } from '../../base/listas';
 import { loQueVa } from './cuentas';
+import type { Dicho } from './entender';
 import { conVersion, porFecha } from './orden';
 import { comoSuele } from './ques';
 import { TOPE, type Cita, type DatosSalud, type Emergencia, type Id, type Medido, type MetaDeSueno, type Mov, type Noche, type Que, type Quiere, type Remedio, type Sentido, type Toma, type Vacia, type Zona } from './tipos';
@@ -11,9 +12,9 @@ import { TOPE, type Cita, type DatosSalud, type Emergencia, type Id, type Medido
 /** Lo que se escoge al anotar. */
 export type LoSuyo = Omit<Mov, 'id' | 'deHabito'>;
 
-const conMovs = (d: DatosSalud, movs: Mov[]): DatosSalud => ({ ...d, movs: porFecha(movs) });
+const conMovs = (d: DatosSalud, movs: Mov[]): DatosSalud => conVersion({ ...d, movs: porFecha(movs) });
 export const anotar = (d: DatosSalud, suyo: LoSuyo): DatosSalud => conMovs(d, [...d.movs, { id: nuevoId(), ...suyo }]);
-export const borrar = (d: DatosSalud, id: string): DatosSalud => ({ ...d, movs: quitar(d.movs, id) });
+export const borrar = (d: DatosSalud, id: string): DatosSalud => conMovs(d, quitar(d.movs, id));
 /** Lo que marcó un hábito, al cambiarlo pasa a ser de aquí: allá ya no se quita. Si se le cambia el día va con otro id, para que ese día se pueda volver a marcar. */
 export function corregir(d: DatosSalud, id: string, suyo: LoSuyo): DatosSalud {
   const era = d.movs.find((m) => m.id === id);
@@ -56,6 +57,10 @@ export function borrarZona(d: DatosSalud, fecha: string, zona: Zona): DatosSalud
 }
 export const conZonas = (d: DatosSalud, zonas: readonly Zona[]): DatosSalud => conVersion({ ...d, zonas: [...zonas] });
 export const conQuiere = (d: DatosSalud, quiere: Quiere | ''): DatosSalud => conVersion({ ...d, quiere });
+
+/** Todo lo que se escribió de una vez en Registros. */
+export const anotarTodo = (d: DatosSalud, dichos: readonly Dicho[]): DatosSalud =>
+  dichos.reduce((va, { es, ...x }) => ('zona' in x ? medirZona(va, x.fecha, x.zona, x.cm) : anotar(va, x)), d);
 
 // ---------- El cronómetro ----------
 

@@ -1,18 +1,21 @@
-/* Cómo voy: si estoy en mejor forma, la carrera contra mí, lo que duermo y lo que me medí. De aquí cuelgan Tu cuerpo y Medirme. */
+/* Cómo voy: si estoy en mejor forma, la carrera contra mí, lo que duermo y lo que me medí. Después, semana por semana, y lo que tiene que ver con la comida. */
 import { useMemo } from 'react';
 import { diasEntre } from '../../base/fechas';
 import { enLista } from '../../base/formato';
 import Icono from '../../piezas/Icono';
+import { useCartelera } from '../cartelera';
 import Carrera from './Carrera';
-import { useSalud } from './contexto';
-import { cifra, diaMes, haceCuanto, laDeAntes, lasMedidas, porMedir, proxima, respuesta, semanas, SOLA } from './cuentas';
+import Comida from './Comida';
+import { alLlegar, useSalud } from './contexto';
+import { cifra, diaMes, diasDeEsta, haceCuanto, laDeAntes, lasMedidas, porMedir, proxima, respuesta, semanas as lasSemanas, SOLA } from './cuentas';
 import { useQuiere } from './Cuerpo';
 import { Quieto } from './Dibujo';
 import Medida, { Queda } from './Medida';
 import { Grande } from './piezas';
 import { POSE } from './poses';
+import Semanas from './Semanas';
 import { compara } from './sueno/cuentas';
-import DosCobijas from './sueno/DosCobijas';
+import DosBarras from './sueno/DosBarras';
 import { enCincoDias } from './textos';
 import { IDS } from './tipos';
 import { comoVan, cuenta, lasZonas } from './zonas';
@@ -23,10 +26,12 @@ export default function Voy() {
   const { datos, hoy, abrir, tapar, ir } = useSalud();
   const { quiere } = useQuiere();
   const { movs, tomas, meta } = datos;
-  const { antes, ahora } = useMemo(() => {
-    const l = semanas(movs, hoy);
-    return { antes: laDeAntes(l, hoy), ahora: l.at(-1)!.dias };
+  const { semanas, antes, ahora } = useMemo(() => {
+    const l = lasSemanas(movs, hoy);
+    return { semanas: l, antes: laDeAntes(l, hoy), ahora: l.at(-1)!.dias };
   }, [movs, hoy]);
+  const plan = useCartelera('planDeEjercicio')?.[0]?.dias ?? 0;
+  const van = diasDeEsta(movs, hoy);
   const [r, pares, cuando] = [respuesta(tomas, hoy), lasMedidas(tomas), proxima(tomas)];
   const faltan = porMedir(tomas, hoy);
   const comparo = pares.some((p) => p.antes);
@@ -50,10 +55,18 @@ export default function Voy() {
       <div className="sa-titulo">
         <h3>Tu ejercicio</h3>
         <p>
-          Meta de la semana: {cifra(meta)} minutos{!movs.length && `. ${enCincoDias(meta)} Caminar también cuenta.`}
+          Meta de la semana: {cifra(meta)} minutos{!movs.length && `. ${enCincoDias(meta)} Caminar también cuenta.`}{' '}
+          <button type="button" className="enlace" onClick={() => abrir({ que: 'meta' })}>
+            Cambiar la meta
+          </button>
         </p>
       </div>
       <Carrera antes={antes} ahora={ahora} meta={meta} />
+      {plan > 0 && (
+        <p className="sa-bajo sa-plan">
+          {van >= plan ? `Ya hiciste los ${plan === 1 ? '' : `${plan} `}días de tu plan.` : `Tu plan es de ${plan} ${plan === 1 ? 'día' : 'días'} por semana. ${van ? `${van === 1 ? 'Va' : 'Van'} ${van}.` : 'Todavía no va ninguno.'}`}
+        </p>
+      )}
       {(sueno || movs.length > 0 || datos.noches.length > 0) && (
         <>
           <div className="sa-titulo">
@@ -69,7 +82,7 @@ export default function Voy() {
                     <Queda queda={sueno.queda} />
                     <span>En promedio, las últimas dos semanas</span>
                   </span>
-                  <DosCobijas antes={sueno.antes} ahora={sueno.ahora} dice={['Hace un mes', 'Ahora']} />
+                  <DosBarras antes={sueno.antes} ahora={sueno.ahora} dice={['Hace un mes', 'Ahora']} />
                 </button>
               </li>
             </ul>
@@ -112,7 +125,14 @@ export default function Voy() {
           <button type="button" className="boton" onClick={() => ir('medir')}>
             Medirme por primera vez
           </button>
-          <button type="button" className="boton boton-suave" onClick={() => abrir({ que: 'anotar' })}>
+          <button
+            type="button"
+            className="boton boton-suave"
+            onClick={() => {
+              alLlegar.escribir = true;
+              ir('registros');
+            }}
+          >
             Anotar lo que me moví hoy
           </button>
         </div>
@@ -130,13 +150,21 @@ export default function Voy() {
           <button type="button" className="so-ir" onClick={() => ir('medir')}>
             <Quieto {...POSE.silla} cuadro={CUADRO} lineas={5} />
             <span>
-              <strong>Medirme</strong>
+              <strong>Pulso y fuerza</strong>
               {!datos.tomas.some((t) => t.silla || t.plancha) ? 'Falta la fuerza' : diasEntre(hoy, cuando) <= 0 ? 'Ya te toca' : `Otra vez el ${diaMes(cuando)}`}
             </span>
             <Icono nombre="adelante" tamano={18} grosor={2.4} />
           </button>
         )}
       </div>
+      {semanas.length > 1 && (
+        <section className="sa-parte">
+          <h3>Semana por semana</h3>
+          <p className="sa-bajo">Toca una para ver qué hiciste.</p>
+          <Semanas semanas={semanas} meta={meta} />
+        </section>
+      )}
+      <Comida />
     </>
   );
 }

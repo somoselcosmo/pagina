@@ -45,6 +45,11 @@ export interface DeMoverse {
   cualquiera: boolean;
 }
 
+/** Como se cuenta cuando ya se hizo: «caminé», «fui trotando». */
+const EN_INFINITIVO: Record<string, string> = { camine: 'caminar', trote: 'trotar', corri: 'correr', nade: 'nadar', baile: 'bailar', pedalee: 'bicicleta', entrene: 'entrenar', patine: 'patinar', reme: 'remar', ejercite: 'ejercicio', jugue: 'jugar', pasee: 'pasear', subi: 'subir', piscina: 'nadar', padel: 'tenis', caminando: 'caminar', trotando: 'trotar', corriendo: 'correr', pie: 'caminar' };
+/** «camine 40 minutos» → «caminar 40 minutos». Va sin tildes. */
+export const enInfinitivo = (plano: string) => plano.replace(/[a-z]+/g, (w) => EN_INFINITIVO[w] ?? w);
+
 /** null si el nombre no es de hacer ejercicio. */
 export function deMoverse(nombre: string): DeMoverse | null {
   const t = sinTildes(nombre);

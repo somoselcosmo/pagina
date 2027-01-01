@@ -7,13 +7,13 @@ import { useSalud } from './contexto';
 import { cifra, cuantoHace, enUnMes } from './cuentas';
 import { useAncho } from './Dibujo';
 import { Grande } from './piezas';
-import { Partes } from './sueno/LaNoche';
+import { Partes } from './sueno/Acostado';
 import type { Quiere, Zona } from './tipos';
 import { banda, comoVan, cuenta, desdeCuando, FIGURA, lasZonas, ZONA, type Van } from './zonas';
 
 /** Lo que ocupa cada zona. */
 const CADA = 58;
-const QUIERE: Record<Quiere, string> = { subir: 'subir de peso', mantener: 'mantener tu peso', bajar: 'bajar de peso' };
+export const QUIERE: Record<Quiere, string> = { subir: 'subir de peso', mantener: 'mantener tu peso', bajar: 'bajar de peso' };
 const signo = (n: number) => `${n > 0 ? '+' : '−'}${cifra(Math.abs(n))}`;
 
 /** Lo que quiere con su peso: lo dice otro módulo o, si ninguno lo sabe, lo que contestó aquí. */

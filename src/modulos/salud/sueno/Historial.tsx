@@ -1,15 +1,25 @@
-/* El historial: una barra por noche, desde que uno se duerme (arriba) hasta que se despierta (abajo). Se toca o se arrastra el dedo para ver cada una. */
-import { useMemo, useState, type KeyboardEvent, type PointerEvent } from 'react';
-import { DIAS, diaSemana, mayuscula, sumarDias } from '../../src/base/fechas';
-import Icono from '../../src/piezas/Icono';
-import Segmento from '../../src/piezas/Segmento';
-import { diaCorto } from '../../src/modulos/salud/cuentas';
-import { cualNoche, dura, enHoras, hm, hora, horaCorta, las, promedio } from '../../src/modulos/salud/sueno/cuentas';
-import type { Noche } from '../../src/modulos/salud/tipos';
+/* El historial: una barra por noche, desde que uno se duerme (arriba) hasta que se despierta (abajo). Se toca o se arrastra el dedo para ver cada una, y un día vacío se toca para anotarlo. */
+import { useMemo, useRef, useState, type KeyboardEvent, type MouseEvent, type PointerEvent } from 'react';
+import { DIAS, diaSemana, mayuscula, sumarDias } from '../../../base/fechas';
+import Icono from '../../../piezas/Icono';
+import Segmento from '../../../piezas/Segmento';
+import { diaCorto } from '../cuentas';
+import { cualNoche, dura, enHoras, hm, hora, horaCorta, las, promedio } from './cuentas';
+import type { Noche } from '../tipos';
 
 type Largo = '7' | '28';
-interface Props { noches: readonly Noche[]; meta: number; hoy: string; cual?: string; alVer: (fecha: string) => void }
-export default function Historial({ noches, meta, hoy, cual, alVer }: Props) {
+interface Props {
+  /** Las anotadas hasta hoy: por lo menos una */
+  noches: readonly Noche[];
+  meta: number;
+  hoy: string;
+  cual?: string;
+  alVer: (fecha: string) => void;
+  /** Los días que ya se pueden anotar */
+  yaPaso: (fecha: string) => boolean;
+  alAnotar: (fecha: string) => void;
+}
+export default function Historial({ noches, meta, hoy, cual, alVer, yaPaso, alAnotar }: Props) {
   const [largo, setLargo] = useState<Largo>('7');
   const [atras, setAtras] = useState(0);
   const n = Number(largo);
@@ -28,10 +38,24 @@ export default function Historial({ noches, meta, hoy, cual, alVer }: Props) {
   const cortas = estas.filter((x) => dura(x) < meta).length;
 
   const ver = (f: string) => { if (f !== cual && noches.some((x) => x.fecha === f)) alVer(f); };
-  const dedo = (e: PointerEvent<HTMLDivElement>) => {
-    if (e.type === 'pointermove' && !e.buttons) return;
+  const vacio = (f: string) => largo === '7' && yaPaso(f) && !estas.some((x) => x.fecha === f);
+  const hayVacios = fechas.some(vacio);
+  const enCual = (e: MouseEvent<HTMLDivElement>) => {
     const { left, width } = e.currentTarget.getBoundingClientRect();
-    ver(fechas[Math.max(0, Math.min(n - 1, Math.floor(((e.clientX - left) / width) * n)))]);
+    return fechas[Math.max(0, Math.min(n - 1, Math.floor(((e.clientX - left) / width) * n)))];
+  };
+  /** El día donde se puso el dedo. Si se arrastra a otro, no se abre la hoja al soltar. */
+  const puso = useRef<string>(undefined);
+  const dedo = (e: PointerEvent<HTMLDivElement>) => {
+    const f = enCual(e);
+    if (e.type === 'pointerdown') puso.current = f;
+    else if (!e.buttons) return;
+    if (puso.current !== f) puso.current = undefined;
+    ver(f);
+  };
+  const tocar = (e: MouseEvent<HTMLDivElement>) => {
+    const f = enCual(e);
+    if (puso.current === f && vacio(f)) alAnotar(f);
   };
   const aLado = (e: KeyboardEvent) => {
     const d = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
@@ -64,7 +88,7 @@ export default function Historial({ noches, meta, hoy, cual, alVer }: Props) {
         </div>
         <div className="hi-barras" role="slider" tabIndex={0} aria-label="Noche" aria-valuemin={0} aria-valuemax={n - 1} aria-valuenow={Math.max(0, fechas.indexOf(cual ?? ''))}
           aria-valuetext={elegida ? `${mayuscula(cualNoche(elegida.fecha, hoy))}: ${hm(dura(elegida))}, de ${hora(elegida.dormi)} a ${hora(elegida.desperto)}` : 'Ninguna'}
-          onPointerDown={dedo} onPointerMove={dedo} onKeyDown={aLado}>
+          onPointerDown={dedo} onPointerMove={dedo} onClick={tocar} onKeyDown={aLado}>
           {fechas.map((f, i) => {
             const x = estas.find((y) => y.fecha === f);
             return (
@@ -72,7 +96,7 @@ export default function Historial({ noches, meta, hoy, cual, alVer }: Props) {
                 <div className="hi-riel">
                   {x && <i className={dura(x) < meta ? 'corta' : ''} style={{ top: `${pct(x.dormi)}%`, height: `${pct(x.desperto) - pct(x.dormi)}%`, transitionDelay: `${i * (largo === '7' ? 28 : 8)}ms` }} />}
                 </div>
-                {largo === '7' ? <><b>{x ? hm(dura(x)).replace(/\u00a0h\u00a0?/, ':').replace(/:$/, ':00') : '–'}</b><span>{DIAS[diaSemana(sumarDias(f, -1))].slice(0, 3)}</span></> : <span>{(n - 1 - i) % 7 === 3 ? diaCorto(f) : ''}</span>}
+                {largo === '7' ? <><b>{x ? hm(dura(x)).replace(/\u00a0h\u00a0?/, ':').replace(/:$/, ':00') : vacio(f) ? '+' : '–'}</b><span>{DIAS[diaSemana(sumarDias(f, -1))].slice(0, 3)}</span></> : <span>{(n - 1 - i) % 7 === 3 ? diaCorto(f) : ''}</span>}
               </div>
             );
           })}
@@ -85,6 +109,7 @@ export default function Historial({ noches, meta, hoy, cual, alVer }: Props) {
           {cambio !== undefined && (Math.abs(cambio) < 10 ? ` Dormiste casi lo mismo que en ${periodo}.` : ` Son ${Math.abs(cambio)} minutos ${cambio > 0 ? 'más' : 'menos'} por noche que en ${periodo}.`)}
         </p>
       )}
+      {hayVacios && <p className="sa-bajo hi-dice">{estas.length ? 'Toca un + para anotar esa noche.' : 'De esos días no hay nada. Toca un + si quieres anotar una noche.'}</p>}
     </section>
   );
 }

@@ -776,7 +776,7 @@ prueba('dormir: se siembra, la noche que falta se anota ahí y queda en Salud, y
   // Se corrige allá y aquí deja de estar cumplido, sin cobrarlo.
   await atras();
   await tocar('Abrir Salud');
-  await p.getByRole('navigation', { name: 'Secciones de Salud' }).getByRole('button', { name: 'Dormir', exact: true }).tap();
+  await p.getByRole('navigation', { name: 'Secciones de Salud' }).getByRole('button', { name: 'Sueño', exact: true }).tap();
   await tocar(/^Tu hábito: Dormir 7 horas Ya se marcó solo/);
   await frente(p).waitFor();
 });

@@ -158,7 +158,6 @@ prueba('al marcarlo se puede decir cuánto duró, y Salud lleva los días del pl
   igual((await guardado(p, 'salud')).movs.map((m) => [m.fecha, m.min, m.deHabito]), [[MIERCOLES, 45, true]]);
   await atras();
   await tocar('Abrir Salud');
-  await p.getByRole('button', { name: 'Moverme' }).or(p.getByRole('tab', { name: 'Moverme' })).first().tap();
   await dice(p.locator('.sa-plan'), 'Tu plan es de 4 días por semana. Va 1.');
   await foto(p, 'a-salud');
 });

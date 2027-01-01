@@ -110,7 +110,7 @@ function laEmergencia(x: unknown): Emergencia {
 
 export function leerSalud(crudo: unknown): { datos: DatosSalud; descartados: Descartados } {
   const d = objeto(crudo);
-  if (numero(d.version) > 2) throw new DatosMasNuevos();
+  if (numero(d.version) > 3) throw new DatosMasNuevos();
   const descartados: Descartados = { movs: 0, tomas: 0, noches: 0, cuerpo: 0, citas: 0, remedios: 0, senti: 0 };
 
   const unId = repartidorDeIds();
@@ -118,12 +118,13 @@ export function leerSalud(crudo: unknown): { datos: DatosSalud; descartados: Des
   for (const y of lista(d.movs)) {
     const x = objeto(y);
     const min = entero(x.min, TOPE.min);
-    if (!esDia(x.fecha) || (!min && x.deHabito !== true)) {
+    const [nombre, detalle] = [escrito(x.nombre, 'ejercicio'), escrito(x.detalle, 'detalle')];
+    if (!esDia(x.fecha) || (!min && !detalle && x.deHabito !== true)) {
       descartados.movs++;
       continue;
     }
     const que = QUES.find((q) => q === x.que) ?? 'otro';
-    movs.push({ id: unId(x.id, `${x.fecha} ${que}`), fecha: x.fecha, que, min, como: COMOS.find((c) => c === x.como) ?? 'medio', ...(x.deHabito === true && { deHabito: true }) });
+    movs.push({ id: unId(x.id, `${x.fecha} ${que}`), fecha: x.fecha, que, min, como: COMOS.find((c) => c === x.como) ?? 'medio', ...(nombre && { nombre }), ...(detalle && { detalle }), ...(x.deHabito === true && { deHabito: true }) });
   }
 
   const tomas = new Map<string, Toma>();

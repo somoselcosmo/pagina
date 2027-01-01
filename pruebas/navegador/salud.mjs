@@ -13,6 +13,13 @@ const secciones = (p) => p.getByRole('navigation', { name: 'Secciones de Salud' 
 const ir = (p, n) => secciones(p).getByRole('button', { name: n, exact: true }).tap();
 const grande = (p) => p.locator('.contenido .sa-respuesta');
 const suCelda = (p, de = 'salud') => celda(p, de);
+const escribe = (p, t) => p.getByRole('textbox', { name: '¿Qué ejercicio hiciste?' }).fill(t);
+const entendio = (p) => p.locator('.rg-entendi li').evaluateAll((l) => l.map((e) => e.innerText.replace(/\s+/g, ' ').trim()));
+const cronometro = async (p, que) => {
+  await p.getByRole('button', { name: /^Cronómetro/ }).tap();
+  if (que) await p.locator('.hoja .sa-chips').getByRole('button', { name: que, exact: true }).tap();
+  await p.getByRole('button', { name: 'Empezar ahora' }).tap();
+};
 const cuanto = (p) => p.locator('.hoja .sa-masmenos b');
 const encima = (p) => p.locator('.sa-encima');
 const cuantas = async (p) => Number(await texto(encima(p).locator('.sa-masmenos b')));
@@ -33,56 +40,85 @@ async function correElReloj(p, cuenta, despues) {
   await p.clock.fastForward(despues);
 }
 
-prueba('la primera vez: se descarga, se anota lo de hoy y sale en Inicio', enFecha(SABADO), async ({ p, descargar, tocar, aviso, sinHoja }) => {
+prueba('la primera vez: se descarga, se anota lo de hoy y sale en Inicio', enFecha(SABADO), async ({ p, descargar, tocar, aviso }) => {
   await descargar('Salud');
   await dice(suCelda(p), 'Salud 0 min');
   await tocar('Abrir Salud');
   await dice(grande(p), 'Todavía no sé');
   await tocar('Anotar lo que me moví hoy');
-  await dice(cuanto(p), '30');
-  await tocar('Anotar 30 min');
-  await aviso('Caminaste 30 minutos hoy');
-  await sinHoja();
+  await p.waitForFunction(() => document.activeElement?.id === 'rg-campo');
+  await escribe(p, 'Caminé');
+  await dice(p.locator('.rg-escribe .sa-bajo'), 'Falta decir cuánto: minutos, series o kilómetros.');
+  igual(await p.getByRole('button', { name: 'Guardar' }).isDisabled(), true);
+  await escribe(p, 'Caminé media hora');
+  await tocar('Guardar');
+  await aviso('Quedó anotado: Caminar');
   igual(await deHoy(p), [['caminar', 30]]);
-  await ir(p, 'Moverme');
-  await dice(grande(p), '30 min');
+  await dice(p.locator('.rg-dia').first(), 'Hoy Caminar 30 min');
+  await ir(p, 'Cómo voy');
   // Con una sola semana no hay con qué comparar.
   igual(await p.getByRole('heading', { name: 'Semana por semana' }).count(), 0);
   await tocar('Volver');
   await dice(suCelda(p), 'Salud 30 min');
 });
 
-prueba('se anota desde Inicio: qué, cuánto y cuándo. Se corrige, se borra y se deshace', DE_HOY, async ({ p, tocar, boton, aviso, sinHoja }) => {
-  await tocar('Anotar');
-  await p.getByRole('dialog', { name: '¿Qué hiciste?' }).waitFor();
-  await tocar('Nadar');
-  await tocar('Sumar 5 minutos');
-  await tocar('Ayer');
-  await tocar('Anotar 35 min');
-  await aviso('Nadaste 35 minutos ayer');
-  await sinHoja();
-  const nadar = (await suyo(p)).movs.find((m) => m.que === 'nadar');
-  igual([nadar.fecha, nadar.min], ['2026-12-25', 35]);
-  await ir(p, 'Moverme');
-  await boton(/^Nadar ayer, 35 min/).tap();
+prueba('se escribe lo que se hizo, todo de una vez. Se corrige, se borra y se deshace', DE_HOY, async ({ p, tocar, boton, aviso, sinHoja }) => {
+  await tocar('Abrir Salud');
+  await ir(p, 'Registros');
+  await escribe(p, 'Nadé 35 minutos ayer, sentadillas 3 de 12 con 20 kilos y cintura 87,5');
+  igual(await entendio(p), ['Nadar Ayer 35 min', 'Sentadillas Ayer 3 series de 12 · 20 kg', 'Cintura Ayer 87,5 cm']);
+  await tocar('Guardar');
+  await aviso('Quedaron 3 cosas anotadas');
+  const quedo = await suyo(p);
+  igual(quedo.movs.filter((m) => m.fecha === '2026-12-25').slice(-2).map((m) => [m.que, m.min, m.nombre ?? '', m.detalle ?? '']), [['nadar', 35, '', ''], ['casa', 0, 'Sentadillas', '3 series de 12 · 20\u00a0kg']]);
+  igual([quedo.version, quedo.cuerpo.find((c) => c.fecha === '2026-12-25')?.cintura], [3, 87.5]);
+  // Se deshace todo junto.
+  await tocar('Deshacer');
+  await boton(/^Nadar 35 min/).waitFor({ state: 'detached' });
+  igual([(await suyo(p)).movs.length, (await suyo(p)).version], [lleno.movs.length, lleno.version]);
+  await escribe(p, 'Nadé 35 minutos ayer, sentadillas 3 de 12');
+  await tocar('Guardar');
+  await boton(/^Nadar 35 min/).tap();
   await p.getByRole('dialog', { name: 'Corregir lo que anotaste' }).waitFor();
   await tocar('Quitar 5 minutos');
-  await tocar('Guardar');
+  await p.locator('.hoja').getByRole('button', { name: 'Guardar' }).tap();
   await aviso('Quedó corregido');
   await sinHoja();
-  await boton(/^Nadar ayer, 30 min/).tap();
+  await boton(/^Nadar 30 min/).tap();
   await tocar('Borrar');
   await aviso('Quedó borrado');
   await sinHoja();
-  igual((await suyo(p)).movs.length, lleno.movs.length);
+  igual((await suyo(p)).movs.length, lleno.movs.length + 1);
   await tocar('Deshacer');
-  await boton(/^Nadar ayer, 30 min/).waitFor();
+  await boton(/^Nadar 30 min/).waitFor();
+  // Lo que va por series se corrige con sus palabras, y sigue sin minutos.
+  await boton(/^Sentadillas 3 series de 12/).tap();
+  await dice(cuanto(p), '0');
+  await p.getByLabel('Series, kilos o distancia').fill('4 series de 12');
+  await p.locator('.hoja').getByRole('button', { name: 'Guardar' }).tap();
+  await sinHoja();
+  await boton(/^Sentadillas 4 series de 12/).waitFor();
+});
+
+prueba('desde Inicio se llega a escribir, lo escrito a medias no se pierde, y el peso se manda a Alimentación', DE_HOY, async ({ p, tocar }) => {
+  await tocar('Anotar');
+  igual(await secciones(p).locator('[aria-current]').innerText(), 'Registros');
+  await p.waitForFunction(() => document.activeElement?.id === 'rg-campo');
+  await escribe(p, 'Bailé media');
+  await ir(p, 'Cómo voy');
+  await ir(p, 'Registros');
+  igual(await p.locator('#rg-campo').inputValue(), 'Bailé media');
+  await escribe(p, 'Peso 70 kg');
+  await dice(p.locator('.rg-escribe .sa-bajo'), 'El peso se anota en Alimentación.');
+  await escribe(p, '');
 });
 
 prueba('lo que se cierra sin guardar se puede traer de vuelta', DE_HOY, async ({ p, tocar, aviso, sinHoja }) => {
   await tocar('Abrir Salud');
-  await tocar('Anotar');
-  await tocar('Bailar');
+  await ir(p, 'Registros');
+  const abrir = () => p.locator('.rg-dia li button').first().tap();
+  await abrir();
+  await p.locator('.hoja .sa-ques').getByRole('button', { name: 'Bailar' }).tap();
   await tocar('Sumar 5 minutos');
   const antes = await texto(cuanto(p));
   await tocar('Cerrar');
@@ -91,10 +127,10 @@ prueba('lo que se cierra sin guardar se puede traer de vuelta', DE_HOY, async ({
   await tocar('Deshacer');
   await dice(cuanto(p), antes);
   igual(await p.locator('.sa-ques [aria-pressed=true]').innerText(), 'Bailar');
-  // Sin haber tocado nada, se cierra y ya.
-  await tocar(`Anotar ${antes} min`);
+  await p.locator('.hoja').getByRole('button', { name: 'Guardar' }).tap();
   await sinHoja();
-  await tocar('Anotar');
+  // Sin haber tocado nada, se cierra y ya.
+  await abrir();
   await tocar('Cerrar');
   await sinHoja();
   igual(await p.locator('.aviso').filter({ hasText: 'Quedó sin guardar' }).count(), 0);
@@ -102,7 +138,8 @@ prueba('lo que se cierra sin guardar se puede traer de vuelta', DE_HOY, async ({
 
 prueba('el cuerpo se lleva con el dedo hasta los minutos', DE_HOY, async ({ p, tocar }) => {
   await tocar('Abrir Salud');
-  await tocar('Anotar');
+  await ir(p, 'Registros');
+  await p.locator('.rg-dia li button').first().tap();
   await p.waitForFunction(() => document.querySelector('.hoja')?.getAnimations().every((a) => a.playState !== 'running'));
   const pista = await p.locator('.hoja .sa-pista').boundingBox();
   const antes = Number(await texto(cuanto(p)));
@@ -111,14 +148,54 @@ prueba('el cuerpo se lleva con el dedo hasta los minutos', DE_HOY, async ({ p, t
   // Y corriendo el dedo, sin que la hoja se baje.
   await arrastrar(p, [pista.x + pista.width * 0.8, pista.y + 60], [pista.x + pista.width * 0.2, pista.y + 66]);
   await p.waitForFunction((n) => Number(document.querySelector('.hoja .sa-masmenos b').textContent) < n, antes);
-  await p.getByRole('dialog', { name: '¿Qué hiciste?' }).waitFor();
+  await p.getByRole('dialog', { name: 'Corregir lo que anotaste' }).waitFor();
+});
+
+prueba('Info: se busca, se pasa de un artículo a otro, y «atrás» los devuelve de a uno', DE_HOY, async ({ p, tocar, atras, boton }) => {
+  const titulo = (t) => p.getByRole('heading', { name: t, level: 2 }).waitFor();
+  await tocar('Abrir Salud');
+  await ir(p, 'Info');
+  await dice(p.locator('.in-portada'), /^Para ti, hoy /);
+  await p.getByRole('searchbox').fill('cafe');
+  igual(await p.locator('.in-tema li').count(), 1);
+  await p.locator('.in-tema li button').tap();
+  await titulo('Cuánto hay que dormir');
+  await dice(p.locator('.in-tuyo'), /^\d h( \d+)? duermes por noche, en las últimas dos semanas$/);
+  await p.locator('.in-enlace').first().tap();
+  await titulo('Cuánto ejercicio hacer');
+  await atras();
+  await titulo('Cuánto hay que dormir');
+  await tocar('Volver');
+  await p.getByRole('searchbox').fill('zzz');
+  await p.getByText('No hay nada sobre «zzz». Prueba con otra palabra.').waitFor();
+  // Con un artículo abierto, tocar Info devuelve a la lista.
+  await p.getByRole('searchbox').fill('');
+  await boton(/^Pulso en reposo/).tap();
+  await ir(p, 'Info');
+  await p.locator('.in-portada').waitFor();
+  await atras();
+  await p.locator('.sa-carrera').or(suCelda(p)).first().waitFor();
+});
+
+prueba('sin meta de peso, las medidas no estorban; con una, se anotan ahí mismo', { ...enFecha(SABADO), salud: { version: 1 } }, async ({ p, tocar, sinHoja }) => {
+  const medidas = p.locator('.rg-cuerpo');
+  await tocar('Abrir Salud');
+  await ir(p, 'Registros');
+  await dice(medidas, 'Tus medidas Si pones una meta de peso, aquí anotas las medidas de tu cuerpo. Poner meta');
+  await tocar('Poner meta');
+  await tocar('Bajar');
+  await tocar('Volver');
+  await dice(medidas, /^Tus medidas Tu meta es bajar de peso\. Toca una para medirla\. Pecho Medir /);
+  await medidas.locator('li button').first().tap();
+  await tocar(/^Guardar/);
+  await sinHoja();
+  await dice(medidas.locator('li').first(), /^Pecho hoy [\d,]+ cm$/);
 });
 
 prueba('el cronómetro sigue aunque se salga de ahí o se cierre la app', { salud: lleno, antesDeAbrir: (p) => p.clock.install({ time: new Date(`${SABADO}T15:40:00-05:00`) }) }, async ({ p, url, tocar, boton, aviso, atras }) => {
   await tocar('Abrir Salud');
-  await ir(p, 'Moverme');
-  await tocar('Bici');
-  await tocar('Empezar ahora');
+  await ir(p, 'Registros');
+  await cronometro(p, 'Bici');
   await p.getByRole('timer').waitFor();
   await p.clock.fastForward('12:00');
   await dice(p.getByRole('timer'), /^12:0\d$/);
@@ -142,15 +219,14 @@ prueba('el cronómetro sigue aunque se salga de ahí o se cierre la app', { salu
   igual((await deHoy(p)).at(-1), ['bici', 25]);
   igual((await suyo(p)).marcha, null);
   await tocar('Deshacer');
-  await ir(p, 'Moverme');
+  await ir(p, 'Registros');
   await dice(p.locator('.sa-vas'), /^Bici: vas en 25:\d\d$/);
 });
 
 prueba('si se quedó prendido, pregunta cuánto fue de verdad', { salud: lleno, antesDeAbrir: (p) => p.clock.install({ time: new Date(`${SABADO}T08:00:00-05:00`) }) }, async ({ p, tocar, aviso, sinHoja }) => {
   await tocar('Abrir Salud');
-  await ir(p, 'Moverme');
-  await tocar('Caminar');
-  await tocar('Empezar ahora');
+  await ir(p, 'Registros');
+  await cronometro(p, 'Caminar');
   await p.getByRole('timer').waitFor();
   await p.clock.fastForward('09:00:00');
   await tocar('Terminar');
@@ -164,11 +240,11 @@ prueba('si se quedó prendido, pregunta cuánto fue de verdad', { salud: lleno, 
 
 prueba('uno de menos de un minuto no queda anotado, y uno en pausa se puede botar', DE_HOY, async ({ p, tocar, aviso }) => {
   await tocar('Abrir Salud');
-  await ir(p, 'Moverme');
-  await tocar('Empezar ahora');
+  await ir(p, 'Registros');
+  await cronometro(p);
   await tocar('Terminar');
   await aviso('Fue menos de un minuto: no quedó anotado');
-  await tocar('Empezar ahora');
+  await cronometro(p);
   await tocar('Pausar');
   await tocar('No anotarlo');
   await aviso('No quedó anotado');
@@ -177,7 +253,7 @@ prueba('uno de menos de un minuto no queda anotado, y uno en pausa se puede bota
 
 const ALAS = (hora, x) => ({ salud: { ...lleno, ...x }, antesDeAbrir: (p) => p.clock.install({ time: new Date(`${SABADO}T${hora}:00-05:00`) }) });
 const sinHoy = lleno.tomas.slice(0, -1);
-const aMedirme = (p) => p.locator('.so-puertas').getByRole('button', { name: /^Medirme/ }).tap();
+const aMedirme = (p) => p.locator('.so-puertas').getByRole('button', { name: /^Pulso y fuerza/ }).tap();
 
 prueba('las dos de fuerza, de corrido, y con ellas cambia la respuesta', ALAS('07:00', { tomas: sinHoy }), async ({ p, tocar, aviso, boton }) => {
   await tocar('Abrir Salud');
@@ -210,9 +286,9 @@ prueba('las dos de fuerza, de corrido, y con ellas cambia la respuesta', ALAS('0
   igual((await suyo(p)).tomas.length, sinHoy.length);
 });
 
-prueba('el pulso se toma al despertar, tres mañanas: lo pide Dormir y ahí se queda', ALAS('06:40', { tomas: sinHoy }), async ({ p, tocar, aviso }) => {
+prueba('el pulso se toma al despertar, tres mañanas: lo pide Sueño y ahí se queda', ALAS('06:40', { tomas: sinHoy }), async ({ p, tocar, aviso }) => {
   await tocar('Abrir Salud');
-  await ir(p, 'Dormir');
+  await ir(p, 'Sueño');
   await dice(p.locator('.so-toca p'), 'Hoy toca el pulso Antes de levantarte. Es la primera de tres mañanas.');
   await tocar('Tomarlo');
   await p.getByRole('heading', { name: 'Pulso en reposo' }).waitFor();
@@ -223,7 +299,7 @@ prueba('el pulso se toma al despertar, tres mañanas: lo pide Dormir y ahí se q
   await tocar('Guardar');
   await aviso('Quedó tu pulso. Mañana otra vez, al despertar');
   igual((await suyo(p)).tomas.at(-1).pulso, latidos);
-  igual(await secciones(p).locator('[aria-current]').innerText(), 'Dormir');
+  igual(await secciones(p).locator('[aria-current]').innerText(), 'Sueño');
   igual(await p.locator('.so-toca').count(), 0);
 });
 
@@ -231,7 +307,7 @@ prueba('la primera vez, sin nada de antes. Si queda a medias, dice qué falta y 
   const significa = encima(p).locator('.sa-masmenos ~ .sa-como');
   await tocar('Abrir Salud');
   // La meta es de ejercicio: que no se confunda con los latidos.
-  await dice(p.locator('.contenido .sa-titulo').first(), 'Tu ejercicio Meta de la semana: 150 minutos. Son unos 30 minutos, cinco días. Caminar también cuenta.');
+  await dice(p.locator('.contenido .sa-titulo').first(), 'Tu ejercicio Meta de la semana: 150 minutos. Son unos 30 minutos, cinco días. Caminar también cuenta. Cambiar la meta');
   await tocar('Medirme por primera vez');
   await dice(grande(p), 'Tres medidas');
   await p.getByRole('button', { name: /^Medir solo: Pulso/ }).tap();
@@ -302,20 +378,18 @@ prueba('una medida, mes por mes: se corrige, se borra, y la respuesta cambia', D
 
 prueba('la meta de la semana se cambia, y se ve en la carrera y en Inicio', DE_HOY, async ({ p, tocar, aviso, sinHoja }) => {
   await tocar('Abrir Salud');
-  await ir(p, 'Moverme');
   await tocar('Cambiar la meta');
   for (let i = 0; i < 5; i++) await tocar('Sumar 10 minutos');
   await tocar('Guardar');
   await aviso('Tu meta quedó en 200 minutos');
   await sinHoja();
-  await dice(p.locator('.contenido > .sa-bajo').first(), 'de ejercicio esta semana. Te faltan 10 para la meta. Cambiar la meta');
+  await dice(p.locator('.sa-titulo p').first(), 'Meta de la semana: 200 minutos Cambiar la meta');
   await tocar('Volver');
   await dice(suCelda(p), 'Salud 190 min');
 });
 
 prueba('una semana se abre, y ahí se anota lo que faltó', DE_HOY, async ({ p, tocar, aviso, sinHoja }) => {
   await tocar('Abrir Salud');
-  await ir(p, 'Moverme');
   await p.getByRole('button', { name: /^Semana del 7 de diciembre/ }).tap();
   await dice(p.locator('.hoja'), /^Semana del 7 de diciembre 140 de 150 minutos/);
   await tocar('Anotar algo de esa semana');
@@ -356,7 +430,6 @@ prueba('una semana vacía no cuenta como quieta hasta preguntar', { ...DE_HOY, s
   await suCelda(p).waitFor();
   igual(await paraHoy(p, 'Tu meta de comida').count(), 0);
   await tocar('Abrir Salud');
-  await ir(p, 'Moverme');
   await dice(p.locator('.sa-comida'), /De la semana del 7 de diciembre no hay nada\. ¿No te moviste, o no lo anotaste\? No me moví No lo anoté$/);
   await tocar('No me moví');
   await aviso('Listo, esa semana cuenta');
@@ -367,7 +440,7 @@ prueba('si la meta de comida se puso a mano, no se toca ni se propone nada', { .
   await suCelda(p).waitFor();
   igual(await paraHoy(p, 'Tu meta de comida').count(), 0);
   await tocar('Abrir Salud');
-  await ir(p, 'Moverme');
+  await p.locator('.sa-carrera svg').waitFor();
   igual(await p.locator('.sa-comida').count(), 0);
 });
 
@@ -403,9 +476,9 @@ prueba('el hábito de hacer ejercicio se marca en Hábitos o en Salud, y es una 
   await atras();
   await tocar('Anotar');
   await tocar('Un ejercicio');
-  await tocar('Nadar');
-  await tocar(/^Anotar \d+ min$/);
-  await sinHoja();
+  await escribe(p, 'nadé 45 minutos');
+  await tocar('Guardar');
+  await aviso('Quedó anotado: Nadar');
   await tocar('Volver');
   await dice(suCelda(p, 'habitos'), 'Hábitos 2 de 2');
 });
@@ -418,21 +491,18 @@ prueba('Almanaque dice cuándo toca medirse, y lo que se hizo queda tachado', { 
   await p.getByText('Medirme otra vez').first().waitFor();
 });
 
-prueba('«atrás» cierra una cosa a la vez y vuelve a Cómo voy antes de salir', DE_HOY, async ({ p, tocar, atras, sinHoja }) => {
+prueba('«atrás» cierra una cosa a la vez y vuelve a Cómo voy antes de salir', DE_HOY, async ({ p, tocar, atras }) => {
   await tocar('Abrir Salud');
   await aMedirme(p);
   await tocar('Hacerlas otra vez hoy');
   await atras();
   await encima(p).waitFor({ state: 'detached' });
-  await tocar('Anotar');
-  await atras();
-  await sinHoja();
-  await p.getByRole('heading', { name: 'Medirme', level: 1 }).waitFor();
+  await p.getByRole('heading', { name: 'Pulso y fuerza', level: 1 }).waitFor();
   // A Tu cuerpo se puede entrar por aquí, y «atrás» devuelve aquí.
   await p.getByRole('button', { name: /^Tu cuerpo/ }).tap();
   await p.getByRole('heading', { name: 'Tu cuerpo', level: 1 }).waitFor();
   await atras();
-  await p.getByRole('heading', { name: 'Medirme', level: 1 }).waitFor();
+  await p.getByRole('heading', { name: 'Pulso y fuerza', level: 1 }).waitFor();
   await atras();
   await p.getByRole('heading', { name: 'Salud', level: 1 }).waitFor();
   igual(await secciones(p).locator('[aria-current]').innerText(), 'Cómo voy');
@@ -449,8 +519,8 @@ prueba('con el movimiento apagado se ve todo, quieto', { ...DE_HOY, quieto: true
   cierto(antes.length > 500, 'no se dibujó la carrera');
   await p.waitForTimeout(400);
   igual(await cuerpos(), antes, 'algo se movió');
-  await ir(p, 'Moverme');
-  await tocar('Empezar ahora');
+  await ir(p, 'Registros');
+  await cronometro(p);
   const cuerpo = () => encima(p).locator('.yo').innerHTML();
   const quieto = await cuerpo();
   await p.waitForTimeout(1300);

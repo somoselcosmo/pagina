@@ -46,7 +46,7 @@ export function paraHoy(d: DatosSalud, hoy: string, ahora: string): Pendiente<Da
   }
   const otra = otraMeta(verCartelera('metasDeComida'), comparte.movidos!(d, hoy), hoy);
   if (otra) {
-    l.push({ id: 'comida', que: 'Tu meta de comida ya no cuadra', dato: `Te mueves ${otra.sube ? 'más' : 'menos'} de lo que dijiste`, boton: 'Ver', ir: { vista: 'mover', antes: () => (alLlegar.enComida = true) } });
+    l.push({ id: 'comida', que: 'Tu meta de comida ya no cuadra', dato: `Te mueves ${otra.sube ? 'más' : 'menos'} de lo que dijiste`, boton: 'Ver', ir: { vista: 'voy', antes: () => (alLlegar.enComida = true) } });
   }
   return l;
 }

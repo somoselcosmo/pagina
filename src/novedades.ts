@@ -17,6 +17,18 @@ export type Novedad = {
  */
 export const NOVEDADES: readonly [Novedad, ...Novedad[]] = [
   {
+    version: '0.36.0',
+    fecha: '2027-01-01',
+    titulo: 'Salud, en cuatro partes',
+    modulo: 'salud',
+    cosas: [
+      'Registros: escribes «caminé 40 minutos, sentadillas 3 de 12» y queda anotado.',
+      'Ahí mismo van las medidas de tu cuerpo, si tienes una meta de peso.',
+      'Sueño: cada noche es una luna que cruza el cielo, y el historial va por semanas.',
+      'Info: artículos cortos sobre dormir, moverte y tu pulso, con sus fuentes.',
+    ],
+  },
+  {
     version: '0.35.0',
     fecha: '2027-01-01',
     titulo: 'Dormir también es un hábito',

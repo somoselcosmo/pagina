@@ -4,6 +4,9 @@ import './estilos/moverme.css';
 import './estilos/medirme.css';
 import './estilos/medico.css';
 import './estilos/dormir.css';
+import './estilos/sueno.css';
+import './estilos/registros.css';
+import './estilos/info.css';
 
 export { default as Pantalla } from './Salud';
 export { default as Celda } from './CeldaSalud';

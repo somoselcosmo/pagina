@@ -3,7 +3,7 @@ import type { CSSProperties } from 'react';
 import { ACTIVIDADES } from './actividades';
 import { useSalud } from './contexto';
 import { Quieto } from './Dibujo';
-import { QUE } from './ques';
+import { comoSeLlama, cuantoFue } from './ques';
 import { dia } from './textos';
 import type { Mov, Que } from './tipos';
 
@@ -28,8 +28,8 @@ export default function Hechos({ movs }: { movs: readonly Mov[] }) {
               <Haciendo que={m.que} cuadro={MINI} />
             </span>
             <span className="sa-hizo">
-              <b>{QUE[m.que].nombre}</b>
-              {dia(m.fecha, hoy)}, {m.min ? `${m.min} min` : '¿cuánto?'}
+              <b>{comoSeLlama(m)}</b>
+              {dia(m.fecha, hoy)}, {cuantoFue(m) || '¿cuánto?'}
             </span>
           </button>
         </li>

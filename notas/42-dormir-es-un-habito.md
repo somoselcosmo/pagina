@@ -2,7 +2,7 @@
 
 Las noches que anoto en Salud llegan a Hábitos, a Anotar y a la cosecha. El 1 de enero de 2027 pedí «que los sueños lleguen a más partes de la
 aplicación», y que si se crea el hábito, Dormir también cuente con él. «Acostarme temprano» ya se proponía en Hábitos, pero no hablaba con
-Salud. Está en la rama y no en `main`.
+Salud. Está en la rama y no en `main`. Desde la 0.36.0, Dormir se llama [Sueño](43-salud-en-cuatro.md).
 
 ## Cómo es
 

@@ -10,7 +10,7 @@ import { alPie, caraDe, conSello, deLaHoja, esPesado, laDeEncima, laDelDia, laSe
 import { sinCambio } from '../src/modulos/almanaque/deshacer';
 import { juntar } from '../src/modulos/almanaque/juntar';
 import { estaVacio, leerAlmanaque } from '../src/modulos/almanaque/leer';
-import { luna } from '../src/modulos/almanaque/luna';
+import { luna } from '../src/modulos/luna';
 import { aLaHora, cadaCuanto, deDonde, elDia, laHora, yaHecho } from '../src/modulos/almanaque/textos';
 import type { DatosAlmanaque, Nota } from '../src/modulos/almanaque/tipos';
 import { laQueSigue, leToca, tachadaEn } from '../src/modulos/almanaque/veces';

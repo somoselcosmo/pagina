@@ -1,4 +1,4 @@
-/* Medirme: el pulso al despertar y en la cama, la fuerza a cualquier hora, y el cuerpo con el metro. Cuelga de Cómo voy. */
+/* Pulso y fuerza: el pulso al despertar y en la cama, la fuerza a cualquier hora, y el cuerpo con el metro. Se abre desde Registros y desde Cómo voy. */
 import { diasEntre, mayuscula } from '../../base/fechas';
 import { cuantos } from '../../base/formato';
 import Icono from '../../piezas/Icono';

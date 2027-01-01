@@ -1,8 +1,8 @@
-/* Dormir: si duermo lo suficiente, cómo fue anoche, noche por noche y qué me ayuda. */
-import { useEffect, useMemo } from 'react';
+/* Sueño: si duermo lo suficiente, la noche que uno escoja, el historial y qué me ayuda. */
+import { useEffect, useMemo, useState } from 'react';
 import { ajustes } from '../../../base/ajustes';
 import { useCajon } from '../../../base/cajon';
-import { sumarDias } from '../../../base/fechas';
+import { mayuscula, sumarDias } from '../../../base/fechas';
 import { useLuzApagada } from '../../../base/tema';
 import Icono from '../../../piezas/Icono';
 import { acostarse, levantarse, sentir } from '../cambios';
@@ -10,13 +10,12 @@ import { alLlegar, useSalud } from '../contexto';
 import { MANANAS, tocaPulso } from '../cuentas';
 import { Fuente, Grande } from '../piezas';
 import { INSOMNIO, SUENO_CDC } from '../textos';
-import { aMinutos, dura, enHoras, hm, las, lasBuenas, lasEnPunto, limiteDe, MINIMO, promedio, queAyuda, respuesta, sigueCansado } from './cuentas';
+import type { Noche } from '../tipos';
+import { aMinutos, cualNoche, dura, enHoras, hm, las, lasBuenas, lasEnPunto, lasSiete, limiteDe, MINIMO, promedio, queAyuda, respuesta, sigueCansado } from './cuentas';
 import DeNoche from './DeNoche';
 import ElHabito from './ElHabito';
-import LaNoche from './LaNoche';
-import Noches from './Noches';
-import PorDormir from './PorDormir';
-import { Amanece, Dura } from './SiNo';
+import Historial from './Historial';
+import LaLuna from './LaLuna';
 import { useSueno } from './useSueno';
 
 const CANSADO = 'Duermo 7 horas o más y casi siempre amanezco cansado';
@@ -24,7 +23,7 @@ const CANSADO = 'Duermo 7 horas o más y casi siempre amanezco cansado';
 const RECIEN = 180;
 const CUAL_MANANA = ['', 'Es la primera de tres mañanas.', 'Es la segunda de tres mañanas.', 'Es la última de las tres mañanas.'];
 
-export default function Dormir() {
+export default function Sueno() {
   const { datos, abrir, cambiar } = useSalud();
   const { momento, noche } = useSueno();
   const semana = useSemana();
@@ -43,7 +42,7 @@ export default function Dormir() {
     return (
       <>
         <DeNoche noche={noche!} acostado={false} />
-        <NochePorNoche />
+        <TusNoches />
         <ElHabito semana={semana} />
         <AlCielo />
       </>
@@ -62,7 +61,7 @@ export default function Dormir() {
             No anotarla
           </button>
         </div>
-        <NochePorNoche />
+        <TusNoches />
         <ElHabito semana={semana} />
         <AlCielo />
       </>
@@ -72,14 +71,14 @@ export default function Dormir() {
 
 /** La primera vez. */
 function SinNoches() {
-  const { datos, abrir } = useSalud();
+  const { datos, hoy, abrir } = useSalud();
   const { meta } = datos.sueno;
   return (
     <>
       <h2 className="sa-pregunta">¿Estoy durmiendo lo suficiente?</h2>
       <Grande en={respuesta([], meta)} abre />
       <p className="sa-bajo">Anota a qué hora te dormiste y a qué hora te despertaste. Con tres noches empiezo a contestarte.</p>
-      <PorDormir de={-60} a={-60 + meta} meta={meta} vacia />
+      <LaLuna fecha={hoy} dormi={-60} desperto={-60 + meta} meta={meta} quieta={0} dice="Así se va a ver tu noche" />
       <div className="sa-empieza">
         <button type="button" className="boton" onClick={() => abrir({ que: 'noche' })}>
           Anotar anoche
@@ -130,17 +129,7 @@ function DeDia() {
         </div>
       )}
 
-      {anoche ? (
-        <>
-          <LaNoche key={`${anoche.dormi} ${anoche.desperto} ${anoche.amanecio}`} n={anoche} meta={meta} dice="Anoche" />
-          <div className="so-renglon">
-            <p>{anoche.amanecio ? `Amaneciste ${anoche.amanecio}.` : '¿Cómo amaneciste?'}</p>
-            <button type="button" className="enlace" onClick={() => abrir({ que: 'noche', fecha: hoy })}>
-              {anoche.amanecio ? 'Corregir' : 'Decirlo'}
-            </button>
-          </div>
-        </>
-      ) : (
+      {!anoche && (
         <div className="sa-empieza">
           <button type="button" className="boton" onClick={() => abrir({ que: 'noche' })}>
             Anotar anoche
@@ -148,7 +137,7 @@ function DeDia() {
         </div>
       )}
 
-      <NochePorNoche />
+      <TusNoches conLuna />
       <ElHabito semana={semana} />
 
       <section className="sa-parte">
@@ -156,15 +145,16 @@ function DeDia() {
         {mueve && (
           <div className="so-ayuda">
             <h4>El día que te mueves, duermes {mueve.con - mueve.sin} minutos más</h4>
-            <Dura dice="Con ejercicio" min={mueve.con} cabe={mueve.con} clase="yo" />
-            <Dura dice="Sin ejercicio" min={mueve.sin} cabe={mueve.con} clase="otro" />
+            <Barra dice="Con ejercicio" min={mueve.con} cabe={mueve.con} yo />
+            <Barra dice="Sin ejercicio" min={mueve.sin} cabe={mueve.con} />
           </div>
         )}
         {temprano && (
           <div className="so-ayuda">
             <h4>Si te duermes antes de {lasEnPunto(limite)}, amaneces descansado</h4>
-            <Amanece dice={`Antes de ${lasEnPunto(limite)}`} noches={temprano.antes} clase="yo" />
-            <Amanece dice="Después" noches={temprano.despues} clase="otro" />
+            <Lunas dice={`Antes de ${lasEnPunto(limite)}`} noches={temprano.antes} />
+            <Lunas dice="Después" noches={temprano.despues} />
+            <p className="so-pie">Cada luna llena es una mañana en que amaneciste descansado.</p>
           </div>
         )}
         <p className="so-pie">
@@ -201,24 +191,79 @@ function DeDia() {
   );
 }
 
-function NochePorNoche() {
+/** La noche que se escoge en el historial, y el historial. Mientras se está por dormir arriba ya hay una luna, y de la escogida va solo lo que dice. */
+function TusNoches({ conLuna }: { conLuna?: boolean }) {
   const { datos, hoy, abrir } = useSalud();
-  const semana = useSemana();
+  const { ahora } = useSueno();
   const { meta } = datos.sueno;
-  if (!semana.length) return null;
-  const horas = semana.map((n) => n.dormi);
-  const [primera, ultima] = [Math.min(...horas), Math.max(...horas)];
-  return (
-    <section className="sa-parte">
-      <h3>Noche por noche</h3>
-      <p className="sa-bajo">
-        {primera === ultima ? `Te dormiste a ${las(primera)}.` : `Te dormiste entre ${las(primera)} y ${las(ultima)}.`}
-        {semana.some((n) => dura(n) < meta) && ` Los puntos son lo que faltó para las ${enHoras(meta)}.`}
+  const noches = useMemo(() => datos.noches.filter((n) => n.fecha <= hoy), [datos.noches, hoy]);
+  const [vista, setVista] = useState<string>();
+  // Lo que se acaba de anotar o corregir es lo que se muestra.
+  const [eran, setEran] = useState(noches);
+  if (eran !== noches) {
+    setEran(noches);
+    const nueva = noches.findLast((n) => !eran.some((e) => e.fecha === n.fecha && e.dormi === n.dormi && e.desperto === n.desperto && e.amanecio === n.amanecio));
+    if (nueva) setVista(nueva.fecha);
+  }
+  if (!noches.length) return null;
+  const n = noches.find((x) => x.fecha === vista) ?? noches.at(-1)!;
+  const falto = meta - dura(n);
+  const cual = mayuscula(cualNoche(n.fecha, hoy)).replace('El ', 'Noche del ');
+  const ultimaQuePaso = lasSiete(datos, hoy, ahora)[0];
+  const suya = (
+    <div className="so-renglon">
+      <p>
+        {!conLuna && `${cual}: ${hm(dura(n))}. `}
+        {falto > 0 && `Faltaron ${hm(falto)}. `}
+        {n.amanecio ? `Amaneciste ${n.amanecio}.` : '¿Cómo amaneciste?'}
       </p>
-      <Noches noches={semana} meta={meta} hoy={hoy} alTocar={(n) => abrir({ que: 'noche', fecha: n.fecha })} />
+      <button type="button" className="enlace" onClick={() => abrir({ que: 'noche', fecha: n.fecha })}>
+        {n.amanecio ? 'Corregir' : 'Decirlo'}
+      </button>
+    </div>
+  );
+  return (
+    <>
+      {conLuna && (
+        <>
+          <LaLuna fecha={n.fecha} dormi={n.dormi} desperto={n.desperto} meta={meta} dice={cual} />
+          {suya}
+        </>
+      )}
+      <Historial noches={noches} meta={meta} hoy={hoy} cual={n.fecha} alVer={setVista} yaPaso={(f) => f <= ultimaQuePaso} alAnotar={(f) => abrir({ que: 'noche', fecha: f })} />
+      {!conLuna && suya}
       <p className="sa-dato">Dormirte y levantarte siempre a la misma hora, también los fines de semana, ayuda a dormir mejor.</p>
       <Fuente de={SUENO_CDC} />
-    </section>
+    </>
+  );
+}
+
+const Barra = ({ dice, min, cabe, yo }: { dice: string; min: number; cabe: number; yo?: boolean }) => (
+  <div className={`no-barra${yo ? ' yo' : ''}`}>
+    <p>
+      <span>{dice}</span>
+      <b>{hm(min)}</b>
+    </p>
+    <i style={{ width: `${(100 * min) / cabe}%` }} />
+  </div>
+);
+/** Una luna por noche: llena si se amaneció descansado. */
+function Lunas({ dice, noches }: { dice: string; noches: readonly Noche[] }) {
+  const bien = noches.filter((n) => n.amanecio === 'descansado').length;
+  return (
+    <div className="no-barra">
+      <p>
+        <span>{dice}</span>
+        <b>
+          {bien} de {noches.length}
+        </b>
+      </p>
+      <div className="no-lunas" aria-hidden="true">
+        {noches.map((n, i) => (
+          <i key={n.fecha} className={i < bien ? 'llena' : ''} />
+        ))}
+      </div>
+    </div>
   );
 }
 

@@ -1,4 +1,4 @@
-import { luna } from './luna';
+import { luna } from '../luna';
 
 /* Los dibujos chicos de la hoja: la luna y lo que se hace a lápiz. Los sellos están en src/modulos/Sello.tsx. */
 

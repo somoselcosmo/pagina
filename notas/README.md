@@ -8,7 +8,7 @@ mejoran uno a uno ([el orden](02-modulos.md#el-orden-primero-muchos-módulos)). 
   [es Avocado](12-recuperar-avocado.md), Finanzas [revisada completa](13-finanzas-completa.md),
   [Mercado](18-mercado.md), [Hábitos](19-habitos.md), [Ánimo](20-animo.md), [La casa](22-la-casa.md),
   [El almanaque](23-el-almanaque.md), [La estantería](24-la-estanteria.md), [Salud](28-salud.md), y también Inicio con [el mismo estilo](14-mismo-estilo.md).
-- **En la rama, sin pasar a `main`:** la 0.35.0, [dormir es un hábito](42-dormir-es-un-habito.md): las noches de Salud marcan el hábito, y llegan a Anotar y a la cosecha.
+- **En la rama, sin pasar a `main`:** la 0.35.0, [dormir es un hábito](42-dormir-es-un-habito.md): las noches de Salud marcan el hábito, y llegan a Anotar y a la cosecha. Y la 0.36.0, [Salud en cuatro partes](43-salud-en-cuatro.md): Cómo voy, Registros, Sueño e Info.
 - **Lo último que llegó a `main`:** [Dormir y mi cielo](41-dormir-y-mi-cielo.md), en Ánimo, y [Dormir y Tu cuerpo](40-el-sueno.md), en Salud. Antes, [un solo plan de ejercicio](39-un-solo-plan-de-ejercicio.md), [la cosecha del mes](38-la-cosecha.md) y [Mi panal](37-mi-panal.md). Antes, [sin Tienda, y cada módulo se presenta](34-presentacion-de-cada-modulo.md); falta mirarlo en un celular de verdad. Antes, [el teclado, sin saltos](35-el-teclado.md), y [La mensajería](33-la-mensajeria.md): anotar todo junto desde Inicio. Antes, [lo que estoy dejando](32-habitos-que-se-dejan.md), dentro de Hábitos: los malos hábitos son grietas de la matera. Antes,
   [el diario](30-el-diario.md), dentro de Ánimo. Antes, [el nuevo Inicio](29-inicio.md), con lo que falta hoy, los módulos en un panal y el botón de
   anotar. Antes, [Salud](28-salud.md), con el ejercicio, si estoy en mejor forma que hace un mes y lo del médico; y
@@ -90,7 +90,7 @@ mejoran uno a uno ([el orden](02-modulos.md#el-orden-primero-muchos-módulos)). 
 | [40-el-sueno.md](40-el-sueno.md) | El sueño, dentro de Salud: qué se queda y qué se va, cómo se mide cada cosa, Dormir, Tu cuerpo y las reglas |
 | [41-dormir-y-mi-cielo.md](41-dormir-y-mi-cielo.md) | Cuánto dormí contra cómo estuvo mi cielo: cómo es, las reglas, qué comparte Ánimo y qué reviso yo |
 | [42-dormir-es-un-habito.md](42-dormir-es-un-habito.md) | Las noches de Salud en Hábitos, en Anotar y en la cosecha: las reglas, qué se comparten y qué reviso yo |
-| [43-salud-en-cuatro.md](43-salud-en-cuatro.md) | Boceto: Salud en Cómo voy, Registros, Sueño e Info |
+| [43-salud-en-cuatro.md](43-salud-en-cuatro.md) | Cómo voy, Registros, Sueño e Info: cómo es cada parte, qué falta y qué reviso yo |
 | [modulos-finales.md](modulos-finales.md) | Ideas que me gustan para el final, cuando ya haya muchos módulos. La primera: El pueblito. También las mejoras a lo que ya existe, los logros («Mi panal») y los Easter eggs |
 | [bitacora.md](bitacora.md) | Lo que ya se decidió, con fecha |
 

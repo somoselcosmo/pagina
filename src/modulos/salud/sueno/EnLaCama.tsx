@@ -1,11 +1,11 @@
 /* En la cama, tapado hasta el pecho, con el corazón latiendo: así se toma el pulso. */
 import type { CSSProperties } from 'react';
 import { curva } from '../figura';
-import { Acostado } from './LaNoche';
+import { Acostado } from './Acostado';
 import { cobija } from './noche';
 
 const [ANCHO, ALTO, PISO] = [96, 80, 55];
-const TAPA = cobija({ hasta: 1.12, cuantas: 6 });
+const TAPA = cobija(1.12, 6);
 
 export default function EnLaCama({ style }: { style?: CSSProperties }) {
   return (

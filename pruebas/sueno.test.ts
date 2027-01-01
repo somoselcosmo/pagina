@@ -8,7 +8,7 @@ import { juntar } from '../src/modulos/salud/juntar';
 import { leerSalud, sinNada } from '../src/modulos/salud/leer';
 import { paraHoy } from '../src/modulos/salud/paraHoy';
 import { alDespertar, comoVa, compara, cualNoche, deReloj, dura, enPalabras, hm, lasBuenas, lasSiete, lasEnPunto, propuesta, queAyuda, respuesta, sigueCansado } from '../src/modulos/salud/sueno/cuentas';
-import { CAMA, levanta } from '../src/modulos/salud/sueno/noche';
+import { dePie } from '../src/modulos/salud/sueno/noche';
 import { escribir, llevar } from '../src/modulos/salud/sueno/UnaNoche';
 import { NADA, type DatosSalud, type Medido, type Noche } from '../src/modulos/salud/tipos';
 import { comoVan, cuenta, desdeCuando, lasZonas } from '../src/modulos/salud/zonas';
@@ -214,26 +214,10 @@ describe('Tu cuerpo', () => {
   });
 });
 
-describe('levantarse', () => {
-  const pasos = Array.from({ length: 101 }, (_, i) => i / 100);
-  it.each(['descansado', 'normal', 'cansado'] as const)('%s: se sienta y después se para, sin saltos ni atravesar la cama', (como) => {
-    const l = pasos.map((u) => levanta(u, como));
-    l.forEach((c, i) => {
-      const u = pasos[i];
-      for (const lado of [c.cerca, c.lejos]) {
-        expect(Math.max(lado.talon.y, lado.punta.y), `el pie en ${u}`).toBeLessThan(0.02);
-        // Sobre la cama, ni el codo ni la mano se hunden.
-        if (u < 0.5) for (const p of [lado.codo, lado.muneca, lado.mano]) expect(p.y, `el brazo en ${u}`).toBeLessThan(-CAMA + 0.02);
-      }
-      // Cabe a la derecha aunque la noche sea muy larga.
-      expect(Math.max(c.cerca.mano.x, c.lejos.mano.x, c.cerca.punta.x), `lo de adelante en ${u}`).toBeLessThan(0.385);
-      if (!i) return;
-      const antes = l[i - 1];
-      for (const p of ['cadera', 'hombros'] as const) expect(Math.hypot(c[p].x - antes[p].x, c[p].y - antes[p].y), `${p} en ${u}`).toBeLessThan(0.04);
-      for (const p of ['mano', 'rodilla', 'tobillo'] as const) expect(Math.hypot(c.cerca[p].x - antes.cerca[p].x, c.cerca[p].y - antes.cerca[p].y), `${p} en ${u}`).toBeLessThan(0.09);
-    });
-    // Ya sentado, la cadera sigue en la cama; al final está de pie.
-    const sentado = levanta(0.5, como);
-    expect([sentado.cadera.y, sentado.cadera.y - sentado.hombros.y > 0.27, l[100].cadera.y < -0.45]).toEqual([-CAMA - 0.073, true, true]);
+describe('de pie, según cómo amaneció', () => {
+  it.each(['descansado', 'normal', 'cansado'] as const)('%s: los pies en el piso y el cuerpo parado', (como) => {
+    const c = dePie(como);
+    const pies = [c.cerca, c.lejos].flatMap((l) => [l.talon.y, l.punta.y]);
+    expect([Math.abs(Math.max(...pies)) < 0.001, c.cadera.y < -0.45, c.hombros.y < c.cadera.y]).toEqual([true, true, true]);
   });
 });

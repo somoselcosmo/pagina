@@ -1,7 +1,8 @@
 /* Lo que lleva la hoja de anotar lo que ya hice: se escoge qué, se lleva el cuerpo hasta los minutos y listo. */
 import { useLayoutEffect, useRef, useState } from 'react';
 import { mayuscula, sumarDias } from '../../../base/fechas';
-import { CampoFecha } from '../../../piezas/Campo';
+import { limpiar } from '../../../base/formato';
+import { CampoFecha, CampoTexto } from '../../../piezas/Campo';
 import Pie from '../../../piezas/Pie';
 import { anotar, borrar, corregir, descartar, loAnotado, terminar, type LoSuyo } from '../cambios';
 import { useSalud } from '../contexto';
@@ -10,7 +11,7 @@ import { Haciendo } from '../Hechos';
 import { Chips, MasMenos } from '../piezas';
 import { comoSuele, QUE } from '../ques';
 import { dia, elDia } from '../textos';
-import { QUES, type Que } from '../tipos';
+import { LARGO, QUES, type Que } from '../tipos';
 import type { UnaHoja } from './HojaAnotar';
 import Pista from './Pista';
 
@@ -35,7 +36,11 @@ export function useLoQueHice({ id, fecha, borrador, cronometro }: Props, alCerra
   const [lleva] = useState(() => marcha && reloj(loQueVa(marcha, Date.now())));
   const loDeSiempre = (que: Que) => ({ que, min: datos.movs.findLast((m) => m.que === que && m.min)?.min ?? DE_UNA, como: comoSuele(que) }) as const;
   const [primero] = useState<LoSuyo>(() => {
-    if (era) return { fecha: era.fecha, que: era.que, min: era.min || loDeSiempre(era.que).min, como: era.como };
+    if (era) {
+      const { id: _, deHabito: __, ...suyo } = era;
+      // Con series, los minutos pueden quedar sin decir.
+      return { ...suyo, min: era.min || (era.detalle ? 0 : loDeSiempre(era.que).min) };
+    }
     const deMarcha = marcha && loAnotado(datos, Date.now());
     return deMarcha ? { ...deMarcha, ...loDeSiempre(deMarcha.que) } : { fecha: fecha ?? hoy, ...loDeSiempre(escogida) };
   });
@@ -45,8 +50,10 @@ export function useLoQueHice({ id, fecha, borrador, cronometro }: Props, alCerra
   const [otroDia, setOtroDia] = useState(!dias.includes(x.fecha));
 
   const guardar = async () => {
+    const [nombre, detalle] = [x.nombre, x.detalle].map((t) => limpiar(t ?? ''));
+    const suyo: LoSuyo = { fecha: x.fecha, que: x.que, min: x.min, como: x.como, ...(nombre && { nombre }), ...(detalle && { detalle }) };
     const hizo = `${QUE[x.que].hizo} ${x.min} ${x.min === 1 ? 'minuto' : 'minutos'} ${elDia(x.fecha, hoy)}`;
-    const quedo = await (era ? cambiar((d) => corregir(d, era.id, x), 'Quedó corregido') : cambiar((d) => (marcha ? terminar(d, x) : anotar(d, x)), hizo));
+    const quedo = await (era ? cambiar((d) => corregir(d, era.id, suyo), 'Quedó corregido') : cambiar((d) => (marcha ? terminar(d, suyo) : anotar(d, suyo)), hizo));
     if (!quedo) return;
     setQue(x.que);
     alCerrar();
@@ -72,9 +79,15 @@ export function useLoQueHice({ id, fecha, borrador, cronometro }: Props, alCerra
     campos: (
       <>
         {/* Cómo de duro ya no se pregunta: queda lo de siempre de cada uno, y lo que se había dicho no se toca. */}
-        <Ques que={x.que} alCambiar={(q) => pon(era || marcha ? { que: q } : loDeSiempre(q))} />
-        <MasMenos n={x.min} de="min" que="5 minutos" paso={5} min={1} max={MAXIMO} alCambiar={(min) => pon({ min })} />
+        <Ques que={x.que} alCambiar={(q) => pon({ ...(era || marcha ? { que: q } : loDeSiempre(q)), ...(q !== x.que && { nombre: undefined }) })} />
+        <MasMenos n={x.min} de="min" que="5 minutos" paso={5} min={limpiar(x.detalle ?? '') ? 0 : 1} max={MAXIMO} alCambiar={(min) => pon({ min })} />
         <Pista que={x.que} min={x.min} max={MAXIMO} alMin={(min) => pon({ min })} />
+        {era && (
+          <>
+            {(era.nombre || x.que === 'otro') && <CampoTexto etiqueta="Cómo se llama" valor={x.nombre ?? ''} alCambiar={(nombre) => pon({ nombre })} maximo={LARGO.ejercicio} ejemplo="Pilates" />}
+            <CampoTexto etiqueta="Series, kilos o distancia" valor={x.detalle ?? ''} alCambiar={(detalle) => pon({ detalle, ...(!limpiar(detalle) && !x.min && { min: 1 }) })} maximo={LARGO.detalle} ejemplo="3 series de 12" />
+          </>
+        )}
         <h3>¿Cuándo?</h3>
         <Chips
           titulo="Cuándo"

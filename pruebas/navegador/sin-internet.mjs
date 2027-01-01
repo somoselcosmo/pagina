@@ -138,9 +138,9 @@ prueba('sin internet abre, anota, agrega módulos y guarda la copia', { sinInter
   await tocar('Volver');
   await tocar('Abrir Salud');
   await tocar('Anotar');
-  await tocar(/^Anotar \d+ min$/);
-  await aviso(/minutos hoy/);
-  await sinHoja();
+  await p.getByRole('textbox', { name: '¿Qué ejercicio hiciste?' }).fill('caminé 30 minutos');
+  await tocar('Guardar');
+  await aviso('Quedó anotado: Caminar');
   cierto(await p.evaluate(() => [...document.fonts].some((f) => f.family === 'Archivo App' && f.status === 'loaded')), 'la letra de Salud no quedó guardada');
   await tocar('Médico');
   await tocar('Otra cita');

@@ -15,7 +15,7 @@ export interface Junta {
   distintos: number;
 }
 
-const deMov = (m: Mov) => [m.fecha, m.que, m.min, m.como];
+const deMov = (m: Mov) => [m.fecha, m.que, m.min, m.como, m.nombre, m.detalle];
 const deCita = (c: Cita) => [c.que, c.fecha, c.hora, c.donde];
 const deNoche = (n: Noche) => [n.dormi, n.desperto, n.amanecio];
 /** Cuántas quedan cambia todos los días: no cuenta. */

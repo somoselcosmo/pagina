@@ -1,11 +1,11 @@
 /* La noche: la luna sale a la hora en que uno se duerme y cruza el cielo. Se pone a las 7 horas: si uno despierta antes, se queda arriba.
    Lleva la fase que de verdad tuvo esa noche, y el cielo aclara según la hora en que uno se despertó. */
 import { useLayoutEffect, useMemo, useRef } from 'react';
-import { sinMovimiento } from '../../src/base/movimiento';
-import { sumarDias } from '../../src/base/fechas';
-import { luna } from '../../src/modulos/almanaque/luna';
-import { useAncho } from '../../src/modulos/salud/Dibujo';
-import { enHoras, hm, hora } from '../../src/modulos/salud/sueno/cuentas';
+import { sinMovimiento } from '../../../base/movimiento';
+import { sumarDias } from '../../../base/fechas';
+import { luna } from '../../luna';
+import { useAncho } from '../Dibujo';
+import { enHoras, hm, hora } from './cuentas';
 
 const [ALTO, LOMA, CIMA, R] = [272, 196, 96, 19];
 const suave = (t: number) => 0.5 - Math.cos(Math.PI * t) / 2;
@@ -19,7 +19,7 @@ const claro = (min: number) => Math.max(0, Math.min(1, (min - 305) / 85));
 const azar = (i: number) => { const x = Math.sin(i * 127.1) * 43758.5453; return x - Math.floor(x); };
 const ESTRELLAS = Array.from({ length: 46 }, (_, i) => ({ x: azar(i + 1), y: 8 + azar(i + 90) * 158, r: 0.5 + azar(i + 300) ** 3 * 1.1 }));
 
-/** Tres cordilleras, hechas de líneas como el cuerpo de Moverme. */
+/** Tres cordilleras, hechas de líneas como los cuerpos de Salud. */
 const CERROS = [{ base: 190, alto: 34, n: 1.3, f: 0.6, lineas: 9 }, { base: 213, alto: 30, n: 1.9, f: 2.4, lineas: 10 }, { base: 232, alto: 20, n: 1.2, f: 4.4, lineas: 8 }];
 function cerro({ base, alto, n, f, lineas }: (typeof CERROS)[number], w: number) {
   const de = (x: number, k: number) => {
@@ -46,7 +46,7 @@ interface Props {
   desperto: number;
   meta: number;
   dice: string;
-  /** Antes de dormir, la luna está por salir; durmiendo, va por donde vaya la noche. */
+  /** Antes de dormir, la luna está por salir; durmiendo, va por donde vaya la noche. Son los minutos que lleva */
   quieta?: number;
 }
 export default function LaLuna({ fecha, dormi, desperto, meta, dice, quieta }: Props) {
@@ -73,9 +73,11 @@ export default function LaLuna({ fecha, dormi, desperto, meta, dice, quieta }: P
   const corre = useRef(0);
   const ya = useRef(false);
 
-  const pinta = (min: number) => {
+  const pinta = (m: number) => {
+    if (!plan) return;
+    const min = Math.max(0, Math.min(m, plan.total));
     const s = svg.current;
-    if (!s || !plan) return;
+    if (!s) return;
     const [x, y] = plan.en(min);
     const c = claro(dormi + min);
     s.querySelector('.ln-luna')!.setAttribute('transform', `translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${entre(-24, 24, min / plan.total).toFixed(1)})`);
@@ -103,6 +105,7 @@ export default function LaLuna({ fecha, dormi, desperto, meta, dice, quieta }: P
     pasa(ya.current ? 1300 : 3000);
     ya.current = true;
     return () => cancelAnimationFrame(corre.current);
+    // `pasa` cambia con cada render.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [plan, fecha, dormi, desperto, quieta]);
 

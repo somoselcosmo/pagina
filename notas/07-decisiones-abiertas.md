@@ -7,7 +7,7 @@ la [bitácora](bitacora.md).
 
 | N.º | Decisión | Recomendación |
 |---|---|---|
-| 69 | ¿Se programa Salud en cuatro partes como está en el boceto? ([43](43-salud-en-cuatro.md)) | Sí, en dos entregas: primero Registros, después Info |
+| ~~69~~ | ~~¿Se programa Salud en cuatro partes como está en el boceto?~~ ([43](43-salud-en-cuatro.md)) | **Decidido:** sí. Las cuatro partes están en la versión 0.36.0; faltan ocho artículos de Info |
 | ~~67~~ | ~~¿Se programa «Dormir y mi cielo» como está en el boceto?~~ ([41](41-dormir-y-mi-cielo.md)) | **Decidido:** sí. Quedó en la versión 0.34.0 |
 | ~~68~~ | ~~¿Almanaque y la cosecha ven el cielo de Ánimo sin pedir permiso?~~ ([41](41-dormir-y-mi-cielo.md#ánimo-se-comparte-como-los-demás)) | **Decidido:** sí. El interruptor queda, prendido |
 | ~~64~~ | ~~¿Dormir va dentro de Salud, en el puesto de Medirme?~~ ([40](40-el-sueno.md)) | **Decidido:** sí. Quedó en la versión 0.33.0 |

@@ -1,0 +1,282 @@
+/* Info: la lista y los artículos. */
+.in-busca {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 52px;
+  margin-top: 4px;
+  padding-inline: 14px;
+  border: 1.5px solid var(--borde);
+  border-radius: 14px;
+  background: var(--panel);
+  color: var(--texto-2);
+}
+
+.in-busca:focus-within {
+  outline: 2px solid var(--vivo);
+  outline-offset: 1px;
+}
+
+.in-busca input {
+  flex: 1;
+  min-width: 0;
+  min-height: 48px;
+  border: 0;
+  outline: 0;
+  background: none;
+  color: var(--texto);
+  font: inherit;
+  font-size: 1.0625rem;
+}
+
+.in-busca input::placeholder {
+  color: var(--texto-2);
+}
+
+.in-portada {
+  display: grid;
+  gap: 8px;
+  width: 100%;
+  margin-top: 18px;
+  padding: 20px 18px 22px;
+  border-radius: 18px;
+  background: var(--principal);
+  color: var(--sobre-principal);
+  text-align: left;
+  transition: transform 0.15s ease;
+}
+
+.in-portada:active {
+  transform: scale(0.985);
+}
+
+.in-portada strong {
+  font-size: min(2.1rem, 9vw);
+  font-weight: 760;
+  letter-spacing: -0.03em;
+  line-height: 1;
+  text-wrap: balance;
+}
+
+.in-portada span {
+  font-size: 1rem;
+  line-height: 1.4;
+}
+
+.in-tema {
+  margin-top: 26px;
+}
+
+.in-tema h3 {
+  padding-bottom: 6px;
+  border-bottom: 2px solid var(--texto);
+  font-size: 1.0625rem;
+  font-weight: 740;
+}
+
+.in-tema li button {
+  display: block;
+  width: 100%;
+  min-height: 60px;
+  padding-block: 10px;
+  border-bottom: 1px solid var(--linea);
+  text-align: left;
+}
+
+.in-tema strong {
+  display: block;
+  font-size: 1.0625rem;
+  font-weight: 660;
+}
+
+.in-tema li span {
+  color: var(--texto-2);
+  font-size: 0.9375rem;
+}
+
+.in-tema li button:active {
+  background: var(--panel-suave);
+}
+
+.in-nada {
+  margin-top: 24px;
+}
+
+.in-pagina {
+  max-width: 38rem;
+  font-size: 1.0625rem;
+  line-height: 1.6;
+  animation: in-entra 0.32s var(--suave);
+}
+
+@keyframes in-entra { from { opacity: 0; transform: translateX(22px); } }
+
+.in-pagina h2 {
+  margin: 2px 0 12px;
+  font-size: min(2.5rem, 10.6vw);
+  font-weight: 770;
+  letter-spacing: -0.035em;
+  line-height: 0.98;
+  text-wrap: balance;
+}
+
+.in-pagina .in-empieza {
+  font-size: 1.1875rem;
+  line-height: 1.5;
+}
+
+.in-pagina section:not(.in-tema) {
+  margin-top: 28px;
+  scroll-margin-top: 12px;
+}
+
+.in-pagina section:not(.in-tema) h3 {
+  margin-bottom: 6px;
+  font-size: 1.375rem;
+  font-weight: 740;
+  letter-spacing: -0.015em;
+  line-height: 1.2;
+}
+
+.in-pagina section p + p {
+  margin-top: 12px;
+}
+
+.in-tuyo {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  margin-top: 18px;
+  padding-block: 12px;
+  border-block: 2px solid var(--texto);
+  line-height: 1.3;
+}
+
+.in-tuyo b {
+  flex: none;
+  font-size: 1.75rem;
+  font-weight: 760;
+  letter-spacing: -0.02em;
+}
+
+.in-tuyo span {
+  color: var(--texto-2);
+  font-size: 1rem;
+}
+
+.in-ficha {
+  width: 100%;
+  margin-top: 20px;
+  padding: 4px 16px 8px;
+  border-radius: 14px;
+  background: var(--panel);
+  border-spacing: 0;
+  line-height: 1.35;
+}
+
+.in-ficha caption {
+  padding-bottom: 8px;
+  font-weight: 740;
+  text-align: left;
+}
+
+.in-ficha :is(th, td) {
+  padding: 11px 0;
+  border-bottom: 1px solid var(--linea);
+  text-align: left;
+}
+
+.in-ficha tr:last-child > * {
+  border: 0;
+}
+
+.in-ficha th {
+  color: var(--texto-2);
+  font-weight: 520;
+}
+
+.in-ficha td {
+  padding-left: 12px;
+  font-weight: 680;
+  text-align: right;
+}
+
+.in-indice {
+  margin-top: 22px;
+}
+
+.in-indice h3 {
+  font-size: 1rem;
+  font-weight: 740;
+}
+
+.in-indice ol {
+  counter-reset: n;
+}
+
+.in-indice li button {
+  width: 100%;
+  min-height: 44px;
+  border-bottom: 1px solid var(--linea);
+  font-weight: 560;
+  text-align: left;
+  counter-increment: n;
+}
+
+.in-indice li button::before {
+  content: counter(n);
+  display: inline-block;
+  width: 1.6rem;
+  color: var(--texto-2);
+}
+
+.in-enlace {
+  display: inline;
+  padding: 10px 0;
+  margin: -10px 0;
+  font-weight: 640;
+  text-decoration: underline;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 3px;
+  text-align: left;
+}
+
+/* El número es pequeño, pero se toca en un cuadro del tamaño del dedo, sin separar los renglones. */
+.in-cita {
+  min-width: 44px;
+  min-height: 44px;
+  margin: -14px -12px -14px -10px;
+  text-align: center;
+  vertical-align: 0.1em;
+}
+
+.in-cita i {
+  padding: 1px 5px;
+  border-radius: 6px;
+  background: var(--panel-suave);
+  font-size: 0.75rem;
+  font-style: normal;
+  font-weight: 720;
+}
+
+.in-fuentes ol {
+  padding-left: 1.3rem;
+  list-style: decimal;
+}
+
+.in-fuentes a {
+  display: block;
+  padding-block: 10px;
+}
+
+.in-fuentes p {
+  margin-top: 10px;
+  color: var(--texto-2);
+  font-size: 0.9375rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .in-pagina {
+    animation: none;
+  }
+}

@@ -4,6 +4,7 @@
 [abajo](#qué-cambió-del-boceto). El 30 de diciembre se [revisó completa](#la-revisión-0322): lo que se arregló es la 0.32.2.
 
 **Desde la 0.33.0** tiene también [Dormir y Tu cuerpo](40-el-sueno.md), y lo que dice esta nota ya está al día con eso.
+**Desde la 0.36.0** son [cuatro partes](43-salud-en-cuatro.md): Moverme pasó a ser Registros, y sus semanas y lo de la comida están en Cómo voy.
 
 ## Qué es
 

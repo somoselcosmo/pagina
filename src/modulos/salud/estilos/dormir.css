@@ -1,8 +1,4 @@
-/* Dormir y Tu cuerpo. */
-
-.so-noche {
-  min-height: min(47.2vw + 46px, 242px);
-}
+/* La hoja de una noche, las puertas, Tu cuerpo y la luz que se apaga. */
 
 .so-cobija,
 .so-almohada {
@@ -10,12 +6,6 @@
   stroke: var(--texto);
   stroke-width: 1;
   stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-.so-cama {
-  fill: none;
-  stroke: var(--antes);
   stroke-linejoin: round;
 }
 
@@ -30,70 +20,7 @@
   stroke: none;
 }
 
-.sa-carrera .so-cual,
-.sa-carrera .so-cuanto {
-  fill: var(--texto);
-  paint-order: stroke;
-  stroke: var(--detras);
-  stroke-width: 7px;
-  stroke-linejoin: round;
-}
-
-.so-cual {
-  font-size: 15px;
-  font-weight: 600;
-}
-
-.so-cuanto {
-  font-size: 37px;
-  font-weight: 740;
-  font-stretch: 88%;
-  letter-spacing: -0.02em;
-}
-
-/* ---- Noche por noche, y las dos cobijas ---- */
-
-:is(.so-noches, .so-dos) .otro :is(.so-cobija, .sa-cuerpo path) {
-  stroke: var(--antes);
-}
-
-:is(.so-noches, .so-dos) :is(.so-tapa, .sa-cuerpo .tapa) {
-  stroke: none;
-}
-
-.so-noches {
-  margin-top: 12px;
-}
-
-.so-noches .sa-numero {
-  font-size: 19px;
-}
-
-.so-hora path {
-  stroke: var(--linea);
-}
-
-.so-falta {
-  fill: none;
-  stroke: var(--texto-2);
-  stroke-width: 1.6;
-  stroke-linecap: round;
-  stroke-dasharray: 0.1 5;
-}
-
-.so-tope {
-  stroke: var(--texto-2);
-}
-
-.so-dos {
-  display: block;
-  min-width: 0;
-}
-
-.so-dos svg {
-  display: block;
-  overflow: visible;
-}
+/* ---- Lo que se duerme, en Cómo voy ---- */
 
 .so-cifras b {
   font-size: 1.75rem;
@@ -118,58 +45,7 @@
   line-height: 1.3;
 }
 
-.so-uno {
-  margin-top: 11px;
-}
-
-.so-uno p {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 12px;
-  color: var(--texto-2);
-  font-size: 0.9375rem;
-  font-weight: 500;
-}
-
-.so-uno b {
-  font-size: 1.1875rem;
-  font-stretch: 90%;
-}
-
-.so-uno.yo b {
-  color: var(--texto);
-}
-
-.so-uno svg {
-  display: block;
-  overflow: visible;
-}
-
-.so-uno path {
-  fill: none;
-  stroke: var(--texto);
-  stroke-width: 0.9;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-.so-uno .so-tapa,
-.so-uno .sa-cuerpo .tapa {
-  fill: var(--detras);
-  stroke: none;
-}
-
-.so-uno.otro :is(.so-cobija, .sa-cuerpo path),
-.so-uno .mal path {
-  stroke: var(--antes);
-}
-
-.so-uno .atras {
-  opacity: 0.45;
-}
-
-/* ---- Medirme ---- */
+/* ---- Pulso y fuerza ---- */
 
 .so-en-la-cama .sa-quieto {
   height: 56px;
@@ -197,6 +73,10 @@
   font-weight: 600;
 }
 
+.so-renglon .enlace {
+  flex: none;
+}
+
 .so-pie {
   margin-top: 14px;
   color: var(--texto-2);
@@ -204,11 +84,6 @@
 }
 
 /* La noche que falta: va en puntos. */
-.sa-carrera .so-espera {
-  stroke: var(--antes);
-  stroke-width: 1.4;
-  stroke-dasharray: 0.1 6;
-}
 
 /* ---- La hoja de una noche ---- */
 
@@ -359,7 +234,7 @@
   color: var(--sobre-principal);
 }
 
-/* ---- Las puertas a Tu cuerpo y a Medirme ---- */
+/* ---- Las puertas a Tu cuerpo, al pulso y al cronómetro ---- */
 
 .so-puertas {
   margin-top: 22px;
@@ -541,10 +416,6 @@
 }
 
 /* ---- Recién despierto ---- */
-
-.so-noche + .sa-empieza .enlace {
-  justify-self: center;
-}
 
 .so-toca {
   display: flex;

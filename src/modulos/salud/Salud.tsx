@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ComponentType, type ReactNode } from 'react';
 import { useCajon } from '../../base/cajon';
+import { useCapa } from '../../base/useCapa';
 import { useSeDuerme } from '../../base/dormir';
 import { useGiro } from '../../base/movimiento';
 import { useColorDeBarra } from '../../base/tema';
@@ -10,7 +11,7 @@ import Icono from '../../piezas/Icono';
 import type { PropsPantalla } from '../ficha';
 import HojaCosto from '../HojaCosto';
 import { CATEGORIA } from './conOtros';
-import { Contexto, type EnSalud, type HojaSalud, type LoDeEncima, type VistaSalud } from './contexto';
+import { alLlegar, Contexto, type EnSalud, type HojaSalud, type LoDeEncima, type VistaSalud } from './contexto';
 import Cuerpo from './Cuerpo';
 import { salud } from './datos';
 import { sinCambio } from './deshacer';
@@ -19,6 +20,7 @@ import HojaAnotar from './hojas/HojaAnotar';
 import HojaCita from './hojas/HojaCita';
 import HojaCompre from './hojas/HojaCompre';
 import HojaCorregir from './hojas/HojaCorregir';
+import HojaCronometro from './hojas/HojaCronometro';
 import HojaEmergencia from './hojas/HojaEmergencia';
 import HojaLlevar from './hojas/HojaLlevar';
 import HojaMedida from './hojas/HojaMedida';
@@ -29,24 +31,27 @@ import HojaSemana from './hojas/HojaSemana';
 import HojaSenti from './hojas/HojaSenti';
 import HojaZona from './hojas/HojaZona';
 import HojaZonas from './hojas/HojaZonas';
+import Info from './info/Info';
 import Medico from './Medico';
 import Medicion from './medicion/Medicion';
 import Medirme from './Medirme';
-import Moverme from './Moverme';
-import Dormir from './sueno/Dormir';
+import Registros from './Registros';
+import Sueno from './sueno/Sueno';
 import type { DatosSalud, Que } from './tipos';
 import Voy from './Voy';
 
 const SECCIONES = [
   { id: 'voy', texto: 'Cómo voy', icono: 'carrera' },
-  { id: 'mover', texto: 'Moverme', icono: 'corriendo' },
-  { id: 'dormir', texto: 'Dormir', icono: 'luna' },
+  { id: 'registros', texto: 'Registros', icono: 'libreta' },
+  { id: 'dormir', texto: 'Sueño', icono: 'luna' },
+  { id: 'info', texto: 'Info', icono: 'info' },
 ] as const;
-/** Lo que no está en la barra cuelga de Cómo voy. */
-const ADENTRO: Partial<Record<VistaSalud, string>> = { medico: 'Médico', medir: 'Medirme', cuerpo: 'Tu cuerpo' };
+type Seccion = (typeof SECCIONES)[number]['id'];
+/** Lo que no está en la barra: cómo se llama, y en cuál de la barra va. Se vuelve a donde se estaba. */
+const ADENTRO: Partial<Record<VistaSalud, { titulo: string; de: Seccion }>> = { medico: { titulo: 'Médico', de: 'voy' }, medir: { titulo: 'Pulso y fuerza', de: 'registros' }, cuerpo: { titulo: 'Tu cuerpo', de: 'registros' } };
 /** Al pasar de una a otra, el lado depende de este orden. */
-const ORDEN: VistaSalud[] = ['voy', 'medico', 'medir', 'cuerpo', 'mover', 'dormir'];
-const VISTAS: Record<VistaSalud, ComponentType> = { voy: Voy, mover: Moverme, dormir: Dormir, medir: Medirme, cuerpo: Cuerpo, medico: Medico };
+const ORDEN: VistaSalud[] = ['voy', 'medico', 'registros', 'medir', 'cuerpo', 'dormir', 'info'];
+const VISTAS: Record<Exclude<VistaSalud, 'info'>, ComponentType> = { voy: Voy, registros: Registros, dormir: Sueno, medir: Medirme, cuerpo: Cuerpo, medico: Medico };
 /** El fondo de Salud (porFuera.css). */
 const FONDO = { claro: '#EEF0F1', oscuro: '#121416' };
 
@@ -54,18 +59,22 @@ const FONDO = { claro: '#EEF0F1', oscuro: '#121416' };
 let pendiente: HojaSalud | undefined;
 
 export default function Salud({ vista: v, alCambiarVista, alSalir, alIrA, anotar }: PropsPantalla) {
-  const vista = v as VistaSalud;
+  // A anotar se llega derecho a Registros.
+  const vista = (anotar && v === 'voy' ? 'registros' : v) as VistaSalud;
   const hoy = useHoy();
   const datos = useCajon(salud);
   const guardar = useGuardar();
   const avisar = useAviso();
   useColorDeBarra(FONDO);
 
-  // Desde Inicio se llega a anotar o, si hay un cronómetro corriendo, a verlo.
+  // Desde Inicio se llega a escribir lo que se hizo o, si hay un cronómetro corriendo, a verlo.
   const [encima, setEncima] = useState<LoDeEncima | undefined>(() => (anotar && datos.marcha && !pendiente ? { que: 'marcha' } : undefined));
-  const [alLlegar] = useState<HojaSalud | undefined>(() => pendiente ?? (anotar && !datos.marcha ? { que: 'anotar' } : undefined));
+  const [traia] = useState<HojaSalud | undefined>(() => {
+    if (anotar && !datos.marcha && !pendiente) alLlegar.escribir = true;
+    return pendiente;
+  });
   const numero = useRef(0);
-  const [hojas, setHojas] = useState<{ n: number; hoja: HojaSalud }[]>(() => (alLlegar ? [{ n: 0, hoja: alLlegar }] : []));
+  const [hojas, setHojas] = useState<{ n: number; hoja: HojaSalud }[]>(() => (traia ? [{ n: 0, hoja: traia }] : []));
   const abrir = useCallback((hoja: HojaSalud) => setHojas((l) => [...l, { n: ++numero.current, hoja }]), []);
   const cerrar = (n: number) => setHojas((l) => l.filter((x) => x.n !== n));
   const tapar = useCallback((x?: LoDeEncima) => {
@@ -116,37 +125,60 @@ export default function Salud({ vista: v, alCambiarVista, alSalir, alIrA, anotar
   // Si se llegó derecho a una de adentro, como a Médico desde Almanaque, al volver se sale por donde se vino.
   const adentro = ADENTRO[vista];
   const derecho = useRef(!!adentro);
-  /** A Tu cuerpo se llega desde Cómo voy o desde Medirme. */
-  const deMedirme = useRef(false);
+  /** Desde dónde se abrió cada una de las de adentro. */
+  const desde = useRef<Partial<Record<VistaSalud, VistaSalud>>>({});
+  /** Los artículos de Info que se han ido abriendo: «atrás» los devuelve de a uno. */
+  const [leidos, setLeidos] = useState<readonly string[]>([]);
   const ir = useCallback(
-    (a: VistaSalud) => {
+    (a: VistaSalud, vuelve = false) => {
       derecho.current = false;
-      deMedirme.current = vista === 'medir' && a === 'cuerpo';
-      if (a !== vista) alCambiarVista(a, deMedirme.current ? 'medir' : undefined);
+      setLeidos([]);
+      if (a === vista) return;
+      if (!vuelve && ADENTRO[a]) desde.current[a] = vista;
+      alCambiarVista(a, ADENTRO[a] && desde.current[a]);
     },
     [vista, alCambiarVista],
   );
+  const leyendo = vista === 'info' && leidos.length > 0;
+  const cerrarArticulo = () => setLeidos(leidos.slice(0, -1));
+  useCapa(leyendo, 'pantalla', () => {
+    cerrarArticulo();
+    return leidos.length > 1;
+  });
+  const volver = () => {
+    if (leyendo) cerrarArticulo();
+    else if (adentro && !derecho.current) ir(desde.current[vista] ?? 'voy', true);
+    else alSalir();
+  };
+  const alAnotar = () => {
+    if (vista === 'dormir') return abrir({ que: 'noche' });
+    const campo = document.getElementById('rg-campo');
+    if (campo) return campo.focus();
+    alLlegar.escribir = true;
+    ir('registros');
+  };
   const enSalud = useMemo((): EnSalud => ({ datos, hoy, que, setQue, ir, irA: alIrA, abrir, tapar, dejar, cambiar, conOtro }), [datos, hoy, que, ir, alIrA, abrir, tapar, dejar, cambiar, conOtro]);
-  const Vista = VISTAS[vista] ?? Voy;
+  const Vista = vista === 'info' ? null : (VISTAS[vista] ?? Voy);
+  const titulo = leyendo ? 'Info' : (adentro?.titulo ?? 'Salud');
   return (
     <Contexto value={enSalud}>
       <header className="cabeza">
-        <button type="button" className="boton-icono" onClick={() => (adentro && !derecho.current ? ir(deMedirme.current ? 'medir' : 'voy') : alSalir())} aria-label="Volver">
+        <button type="button" className="boton-icono" onClick={volver} aria-label="Volver">
           <Icono nombre="atras" />
         </button>
-        <h1 key={adentro ?? 'Salud'} className="aparece">
-          {adentro ?? 'Salud'}
+        <h1 key={titulo} className="aparece">
+          {titulo}
         </h1>
-        {!adentro && (
+        {!adentro && !leyendo && (
           <button type="button" className="boton boton-suave boton-corto" onClick={() => ir('medico')}>
             Médico
           </button>
         )}
       </header>
       <Contenido key={vista} giro={giro}>
-        <Vista />
+        {Vista ? <Vista /> : <Info articulo={leidos.at(-1)} alAbrir={(id) => setLeidos([...leidos, id])} />}
       </Contenido>
-      <BarraAbajo etiqueta="Secciones de Salud" botones={SECCIONES} actual={adentro ? 'voy' : (vista as Exclude<VistaSalud, 'medico' | 'medir' | 'cuerpo'>)} alIr={ir} central={{ texto: 'Anotar', icono: 'mas', accion: () => abrir(vista === 'dormir' ? { que: 'noche', conMovi: true } : { que: 'anotar' }) }} />
+      <BarraAbajo etiqueta="Secciones de Salud" botones={SECCIONES} actual={adentro?.de ?? (vista as Seccion)} alIr={ir} central={{ texto: 'Anotar', icono: 'mas', accion: alAnotar }} />
       {encima?.que === 'marcha' && datos.marcha && <EnMarcha marcha={datos.marcha} />}
       {encima?.que === 'medicion' && <Medicion ids={encima.ids} />}
       {hojas.map(({ n, hoja: h }) => {
@@ -164,6 +196,7 @@ export default function Salud({ vista: v, alCambiarVista, alSalir, alIrA, anotar
         if (h.que === 'emergencia') return <HojaEmergencia key={n} {...h} alCerrar={alCerrar} />;
         if (h.que === 'sueno') return <HojaMetaSueno key={n} {...h} alCerrar={alCerrar} />;
         if (h.que === 'zona') return <HojaZona key={n} {...h} alCerrar={alCerrar} />;
+        if (h.que === 'cronometro') return <HojaCronometro key={n} alCerrar={alCerrar} />;
         if (h.que === 'zonas') return <HojaZonas key={n} alCerrar={alCerrar} />;
         return <HojaAnotar key={n} de={h} alCerrar={alCerrar} />;
       })}

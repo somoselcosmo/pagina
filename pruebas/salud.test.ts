@@ -28,7 +28,7 @@ describe('leer lo guardado', () => {
     for (const x of [undefined, null, 'x', [], {}]) expect(leerSalud(x).datos).toEqual(NADA);
     expect(sinNada(NADA)).toBe(true);
   });
-  it('si los guardó una versión más nueva, no los toca', () => expect(() => leerSalud({ version: 3 })).toThrow(DatosMasNuevos));
+  it('si los guardó una versión más nueva, no los toca', () => expect(() => leerSalud({ version: 4 })).toThrow(DatosMasNuevos));
   it('lo que no se entiende se cuenta, y lo demás se arregla', () => {
     const { datos: d, descartados } = leerSalud({
       version: 1,

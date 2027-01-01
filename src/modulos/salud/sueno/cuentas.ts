@@ -1,7 +1,7 @@
 /* Las cuentas del sueño. Una noche lleva la fecha del día en que se despertó, y sus horas van en minutos desde la medianoche de ese día: antes de las 12 son negativas. */
 import { diasEntre, fechaDe, isoDe, nombreDe, sumarDias } from '../../../base/fechas';
 import { hm } from '../../../base/formato';
-import { diaDe } from '../cuentas';
+import { diaDe, diaMes } from '../cuentas';
 import { NOCHE, type DatosSalud, type MetaDeSueno, type Noche } from '../tipos';
 
 export { deReloj, hora, horaCorta, las, lasEnPunto } from '../../dormir';
@@ -32,10 +32,10 @@ export function respuesta(ultimas: readonly Noche[], meta: number): [string, str
 }
 /** 'Cinco de siete noches' */
 export const lasBuenas = (l: readonly Noche[], meta: number) => `${NUMERO[cuantas(l, meta)]} de ${NUMERO[l.length].toLowerCase()} noches`;
-/** 'del miércoles al jueves' */
-export const entreDias = (ayer: string, fecha: string) => `Del ${diaDe(ayer)} al ${diaDe(fecha)}`;
-/** 'anoche', 'el martes': la noche se llama como el día en que empezó. */
-export const cualNoche = (f: string, hoy: string) => (f === hoy ? 'anoche' : `el ${nombreDe(sumarDias(f, -1))}`);
+/** 'Del miércoles al jueves' o, si fue hace más de una semana, con la fecha */
+export const entreDias = (ayer: string, fecha: string, hoy: string) => (diasEntre(fecha, hoy) < 7 ? `Del ${diaDe(ayer)} al ${diaDe(fecha)}` : `Del ${diaDe(ayer)} ${Number(ayer.slice(8))} al ${diaDe(fecha)} ${diaMes(fecha)}`);
+/** 'anoche', 'el martes', 'el martes 8 de diciembre': la noche se llama como el día en que empezó. */
+export const cualNoche = (f: string, hoy: string) => (f === hoy ? 'anoche' : `el ${nombreDe(sumarDias(f, -1))}${diasEntre(f, hoy) < 7 ? '' : ` ${diaMes(sumarDias(f, -1))}`}`);
 
 /** Las noches de esos días para atrás. */
 const entre = (l: readonly Noche[], hoy: string, de: number, a: number) => l.filter((n) => n.fecha <= sumarDias(hoy, -de) && n.fecha >= sumarDias(hoy, -a));

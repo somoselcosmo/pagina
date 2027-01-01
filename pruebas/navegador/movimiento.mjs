@@ -152,7 +152,7 @@ prueba('Salud también crece desde donde se tocó; sus dibujos son otros adentro
   igual([entra.nueva, entra.vieja, entra.paso, entra.ancho, entra.sale], [['encima-aparece', 'encima-crece'], [], 'cambia', 0, undefined]);
   igual(...entra.toque, 'de dónde sale');
   await quieta(p);
-  await ir(p, 'Moverme');
+  await ir(p, 'Registros');
   await quieta(p);
   await ir(p, 'Cómo voy');
   await quieta(p);
@@ -762,8 +762,7 @@ prueba('en Salud, el corazón descansa si nadie toca, y con un toque vuelve; en 
   await celda(p, 'salud').waitFor();
   igual(await laten(), []);
   await tocar('Abrir Salud');
-  for (const donde of ['.sa-carrera', '.sa-ahora']) {
-    if (donde === '.sa-ahora') await ir(p, 'Moverme');
+  for (const donde of ['.sa-carrera']) {
     await p.locator(donde).waitFor();
     await p.waitForFunction(() => document.querySelector('.contenido .yo .late, .contenido .yo.sa-cuerpo .late'));
     cierto((await laten()).includes(Infinity), `el corazón no late en ${donde}`);

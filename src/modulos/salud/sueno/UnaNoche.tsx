@@ -1,20 +1,19 @@
-/* Una noche para corregirla con el dedo: se corre la cabeza hasta la hora en que se durmió, o la punta de la cobija hasta la hora en que se despertó. */
-import { useMemo, useRef, useState, type KeyboardEvent } from 'react';
+/* Una noche para corregirla con el dedo: se corre una punta hasta la hora en que se durmió, o la otra hasta la hora en que se despertó. */
+import { useRef, useState, type KeyboardEvent } from 'react';
 import { useAncho } from '../Dibujo';
 import { useDeLado } from '../deLado';
-import { curva } from '../figura';
 import { dura, enPalabras, hm, hora, horaCorta } from './cuentas';
 import { NOCHE } from '../tipos';
 import type { LoDeNoche } from '../cambios';
-import { Acostado } from './LaNoche';
-import { cobija } from './noche';
 
 type Punta = 'dormi' | 'desperto';
 const [MIN, MAX] = NOCHE;
 /** De a 5 minutos. Se despierta en el día de esa noche: de las 12:00 a las 11:55. */
 const [PASO, TARDE, PISO, LADOS] = [5, 1435, 112, 24];
-/** Las puntas se agarran por arriba: así el dedo no tapa ni el cuerpo ni la cobija. */
+/** Las puntas se agarran por arriba: así el dedo no tapa la noche. */
 const MANGO = 24;
+/** Lo alta que es la noche. */
+const FRANJA = 34;
 /** Lo que se ve: once horas, o más si la noche fue más larga. */
 const vistaDe = ({ dormi, desperto }: Pick<LoDeNoche, Punta>): [number, number] => {
   const ancho = Math.max(690, desperto - dormi + 200);
@@ -62,21 +61,13 @@ export default function UnaNoche({ n, alCambiar }: { n: LoDeNoche; alCambiar: (n
     e.preventDefault();
     alCambiar(llevar(n, cual, n[cual] + d));
   };
-  const plan = useMemo(() => {
-    if (!w) return undefined;
-    const largo = dura(n) * k;
-    const alto = Math.min(74, largo / 1.14);
-    const c = cobija({ hasta: largo / alto, cuantas: 5 });
-    return { alto, tapa: `${curva(c.borde, alto, x(n.dormi), PISO)}Z`, lineas: c.lineas.map((l) => curva(l, alto, x(n.dormi), PISO)).join('') };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [w, n.dormi, n.desperto, k]);
   // El tiempo va en la mitad o, si no cabe, al lado donde haya campo.
   const [a, b] = [x(n.dormi), x(n.desperto)];
   const son = b - a > 136 ? ({ x: (a + b) / 2, textAnchor: 'middle' } as const) : b < w - 120 ? ({ x: b + 24, textAnchor: 'start' } as const) : ({ x: a - 24, textAnchor: 'end' } as const);
   const horas = Array.from({ length: Math.ceil((vista[1] - vista[0]) / 60) + 1 }, (_, i) => (Math.ceil(vista[0] / 60) + i) * 60).filter((m) => m <= vista[1]);
   return (
     <div className="so-una" ref={caja} style={{ height: PISO + 44 }} {...dedo}>
-      {plan && (
+      {w > 0 && (
         <svg width={w} height={PISO + 44} aria-hidden="true">
           <path className="piso" d={`M0 ${PISO + 0.5}H${w}${horas.map((m) => `M${x(m).toFixed(1)} ${PISO + 1}v${(m / 60) % 3 ? 5 : 10}`).join('')}`} />
           {horas
@@ -86,10 +77,7 @@ export default function UnaNoche({ n, alCambiar }: { n: LoDeNoche; alCambiar: (n
                 {horaCorta(m).replace(':00', '')}
               </text>
             ))}
-          <Acostado alto={plan.alto} x={x(n.dormi)} piso={PISO} lineas={6}>
-            <path className="so-tapa" d={plan.tapa} />
-            <path className="so-cobija" d={plan.lineas} />
-          </Acostado>
+          <rect className="no-franja" x={a} y={PISO - FRANJA} width={b - a} height={FRANJA} rx="8" />
           <text className="so-son" {...son} y={MANGO + 9}>
             {hm(dura(n))}
           </text>

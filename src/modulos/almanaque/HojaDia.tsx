@@ -9,7 +9,7 @@ import { enRojo, festivo, hojasQueQuedan, nombreDe, puente } from './calendario'
 import { useAlmanaque } from './contexto';
 import { alPie, laDeEncima, laDelDia, loQueSigue, porDetras } from './cuentas';
 import { Cuadrito, Luna, Torta } from './dibujos';
-import { luna } from './luna';
+import { luna } from '../luna';
 import { aLaHora, cadaCuanto, deDonde, elDia, laHora } from './textos';
 import type { Cosa } from './tipos';
 
