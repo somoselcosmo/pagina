@@ -130,6 +130,29 @@ prueba('de Dormir se va a ver el cielo de cada noche, y se vuelve', { ...enFecha
   igual(await p.getByRole('navigation', { name: 'Secciones de Salud' }).getByRole('button', { name: 'Dormir', exact: true }).getAttribute('aria-current'), 'page');
 });
 
+prueba('dormir se vuelve un hábito desde Dormir, y la meta es la misma en los dos', { ...enFecha(SABADO, '12:10'), salud: lleno, habitos: { version: 1, habitos: [], huecos: [] } }, async ({ p, tocar, aviso, sinHoja, boton }) => {
+  const suyos = async () => (await guardado(p, 'habitos')).habitos.map((h) => [h.nombre, h.solo]);
+  await tocar('Abrir Salud');
+  await ir(p, 'Dormir');
+  await tocar(/^Que dormir 7 horas sea un hábito/);
+  await aviso('Quedó en Hábitos: Dormir 7 horas');
+  igual(await suyos(), [['Dormir 7 horas', 'sueno']]);
+  await tocar('Deshacer');
+  await boton(/^Que dormir 7 horas sea un hábito/).waitFor();
+  igual(await suyos(), []);
+  await tocar(/^Que dormir 7 horas sea un hábito/);
+  await boton(/^Tu hábito: Dormir 7 horas/).waitFor();
+  await tocar('Cambiar la meta');
+  await dice(p.locator('.hoja .sa-bajo, .hoja p').filter({ hasText: 'Tu hábito' }).first(), 'Para adultos, lo recomendado son 7 horas o más. Tu hábito «Dormir 7 horas» cambia con esta meta.');
+  for (let i = 0; i < 4; i++) await p.locator('.hoja').getByRole('button', { name: /^Sumar/ }).tap();
+  await tocar('Guardar');
+  await sinHoja();
+  const { meta } = (await suyo(p)).sueno;
+  const [[nombre]] = await suyos();
+  cierto(meta > 420 && nombre !== 'Dormir 7 horas' && nombre.startsWith('Dormir '), `${meta} ${nombre}`);
+  await boton(new RegExp(`^Tu hábito: ${nombre}`)).waitFor();
+});
+
 prueba('desde la moneda se pasa de lo que me moví a lo que dormí', { ...enFecha(SABADO, '09:10'), salud: { ...lleno, noches: lleno.noches.slice(0, -1) } }, async ({ p, tocar, escoger, sinHoja }) => {
   await tocar('Abrir Salud');
   await ir(p, 'Dormir');

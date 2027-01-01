@@ -12,6 +12,7 @@ import { sinCambio } from './deshacer';
 import HojaHabito from './hojas/HojaHabito';
 import HojaHueco, { HojaCambiarHueco } from './hojas/HojaHueco';
 import HojaMes from './hojas/HojaMes';
+import HojaNoche from './hojas/HojaNoche';
 import { HojaCambiar, HojaSembrar } from './hojas/HojaSembrar';
 import Hoy from './Hoy';
 import Jardin from './Jardin';
@@ -99,6 +100,7 @@ export default function Habitos({ vista: v, alCambiarVista, alSalir, anotar }: P
         const alCerrar = () => cerrar(n);
         if (h.que === 'sembrar') return <HojaSembrar key={n} texto={h.texto} modo={h.modo} alCerrar={alCerrar} />;
         if (h.que === 'mes') return <HojaMes key={n} mes={h.mes} alCerrar={alCerrar} />;
+        if (h.que === 'noche') return <HojaNoche key={n} fecha={h.fecha} alCerrar={alCerrar} />;
         if (h.que === 'cambiar') return <HojaCambiar key={n} h={suyo(h.id)!} alCerrar={alCerrar} />;
         if (h.que === 'hueco') return <HojaHueco key={n} h={hueco(h.id)!} alCerrar={alCerrar} />;
         if (h.que === 'cambiarHueco') return <HojaCambiarHueco key={n} h={hueco(h.id)!} alCerrar={alCerrar} />;

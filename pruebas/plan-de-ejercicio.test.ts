@@ -8,7 +8,7 @@ import type { DatosAlimentacion } from '../src/modulos/alimentacion/tipos';
 import { nuevoHabito, pausar, quitarHabito, sembrar } from '../src/modulos/habitos/cambios';
 import { comparte } from '../src/modulos/habitos/comparte';
 import { planActual } from '../src/modulos/habitos/cuentas';
-import { planDeEjercicio, recibe } from '../src/modulos/habitos/deEjercicio';
+import { planDeEjercicio, deEjercicio as recibe } from '../src/modulos/habitos/deEjercicio';
 import { leerHabitos } from '../src/modulos/habitos/leer';
 import type { DatosHabitos } from '../src/modulos/habitos/tipos';
 import { diasDeEsta } from '../src/modulos/salud/cuentas';

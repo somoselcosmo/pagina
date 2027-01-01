@@ -1,14 +1,13 @@
 /* Las cuentas del sueño. Una noche lleva la fecha del día en que se despertó, y sus horas van en minutos desde la medianoche de ese día: antes de las 12 son negativas. */
-import { laHora } from '../../../base/cuando';
 import { diasEntre, fechaDe, isoDe, nombreDe, sumarDias } from '../../../base/fechas';
 import { hm } from '../../../base/formato';
 import { diaDe } from '../cuentas';
 import { NOCHE, type DatosSalud, type MetaDeSueno, type Noche } from '../tipos';
 
+export { deReloj, hora, horaCorta, las, lasEnPunto } from '../../dormir';
 export { hm };
 
 export const dura = (n: Pick<Noche, 'dormi' | 'desperto'>) => n.desperto - n.dormi;
-const p2 = (n: number) => String(n).padStart(2, '0');
 /** 420 → '7 horas', 435 → '7 h 15' */
 export const enHoras = (meta: number) => hm(meta).replace(/\u00a0h$/, ' horas');
 /** 445 → '7 horas y 25 minutos' */
@@ -18,20 +17,6 @@ export function enPalabras(min: number): string {
   return !h ? b : m ? `${a} y ${b}` : a;
 }
 const UN_DIA = 1440;
-const enElDia = (min: number) => ((min % UN_DIA) + UN_DIA) % UN_DIA;
-/** -75 → '22:45', como lo escribe el reloj del celular */
-export const deReloj = (min: number) => {
-  const m = enElDia(min);
-  return `${p2(Math.floor(m / 60))}:${p2(m % 60)}`;
-};
-/** -75 → '10:45 p. m.' */
-export const hora = (min: number) => laHora(deReloj(min));
-/** -75 → '10:45' */
-export const horaCorta = (min: number) => hora(min).split('\u00a0')[0];
-/** 'las 10:45', 'la 1:20' */
-export const las = (min: number) => `${horaCorta(min).startsWith('1:') ? 'la' : 'las'} ${horaCorta(min)}`;
-/** 'las 11', y si no es en punto, 'las 10:45' */
-export const lasEnPunto = (min: number) => las(min).replace(':00', '');
 
 export const promedio = (l: readonly number[]) => (l.length ? l.reduce((a, b) => a + b, 0) / l.length : 0);
 const NUMERO = ['Ninguna', 'Una', 'Dos', 'Tres', 'Cuatro', 'Cinco', 'Seis', 'Siete'];

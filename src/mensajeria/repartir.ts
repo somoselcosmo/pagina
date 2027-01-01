@@ -4,12 +4,14 @@
  */
 import { mayuscula as mayusculaDe } from '../base/fechas';
 import { limpiar } from '../base/formato';
+import { minutosDichos } from '../modulos/dormir';
 import { faltaDe, loAprendido } from './aprender';
 import { ME_SIENTO, POR_HACER, raices, trozo, trozosDe } from './cortar';
 import { con, cuentaAlgo, diaDeAntes, dice, enSingular, numeros, plano } from './frase';
 import { deAgua, deComer } from './lee/alimentacion';
 import { cuandoDice, delAlmanaque, yaSeHizo } from './lee/almanaque';
 import { delCielo } from './lee/animo';
+import { deDormida, seLevanto } from './lee/dormir';
 import { deEstanteria } from './lee/estanteria';
 import { COMIDA_DE, deAbono, deBanco, dePlata, enQueFue } from './lee/finanzas';
 import { CAYO, deHabitos } from './lee/habitos';
@@ -36,6 +38,7 @@ export function leer(x: Trozo, c: Contexto, fecha: string, antes: Trozo | null):
     va(loAprendido(x, c, fecha)) ??
     va(deBanco(x, c)) ??
     va(deAgua(x, fecha)) ??
+    va(deDormida(x, c, fecha)) ??
     va(con(`^(?:${ME_SIENTO})`).test(x.p) ? delCielo(x, fecha) : null) ??
     va(porHacer && dice(x.p, 'quiero (?:leer|ver)') ? deEstanteria(x, c, fecha) : null) ??
     (porHacer || esDespues ? (va(esDespues ? null : deMercado(x, c)) ?? va(delAlmanaque(x, c))) : null) ??
@@ -130,6 +133,14 @@ export function repartir(escrito: string, c: Contexto): { encargos: Encargo[]; s
         continue;
       }
     }
+    // «Dormí mal, solo 4 horas»: el rato es para Ánimo, y las horas, para Salud.
+    if (previo?.sale?.dato.que === 'cielo' && !sale && !punto && c.modulos.includes('salud')) {
+      const noche = deDormida(unir(previo.x, x), c, previo.sale.fecha);
+      if (noche) {
+        van.push({ x, sale: noche });
+        continue;
+      }
+    }
     // Después de un punto empieza otra cosa, a no ser que a la de antes le falte algo o sea la lista de compras.
     const cabe = !punto || soloPlata || !previo?.sale || !!faltaDe(previo.sale.dato) || previo.sale.dato.que === 'falta';
     if (previo && cabe && (soloPlata || (pegado && (!sale || (sale.a === previo.sale?.a && sale.dato.que === 'falta'))))) {
@@ -142,6 +153,16 @@ export function repartir(escrito: string, c: Contexto): { encargos: Encargo[]; s
       // Se queda con lo de antes, sin cambiarlo: «la luz, el agua y el gas».
       if (!sale && !punto && (previo.sale ? palabrasDe(x.t) <= 3 : !cuentaAlgo(previo.x.t, previo.x.p))) {
         van[van.length - 1] = { x: junto, sale: previo.sale };
+        continue;
+      }
+    }
+    // «Me acosté a las 11 y me levanté a las 6», «dormí 7 horas, me levanté a las 6»: es una sola noche.
+    const deNoche = sale?.dato.que === 'noche' || seLevanto(x.p);
+    if (previo && !punto && (previo.sale?.dato.que === 'noche' ? deNoche : sale?.dato.que === 'noche' && !previo.sale && seLevanto(previo.x.p) && minutosDichos(x.p))) {
+      const junto = unir(previo.x, x);
+      const noche = deDormida(junto, c, c.hoy);
+      if (noche) {
+        van[van.length - 1] = { x: junto, sale: { ...noche, fecha: previo.sale?.fecha ?? sale!.fecha, ...(!c.modulos.includes('salud') && { sinAgregar: true as const }) } };
         continue;
       }
     }

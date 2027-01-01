@@ -6,6 +6,8 @@ import { conPuntos, leerMonto } from '../base/formato';
 import { Ficha } from '../modulos/finanzas/categorias';
 import { abrirCalendario } from '../modulos/finanzas/piezas/EscogerFecha';
 import Icono from '../piezas/Icono';
+import { deDosHoras, deReloj } from '../modulos/dormir';
+import { aMinutos } from '../modulos/salud/sueno/cuentas';
 import type { Casilla } from './corregir';
 import { nombreDelPlato } from './entregar';
 import { platosComo } from './lee/alimentacion';
@@ -133,10 +135,10 @@ function Dia({ x, hoy, alCambiar }: Props<'dia'> & { hoy: string }) {
   return (
     <Corre dice={x.dice}>
       <button type="button" className="opcion" aria-pressed={x.valor === hoy} onClick={() => alCambiar(x.pon(hoy))}>
-        Hoy
+        {x.deNoche ? 'Anoche' : 'Hoy'}
       </button>
       <button type="button" className="opcion" aria-pressed={x.valor === cerca} onClick={() => alCambiar(x.pon(cerca))}>
-        {x.luego ? 'Mañana' : 'Ayer'}
+        {x.luego ? 'Mañana' : x.deNoche ? 'Antenoche' : 'Ayer'}
       </button>
       <label className={`opcion opcion-fecha${esOtro ? ' escogida' : ''}`}>
         <Icono nombre="calendario" tamano={18} />
@@ -151,6 +153,25 @@ function Dia({ x, hoy, alCambiar }: Props<'dia'> & { hoy: string }) {
         </label>
       )}
     </Corre>
+  );
+}
+
+/** Las dos horas de una noche. Si no puede ser una, se queda la que estaba. */
+function DeNoche({ x, alCambiar }: Props<'noche'>) {
+  const pon = (dormi: string, desperto: string) => {
+    const noche = deDosHoras(aMinutos(dormi), aMinutos(desperto));
+    if (noche) alCambiar(x.pon(noche.dormi, noche.desperto));
+  };
+  const [dormi, desperto] = [deReloj(x.dormi), deReloj(x.desperto)];
+  return (
+    <div className="mj-dos">
+      <Escribe dice="Me dormí">
+        <input type="time" value={dormi} onChange={(e) => e.target.value && pon(e.target.value, desperto)} />
+      </Escribe>
+      <Escribe dice="Me desperté">
+        <input type="time" value={desperto} onChange={(e) => e.target.value && pon(dormi, e.target.value)} />
+      </Escribe>
+    </div>
   );
 }
 
@@ -222,6 +243,8 @@ export default function UnaCasilla({ x, hoy, alCambiar }: { x: Casilla; hoy: str
       return <MasMenos dice={x.dice} valor={x.lee(x.valor)} menos={x.valor > x.de ? () => alCambiar(x.pon(x.valor - 1)) : undefined} mas={x.valor < x.a ? () => alCambiar(x.pon(x.valor + 1)) : undefined} />;
     case 'dia':
       return <Dia x={x} hoy={hoy} alCambiar={alCambiar} />;
+    case 'noche':
+      return <DeNoche x={x} alCambiar={alCambiar} />;
     case 'platos':
       return <Platos x={x} alCambiar={alCambiar} />;
     case 'cosas':

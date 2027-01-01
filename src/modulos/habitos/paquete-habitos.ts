@@ -5,8 +5,12 @@ import './estilos/hojas.css';
 import './estilos/jardin.css';
 import './estilos/huecos.css';
 import './estilos/movimiento.css';
+import { verCartelera } from '../cartelera';
+import { porMarcar as loQueFalta } from './cuentas';
+import type { DatosHabitos } from './tipos';
+import { yaNoAlcanza } from './vistos';
 
 export { default as Pantalla } from './Habitos';
 export { default as Celda } from './CeldaHabitos';
 export { default as Marcas } from './Marcas';
-export { porMarcar } from './cuentas';
+export const porMarcar = (d: DatosHabitos, hoy: string) => loQueFalta(d, hoy, yaNoAlcanza(d, verCartelera('noches'), hoy));

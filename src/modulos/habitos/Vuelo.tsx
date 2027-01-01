@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type RefObject } from 'react';
 import { createPortal } from 'react-dom';
+import { hoyISO } from '../../base/fechas';
 import { nuevoId } from '../../base/formato';
 import { sinMovimiento } from '../../base/movimiento';
 import { useAviso, useGuardar, vibrar } from '../../piezas/avisos';
@@ -7,12 +8,14 @@ import Flor, { type CualFlor } from '../dibujos/Flor';
 import type { ControlMatera } from '../dibujos/Matera';
 import { tocar } from './cambios';
 import type { Cambiar } from './contexto';
-import { noSeDevuelve, type DelDia } from './cuentas';
+import { noSeDevuelve, planActual, type DelDia } from './cuentas';
+import { alcanza } from '../dormir';
 import { elDe } from '../ejercicio';
-import { conMinutos, useAnotar, useJuntos } from './enLosDos';
+import { conMinutos, useAnotar, useJuntos, useNocheDe } from './enLosDos';
 import HojaCuanto from './hojas/HojaCuanto';
+import HojaNoche from './hojas/HojaNoche';
 import type { Habito } from './tipos';
-import { SE_CORRIGE } from './textos';
+import { comoFue, SE_CORRIGE } from './textos';
 
 const VUELA_MS = 520;
 const LADO = 44;
@@ -70,6 +73,9 @@ export function useMarcar(fecha: string, cambiar: Cambiar, sitio: RefObject<HTML
   const [viajes, setViajes] = useState<Viaje[]>([]);
   /** El ejercicio del que se está diciendo cuánto duró */
   const [cuanto, setCuanto] = useState<Habito | null>(null);
+  /** El de dormir al que le falta la noche: se anota aquí mismo, y queda en Salud */
+  const [deNoche, setDeNoche] = useState<Habito | null>(null);
+  const noche = useNocheDe()(fecha);
   const guardar = useGuardar();
   const [sonrie, setSonrie] = useState(0);
   useEffect(() => {
@@ -83,6 +89,8 @@ export function useMarcar(fecha: string, cambiar: Cambiar, sitio: RefObject<HTML
   }, [control]);
 
   const marcar = ({ h, lleva, meta }: DelDia, boton: HTMLElement) => {
+    // El de dormir se marca con la noche: si ya está anotada, no hay más que decir.
+    if (h.solo === 'sueno' && noche !== undefined && !h.hechos[fecha]) return noche ? avisar({ texto: `${comoFue(h, noche, fecha === hoyISO() ? 'Anoche' : 'Esa noche')}. ${SE_CORRIGE.sueno.hoy}` }) : setDeNoche(h);
     if (h.solo && noSeDevuelve(h, fecha, juntos(h))) return avisar({ texto: SE_CORRIGE[h.solo].hoy });
     anotar(h, fecha, (d) => tocar(d, h.id, fecha));
     vibrar();
@@ -100,6 +108,7 @@ export function useMarcar(fecha: string, cambiar: Cambiar, sitio: RefObject<HTML
       {viajes.map((v) => (
         <UnVuelo key={v.id} viaje={v} alCaer={caer} alAcabar={() => setViajes((l) => l.filter((x) => x.id !== v.id))} />
       ))}
+      {deNoche && <HojaNoche fecha={fecha} alAnotar={(n) => alcanza(n, planActual(deNoche).pide!) && caer()} alCerrar={() => setDeNoche(null)} />}
       {cuanto && (
         <HojaCuanto
           h={cuanto}

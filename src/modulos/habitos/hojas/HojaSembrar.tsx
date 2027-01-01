@@ -6,10 +6,12 @@ import Hoja from '../../../piezas/Hoja';
 import Icono from '../../../piezas/Icono';
 import Pie from '../../../piezas/Pie';
 import Segmento from '../../../piezas/Segmento';
+import { useCartelera } from '../../cartelera';
 import Flor, { type CualFlor } from '../../dibujos/Flor';
 import { cambiarHabito, dejar, nuevoHabito, nuevoHueco, quitarHabito, sembrar, type LoSuyo } from '../cambios';
 import { useHabitos, useSolos } from '../contexto';
 import { planActual, RATOS } from '../cuentas';
+import { conSuMeta, metaQueCambia } from '../enLosDos';
 import { entender } from '../entender';
 import { floresLibres } from '../flores';
 import { Propuestas } from '../Hoy';
@@ -38,8 +40,9 @@ export function HojaSembrar({ texto: yaDice = '', modo: empieza = 'sembrar', alC
   const [dibujos, setDibujos] = useState(false);
   const campo = useRef<HTMLInputElement>(null);
   const dicho = entender(texto);
-  // El agua y el ejercicio quedan listos aunque el otro módulo todavía no esté: si se agrega después, ya se marcan allá.
-  const suyo: LoSuyo | null = dicho && { ...dicho, ...flores[0], ...escogido, solo: escogido.solo ?? (dicho.solo !== 'gastos' || solos.includes('gastos') ? dicho.solo : '') };
+  // El agua, el ejercicio y el sueño quedan listos aunque el otro módulo todavía no esté: si se agrega después, ya se marcan allá.
+  // El de dormir se marca al anotar la noche, por la mañana.
+  const suyo: LoSuyo | null = dicho && { ...dicho, ...flores[0], ...(dicho.solo === 'sueno' && solos.includes('sueno') && { rato: 'manana' }), ...escogido, solo: escogido.solo ?? (dicho.solo !== 'gastos' || solos.includes('gastos') ? dicho.solo : '') };
   const paraDejar = modo === 'dejar';
   const [tapa, setTapa] = useState<Hueco['tapa']>(null);
   const dejando = activos(datos.huecos);
@@ -54,6 +57,7 @@ export function HojaSembrar({ texto: yaDice = '', modo: empieza = 'sembrar', alC
     if (guardando.current) return;
     guardando.current = true;
     if (!(await cambiar((d) => (paraDejar ? dejar(d, nuevoHueco({ nombre: hueco, tapa: enLimpio(tapa) }, hoy)) : sembrar(d, nuevoHabito(suyo, hoy)))))) return void (guardando.current = false);
+    if (!paraDejar) await conSuMeta(suyo).catch(console.error);
     vibrar();
     ir('hoy');
     alCerrar();
@@ -173,7 +177,9 @@ export function HojaCambiar({ h, alCerrar }: { h: Habito; alCerrar: () => void }
   const podria = h.solo || entender(suyo.nombre)?.solo || '';
   const guardar = async () => {
     const nombre = limpiar(suyo.nombre) || h.nombre;
-    if (await cambiar((d) => cambiarHabito(d, h.id, { ...suyo, nombre }, hoy))) alCerrar();
+    if (!(await cambiar((d) => cambiarHabito(d, h.id, { ...suyo, nombre }, hoy)))) return;
+    await conSuMeta({ ...suyo, nombre }).catch(console.error);
+    alCerrar();
   };
   return (
     <Hoja
@@ -213,7 +219,7 @@ function AsiQueda({ suyo, abierto, alTocar }: { suyo: LoSuyo; abierto: boolean; 
       <span className="fila-texto">
         <span className="fila-titulo">{suyo.nombre}</span>
         <span className="fila-nota">
-          {cuando(suyo, suyo.rato)}
+          {cuando(suyo, suyo.rato, suyo.solo)}
           {suyo.meta > 1 && `, ${deCuantas(suyo, suyo.meta)}`}
         </span>
       </span>
@@ -253,9 +259,10 @@ function Escoger({ suyo, alCambiar, flores, sePuedeSolo, arriba }: PropsEscoger)
     </button>
   );
   const vasos = esDeVasos(suyo);
-  const unir = sePuedeSolo && deUnirlo(sePuedeSolo, suyo.nombre);
-  /** El ejercicio de un día se marca una sola vez, aquí o en Salud. */
-  const unaSola = sePuedeSolo === 'ejercicio' && suyo.solo === 'ejercicio';
+  const deAlla = useCartelera('metaDeSueno');
+  const unir = sePuedeSolo && deUnirlo(sePuedeSolo, suyo.nombre, deAlla?.[0] && { meta: deAlla[0], cambia: metaQueCambia(suyo, deAlla) });
+  /** El ejercicio de un día, o la noche, se marca una sola vez, aquí o en Salud. */
+  const unaSola = (sePuedeSolo === 'ejercicio' || sePuedeSolo === 'sueno') && suyo.solo === sePuedeSolo;
   return (
     <>
       {arriba}
@@ -269,7 +276,7 @@ function Escoger({ suyo, alCambiar, flores, sePuedeSolo, arriba }: PropsEscoger)
             type="checkbox"
             role="switch"
             checked={suyo.solo !== ''}
-            onChange={(e) => alCambiar({ solo: e.target.checked ? sePuedeSolo : '', ...(sePuedeSolo === 'ejercicio' && { meta: 1 }) })}
+            onChange={(e) => alCambiar({ solo: e.target.checked ? sePuedeSolo : '', ...(sePuedeSolo !== 'agua' && sePuedeSolo !== 'gastos' && { meta: 1 }) })}
           />
         </label>
       )}

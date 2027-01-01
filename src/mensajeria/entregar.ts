@@ -1,7 +1,7 @@
 /* Cómo se dice cada encargo antes de repartirlo, y cómo queda en su módulo. Cada uno se anota igual que si se hubiera escrito allá. */
 import { elDia as elDiaLargo, laHora } from '../base/cuando';
 import { mayuscula, mesCorto, mesDe, nombreDe, sumarMeses } from '../base/fechas';
-import { conPuntos, cuantos, dinero, enLista, nuevoId } from '../base/formato';
+import { conPuntos, cuantos, dinero, enLista, hm, nuevoId } from '../base/formato';
 import type { DatosAlimentacion } from '../modulos/alimentacion/tipos';
 import { ALIMENTOS } from '../modulos/alimentacion/avocado/datos/alimentos';
 import { MAXIMO_DIA_ML, VASO_ML } from '../modulos/alimentacion/avocado/lib/agua';
@@ -11,6 +11,7 @@ import { marcar as marcarCielo, escribir } from '../modulos/animo/cambios';
 import { conMas } from '../modulos/animo/delDiario';
 import { CLIMAS } from '../modulos/animo/climas';
 import { ponerTarea, ponerVez } from '../modulos/casa/cambios';
+import { alcanza, horaCorta, loQuePide } from '../modulos/dormir';
 import { empezar, mover, ponerCosa, terminar } from '../modulos/estanteria/cambios';
 import { cosaDe, enBlanco, otraTapa } from '../modulos/estanteria/nueva';
 import { abonar, aportar, ponerDeuda, ponerMovimiento } from '../modulos/finanzas/cambios';
@@ -19,8 +20,9 @@ import type { NombreDibujo } from '../modulos/finanzas/piezas/Dibujo';
 import type { DatosFinanzas } from '../modulos/finanzas/tipos';
 import { caer, marcar as marcarHabito } from '../modulos/habitos/cambios';
 import { agregar, marcar as echarALaBolsa } from '../modulos/mercado/cambios';
-import { anotar as anotarMov, medir, medirZona, ponerCita, sentir, tomar } from '../modulos/salud/cambios';
+import { anotar as anotarMov, medir, medirZona, ponerCita, ponerNoche, sentir, tomar } from '../modulos/salud/cambios';
 import { comoSuele, QUE } from '../modulos/salud/ques';
+import { cualNoche, limiteDe } from '../modulos/salud/sueno/cuentas';
 import type { Contexto, Sale } from './tipos';
 
 export interface Queda {
@@ -94,6 +96,12 @@ export function comoQueda(e: Sale, c: Contexto): Queda {
     case 'mover': {
       const habito = c.habitos.habitos.find((h) => !h.hasta && h.solo === 'ejercicio');
       return { icono: 'corriendo', titulo: `${QUE[x.cual].hizo}${x.min ? ` ${cuantoTiempo(x.min)}` : ''}`, detalle: unidos(habito && x.cual === 'caminar' && x.min > 0 ? 'Y cumple tu hábito' : 'Suma a tu semana', antes), corto: cuantoTiempo(x.min).replace(/ minutos?$/, ' min') };
+    }
+    case 'noche': {
+      const min = x.desperto - x.dormi;
+      const cumple = c.habitos.habitos.some((h) => !h.hasta && h.solo === 'sueno' && alcanza({ min, dormi: x.dormi }, loQuePide(h.nombre, { min: c.salud.sueno.meta, antes: limiteDe(c.salud.sueno) })));
+      const cual = e.fecha === c.hoy ? 'Anoche' : mayuscula(cualNoche(e.fecha, c.hoy));
+      return { icono: 'luna', titulo: `Dormiste ${hm(min)}`, detalle: unidos(`${cual}, de ${horaCorta(x.dormi)} a ${horaCorta(x.desperto)}`, cumple ? 'y cumple tu hábito' : c.salud.noches.some((n) => n.fecha === e.fecha) && 'en vez de la que ya estaba'), corto: hm(min) };
     }
     case 'senti':
       return { icono: 'salud', titulo: x.texto, detalle: unidos('Para contarle al médico', antes), corto: 'Anotado' };
@@ -179,6 +187,8 @@ export function entregar(e: Sale, c: Contexto): Partial<Contexto> {
       return { alimentacion: { ...al, permisoPeso: al.permisoPeso || ahora, pesos: { ...al.pesos, [fecha]: x.kg } } };
     case 'mover':
       return { salud: anotarMov(c.salud, { fecha, que: x.cual, min: x.min, como: comoSuele(x.cual) }) };
+    case 'noche':
+      return { salud: ponerNoche(c.salud, { ...c.salud.noches.find((n) => n.fecha === fecha), fecha, dormi: x.dormi, desperto: x.desperto }) };
     case 'senti':
       return { salud: sentir(c.salud, { fecha, que: x.texto }) };
     case 'medida':

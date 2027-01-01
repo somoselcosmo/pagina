@@ -9,8 +9,8 @@ import Flor, { Petalos } from '../../dibujos/Flor';
 import { marcar, pausar, sumar } from '../cambios';
 import { useHabitos } from '../contexto';
 import { cuantoLleva, cumplido, diaDeLaSemana, estadoEn, planActual, noSeDevuelve, noSeDevuelveElDia, planEn, rachaDe } from '../cuentas';
-import { useAnotar, useJuntos } from '../enLosDos';
-import { cuando, deCuantas, LETRAS, SE_CORRIGE } from '../textos';
+import { useAnotar, useJuntos, useNocheDe } from '../enLosDos';
+import { comoFue, cuando, deCuantas, LETRAS, SE_CORRIGE } from '../textos';
 import type { Habito } from '../tipos';
 
 /** Cómo va un hábito: su racha y el mes, día por día. Se toca un día para corregirlo. */
@@ -30,7 +30,11 @@ export default function HojaHabito({ h, alCerrar }: { h: Habito; alCerrar: () =>
     anotar(h, hoy, (d) => sumar(d, h.id, hoy, cuanto));
     vibrar();
   };
+  /** El de dormir se marca con la noche, que queda en Salud. */
+  const noche = useNocheDe()(hoy);
+  const conNoche = h.solo === 'sueno' && noche !== undefined && !h.hechos[hoy];
   const alternar = () => {
+    if (conNoche) return abrir({ que: 'noche', fecha: hoy });
     anotar(h, hoy, (d) => marcar(d, h.id, hoy, hecho ? 0 : 1));
     vibrar();
   };
@@ -44,7 +48,7 @@ export default function HojaHabito({ h, alCerrar }: { h: Habito; alCerrar: () =>
           <Flor forma={h.forma} color={h.color} />
           <div>
             <h2>{h.nombre}</h2>
-            <p className="suave">{cuando(plan, h.rato)}</p>
+            <p className="suave">{cuando(plan, h.rato, h.solo)}</p>
           </div>
         </div>
       }
@@ -67,9 +71,9 @@ export default function HojaHabito({ h, alCerrar }: { h: Habito; alCerrar: () =>
               </button>
             </div>
           ) : (
-            <button type="button" className={`boton${hecho ? ' boton-suave h-ya' : ''}`} aria-pressed={hecho} disabled={noSeDevuelve(h, hoy, juntos)} onClick={alternar}>
+            <button type="button" className={`boton${hecho ? ' boton-suave h-ya' : ''}`} aria-pressed={hecho} disabled={conNoche ? !!noche : noSeDevuelve(h, hoy, juntos)} onClick={alternar}>
               {hecho && <Icono nombre="listo" tamano={22} grosor={2.8} />}
-              {hecho ? 'Hecho hoy' : 'Ya lo hice hoy'}
+              {conNoche ? (noche ? comoFue(h, noche, 'Anoche') : 'Anotar la noche') : hecho ? 'Hecho hoy' : 'Ya lo hice hoy'}
             </button>
           )}
           <div className="h-dos">
@@ -146,7 +150,8 @@ function LaRacha({ h }: { h: Habito }) {
 }
 
 function ElMes({ h }: { h: Habito }) {
-  const { hoy, cambiar } = useHabitos();
+  const { hoy, abrir, cambiar } = useHabitos();
+  const nocheDe = useNocheDe();
   const avisar = useAviso();
   const anotar = useAnotar(cambiar);
   const juntos = useJuntos()(h);
@@ -156,6 +161,8 @@ function ElMes({ h }: { h: Habito }) {
   const dias = Array.from({ length: diasDelMes(mes) }, (_, i) => `${mes}-${String(i + 1).padStart(2, '0')}`);
   const hechos = dias.filter((f) => f <= hoy && cumplido(h, f)).length;
   const tocarDia = (f: string) => {
+    const noche = h.solo === 'sueno' && !h.hechos[f] ? nocheDe(f) : undefined;
+    if (noche !== undefined) return noche ? avisar({ texto: `${comoFue(h, noche, f === hoy ? 'Anoche' : 'Esa noche')}. ${SE_CORRIGE.sueno.hoy}` }) : abrir({ que: 'noche', fecha: f });
     if (h.solo && noSeDevuelveElDia(h, f, juntos)) return avisar({ texto: SE_CORRIGE[h.solo].eseDia });
     const si = !cumplido(h, f);
     anotar(h, f, (d) => marcar(d, h.id, f, si ? (planEn(h, f) ?? h.planes[0]).meta : 0));

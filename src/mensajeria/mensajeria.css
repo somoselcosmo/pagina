@@ -539,6 +539,16 @@
   resize: none;
 }
 
+.mj-dos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.mj-dos > .mj-escribe {
+  flex: 1 1 210px;
+}
+
 .mj-numero {
   display: flex;
   flex-wrap: wrap;

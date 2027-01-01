@@ -6,15 +6,18 @@ import { useDeNoche } from '../../base/useHoy';
 import Cifra from '../../piezas/Cifra';
 import Icono, { type NombreIcono } from '../../piezas/Icono';
 import Matera from '../dibujos/Matera';
+import { useCartelera } from '../cartelera';
 import { useHabitos, useSinEncoger, useSolos } from './contexto';
 import { delDia, diaDeLaSemana, enLaSemana, materaDelMes, RATOS, todoListo, type DelDia, type UnDia } from './cuentas';
 import { materaDe, materaPasada, pinturaDe } from './flores';
+import { useNocheDe } from './enLosDos';
 import { abiertosEl, activos, grietasDe, grietasDelMes, losDelDia } from './losHuecos';
 import { Invitacion, LoQueDejo, SeRiega } from './Huecos';
 import Redondel from './Redondel';
 import { sugerencias } from './sugerencias';
 import { algunos, DIAS, LETRAS, notaDe } from './textos';
 import type { Rato } from './tipos';
+import { yaNoAlcanza } from './vistos';
 import { useMarcar } from './Vuelo';
 
 type Grupo = Rato | 'descansan';
@@ -121,9 +124,11 @@ const delRato = (dia: UnDia, rato: Rato): UnDia => {
 
 /** Lo primero que se lee: cuánto va y qué falta. */
 function ComoVa({ dia, fecha, noche }: { dia: UnDia; fecha: string; noche: boolean }) {
-  const { hoy } = useHabitos();
+  const { datos, hoy } = useHabitos();
   const esHoy = fecha === hoy;
-  const faltan = dia.filas.filter((x) => x.estado === 'falta').map((x) => x.h.nombre);
+  /** El de dormir, si la noche ya pasó y no alcanzó: hoy no hay cómo cumplirlo, y no se cobra. */
+  const yaNo = yaNoAlcanza(datos, useCartelera('noches'), fecha);
+  const faltan = dia.filas.filter((x) => x.estado === 'falta' && !(esHoy && yaNo.has(x.h.id))).map((x) => x.h.nombre);
   const pueden = dia.filas.filter((x) => x.estado === 'puede').map((x) => x.h.nombre);
   const cual = fecha === sumarDias(hoy, -1) ? 'Ayer' : `El ${DIAS[diaDeLaSemana(fecha)]}`;
   if (todoListo(dia) && esHoy) {
@@ -146,7 +151,7 @@ function ComoVa({ dia, fecha, noche }: { dia: UnDia; fecha: string; noche: boole
     <>
       <p className="suave">{esHoy ? 'Hoy llevas' : `${cual} hiciste`}</p>
       <Cifra key={fecha} valor={dia.hechos} escribir={String} unidad={`de ${dia.total}`} tope="2.375rem" />
-      <p className="suave">{faltan.length ? `${esHoy ? (faltan.length === 1 ? 'Falta' : 'Faltan') : faltan.length === 1 ? 'Faltó' : 'Faltaron'} ${algunos(faltan)}.` : '¡Todo listo!'}</p>
+      <p className="suave">{faltan.length ? `${esHoy ? (faltan.length === 1 ? 'Falta' : 'Faltan') : faltan.length === 1 ? 'Faltó' : 'Faltaron'} ${algunos(faltan)}.` : esHoy && dia.hechos < dia.total ? 'Anoche dormiste menos. Lo demás está listo.' : '¡Todo listo!'}</p>
     </>
   );
 }
@@ -257,7 +262,7 @@ function Renglon({ fila, fecha, alTocar }: { fila: DelDia; fecha: string; alToca
   const { hoy, abrir, recien } = useHabitos();
   const { h, estado, lleva, meta } = fila;
   const hecho = estado === 'hecho';
-  const nota = notaDe(fila, hoy, fecha === hoy, enLaSemana(h, fecha));
+  const nota = notaDe(fila, hoy, fecha === hoy, enLaSemana(h, fecha), useNocheDe()(fecha));
   const texto = (
     <>
       <Redondel h={h} hecho={hecho} lleva={lleva} meta={meta} />
@@ -302,7 +307,7 @@ function Primero() {
 }
 
 export function Propuestas({ datos, cuantas, alEscoger }: { datos: Parameters<typeof sugerencias>[0]; cuantas: number; alEscoger: (texto: string) => void }) {
-  const l = sugerencias(datos, useSolos(), cuantas);
+  const l = sugerencias(datos, useSolos(), cuantas, useCartelera('metaDeSueno')?.[0]?.min);
   if (!l.length) return null;
   return (
     <div className="opciones" role="group" aria-label="Para empezar">

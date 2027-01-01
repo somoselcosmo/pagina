@@ -1,7 +1,8 @@
 import { useCallback } from 'react';
 import { hoyISO } from '../../base/fechas';
 import { useGuardar } from '../../piezas/avisos';
-import { verCartelera } from '../cartelera';
+import { useCartelera, verCartelera, type Colgado } from '../cartelera';
+import { deDormir } from '../dormir';
 import { encargar, hayQuien, useHayQuien } from '../encargos';
 import { quedoAlla } from './cambios';
 import type { Cambiar } from './contexto';
@@ -12,8 +13,8 @@ import type { DatosHabitos, Habito, Solo } from './tipos';
 import { conLoVisto, idAlla } from './vistos';
 
 /*
- * Lo que se marca aquí o en otro módulo, y es una sola cuenta: la del otro. El agua es la de Alimentación, y el ejercicio,
- * el de Salud. Lo que se toca en Hábitos se le encarga a él. Si no está agregado, o en un día de antes de sembrarlo, se
+ * Lo que se marca aquí o en otro módulo, y es una sola cuenta: la del otro. El agua es la de Alimentación, y el ejercicio
+ * y las noches, los de Salud. Lo que se toca en Hábitos se le encarga a él. Si no está agregado, o en un día de antes de sembrarlo, se
  * guarda aquí como lo de cualquier hábito.
  */
 
@@ -26,7 +27,7 @@ let cola: Promise<unknown> = Promise.resolve();
 
 export function anotarAlla(id: string, fecha: string, hacer: (d: DatosHabitos) => DatosHabitos): Promise<unknown> {
   const este = cola.then(() => {
-    const ahora = conLoVisto(habitos.valor(), { agua: verCartelera('agua'), ejercicio: verCartelera('ejercicio'), movimientos: null }, hoyISO());
+    const ahora = conLoVisto(habitos.valor(), { agua: verCartelera('agua'), ejercicio: verCartelera('ejercicio') }, hoyISO());
     const veces = hacer(ahora).habitos.find((h) => h.id === id)?.hechos[fecha] ?? 0;
     const h = ahora.habitos.find((x) => x.id === id);
     if (h?.solo !== 'ejercicio') return encargar(habitos, (d) => quedoAlla(d, id, fecha, veces), 'agua', { id: fecha, fecha, vasos: veces });
@@ -44,6 +45,31 @@ export function conMinutos(h: Habito, fecha: string, min: number): Promise<unkno
   const este = cola.then(() => encargar(habitos, (d) => d, 'ejercicio', { id: idAlla(h.id, fecha), fecha, que: elDe(h.nombre).que, min, hecho: true }));
   cola = este.catch(() => {});
   return este;
+}
+
+// ---------- El de dormir ----------
+
+/** Una noche: queda en Salud, y de ahí se marca el hábito. Devuelve cómo deshacerla. */
+export async function anotarNoche(fecha: string, { dormi, desperto }: { dormi: number; desperto: number }): Promise<() => Promise<void>> {
+  const alReves = await encargar(habitos, (d) => d, 'noche', { id: fecha, fecha, dormi, desperto });
+  return () => alReves((d) => d);
+}
+/** Cuánto quiere dormir es una sola meta: si el nombre dice otras horas, Salud queda con esas. */
+export async function conSuMeta({ nombre, solo }: Pick<Habito, 'nombre' | 'solo'>): Promise<void> {
+  const min = metaQueCambia({ nombre, solo }, verCartelera('metaDeSueno'));
+  if (min) await encargar(habitos, (d) => d, 'metaDeSueno', { id: 'meta', min });
+}
+/** Las horas con las que quedaría la meta de Salud. 0 si se queda como está. */
+export function metaQueCambia({ nombre, solo }: Pick<Habito, 'nombre' | 'solo'>, meta: Colgado<'metaDeSueno'>): number {
+  const suyo = solo === 'sueno' ? deDormir(nombre) : null;
+  return suyo?.que === 'horas' && suyo.min && meta?.[0] && meta[0].min !== suyo.min ? suyo.min : 0;
+}
+
+export type LaNoche = NonNullable<Colgado<'noches'>>[number];
+/** La noche de un día, para los hábitos de dormir. null: no está anotada. undefined: no hay quien la lleve, y se marcan a mano. */
+export function useNocheDe(): (fecha: string) => LaNoche | null | undefined {
+  const [hay, noches] = [useHayQuien('noche'), useCartelera('noches')];
+  return (fecha) => (hay && noches ? (noches.find((n) => n.fecha === fecha) ?? null) : undefined);
 }
 
 /** Para marcar un hábito desde una pantalla. `hacer` es el cambio, como si todo se guardara aquí. */

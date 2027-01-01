@@ -36,6 +36,8 @@ export interface Asuntos {
   vasos: Cosa<{ desde: string; hasta: string; meta: number }>;
   /** Cuántos días por semana piensa hacer ejercicio, y con cuántos hábitos. Sin decir cuáles. Vacío si no se propuso */
   planDeEjercicio: Cosa<{ dias: number; habitos: number }>;
+  /** Los hábitos de dormir. Lo que piden sale de su nombre (dormir.ts). `unido`: se marca solo con las noches que se anotan */
+  habitosDeSueno: Cosa<{ nombre: string; unido: boolean }>;
 
   // Los que siguen son datos de salud: el módulo que los mire lo dice en su ficha, en `guarda`.
   /** Lo que se comió */
@@ -52,10 +54,10 @@ export interface Asuntos {
   ejercicio: Cosa<{ fecha: string; que: Ejercicio; min: number; deHabito: boolean }>;
   /** En las cuatro semanas completas de antes, cuántos días se movió. Las que no se saben no salen: no anotar no es lo mismo que no moverse */
   movidos: Cosa<{ semana: string; dias: number }>;
-  /** Cuánto se durmió cada noche, en minutos. La fecha es la del día en que se despertó */
-  noches: Cosa<{ fecha: string; min: number }>;
-  /** Cuánto quiere dormir, en minutos */
-  metaDeSueno: Cosa<{ min: number }>;
+  /** Cada noche: cuánto durmió y a qué hora se durmió, en minutos. La fecha es la del día en que se despertó, y `dormi` se cuenta desde la medianoche de ese día: las 11 de la noche son -60 */
+  noches: Cosa<{ fecha: string; min: number; dormi: number }>;
+  /** Cuánto quiere dormir, y antes de qué hora tendría que dormirse para eso. `antes`, como `dormi` */
+  metaDeSueno: Cosa<{ min: number; antes: number }>;
   /** Lo que da la meta de comida según los días de ejercicio por semana, de `desde` a `hasta`. `es`, la que tiene ahora; `vista`, el día en que contestó si la cambiaba, o ''. Si la puso a mano, no hay */
   metasDeComida: Cosa<{ desde: number; hasta: number; kcal: number; es: boolean; vista: string }>;
 
@@ -88,6 +90,12 @@ export interface Encargos {
   agua: Cosa<{ fecha: string; vasos: number }>;
   /** Un hábito de hacer ejercicio, que se marcó o se devolvió. El id es del hábito y del día. `min` es 0 si no dice cuánto */
   ejercicio: Cosa<{ fecha: string; que: Ejercicio; min: number; hecho: boolean }>;
+  /** Una noche, como en «noches». `desperto` también se cuenta desde la medianoche del día en que se despertó, que es `fecha` */
+  noche: Cosa<{ fecha: string; dormi: number; desperto: number }>;
+  /** Cuánto quiere dormir, en minutos */
+  metaDeSueno: Cosa<{ min: number }>;
+  /** Un hábito de dormir que se marca solo con las noches: el que ya hay, o uno nuevo. Si su nombre dice cuántas horas, queda con estas */
+  habitoDeSueno: Cosa<{ min: number; fecha: string }>;
   /** Cuántos días por semana va a hacer ejercicio, desde `fecha` */
   planDeEjercicio: Cosa<{ dias: number; fecha: string }>;
   /** Con cuántos días de ejercicio cuenta la meta de comida. `nivel` es el id de una de las «metasDeComida»: si es la misma, la persona contestó que la deja así. `plan` son los días que pensaba hacer: contestó por los que de verdad hace, y ese plan ya no se le pregunta */

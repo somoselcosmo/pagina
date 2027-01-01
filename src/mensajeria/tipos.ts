@@ -30,6 +30,8 @@ export type Dato =
   | { que: 'medida'; cual: 'pulso' | 'cintura'; valor: number }
   | { que: 'cita'; con: string; hora: string }
   | { que: 'remedio'; id: string; nombre: string }
+  /** Como en Salud: minutos desde la medianoche del día en que se despertó, que es la fecha del encargo */
+  | { que: 'noche'; dormi: number; desperto: number }
   /** `clima` va vacío mientras no se escoge */
   | { que: 'cielo'; clima: Clima | ''; punto: { viento: number; altura: number }; trae: QueTrae[]; texto: string }
   | { que: 'diario'; texto: string }

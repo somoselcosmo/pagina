@@ -13,6 +13,7 @@ import { enBlanco, leerMensajeria, mensajeria } from '../src/mensajeria/guardado
 import { juntar, repartir } from '../src/mensajeria/repartir';
 import type { Contexto, Encargo, Ensenado } from '../src/mensajeria/tipos';
 import { modulo, MODULOS, type IdModulo } from '../src/modulos/catalogo';
+import { deReloj } from '../src/modulos/dormir';
 import { ALIMENTOS } from '../src/modulos/alimentacion/avocado/datos/alimentos';
 import { deLaMensajeria } from './ejemplo.mjs';
 import * as FRASES from './mensajeria-frases.mjs';
@@ -41,6 +42,7 @@ function corto(e: Encargo): string {
       case 'peso': return `peso ${x.kg}`;
       case 'mover': return `mover ${x.cual} ${x.min}`;
       case 'medida': return `medida ${x.cual} ${x.valor}`;
+      case 'noche': return `noche ${deReloj(x.dormi)}-${deReloj(x.desperto)}`;
       case 'cita': case 'nota': return `fecha ${e.fecha}${x.hora ? ` ${x.hora}` : ''}`;
       case 'cielo': return `animo ${x.clima}`;
       case 'hecho': return e.a === 'casa' ? 'casa' : `hecho ${e.a}`;

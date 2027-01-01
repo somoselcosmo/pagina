@@ -1,6 +1,6 @@
 import type { DatosModulos } from '../base/copia';
 import { diaSemana, diasDelMes, mesDe, MESES, mayuscula, nombreMes, sumarDias, sumarMeses } from '../base/fechas';
-import { cuantos } from '../base/formato';
+import { cuantos, hm } from '../base/formato';
 import type { Asunto, Asuntos, Ejercicio } from '../modulos/asuntos';
 import { modulo, MODULOS, type IdModulo } from '../modulos/catalogo';
 import type { IdClase } from '../modulos/estanteria/tipos';
@@ -106,20 +106,20 @@ interface Semana {
   hechos: number;
   total: number;
 }
+/** Las semanas del mes, de lunes a domingo, que caben enteras: lo que hay de cada día. */
+function semanasDe<T extends { fecha: string }>(l: readonly T[], mes: string): { lunes: string; suyos: T[] }[] {
+  const dias = new Map(l.map((x) => [x.fecha, x]));
+  return Array.from({ length: diasDelMes(mes) - 6 }, (_, i) => `${mes}-${String(i + 1).padStart(2, '0')}`)
+    .filter((d) => !diaSemana(d))
+    .map((lunes) => ({ lunes, suyos: Array.from({ length: 7 }, (_, k) => dias.get(sumarDias(lunes, k))).filter((x) => !!x) }));
+}
 /** La semana entera del mes en que más se cumplieron los hábitos, si le fue bien. */
 export function mejorSemana(f: Fuente, mes: string): Semana | null {
-  const dias = new Map(asunto(f, 'cumplidos').map((x) => [x.fecha, x]));
-  const semanas: (Semana & { con: number })[] = [];
-  for (let i = 1; i + 6 <= diasDelMes(mes); i++) {
-    const lunes = `${mes}-${String(i).padStart(2, '0')}`;
-    if (diaSemana(lunes)) continue;
-    const l = Array.from({ length: 7 }, (_, k) => dias.get(sumarDias(lunes, k))).filter((x) => !!x);
-    semanas.push({ lunes, con: l.length, hechos: l.reduce((s, x) => s + x.hechos, 0), total: l.reduce((s, x) => s + x.total, 0) });
-  }
+  const semanas = semanasDe(asunto(f, 'cumplidos'), mes).map(({ lunes, suyos: l }) => ({ lunes, con: l.length, hechos: l.reduce((s, x) => s + x.hechos, 0), total: l.reduce((s, x) => s + x.total, 0) }));
   const buenas = semanas.filter((s) => s.con >= 4 && s.hechos / s.total >= 0.6);
   return buenas.sort((a, b) => b.hechos / b.total - a.hechos / a.total || b.hechos - a.hechos)[0] ?? null;
 }
-const deLaSemana = ({ lunes }: Semana) => `Del ${Number(lunes.slice(8))} al ${Number(lunes.slice(8)) + 6}`;
+const deLaSemana = ({ lunes }: Pick<Semana, 'lunes'>) => `Del ${Number(lunes.slice(8))} al ${Number(lunes.slice(8)) + 6}`;
 
 /** Cuántas veces está cada uno, del que más al que menos. */
 function veces<T>(l: readonly T[]): [T, number][] {
@@ -193,6 +193,24 @@ function deMoverse(f: Fuente, mes: string): Candidato[] {
   return hay;
 }
 
+const nochesDe = (f: Fuente, mes: string) => asunto(f, 'noches').filter((n) => mesDe(n.fecha) === mes);
+const enPromedio = (l: readonly { min: number }[]) => Math.round(l.reduce((s, n) => s + n.min, 0) / l.length / 5) * 5;
+/** La semana entera del mes en que más durmió, si alcanzó lo que quiere dormir. Con menos de cinco noches no se sabe. */
+export function mejorSueno(f: Fuente, mes: string): { lunes: string; min: number } | null {
+  const meta = asunto(f, 'metaDeSueno')[0]?.min ?? 420;
+  const semanas = semanasDe(nochesDe(f, mes), mes).filter((s) => s.suyos.length >= 5).map(({ lunes, suyos }) => ({ lunes, min: enPromedio(suyos) }));
+  return semanas.filter((s) => s.min >= meta).sort((a, b) => b.min - a.min)[0] ?? null;
+}
+function deDormir(f: Fuente, mes: string): Candidato[] {
+  const [noches, meta, semana] = [nochesDe(f, mes), asunto(f, 'metaDeSueno')[0]?.min ?? 420, mejorSueno(f, mes)];
+  const buenas = noches.filter((n) => n.min >= meta).length;
+  const base = { de: 'salud' as const, dibujo: 'personaje', nombres: ['El mes de dormir bien'] };
+  const hay: Candidato[] = [];
+  if (noches.length >= 10 && buenas / noches.length >= 0.6) hay.push({ ...base, peso: 56 + Math.min(20, buenas), clase: 'dormir', titulo: 'Dormiste bien', dato: `${buenas} noches de ${hm(meta)} o más`, porque: `Dormiste ${hm(meta)} o más ${buenas} noches.`, tambien: `dormiste ${hm(meta)} o más ${buenas} noches` });
+  if (semana) hay.push({ ...base, peso: 64, clase: 'dormir-semana', titulo: 'Tu mejor semana de sueño', dato: `${deLaSemana(semana)}, ${hm(semana.min)} por noche`, porque: `${deLaSemana(semana)} dormiste ${hm(semana.min)} por noche.`, tambien: `tu mejor semana de sueño fue ${enMinuscula(deLaSemana(semana))}` });
+  return hay;
+}
+
 function deEstanteria(f: Fuente, mes: string): Candidato[] {
   const del = acabados(f).filter((x) => x.fecha.length === 10 && mesDe(x.fecha) === mes);
   return veces(del.map((x) => x.clase)).map(([clase, n]) => {
@@ -239,7 +257,7 @@ export function resumir(f: Fuente, d: DatosCosecha, mes: string): Foto {
   const capas = capasDe(f, mes);
   const antes = new Set(frascoDe(d, sumarMeses(mes, -1))?.foto?.distinto.map((x) => x.clase));
   // Lo que ya salió el mes pasado deja pasar a otra cosa, si la hay.
-  const candidatos = [...deCocina(f, mes), ...deMoverse(f, mes), ...deEstanteria(f, mes), ...deHabitos(f, mes), ...losDemas(f, mes, capas)]
+  const candidatos = [...deCocina(f, mes), ...deMoverse(f, mes), ...deDormir(f, mes), ...deEstanteria(f, mes), ...deHabitos(f, mes), ...losDemas(f, mes, capas)]
     .map((c) => ({ ...c, peso: c.peso - (antes.has(c.clase) ? 25 : 0) }))
     .sort((a, b) => b.peso - a.peso);
   const salen: Candidato[] = [];
@@ -295,6 +313,9 @@ export function losNumeros(f: Fuente, mes: string): { cifras: Cifra[]; enRojo: n
   si(platos, 'Cocinaste', nVeces(platos));
   const movio = cuantosDias(seMovio(f), mes);
   si(movio, 'Te moviste', cuantos(movio, 'día', 'días'));
+  // Con menos de una semana, un promedio no dice nada.
+  const noches = nochesDe(f, mes);
+  if (noches.length >= 7) cifras.push({ que: 'Cada noche dormiste', dato: hm(enPromedio(noches)) });
   const semana = mejorSemana(f, mes);
   if (semana) cifras.push({ que: 'Mejor semana de hábitos', dato: `${semana.hechos} de ${semana.total}` });
   const casa = cosasDeCasa(f, mes);

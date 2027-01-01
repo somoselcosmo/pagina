@@ -13,8 +13,8 @@ export type LoSuyo = Pick<Habito, 'nombre' | 'rato' | 'forma' | 'color' | 'icono
 
 const cambiarUno = (d: DatosHabitos, id: string, hacer: (h: Habito) => Habito): DatosHabitos => ({ ...d, habitos: d.habitos.map((h) => (h.id === id ? hacer(h) : h)) });
 
-/** El de hacer ejercicio va una vez al día. Si son más, se marca solo aquí. */
-const conCual = (solo: Solo, meta: number): Solo => (solo === 'ejercicio' && meta > 1 ? '' : solo);
+/** El de hacer ejercicio y el de dormir van una vez al día. Si son más, se marca solo aquí. */
+export const conCual = (solo: Solo, meta: number): Solo => ((solo === 'ejercicio' || solo === 'sueno') && meta > 1 ? '' : solo);
 
 export const nuevoHabito = ({ dias, veces, meta, solo, ...suyo }: LoSuyo, hoy: string): Habito => ({
   id: nuevoId(),
@@ -29,13 +29,12 @@ export const nuevoHabito = ({ dias, veces, meta, solo, ...suyo }: LoSuyo, hoy: s
 export const sembrar = (d: DatosHabitos, h: Habito): DatosHabitos => ({ ...d, habitos: poner(d.habitos, h) });
 
 const mismoPlan = (a: Omit<Plan, 'desde'>, b: Omit<Plan, 'desde'>) =>
-  a.veces === b.veces && a.meta === b.meta && !a.pausa === !b.pausa && a.dias.join() === b.dias.join();
+  a.veces === b.veces && a.meta === b.meta && !a.pausa === !b.pausa && JSON.stringify(a.pide) === JSON.stringify(b.pide) && a.dias.join() === b.dias.join();
 
 /** Desde hoy va de otra manera. Lo que ya pasó se sigue midiendo como era. */
-function conPlan(h: Habito, hoy: string, cambio: Partial<Omit<Plan, 'desde'>>): Habito {
-  const { desde: _, pausa: __, ...plan } = { ...planActual(h), ...cambio };
-  const pausa = 'pausa' in cambio ? cambio.pausa : planActual(h).pausa;
-  const nuevo: Plan = { desde: hoy, ...plan, ...(pausa && { pausa }) };
+export function conPlan(h: Habito, hoy: string, cambio: Partial<Omit<Plan, 'desde'>>): Habito {
+  const { desde: _, pausa, pide, ...plan } = { ...planActual(h), ...cambio };
+  const nuevo: Plan = { desde: hoy, ...plan, ...(pide && { pide }), ...(pausa && { pausa }) };
   if (mismoPlan(planActual(h), nuevo)) return h;
   const deAntes = h.planes.filter((p) => p.desde < hoy);
   const ultimo = deAntes.at(-1);
@@ -51,7 +50,11 @@ function conLoQueYaFue(h: Habito, nombre: string): Habito {
 }
 
 export const cambiarHabito = (d: DatosHabitos, id: string, { dias, veces, meta, solo, ...suyo }: LoSuyo, hoy: string) =>
-  cambiarUno(d, id, (h) => conPlan({ ...conLoQueYaFue(h, suyo.nombre), ...suyo, solo: conCual(solo, meta) }, hoy, { dias, veces, meta }));
+  cambiarUno(d, id, (h) => {
+    const suSolo = conCual(solo, meta);
+    // Lo que pide el de dormir se pone al mirar en Salud (vistos.ts).
+    return conPlan({ ...conLoQueYaFue(h, suyo.nombre), ...suyo, solo: suSolo }, hoy, { dias, veces, meta, ...(suSolo !== 'sueno' && { pide: undefined }) });
+  });
 
 export const pausar = (d: DatosHabitos, id: string, hoy: string, si: boolean) => cambiarUno(d, id, (h) => conPlan(h, hoy, { pausa: si || undefined } as Partial<Plan>));
 

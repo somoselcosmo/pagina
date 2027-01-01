@@ -3,7 +3,10 @@ import { entender as entenderFecha } from '../../base/entender';
 import { raiz } from '../../base/raiz';
 import type { IdModulo } from '../../modulos/catalogo';
 import { elMejor, parecido, VACIAS } from '../cortar';
+import { alcanza, deDormir, loQuePide } from '../../modulos/dormir';
+import { limiteDe } from '../../modulos/salud/sueno/cuentas';
 import { dice, plano } from '../frase';
+import { deDormida } from './dormir';
 import type { Contexto, Sale, Trozo } from '../tipos';
 
 /** Otras maneras de decir lo que se está dejando. */
@@ -31,10 +34,17 @@ export function deHabitos(x: Trozo, c: Contexto, fecha: string): Sale | null {
   });
   if (h) return { a: 'habitos', fecha, dato: { que: 'cai', id: h.id, nombre: h.nombre } };
   if (/^(?:hoy |ayer |ya |otra vez )*(?:cai|recai)$/.test(p) && dejando.length === 1) return { a: 'habitos', fecha, dato: { que: 'cai', id: dejando[0].id, nombre: dejando[0].nombre } };
-  const suyo = elMejor(porMarcar(c), (y) => parecido(x, y.nombre));
-  return suyo ? { a: 'habitos', fecha, dato: { que: 'hecho', id: suyo.id, nombre: suyo.nombre } } : null;
+  // «Dormí 5 horas» no cumple el de dormir 7.
+  const noche = deDormida(x, c, fecha);
+  const suyo = elMejor(porMarcar(c), (y) => {
+    const suena = deDormir(y.nombre);
+    if (!suena || !noche || noche.dato.que !== 'noche') return suena?.que === 'horas' ? 0 : parecido(x, y.nombre);
+    const { dormi, desperto } = noche.dato;
+    return alcanza({ min: desperto - dormi, dormi }, loQuePide(y.nombre, { min: c.salud.sueno.meta, antes: limiteDe(c.salud.sueno) })) ? 1 : 0;
+  });
+  return suyo ? { a: 'habitos', fecha: noche && deDormir(suyo.nombre) ? noche.fecha : fecha, dato: { que: 'hecho', id: suyo.id, nombre: suyo.nombre } } : null;
 }
 
 /** Los que se marcan solos con lo de otro módulo no se marcan aquí, si lo tiene. */
-const LO_MARCA: Record<string, IdModulo> = { agua: 'alimentacion', ejercicio: 'salud', gastos: 'finanzas' };
+const LO_MARCA: Record<string, IdModulo> = { agua: 'alimentacion', ejercicio: 'salud', gastos: 'finanzas', sueno: 'salud' };
 export const porMarcar = (c: Contexto) => c.habitos.habitos.filter((h) => !h.hasta && !(h.solo && c.modulos.includes(LO_MARCA[h.solo])));

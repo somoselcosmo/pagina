@@ -6,11 +6,13 @@ import type { Ejercicio } from '../modulos/asuntos';
 import type { IdModulo } from '../modulos/catalogo';
 import { deMoverse } from '../modulos/ejercicio';
 import { entender as entenderMercado } from '../modulos/mercado/entender';
+import { propuesta } from '../modulos/salud/sueno/cuentas';
 import { elMejor, parecido, raices, trozo } from './cortar';
 import { con, dice, numeros, plano } from './frase';
 import { platosDe, queComida } from './lee/alimentacion';
 import { conQuien, loQueToca } from './lee/almanaque';
 import { delCielo, PUNTO, TRAE } from './lee/animo';
+import { deDormida } from './lee/dormir';
 import { CLASE, deEstanteria } from './lee/estanteria';
 import { abonoA, categoriaDe, cuanto, cuentaDe, deudasAbiertas, enQueFue, quienEs } from './lee/finanzas';
 import { porMarcar } from './lee/habitos';
@@ -66,7 +68,7 @@ export function clasesDe(a: IdModulo, c: Contexto): readonly (readonly [Clase, s
     case 'animo':
       return si(['cielo', 'Cómo me siento'], ['diario', 'Al diario']);
     case 'salud':
-      return si(['mover', 'Ejercicio'], ['senti', 'Un malestar'], ['cita', 'Una cita'], ['remedio', 'Un remedio', c.salud.remedios.length > 0], ['medida', 'Una medida']);
+      return si(['mover', 'Ejercicio'], ['noche', 'Una noche'], ['senti', 'Un malestar'], ['cita', 'Una cita'], ['remedio', 'Un remedio', c.salud.remedios.length > 0], ['medida', 'Una medida']);
     case 'mercado':
       return si(['falta', 'Por comprar']);
     case 'casa':
@@ -124,6 +126,12 @@ export function nueva(a: IdModulo, clase: Clase, texto: string, c: Contexto, fec
       // Cuántos minutos, aunque no se sepa de qué.
       const m = deMoverse(p) ?? { que: 'otro' as Ejercicio, min: deMoverse(`caminar ${p}`)?.min ?? 0 };
       return de({ que: 'mover', cual: m.que, min: m.min });
+    }
+    case 'noche': {
+      const suya = deDormida(x, c, fecha);
+      if (suya) return suya;
+      const { dormi, desperto } = propuesta(c.salud, fecha, c.hoy, c.ahora);
+      return de({ que: 'noche', dormi, desperto });
     }
     case 'senti':
       return de({ que: 'senti', texto: dicho });
@@ -195,6 +203,7 @@ export function faltaDe(x: Dato): { campo: string; dice: string } | null {
     case 'libro':
       return pide(!x.titulo.trim(), 'titulo', '¿Cómo se llama?');
     case 'agua':
+    case 'noche':
     case 'llevo':
       return null;
   }

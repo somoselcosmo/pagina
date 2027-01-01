@@ -13,7 +13,7 @@ export const EJEMPLOS: Record<IdModulo, readonly string[]> = {
   casa: ['Lavé el tanque', 'Limpié la nevera el sábado', 'Volteé el colchón'],
   almanaque: ['El jueves a las 3 tengo reunión', 'Mañana llamar a mi mamá', 'Pagar el seguro el 15 de enero'],
   estanteria: ['Me terminé Cien años de soledad', 'Quiero ver una serie: Dark', 'Me recomendaron leer La vorágine'],
-  salud: ['Caminé media hora', 'Me duele la cabeza', 'Cita con el odontólogo el lunes a las 10'],
+  salud: ['Caminé media hora', 'Anoche dormí de 11 a 6', 'Me duele la cabeza', 'Cita con el odontólogo el lunes a las 10'],
 };
 const CUANTOS = 3;
 

@@ -1,8 +1,8 @@
-import { deLista } from '../../base/deshacer';
 import type { Recibe } from '../asuntos';
 import { deMoverse } from '../ejercicio';
 import { cambiarHabito, nuevoHabito, pausar, sembrar } from './cambios';
 import { estadoEn, planActual } from './cuentas';
+import { sinCambio } from './deshacer';
 import { floresLibres } from './flores';
 import { TODOS_LOS_DIAS, type DatosHabitos, type Habito, type Plan } from './tipos';
 
@@ -48,7 +48,7 @@ const conDias = (d: DatosHabitos, h: Habito, n: number, hoy: string) => {
 };
 
 /** Otro módulo dice cuántos días va a hacer ejercicio: se cambia el hábito que ya hay, o se siembra uno. */
-export const recibe: Recibe<DatosHabitos> = {
+export const deEjercicio: Recibe<DatosHabitos> = {
   planDeEjercicio: {
     anotar: (d, { dias, fecha }) => {
       const suyos = losDeEjercicio(d);
@@ -57,6 +57,6 @@ export const recibe: Recibe<DatosHabitos> = {
       const nuevo = nuevoHabito({ nombre: 'Hacer ejercicio', rato: 'dia', ...floresLibres(d)[0], solo: 'ejercicio', meta: 1, ...enTantos({ dias: [], veces: 1 }, dias) }, fecha);
       return sembrar(d, nuevo);
     },
-    quitar: (d, _, antes, despues) => ({ ...d, habitos: deLista(d.habitos, antes.habitos, despues.habitos) }),
+    quitar: (d, _, antes, despues) => sinCambio(d, antes, despues),
   },
 };

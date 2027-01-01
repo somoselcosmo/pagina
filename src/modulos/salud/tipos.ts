@@ -1,4 +1,5 @@
 import type { Ejercicio } from '../asuntos';
+import { META as META_DE_SUENO, NOCHE } from '../dormir';
 
 /** Lo que se hace para moverse, en el orden en que sale. Este nombre queda en los datos: después no se cambia. */
 export const QUES = ['caminar', 'correr', 'bici', 'bailar', 'futbol', 'gimnasio', 'casa', 'nadar', 'otro'] as const satisfies readonly Ejercicio[];
@@ -39,8 +40,7 @@ export interface Noche {
   desperto: number;
   amanecio?: Amanecio;
 }
-/** Lo más corta y lo más larga que puede ser una noche, en minutos. */
-export const NOCHE = [60, 960] as const;
+export { NOCHE };
 /** Cuánto quiere dormir, y a qué hora se levanta casi siempre. En minutos. */
 export interface MetaDeSueno {
   meta: number;
@@ -173,7 +173,7 @@ export const TOPE = {
   pulso: [25, 250],
   silla: [1, 200],
   plancha: [1, 3600],
-  sueno: [300, 600],
+  sueno: META_DE_SUENO,
   zona: [10, 250],
   alDia: [1, 24],
   quedan: [0, 999],

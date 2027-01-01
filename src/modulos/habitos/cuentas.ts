@@ -130,10 +130,10 @@ export function losQueSalen(filas: readonly DelDia[], caben: number, antes: read
   return antes.length ? [...salen, ...nuevos] : ids(filas).filter((id) => nuevos.includes(id));
 }
 
-/** Lo que se dice en Inicio cuando lo demás ya está. '' si hoy no falta ninguno. */
-export function porMarcar(d: DatosHabitos, hoy: string): string {
-  const { hechos, total } = delDia(d, hoy, hoy);
-  return hechos === total ? '' : total - hechos === 1 ? 'Solo te falta un hábito.' : 'Solo te faltan los hábitos.';
+/** Lo que se dice en Inicio cuando lo demás ya está. '' si hoy no falta ninguno. Los que hoy ya no se pueden cumplir, como el de una noche corta, no se cobran. */
+export function porMarcar(d: DatosHabitos, hoy: string, yaNo: ReadonlySet<string> = new Set()): string {
+  const faltan = delDia(d, hoy, hoy).filas.filter((x) => x.estado === 'falta' && !yaNo.has(x.h.id)).length;
+  return !faltan ? '' : faltan === 1 ? 'Solo te falta un hábito.' : 'Solo te faltan los hábitos.';
 }
 
 // ---------- La racha ----------

@@ -12,6 +12,7 @@ import { Fuente, Grande } from '../piezas';
 import { INSOMNIO, SUENO_CDC } from '../textos';
 import { aMinutos, dura, enHoras, hm, las, lasBuenas, lasEnPunto, limiteDe, MINIMO, promedio, queAyuda, respuesta, sigueCansado } from './cuentas';
 import DeNoche from './DeNoche';
+import ElHabito from './ElHabito';
 import LaNoche from './LaNoche';
 import Noches from './Noches';
 import PorDormir from './PorDormir';
@@ -26,6 +27,7 @@ const CUAL_MANANA = ['', 'Es la primera de tres mañanas.', 'Es la segunda de tr
 export default function Dormir() {
   const { datos, abrir, cambiar } = useSalud();
   const { momento, noche } = useSueno();
+  const semana = useSemana();
   useLuzApagada(momento === 'dormido');
   // Desde Inicio ya se dijo qué iba a hacer.
   useEffect(() => {
@@ -42,6 +44,7 @@ export default function Dormir() {
       <>
         <DeNoche noche={noche!} acostado={false} />
         <NochePorNoche />
+        <ElHabito semana={semana} />
         <AlCielo />
       </>
     );
@@ -60,6 +63,7 @@ export default function Dormir() {
           </button>
         </div>
         <NochePorNoche />
+        <ElHabito semana={semana} />
         <AlCielo />
       </>
     );
@@ -81,6 +85,7 @@ function SinNoches() {
           Anotar anoche
         </button>
       </div>
+      <ElHabito semana={[]} />
       <p className="so-pie">Para adultos, lo recomendado son 7 horas o más.</p>
       <Fuente de={SUENO_CDC} />
     </>
@@ -144,6 +149,7 @@ function DeDia() {
       )}
 
       <NochePorNoche />
+      <ElHabito semana={semana} />
 
       <section className="sa-parte">
         <h3>Qué te ayuda a dormir</h3>

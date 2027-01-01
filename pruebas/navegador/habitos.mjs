@@ -1,7 +1,7 @@
 /* Hábitos en un celular simulado: sembrar, marcar, las rachas, el jardín, y lo que mira en Alimentación y en Finanzas. */
 import { readFile } from 'node:fs/promises';
 import { sumarDias } from '../../src/base/fechas.ts';
-import { ejemplo, ejemploComida, ejemploHabitos, ejemploHuecos } from '../ejemplo.mjs';
+import { ejemplo, ejemploComida, ejemploHabitos, ejemploHuecos, ejemploSalud } from '../ejemplo.mjs';
 import { ALIMENTOS, celda, cierto, correr, dice, enFecha, guardado, HOY, igual, paraHoy, prueba, sembrar, texto } from './ayuda.mjs';
 
 const habitos = (como) => ejemploHabitos(HOY, { como });
@@ -733,6 +733,67 @@ prueba('para dejar: sin ningún hábito sembrado, la matera sale igual', { ...en
   igual(await grietas(p).count(), 1);
   await tocar('Volver a Inicio');
   await dice(celda(p, 'habitos'), 'Hábitos Hoy, sin afán');
+});
+
+// ---------- Dormir, con Salud ----------
+
+const SABADO = '2026-12-26';
+const deSalud = ejemploSalud(SABADO);
+/** Lo que se marca solo se guarda un momento después. */
+const esperaQue = async (si) => {
+  for (let i = 0; i < 40; i++) if (await si()) return;
+    else await new Promise((listo) => setTimeout(listo, 50));
+  cierto(false, `no pasó: ${si}`);
+};
+const sinAnoche = { ...deSalud, noches: deSalud.noches.filter((n) => n.fecha !== SABADO) };
+
+prueba('dormir: se siembra, la noche que falta se anota ahí y queda en Salud, y el hábito se marca solo', { ...enFecha(SABADO, '09:10'), habitos: habitos('nada'), salud: sinAnoche }, async ({ p, tocar, aviso, sinHoja, atras, boton }) => {
+  await tocar('Abrir Hábitos');
+  await tocar('Nuevo');
+  await p.locator('.hoja').getByRole('button', { name: 'Dormir 7 horas', exact: true }).waitFor();
+  await campo(p).fill('dormir 8 horas');
+  await dice(p.locator('.h-queda'), 'Dormir 8 horas Todos los días, con lo de anoche');
+  // La meta es una sola: dice que la de Salud también cambia.
+  const solo = p.locator('.hoja .h-solo, .hoja label').filter({ hasText: 'Se marca solo' });
+  cierto((await texto(solo.first())).includes('Tu meta de allá también queda en 8 horas'), await texto(solo.first()));
+  await campo(p).fill('dormir 7 horas');
+  await tocar('Sembrar');
+  await sinHoja();
+  await dice(renglon(p, 'Dormir 7 horas'), 'Dormir 7 horas Falta anotar la noche');
+  await marca(p, 'Dormir 7 horas').tap();
+  await p.getByLabel('Me dormí a las').fill('23:00');
+  await p.getByLabel('Me desperté a las').fill('06:30');
+  await tocar(/^Anotar 7.h 30/);
+  await aviso('Quedó en Salud: 7');
+  await sinHoja();
+  igual((await guardado(p, 'salud')).noches.at(-1), { id: SABADO, fecha: SABADO, dormi: -60, desperto: 390 });
+  await esperaQue(async () => (await suyo(p, 'Dormir 7 horas')).vistos[SABADO] === 1);
+  igual(await marca(p, 'Dormir 7 horas').getAttribute('aria-checked'), 'true');
+  // Otro toque no la quita: eso es de Salud.
+  await marca(p, 'Dormir 7 horas').tap();
+  await aviso('La noche se corrige en Salud');
+  // Se corrige allá y aquí deja de estar cumplido, sin cobrarlo.
+  await atras();
+  await tocar('Abrir Salud');
+  await p.getByRole('navigation', { name: 'Secciones de Salud' }).getByRole('button', { name: 'Dormir', exact: true }).tap();
+  await tocar(/^Tu hábito: Dormir 7 horas Ya se marcó solo/);
+  await frente(p).waitFor();
+});
+
+prueba('dormir: desde Inicio, y una noche corta no se cobra', { ...enFecha(SABADO, '09:10'), habitos: { version: 1, habitos: [{ ...habitos('nada').habitos[0], id: 'dor', nombre: 'Acostarme temprano', rato: 'manana', solo: 'sueno', hechos: {}, vistos: {}, planes: [{ desde: '2026-12-20', dias: TODOS, veces: 0, meta: 1 }] }], huecos: [] }, salud: sinAnoche }, async ({ p, tocar, aviso, sinHoja, boton }) => {
+  const enInicio = p.locator('.h-marcas').getByRole('checkbox', { name: /Acostarme temprano/ });
+  await enInicio.tap();
+  await p.getByLabel('Me dormí a las').fill('01:30');
+  await p.getByLabel('Me desperté a las').fill('08:00');
+  await tocar(/^Anotar 6.h 30/);
+  await sinHoja();
+  await esperaQue(async () => (await guardado(p, 'salud')).noches.at(-1).dormi === 90);
+  igual(await enInicio.getAttribute('aria-checked'), 'false');
+  await tocar('Abrir Hábitos');
+  await dice(frente(p), 'Hoy llevas 0 de 1 Anoche dormiste menos. Lo demás está listo.');
+  await marca(p, 'Acostarme temprano').tap();
+  await aviso('Anoche te dormiste a la 1:30');
+  await boton('Ver Acostarme temprano').waitFor();
 });
 
 await correr();

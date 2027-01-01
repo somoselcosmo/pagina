@@ -2,6 +2,7 @@ import { DatosMasNuevos } from '../../base/cajon';
 import { lista, numero, objeto, repartidorDeIds, texto } from '../../base/crudo';
 import { esFecha } from '../../base/fechas';
 import { esColorFlor, esForma } from '../dibujos/Flor';
+import { META } from '../dormir';
 import { esDibujo } from './iconos';
 import { conHuecos, lugarLibre } from './losHuecos';
 import { MAX_META, SOLOS, TODOS_LOS_DIAS, type DatosHabitos, type Habito, type Hueco, type Plan, type Rato } from './tipos';
@@ -17,7 +18,12 @@ function unPlan(x: unknown): Plan[] {
   const veces = dias.length ? 0 : entre(numero(p.veces), 0, 7);
   // Todas las de la semana son todos los días.
   const deSiempre = veces === 7 || !(dias.length || veces);
-  return [{ desde: p.desde, dias: deSiempre ? [...TODOS_LOS_DIAS] : dias, veces: deSiempre ? 0 : veces, meta: entre(numero(p.meta), 1, MAX_META), ...(p.pausa === true && { pausa: true }) }];
+  return [{ desde: p.desde, dias: deSiempre ? [...TODOS_LOS_DIAS] : dias, veces: deSiempre ? 0 : veces, meta: entre(numero(p.meta), 1, MAX_META), ...loQuePedia(p.pide), ...(p.pausa === true && { pausa: true }) }];
+}
+
+function loQuePedia(x: unknown): Pick<Plan, 'pide'> {
+  const p = objeto(x);
+  return typeof p.min === 'number' ? { pide: { min: entre(p.min, ...META) } } : typeof p.antes === 'number' ? { pide: { antes: entre(p.antes, -720, 720) } } : {};
 }
 
 /** Los planes en orden, uno solo por día. */

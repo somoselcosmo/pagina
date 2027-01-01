@@ -196,6 +196,27 @@ prueba('se corrige una tarjeta y se manda a otra celda', casiTodos, async (t) =>
   ve('borrar todo vuelve al comienzo', (await p.locator('.anotar-que').count()) === 1);
 });
 
+prueba('una noche dicha queda en Salud, y se le corrigen las horas', casiTodos, async (t) => {
+  const x = manos(t);
+  const { p, ve, espera, tarjeta, tarjetas } = x;
+  await x.abrir();
+  await x.escribir('Me acosté a las 11 y me levanté a las 6');
+  ve('es una sola noche', (await tarjetas()).length === 1 && /^Dormiste 7.h Salud · Anoche, de 11:00 a 6:00/.test((await tarjetas())[0]), await tarjetas());
+  await tarjeta('Dormiste').locator('.mj-cara').tap();
+  await espera(400);
+  await p.locator('.mj-encargo.abierta').getByLabel('Me desperté').fill('07:30');
+  await espera(150);
+  ve('cambia con la hora', /^Dormiste 8.h 30/.test((await tarjetas())[0]), await tarjetas());
+  await x.boton('Antenoche').tap();
+  await espera(150);
+  await x.boton('Anoche').tap();
+  await x.boton('Listo').tap();
+  await espera(300);
+  await x.repartir();
+  const { noches } = await guardado(p, 'salud');
+  ve('queda guardada', noches.at(-1).dormi === -60 && noches.at(-1).desperto === 450 && noches.at(-1).fecha === HOY, noches.at(-1));
+});
+
 prueba('de un módulo que no tiene: lo descarga ahí mismo, y Deshacer también lo quita', casiTodos, async (t) => {
   const x = manos(t);
   const { p, ve, moneda, espera, tarjetas } = x;

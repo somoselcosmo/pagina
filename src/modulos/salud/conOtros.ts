@@ -25,6 +25,14 @@ export async function pedirEnMercado({ id, nombre }: Remedio, hoy: string): Prom
   return () => deshacer((d) => sinCambio(d, antes, despues));
 }
 
+/** Cambia la meta de sueño y, con ella, el hábito de dormir: el que ya hay, o uno nuevo. Cuánto se quiere dormir es lo mismo en los dos. */
+export async function metaYHabito(cambio: (d: DatosSalud) => DatosSalud, min: number, hoy: string): Promise<() => Promise<unknown>> {
+  let antes: DatosSalud;
+  let despues: DatosSalud;
+  const deshacer = await encargar(salud, (d) => (despues = cambio((antes = d))), 'habitoDeSueno', { id: 'sueno', min, fecha: hoy });
+  return () => deshacer((d) => sinCambio(d, antes, despues));
+}
+
 export const pagarCita = ({ id, fecha }: Cita, { costo, cuenta }: Pago) =>
   guardarConGasto(salud, (d, gasto) => (gasto ? conGasto(d, id, gasto) : d), sinCambio, { fecha, monto: costo, categoria: CATEGORIA, nota: 'Cita médica', cuenta: cuenta ?? '' });
 

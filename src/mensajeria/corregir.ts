@@ -16,7 +16,7 @@ import type { NombreDibujo } from '../modulos/finanzas/piezas/Dibujo';
 import { deMoverse } from '../modulos/ejercicio';
 import { QUE } from '../modulos/salud/ques';
 import type { Que } from '../modulos/salud/tipos';
-import { plano } from './frase';
+import { con, plano } from './frase';
 import { clasesDe, losDe, nueva } from './aprender';
 import { PUNTO } from './lee/animo';
 import { abonoA, deudasAbiertas, pagoFijo } from './lee/finanzas';
@@ -36,7 +36,8 @@ export type Casilla = { campo: string; dice: string; aLaVista?: true } & (
   | { tipo: 'numero'; valor: number; unidad: string; sugeridos: readonly number[]; pon: (v: number) => Sale }
   | { tipo: 'texto'; valor: string; largo: number; renglones?: true; pon: (v: string) => Sale }
   | { tipo: 'contador'; valor: number; de: number; a: number; lee: (n: number) => string; pon: (v: number) => Sale }
-  | { tipo: 'dia'; valor: string; luego?: true; hora?: string; pon: (fecha: string) => Sale; ponHora?: (hora: string) => Sale }
+  | { tipo: 'dia'; valor: string; luego?: true; deNoche?: true; hora?: string; pon: (fecha: string) => Sale; ponHora?: (hora: string) => Sale }
+  | { tipo: 'noche'; dormi: number; desperto: number; pon: (dormi: number, desperto: number) => Sale }
   | { tipo: 'platos'; valor: readonly { id: string; cantidad: number }[]; faltan: readonly string[]; pon: (platos: { id: string; cantidad: number }[], faltan: string[]) => Sale }
   | { tipo: 'cosas'; valor: readonly string[]; quita: (cual: number) => Sale }
 );
@@ -131,6 +132,8 @@ export function casillas(e: Sale, texto: string, c: Contexto): Casilla[] {
         { tipo: 'numero', campo: 'valor', dice: 'Cuánto', valor: x.valor, unidad: x.cual === 'pulso' ? 'latidos' : 'cm', sugeridos: [], pon: (v) => pon({ valor: v }) },
         dia,
       ];
+    case 'noche':
+      return [...que, { tipo: 'noche', campo: 'horas', dice: 'A qué hora', dormi: x.dormi, desperto: x.desperto, pon: (dormi, desperto) => pon({ dormi, desperto }) }, { ...dia, deNoche: true }];
     case 'senti':
       return [...que, escrito('texto', 'Qué', x.texto, 200, true), dia];
     case 'cita':
@@ -189,7 +192,8 @@ export function casillas(e: Sale, texto: string, c: Contexto): Casilla[] {
 
 /** Al llegar a una celda, lo que más se parece a lo que se dijo. */
 export function enOtraCelda(a: IdModulo, texto: string, c: Contexto, leida: Sale | null): Sale {
-  const clase = a === 'salud' && !deMoverse(plano(texto)) ? 'senti' : clasesDe(a, c)[0][0];
+  const p = plano(texto);
+  const clase = a !== 'salud' || deMoverse(p) ? clasesDe(a, c)[0][0] : con('dormi|me acoste|me dormi').test(p) ? 'noche' : 'senti';
   return nueva(a, clase, texto, c, leida?.fecha ?? c.hoy, leida?.dato);
 }
 

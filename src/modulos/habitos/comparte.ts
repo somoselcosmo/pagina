@@ -2,6 +2,7 @@ import { sumarDias } from '../../base/fechas';
 import type { Comparte } from '../asuntos';
 import { delDia } from './cuentas';
 import { planDeEjercicio, tocaEjercicio } from './deEjercicio';
+import { losDeDormir } from './deDormir';
 import type { DatosHabitos } from './tipos';
 
 /** Hasta dónde se mira hacia atrás. */
@@ -9,7 +10,7 @@ const DIAS = 400;
 /** Hasta dónde se dice qué días toca ejercicio: por lo menos lo que queda de este mes y todo el que sigue. */
 const POR_DELANTE = 62;
 
-/** Lo que Hábitos les deja ver a los demás módulos: cuántos se cumplieron cada día, sin decir cuáles, cuánta agua y cuánto ejercicio se propuso, y qué días. */
+/** Lo que Hábitos les deja ver a los demás módulos: cuántos se cumplieron cada día, sin decir cuáles, cuánta agua y cuánto ejercicio se propuso, y qué días, y cómo se llaman los de dormir. */
 export const comparte: Comparte<DatosHabitos> = {
   cumplidos: (d, hoy) => {
     const empezo = d.habitos.map((h) => h.planes[0].desde).sort()[0];
@@ -26,6 +27,8 @@ export const comparte: Comparte<DatosHabitos> = {
     const plan = planDeEjercicio(d);
     return plan.dias ? [{ id: 'plan', ...plan }] : [];
   },
+  // Con eso Salud lo muestra en Dormir, y los dos quieren dormir lo mismo.
+  habitosDeSueno: (d) => losDeDormir(d).map((h) => ({ id: h.id, nombre: h.nombre, unido: h.solo === 'sueno' })),
   // Con eso Almanaque pone el ejercicio en sus días. Si uno se pasa, no se corre al siguiente.
   tareas: (d, hoy) =>
     Array.from({ length: POR_DELANTE }, (_, i) => sumarDias(hoy, i)).flatMap((fecha) =>

@@ -17,6 +17,18 @@ export type Novedad = {
  */
 export const NOVEDADES: readonly [Novedad, ...Novedad[]] = [
   {
+    version: '0.35.0',
+    fecha: '2027-01-01',
+    titulo: 'Dormir también es un hábito',
+    modulo: 'habitos',
+    cosas: [
+      '«Dormir 7 horas» o «Acostarme temprano» se marcan solos con tus noches.',
+      'Si falta la noche, la anotas desde Hábitos o desde Inicio, y queda en Salud.',
+      'En Dormir ves cómo va tu hábito, o lo creas con un toque. La meta es la misma.',
+      'En Anotar puedes escribir «anoche dormí de 11 a 6». Sale también en la cosecha.',
+    ],
+  },
+  {
     version: '0.34.0',
     fecha: '2026-12-31',
     titulo: 'Dormir y mi cielo',

@@ -1,12 +1,13 @@
 import type { ColorFlor, Forma } from '../dibujos/Flor';
+import type { Pide } from '../dormir';
 import type { Cual } from './iconos';
 
 /** A qué hora del día va. 'dia' es a cualquier hora. */
 export type Rato = 'manana' | 'dia' | 'noche';
 
-/** Lo que se marca solo con lo que se anota en otro módulo. '' si solo se marca a mano. El agua y el ejercicio se marcan en cualquiera de los dos */
-export type Solo = '' | 'agua' | 'ejercicio' | 'gastos';
-export const SOLOS: readonly Solo[] = ['', 'agua', 'ejercicio', 'gastos'];
+/** Lo que se marca solo con lo que se anota en otro módulo. '' si solo se marca a mano. El agua, el ejercicio y las noches se anotan en cualquiera de los dos */
+export type Solo = '' | 'agua' | 'ejercicio' | 'gastos' | 'sueno';
+export const SOLOS: readonly Solo[] = ['', 'agua', 'ejercicio', 'gastos', 'sueno'];
 
 /** Cada cuánto toca, desde un día. Al cambiarlo se agrega otro: lo que ya pasó se sigue midiendo como era entonces. */
 export interface Plan {
@@ -17,6 +18,8 @@ export interface Plan {
   veces: number;
   /** Cuántas veces en el día, o cuántos vasos. Casi siempre, una */
   meta: number;
+  /** El de dormir: lo que tiene que pasar en una noche para que cuente. Sin esto, esos días no se miran en Salud */
+  pide?: Pide;
   pausa?: true;
 }
 

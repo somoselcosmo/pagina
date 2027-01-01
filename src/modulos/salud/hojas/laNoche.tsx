@@ -2,12 +2,14 @@
 import { useState } from 'react';
 import { mayuscula, sumarDias } from '../../../base/fechas';
 import Pie from '../../../piezas/Pie';
+import { useCartelera } from '../../cartelera';
+import { alcanza, loQuePide } from '../../dormir';
 import { borrarNoche, ponerNoche, type LoDeNoche } from '../cambios';
 import { useSalud } from '../contexto';
 import type { Cuerpo } from '../cuerpo';
 import { Quieto } from '../Dibujo';
 import { Chips } from '../piezas';
-import { alDespertar, cualNoche, dura, entreDias, hm, lasSiete, propuesta } from '../sueno/cuentas';
+import { alDespertar, cualNoche, dura, entreDias, hm, lasSiete, limiteDe, propuesta } from '../sueno/cuentas';
 import LaHora from '../sueno/LaHora';
 import { levanta } from '../sueno/noche';
 import UnaNoche, { escribir } from '../sueno/UnaNoche';
@@ -22,6 +24,7 @@ const CUADRO: [number, number] = [0.62, 1.26];
 export function useLaNoche({ fecha, borrador }: { fecha?: string; borrador?: LoDeNoche }, alCerrar: () => void): UnaHoja {
   const { datos, hoy, cambiar } = useSalud();
   const { ahora } = useSueno();
+  const habitos = (useCartelera('habitosDeSueno') ?? []).filter((h) => h.unido);
   const proponer = (f: string): LoDeNoche => propuesta(datos, f, hoy, ahora);
   // Todo sale de cómo estaba al abrir.
   const [{ noches, dias, despierta, primera }] = useState(() => {
@@ -39,7 +42,8 @@ export function useLaNoche({ fecha, borrador }: { fecha?: string; borrador?: LoD
 
   const guardar = async () => {
     const suya: LoDeNoche = { fecha: n.fecha, dormi: n.dormi, desperto: n.desperto, ...(n.amanecio && { amanecio: n.amanecio }) };
-    if (await cambiar((d) => ponerNoche(d, suya, despierta), `Quedó ${era ? 'corregida' : 'anotada'}: ${hm(dura(n))}`)) alCerrar();
+    const conHabito = habitos.some((h) => alcanza({ min: dura(n), dormi: n.dormi }, loQuePide(h.nombre, { min: datos.sueno.meta, antes: limiteDe(datos.sueno) })));
+    if (await cambiar((d) => ponerNoche(d, suya, despierta), `Quedó ${era ? 'corregida' : 'anotada'}: ${hm(dura(n))}${conHabito ? ', y tu hábito, cumplido' : ''}`)) alCerrar();
   };
   const quitar = async () => {
     if (await cambiar((d) => borrarNoche(d, n.fecha), 'Quedó borrada')) alCerrar();

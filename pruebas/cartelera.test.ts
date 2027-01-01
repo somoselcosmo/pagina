@@ -16,6 +16,9 @@ import { finanzas } from '../src/modulos/finanzas/datos';
 import { leerFinanzas } from '../src/modulos/finanzas/leer';
 import type { DatosFinanzas, Movimiento } from '../src/modulos/finanzas/tipos';
 import { proximaCompra } from '../src/modulos/mercado/comparte';
+import { nuevoHabito, sembrar, type LoSuyo } from '../src/modulos/habitos/cambios';
+import { entender } from '../src/modulos/habitos/entender';
+import type { DatosHabitos } from '../src/modulos/habitos/tipos';
 import type { DatosMercado } from '../src/modulos/mercado/tipos';
 import { ejemplo, ejemploAlmanaque, ejemploAnimo, ejemploCasa, ejemploComida, ejemploCompleto, ejemploEstanteria, ejemploHabitos, ejemploMercado, ejemploSalud } from './ejemplo.mjs';
 
@@ -147,7 +150,7 @@ describe('lo que se ve', () => {
 
   it('todo lo que se comparte es plano, con un id que no se repite, y se puede guardar', async () => {
     const lleno: Record<string, unknown> = {
-      finanzas: ejemploCompleto(HOY), alimentacion: ejemploComida(HOY, ALIMENTOS), mercado: ejemploMercado(HOY), habitos: ejemploHabitos(HOY), animo: ejemploAnimo(HOY), casa: ejemploCasa(HOY),
+      finanzas: ejemploCompleto(HOY), alimentacion: ejemploComida(HOY, ALIMENTOS), mercado: ejemploMercado(HOY), habitos: sembrar(ejemploHabitos(HOY) as unknown as DatosHabitos, nuevoHabito(entender('Dormir 7 horas')! as LoSuyo, HOY)), animo: ejemploAnimo(HOY), casa: ejemploCasa(HOY),
       almanaque: ejemploAlmanaque(HOY), estanteria: ejemploEstanteria(HOY), salud: ejemploSalud(HOY), compras: [{ id: 'c1', monto: 1 }],
     };
     for (const m of MODULOS) await m.cajon.cambiar(() => m.leer(lleno[m.id])!.datos);

@@ -2,18 +2,18 @@ import { diasEntre } from '../../base/fechas';
 import type { Comparte } from '../asuntos';
 import { proxima, ultimasCuatro } from './cuentas';
 import { QUE } from './ques';
-import { dura, hm } from './sueno/cuentas';
+import { dura, hm, limiteDe } from './sueno/cuentas';
 import type { DatosSalud } from './tipos';
 
 /** Después de tantos días sin medirse, deja de salir en la lista de lo que hay que hacer. */
 export const SE_CALLA = 14;
 
-/** Lo que Salud les deja ver a los demás módulos: qué ejercicio se hizo, cuánto se durmió y cuánto se quiere dormir, cuándo toca medirse y qué día hay una cita. No dice lo que se midió, ni con quién es la cita, ni nada más de lo del médico. */
+/** Lo que Salud les deja ver a los demás módulos: qué ejercicio se hizo, cuánto se durmió y a qué hora, cuánto se quiere dormir, cuándo toca medirse y qué día hay una cita. No dice lo que se midió, ni con quién es la cita, ni nada más de lo del médico. */
 export const comparte: Comparte<DatosSalud> = {
   ejercicio: (d) => d.movs.map(({ id, fecha, que, min, deHabito }) => ({ id, fecha, que, min, deHabito: !!deHabito })),
   movidos: (d, hoy) => ultimasCuatro(d, hoy).flatMap(({ lunes, dias }) => (dias === null ? [] : [{ id: lunes, semana: lunes, dias }])),
-  noches: (d) => d.noches.map((n) => ({ id: n.id, fecha: n.fecha, min: dura(n) })),
-  metaDeSueno: (d) => [{ id: 'meta', min: d.sueno.meta }],
+  noches: (d) => d.noches.map((n) => ({ id: n.id, fecha: n.fecha, min: dura(n), dormi: n.dormi })),
+  metaDeSueno: (d) => [{ id: 'meta', min: d.sueno.meta, antes: limiteDe(d.sueno) }],
   tareas: (d, hoy) => {
     const fecha = proxima(d.tomas);
     return [
