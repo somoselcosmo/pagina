@@ -7,7 +7,7 @@ la [bitácora](bitacora.md).
 
 | N.º | Decisión | Recomendación |
 |---|---|---|
-| 70 | ¿Se programan las instrucciones de cada módulo como están en el boceto de Salud? ([44](44-instrucciones-de-cada-modulo.md)) | Propuesta de Claude: sí. Primero el molde con Salud, y después ir de a uno o dos módulos |
+| ~~70~~ | ~~¿Se programan las instrucciones de cada módulo como están en el boceto de Salud?~~ ([44](44-instrucciones-de-cada-modulo.md)) | **Decidido:** sí, con un dedo que toca los botones en la última hoja. Las de Salud están en la versión 0.37.0; los otros módulos siguen después |
 | ~~69~~ | ~~¿Se programa Salud en cuatro partes como está en el boceto?~~ ([43](43-salud-en-cuatro.md)) | **Decidido:** sí. Las cuatro partes están en la versión 0.36.0; faltan ocho artículos de Info |
 | ~~67~~ | ~~¿Se programa «Dormir y mi cielo» como está en el boceto?~~ ([41](41-dormir-y-mi-cielo.md)) | **Decidido:** sí. Quedó en la versión 0.34.0 |
 | ~~68~~ | ~~¿Almanaque y la cosecha ven el cielo de Ánimo sin pedir permiso?~~ ([41](41-dormir-y-mi-cielo.md#ánimo-se-comparte-como-los-demás)) | **Decidido:** sí. El interruptor queda, prendido |

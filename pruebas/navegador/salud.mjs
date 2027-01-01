@@ -44,6 +44,8 @@ prueba('la primera vez: se descarga, se anota lo de hoy y sale en Inicio', enFec
   await descargar('Salud');
   await dice(suCelda(p), 'Salud 0 min');
   await tocar('Abrir Salud');
+  await tocar('Saltar');
+  await tocar('Entendido, entrar');
   await dice(grande(p), 'Todavía no sé');
   await tocar('Anotar lo que me moví hoy');
   await p.waitForFunction(() => document.activeElement?.id === 'rg-campo');

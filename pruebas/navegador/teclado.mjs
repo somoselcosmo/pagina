@@ -551,6 +551,23 @@ async function casa(t, c) {
   }
 }
 
+/** Mientras se prueba cómo se escribe, se ve lo que entendió. */
+async function instrucciones(t, c) {
+  const { p, tocar } = t;
+  const { malas, campos, terminar } = await recorrer(t, c);
+  await tocar('Abrir Salud');
+  await campos('Las instrucciones de Salud');
+  const campo = p.locator('.ins-cuerpo textarea');
+  await campo.tap();
+  await abrirTeclado(p, c);
+  await campo.fill('Troté 20 minutos');
+  await p.locator('.rg-entendi', { hasText: 'Trotar' }).waitFor();
+  const [queda, hasta] = await p.evaluate(() => [document.querySelector('.rg-entendi').getBoundingClientRect().bottom, Math.min(window.visualViewport.height + window.visualViewport.offsetTop, document.querySelector('.ins-pie').getBoundingClientRect().top)]);
+  if (queda > hasta + 1) malas.push(`Las instrucciones: lo que entendió va hasta ${queda}, y se ve hasta ${hasta}`);
+  await cerrarTeclado(p, c);
+  terminar(1);
+}
+
 async function salud(t, c) {
   const { p, tocar } = t;
   const { malas, campos, alFaltar, cerrar, terminar } = await recorrer(t, c);
@@ -647,6 +664,7 @@ for (const c of CELULARES) {
   prueba(`Casa en ${c.nombre}`, { ...opciones, ...conCasa }, (t) => casa(t, c));
   prueba(`Almanaque en ${c.nombre}`, { ...opciones, ...conAlmanaque }, (t) => almanaque(t, c));
   prueba(`Estantería en ${c.nombre}`, { ...opciones, ...conEstanteria }, (t) => estanteria(t, c));
+  prueba(`Las instrucciones de Salud en ${c.nombre}`, { ...opciones, ajustes: { version: 1, nombre: '', modulos: ['salud'], desde: '', ultimaCopia: new Date().toISOString() } }, (t) => instrucciones(t, c));
   prueba(`Salud en ${c.nombre}`, { ...opciones, ...conSalud }, (t) => salud(t, c));
   prueba(`La cosecha en ${c.nombre}`, { ...opciones, ...enero(), cosecha: cosechaDe([], 'no'), ...enFecha(PRIMERO) }, (t) => cosecha(t, c));
 }

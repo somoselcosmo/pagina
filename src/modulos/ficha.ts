@@ -13,6 +13,8 @@ import type { NombreIcono } from '../piezas/Icono';
 /** Lo que se baja al descargar el módulo (paquete-<módulo>.ts). D son sus datos. */
 export interface Paquete<D = unknown> {
   Pantalla: ComponentType<PropsPantalla>;
+  /** La primera vez, si su ficha dice que tiene */
+  Instrucciones?: ComponentType<PropsInstrucciones>;
   /** Lo de adentro de su celda en el panal de Inicio, con src/piezas/EnCelda.tsx */
   Celda: ComponentType<PropsInicio>;
 
@@ -28,6 +30,13 @@ export interface Paquete<D = unknown> {
 
   /** Si hay más de una forma de entrar, Inicio pregunta por cuál. Vacío: se entra como siempre */
   puertas?(d: D): Puerta[];
+}
+
+export interface PropsInstrucciones {
+  /** Ya se leyeron, o se saltaron: se abre el módulo */
+  alTerminar: () => void;
+  /** Se devolvió a donde estaba */
+  alSalir: () => void;
 }
 
 export interface PropsInicio {
@@ -157,6 +166,8 @@ export interface Ficha<D = unknown, X = unknown> {
   codigo: () => Promise<Paquete>;
   /** Por dónde se entra */
   entrada: string;
+  /** Su paquete trae `Instrucciones`: salen solas al abrirlo por primera vez, si no hay nada anotado (src/piezas/Instrucciones.tsx) */
+  instrucciones?: true;
   /** Ocupa la página completa, con sus propios estilos: no puede entrar por debajo de una hoja */
   aparte?: true;
 

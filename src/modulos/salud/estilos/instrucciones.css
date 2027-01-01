@@ -1,0 +1,33 @@
+/* Lo de las instrucciones que solo tiene Salud: los cuerpos y la luna. Lo demás está en src/estilos/instrucciones.css. */
+.ins-opciones .sa-quieto {
+  width: 48px;
+  height: 60px;
+}
+
+.ins-noches {
+  display: flex;
+  flex-direction: column;
+  text-align: center;
+}
+
+.ins-noches .ln {
+  flex: none;
+  margin-top: 0;
+}
+
+.ins-noches .sa-masmenos b {
+  font-size: min(2.5rem, 10.4vw);
+  white-space: nowrap;
+}
+
+/* En una pantalla bajita, la pregunta va antes de la luna: si no, no se vería. */
+@media (max-height: 620px) {
+  .ins-noches .ln {
+    order: 1;
+    margin-top: 16px;
+  }
+
+  .ins-noches .ins-rotulo {
+    margin-top: 0;
+  }
+}

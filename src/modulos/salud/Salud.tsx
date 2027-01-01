@@ -35,6 +35,7 @@ import Info from './info/Info';
 import Medico from './Medico';
 import Medicion from './medicion/Medicion';
 import Medirme from './Medirme';
+import { FONDO } from './piezas';
 import Registros from './Registros';
 import Sueno from './sueno/Sueno';
 import type { DatosSalud, Que } from './tipos';
@@ -52,8 +53,6 @@ const ADENTRO: Partial<Record<VistaSalud, { titulo: string; de: Seccion }>> = { 
 /** Al pasar de una a otra, el lado depende de este orden. */
 const ORDEN: VistaSalud[] = ['voy', 'medico', 'registros', 'medir', 'cuerpo', 'dormir', 'info'];
 const VISTAS: Record<Exclude<VistaSalud, 'info'>, ComponentType> = { voy: Voy, registros: Registros, dormir: Sueno, medir: Medirme, cuerpo: Cuerpo, medico: Medico };
-/** El fondo de Salud (porFuera.css). */
-const FONDO = { claro: '#EEF0F1', oscuro: '#121416' };
 
 /** Lo que se dejó sin guardar y se pidió de vuelta desde afuera: espera a que se vuelva a entrar. */
 let pendiente: HojaSalud | undefined;

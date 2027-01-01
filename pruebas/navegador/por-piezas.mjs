@@ -207,6 +207,8 @@ prueba('la primera vez baja solo la base, y cada módulo baja al descargarlo', {
   await q.locator('.e-mueble').waitFor();
   await d.tocar('Volver');
   await d.tocar('Abrir Salud');
+  await d.tocar('Saltar');
+  await d.tocar('Entendido, entrar');
   await q.locator('.sa-empieza').waitFor();
   await d.tocar('Volver');
   await d.tocar('Abrir Alimentación');

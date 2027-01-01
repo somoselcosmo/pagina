@@ -31,9 +31,10 @@ const NADA = 'Nada anotado';
 interface Props {
   alTraer: () => void;
   alAbrir: (id: IdModulo) => void;
+  alVerInstrucciones: (id: IdModulo) => void;
 }
 
-export default function Ajustes({ alTraer, alAbrir }: Props) {
+export default function Ajustes({ alTraer, alAbrir, alVerInstrucciones }: Props) {
   const a = useCajon(ajustes);
   const foto = useCajon(antes);
   const aqui = useDatosDeAqui();
@@ -139,7 +140,7 @@ export default function Ajustes({ alTraer, alAbrir }: Props) {
           {NOMBRE}, versión {__VERSION_APP__}
         </p>
       </main>
-      {viendo && <ComoFunciona de={viendo} alAbrir={() => alAbrir(viendo)} alCerrar={() => setViendo(null)} />}
+      {viendo && <ComoFunciona de={viendo} alAbrir={() => alAbrir(viendo)} alVerInstrucciones={() => alVerInstrucciones(viendo)} alCerrar={() => setViendo(null)} />}
       {reiniciando && (
         <Confirmar titulo="¿Reiniciar la aplicación?" accion="Borrar todo y reiniciar" peligro alCerrar={() => setReiniciando(false)} alAceptar={() => void guardar(reiniciar)}>
           <p>{conDatos.length ? `Se borra todo lo que anotaste en ${enLista(conDatos)}.` : 'No hay nada anotado.'} También se quitan los módulos y lo que escogiste en Ajustes.</p>

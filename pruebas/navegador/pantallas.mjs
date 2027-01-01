@@ -339,7 +339,7 @@ function revisar([SE_DESLIZA, soloEncimados]) {
   }
 
   // Lo de abajo siempre a la vista.
-  for (const el of capa.querySelectorAll('.hoja-pie button, .barra-abajo button, .pie-fijo button, .co-pie button, .cs-abajo > .boton')) {
+  for (const el of capa.querySelectorAll('.hoja-pie button, .barra-abajo button, .pie-fijo button, .co-pie button, .cs-abajo > .boton, .ins-pie button')) {
     if (el.closest('[inert]')) continue;
     const r = el.getBoundingClientRect();
     if (r.bottom > innerHeight + 1 || r.top < 0) malas.add(`no se ve completo: ${nombre(el)}`);
@@ -364,7 +364,7 @@ const SABADO = '2026-12-26';
 const durmiendo = ejemploSalud(SABADO);
 
 /** Lo que se desliza hacia abajo en cada pantalla. */
-const SE_DESLIZA = '.hoja-cuerpo, .contenido, .co-rueda, .sa-paso';
+const SE_DESLIZA = '.hoja-cuerpo, .contenido, .co-rueda, .sa-paso, .ins-cuerpo';
 
 /** Lo que comparten los recorridos: mirar cada pantalla, moverse y, al final, decir los problemas. */
 async function recorrer({ p, sinHoja }, letra) {
@@ -1520,6 +1520,11 @@ async function primeraVez(t, letra, suyo) {
   await agregar('Salud');
   await mirar('Inicio, con Salud sin nada');
   await tocar('Abrir Salud');
+  for (const paso of ['Escribe como hablas', '¿Cuánto te quieres mover?', 'Cada noche es una luna', 'Antes de empezar', 'Dónde está cada cosa']) {
+    await p.locator('.ins-cuerpo h1', { hasText: paso }).waitFor();
+    await mirar(`Las instrucciones de Salud, «${paso}»`);
+    await p.locator('.ins-pie button').tap();
+  }
   await p.locator('.sa-carrera svg').waitFor();
   await mirar('Cómo voy sin nada');
   await ir('Registros');

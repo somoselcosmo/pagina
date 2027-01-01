@@ -12,6 +12,8 @@ export interface Ajustes {
   nombre: string;
   /** Módulos agregados, en el orden en que se ven en Inicio */
   modulos: IdModulo[];
+  /** Los módulos que ya mostraron sus instrucciones */
+  instrucciones: IdModulo[];
   /** Cuándo se agregó el primer módulo ('' si ninguno) */
   desde: string;
   /** Cuándo se guardó la última copia de seguridad ('' si nunca) */
@@ -23,10 +25,12 @@ export const leerNombre = (x: unknown) => (typeof x === 'string' ? limpiar(limpi
 export function leerAjustes(crudo: unknown): Ajustes {
   const a = (crudo && typeof crudo === 'object' ? crudo : {}) as Record<string, unknown>;
   if (typeof a.version === 'number' && a.version > 1) throw new DatosMasNuevos();
+  const modulos = (x: unknown) => [...new Set(Array.isArray(x) ? x.filter(esModulo) : [])];
   return {
     version: 1,
     nombre: leerNombre(a.nombre),
-    modulos: [...new Set(Array.isArray(a.modulos) ? a.modulos.filter(esModulo) : [])],
+    modulos: modulos(a.modulos),
+    instrucciones: modulos(a.instrucciones),
     desde: typeof a.desde === 'string' ? a.desde : '',
     ultimaCopia: typeof a.ultimaCopia === 'string' ? a.ultimaCopia : '',
   };
@@ -39,6 +43,9 @@ export const ponerModulo = (a: Ajustes, id: IdModulo): Ajustes =>
 
 /** Quitar un módulo no borra sus datos: se quedan en su cajón. */
 export const quitarModulo = (a: Ajustes, id: IdModulo): Ajustes => ({ ...a, modulos: a.modulos.filter((m) => m !== id) });
+
+/** Ya vio las instrucciones de ese módulo: no vuelven a salir solas. */
+export const conInstrucciones = (a: Ajustes, id: IdModulo): Ajustes => (a.instrucciones.includes(id) ? a : { ...a, instrucciones: [...a.instrucciones, id] });
 
 /** Los mismos módulos en otro orden. Si entretanto se agregó o se quitó alguno en otra ventana, eso no se pierde. */
 export const ordenarModulos = (a: Ajustes, orden: readonly IdModulo[]): Ajustes => ({

@@ -14,6 +14,8 @@ import Icono from '../piezas/Icono';
 interface Props {
   de: IdModulo;
   alAbrir: () => void;
+  /** Verlas otra vez, si el módulo tiene */
+  alVerInstrucciones?: () => void;
   alCerrar: () => void;
 }
 
@@ -21,7 +23,7 @@ interface Props {
  * La presentación de un módulo: qué hace, qué guarda y el botón para descargarlo. Sale la primera vez que se toca
  * en Inicio, y desde Ajustes se vuelve a ver. Ahí mismo se quita o se borran sus datos.
  */
-export default function ComoFunciona({ de, alAbrir, alCerrar }: Props) {
+export default function ComoFunciona({ de, alAbrir, alVerInstrucciones, alCerrar }: Props) {
   const m = modulo(de);
   const puesto = useCajon(ajustes).modulos.includes(de);
   const conDatos = !sinNada(m, useCajon(m.cajon));
@@ -104,6 +106,11 @@ export default function ComoFunciona({ de, alAbrir, alCerrar }: Props) {
       <p className="ayuda">{m.estado === 'listo' ? 'Se descarga una sola vez. Después funciona sin internet.' : 'Todavía lo estamos haciendo.'}</p>
       {(puesto || conDatos) && (
         <div className="acciones-ficha">
+          {puesto && m.instrucciones && alVerInstrucciones && (
+            <button type="button" className="boton boton-suave" onClick={alVerInstrucciones}>
+              Ver las instrucciones
+            </button>
+          )}
           {puesto && (
             <button type="button" className="boton boton-suave" onClick={quitar}>
               Quitar este módulo

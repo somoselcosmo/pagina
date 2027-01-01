@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ComponentType, type CSSProperties } from 'react';
-import { ajustes, ponerModulo } from './base/ajustes';
+import { ajustes, conInstrucciones, ponerModulo } from './base/ajustes';
 import { yaSeVioVolver } from './base/atras';
 import { useCajon } from './base/cajon';
 import { pasarEncima } from './base/movimiento';
@@ -29,9 +29,10 @@ type Lugar =
   /**
    * `desde`: el módulo de donde se vino a mirar este. Al salir se vuelve a él.
    * `antes`: la vista de ese módulo a la que devuelve «atrás», si no es su entrada.
+   * `instrucciones`: antes de entrar, se ven las suyas.
    * `directo`: se entró derecho a esa vista. «Atrás» sale del módulo, sin pasar por su entrada
    */
-  | { en: IdModulo; vista: string; anotar?: boolean; directo?: true; antes?: string; desde?: Lugar }
+  | { en: IdModulo; vista: string; anotar?: boolean; directo?: true; instrucciones?: true; antes?: string; desde?: Lugar }
   /** `repisa`: a donde están los frascos */
   | { en: 'panal'; repisa?: true }
   /** `llega`: la copia se mandó con «Compartir». `seCerro`: el celular cerró la app mientras se escogía el archivo */
@@ -49,6 +50,9 @@ const INICIO: Lugar = { en: 'inicio' };
 const entrada = (id: IdModulo, anotar?: true): EnModulo => ({ en: id, vista: modulo(id).entrada, anotar });
 const derecho = (id: IdModulo, vista?: string): EnModulo => (vista ? { en: id, vista, directo: true } : entrada(id));
 const enModulo = (l: Lugar): l is EnModulo => esModulo(l.en);
+
+/** Trae instrucciones, no se han visto, y todavía no hay nada anotado en él. */
+const faltanInstrucciones = (m: Modulo) => !!m.instrucciones && !ajustes.valor().instrucciones.includes(m.id) && m.vacio(m.cajon.valor());
 
 /** El dibujo de cada módulo en Inicio. */
 const dibujoAfuera = (m: Modulo) => `.modulo-${m.id} .celda-dibujo :is(${m.dibujoAfuera})`;
@@ -105,8 +109,11 @@ export default function App() {
     const conHoja = document.documentElement.classList.contains('con-hoja');
     if (entra && !sale && (entra.aparte || !(hondo(lugar) || conHoja))) {
       // El dibujo va por delante de todo: si hay una hoja, o se va a abrir la de anotar, no viaja. En otra vista no está.
-      const viaja = !conHoja && enModulo(a) && !a.anotar && !a.directo;
+      const viaja = !conHoja && enModulo(a) && !a.anotar && !a.directo && !a.instrucciones;
       pasarEncima(ir, { va: 'entra', toque: toque.current, dibujo: viaja ? { antes: dibujoAfuera(entra), despues: entra.dibujoAdentro } : undefined });
+    } else if (enModulo(lugar) && lugar.instrucciones && entra) {
+      // Ya se vieron las instrucciones: entra el módulo.
+      pasarEncima(ir, { va: 'entra', toque: toque.current });
     } else if (sale && entra && sale !== entra) {
       // De un módulo a otro, y de vuelta.
       pasarEncima(ir, { va: hondo(a) > hondo(lugar) ? 'entra' : 'vuelve', toque: toque.current });
@@ -157,7 +164,7 @@ export default function App() {
   };
   const anotar = (id: IdModulo) => setLugar(entrada(id, true));
 
-  const abrir = (id: IdModulo, vista?: string) => setLugar(derecho(id, vista));
+  const abrir = (id: IdModulo, vista?: string) => setLugar({ ...derecho(id, vista), ...(!vista && faltanInstrucciones(modulo(id)) && { instrucciones: true }) });
   // Se tocó el aviso del día con la app abierta. Si la persona está en otra cosa, no se la quita.
   useEffect(() => {
     const alPedir = (e: MessageEvent) => {
@@ -173,7 +180,17 @@ export default function App() {
     // Adentro de un módulo todo va con sus colores. Uno que va aparte trae su propia página.
     <div className={`app${aqui && !modulo(aqui.en).aparte ? ` modulo-${aqui.en}` : ''}`} onPointerDownCapture={(e) => (toque.current = `${Math.round(e.clientY)}px`)}>
       <div ref={pantalla} className="pantalla" key={hondo(lugar) ? lugar.en : 'base'} data-paso={paso} style={{ '--toque': toque.current } as CSSProperties}>
-        {aqui && paquete && (
+        {aqui && paquete && paquete.Instrucciones && aqui.instrucciones && (
+          <paquete.Instrucciones
+            alTerminar={() => {
+              // Si no se pudo guardar, la próxima vez salen otra vez: no es para decirlo.
+              ajustes.cambiar((a) => conInstrucciones(a, aqui.en)).catch(() => {});
+              setLugar({ ...aqui, instrucciones: undefined });
+            }}
+            alSalir={() => setLugar(aqui.desde ?? INICIO)}
+          />
+        )}
+        {aqui && paquete && !(paquete.Instrucciones && aqui.instrucciones) && (
           <paquete.Pantalla
             vista={aqui.vista}
             anotar={aqui.anotar}
@@ -211,7 +228,7 @@ export default function App() {
         )}
         {lugar.en === 'inicio' && <Inicio alAbrir={abrir} alAnotar={anotar} alTraer={() => traer('copia')} alPanal={() => setLugar({ en: 'panal' })} alCosecha={abrirCosecha} />}
         {lugar.en === 'panal' && <MiPanal repisa={lugar.repisa} alVolver={() => setLugar(INICIO)} alCosecha={abrirCosecha} />}
-        {lugar.en === 'ajustes' && <Ajustes alTraer={() => traer('copia')} alAbrir={abrir} />}
+        {lugar.en === 'ajustes' && <Ajustes alTraer={() => traer('copia')} alAbrir={abrir} alVerInstrucciones={(id) => setLugar({ ...entrada(id), instrucciones: true })} />}
         {(lugar.en === 'inicio' || lugar.en === 'ajustes') && (
           <BarraAbajo
             etiqueta="Secciones"

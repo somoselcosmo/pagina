@@ -8,6 +8,9 @@ import Icono from '../../piezas/Icono';
 import { cifra, loQueVa, reloj } from './cuentas';
 import type { Marcha } from './tipos';
 
+/** El fondo de Salud (porFuera.css), para la barra del celular. */
+export const FONDO = { claro: '#EEF0F1', oscuro: '#121416' };
+
 /** Tapa toda la pantalla: el cronómetro y la medición. Se deja con «atrás» o con Escape, además de con su botón. */
 export function Encima({ titulo, alSalir, children }: { titulo: string; alSalir: () => void; children: ReactNode }) {
   const caja = useRef<HTMLDivElement>(null);

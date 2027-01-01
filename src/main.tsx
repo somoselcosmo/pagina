@@ -10,6 +10,7 @@ import './estilos/pantallas.css';
 import './estilos/inicio.css';
 import './estilos/panal.css';
 import './estilos/cosecha.css';
+import './estilos/instrucciones.css';
 import './modulos/dibujos/marranito.css';
 import './modulos/dibujos/aguacate.css';
 import './modulos/dibujos/bolsa.css';

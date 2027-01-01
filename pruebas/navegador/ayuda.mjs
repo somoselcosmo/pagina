@@ -127,7 +127,7 @@ export async function sembrar(p, { finanzas, alimentacion, mercado, habitos, ani
       canal.postMessage(Object.keys(cajones));
       canal.close();
     },
-    { finanzas, alimentacion, mercado, habitos, animo, casa, almanaque, estanteria, salud, antes, mensajeria, panal, cosecha, ajustes: ajustes ?? { version: 1, nombre, modulos, desde: ahora, ultimaCopia: ahora } },
+    { finanzas, alimentacion, mercado, habitos, animo, casa, almanaque, estanteria, salud, antes, mensajeria, panal, cosecha, ajustes: ajustes ?? { version: 1, nombre, modulos, instrucciones: ['salud'], desde: ahora, ultimaCopia: ahora } },
   );
 }
 

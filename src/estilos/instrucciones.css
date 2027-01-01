@@ -1,0 +1,402 @@
+/* Las instrucciones de un módulo (src/piezas/Instrucciones.tsx y DondeEsta.tsx). Los colores y la letra son los del módulo. */
+
+.ins-cabeza {
+  flex: none;
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) minmax(44px, auto);
+  align-items: center;
+  gap: 8px;
+  min-height: calc(60px + var(--seguro-arriba));
+  padding: calc(8px + var(--seguro-arriba)) 12px 4px 8px;
+}
+
+.ins-pasos {
+  display: flex;
+  gap: 5px;
+}
+
+.ins-pasos i {
+  flex: 1;
+  height: 5px;
+  border-radius: 3px;
+  background: linear-gradient(var(--principal) 0 0) 0 / 0 100% no-repeat var(--linea);
+  transition: background-size 0.4s var(--suave);
+}
+
+.ins-pasos .ya {
+  background-size: 100% 100%;
+}
+
+.ins-saltar {
+  min-height: 44px;
+  padding-inline: 8px;
+  color: var(--texto-2);
+  font-weight: 680;
+}
+
+.ins-cuerpo {
+  --lado: 20px;
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  padding: 14px var(--lado) 20px;
+  animation: ins-entra 0.34s var(--suave);
+}
+
+.ins-cuerpo.atras {
+  animation-name: ins-vuelve;
+}
+
+@keyframes ins-entra {
+  from {
+    opacity: 0;
+    transform: translateX(34px);
+  }
+}
+
+@keyframes ins-vuelve {
+  from {
+    opacity: 0;
+    transform: translateX(-34px);
+  }
+}
+
+.ins-cuerpo h1 {
+  margin: 0;
+  outline: 0;
+  font-size: min(2.25rem, 9.6vw);
+  font-weight: 770;
+  letter-spacing: -0.03em;
+  line-height: 1.02;
+  text-wrap: balance;
+}
+
+.ins-dice {
+  margin: 10px 0 18px;
+  color: var(--texto-2);
+  font-size: 1.125rem;
+  line-height: 1.4;
+}
+
+.ins-nota {
+  margin-top: 14px;
+  color: var(--texto-2);
+  font-size: 0.9375rem;
+  line-height: 1.45;
+}
+
+.ins-rotulo {
+  margin-top: 14px;
+  font-weight: 720;
+}
+
+.ins-pie {
+  position: relative;
+  flex: none;
+  padding: 10px 20px calc(14px + var(--seguro-abajo));
+}
+
+/* Queda algo más abajo: se va borrando antes del botón. */
+.ins-pie::before {
+  content: '';
+  position: absolute;
+  inset: -44px 0 100%;
+  background: linear-gradient(transparent, var(--fondo));
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s;
+}
+
+.ins-pie.hay-mas::before {
+  opacity: 1;
+}
+
+@media (max-height: 620px) {
+  .ins-cuerpo {
+    padding-top: 4px;
+  }
+
+  .ins-cuerpo h1 {
+    font-size: 1.625rem;
+  }
+
+  .ins-dice {
+    margin: 6px 0 12px;
+    font-size: 1rem;
+  }
+}
+
+/* ---- Ejemplos para tocar ---- */
+
+.ins-toca {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.ins-toca button {
+  min-height: 44px;
+  padding: 8px 14px;
+  border: 1.5px solid var(--borde);
+  border-radius: 999px;
+  font-weight: 640;
+  transition: background-color 0.2s, color 0.2s, transform 0.12s;
+}
+
+.ins-toca button:active {
+  transform: scale(0.96);
+}
+
+.ins-toca button[aria-pressed='true'] {
+  border-color: var(--principal);
+  background: var(--principal);
+  color: var(--sobre-principal);
+}
+
+/* Mientras se escribe, lo que importa es ver cómo queda. */
+:root.teclado-abierto .ins-cuerpo:has(.ins-toca) :is(.ins-dice, .ins-toca, .ins-nota) {
+  display: none;
+}
+
+:root.teclado-abierto .ins-cuerpo:has(.ins-toca) h1 {
+  font-size: 1.375rem;
+}
+
+@media (max-height: 620px) {
+  :root.teclado-abierto .ins-cuerpo:has(.ins-toca) h1 {
+    display: none;
+  }
+
+  :root.teclado-abierto .ins-cuerpo:has(.ins-toca) textarea {
+    height: 3.5rem;
+    min-height: 0;
+  }
+}
+
+/* ---- Escoger una, con su dibujo y su número ---- */
+
+.ins-opciones {
+  display: grid;
+  gap: 10px;
+}
+
+.ins-opciones button {
+  --detras: var(--panel);
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  min-height: 78px;
+  padding: 8px 16px 8px 12px;
+  border-radius: 18px;
+  background: var(--panel);
+  text-align: left;
+  transition: background-color 0.22s, color 0.22s, transform 0.12s;
+}
+
+.ins-opciones button:active {
+  transform: scale(0.985);
+}
+
+.ins-opciones span {
+  color: var(--texto-2);
+  font-size: 0.9375rem;
+  line-height: 1.35;
+}
+
+.ins-opciones strong {
+  display: block;
+  color: var(--texto);
+  font-size: min(1.125rem, 5.7vw);
+  font-weight: 720;
+}
+
+.ins-opciones b {
+  font-size: min(1.625rem, 8.2vw);
+  font-weight: 760;
+  letter-spacing: -0.02em;
+  line-height: 1;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.ins-opciones small {
+  display: block;
+  margin-top: 2px;
+  font-size: 0.8125rem;
+  font-weight: 560;
+  letter-spacing: 0;
+}
+
+.ins-opciones button[aria-checked='true'] {
+  --detras: var(--principal);
+  --tinta: var(--sobre-principal);
+  background: var(--principal);
+  color: var(--sobre-principal);
+}
+
+.ins-opciones button[aria-checked='true'] :is(span, strong) {
+  color: inherit;
+}
+
+/* ---- Lo importante ---- */
+
+.ins-importante li {
+  display: grid;
+  grid-template-columns: 30px minmax(0, 1fr);
+  gap: 14px;
+  padding-block: 18px;
+  border-top: 1px solid var(--linea-fuerte);
+  color: var(--texto-2);
+  font-size: 1.0625rem;
+  line-height: 1.45;
+}
+
+.ins-importante svg {
+  margin-top: 1px;
+  color: var(--texto);
+}
+
+.ins-importante li:first-child {
+  border-top: 2px solid var(--texto);
+}
+
+.ins-importante li:first-child svg {
+  color: var(--peligro);
+}
+
+.ins-importante strong {
+  display: block;
+  margin-bottom: 3px;
+  color: var(--texto);
+  font-size: 1.1875rem;
+  font-weight: 740;
+  letter-spacing: -0.01em;
+}
+
+/* ---- Dónde está cada cosa ---- */
+
+.ins-cuenta {
+  min-height: 190px;
+  padding: 22px 20px;
+  border-radius: 20px 20px 0 0;
+  background: var(--principal);
+  color: var(--sobre-principal);
+}
+
+.ins-cuenta > div {
+  animation: ins-sube 0.3s var(--suave) both;
+}
+
+@keyframes ins-sube {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+.ins-cuenta strong {
+  display: block;
+  margin: 12px 0 4px;
+  font-size: 1.625rem;
+  font-weight: 760;
+  letter-spacing: -0.02em;
+}
+
+.ins-cuenta p {
+  font-size: 1.0625rem;
+  line-height: 1.4;
+}
+
+.ins-barra {
+  position: relative;
+  display: flex;
+  padding: 10px 2px;
+  border-radius: 0 0 20px 20px;
+  background: var(--panel);
+}
+
+.ins-barra button {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  justify-items: center;
+  gap: 3px;
+  min-height: 60px;
+  color: var(--texto-2);
+  font-size: min(0.78rem, 3.1vw);
+  font-weight: 680;
+}
+
+.ins-barra button i {
+  display: grid;
+  place-items: center;
+  width: min(52px, 100%);
+  height: 32px;
+  border-radius: 999px;
+  transition: background-color 0.2s;
+}
+
+.ins-barra button[aria-pressed='true'] {
+  color: var(--texto);
+}
+
+.ins-barra button[aria-pressed='true'] i {
+  background: var(--principal-suave);
+}
+
+.ins-barra .moneda i {
+  width: 32px;
+  background: var(--mango);
+  color: var(--sobre-mango);
+}
+
+.ins-barra .moneda[aria-pressed='true'] i {
+  background: var(--mango);
+  box-shadow: 0 0 0 4px var(--principal-suave);
+}
+
+/* El dedo: la punta es su origen, y de ahí se encoge al tocar. Es blanco en claro y en oscuro, para que resalte sobre todo. */
+.ins-dedo {
+  position: absolute;
+  z-index: 1;
+  top: -3px;
+  left: -16px;
+  overflow: visible;
+  opacity: 0;
+  transform-origin: 16px 3px;
+  pointer-events: none;
+  filter: drop-shadow(0 3px 5px rgb(0 0 0 / 0.28));
+}
+
+.ins-dedo path {
+  fill: #ffffff;
+  stroke: #1a1f23;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.ins-dedo path + path {
+  fill: none;
+}
+
+.ins-onda {
+  position: absolute;
+  width: 74px;
+  height: 74px;
+  border: 3px solid var(--principal);
+  border-radius: 50%;
+  opacity: 0;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ins-cuerpo,
+  .ins-cuenta > div {
+    animation: none;
+  }
+}

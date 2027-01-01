@@ -87,6 +87,9 @@ describe('módulos', () => {
   });
   it('ignora módulos que no conoce y no abre ajustes más nuevos', () => {
     expect(leerAjustes({ modulos: ['finanzas', 'otro', 'finanzas', 3] }).modulos).toEqual(['finanzas']);
+    // Una copia o una versión de antes de las instrucciones no dice cuáles se vieron.
+    expect(leerAjustes({ modulos: ['salud'] }).instrucciones).toEqual([]);
+    expect(leerAjustes({ instrucciones: ['salud', 'otro', 'salud'] }).instrucciones).toEqual(['salud']);
     expect(() => leerAjustes({ version: 2 })).toThrow(DatosMasNuevos);
   });
 });
@@ -373,7 +376,7 @@ describe('recordar la copia', () => {
   });
   /** Mediodía de ese día en la hora del celular: así la prueba da lo mismo en cualquier país. */
   const el = (dia: string) => new Date(`${dia}T12:00:00`).toISOString();
-  const a = (desde: string, ultimaCopia = '') => ({ version: 1 as const, nombre: '', modulos: ['finanzas' as const], desde, ultimaCopia });
+  const a = (desde: string, ultimaCopia = '') => ({ version: 1 as const, nombre: '', modulos: ['finanzas' as const], instrucciones: [], desde, ultimaCopia });
   it('recuerda la primera a la semana', () => {
     expect(copiaAtrasada(a(el('2026-12-18')), el('2026-12-22'), '2026-12-22')).toBeNull();
     expect(copiaAtrasada(a(el('2026-12-10')), el('2026-12-22'), '2026-12-22')).toBe('nunca');

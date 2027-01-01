@@ -17,6 +17,18 @@ export type Novedad = {
  */
 export const NOVEDADES: readonly [Novedad, ...Novedad[]] = [
   {
+    version: '0.37.0',
+    fecha: '2027-01-01',
+    titulo: 'Salud te enseña a usarla',
+    modulo: 'salud',
+    cosas: [
+      'La primera vez que la abres salen cinco pasos cortos.',
+      'Pruebas cómo se escribe, dejas puesta tu meta y ves dónde está cada cosa.',
+      'Uno dice lo importante: cuándo detenerte, y que no reemplaza al médico.',
+      'Las ves otra vez en Ajustes, Mis módulos, Salud.',
+    ],
+  },
+  {
     version: '0.36.0',
     fecha: '2027-01-01',
     titulo: 'Salud, en cuatro partes',
