@@ -39,8 +39,11 @@
   color: var(--texto);
 }
 
-.permiso-modulos .personaje {
-  width: min(100%, 56px);
+/* Todos del mismo alto, y cada uno con su forma. */
+.permiso-modulos .personaje.personaje {
+  aspect-ratio: var(--forma);
+  width: auto;
+  max-width: 100%;
   height: 56px;
   margin: 0 auto 6px;
 }

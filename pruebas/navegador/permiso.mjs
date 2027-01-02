@@ -114,6 +114,14 @@ for (const [n, o] of [['320×568', { ancho: 320, alto: 568 }], ['390×844, oscur
     await tocar('Abrir Salud');
     await hoja(p).waitFor();
     await p.waitForTimeout(600);
+    // Ningún dibujo tapa su nombre ni al de al lado.
+    const encima = await p.locator('.permiso-modulos li').evaluateAll((l) => l.flatMap((li) => {
+      const r = document.createRange();
+      r.selectNodeContents(li.lastChild);
+      const [n, c] = [r.getBoundingClientRect(), li.getBoundingClientRect()];
+      return [...li.querySelectorAll('svg')].map((s) => s.getBoundingClientRect()).filter((s) => s.bottom > n.top + 2 || s.left < c.left - 6 || s.right > c.right + 6).map(() => li.textContent);
+    }));
+    igual(encima, [], 'dibujos montados');
     if (process.env.FOTOS) await p.screenshot({ path: `${process.env.FOTOS}/permiso-${o.ancho ?? 390}.png` });
     await tocar('Dar permiso y seguir');
     await p.waitForTimeout(700);
