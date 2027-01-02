@@ -22,6 +22,8 @@ type Paso = 'ajustes' | 'correo' | 'codigo' | 'permiso' | 'respaldo' | 'probar' 
 const NUEVA: Paso[] = ['correo', 'codigo', 'permiso', 'respaldo', 'probar'];
 const VUELVE: Paso[] = ['correo', 'codigo', 'encontro', 'abrir'];
 
+/** La G de Google, con sus colores: su guía no deja cambiarla. */
+const G = () => <svg viewBox="0 0 48 48" width="22" height="22" aria-hidden="true"><path fill="#EA4335" d="M24 9.500c3.540 0 6.710 1.220 9.210 3.600l6.850-6.850C35.900 2.380 30.470 0 24 0 14.620 0 6.510 5.380 2.560 13.220l7.980 6.190C12.430 13.720 17.740 9.500 24 9.500z" /><path fill="#4285F4" d="M46.980 24.550c0-1.570-.15-3.090-.38-4.550H24v9.020h12.940c-.58 2.960-2.260 5.480-4.780 7.180l7.730 6c4.510-4.180 7.090-10.360 7.090-17.650z" /><path fill="#FBBC05" d="M10.530 28.590c-.48-1.450-.76-2.990-.76-4.590s.27-3.140.76-4.590l-7.980-6.190C.92 16.460 0 20.120 0 24c0 3.880.92 7.540 2.560 10.780l7.970-6.190z" /><path fill="#34A853" d="M24 48c6.480 0 11.930-2.130 15.890-5.810l-7.730-6c-2.150 1.450-4.920 2.300-8.160 2.300-6.260 0-11.570-4.220-13.470-9.910l-7.980 6.190C6.510 42.620 14.620 48 24 48z" /></svg>;
 /** Una celda del panal. */
 const Celda = ({ children, clase = '' }: { children?: ReactNode; clase?: string }) => (
   <span className={`cu-celda ${clase}`}>
@@ -46,16 +48,17 @@ function Boceto() {
   const [vuelve, setVuelve] = useState(false);
   const [correo, setCorreo] = useState('');
   const [codigo, setCodigo] = useState('');
+  const [google, setGoogle] = useState(false);
   const [si, setSi] = useState({ nube: false, salud: false });
   const [prueba, setPrueba] = useState('');
   const [entero, setEntero] = useState('');
   const [error, setError] = useState('');
-  const [hoja, setHoja] = useState<'salir' | 'borrar' | 'otro' | 'perdi'>();
+  const [hoja, setHoja] = useState<'google' | 'salir' | 'borrar' | 'otro' | 'perdi'>();
   const [copiado, setCopiado] = useState(false);
   const cuerpo = useRef<HTMLElement>(null);
   const ir = (a: Paso) => { setError(''); setPaso(a); };
   useEffect(() => { cuerpo.current?.scrollTo(0, 0); }, [paso]);
-  const empezar = (v: boolean) => { setVuelve(v); setCodigo(''); setPrueba(''); setEntero(''); setSi({ nube: false, salud: false }); ir('correo'); };
+  const empezar = (v: boolean) => { setVuelve(v); setGoogle(false); setCodigo(''); setPrueba(''); setEntero(''); setSi({ nube: false, salud: false }); ir('correo'); };
   const orden = vuelve ? VUELVE : NUEVA;
   const n = orden.indexOf(paso);
   const cerrar = () => setHoja(undefined);
@@ -68,13 +71,17 @@ function Boceto() {
 
   const P: Record<Exclude<Paso, 'ajustes' | 'dentro' | 'traida'>, { titulo: string; dice: ReactNode; que: ReactNode; boton?: string; listo?: () => void; otro?: [string, () => void] }> = {
     correo: {
-      titulo: vuelve ? 'Trae lo que tenías' : 'Entra con tu correo', dice: 'Te mandamos un código de seis cifras. No hay contraseña que recordar.',
-      que: <div className="campo"><label htmlFor="co">Tu correo</label><input id="co" type="email" inputMode="email" autoComplete="email" placeholder="nombre@correo.com" value={correo} onChange={(e) => { setCorreo(e.target.value); setError(''); }} />{error && <p className="error" role="alert">{error}</p>}</div>,
+      titulo: vuelve ? 'Trae lo que tenías' : 'Entra a tu cuenta', dice: vuelve ? 'Entra igual que la primera vez: con Google o con tu correo.' : 'Sin contraseñas que recordar.',
+      que: <>
+        <button type="button" className="cu-google" onClick={() => setHoja('google')}><G /> Continuar con Google</button>
+        <p className="cu-o"><span>o con un código a tu correo</span></p>
+        <div className="campo"><label htmlFor="co">Tu correo</label><input id="co" type="email" inputMode="email" autoComplete="email" placeholder="nombre@correo.com" value={correo} onChange={(e) => { setCorreo(e.target.value); setError(''); }} />{error && <p className="error" role="alert">{error}</p>}</div>
+      </>,
       boton: 'Mandarme el código', listo: () => (/^\S+@\S+\.\S+$/.test(correo) ? ir('codigo') : setError('Revisa el correo: le falta algo.')),
     },
     codigo: {
       titulo: 'Escribe el código', dice: <>Llegó a <b>{correo || 'nombre@correo.com'}</b>. Sirve por una hora.</>,
-      que: <><EnCeldas etiqueta="Código de seis cifras" largo={6} numeros valor={codigo} alCambiar={setCodigo} /><p className="ins-nota ins-centro">Si no lo ves, mira en los no deseados. En este boceto sirve cualquiera.</p></>,
+      que: <><p className="cu-aviso"><Icono nombre="info" tamano={22} /><span>El correo llega <b>a nombre de Supabase</b>, el servicio con que guardamos las cuentas. Es el nuestro: no es un engaño.</span></p><EnCeldas etiqueta="Código de seis cifras" largo={6} numeros valor={codigo} alCambiar={setCodigo} /><p className="ins-nota ins-centro">Si no lo ves, mira en los no deseados. En este boceto sirve cualquiera.</p></>,
       otro: ['Mandarlo otra vez', () => {}],
     },
     permiso: {
@@ -101,7 +108,7 @@ function Boceto() {
           <button type="button" className="boton boton-suave" onClick={() => setCopiado(true)}><Icono nombre={copiado ? 'listo' : 'copiar'} tamano={20} /> {copiado ? 'Copiada' : 'Copiar'}</button>
           <button type="button" className="boton boton-suave"><Icono nombre="compartir" tamano={20} /> Compartir</button>
         </div>
-        <p className="ins-nota">Guárdala fuera de este celular: en un papel, o con alguien de confianza. No en el mismo correo con que entras: quien lo abra tendría las dos cosas. En Ajustes la puedes ver otra vez mientras tengas este celular.</p>
+        <p className="ins-nota">Guárdala fuera de este celular: en un papel, o con alguien de confianza. No en el mismo correo o Google con que entras: quien lo abra tendría las dos cosas. En Ajustes la puedes ver otra vez mientras tengas este celular.</p>
       </>,
       boton: 'Ya la guardé', listo: () => ir('probar'),
     },
@@ -144,7 +151,7 @@ function Boceto() {
             ) : (
               <section className="seccion"><div className="seccion-cabeza"><h2>Tu cuenta</h2></div><div className="tarjeta">
                 <p className="permiso-dado"><Icono nombre="listo" tamano={20} grosor={2.8} /> Tu copia está al día</p>
-                <p className="suave">{correo || 'nombre@correo.com'}<br />Se guardó hace un momento. {si.salud ? 'Va todo.' : 'Lo de salud se queda solo en este celular.'}</p>
+                <p className="suave">{google && 'Con Google: '}{correo || 'nombre@correo.com'}<br />Se guardó hace un momento. {si.salud ? 'Va todo.' : 'Lo de salud se queda solo en este celular.'}</p>
                 <ul className="filas cu-filas">
                   <Fila icono="etiqueta" texto="Ver mi llave de respaldo" alTocar={() => ir('respaldo')} />
                   <Fila icono="listo" texto="Qué se sube" nota={si.salud ? 'Todo, también lo de salud' : 'Todo, menos lo de salud'} alTocar={() => ir('permiso')} />
@@ -160,7 +167,7 @@ function Boceto() {
       {x && (
         <>
           <header className="ins-cabeza">
-            <button type="button" className="boton-icono" aria-label="Volver" onClick={() => { setCodigo(''); ir(n > 0 ? orden[n - 1] : 'ajustes'); }}><Icono nombre="atras" /></button>
+            <button type="button" className="boton-icono" aria-label="Volver" onClick={() => { setCodigo(''); ir(n > 0 ? (google && n === 2 ? 'correo' : orden[n - 1]) : 'ajustes'); }}><Icono nombre="atras" /></button>
             <div className="ins-pasos" role="progressbar" aria-label="Pasos" aria-valuemin={1} aria-valuemax={orden.length} aria-valuenow={n + 1}>{orden.map((o, i) => <i key={o} className={i <= n ? 'ya' : ''} />)}</div>
           </header>
           <main className="ins-cuerpo permiso-molde" key={paso} ref={cuerpo}><h1>{x.titulo}</h1><p className="ins-dice">{x.dice}</p>{x.que}</main>
@@ -179,6 +186,7 @@ function Boceto() {
           <footer className="ins-pie"><button type="button" className="boton" onClick={() => ir('dentro')}>Ir a Ajustes</button></footer>
         </>
       )}
+      {hoja === 'google' && <Hoja titulo="Aquí se abre Google" alCerrar={cerrar} pie={<button type="button" className="boton" onClick={() => { cerrar(); setGoogle(true); setCorreo('lucia@gmail.com'); ir(vuelve ? 'encontro' : 'permiso'); }}>Hacer como si ya entré</button>}><p>En la app de verdad se abre la página de Google, escoges tu cuenta y vuelves aquí.</p><p className="suave">Google le pasa a la app tu correo, tu nombre y tu foto. La app solo usa el correo. No ve lo que anotas, y la copia igual va cerrada con tu llave.</p></Hoja>}
       {hoja === 'salir' && <Hoja titulo="¿Salir de la cuenta?" alCerrar={cerrar} pie={<><button type="button" className="boton" onClick={() => { cerrar(); ir('ajustes'); }}>Salir</button><button type="button" className="boton boton-suave" onClick={cerrar}>Quedarme</button></>}><p>Lo de este celular se queda, y tu copia también. Solo deja de guardarse sola.</p></Hoja>}
       {hoja === 'borrar' && <Hoja titulo="Borrar de la nube" alCerrar={cerrar} pie={<><button type="button" className="boton boton-suave" onClick={() => { cerrar(); ir('ajustes'); }}>Borrar solo la copia</button><button type="button" className="boton boton-peligro" onClick={() => { cerrar(); ir('ajustes'); }}>Borrar mi cuenta</button></>}><p><b>La copia:</b> se borra lo que está guardado en la nube y deja de subirse.</p><p><b>La cuenta:</b> se borran la copia y tu correo.</p><p className="suave">En los dos casos, lo de este celular no se toca.</p></Hoja>}
       {hoja === 'perdi' && <Hoja titulo="Si perdiste la llave" alCerrar={cerrar} pie={<button type="button" className="boton" onClick={cerrar}>Entendido</button>}><p><b>Si tienes el otro celular,</b> ábrela ahí: está en Ajustes, Tu cuenta.</p><p><b>Si no,</b> esa copia no se puede abrir, y nosotros tampoco podemos. Puedes borrarla y empezar una nueva.</p></Hoja>}

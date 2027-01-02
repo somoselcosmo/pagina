@@ -15,7 +15,8 @@ Marcas: ✅ leído en la página oficial el 2 de enero de 2027 · 🧮 conclusi�
 
 ## Cómo sería la primera versión
 
-1. En Ajustes, **«Guardar en mi cuenta»**. Escribo mi correo y me llega un código de seis cifras ✅. No hay contraseña.
+1. En Ajustes, **«Guardar en mi cuenta»**. Entro **con Google** (lo pedí yo) o con un código de seis cifras que llega al correo ✅. No hay contraseña.
+   La pantalla avisa que ese correo llega a nombre de Supabase, para que no parezca un engaño (también lo pedí yo).
 2. Otra pantalla pide **el permiso para la nube**. Es distinto del [permiso de salud](05-privacidad-y-seguridad.md), que solo vale para el celular.
 3. La app sube **la misma copia que ya hace hoy**, sola, cuando hay internet y algo cambió. Así se aprovecha lo que ya está probado 🧮.
 4. En un celular nuevo entro con el correo, y me pregunta si traigo mi copia.
@@ -39,6 +40,15 @@ Dije «De acuerdo» a las cuatro, como las recomendó Claude.
 - **La llave de respaldo** son 16 letras y números. Hay que escribir las últimas cuatro antes de seguir, para saber que sí se guardó.
 - **No se guarda en el mismo correo con que se entra:** quien abra ese correo tendría las dos cosas.
 
+## Entrar con Google, y el correo
+
+- **Conviene empezar por Google** 🧮. En el plan gratis, los proyectos creados desde el 3 de junio de 2026 no pueden cambiar el texto de los correos si usan el servicio de
+  Supabase ✅. El que trae de fábrica manda un enlace, no el código ✅, y el enlace abre el navegador y no la app instalada 🧮. El código necesita un servicio de correo aparte.
+- **Con ese servicio aparte,** el correo llegaría a nombre de La Colmena. Entonces el aviso de Supabase cambia o se quita.
+- **Google y el correo son la misma cuenta** si el correo es el mismo ✅: Supabase las une solo.
+- **En la página de Google sale la dirección de Supabase,** no La Colmena, hasta que se verifique la marca o se use un dominio propio ✅.
+- **Sin probar ❓:** que al volver de Google se regrese a la app instalada, sobre todo en iPhone.
+
 ## Lo que me toca a mí
 
 Claude no crea cuentas a mi nombre ni pide claves por el chat.
@@ -47,6 +57,7 @@ Claude no crea cuentas a mi nombre ni pide claves por el chat.
 2. Crear un proyecto, en la región que diga la decisión 74. La contraseña de la base la guardo yo y **no se la paso a nadie**.
 3. Pasar dos datos que sí pueden estar a la vista: **la dirección del proyecto** y **la clave publicable** (*publishable key*).
    **Nunca** la clave secreta (*secret* o *service_role*): esa abre los datos de todos.
+4. Para Google: crear un acceso en Google Cloud y copiar sus dos datos **en la página de Supabase**, no en el chat ni en el repositorio. Uno de los dos es secreto.
 
 ## Cuidados
 
@@ -67,4 +78,5 @@ Claude no crea cuentas a mi nombre ni pide claves por el chat.
 
 Supabase: [precios](https://supabase.com/pricing) · [códigos por correo](https://supabase.com/docs/guides/auth/auth-email-passwordless) ·
 [envío de correos](https://supabase.com/docs/guides/auth/auth-smtp) · [regiones](https://supabase.com/docs/guides/platform/regions) ·
-[reglas por fila](https://supabase.com/docs/guides/database/postgres/row-level-security) · [antes de usarlo en serio](https://supabase.com/docs/guides/platform/going-into-prod)
+[reglas por fila](https://supabase.com/docs/guides/database/postgres/row-level-security) · [antes de usarlo en serio](https://supabase.com/docs/guides/platform/going-into-prod) ·
+[entrar con Google](https://supabase.com/docs/guides/auth/social-login/auth-google) · [textos de los correos](https://supabase.com/docs/guides/auth/auth-email-templates) · [unir cuentas](https://supabase.com/docs/guides/auth/auth-identity-linking)

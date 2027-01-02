@@ -33,3 +33,9 @@
 .cu .ins-importante strong { font-size: 1.0625rem; }
 .hoja-cuerpo p + p { margin-top: 10px; }
 .hoja-pie > .boton + .boton { margin-top: 10px; }
+.cu-google { display: flex; align-items: center; justify-content: center; gap: 12px; width: 100%; min-height: 54px; border: 1.5px solid #747775; border-radius: 999px; background: #ffffff; color: #1f1f1f; font-weight: 700; }
+:root[data-tema='oscuro'] .cu-google { border-color: #8e918f; background: #131314; color: #e3e3e3; }
+.cu-google:active { transform: scale(0.98); }
+.cu-o { display: flex; align-items: center; gap: 12px; margin-block: 20px; color: var(--texto-2); font-size: 0.9375rem; }
+.cu-o::before, .cu-o::after { content: ''; flex: 1; border-top: 1px solid var(--linea-fuerte); }
+.cu-aviso { display: grid; grid-template-columns: 22px 1fr; gap: 10px; margin-bottom: 20px; padding: 13px 14px; border-radius: 16px; background: var(--principal-suave); font-size: 0.9375rem; line-height: 1.4; }
