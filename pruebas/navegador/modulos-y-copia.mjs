@@ -179,7 +179,7 @@ prueba('borrar los datos pregunta, borra de verdad y se puede deshacer en el mom
   await tocar('Abrir Finanzas');
   await tocar('Opciones de Finanzas');
   await tocar('Borrar los datos de Finanzas');
-  await p.getByText(`Se borra de este celular: ${datos.movimientos.length} movimientos, 4 límites, 4 pagos fijos, 2 metas, 2 deudas y 3 cuentas.`).waitFor();
+  await p.getByText(`Se borra de este celular: ${datos.movimientos.length} movimientos, 4 topes, 4 pagos fijos, 2 metas, 2 deudas y 3 cuentas.`).waitFor();
   await tocar('Cancelar');
   igual(await guardado(p, 'finanzas'), eran);
   await tocar('Borrar los datos de Finanzas');

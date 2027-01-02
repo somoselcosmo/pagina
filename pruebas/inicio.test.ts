@@ -105,7 +105,7 @@ describe('lo de Finanzas', () => {
   });
   it('sin pasarse no dice nada, y al decirlo va en rojo y lleva al presupuesto', () => {
     expect(deFinanzas(con({ ...limite, movimientos: [mov('a', 100_000, HOY)] } as Partial<DatosFinanzas>), HOY)).toEqual([]);
-    expect(deFinanzas(con({ ...limite, movimientos: [mov('a', 130_000, HOY)] } as Partial<DatosFinanzas>), HOY)).toMatchObject([{ que: 'Mercado se pasó de su límite', dato: 'Va en 130 %', mal: true, ir: { vista: 'presupuestos' } }]);
+    expect(deFinanzas(con({ ...limite, movimientos: [mov('a', 130_000, HOY)] } as Partial<DatosFinanzas>), HOY)).toMatchObject([{ que: 'Mercado se pasó de su tope', dato: 'Va en 130 %', mal: true, ir: { vista: 'presupuestos' } }]);
   });
 });
 

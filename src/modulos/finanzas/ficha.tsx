@@ -16,7 +16,7 @@ export const ficha: Ficha<DatosFinanzas, Descartados> = {
   estado: 'listo',
   hace: [
     'Gastos e ingresos, mes por mes, y cuánto te queda para cada día',
-    'Un tope para el mes y un límite para cada categoría, con aviso cuando te acercas',
+    'Un tope para el mes y otro para cada categoría, con aviso cuando te acercas',
     'Pagos fijos: te recuerda cuándo tocan y los anotas con un toque',
     'Cuentas separadas: efectivo, banco, ahorros o tarjeta',
     'Metas de ahorro y deudas, con lo que falta',
@@ -63,7 +63,7 @@ export const ficha: Ficha<DatosFinanzas, Descartados> = {
   alBorrar: (d) => {
     const partes = [
       [d.movimientos.length, 'movimiento', 'movimientos'],
-      [Object.keys(d.presupuestos).length, 'límite', 'límites'],
+      [Object.keys(d.presupuestos).length, 'tope', 'topes'],
       [d.fijos.length, 'pago fijo', 'pagos fijos'],
       [d.metas.length, 'meta', 'metas'],
       [d.deudas.length, 'deuda', 'deudas'],

@@ -228,7 +228,7 @@ function Apretados() {
   const l = presupuestosDelMes(datos, mes).conLimite.filter((x) => x.estado !== 'bien');
   if (!l.length) return null;
   return (
-    <Seccion titulo="Ojo con estos límites" accion={{ texto: 'Ver presupuesto', alTocar: () => ir('presupuestos') }}>
+    <Seccion titulo="Ojo con estos topes" accion={{ texto: 'Ver presupuesto', alTocar: () => ir('presupuestos') }}>
       <ul className="filas alertas">
         {l.map((x) => (
           <li key={x.categoria}>

@@ -1,4 +1,4 @@
-/* Usar Finanzas como lo haría una persona: anotar, corregir, deshacer, límites, metas y deudas. */
+/* Usar Finanzas como lo haría una persona: anotar, corregir, deshacer, topes, metas y deudas. */
 import { ejemplo } from '../ejemplo.mjs';
 import { celda, cierto, correr, dice, guardado, HOY, igual, prueba, texto } from './ayuda.mjs';
 
@@ -148,20 +148,20 @@ prueba('de una categoría a sus movimientos, y buscar en ellos', lleno, async ({
   igual(await boton('Quitar los filtros').count(), 0);
 });
 
-prueba('poner, cambiar y quitar un límite', recien, async ({ p, tocar, teclear, aviso, sinHoja }) => {
+prueba('poner, cambiar y quitar el tope de una categoría', recien, async ({ p, tocar, teclear, aviso, sinHoja }) => {
   const limites = async () => (await guardado(p, 'finanzas')).presupuestos;
   await tocar('Abrir Finanzas');
   await seccion(p, 'Presupuesto');
-  await tocar('Poner límite a Mercado');
+  await tocar('Poner tope a Mercado');
   await teclear('300000');
-  await tocar('Guardar límite');
-  await aviso('Límite guardado');
+  await tocar('Guardar tope');
+  await aviso('Tope guardado');
   await sinHoja();
   igual(await limites(), { Mercado: 300000 });
   await p.locator('.limites').getByRole('button', { name: /^Mercado / }).tap();
   await p.locator('.recuadro').tap();
-  await tocar('Quitar límite');
-  await aviso('Límite quitado');
+  await tocar('Quitar tope');
+  await aviso('Tope quitado');
   igual(await limites(), {});
   await tocar('Deshacer');
   await aviso('quedó como estaba');

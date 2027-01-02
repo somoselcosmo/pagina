@@ -15,7 +15,7 @@ import { ajustarSaldo } from './cambios';
 import { aspecto, Ficha } from './categorias';
 import { saldo } from './cuentas';
 import { finanzas } from './datos';
-import { ponerLimites, topeCon } from './escala';
+import { limitesDe, ponerLimites, topeCon } from './escala';
 import { Deslizar, Reparto } from './piezas/Deslizar';
 import Grande from './piezas/Grande';
 import { paraDecir } from './ritmo';
@@ -92,7 +92,7 @@ const PARTES: readonly ParteDelModulo[] = [
   { texto: 'Resumen', icono: 'resumen', para: 'Cuánta plata tienes hoy, cómo va el mes y en qué se va.' },
   { texto: 'Movimientos', icono: 'movimientos', para: 'Todo lo que anotaste, día por día. Ahí lo buscas o lo corriges.' },
   { texto: 'Anotar', icono: 'mas', moneda: true, para: 'Escribes cuánto fue y tocas en qué. También lo que te entra.' },
-  { texto: 'Presupuesto', icono: 'presupuestos', para: 'El tope del mes, y un límite para lo que quieras cuidar.' },
+  { texto: 'Presupuesto', icono: 'presupuestos', para: 'El tope del mes, y el de cada cosa que quieras cuidar.' },
   { texto: 'Metas', icono: 'metas', para: 'Para qué estás ahorrando, lo que debes y lo que te deben.' },
 ];
 
@@ -105,7 +105,7 @@ export default function Instrucciones({ alTerminar, alSalir }: PropsInstruccione
   const [habia] = useState(() => Math.max(0, saldo(datos, hoy)));
   const tengo = useMonto(habia);
   /** El tope de cada categoría: las suyas, y cualquiera que ya tenga uno. */
-  const [habiaLimites] = useState(() => Object.fromEntries([...new Set([...datos.categorias.gasto, ...Object.keys(datos.presupuestos)])].map((c) => [c, datos.presupuestos[c] ?? 0])));
+  const [habiaLimites] = useState(() => limitesDe(datos));
   const [limites, setLimites] = useState(habiaLimites);
   const cambiaLimites = Object.keys(limites).some((c) => limites[c] !== habiaLimites[c]);
   const tope = cambiaLimites ? topeCon(datos, limites) : datos.tope;

@@ -5,6 +5,7 @@
 import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from 'react';
 import { dinero } from '../../../base/formato';
 import { sinMovimiento } from '../../../base/movimiento';
+import { usePlata } from '../../../piezas/plata';
 import Cifra from '../../../piezas/Cifra';
 import Dedo from '../../../piezas/Dedo';
 import { aspectoDe, Ficha } from '../categorias';
@@ -13,6 +14,11 @@ import type { DatosFinanzas } from '../tipos';
 import HojaMonto from './HojaMonto';
 
 type Limites = Record<string, number>;
+/** Lo que ayuda a decidir: cuánto se suele gastar ahí al mes, y cuánto se lleva en este. */
+export interface Pista {
+  suele: number;
+  lleva: number;
+}
 /** Lo que ocupa el dibujo, de donde sale el color, y lo que se deja al final para llegar cómodo. En estilos/deslizar.css van los mismos. */
 const [NACE, SOBRA] = [56, 12];
 /** Cuánto se mueve el dedo antes de que sea deslizar y no tocar. */
@@ -26,13 +32,14 @@ interface PropsBarra {
   datos: DatosFinanzas;
   nombre: string;
   monto: number;
+  pista?: Pista;
   /** Lo que enseña el dedo solo: no es de la persona */
   muestra?: number;
   alCambiar: (monto: number) => void;
   alTocar: () => void;
 }
 
-function Barra({ datos, nombre, monto, muestra, alCambiar, alTocar }: PropsBarra) {
+function Barra({ datos, nombre, monto, pista, muestra, alCambiar, alTocar }: PropsBarra) {
   const [suelta, setSuelta] = useState(true);
   const dedo = useRef<{ x: number; desliza: boolean; va: number }>(undefined);
   /** El «click» que viene de un dedo ya se atendió. El de un lector de pantalla llega solo. */
@@ -78,10 +85,13 @@ function Barra({ datos, nombre, monto, muestra, alCambiar, alTocar }: PropsBarra
     e.preventDefault();
   };
   const aspecto = aspectoDe(datos, 'gasto', nombre);
+  const p = usePlata();
+  const yaPaso = !!pista && ve > 0 && pista.lleva > ve;
+  const ayuda = !pista ? '' : yaPaso ? `Este mes ya llevas ${p.plata(pista.lleva)}` : pista.suele ? `Sueles gastar ${p.plata(pista.suele)}` : pista.lleva ? `Este mes llevas ${p.plata(pista.lleva)}` : '';
   return (
     <div
       className="tope-barra" data-color={aspecto.color} data-suelta={(suelta && muestra === undefined) || undefined} data-llena={ve > 0 || undefined} style={{ '--va': parteDe(ve) } as CSSProperties}
-      role="slider" tabIndex={0} aria-label={`Tope de ${nombre}`} aria-valuemin={0} aria-valuemax={Math.max(monto, ESCALA.at(-1)!)} aria-valuenow={monto} aria-valuetext={monto ? `${dinero(monto)} al mes` : 'Sin tope'}
+      role="slider" tabIndex={0} aria-label={`Tope de ${nombre}`} aria-valuemin={0} aria-valuemax={Math.max(monto, ESCALA.at(-1)!)} aria-valuenow={monto} aria-valuetext={`${monto ? `${dinero(monto)} al mes` : 'Sin tope'}${ayuda && `. ${ayuda}`}`}
       onPointerDown={baja} onPointerMove={mueve} onPointerUp={sube} onPointerCancel={soltar} onKeyDown={conTecla}
       onClick={() => {
         if (!conDedo.current) alTocar();
@@ -89,10 +99,12 @@ function Barra({ datos, nombre, monto, muestra, alCambiar, alTocar }: PropsBarra
       }}
     >
       <i className="tope-color" aria-hidden="true" />
+      {!!pista?.suele && !p.tapada && <i className="tope-suele" style={{ '--suele': parteDe(pista.suele) } as CSSProperties} aria-hidden="true" />}
       <Ficha nombre={nombre} {...aspecto} />
       <span className="tope-dice">
         <span>{nombre}</span>
         <b>{ve ? dinero(ve) : 'Sin tope'}</b>
+        {ayuda && <small data-ojo={yaPaso || undefined}>{ayuda}</small>}
       </span>
     </div>
   );
@@ -153,7 +165,7 @@ function useMuestra(activa: boolean) {
   return { lista, dedo, muestra };
 }
 
-export function Deslizar({ datos, limites, alCambiar }: { datos: DatosFinanzas; limites: Limites; alCambiar: (l: Limites) => void }) {
+export function Deslizar({ datos, limites, pistas, alCambiar }: { datos: DatosFinanzas; limites: Limites; pistas?: Record<string, Pista>; alCambiar: (l: Limites) => void }) {
   const [suyo, setSuyo] = useState(() => Object.values(limites).some(Boolean));
   const [escribe, setEscribe] = useState('');
   const { lista, dedo, muestra } = useMuestra(!suyo);
@@ -162,7 +174,7 @@ export function Deslizar({ datos, limites, alCambiar }: { datos: DatosFinanzas; 
     <>
       <div className="topes" ref={lista} onPointerDown={() => setSuyo(true)} onKeyDown={(e) => e.key !== 'Tab' && setSuyo(true)}>
         {Object.entries(limites).map(([c, monto], i) => (
-          <Barra key={c} datos={datos} nombre={c} monto={monto} muestra={i || suyo ? undefined : muestra} alCambiar={(n) => pon(c, n)} alTocar={() => setEscribe(c)} />
+          <Barra key={c} datos={datos} nombre={c} monto={monto} pista={pistas?.[c]} muestra={i || suyo ? undefined : muestra} alCambiar={(n) => pon(c, n)} alTocar={() => setEscribe(c)} />
         ))}
         {!suyo && <Dedo ref={dedo} />}
       </div>
@@ -187,21 +199,22 @@ export function Deslizar({ datos, limites, alCambiar }: { datos: DatosFinanzas; 
 
 /** Cómo se va repartiendo el mes: el tope que queda, y un pedazo de color por categoría. */
 export function Reparto({ datos, limites, tope, alDia }: { datos: DatosFinanzas; limites: Limites; tope: number; alDia: number }) {
+  const suman = Object.values(limites).reduce((t, n) => t + n, 0);
   /** Sale de las barras: si no, es uno que ya se había puesto para todo. */
-  const solo = tope === Object.values(limites).reduce((t, n) => t + n, 0);
+  const solo = tope === suman;
   const puestos = Object.entries(limites).filter(([, n]) => n > 0);
   return (
     <div className="reparto">
       <p>
-        <span>Tope del mes</span>
-        <Cifra valor={tope} escribir={dinero} tope="1.5rem" />
+        <span>{tope || !suman ? 'Tope del mes' : 'Entre todas'}</span>
+        <Cifra valor={tope || suman} escribir={dinero} tope="1.5rem" />
       </p>
       <div className="reparto-tira" aria-hidden="true">
         {puestos.map(([c, n]) => (
-          <i key={c} data-color={aspectoDe(datos, 'gasto', c).color} style={{ flexGrow: n / Math.max(1, tope) }} />
+          <i key={c} data-color={aspectoDe(datos, 'gasto', c).color} style={{ flexGrow: n / Math.max(1, tope || suman) }} />
         ))}
       </div>
-      <p className="reparto-dia">{tope ? (alDia >= 100 ? `Son unos ${dinero(alDia)} al día. ${solo ? 'Lo que dejes sin tope no cuenta aquí.' : 'Es para todo lo que gastes.'}` : 'Es muy poquito para un mes.') : 'Sin topes, el marranito mide contra lo que te entre.'}</p>
+      <p className="reparto-dia">{tope ? (alDia >= 100 ? `Son unos ${dinero(alDia)} al día. ${solo ? 'Lo que dejes sin tope no cuenta aquí.' : 'Es para todo lo que gastes.'}` : 'Es muy poquito para un mes.') : suman ? 'El mes completo no tiene tope: se avisa en cada una.' : 'Sin topes, el marranito mide contra lo que te entre.'}</p>
     </div>
   );
 }

@@ -49,7 +49,7 @@ export function Fila({ ficha, titulo, nota, monto, detalle, abajo, clase = '', t
 
 const ESTADOS: Record<EstadoPresupuesto, { icono: 'listo' | 'alerta' | 'cerrar'; texto: string }> = {
   bien: { icono: 'listo', texto: 'Vas bien' },
-  cerca: { icono: 'alerta', texto: 'Cerca del límite' },
+  cerca: { icono: 'alerta', texto: 'Cerca del tope' },
   pasado: { icono: 'cerrar', texto: 'Te pasaste' },
 };
 

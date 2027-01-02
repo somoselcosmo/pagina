@@ -99,14 +99,14 @@ export function HojaCategoria({ tipo, nombre: pedida, alCerrar }: { tipo: TipoMo
         (limite ? (
           <button type="button" className="recuadro" onClick={() => abrir({ que: 'limite', categoria: nombre })}>
             <span className="recuadro-titulo">
-              Límite de {p.plata(limite)} al mes <span className="enlace">Cambiar</span>
+              Tope de {p.plata(limite)} al mes <span className="enlace">Cambiar</span>
             </span>
             <Barra parte={va / limite} tono={estadoPresupuesto(va, limite)} />
             <Estado estado={estadoPresupuesto(va, limite)}>{queda < 0 ? `${seDice.pasado} ${p.plata(-queda)}` : `${seDice.sobran} ${p.plata(queda)}`}</Estado>
           </button>
         ) : (
           <BotonNuevo icono="presupuestos" alTocar={() => abrir({ que: 'limite', categoria: nombre })}>
-            Ponerle un límite
+            Ponerle un tope
           </BotonNuevo>
         ))}
 

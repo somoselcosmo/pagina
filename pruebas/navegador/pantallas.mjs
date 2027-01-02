@@ -610,6 +610,12 @@ async function finanzas(t, letra) {
   await tocar(varias ? 'Cambiar' : 'Poner un tope');
   await mirar('Tope');
   await cerrar();
+  await tocar('Ajustar');
+  await p.getByRole('dialog', { name: 'Topes por categoría' }).waitFor();
+  await mirar('Topes deslizando');
+  for (const b of (await p.getByRole('slider').all()).slice(0, 4)) await b.press('ArrowLeft');
+  await mirar('Topes deslizando, con cambios');
+  await cerrar();
   await p.locator('.limites button').first().tap();
   await mirar('Una categoría');
   await p.locator('.recuadro').tap();

@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import { ponerLimite } from '../src/modulos/finanzas/cambios';
 import { marcha } from '../src/modulos/finanzas/ritmo';
-import { alLado, enLaBarra, ESCALA, parteDe, ponerLimites, topeCon } from '../src/modulos/finanzas/escala';
+import { alLado, enLaBarra, ESCALA, limitesDe, parteDe, ponerLimites, topeCon } from '../src/modulos/finanzas/escala';
 import { leerFinanzas } from '../src/modulos/finanzas/leer';
 
 const con = (x: object) => ({ ...leerFinanzas({ version: 2 }).datos, ...x });
@@ -47,6 +47,11 @@ describe('el tope del mes', () => {
     const d = con({ tope: 2_000_000 });
     expect(topeCon(d, { Mercado: 500_000 })).toBe(2_000_000);
     expect(topeCon(d, { Mercado: 2_500_000 })).toBe(2_500_000);
+  });
+  it('a quien tiene topes por categoría y ninguno para el mes, no se le inventa', () => {
+    const d = con({ presupuestos: { Mercado: 300_000 }, tope: 0 });
+    expect(ponerLimites(d, { Mercado: 350_000, Ropa: 50_000 })).toMatchObject({ presupuestos: { Mercado: 350_000, Ropa: 50_000 }, tope: 0 });
+    expect(limitesDe(con({ presupuestos: { Perro: 80_000 } }))).toMatchObject({ Mercado: 0, Perro: 80_000 });
   });
   it('cuenta los límites que ya tenían otras categorías', () => {
     const d = ponerLimites(con({ presupuestos: { Perro: 80_000 }, tope: 80_000 }), { Mercado: 200_000 });

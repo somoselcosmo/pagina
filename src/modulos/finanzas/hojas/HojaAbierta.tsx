@@ -6,7 +6,7 @@ import { HojaCuenta, HojaCuentas, HojaEditarCuenta, HojaSaldo } from './HojasCue
 import { HojaDeuda, HojaEditarDeuda, HojaPago } from './HojasDeuda';
 import HojaFijo from './HojaFijo';
 import HojaCuentasClaras from './HojaCuentasClaras';
-import { HojaLimite, HojaTope } from './HojasLimite';
+import { HojaLimite, HojaTope, HojaTopes } from './HojasLimite';
 import { HojaAporte, HojaEditarMeta, HojaMeta } from './HojasMeta';
 
 const renglonDe = (d: DatosFinanzas, id: string) => d.movimientos.find((m) => m.id === id) ?? d.traslados.find((t) => t.id === id);
@@ -60,6 +60,8 @@ export default function HojaAbierta({ hoja: h, alCerrar }: { hoja: HojaFinanzas;
       return <HojaLimite categoria={h.categoria} alCerrar={alCerrar} />;
     case 'tope':
       return <HojaTope alCerrar={alCerrar} />;
+    case 'topes':
+      return <HojaTopes alCerrar={alCerrar} />;
     case 'cuentas-claras':
       return <HojaCuentasClaras alCerrar={alCerrar} />;
     case 'fijo':

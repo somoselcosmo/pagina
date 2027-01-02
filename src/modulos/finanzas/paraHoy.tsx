@@ -40,7 +40,7 @@ export function paraHoy(d: DatosFinanzas, hoy: string): Pendiente<DatosFinanzas>
       return { ...suyo, hacer: (a) => ponerMovimiento(a, m), aviso: x.tipo === 'gasto' ? `Pagaste ${x.nombre}` : `Te llegó ${x.nombre}` };
     }),
     ...recienPasados(d, hoy).map((p): Pendiente<DatosFinanzas> => ({
-      id: `limite ${p.categoria}`, que: `${p.categoria} se pasó de su límite`, dato: `Va en ${porciento(p.gastado / p.limite)}`, mal: true, boton: 'Ver', ir: { vista: 'presupuestos' },
+      id: `limite ${p.categoria}`, que: `${p.categoria} se pasó de su tope`, dato: `Va en ${porciento(p.gastado / p.limite)}`, mal: true, boton: 'Ver', ir: { vista: 'presupuestos' },
     })),
   ];
 }

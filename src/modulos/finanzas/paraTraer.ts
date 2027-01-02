@@ -12,7 +12,7 @@ export const loNuevo = (n: Junta['nuevos']): string[] => [
   ...(n.metas ? [cuantos(n.metas, 'meta', 'metas')] : []),
   ...(n.deudas ? [cuantos(n.deudas, 'deuda', 'deudas')] : []),
   ...(n.abonos ? [cuantos(n.abonos, 'pago o aporte', 'pagos o aportes')] : []),
-  ...(n.presupuestos ? [cuantos(n.presupuestos, 'límite', 'límites')] : []),
+  ...(n.presupuestos ? [cuantos(n.presupuestos, 'tope', 'topes')] : []),
   ...(n.categorias ? [cuantos(n.categorias, 'categoría', 'categorías')] : []),
   ...(n.cuentas ? [cuantos(n.cuentas, 'cuenta', 'cuentas')] : []),
   ...(n.traslados ? [cuantos(n.traslados, 'traslado', 'traslados')] : []),

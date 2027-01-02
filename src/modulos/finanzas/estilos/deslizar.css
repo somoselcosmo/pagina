@@ -14,7 +14,7 @@
   padding: 7px 14px 7px 8px;
   overflow: hidden;
   border-radius: 18px;
-  background: var(--panel);
+  background: var(--vacia, var(--panel));
   cursor: pointer;
   touch-action: pan-y;
   user-select: none;
@@ -34,7 +34,7 @@
   width: calc(56px + var(--va) * (100% - 68px));
   overflow: hidden;
   border-radius: 18px;
-  background: color-mix(in srgb, var(--c) 30%, var(--panel));
+  background: color-mix(in srgb, var(--c) 30%, var(--vacia, var(--panel)));
   opacity: 0;
 }
 
@@ -73,6 +73,36 @@
   line-height: 1.2;
 }
 
+.tope-dice small {
+  flex: 1 0 100%;
+  margin-top: 1px;
+  color: var(--texto-2);
+  font-size: 0.8125rem;
+  font-weight: 500;
+}
+
+/* Encima del color, más oscuro: si no, no se lee bien. */
+.tope-barra[data-llena] small {
+  color: color-mix(in srgb, var(--texto) 75%, var(--texto-2));
+}
+
+.tope-barra small[data-ojo] {
+  color: color-mix(in srgb, var(--alerta) 65%, var(--texto));
+  font-weight: 680;
+}
+
+/* Hasta dónde se suele gastar: se ve asomada abajo, para llegar o no llegar. */
+.tope-suele {
+  position: absolute !important;
+  bottom: 0;
+  left: calc(56px + var(--suele) * (100% - 68px));
+  width: 3px;
+  height: 11px;
+  margin-left: -3px;
+  border-radius: 2px 2px 0 0;
+  background: var(--texto-2);
+}
+
 .tope-dice > b {
   color: var(--texto-2);
   font-size: 0.9375rem;
@@ -84,6 +114,11 @@
   color: var(--texto);
   font-size: 1.0625rem;
   font-weight: 780;
+}
+
+/* En una hoja, que ya es del color de las tarjetas, lo vacío va del color del fondo. */
+.hoja {
+  --vacia: var(--fondo);
 }
 
 /* Cómo va el mes, fijo encima del botón. */
@@ -112,7 +147,7 @@
   margin: 6px 0;
   overflow: hidden;
   border-radius: 6px;
-  background: var(--panel);
+  background: var(--vacia, var(--panel));
 }
 
 .reparto-tira i {

@@ -27,10 +27,18 @@ export const alLado = (monto: number, hacia: number): number =>
 
 const sumar = (l: Record<string, number>) => Object.values(l).reduce((s, n) => s + n, 0);
 
-/** El tope del mes que queda con esos límites: lo que suman. Si la persona ya había puesto uno aparte, no se le baja. */
+/** El tope de cada categoría de gasto, o 0: las suyas, y cualquiera que ya tenga uno. */
+export const limitesDe = (d: DatosFinanzas): Record<string, number> =>
+  Object.fromEntries([...new Set([...d.categorias.gasto, ...Object.keys(d.presupuestos)])].map((c) => [c, d.presupuestos[c] ?? 0]));
+
+/**
+ * El tope del mes que queda con esos límites: lo que suman. Si la persona ya había puesto uno aparte, no se le baja; y si tenía límites
+ * y le quitó el del mes, no se le vuelve a poner.
+ */
 export function topeCon(d: DatosFinanzas, limites: Record<string, number>): number {
-  const suman = sumar(limites);
-  return d.tope === sumar(d.presupuestos) ? suman : Math.max(d.tope, suman);
+  const [suman, sumaban] = [sumar(limites), sumar(d.presupuestos)];
+  if (!d.tope && sumaban) return 0;
+  return d.tope === sumaban ? suman : Math.max(d.tope, suman);
 }
 
 /** Guarda los límites que cambiaron, y el tope del mes que sale de ellos. */

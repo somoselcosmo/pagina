@@ -98,7 +98,7 @@ prueba('lo que no se resuelve ahí lleva a donde se hace, y «atrás» vuelve a 
   await atras();
   await p.locator('.panal').waitFor();
   await tocar(/^Ver las otras/);
-  await tocar('Ver: Restaurantes se pasó de su límite');
+  await tocar('Ver: Restaurantes se pasó de su tope');
   await dice(p.locator('h1'), 'Presupuesto');
   await atras();
   await tocar(/^Ver las otras/);

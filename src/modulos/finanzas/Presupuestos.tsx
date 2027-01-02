@@ -77,7 +77,7 @@ function Tope() {
       </div>
       <Barra parte={va} tono={estado} marca={pasado} />
       <p className="suave">
-        {seDice.gastado} <b>{p.plata(gastos)}</b> de {p.plata(tope)}.{topePorCategorias(datos) && ' Es la suma de tus límites: lo que no tiene límite no cuenta.'}
+        {seDice.gastado} <b>{p.plata(gastos)}</b> de {p.plata(tope)}.{topePorCategorias(datos) && ' Es la suma de tus topes: lo que no tiene tope no cuenta.'}
       </p>
       {estado !== 'pasado' && pasado !== undefined && (
         <Estado estado={rapido || estado === 'cerca' ? 'cerca' : 'bien'}>
@@ -99,11 +99,11 @@ function Limites() {
   const detalle = (nombre: string) => abrir({ que: 'categoria', tipo: 'gasto', nombre });
   const sueltas = sinLimite.sort((a, b) => b.gastado - a.gastado);
   return (
-    <Seccion titulo="Límites por categoría">
+    <Seccion titulo="Topes por categoría" accion={total ? { texto: 'Ajustar', alTocar: () => abrir({ que: 'topes' }) } : undefined}>
       {total ? (
         <>
           <p className="total-limites">
-            Entre todos, <b>{p.plata(total.gastado)}</b> de {p.plata(total.limite)}.{datos.tope > 0 && total.limite > datos.tope && ' Suman más que tu tope.'}
+            Entre todos, <b>{p.plata(total.gastado)}</b> de {p.plata(total.limite)}.{datos.tope > 0 && total.limite > datos.tope && ' Suman más que el tope del mes.'}
           </p>
           <ul className="filas limites">
             {conLimite.map((x) => (
@@ -126,11 +126,16 @@ function Limites() {
           {pasado !== undefined && <p className="ayuda">La rayita muestra por dónde va el mes. Si la barra la pasó, vas gastando rápido.</p>}
         </>
       ) : (
-        <p className="vacio">Ponle un límite a lo que más te gasta, y la app te avisa cuando te estés acercando.</p>
+        <>
+          <p className="vacio">Ponle un tope a lo que más te gasta, y la app te avisa cuando te estés acercando.</p>
+          <button type="button" className="boton boton-suave" onClick={() => abrir({ que: 'topes' })}>
+            Ponerlos deslizando
+          </button>
+        </>
       )}
       {sueltas.length > 0 && (
         <div>
-          {total && <h3>Sin límite</h3>}
+          {total && <h3>Sin tope</h3>}
           <Corta lista={sueltas} maximo={total ? 3 : 5} verMas={`Ver las ${sueltas.length}`} clase="sin-limite">
             {(c) => (
               <li key={c.categoria} className="con-boton">
@@ -140,7 +145,7 @@ function Limites() {
                   monto={c.gastado > 0 ? p.plata(c.gastado) : undefined}
                   alTocar={() => detalle(c.categoria)}
                 />
-                <button type="button" className="boton-mas" onClick={() => abrir({ que: 'limite', categoria: c.categoria })} aria-label={`Poner límite a ${c.categoria}`}>
+                <button type="button" className="boton-mas" onClick={() => abrir({ que: 'limite', categoria: c.categoria })} aria-label={`Poner tope a ${c.categoria}`}>
                   <Icono nombre="mas" tamano={22} grosor={2.4} />
                 </button>
               </li>

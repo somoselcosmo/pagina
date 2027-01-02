@@ -424,7 +424,58 @@ prueba('si el tope es la suma de las categorías, lo que no tiene tope no cuenta
   await sinHoja();
   if (process.env.FOTOS) { await p.locator('.mes').evaluate((e) => e.scrollIntoView()); await p.screenshot({ path: `${process.env.FOTOS}/sin-tope-1.png` }); }
   await ir(p, 'Presupuesto');
-  await p.getByText('Es la suma de tus límites').waitFor();
+  await p.getByText('Es la suma de tus topes').waitFor();
+});
+
+const elMesPasado = `${dia(-Number(HOY.slice(8))).slice(0, 7)}-15`;
+prueba('en Presupuesto los topes también se deslizan, y cada barra dice cuánto se suele gastar', con({
+  movimientos: [mov('a', 'gasto', 320_000, 'Mercado', elMesPasado), mov('b', 'gasto', 90_000, 'Ropa', HOY)],
+}), async ({ p, tocar, boton, aviso, sinHoja }) => {
+  const barra = (c) => p.getByRole('slider', { name: `Tope de ${c}` });
+  const llenar = async (c, parte) => {
+    const r = await barra(c).boundingBox();
+    await arrastrar(p, [r.x + 30, r.y + r.height / 2], [r.x + r.width * parte, r.y + r.height / 2]);
+  };
+  await tocar('Abrir Finanzas');
+  await ir(p, 'Presupuesto');
+  await tocar('Ponerlos deslizando');
+  await p.getByRole('dialog', { name: 'Topes por categoría' }).waitFor();
+  await p.waitForTimeout(500);
+  // De primera, en lo que más se gasta.
+  await dice(barra('Mercado'), `Mercado Sin tope Sueles gastar ${plata(320_000)}`);
+  igual(await p.getByRole('slider').first().getAttribute('aria-label'), 'Tope de Mercado');
+  await llenar('Mercado', 0.6);
+  const mercado = Number(await barra('Mercado').getAttribute('aria-valuenow'));
+  cierto(mercado > 250_000, `quedó en ${mercado}`);
+  await llenar('Ropa', 0.22);
+  const ropa = Number(await barra('Ropa').getAttribute('aria-valuenow'));
+  cierto(ropa > 0 && ropa < 90_000, `quedó en ${ropa}`);
+  await dice(barra('Ropa').locator('small'), `Este mes ya llevas ${plata(90_000)}`);
+  igual((await finanzas(p)).presupuestos ?? {}, {}, 'se guardó antes de tiempo');
+  await tocar('Guardar topes');
+  await aviso('Topes guardados');
+  await sinHoja();
+  const d = await finanzas(p);
+  igual([d.presupuestos, d.tope], [{ Mercado: mercado, Ropa: ropa }, mercado + ropa]);
+  await tocar('Deshacer');
+  await boton('Ponerlos deslizando').waitFor();
+  igual([(await finanzas(p)).presupuestos, (await finanzas(p)).tope], [{}, 0]);
+});
+
+prueba('sin tope para el mes, deslizar no lo pone, y la suma se ofrece con un toque', con({ presupuestos: { Mercado: 300_000, Ropa: 100_000 } }), async ({ p, tocar, sinHoja }) => {
+  await tocar('Abrir Finanzas');
+  await ir(p, 'Presupuesto');
+  await tocar('Ajustar');
+  await p.getByRole('slider', { name: 'Tope de Ropa' }).press('ArrowRight');
+  await dice(p.locator('.reparto p').first(), `Entre todas ${plata(410_000)}`);
+  await tocar('Guardar topes');
+  await sinHoja();
+  igual((await finanzas(p)).tope, 0);
+  await tocar('Poner un tope');
+  await tocar(new RegExp('^La suma de tus topes'));
+  await tocar('Guardar tope');
+  await sinHoja();
+  igual((await finanzas(p)).tope, 410_000);
 });
 
 prueba('esconder las cifras: en todas partes, y también al volver a abrir', completo, async ({ p, tocar, atras, sinHoja }) => {

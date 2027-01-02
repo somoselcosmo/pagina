@@ -116,3 +116,15 @@ balance en negativo». Está en la rama, después de la 0.37.0.
 - **Sin tope, el marranito mide contra todo lo que había:** lo de antes y lo que entró. Por eso también cambia cuánto puedo gastar al día. Con tope, sigue midiendo
   contra el tope.
 - **Si termina en negativo,** el siguiente empieza en negativo: falta decir cuánta plata tengo, en Resumen.
+
+## Los topes también se deslizan en Presupuesto
+
+Dije «Dale, empieza con las barras en Presupuesto». Está en la rama, después de la 0.37.1. Es el mismo gesto de [las instrucciones](44-instrucciones-de-cada-modulo.md).
+Lo demás es propuesta de Claude:
+
+- **En Presupuesto, «Ajustar»** abre todas las barras en una hoja. Si no hay ningún tope, el botón dice «Ponerlos deslizando». Nada cambia hasta «Guardar topes», y se
+  puede deshacer.
+- **Cada barra dice cuánto suelo gastar ahí,** con una rayita en ese punto: es el promedio de los últimos meses, hasta tres. Si pongo un tope más bajo que lo que ya llevo este mes, lo avisa.
+- **El orden:** primero las que tienen tope, y después en lo que más gasto.
+- **Si tengo topes por categoría y ninguno para el mes,** no se inventa uno. En «Poner un tope» se ofrece la suma, con un toque.
+- **Una sola palabra:** en Finanzas antes decía «límite» para las categorías y «tope» para el mes. Ahora todo es «tope».
