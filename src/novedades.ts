@@ -17,6 +17,18 @@ export type Novedad = {
  */
 export const NOVEDADES: readonly [Novedad, ...Novedad[]] = [
   {
+    version: '0.38.0',
+    fecha: '2027-01-02',
+    titulo: 'Tus datos, con tu permiso',
+    icono: 'listo',
+    cosas: [
+      'Antes de guardar algo de salud, la app te pide permiso. Es una sola vez.',
+      'En Ajustes ves cuándo lo diste, y ahí lo puedes quitar.',
+      'En Alimentación puedes borrar solo el peso, sin perder el diario.',
+      'En Presupuesto, los topes se ponen y se cambian deslizando.',
+    ],
+  },
+  {
     version: '0.37.1',
     fecha: '2027-01-02',
     titulo: 'Finanzas, más claro',
