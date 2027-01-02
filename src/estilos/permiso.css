@@ -49,20 +49,20 @@
 }
 
 /* Aquí no hay peligro: el primero va como los demás. */
-.permiso .ins-importante li {
+:is(.permiso, .cu-paso) .ins-importante li {
   padding-block: 14px;
   font-size: 1rem;
 }
 
-.permiso .ins-importante li:first-child {
+:is(.permiso, .cu-paso) .ins-importante li:first-child {
   border-top: 1px solid var(--linea-fuerte);
 }
 
-.permiso .ins-importante li:first-child svg {
+:is(.permiso, .cu-paso) .ins-importante li:first-child svg {
   color: var(--texto);
 }
 
-.permiso .ins-importante strong {
+:is(.permiso, .cu-paso) .ins-importante strong {
   font-size: 1.0625rem;
 }
 

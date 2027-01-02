@@ -10,6 +10,8 @@ import { conPermisoDe, pedirPermiso } from '../base/permiso';
 import { reiniciar } from '../base/reiniciar';
 import { cambiarTema, useTema, type Tema } from '../base/tema';
 import { useHoy } from '../base/useHoy';
+import { cuenta } from '../cuenta/guardado';
+import TuCuenta from '../cuenta/TuCuenta';
 import { modulo, MODULOS, sinNada, type IdModulo } from '../modulos/catalogo';
 import Personaje from '../modulos/dibujos/Personaje';
 import { NOMBRE } from '../nombre';
@@ -33,13 +35,16 @@ const deSalud = enLista(SENSIBLES.map((m) => m.nombre));
 
 interface Props {
   alTraer: () => void;
+  /** `vuelve`: ya tenía cuenta */
+  alEntrar: (vuelve: boolean) => void;
   alAbrir: (id: IdModulo) => void;
   alVerInstrucciones: (id: IdModulo) => void;
 }
 
-export default function Ajustes({ alTraer, alAbrir, alVerInstrucciones }: Props) {
+export default function Ajustes({ alTraer, alEntrar, alAbrir, alVerInstrucciones }: Props) {
   const a = useCajon(ajustes);
   const foto = useCajon(antes);
+  const conCuenta = !!useCajon(cuenta)?.cuando;
   const aqui = useDatosDeAqui();
   const tema = useTema();
   const forma = useInstalar();
@@ -61,8 +66,9 @@ export default function Ajustes({ alTraer, alAbrir, alVerInstrucciones }: Props)
         <h1>Ajustes</h1>
       </header>
       <main className="contenido">
+        <TuCuenta alEntrar={alEntrar} />
         <Seccion titulo="Copia de seguridad">
-          <p>Tus datos están solo en este celular. Si se pierde, o si borras los datos del navegador, se van con él.</p>
+          <p>{conCuenta ? 'Además de la de tu cuenta, puedes sacar una en un archivo. Esa no va cerrada con llave: cualquiera que la tenga la puede abrir.' : 'Tus datos están solo en este celular. Si se pierde, o si borras los datos del navegador, se van con él.'}</p>
           <p className="suave">{a.ultimaCopia ? `Última copia: ${momento(a.ultimaCopia, hoy)}` : 'Todavía no has guardado ninguna copia.'}</p>
           {mandar && (
             <button type="button" className="boton" onClick={() => copiar('compartir')}>

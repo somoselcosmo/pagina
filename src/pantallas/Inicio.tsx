@@ -8,8 +8,10 @@ import { instalar, useInstalar } from '../base/instalar';
 import { useCapa } from '../base/useCapa';
 import { useHoy } from '../base/useHoy';
 import { pendiente } from '../base/version';
+import { cuenta } from '../cuenta/guardado';
+import { HAY_CUENTA } from '../cuenta/sesion';
 import { permitidos } from '../base/permiso';
-import { modulo, type IdModulo } from '../modulos/catalogo';
+import { modulo, MODULOS, type IdModulo } from '../modulos/catalogo';
 import type { Puerta } from '../modulos/ficha';
 import AvisoCosecha from '../cosecha/AvisoCosecha';
 import type { PorAbrir } from '../cosecha/cargar';
@@ -28,11 +30,13 @@ interface Props {
   alAnotar: (id: IdModulo) => void;
   /** En un celular nuevo: recuperar lo que hay en una copia */
   alTraer: () => void;
+  /** Ya tiene cuenta: trae su copia */
+  alEntrar: () => void;
   alPanal: () => void;
   alCosecha: (que: PorAbrir) => void;
 }
 
-export default function Inicio({ alAbrir, alAnotar, alTraer, alPanal, alCosecha }: Props) {
+export default function Inicio({ alAbrir, alAnotar, alTraer, alEntrar, alPanal, alCosecha }: Props) {
   const a = useCajon(ajustes);
   const { modulos } = a;
   const hoy = useHoy();
@@ -89,6 +93,11 @@ export default function Inicio({ alAbrir, alAnotar, alTraer, alPanal, alCosecha 
         {vacio && (
           <button type="button" className="enlace cambiar-orden" onClick={alTraer}>
             Ya la usaba: traer mi copia
+          </button>
+        )}
+        {vacio && HAY_CUENTA && (
+          <button type="button" className="enlace cambiar-orden" onClick={alEntrar}>
+            Ya tengo cuenta: entrar
           </button>
         )}
       </main>
@@ -170,7 +179,10 @@ function AvisoCopia({ hoy }: { hoy: string }) {
   const a = useCajon(ajustes);
   useDatosDeAqui(); // para que se vuelva a mirar cuando cambien
   const copiar = useCopia();
-  const atraso = copiaAtrasada(a, ultimoCambio(), hoy);
+  // La de la cuenta también cuenta, si en ella va todo.
+  const c = useCajon(cuenta);
+  const enLaNube = c && (c.salud || !MODULOS.some((m) => m.sensible && !m.vacio(m.cajon.valor()))) ? c.cuando : '';
+  const atraso = copiaAtrasada({ ...a, ultimaCopia: enLaNube > a.ultimaCopia ? enLaNube : a.ultimaCopia }, ultimoCambio(), hoy);
   // Si la fecha del celular se devolvió, el recordatorio no se queda escondido.
   if (atraso === null || (hoy < luego && luego <= sumarDias(hoy, DIAS_LUEGO))) return null;
   const mandar = puedeCompartir();

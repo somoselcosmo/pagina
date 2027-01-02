@@ -1,8 +1,10 @@
 # Entrar con cuenta
 
-El 2 de enero de 2027 dije: «vamos a trabajar en la opción de ingresar con cuenta, usaremos supabase». Esto es el plan. **No hay nada programado.** El boceto
-está en `bocetos/cuenta/`, sin conectar: falta que diga si me gusta.
-Todo es propuesta de Claude, menos lo que está entre comillas.
+El 2 de enero de 2027 dije: «vamos a trabajar en la opción de ingresar con cuenta, usaremos supabase», y después pedí «que esté la opción de ingresar con Google» y empezar a hacer
+«que funcione desde el primer momento».
+
+**Está programado en la rama, con Google, y apagado:** no se ve en la app hasta que `src/cuenta/proyecto.json` tenga los dos datos del proyecto. Falta que yo cree el proyecto
+([pasos](#los-pasos-que-me-tocan)) y probarlo de verdad. El código al correo queda para después. El boceto se borró y sigue en el historial de Git.
 
 Marcas: ✅ leído en la página oficial el 2 de enero de 2027 · 🧮 conclusión de Claude · ❓ por decidir.
 
@@ -49,30 +51,48 @@ Dije «De acuerdo» a las cuatro, como las recomendó Claude.
 - **En la página de Google sale la dirección de Supabase,** no La Colmena, hasta que se verifique la marca o se use un dominio propio ✅.
 - **Sin probar ❓:** que al volver de Google se regrese a la app instalada, sobre todo en iPhone.
 
-## Lo que me toca a mí
+## Los pasos que me tocan
 
-Claude no crea cuentas a mi nombre ni pide claves por el chat.
+Claude no crea cuentas a mi nombre ni pide claves por el chat. Los nombres de los botones pueden cambiar un poco ❓.
 
-1. Crear la cuenta en supabase.com, con verificación en dos pasos.
-2. Crear un proyecto, en la región que diga la decisión 74. La contraseña de la base la guardo yo y **no se la paso a nadie**.
-3. Pasar dos datos que sí pueden estar a la vista: **la dirección del proyecto** y **la clave publicable** (*publishable key*).
-   **Nunca** la clave secreta (*secret* o *service_role*): esa abre los datos de todos.
-4. Para Google: crear un acceso en Google Cloud y copiar sus dos datos **en la página de Supabase**, no en el chat ni en el repositorio. Uno de los dos es secreto.
+**1. El proyecto en Supabase**
+1. Entrar a [supabase.com](https://supabase.com), crear la cuenta y prender la verificación en dos pasos.
+2. «New project». Plan gratis, región **East US (North Virginia)**. La contraseña de la base la guardo yo: la app no la usa.
+3. En «SQL Editor», pegar completo el archivo [`supabase/preparar.sql`](../supabase/preparar.sql) y tocar «Run».
+
+**2. El acceso de Google**
+1. En Supabase: «Authentication», «Sign In / Providers», «Google». Ahí sale una dirección que termina en `/auth/v1/callback`: copiarla.
+2. En [console.cloud.google.com](https://console.cloud.google.com): crear un proyecto y abrir «Google Auth Platform». Nombre de la app: La Colmena. Público: externo. Permisos: solo `openid`, correo y perfil ✅.
+3. «Clients», crear uno de tipo **Web application**. En «Authorized JavaScript origins»: `https://somoselcosmo.github.io`. En «Authorized redirect URIs»: la dirección del paso 1 ✅.
+4. Da un **Client ID** y un **Client Secret**. Los dos se pegan en esa misma página de Google en Supabase, y se prende. **El secreto no se pone en ninguna otra parte.**
+
+**3. A dónde se vuelve**
+- En Supabase: «Authentication», «URL Configuration». En «Site URL» y también en «Redirect URLs»: `https://somoselcosmo.github.io/pagina/`
+
+**4. Lo que le paso a Claude,** en «Project Settings», «API Keys»: la **dirección del proyecto** (`https://….supabase.co`) y la **clave publicable** (`sb_publishable_…`).
+**Nunca** la secreta (`sb_secret_…` o `service_role`): esa abre los datos de todos. Por si acaso, la app no se arma con una que no sea publicable.
+
+## Cómo quedó por dentro
+
+- **El cifrado** (`src/cuenta/cifrar.ts`): AES-GCM de 256, con la clave sacada de la llave de respaldo. Lo hace el navegador, sin librerías. La llave solo está en el celular: no va en la nube ni en
+  las copias en archivo.
+- **La base** (`supabase/preparar.sql`): una fila por persona. Se probó en un Postgres de verdad: nadie ve, cambia ni borra lo de otro (`bash pruebas/supabase.sh`).
+- **Sube sola** a los 15 segundos de un cambio, al volver el internet y al dejar la app. Si nada cambió, no sube.
+- **Si la tiene otro celular,** este deja de subir y lo dice en Ajustes.
+- **El recordatorio semanal de la copia** no sale si la de la cuenta está al día y va todo en ella.
+- **Las pruebas** usan un Supabase de mentiras: `pruebas/cuenta.test.ts` y `pruebas/navegador/cuenta.mjs`.
+
+**Por mirar ❓**
+- Que al volver de Google se regrese a la app instalada, en Android y en iPhone.
+- Mientras la app de Google esté «en prueba», solo entran los correos que yo agregue. Para mi hermana hay que agregarla o publicarla.
+- **GitHub Pages comparte dirección** con otras páginas mías: lo que corra ahí podría leer lo guardado. Un dominio propio lo evita 🧮.
 
 ## Cuidados
 
 - **Cada persona solo lee lo suyo.** Se hace con las reglas por fila de Supabase ✅, y se prueba intentando leer lo de otra cuenta: tiene que fallar.
 - **Hoy la app no puede hablar con nadie** por una regla propia (`public/_headers`). Solo se abriría para ese proyecto.
-- **El texto del permiso de salud dice que nada sale del celular.** Al llegar la cuenta hay que cambiarlo y subir `TEXTO_PERMISO`, para preguntar otra vez.
+- **El permiso de salud sigue valiendo solo para el celular.** Subir esos datos pide su propia casilla, y si se quita el de salud, dejan de subir.
 - **La dirección de la app:** si después se pasa a un dominio propio, hay que entrar de nuevo. Con la cuenta, los datos llegan solos 🧮.
-
-## En qué orden
-
-1. ~~Cerrar las decisiones de arriba.~~
-2. Un boceto de las pantallas: entrar, el código, la llave de respaldo y el celular nuevo. **Hecho, falta verlo.**
-3. Yo creo el proyecto y paso los dos datos.
-4. Programarlo, primero solo para mí.
-5. Conectar el correo, y que lo use mi hermana.
 
 ## Fuentes
 

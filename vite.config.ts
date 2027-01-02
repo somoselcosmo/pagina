@@ -26,6 +26,16 @@ const ponerIcono: Plugin = {
   },
 };
 
+/** El proyecto donde se guardan las copias de quien entra con cuenta. Las pruebas ponen uno de mentiras. */
+const cuenta: { url: string; clave: string } = process.env.CUENTA_URL
+  ? { url: process.env.CUENTA_URL, clave: 'sb_publishable_prueba' }
+  : JSON.parse(readFileSync(new URL('./src/cuenta/proyecto.json', import.meta.url), 'utf8'));
+// Con una clave secreta, cualquiera podría leer y borrar lo de todos: así no se arma la app.
+if (cuenta.clave && !cuenta.clave.startsWith('sb_publishable_')) throw new Error('En src/cuenta/proyecto.json va la clave publicable, la que empieza por sb_publishable_');
+if (cuenta.url && !/^https:\/\/[\w-]+\.supabase\.co$/.test(cuenta.url)) throw new Error('En src/cuenta/proyecto.json la dirección es como https://abcd.supabase.co, sin nada detrás');
+/** La app solo habla con su propia dirección y, si hay cuenta, con ese proyecto. */
+const conCuenta = (regla: string) => (cuenta.url ? regla.replace("connect-src 'self'", `connect-src 'self' ${cuenta.url}`) : regla);
+
 /** GitHub Pages no lee public/_headers: la regla más importante va también dentro de la página. */
 const ponerReglas: Plugin = {
   name: 'poner-reglas',
@@ -33,8 +43,12 @@ const ponerReglas: Plugin = {
   transformIndexHtml() {
     const regla = readFileSync(new URL('./public/_headers', import.meta.url), 'utf8').match(/Content-Security-Policy: (.+)/)![1];
     // Escrita en la página, «frame-ancestors» no vale.
-    const content = regla.replace(/; frame-ancestors [^;]+/, '');
+    const content = conCuenta(regla.replace(/; frame-ancestors [^;]+/, ''));
     return [{ tag: 'meta', attrs: { 'http-equiv': 'Content-Security-Policy', content }, injectTo: 'head-prepend' }];
+  },
+  writeBundle({ dir }) {
+    const archivo = join(dir!, '_headers');
+    writeFileSync(archivo, conCuenta(readFileSync(archivo, 'utf8')));
   },
 };
 
@@ -103,7 +117,7 @@ const conHuella = (urls: string[]) => {
 export default defineConfig({
   // Los mismos archivos sirven en la raíz de una dirección (Cloudflare) o en una carpeta (GitHub Pages).
   base: './',
-  define: { __VERSION_APP__: JSON.stringify(paquete.version), __VERSION__: JSON.stringify(avocado.version) },
+  define: { __CUENTA__: JSON.stringify(cuenta), __VERSION_APP__: JSON.stringify(paquete.version), __VERSION__: JSON.stringify(avocado.version) },
   test: { include: ['pruebas/*.test.{ts,mjs}', 'src/modulos/alimentacion/avocado/**/*.test.ts'], css: true },
   build: {
     // Cada módulo queda en su carpeta. Lo que usan varios es de la base.

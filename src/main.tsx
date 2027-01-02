@@ -12,6 +12,7 @@ import './estilos/panal.css';
 import './estilos/cosecha.css';
 import './estilos/instrucciones.css';
 import './estilos/permiso.css';
+import './estilos/cuenta.css';
 import './modulos/dibujos/marranito.css';
 import './modulos/dibujos/aguacate.css';
 import './modulos/dibujos/bolsa.css';
@@ -33,6 +34,8 @@ import { vigilarPantalla } from './base/pantalla';
 import { vigilarSelector } from './base/selector';
 import { vigilarTema } from './base/tema';
 import { abrirLaMasNueva, vigilarVersiones } from './base/version';
+import { cuenta } from './cuenta/guardado';
+import { vigilarCopia } from './cuenta/nube';
 import { mensajeria } from './mensajeria/guardado';
 import { MODULOS } from './modulos/catalogo';
 import { cosecha } from './cosecha/guardado';
@@ -62,7 +65,7 @@ async function arrancar() {
     () => {},
   );
   try {
-    await Promise.all([deAjustes, ...MODULOS.map((m) => m.cajon.cargar()), antes.cargar(), mensajeria.cargar(), panal.cargar(), cosecha.cargar()]);
+    await Promise.all([deAjustes, ...MODULOS.map((m) => m.cajon.cargar()), antes.cargar(), mensajeria.cargar(), panal.cargar(), cosecha.cargar(), cuenta.cargar()]);
   } catch (e) {
     console.error(e);
     noAbrio(e instanceof DatosMasNuevos ? 'nueva' : 'error');
@@ -74,6 +77,7 @@ async function arrancar() {
   await Promise.race([modulos, new Promise((r) => setTimeout(r, 1500))]);
   vigilarModulos();
   for (const m of MODULOS) m.alArrancar?.();
+  vigilarCopia();
   vigilarVersiones().catch((e) => console.warn('Sin modo sin internet:', e));
   raiz.render(
     <StrictMode>

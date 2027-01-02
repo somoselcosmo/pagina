@@ -9,6 +9,8 @@ import { pendiente } from './base/version';
 import { useCapa } from './base/useCapa';
 import { cargarCosecha, type DeCosecha, type PorAbrir } from './cosecha/cargar';
 import { cargarMensajeria, type DeAnotar } from './mensajeria/cargar';
+import Cuenta from './cuenta/Cuenta';
+import { volvioDeGoogle, type Regreso } from './cuenta/sesion';
 import { ATAJOS } from './modulos/atajos';
 import { esModulo, modulo, type IdModulo, type Modulo } from './modulos/catalogo';
 import { usePaquete } from './modulos/paquetes';
@@ -35,6 +37,8 @@ type Lugar =
    * `directo`: se entró derecho a esa vista. «Atrás» sale del módulo, sin pasar por su entrada
    */
   | { en: IdModulo; vista: string; anotar?: boolean; directo?: true; instrucciones?: true; antes?: string; desde?: Lugar }
+  /** Entrar con cuenta. `vuelve`: ya tenía. `regreso`: se acaba de volver de Google */
+  | { en: 'cuenta'; vuelve: boolean; regreso?: Regreso; desde: Lugar }
   /** `repisa`: a donde están los frascos */
   | { en: 'panal'; repisa?: true }
   /** `llega`: la copia se mandó con «Compartir». `seCerro`: el celular cerró la app mientras se escogía el archivo */
@@ -71,6 +75,8 @@ function lugarInicial(): Lugar {
   const pide = new URLSearchParams(location.search);
   const [abrir, ver] = [pide.get('abrir'), pide.get('ver')];
   if (pendiente()) return INICIO; // ahí se sigue descargando
+  const regreso = volvioDeGoogle();
+  if (regreso) return { en: 'cuenta', vuelve: regreso.vuelve, regreso, desde: { en: 'ajustes' } };
   const escogia = quedoEscogiendo();
   if (!abrir && !ver) return esFuente(escogia) ? { en: 'traer', fuente: escogia, desde: INICIO, como: 'seCerro' } : INICIO;
   history.replaceState(null, '', location.pathname);
@@ -81,13 +87,13 @@ function lugarInicial(): Lugar {
 
 /** A dónde lleva «atrás» desde cada lugar. */
 function anterior(l: Lugar): Lugar {
-  if (l.en === 'traer') return l.desde;
+  if (l.en === 'traer' || l.en === 'cuenta') return l.desde;
   if (!enModulo(l)) return INICIO;
   return l.vista !== modulo(l.en).entrada && !l.directo ? { ...entrada(l.en), ...(l.antes && { vista: l.antes }), desde: l.desde } : (l.desde ?? INICIO);
 }
 
 /** Qué tan adentro queda cada lugar. */
-const hondo = (l: Lugar) => (l.en === 'traer' ? 3 : enModulo(l) ? (l.desde ? 2 : 1) : l.en === 'panal' ? 1 : 0);
+const hondo = (l: Lugar) => (l.en === 'traer' || l.en === 'cuenta' ? 3 : enModulo(l) ? (l.desde ? 2 : 1) : l.en === 'panal' ? 1 : 0);
 /** Cómo se llegó a una pantalla: con eso se mueve (src/estilos/movimiento.css). Con «cambia» se queda quieta. */
 type Paso = 'arranca' | 'entra' | 'vuelve' | 'adelante' | 'atras' | 'cambia';
 function pasoDe(de: Lugar, a: Lugar): Paso {
@@ -247,9 +253,10 @@ export default function App() {
             }}
           />
         )}
-        {lugar.en === 'inicio' && <Inicio alAbrir={abrir} alAnotar={anotar} alTraer={() => traer('copia')} alPanal={() => setLugar({ en: 'panal' })} alCosecha={abrirCosecha} />}
+        {lugar.en === 'cuenta' && <Cuenta vuelve={lugar.vuelve} regreso={lugar.regreso} alSalir={() => setLugar(lugar.desde)} />}
+        {lugar.en === 'inicio' && <Inicio alEntrar={() => setLugar({ en: 'cuenta', vuelve: true, desde: INICIO })} alAbrir={abrir} alAnotar={anotar} alTraer={() => traer('copia')} alPanal={() => setLugar({ en: 'panal' })} alCosecha={abrirCosecha} />}
         {lugar.en === 'panal' && <MiPanal repisa={lugar.repisa} alVolver={() => setLugar(INICIO)} alCosecha={abrirCosecha} />}
-        {lugar.en === 'ajustes' && <Ajustes alTraer={() => traer('copia')} alAbrir={abrir} alVerInstrucciones={(id) => setLugar({ ...entrada(id), instrucciones: true })} />}
+        {lugar.en === 'ajustes' && <Ajustes alEntrar={(vuelve) => setLugar({ en: 'cuenta', vuelve, desde: lugar })} alTraer={() => traer('copia')} alAbrir={abrir} alVerInstrucciones={(id) => setLugar({ ...entrada(id), instrucciones: true })} />}
         {(lugar.en === 'inicio' || lugar.en === 'ajustes') && (
           <BarraAbajo
             etiqueta="Secciones"

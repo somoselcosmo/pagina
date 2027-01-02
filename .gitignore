@@ -4,3 +4,4 @@ dist-muestra
 dev-dist
 *.tsbuildinfo
 .wrangler
+dist-cuenta
