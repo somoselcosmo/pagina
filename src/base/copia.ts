@@ -2,7 +2,7 @@ import { ajustes, leerAjustes, leerNombre, ponerModulo, type Ajustes } from './a
 import { cambiarVarios, crearCajon, DatosMasNuevos, useCajon } from './cajon';
 import { objeto } from './crudo';
 import { diasEntre, isoDe } from './fechas';
-import { esModulo, modulo, MODULOS, sinNada, type DatosDe, type IdModulo, type LeidoDe, type Modulo } from '../modulos/catalogo';
+import { esModulo, modulo, MODULOS, seUsa, sinNada, type DatosDe, type IdModulo, type LeidoDe, type Modulo } from '../modulos/catalogo';
 import { sinPeso } from '../modulos/alimentacion/cuentas';
 import { estaVacio, leerAvocado, tienePeso, VERSION_AVOCADO } from '../modulos/alimentacion/leer';
 import type { DatosAlimentacion } from '../modulos/alimentacion/tipos';
@@ -218,7 +218,7 @@ export const antes = crearCajon<Antes | null>('antes', (crudo) => {
     version: 1,
     fecha: a.fecha,
     ...('nombre' in a && { nombre: leerNombre(a.nombre) }),
-    modulos: Array.isArray(a.modulos) ? a.modulos.filter(esModulo) : [],
+    modulos: Array.isArray(a.modulos) ? a.modulos.filter(seUsa) : [],
     ...('aprendido' in a && { aprendido: leerAprendido(a.aprendido) }),
     ...('panal' in a && { panal: leerPanal(a.panal) }),
     ...('cosecha' in a && { cosecha: leerCosecha(a.cosecha) }),

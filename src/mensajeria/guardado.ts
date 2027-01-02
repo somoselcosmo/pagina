@@ -4,7 +4,7 @@
  */
 import { crearCajon, DatosMasNuevos } from '../base/cajon';
 import { objeto } from '../base/crudo';
-import { esModulo, type IdModulo } from '../modulos/catalogo';
+import { esModulo, seUsa, type IdModulo } from '../modulos/catalogo';
 import type { Cambio } from './corregir';
 import type { Clase, Ensenado } from './tipos';
 
@@ -56,7 +56,8 @@ function leerBorrador(crudo: unknown): Borrador {
   const suyo = { ...enBlanco(), texto: texto(b.texto).slice(0, LARGO), dia: texto(b.dia) };
   if (!suyo.texto.trim()) return enBlanco();
   if (b.con !== __VERSION_APP__) return suyo;
-  return { ...suyo, fuera: textos(b.fuera), cambios: { ...objeto(b.cambios) } as Borrador['cambios'], agregar: textos(b.agregar).filter(esModulo), separar: b.separar === true };
+  const cambios = Object.fromEntries(Object.entries(objeto(b.cambios) as Borrador['cambios']).filter(([, k]) => !k.a || seUsa(k.a)));
+  return { ...suyo, fuera: textos(b.fuera), cambios, agregar: textos(b.agregar).filter(seUsa), separar: b.separar === true };
 }
 
 export function leerMensajeria(crudo: unknown): DatosMensajeria {

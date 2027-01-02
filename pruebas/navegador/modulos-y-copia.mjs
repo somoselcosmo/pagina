@@ -23,7 +23,7 @@ async function escogerArchivo(p, tocar, nombreBoton, contenido, nombre = `mis-fi
 
 prueba('la primera vez: Inicio muestra todos los módulos a lápiz, y cada uno se presenta antes de descargarlo', {}, async ({ p, tocar, aviso, boton, sinHoja, atras }) => {
   await p.getByText('¿Por dónde quieres empezar?').waitFor();
-  igual([await boton(/^Conocer /).count(), await boton(/^Abrir /).count(), await p.locator('.personaje.puesto').count()], [9, 0, 0]);
+  igual([await boton(/^Conocer /).count(), await boton(/^Abrir /).count(), await p.locator('.personaje.puesto').count()], [8, 0, 0]);
   // Mirarlo no descarga nada.
   await tocar('Conocer Finanzas');
   for (const n of ['Cómo funciona', 'Qué guarda']) await p.getByRole('heading', { name: n, exact: true }).waitFor();
@@ -121,7 +121,7 @@ prueba('la campana dice qué trajo cada versión: tiene un punto si hay algo sin
 
 prueba('la celda de un módulo se abre tocándola en cualquier parte, y no la de al lado', { ...lleno, comida, mercado, habitos, animo, casa, almanaque, estanteria, salud }, async ({ p }) => {
   const ADENTRO = {
-    finanzas: '.franja', alimentacion: '#root .resumen', mercado: '.en-bolsa', habitos: '.h-frente', animo: '.a-cielo', casa: '.v-escena', almanaque: '.al-taco', estanteria: '.e-mueble', salud: '.sa-carrera',
+    finanzas: '.franja', alimentacion: '#root .resumen', mercado: '.en-bolsa', habitos: '.h-frente', animo: '.a-cielo', almanaque: '.al-taco', estanteria: '.e-mueble', salud: '.sa-carrera',
   };
   /** Toca en la mitad de algo de la celda, o en una de sus puntas. */
   const tocarEn = async (m, que) => {
@@ -143,7 +143,7 @@ prueba('la celda de un módulo se abre tocándola en cualquier parte, y no la de
 prueba('al salir de un módulo, Inicio sigue donde estaba; y si se pasa por otra sección, empieza arriba', { ancho: 360, alto: 520, ...lleno, comida, mercado, habitos, animo, casa, almanaque, estanteria, salud }, async ({ p, tocar, atras }) => {
   const bajado = () => p.locator('.contenido').evaluate((e) => Math.round(e.scrollTop));
   // El primero es de los que van aparte, en su propia página.
-  for (const [cual, nombre] of [['alimentacion', 'Alimentación'], ['casa', 'Casa'], ['estanteria', 'Estantería'], ['salud', 'Salud']]) {
+  for (const [cual, nombre] of [['alimentacion', 'Alimentación'], ['almanaque', 'Almanaque'], ['estanteria', 'Estantería'], ['salud', 'Salud']]) {
     const suCelda = celda(p, cual);
     await suCelda.evaluate((e) => e.scrollIntoView({ block: 'start' }));
     const iba = await bajado();
@@ -191,6 +191,27 @@ prueba('borrar los datos pregunta, borra de verdad y se puede deshacer en el mom
   igual(await guardado(p, 'finanzas'), eran);
 });
 
+prueba('Casa está apagado: no se ve, lo anotado sigue, y desde Ajustes se puede borrar', { ...lleno, casa, ajustes: { version: 1, nombre: '', modulos: ['finanzas', 'casa'], desde: `${HOY}T12:00:00.000Z`, ultimaCopia: `${HOY}T12:00:00.000Z` } }, async ({ p, tocar, boton, aviso, sinHoja, atras }) => {
+  await celda(p, 'finanzas').waitFor();
+  igual([await p.locator('.panal .celda').count(), await celda(p, 'casa').count(), await p.locator('.lo-de-hoy', { hasText: 'Lavar el tanque' }).count()], [8, 0, 0]);
+  const eran = await guardado(p, 'casa');
+  cierto(eran.tareas.length > 2, 'se perdió lo anotado');
+  await tocar('Ajustes');
+  await dice(boton('Cómo funciona Casa'), 'Casa Apagado por ahora. Tus datos siguen guardados');
+  await tocar('Cómo funciona Casa');
+  await p.getByText('Está apagado por ahora: más adelante va a ser otra cosa.').waitFor();
+  igual([await boton('Descargar').count(), await boton('Abrir').count(), await boton('Ver las instrucciones').count(), await p.getByRole('heading', { name: 'Cómo funciona', exact: true }).count()], [0, 0, 0, 0]);
+  await tocar('Borrar sus datos');
+  await tocar('Borrar los datos');
+  await aviso('Datos de Casa borrados');
+  igual(await guardado(p, 'casa'), undefined);
+  await tocar('Deshacer');
+  await aviso('quedó como estaba');
+  igual(await guardado(p, 'casa'), eran);
+  await atras();
+  await sinHoja();
+});
+
 prueba('la copia baja al celular y al traerla en uno nuevo queda todo igual', { ...lleno, comida, mercado, habitos, animo, casa, almanaque, estanteria, salud }, async ({ p, contexto, navegador, url, tocar, aviso }) => {
   const todo = async (q) => [await guardado(q, 'finanzas'), await guardado(q, 'alimentacion'), await guardado(q, 'mercado'), await guardado(q, 'habitos'), await guardado(q, 'animo'), await guardado(q, 'casa'), await guardado(q, 'almanaque'), await guardado(q, 'estanteria'), await guardado(q, 'salud')];
   const eran = await todo(p);
@@ -212,7 +233,7 @@ prueba('la copia baja al celular y al traerla en uno nuevo queda todo igual', { 
   await tocarQ('Traer estos datos');
   await q.getByText('Tus datos ya están aquí').waitFor();
   igual(await todo(q), eran);
-  igual((await guardado(q, 'ajustes')).modulos, ['finanzas', 'alimentacion', 'mercado', 'habitos', 'animo', 'casa', 'almanaque', 'estanteria', 'salud']);
+  igual((await guardado(q, 'ajustes')).modulos, ['finanzas', 'alimentacion', 'mercado', 'habitos', 'animo', 'almanaque', 'estanteria', 'salud']);
   // El permiso va en la copia: el diario abre de una vez.
   await tocarQ('Ir a Inicio');
   await tocarQ('Abrir Alimentación');

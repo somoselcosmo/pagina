@@ -6,8 +6,8 @@ La idea y lo que falta por pensar están en [módulos finales](modulos-finales.m
 
 ## Qué se ve
 
-- **En Inicio,** debajo de los módulos, un renglón: «Mi panal, 8 de 19 celdas llenas». Sale cuando ya hay al menos un módulo.
-- **Al abrirlo,** un panal de 19 celdas. La que no se ha empezado está a lápiz; la miel va subiendo, y una llena tiene su dibujo a color.
+- **En Inicio,** debajo de los módulos, un renglón: «Mi panal, 8 de 17 celdas llenas». Sale cuando ya hay al menos un módulo.
+- **Al abrirlo,** un panal de 17 celdas. La que no se ha empezado está a lápiz; la miel va subiendo, y una llena tiene su dibujo a color.
 - **Abajo,** la que está más cerca de llenarse. Al tocar otra, dice qué hay que hacer y cuánto lleva.
 - **Cuando se llena una,** sale un aviso en Inicio, y al entrar a Mi panal se ve subir la miel.
 
@@ -15,17 +15,18 @@ La idea y lo que falta por pensar están en [módulos finales](modulos-finales.m
 
 | Celda | Cómo se llena |
 |---|---|
-| Una por módulo, 9 | Usarlo siete días. No tienen que ser seguidos |
+| Una por módulo, 8 | Usarlo siete días. No tienen que ser seguidos |
 | La lista completa | Comprar todo lo de una lista de Mercado, sin que falte nada |
 | Meta cumplida | Completar una meta de ahorro en Finanzas |
 | Diez platos | Cocinar diez platos del menú. Pueden repetirse |
 | Un mes de hábitos | Cumplir al menos un hábito 30 días, no seguidos |
 | Hasta la última página | Terminar un libro |
-| Casa al día | Hacer diez cosas de las que recuerda Casa |
 | Todo a salvo | Guardar la primera copia |
 | Secreta: ¿Tú también por aquí? | Abrir la app entre las 2 y las 4 de la mañana |
 | Secreta: Especialista de la casa | Cocinar siete veces el mismo plato |
 | La Colmena completa, en el centro | Tener llenas las de todos los módulos |
+
+Eran 19. Desde la 0.37.0 no salen las dos de Casa, que [está apagada](22-la-casa.md): la de usarla siete días y «Casa al día».
 
 ## Las reglas
 

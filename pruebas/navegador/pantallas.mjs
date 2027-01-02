@@ -6,7 +6,7 @@
 import { comoAvocado, ejemplo, ejemploAlmanaque, ejemploAnimo, ejemploCasa, ejemploComida, ejemploCompleto, ejemploDormirYCielo, ejemploEstanteria, ejemploHabitos, ejemploHuecos, ejemploMercado, ejemploSalud, marcaDe, nota } from '../ejemplo.mjs';
 import { sumarDias } from '../../src/base/fechas.ts';
 import { cosechaDe, diciembre, enero, frasco, platosDeEnero, PRIMERO } from '../ejemplo-cosecha.mjs';
-import { ALIMENTOS, correr, enFecha, HOY, panalLleno, prueba, saltarInstrucciones, sembrar } from './ayuda.mjs';
+import { ALIMENTOS, apagado, correr, enFecha, HOY, panalLleno, prueba, saltarInstrucciones, sembrar } from './ayuda.mjs';
 
 const sencillo = ejemplo(HOY);
 const completo = ejemploCompleto(HOY, 2_600_000);
@@ -1390,7 +1390,7 @@ async function lasInstrucciones(t, letra) {
   const { p, tocar } = t;
   const { mirar, terminar } = await recorrer(t, letra);
   const titulo = p.locator('.ins-cuerpo h1');
-  for (const nombre of ['Finanzas', 'Mercado', 'Hábitos', 'Ánimo', 'Casa', 'Almanaque', 'Estantería', 'Salud', 'Alimentación']) {
+  for (const nombre of ['Finanzas', 'Mercado', 'Hábitos', 'Ánimo', ...(apagado('casa') ? [] : ['Casa']), 'Almanaque', 'Estantería', 'Salud', 'Alimentación']) {
     await tocar(`Abrir ${nombre}`);
     if (nombre === 'Alimentación') await p.getByRole('button', { name: /^Lo que como cada día/ }).tap();
     await titulo.waitFor();
@@ -1520,23 +1520,25 @@ async function primeraVez(t, letra, suyo) {
   await mirar('Ruana, con el primer día, el año');
   await tocar('Volver a hoy');
   await tocar('Volver a Inicio');
-  await agregar('Casa');
-  await mirar('Inicio, con Casa sin nada');
-  await tocar('Abrir Casa');
-  await saltarInstrucciones(p);
-  await mirar('Casa sin nada');
-  await ir('Nevera');
-  await mirar('La nevera sin nada');
-  await tocar('Casa');
-  await p.getByRole('button', { name: /^Tanque\. / }).tap();
-  await mirar('Agregar lo primero');
-  await tocar('Agregar');
-  await p.locator('.aviso', { hasText: 'Agregado: lavar el tanque' }).waitFor();
-  await abrirOtraVez('Casa');
-  await mirar('Inicio, con lo primero de Casa');
-  await tocar('Abrir Casa');
-  await mirar('Casa, con lo primero');
-  await tocar('Volver');
+  if (!apagado('casa')) {
+    await agregar('Casa');
+    await mirar('Inicio, con Casa sin nada');
+    await tocar('Abrir Casa');
+    await saltarInstrucciones(p);
+    await mirar('Casa sin nada');
+    await ir('Nevera');
+    await mirar('La nevera sin nada');
+    await tocar('Casa');
+    await p.getByRole('button', { name: /^Tanque\. / }).tap();
+    await mirar('Agregar lo primero');
+    await tocar('Agregar');
+    await p.locator('.aviso', { hasText: 'Agregado: lavar el tanque' }).waitFor();
+    await abrirOtraVez('Casa');
+    await mirar('Inicio, con lo primero de Casa');
+    await tocar('Abrir Casa');
+    await mirar('Casa, con lo primero');
+    await tocar('Volver');
+  }
   await agregar('Almanaque');
   await mirar('Inicio, con Almanaque sin nada');
   await tocar('Abrir Almanaque');
@@ -1704,7 +1706,7 @@ for (const [tamano, medidas] of TAMANOS) {
     if (!variante.includes('exagerados')) prueba(`El hábito de dormir en ${tamano}${variante}`, { ...opciones, ...enFecha(SABADO, '09:10'), habitos: ejemploHabitos(SABADO), salud: { ...durmiendo, noches: durmiendo.noches.slice(0, -1) } }, (t) => deDormirYHabito(t, letra));
     if (!variante.includes('exagerados')) prueba(`Dormir y mi cielo en ${tamano}${variante}`, { ...opciones, ...ejemploDormirYCielo(HOY) }, (t) => deDormirYCielo(t, letra));
     prueba(`Ánimo en ${tamano}${variante}`, { ...opciones, ...lleno }, (t) => deAnimo(t, letra));
-    prueba(`Casa en ${tamano}${variante}`, { ...opciones, ...lleno }, (t) => deCasa(t, letra));
+    prueba(`Casa en ${tamano}${variante}`, { ...opciones, ...lleno, de: 'casa' }, (t) => deCasa(t, letra));
     prueba(`Almanaque en ${tamano}${variante}`, { ...opciones, ...lleno }, (t) => deAlmanaque(t, letra));
     prueba(`Estantería en ${tamano}${variante}`, { ...opciones, ...lleno }, (t) => deEstanteria(t, letra));
     prueba(`Salud en ${tamano}${variante}`, { ...opciones, ...lleno }, (t) => deSalud(t, letra));

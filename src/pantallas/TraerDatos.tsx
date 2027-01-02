@@ -8,7 +8,7 @@ import { useGiro } from '../base/movimiento';
 import { escogiendo, MAX_ARCHIVO, tomarRecibido } from '../base/recibido';
 import { useHoy } from '../base/useHoy';
 import { AvisoSalud, FALTA_PERMISO, TextoPermisoPeso } from '../modulos/alimentacion/Permiso';
-import type { IdModulo, Modulo } from '../modulos/catalogo';
+import { seUsa, type IdModulo, type Modulo } from '../modulos/catalogo';
 import { useGuardar } from '../piezas/avisos';
 import Casilla from '../piezas/Casilla';
 import Comparar from '../piezas/Comparar';
@@ -130,7 +130,7 @@ export default function TraerDatos({ fuente: inicial, como, alVolver, alVer }: P
 
   const trae = leido ? loQueTrae(leido) : [];
   const danado = trae.flatMap((m) => m.loDanado(leido![m.id]!.descartados));
-  const destino = trae.length === 1 ? trae[0] : null;
+  const destino = trae.length === 1 && seUsa(trae[0].id) ? trae[0] : null;
   const ver = destino ? destino.ver : 'Ir a Inicio';
   const irAVer = () => alVer(destino && destino.id);
 
@@ -326,6 +326,7 @@ function LoQueTrae({ leido, plan, danado, hoy }: { leido: Leido; plan: Plan; dan
         <Fragment key={m.id}>
           {plan.partes.length > 1 && <h3>{m.nombre}</h3>}
           <Comparar filas={[...(m.conNombre && leido.nombre ? [['Nombre', leido.nombre] as [string, string]] : []), ...m.filas(leido[m.id]!.datos, hoy)]} />
+          {m.estado === 'apagado' && <p className="ayuda">{m.nombre} está apagado por ahora. Esto queda guardado, sin verse.</p>}
         </Fragment>
       ))}
       {leido.de === 'mis-finanzas' && (

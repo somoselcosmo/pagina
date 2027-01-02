@@ -8,7 +8,7 @@ mejoran uno a uno ([el orden](02-modulos.md#el-orden-primero-muchos-módulos)). 
   [es Avocado](12-recuperar-avocado.md), Finanzas [revisada completa](13-finanzas-completa.md),
   [Mercado](18-mercado.md), [Hábitos](19-habitos.md), [Ánimo](20-animo.md), [La casa](22-la-casa.md),
   [El almanaque](23-el-almanaque.md), [La estantería](24-la-estanteria.md), [Salud](28-salud.md), y también Inicio con [el mismo estilo](14-mismo-estilo.md).
-- **En la rama, sin pasar a `main`:** la 0.37.0, [las instrucciones de cada módulo](44-instrucciones-de-cada-modulo.md): salen la primera vez que se abre. Ya están las de los nueve.
+- **En la rama, sin pasar a `main`:** la 0.37.0, [las instrucciones de cada módulo](44-instrucciones-de-cada-modulo.md): salen la primera vez que se abre. Ya están las de los nueve. Y [La casa se apagó](22-la-casa.md): más adelante será otra cosa.
 - **Lo último que llegó a `main`:** [Salud en cuatro partes](43-salud-en-cuatro.md) y [dormir es un hábito](42-dormir-es-un-habito.md). Antes, [Dormir y mi cielo](41-dormir-y-mi-cielo.md), en Ánimo, y [Dormir y Tu cuerpo](40-el-sueno.md), en Salud. Antes, [un solo plan de ejercicio](39-un-solo-plan-de-ejercicio.md), [la cosecha del mes](38-la-cosecha.md) y [Mi panal](37-mi-panal.md). Antes, [sin Tienda, y cada módulo se presenta](34-presentacion-de-cada-modulo.md); falta mirarlo en un celular de verdad. Antes, [el teclado, sin saltos](35-el-teclado.md), y [La mensajería](33-la-mensajeria.md): anotar todo junto desde Inicio. Antes, [lo que estoy dejando](32-habitos-que-se-dejan.md), dentro de Hábitos: los malos hábitos son grietas de la matera. Antes,
   [el diario](30-el-diario.md), dentro de Ánimo. Antes, [el nuevo Inicio](29-inicio.md), con lo que falta hoy, los módulos en un panal y el botón de
   anotar. Antes, [Salud](28-salud.md), con el ejercicio, si estoy en mejor forma que hace un mes y lo del médico; y
@@ -38,8 +38,8 @@ mejoran uno a uno ([el orden](02-modulos.md#el-orden-primero-muchos-módulos)). 
 - **Me toca probarla en mi celular:** qué mirar está al final de esas notas.
 - **Mejoras anotadas para más adelante:** [el menú con lo que hay en la casa, más recetas, acomodar Inicio y la barra de abajo](modulos-finales.md#mejoras-a-lo-que-ya-existe).
 - **De últimas:** [El pueblito](modulos-finales.md).
-- **Por decidir:** [cuándo sigue Experimentos](07-decisiones-abiertas.md), si el carro y la moto van dentro de La
-  casa, y los datos en la nube, que quedan [para cuando les pueda prestar atención](15-proteger-mis-datos.md).
+- **Por decidir:** [cuándo sigue Experimentos](07-decisiones-abiertas.md), dónde van el carro y la moto, qué va a
+  ser La casa, y los datos en la nube, que quedan [para cuando les pueda prestar atención](15-proteger-mis-datos.md).
 
 > La idea: una app para el celular con módulos adentro. Cada persona descarga
 > solo los que necesita. Primero la uso yo; después se vende. Se llama **Colmena**.
@@ -69,7 +69,7 @@ mejoran uno a uno ([el orden](02-modulos.md#el-orden-primero-muchos-módulos)). 
 | [19-habitos.md](19-habitos.md) | Hábitos: qué hace, qué mira en los otros módulos, cómo se probó y qué reviso yo |
 | [20-animo.md](20-animo.md) | Ánimo: qué hace, qué cambió del boceto, cómo se probó y qué reviso yo |
 | [21-nombre-y-logo.md](21-nombre-y-logo.md) | El nombre Colmena, su riesgo, el logo y qué pasa con el ícono que ya tengo en el celular |
-| [22-la-casa.md](22-la-casa.md) | La casa: qué hace, cada cuánto toca cada cosa y de dónde sale, cómo se probó y qué reviso yo |
+| [22-la-casa.md](22-la-casa.md) | La casa, apagada por ahora: qué pasa con lo anotado, cómo se prende y cómo era |
 | [23-el-almanaque.md](23-el-almanaque.md) | El almanaque: qué hace, qué mira en los otros, el aviso, los festivos, cómo se probó y qué reviso yo |
 | [24-la-estanteria.md](24-la-estanteria.md) | La estantería: qué hace, qué cambió del boceto, cómo se probó, qué falta probar y qué reviso yo |
 | [25-la-cocina.md](25-la-cocina.md) | La Cocina, dentro de Alimentación: recetas, menú de la semana y lo que falta comprar. Qué cambió del boceto, cómo se probó y qué reviso yo |

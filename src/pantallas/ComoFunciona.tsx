@@ -21,7 +21,7 @@ interface Props {
 
 /**
  * La presentación de un módulo: qué hace, qué guarda y el botón para descargarlo. Sale la primera vez que se toca
- * en Inicio, y desde Ajustes se vuelve a ver. Ahí mismo se quita o se borran sus datos.
+ * en Inicio, y desde Ajustes se vuelve a ver. Ahí mismo se quita o se borran sus datos. De uno apagado, solo eso último.
  */
 export default function ComoFunciona({ de, alAbrir, alVerInstrucciones, alCerrar }: Props) {
   const m = modulo(de);
@@ -89,21 +89,23 @@ export default function ComoFunciona({ de, alAbrir, alVerInstrucciones, alCerrar
           <Icono nombre="alerta" tamano={20} /> No hay internet, y hace falta para descargarlo. Cuando vuelva, toca «Descargar».
         </p>
       )}
-      <section>
-        <h3>Cómo funciona</h3>
-        <ul className="lista-hace">
-          {m.hace.map((h) => (
-            <li key={h}>
-              <Icono nombre="listo" tamano={20} /> {h}
-            </li>
-          ))}
-        </ul>
-      </section>
+      {m.estado !== 'apagado' && (
+        <section>
+          <h3>Cómo funciona</h3>
+          <ul className="lista-hace">
+            {m.hace.map((h) => (
+              <li key={h}>
+                <Icono nombre="listo" tamano={20} /> {h}
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
       <section>
         <h3>Qué guarda</h3>
         <p>{m.guarda}</p>
       </section>
-      <p className="ayuda">{m.estado === 'listo' ? 'Se descarga una sola vez. Después funciona sin internet.' : 'Todavía lo estamos haciendo.'}</p>
+      <p className="ayuda">{{ listo: 'Se descarga una sola vez. Después funciona sin internet.', pronto: 'Todavía lo estamos haciendo.', apagado: 'Está apagado por ahora: más adelante va a ser otra cosa.' }[m.estado]}</p>
       {(puesto || conDatos) && (
         <div className="acciones-ficha">
           {puesto && m.instrucciones && alVerInstrucciones && (
@@ -121,7 +123,7 @@ export default function ComoFunciona({ de, alAbrir, alVerInstrucciones, alCerrar
               Borrar sus datos
             </button>
           )}
-          <p className="ayuda">{puesto ? 'Quitarlo libera espacio y no borra tus datos: si lo descargas otra vez, siguen ahí.' : 'Tus datos siguen guardados: al descargarlo, los encuentras como estaban.'}</p>
+          <p className="ayuda">{puesto ? 'Quitarlo libera espacio y no borra tus datos: si lo descargas otra vez, siguen ahí.' : m.estado === 'apagado' ? 'Lo que anotaste sigue guardado, y va en tus copias.' : 'Tus datos siguen guardados: al descargarlo, los encuentras como estaban.'}</p>
         </div>
       )}
       {borrando && <BorrarDatos de={de} alCerrar={() => setBorrando(false)} />}

@@ -1,6 +1,6 @@
 import { crearCajon, DatosMasNuevos } from '../base/cajon';
 import { lista, numero, objeto, texto } from '../base/crudo';
-import { esFecha, sumarMeses } from '../base/fechas';
+import { esFecha } from '../base/fechas';
 import { limpiar } from '../base/formato';
 import { esModulo, type IdModulo } from '../modulos/catalogo';
 
@@ -165,11 +165,6 @@ export const cosecha = crearCajon('cosecha', leerCosecha);
 export const cosechaVacia = (d: DatosCosecha) => !d.frascos.length && !d.cielo;
 
 export const frascoDe = (d: DatosCosecha, mes: string): Frasco | undefined => d.frascos.find((f) => f.mes === mes);
-/** Lo que se sembró para ese mes: va en el frasco del anterior. */
-export const semillaPara = (d: DatosCosecha, mes: string): Semilla | null => {
-  const f = frascoDe(d, sumarMeses(mes, -1));
-  return f?.guardado ? f.semilla : null;
-};
 
 /** Cambia el frasco de un mes. Si no estaba, lo pone. */
 export function conFrasco(d: DatosCosecha, mes: string, cambio: Partial<Omit<Frasco, 'mes'>>): DatosCosecha {

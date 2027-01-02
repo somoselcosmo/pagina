@@ -153,9 +153,10 @@ describe('lo que se ve', () => {
       finanzas: ejemploCompleto(HOY), alimentacion: ejemploComida(HOY, ALIMENTOS), mercado: ejemploMercado(HOY), habitos: sembrar(ejemploHabitos(HOY) as unknown as DatosHabitos, nuevoHabito(entender('Dormir 7 horas')! as LoSuyo, HOY)), animo: ejemploAnimo(HOY), casa: ejemploCasa(HOY),
       almanaque: ejemploAlmanaque(HOY), estanteria: ejemploEstanteria(HOY), salud: ejemploSalud(HOY), compras: [{ id: 'c1', monto: 1 }],
     };
-    for (const m of MODULOS) await m.cajon.cambiar(() => m.leer(lleno[m.id])!.datos);
-    await agregar(...MODULOS.map((m) => m.id));
-    for (const m of MODULOS) {
+    const suyos = MODULOS.filter((m) => m.estado !== 'apagado');
+    for (const m of suyos) await m.cajon.cambiar(() => m.leer(lleno[m.id])!.datos);
+    await agregar(...suyos.map((m) => m.id));
+    for (const m of suyos) {
       for (const asunto of Object.keys(m.comparte ?? {}) as Asunto[]) {
         const suyo = verCartelera(asunto)!.filter((x) => x.de === m.id);
         expect(suyo.length, `${m.id}, ${asunto}`).toBeGreaterThan(0);

@@ -4,6 +4,7 @@
  */
 import { mayuscula as mayusculaDe } from '../base/fechas';
 import { limpiar } from '../base/formato';
+import { seUsa } from '../modulos/catalogo';
 import { minutosDichos } from '../modulos/dormir';
 import { faltaDe, loAprendido } from './aprender';
 import { ME_SIENTO, POR_HACER, raices, trozo, trozosDe } from './cortar';
@@ -27,7 +28,7 @@ export function leer(x: Trozo, c: Contexto, fecha: string, antes: Trozo | null):
   let deOtro: Sale | null = null;
   const va = (y: Sale | null): Sale | null => {
     if (!y || c.modulos.includes(y.a)) return y;
-    deOtro ??= { ...y, sinAgregar: true };
+    if (seUsa(y.a)) deOtro ??= { ...y, sinAgregar: true };
     return null;
   };
   // Lo que hizo otro no es de uno: solo cuenta si le pagó, o si es algo por venir.

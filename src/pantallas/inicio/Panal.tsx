@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type ComponentProps, type
 import { ajustes, ordenarModulos } from '../../base/ajustes';
 import { useCajon } from '../../base/cajon';
 import { sinRodar } from '../../base/dedo';
-import { modulo, MODULOS, sinNada, type IdModulo } from '../../modulos/catalogo';
+import { A_LA_VISTA, modulo, sinNada, type IdModulo } from '../../modulos/catalogo';
 import Personaje from '../../modulos/dibujos/Personaje';
 import { useEstado, usePaquete } from '../../modulos/paquetes';
 import { useGuardar, vibrar } from '../../piezas/avisos';
@@ -44,7 +44,7 @@ export default function Panal({ hoy, ordenando, alOrdenar, alAbrir, alConocer }:
   const quietas = useRef(orden);
   if (!ordenando || quietas.current.length !== orden.length) quietas.current = orden;
 
-  const porConocer = MODULOS.filter((m) => !orden.includes(m.id));
+  const porConocer = A_LA_VISTA.filter((m) => !orden.includes(m.id));
   const [ancho, setAncho] = useState(anchoDeAntes);
   useLayoutEffect(() => {
     const medir = () => setAncho((anchoDeAntes = yo.current!.offsetWidth / parseFloat(getComputedStyle(document.documentElement).fontSize)));
@@ -53,7 +53,7 @@ export default function Panal({ hoy, ordenando, alOrdenar, alAbrir, alConocer }:
     ojo.observe(yo.current!);
     return () => ojo.disconnect();
   }, []);
-  const corridas = vanCorridas(MODULOS.length, ancho);
+  const corridas = vanCorridas(A_LA_VISTA.length, ancho);
   const enSitio = (i: number) => {
     const [f, c] = sitioDe(i, corridas);
     return { '--fila': f, '--columna': c } as CSSProperties;
@@ -142,7 +142,7 @@ export default function Panal({ hoy, ordenando, alOrdenar, alAbrir, alConocer }:
 
   return (
     <section className={`panal${ordenando ? ' ordenando' : ''}`} aria-label="Tus módulos">
-      <div ref={yo} className="panal-celdas" style={{ '--filas': filasDe(MODULOS.length, corridas), '--columnas': columnasDe(corridas) } as CSSProperties}>
+      <div ref={yo} className="panal-celdas" style={{ '--filas': filasDe(A_LA_VISTA.length, corridas), '--columnas': columnasDe(corridas) } as CSSProperties}>
         {/* Hasta saber lo ancho no salen: si no, se verían correr de un sitio al otro. */}
         {ancho > 0 && quietas.current.map((id) => {
           const i = orden.indexOf(id);

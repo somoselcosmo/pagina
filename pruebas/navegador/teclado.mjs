@@ -675,7 +675,7 @@ for (const c of CELULARES) {
   prueba(`Mercado en ${c.nombre}`, { ...opciones, ...conMercado }, (t) => mercado(t, c));
   prueba(`Hábitos en ${c.nombre}`, { ...opciones, ...conHabitos }, (t) => habitos(t, c));
   prueba(`Ánimo en ${c.nombre}`, { ...opciones, ...conAnimo }, (t) => animo(t, c));
-  prueba(`Casa en ${c.nombre}`, { ...opciones, ...conCasa }, (t) => casa(t, c));
+  prueba(`Casa en ${c.nombre}`, { ...opciones, ...conCasa, de: 'casa' }, (t) => casa(t, c));
   prueba(`Almanaque en ${c.nombre}`, { ...opciones, ...conAlmanaque }, (t) => almanaque(t, c));
   prueba(`Estantería en ${c.nombre}`, { ...opciones, ...conEstanteria }, (t) => estanteria(t, c));
   prueba(`Las instrucciones en ${c.nombre}`, { ...opciones, ajustes: { version: 1, nombre: '', modulos: ['salud', 'mercado', 'habitos', 'almanaque', 'estanteria', 'animo'], instrucciones: [], desde: '', ultimaCopia: new Date().toISOString() } }, (t) => instrucciones(t, c));

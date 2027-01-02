@@ -15,7 +15,8 @@ const lasHechas = (d: DatosCasa) => d.tareas.flatMap((t) => t.veces.filter((v) =
 export const ficha: Ficha<DatosCasa, Descartados> = {
   nombre: 'Casa',
   frase: 'Lo que toca hacerle a la casa cada tanto y siempre se olvida. Es una casa de muñecas que se va empolvando.',
-  estado: 'listo',
+  // Más adelante va a ser otra cosa (notas/22-la-casa.md).
+  estado: 'apagado',
   hace: [
     'Cada cosa de tu casa en su cuarto: se empolva a medida que se acerca su fecha',
     'Le pasas el trapo con el dedo y la fecha que sigue se pone sola',

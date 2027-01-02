@@ -1,8 +1,8 @@
 /* Inicio en un celular simulado: lo de hoy, el panal, el orden de las celdas y el botón de anotar. */
-import { ejemploAlmanaque, ejemploAnimo, ejemploCasa, ejemploComida, ejemploCompleto, ejemploEstanteria, ejemploHabitos, ejemploMercado, ejemploSalud, nota } from '../ejemplo.mjs';
+import { ejemplo, ejemploAlmanaque, ejemploAnimo, ejemploCasa, ejemploComida, ejemploCompleto, ejemploEstanteria, ejemploHabitos, ejemploMercado, ejemploSalud, nota } from '../ejemplo.mjs';
 import { ALIMENTOS, arrastrar, celda, cierto, correr, dice, enFecha, guardado, HOY, igual, paraHoy, prueba, texto } from './ayuda.mjs';
 
-const TODOS = ['finanzas', 'alimentacion', 'mercado', 'habitos', 'animo', 'casa', 'almanaque', 'estanteria', 'salud'];
+const TODOS = ['finanzas', 'alimentacion', 'mercado', 'habitos', 'animo', 'almanaque', 'estanteria', 'salud'];
 const puestos = (...modulos) => ({ version: 1, nombre: 'Lucía', modulos, desde: new Date().toISOString(), ultimaCopia: new Date().toISOString() });
 const llenos = {
   datos: ejemploCompleto(HOY), comida: ejemploComida(HOY, ALIMENTOS), mercado: ejemploMercado(HOY), habitos: ejemploHabitos(HOY), animo: ejemploAnimo(HOY), casa: ejemploCasa(HOY),
@@ -27,21 +27,20 @@ const centro = async (p, id) => {
   return [r.x + r.width / 2, r.y + r.height / 2];
 };
 
-prueba('lo de hoy se resuelve ahí mismo, y se puede deshacer', llenos, async ({ p, boton, tocar, aviso }) => {
+prueba('lo de hoy se resuelve ahí mismo, y se puede deshacer', { ...llenos, almanaque: { ...llenos.almanaque, notas: [...llenos.almanaque.notas, nota('n1', 'Llamar a Nubia', HOY)] } }, async ({ p, boton, tocar, aviso }) => {
   igual(await filas(p).count(), 3);
-  await dice(dato(p, 'casa'), '1 por hacer');
-  const [tanque] = (await guardado(p, 'casa')).tareas.filter((t) => t.nombre === 'Lavar el tanque');
-  // Según la hora, lo del almanaque va antes y el tanque queda entre las otras.
-  if (!(await boton('Listo: Lavar el tanque').count())) await tocar(/^Ver las otras/);
-  await tocar('Listo: Lavar el tanque');
-  await aviso('Listo. Le toca otra vez');
-  await dice(dato(p, 'casa'), 'Al día');
-  cierto(!(await lasQueVe(p)).includes('Lavar el tanque'), 'sigue ahí');
-  const vez = async () => (await guardado(p, 'casa')).tareas.find((t) => t.id === tanque.id).veces.map(({ fecha, quien, costo }) => ({ fecha, quien, costo }));
-  igual((await vez()).at(-1), { fecha: HOY, quien: '', costo: 0 });
+  const decia = await texto(dato(p, 'almanaque'));
+  const hechas = async () => (await guardado(p, 'almanaque')).notas.find((n) => n.id === 'n1').hechas;
+  // Queda entre las otras.
+  if (!(await boton('Listo: Llamar a Nubia').count())) await tocar(/^Ver las otras/);
+  await tocar('Listo: Llamar a Nubia');
+  await aviso('Listo: llamar a Nubia');
+  await p.waitForFunction((a) => document.querySelector('#dato-almanaque').innerText.replace(/\s+/g, ' ').trim() !== a, decia);
+  cierto(!(await lasQueVe(p)).includes('Llamar a Nubia'), 'sigue ahí');
+  igual(await hechas(), [HOY]);
   await tocar('Deshacer');
-  await dice(dato(p, 'casa'), '1 por hacer');
-  igual((await vez()).length, tanque.veces.length);
+  await dice(dato(p, 'almanaque'), decia);
+  igual(await hechas(), []);
 
   // El pago queda en Finanzas con la fecha que le tocaba, y el saldo baja.
   const antes = await texto(dato(p, 'finanzas'));
@@ -56,12 +55,10 @@ prueba('lo de hoy se resuelve ahí mismo, y se puede deshacer', llenos, async ({
   igual((await guardado(p, 'finanzas')).movimientos.length, habia);
 });
 
-prueba('un toque doble en «Listo» lo anota una sola vez', { casa: ejemploCasa(HOY) }, async ({ p, boton, aviso }) => {
-  const veces = async () => (await guardado(p, 'casa')).tareas.reduce((t, x) => t + x.veces.length, 0);
-  const habia = await veces();
-  await boton('Listo: Lavar el tanque').evaluate((b) => (b.click(), b.click()));
-  await aviso('Le toca otra vez');
-  igual(await veces(), habia + 1);
+prueba('un toque doble en «Listo» lo anota una sola vez', { almanaque: { version: 1, notas: [nota('n1', 'Llamar a Nubia', HOY)], pegada: HOY, sellos: {} } }, async ({ p, boton, aviso }) => {
+  await boton('Listo: Llamar a Nubia').evaluate((b) => (b.click(), b.click()));
+  await aviso('Listo: llamar a Nubia');
+  igual((await guardado(p, 'almanaque')).notas[0].hechas, [HOY]);
   await dice(p.locator('.nada-hoy'), 'No falta nada por hoy.');
 });
 
@@ -77,10 +74,10 @@ prueba('las que no caben se ven con un toque, y las de mañana van de últimas',
 });
 
 prueba('lo escrito a lápiz sale con su hora, primero que lo demás, y se tacha',
-  { ...enFecha(HOY, '09:10'), casa: ejemploCasa(HOY), almanaque: { version: 1, notas: [nota('n1', 'Odontólogo', HOY, { hora: '15:00' }), nota('n2', 'Llamar a Nubia', HOY), nota('n3', 'Almuerzo con Laura', HOY, { hora: '12:30' })], pegada: HOY, sellos: {} } },
+  { ...enFecha(HOY, '09:10'), datos: { ...ejemplo(HOY), fijos: [{ id: 'f1', tipo: 'gasto', monto: 44900, categoria: 'Entretenimiento', nota: 'Cine', cada: 'mes', desde: HOY, hasta: '', saltos: [] }] }, almanaque: { version: 1, notas: [nota('n1', 'Odontólogo', HOY, { hora: '15:00' }), nota('n2', 'Llamar a Nubia', HOY), nota('n3', 'Almuerzo con Laura', HOY, { hora: '12:30' })], pegada: HOY, sellos: {} } },
   async ({ p, tocar, aviso }) => {
     await tocar(/^Ver las otras/).catch(() => {});
-    igual(await lasQueVe(p), ['Almuerzo con Laura', 'Odontólogo', 'Lavar el tanque', 'Llamar a Nubia']);
+    igual(await lasQueVe(p), ['Almuerzo con Laura', 'Odontólogo', 'Cine', 'Llamar a Nubia']);
     await dice(filas(p).first().locator('small'), 'A las 12:30 p. m.');
     igual(await filas(p).first().locator('.sello').getAttribute('data-de'), 'yo');
     await tocar('Listo: Llamar a Nubia');
@@ -172,13 +169,13 @@ prueba('el panal se ordena arrastrando una celda, y así queda', llenos, async (
 prueba('también se ordena con dos toques o con el teclado, y «atrás» termina de ordenar', llenos, async ({ p, boton, tocar, atras }) => {
   await tocar('Cambiar el orden');
   await dice(p.locator('.ordena-ayuda'), /^Arrastra cada celda/);
-  await tocar('Finanzas, puesto 1 de 9');
-  igual(await boton('Finanzas, puesto 1 de 9').getAttribute('aria-pressed'), 'true');
-  await tocar('Mercado, puesto 3 de 9');
+  await tocar('Finanzas, puesto 1 de 8');
+  igual(await boton('Finanzas, puesto 1 de 8').getAttribute('aria-pressed'), 'true');
+  await tocar('Mercado, puesto 3 de 8');
   await quietas(p);
   igual((await enElPanal(p)).slice(0, 3), ['alimentacion', 'mercado', 'finanzas']);
-  await boton('Finanzas, puesto 3 de 9').press('ArrowLeft');
-  await boton('Finanzas, puesto 2 de 9').waitFor();
+  await boton('Finanzas, puesto 3 de 8').press('ArrowLeft');
+  await boton('Finanzas, puesto 2 de 8').waitFor();
   igual((await guardado(p, 'ajustes')).modulos.slice(0, 3), ['alimentacion', 'finanzas', 'mercado']);
   await atras();
   await boton('Abrir Finanzas').waitFor();
@@ -196,7 +193,7 @@ prueba('bajar la pantalla con el dedo encima de una celda no la despega ni la ab
 prueba('Anotar pregunta qué y lleva derecho; «atrás» vuelve', llenos, async ({ p, tocar, atras, sinHoja }) => {
   await tocar('Anotar');
   await p.locator('.anotar-que').waitFor();
-  igual(await p.locator('.anotar-que button').allTextContents(), ['Un gasto', 'Una comida', 'Algo para comprar', 'Un hábito nuevo', 'Cómo me siento', 'Algo de la casa', 'Algo para un día', 'Por dónde voy', 'Un ejercicio']);
+  igual(await p.locator('.anotar-que button').allTextContents(), ['Un gasto', 'Una comida', 'Algo para comprar', 'Un hábito nuevo', 'Cómo me siento', 'Algo para un día', 'Por dónde voy', 'Un ejercicio']);
   await atras();
   await sinHoja();
   await tocar('Anotar');
@@ -207,9 +204,9 @@ prueba('Anotar pregunta qué y lleva derecho; «atrás» vuelve', llenos, async 
   await p.locator('.panal').waitFor();
 });
 
-prueba('con un solo módulo, Anotar no pregunta', { casa: ejemploCasa(HOY) }, async ({ p, tocar }) => {
+prueba('con un solo módulo, Anotar no pregunta', { mercado: ejemploMercado(HOY) }, async ({ p, tocar }) => {
   await tocar('Anotar');
-  await p.locator('.app.modulo-casa').waitFor();
+  await p.locator('.app.modulo-mercado').waitFor();
   igual(await p.locator('.anotar-que').count(), 0);
 });
 
@@ -230,7 +227,7 @@ prueba('si se quita uno, su celda queda a lápiz al final, y dice que sus datos 
     canal.close();
   });
   await dice(p.locator('.celda-nueva'), 'Salud Sin descargar');
-  igual([await barra.count(), await p.locator('.panal .celda').count()], [3, 9]);
+  igual([await barra.count(), await p.locator('.panal .celda').count()], [3, 8]);
   // Las que faltan no se ordenan con las demás.
   await tocar('Cambiar el orden');
   igual(await boton('Conocer Salud').isDisabled(), true);

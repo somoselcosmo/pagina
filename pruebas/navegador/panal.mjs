@@ -6,38 +6,38 @@ const dia = (n) => new Date(Date.parse(`${HOY}T12:00:00Z`) + n * 864e5).toISOStr
 const vacio = { version: 1, llenas: {}, nuevas: [], dias: {}, platos: [] };
 const ajustes = (...modulos) => ({ version: 1, nombre: 'Lucía', modulos, desde: '2026-01-01T12:00:00.000Z', ultimaCopia: '' });
 const detalle = (p) => p.locator('.mp-detalle');
-/** Una persona con Casa abierta seis días distintos. */
-const casiLlena = { ajustes: ajustes('casa'), panal: { ...vacio, llenas: { finanzas: dia(-9) }, dias: { casa: [-20, -15, -9, -5, -4, -2].map(dia) } } };
+/** Una persona con Mercado abierto seis días distintos. */
+const casiLlena = { ajustes: ajustes('mercado'), panal: { ...vacio, llenas: { finanzas: dia(-9) }, dias: { mercado: [-20, -15, -9, -5, -4, -2].map(dia) } } };
 
 prueba('al séptimo día se llena la celda, se avisa en Inicio y queda guardada', { ...casiLlena, ...enFecha(HOY) }, async ({ p, boton, tocar, aviso, atras }) => {
-  await dice(p.locator('.entrada-panal small'), '1 de 19 celdas llenas');
-  await tocar('Abrir Casa');
+  await dice(p.locator('.entrada-panal small'), '1 de 17 celdas llenas');
+  await tocar('Abrir Mercado');
   await atras();
-  await p.locator('.aviso').filter({ hasText: 'Se llenó una celda de Mi panal: Casa' }).waitFor({ timeout: 12000 });
-  await dice(p.locator('.entrada-panal small'), 'Se llenó una celda: Casa');
+  await p.locator('.aviso').filter({ hasText: 'Se llenó una celda de Mi panal: Mercado' }).waitFor({ timeout: 12000 });
+  await dice(p.locator('.entrada-panal small'), 'Se llenó una celda: Mercado');
   await tocar(/^Mi panal/);
-  await dice(p.locator('.mp-cuenta'), '2 de 19');
+  await dice(p.locator('.mp-cuenta'), '2 de 17');
   // Sale escogida la nueva.
-  igual(await boton('Casa, llena').getAttribute('aria-pressed'), 'true');
-  await dice(detalle(p), /Llena desde hoy Casa Lo usaste 7 días/);
+  igual(await boton('Mercado, llena').getAttribute('aria-pressed'), 'true');
+  await dice(detalle(p), /Llena desde hoy Mercado Lo usaste 7 días/);
   await tocar('Volver a Inicio');
-  await dice(p.locator('.entrada-panal small'), '2 de 19 celdas llenas');
+  await dice(p.locator('.entrada-panal small'), '2 de 17 celdas llenas');
   const g = await guardado(p, 'panal');
-  igual([g.llenas.casa, g.nuevas, g.dias], [HOY, [], {}]);
+  igual([g.llenas.mercado, g.nuevas, g.dias], [HOY, [], {}]);
 });
 
 prueba('sale la que sigue, y cada celda dice qué hay que hacer', { ...casiLlena, ...enFecha(HOY) }, async ({ p, boton, tocar, atras }) => {
   await tocar(/^Mi panal/);
-  await dice(detalle(p), /La que sigue Casa Úsalo 7 días\. No tienen que ser seguidos\. 6 de 7 días/);
-  igual(await p.locator('.mp-celda').count(), 19);
+  await dice(detalle(p), /La que sigue Mercado Úsalo 7 días\. No tienen que ser seguidos\. 6 de 7 días/);
+  igual(await p.locator('.mp-celda').count(), 17);
   await tocar('Finanzas, llena');
   await dice(detalle(p), /Llena desde el \d+ de .+ Finanzas Lo usaste 7 días/);
   await tocar('Ánimo, vacía');
   await dice(detalle(p), /Vacía Ánimo No lo tienes descargado/);
   await tocar('Todo a salvo, vacía');
   await dice(detalle(p), /Guarda tu primera copia, en Ajustes/);
-  await tocar('La Colmena completa, lleva 1 de 9');
-  await dice(detalle(p), /1 de 9 módulos/);
+  await tocar('La Colmena completa, lleva 1 de 8');
+  await dice(detalle(p), /1 de 8 módulos/);
   igual(await boton('Celda secreta').count(), 2);
   await p.locator('.mp-celda[aria-label="Celda secreta"]').first().tap();
   await dice(detalle(p), '? Secreta ¿Qué será? Esta se encuentra sin buscarla.');
@@ -52,13 +52,13 @@ prueba('la primera vez cuenta lo que ya estaba anotado, con un solo aviso', { da
   cierto((await guardado(p, 'panal')).llenas.copia, 'la copia ya estaba guardada');
 });
 
-prueba('de madrugada se llena la secreta', { ajustes: ajustes('casa'), panal: vacio, ...enFecha(HOY, '02:30') }, async ({ p, tocar, aviso }) => {
+prueba('de madrugada se llena la secreta', { ajustes: ajustes('mercado'), panal: vacio, ...enFecha(HOY, '02:30') }, async ({ p, tocar, aviso }) => {
   await aviso('¿Tú también por aquí? Ve a dormir');
   await tocar(/^Mi panal/);
   await dice(detalle(p), /¿Tú también por aquí\? Abriste la app de madrugada/);
 });
 
-prueba('a otra hora, no', { ajustes: ajustes('casa'), panal: vacio, ...enFecha(HOY, '04:10') }, async ({ p }) => {
+prueba('a otra hora, no', { ajustes: ajustes('mercado'), panal: vacio, ...enFecha(HOY, '04:10') }, async ({ p }) => {
   await p.waitForTimeout(2000);
   igual((await guardado(p, 'panal')).llenas, {});
 });

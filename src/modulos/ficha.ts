@@ -142,8 +142,11 @@ export interface Ficha<D = unknown, X = unknown> {
   nombre: string;
   /** Para qué sirve, en una frase */
   frase: string;
-  /** 'pronto': se muestra en Inicio, pero todavía no se puede descargar */
-  estado: 'listo' | 'pronto';
+  /**
+   * 'pronto': se muestra en Inicio, pero todavía no se puede descargar.
+   * 'apagado': no sale en ninguna parte ni se puede poner. Lo que la gente anotó en él sigue guardado, va en la copia y se borra desde Ajustes
+   */
+  estado: 'listo' | 'pronto' | 'apagado';
   hace: readonly string[];
   /** Qué datos guarda, dicho claro antes de descargarlo */
   guarda: string;

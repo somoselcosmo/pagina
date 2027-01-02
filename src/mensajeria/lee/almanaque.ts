@@ -4,6 +4,7 @@ import { mayuscula as mayusculaDe, sumarDias } from '../../base/fechas';
 import { limpiar } from '../../base/formato';
 import { SURTIDO as DE_LA_CASA } from '../../modulos/casa/surtido';
 import type { IdCosa } from '../../modulos/casa/tipos';
+import { seUsa } from '../../modulos/catalogo';
 import { elMejor, parecido, POR_HACER } from '../cortar';
 import { con, dice, plano } from '../frase';
 import type { Contexto, Sale, Trozo } from '../tipos';
@@ -39,10 +40,15 @@ export function delAlmanaque(x: Trozo, c: Contexto): Sale | null {
 /** Algo que estaba por hacer y ya se hizo: en Casa, o escrito en Almanaque. */
 export function yaSeHizo(x: Trozo, c: Contexto, fecha: string): Sale | null {
   if (!x.verbos.length) return null;
+  return (seUsa('casa') ? deLaCasa(x, c, fecha) : null) ?? deLasNotas(x, c);
+}
+function deLaCasa(x: Trozo, c: Contexto, fecha: string): Sale | null {
   const tarea = elMejor(c.casa.tareas, (y) => parecido(x, y.nombre));
   if (tarea) return { a: 'casa', fecha, dato: { que: 'hecho', id: tarea.id, nombre: tarea.nombre } };
   const conocida = elMejor(Object.entries(DE_LA_CASA) as [IdCosa, (typeof DE_LA_CASA)[IdCosa]][], ([, y]) => (y.tarea ? parecido(x, y.tarea) : 0));
-  if (conocida) return { a: 'casa', fecha, dato: { que: 'hecho', id: '', nombre: conocida[1].tarea, nueva: { cosa: conocida[0], cada: conocida[1].cada } } };
+  return conocida ? { a: 'casa', fecha, dato: { que: 'hecho', id: '', nombre: conocida[1].tarea, nueva: { cosa: conocida[0], cada: conocida[1].cada } } } : null;
+}
+function deLasNotas(x: Trozo, c: Contexto): Sale | null {
   const nota = elMejor(c.almanaque.notas.filter((y) => !y.repite && !y.hechas.length && y.fecha <= sumarDias(c.hoy, 14)), (y) => parecido(x, y.que));
   return nota ? { a: 'almanaque', fecha: c.hoy, dato: { que: 'hecho', id: nota.id, nombre: nota.que } } : null;
 }

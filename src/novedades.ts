@@ -24,8 +24,8 @@ export const NOVEDADES: readonly [Novedad, ...Novedad[]] = [
     cosas: [
       'La primera vez que abres uno salen unos pasos cortos, para probar ahí mismo.',
       'Lo que escribas en ellos queda puesto: tu primer hábito, la lista, tu cielo.',
-      'Algunos dicen algo importante antes de empezar, y eso no se salta.',
       'Las ves cuando quieras en Ajustes, Mis módulos.',
+      'Casa se apagó: más adelante será otra cosa. Lo que anotaste sigue guardado.',
     ],
   },
   {

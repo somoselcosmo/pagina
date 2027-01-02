@@ -1,5 +1,21 @@
 # La casa (0.14.0)
 
+## Está apagada desde la 0.37.0
+
+El 1 de enero de 2027 pedí: «Deshabilita el módulo de la casa porque más adelante será algo completamente diferente». Está apagada en la rama; en
+`main` sigue como antes hasta que diga «pásalo a main».
+
+- **No se ve** en Inicio, ni en Anotar, ni en lo de hoy, ni en El almanaque, ni en Mi panal, ni en la cosecha. La mensajería ya no la entiende.
+- **Lo que anoté no se pierde:** sigue en el celular y va en las copias. Si tengo algo anotado, Ajustes, Mis módulos lo dice, y ahí lo puedo borrar.
+- **Las celdas de Mi panal que eran de ella** ya no salen, y el panal queda de 17. Si ya las había llenado, siguen guardadas.
+- **Para prenderla,** o para poner la nueva: en `src/modulos/casa/ficha.tsx`, `estado: 'listo'`, y en `src/panal/celdas.ts`, sacarla de `APAGADAS` y
+  darle su sitio a las dos celdas. Sus pruebas esperan, y vuelven solas al prenderla.
+- **Por pensar antes de la nueva:** qué va a ser, y qué se hace con lo que ya está anotado aquí ❓.
+
+Lo que sigue cuenta cómo era. Donde otras notas nombran La casa, también es de antes.
+
+## Cómo llegó
+
 **Está en `main` desde el 25 de diciembre de 2026.** Quedó como el boceto que vi, con los cambios de
 [abajo](#qué-cambió-del-boceto). Se agrega desde la Tienda.
 

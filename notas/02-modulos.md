@@ -59,11 +59,11 @@ El botón de un módulo que ya tengo dice **Abrir**.
 | **Mercado** (lista de compras y precios) | De pago | [Programado](18-mercado.md). Es el primero que nace en esta app |
 | **Hábitos** (lo que quiero hacer cada día) | De pago | [Programado](19-habitos.md) |
 | **Ánimo** (cómo me siento, como el clima) | De pago ❓ | [Programado](20-animo.md) |
-| **La casa** (lo que toca hacerle cada tanto) | De pago ❓ | [Programado](22-la-casa.md) |
+| **La casa** (lo que toca hacerle cada tanto) | De pago ❓ | [Apagada](22-la-casa.md) desde la 0.37.0: más adelante será algo completamente diferente |
 | **El almanaque** (qué toca hoy, en hojas que se arrancan) | De pago ❓ | [Programado](23-el-almanaque.md) |
 | **La estantería** (lo que leo, veo y oigo) | De pago ❓ | [Programado](24-la-estanteria.md) |
 | **Salud** (el ejercicio, si estoy en mejor forma y lo del médico) | De pago ❓ | [Programado](28-salud.md) |
-| **Carro y moto** (SOAT, tecnomecánica, gasolina) | De pago | Idea ❓. Quizá quepa en La casa ([decisión 32](07-decisiones-abiertas.md)) |
+| **Carro y moto** (SOAT, tecnomecánica, gasolina) | De pago | Idea ❓. Dónde va se piensa otra vez, porque [La casa se apagó](22-la-casa.md) |
 
 Para escoger el siguiente: ¿lo usaría yo?, ¿aprovecha datos que ya están?, ¿alguien pagaría?
 Así se escogió Mercado, el 24 de diciembre: une Alimentación con Finanzas.

@@ -12,7 +12,7 @@ import { comoQueda, entregar } from '../src/mensajeria/entregar';
 import { enBlanco, leerMensajeria, mensajeria } from '../src/mensajeria/guardado';
 import { juntar, repartir } from '../src/mensajeria/repartir';
 import type { Contexto, Encargo, Ensenado } from '../src/mensajeria/tipos';
-import { modulo, MODULOS, type IdModulo } from '../src/modulos/catalogo';
+import { A_LA_VISTA, modulo, MODULOS, type IdModulo } from '../src/modulos/catalogo';
 import { deReloj } from '../src/modulos/dormir';
 import { ALIMENTOS } from '../src/modulos/alimentacion/avocado/datos/alimentos';
 import { deLaMensajeria } from './ejemplo.mjs';
@@ -91,7 +91,7 @@ describe('cada cosa queda como si se hubiera anotado en su módulo', () => {
     expect(vistas.size).toBeGreaterThan(20);
   });
   it('de cada módulo hay ejemplos que se entienden, y algo que escoger', () => {
-    for (const { id } of MODULOS) {
+    for (const { id } of A_LA_VISTA) {
       expect(ejemplosDe(id, c).length, id).toBeGreaterThan(0);
       expect(clasesDe(id, con({ sin: MODULOS.map((m) => m.id) })).length, id).toBeGreaterThan(0);
     }

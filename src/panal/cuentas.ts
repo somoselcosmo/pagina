@@ -1,6 +1,6 @@
 import type { Ajustes } from '../base/ajustes';
 import { sumarDias } from '../base/fechas';
-import { esModulo, modulo, MODULOS, type IdModulo } from '../modulos/catalogo';
+import { A_LA_VISTA, esModulo, modulo, MODULOS, type IdModulo } from '../modulos/catalogo';
 import { CELDAS, DIAS_DE_USO, HECHOS, type IdCelda } from './celdas';
 import type { DatosPanal } from './guardado';
 
@@ -46,7 +46,7 @@ const elMasRepetido = (platos: readonly string[]) => {
   return Math.max(0, ...veces.values());
 };
 
-export const metaDe = (id: IdCelda) => (id === 'todo' ? MODULOS.length : esModulo(id) ? DIAS_DE_USO : HECHOS[id].meta);
+export const metaDe = (id: IdCelda) => (id === 'todo' ? A_LA_VISTA.length : esModulo(id) ? DIAS_DE_USO : HECHOS[id].meta);
 
 /** Cuánto lleva cada celda. Una llena lo lleva todo, aunque lo anotado ya no esté. */
 export function loQueLleva(p: DatosPanal, de: DeDonde): Record<IdCelda, number> {
@@ -65,7 +65,7 @@ export function loQueLleva(p: DatosPanal, de: DeDonde): Record<IdCelda, number> 
     const va = p.llenas[id] ? Infinity : esModulo(id) ? diasDe(p, id, de).length : (suelto[id] ?? 0);
     lleva[id] = Math.min(metaDe(id), va);
   }
-  lleva.todo = p.llenas.todo ? metaDe('todo') : MODULOS.filter((m) => lleva[m.id] >= DIAS_DE_USO).length;
+  lleva.todo = p.llenas.todo ? metaDe('todo') : A_LA_VISTA.filter((m) => lleva[m.id] >= DIAS_DE_USO).length;
   return lleva;
 }
 

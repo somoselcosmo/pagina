@@ -1,6 +1,6 @@
 import { crearCajon, DatosMasNuevos } from './cajon';
 import { limpiar } from './formato';
-import { esModulo, type IdModulo } from '../modulos/catalogo';
+import { seUsa, type IdModulo } from '../modulos/catalogo';
 
 /** Lo más largo que puede ser el nombre de la persona. */
 export const LARGO_NOMBRE = 30;
@@ -25,7 +25,7 @@ export const leerNombre = (x: unknown) => (typeof x === 'string' ? limpiar(limpi
 export function leerAjustes(crudo: unknown): Ajustes {
   const a = (crudo && typeof crudo === 'object' ? crudo : {}) as Record<string, unknown>;
   if (typeof a.version === 'number' && a.version > 1) throw new DatosMasNuevos();
-  const modulos = (x: unknown) => [...new Set(Array.isArray(x) ? x.filter(esModulo) : [])];
+  const modulos = (x: unknown) => [...new Set(Array.isArray(x) ? x.filter(seUsa) : [])];
   return {
     version: 1,
     nombre: leerNombre(a.nombre),
@@ -39,7 +39,7 @@ export function leerAjustes(crudo: unknown): Ajustes {
 export const ajustes = crearCajon('ajustes', leerAjustes);
 
 export const ponerModulo = (a: Ajustes, id: IdModulo): Ajustes =>
-  a.modulos.includes(id) ? a : { ...a, modulos: [...a.modulos, id], desde: a.desde || new Date().toISOString() };
+  a.modulos.includes(id) || !seUsa(id) ? a : { ...a, modulos: [...a.modulos, id], desde: a.desde || new Date().toISOString() };
 
 /** Quitar un módulo no borra sus datos: se quedan en su cajón. */
 export const quitarModulo = (a: Ajustes, id: IdModulo): Ajustes => ({ ...a, modulos: a.modulos.filter((m) => m !== id) });

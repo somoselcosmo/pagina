@@ -5,8 +5,8 @@ import { useGuardar } from '../piezas/avisos';
 import { cargarCosecha, desde, type PorAbrir } from './cargar';
 import { capasDe, diasAnotados, mesesConFrasco, mesSolo, nombreDe, type Fuente } from './cuentas';
 import { ALTO, Frasco, Matera, Puesto } from './Frasco';
-import { cosecha, frascoDe, miraElCielo, ponerCielo, semillaPara, type DatosCosecha } from './guardado';
-import { avanceDe, CLASE } from './semillas';
+import { cosecha, frascoDe, miraElCielo, ponerCielo, type DatosCosecha } from './guardado';
+import { avanceDe, CLASE, semillaPara } from './semillas';
 import { useFuente } from './useFuente';
 
 const POR_FILA = 3;

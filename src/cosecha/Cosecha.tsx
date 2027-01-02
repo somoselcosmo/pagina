@@ -12,10 +12,10 @@ import { conSuNombre, elMesDe, fotoDe, mesSolo, nombreDe, resumir } from './cuen
 import Encima from './Encima';
 import { Ovillos, Repisas, useCabe, useServir } from './escenas';
 import { ALTO, ARRIBA, Frasco, Matera, Puesto, type Crecida } from './Frasco';
-import { conFrasco, cosecha, frascoDe, LARGO, semillaPara, type Como, type Corazonada, type DatosCosecha, type Frasco as Guardado, type Semilla } from './guardado';
+import { conFrasco, cosecha, frascoDe, LARGO, type Como, type Corazonada, type DatosCosecha, type Frasco as Guardado, type Semilla } from './guardado';
 import { HojaCompartir, HojaNombre, HojaNumeros, HojaSemilla } from './hojas';
 import Recuerdo from './Recuerdo';
-import { avanceDe, CLASE, cuanto, laMeta, sePuedeSembrar, sugeridas, type Avance } from './semillas';
+import { avanceDe, CLASE, cuanto, laMeta, semillaPara, sePuedeSembrar, sugeridas, type Avance } from './semillas';
 import { useFuente } from './useFuente';
 
 type Paso = 'semilla' | 'frasco' | 'distinto' | 'cora' | 'frase' | 'fin';

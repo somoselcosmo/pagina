@@ -65,6 +65,9 @@ El primero que se hizo con estos pasos es [Mercado](18-mercado.md).
 
 **Antes de programar uno,** Claude me muestra cómo se vería y yo digo si sigue.
 
+**Para apagar un módulo** sin borrar nada, su ficha dice `estado: 'apagado'`. Así está [Casa](22-la-casa.md). Lo que se anotó sigue guardado, va en las
+copias y se puede borrar desde Ajustes.
+
 ## Un cuidado nuevo con las copias
 
 Cuando haya más módulos, una copia nueva se podría abrir en un celular con la app vieja. Antes, el módulo que

@@ -6,7 +6,7 @@ estos cambios». Solo pedí cambiar la última hoja: que [un dedo toque los boto
 
 Después de ver las de Salud dije: «a mí me gustó cómo quedó», y pedí seguir con los otros módulos sin pasar nada a `main`, para que todo quede en una sola versión.
 
-**Están programadas las de los nueve módulos, en la rama `claude/dreamy-mendel-hif3f5`.** No están en `main`: falta que diga «pásalo a main». El boceto se
+**Están programadas las de los nueve módulos** (las de Casa esperan, porque [se apagó](22-la-casa.md))**, en la rama `claude/dreamy-mendel-hif3f5`.** No están en `main`: falta que diga «pásalo a main». El boceto se
 borró y sigue en el historial de Git.
 
 Todo lo de esta nota es propuesta de Claude, menos lo que está entre comillas.

@@ -1,5 +1,5 @@
 /* Almanaque en un celular simulado: anotar como se habla, tachar, arrancar la hoja, la semana, el mes y los sellos. */
-import { ejemploAlmanaque, ejemploAnimo, ejemploCasa, ejemploComida, ejemploCompleto, nota } from '../ejemplo.mjs';
+import { ejemploAlmanaque, ejemploAnimo, ejemploComida, ejemploCompleto, nota } from '../ejemplo.mjs';
 import { abierta, ALIMENTOS, arrastrar, celda, cierto, correr, dedos, dice, enFecha, guardado, guardarApp, HOY, igual, paraHoy, prueba, sembrar, texto, traerPlaywright } from './ayuda.mjs';
 
 const VIERNES = '2026-12-25'; // y Navidad
@@ -122,7 +122,7 @@ prueba('las hojas viejas se van de una sola jalada, y lo que faltó llega a hoy'
   igual((await almanaque(p)).pegada, '2026-12-22');
 });
 
-prueba('de lado se hojea, y por detrás se ve cómo fue el día', { ...enFecha(VIERNES), almanaque: ejemploAlmanaque(VIERNES), datos: ejemploCompleto(VIERNES), casa: ejemploCasa(VIERNES) }, async (x) => {
+prueba('de lado se hojea, y por detrás se ve cómo fue el día', { ...enFecha(VIERNES), almanaque: ejemploAlmanaque(VIERNES), datos: ejemploCompleto(VIERNES) }, async (x) => {
   const { p, tocar } = x;
   await entrar(x);
   await jalar(p, [0.8, 120], [0.2, 130]);
@@ -284,23 +284,23 @@ prueba('el mes: los días arrancados, los puentes y lo que viene', { ...enFecha(
   await suCelda(p).waitFor();
 });
 
-prueba('los sellos: lo de los otros sale solo, se va a verlo y se vuelve a la misma hoja', { ...enFecha(VIERNES), almanaque: ejemploAlmanaque(VIERNES, { pesado: false }), datos: ejemploCompleto(VIERNES), casa: ejemploCasa(VIERNES) }, async (x) => {
+prueba('los sellos: lo de los otros sale solo, se va a verlo y se vuelve a la misma hoja', { ...enFecha(VIERNES), almanaque: ejemploAlmanaque(VIERNES, { pesado: false }), datos: ejemploCompleto(VIERNES) }, async (x) => {
   const { p, tocar, aviso, atras, boton, sinHoja } = x;
-  await dice(suCelda(p), 'Almanaque 2 para hoy');
+  await dice(suCelda(p), 'Almanaque 1 para hoy');
   await entrar(x);
-  igual(await enLaHoja(p), ['Almuerzo con mi mamá', 'x Llamar a la tía Nubia', 'Suscripción de cine', 'Lavar el tanque']);
+  igual(await enLaHoja(p), ['Almuerzo con mi mamá', 'x Llamar a la tía Nubia', 'Suscripción de cine']);
   await jalar(p, [0.8, 60], [0.2, 70]);
   await seVe(p, 26);
-  igual(await enLaHoja(p), ['Devolver la escalera', 'Internet', 'Limpiar la nevera']);
+  igual(await enLaHoja(p), ['Devolver la escalera', 'Internet']);
   // Lo de Finanzas se ve en Finanzas, y «atrás» devuelve a la misma hoja del almanaque.
   await tocar(/^Internet/);
   await p.locator('.app.modulo-finanzas').waitFor();
   await atras();
   await seVe(p, 26);
-  // Desde Casa, con su botón de volver.
-  await tocar(/^Limpiar la nevera/);
-  await p.locator('.app.modulo-casa').waitFor();
-  await tocar('Volver');
+  // Y con su botón de volver, también.
+  await tocar(/^Internet/);
+  await p.locator('.app.modulo-finanzas').waitFor();
+  await tocar('Volver a Inicio');
   await seVe(p, 26);
   await tocar('Hoy');
 
@@ -310,7 +310,7 @@ prueba('los sellos: lo de los otros sale solo, se va a verlo y se vuelve a la mi
   await aviso('Finanzas ya no pone su sello');
   await enHoja(p, 'Cerrar').tap();
   await sinHoja();
-  igual([await enLaHoja(p), (await almanaque(p)).sellos], [['Almuerzo con mi mamá', 'x Llamar a la tía Nubia', 'Lavar el tanque'], { finanzas: false }]);
+  igual([await enLaHoja(p), (await almanaque(p)).sellos], [['Almuerzo con mi mamá', 'x Llamar a la tía Nubia'], { finanzas: false }]);
   await tocar('Deshacer');
   await esta(p).getByText('Suscripción de cine').waitFor();
 
@@ -333,7 +333,7 @@ prueba('los sellos: lo de los otros sale solo, se va a verlo y se vuelve a la mi
   await atras();
   await seVe(p, 25);
   await p.waitForFunction(() => document.querySelector('.al-taco > [data-cual=esta] [data-de=finanzas][data-hecha]'));
-  igual(await enLaHoja(p), ['Almuerzo con mi mamá', 'x Llamar a la tía Nubia', 'Lavar el tanque', 'x Suscripción de cine']);
+  igual(await enLaHoja(p), ['Almuerzo con mi mamá', 'x Llamar a la tía Nubia', 'x Suscripción de cine']);
   await boton('Volver').tap();
   await suCelda(p).waitFor();
 });

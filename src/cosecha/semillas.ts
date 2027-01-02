@@ -1,6 +1,6 @@
 import { mesDe, sumarMeses } from '../base/fechas';
 import { cuantos } from '../base/formato';
-import type { IdModulo } from '../modulos/catalogo';
+import { seUsa, type IdModulo } from '../modulos/catalogo';
 import { asunto, cocino, cosasDeCasa, cuantosDias, diasCompletos, librosDe, seMovio, type Fuente } from './cuentas';
 import { frascoDe, SEMILLAS, type Como, type DatosCosecha, type IdSemilla, type Semilla } from './guardado';
 
@@ -59,4 +59,10 @@ export function avanceDe(s: Semilla, f: Fuente, mes: string): Avance {
 
 /** Todavía hay para qué sembrar: el mes que sigue no se ha acabado. */
 export const sePuedeSembrar = (f: Fuente, mes: string) => sumarMeses(mes, 1) >= mesDe(f.hoy);
+/** Lo que se sembró para ese mes: va en el frasco del anterior. Si su módulo se apagó ya no se cuenta sola: la persona dice cómo le fue, como con una suya. */
+export const semillaPara = (d: DatosCosecha, mes: string): Semilla | null => {
+  const f = frascoDe(d, sumarMeses(mes, -1));
+  const s = f?.guardado ? f.semilla : null;
+  return s?.id && !seUsa(CLASE[s.id].de) ? { ...s, id: '' } : s;
+};
 export const semillaDe = (d: DatosCosecha, mes: string) => frascoDe(d, mes)?.semilla ?? null;

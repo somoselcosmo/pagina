@@ -48,7 +48,7 @@ export default function Ajustes({ alTraer, alAbrir, alVerInstrucciones }: Props)
   const [reiniciando, setReiniciando] = useState(false);
   const [viendo, setViendo] = useState<IdModulo | null>(null);
   const conDatos = MODULOS.filter((m) => !sinNada(m, aqui[m.id])).map((m) => m.nombre);
-  /** Los descargados, como van en Inicio, y después los que se quitaron y todavía guardan algo. */
+  /** Los descargados, como van en Inicio, y después los que se quitaron o se apagaron y todavía guardan algo. */
   const mios = [...a.modulos.map(modulo), ...MODULOS.filter((m) => !a.modulos.includes(m.id) && conDatos.includes(m.nombre))];
 
   return (
@@ -93,7 +93,7 @@ export default function Ajustes({ alTraer, alAbrir, alVerInstrucciones }: Props)
                     <Personaje de={m.id} estado={a.modulos.includes(m.id) ? 'puesto' : 'boceto'} />
                     <span className="fila-texto">
                       <span className="fila-titulo">{m.nombre}</span>
-                      {!a.modulos.includes(m.id) && <span className="fila-nota">Sin descargar. Tus datos siguen guardados</span>}
+                      {!a.modulos.includes(m.id) && <span className="fila-nota">{m.estado === 'apagado' ? 'Apagado por ahora' : 'Sin descargar'}. Tus datos siguen guardados</span>}
                     </span>
                     <Icono nombre="adelante" tamano={20} />
                   </button>

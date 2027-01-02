@@ -6,9 +6,9 @@ que necesita. Funciona sin internet y guarda los datos en el celular.
 - Notas y decisiones del proyecto: [`notas/`](notas/README.md)
 - Estado: programados [Finanzas](notas/13-finanzas-completa.md), Alimentación, que
   [es Avocado tal cual](notas/12-recuperar-avocado.md) y tiene [Cocina](notas/25-la-cocina.md), [Mercado](notas/18-mercado.md),
-  [Hábitos](notas/19-habitos.md), [Ánimo](notas/20-animo.md), [Casa](notas/22-la-casa.md),
+  [Hábitos](notas/19-habitos.md), [Ánimo](notas/20-animo.md),
   [Almanaque](notas/23-el-almanaque.md), [Estantería](notas/24-la-estanteria.md) y [Salud](notas/28-salud.md),
-  con [un mismo estilo](notas/14-mismo-estilo.md).
+  con [un mismo estilo](notas/14-mismo-estilo.md). [Casa](notas/22-la-casa.md) está apagada: va a ser otra cosa.
 - Cómo se publica: [`notas/08-publicar.md`](notas/08-publicar.md)
 
 ## Probarla en el computador

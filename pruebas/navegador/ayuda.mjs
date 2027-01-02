@@ -3,6 +3,7 @@
  * package.json: en este entorno ya viene instalado para todo el equipo.
  */
 import { execSync } from 'node:child_process';
+import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { join } from 'node:path';
 import { ALIMENTOS } from '../../src/modulos/alimentacion/avocado/datos/alimentos.ts';
@@ -37,12 +38,15 @@ export const cosechaGuardada = () => {
   return { version: 1, cielo: '', frascos: [{ mes, guardado: HOY, nombre: 'Un mes tranquilo', frase: '', semilla: null, foto: { capas: [{ id: 'finanzas', dias: 12 }], nombres: [], distinto: [], tambien: [], cora: null }, revisto: false }] };
 };
 
+/** Ese módulo está apagado: lo dice su ficha. */
+export const apagado = (id) => readFileSync(new URL(`../../src/modulos/${id}/ficha.tsx`, import.meta.url), 'utf8').includes("estado: 'apagado'");
+
 const pruebas = [];
 /**
  * Anota una prueba. `opciones`: ancho, alto, tema, agente (qué celular dice ser), datos
  * (finanzas ya guardadas), comida (Alimentación ya guardada), mercado, habitos, animo, casa, almanaque, estanteria y salud
  * (ya guardados), ajustes, antes, mensajeria, panal, cosecha, ruta, quieto (el celular pide menos movimiento), sinInternet (deja guardar la app para abrirla sin
- * internet) y permitirErrores.
+ * internet), permitirErrores y `de`, el módulo del que es: si está apagado, la prueba espera a que vuelva.
  */
 export const prueba = (nombre, opciones, hacer) => pruebas.push({ nombre, opciones, hacer });
 
@@ -300,7 +304,9 @@ export async function correr({ carpeta = process.env.CARPETA ?? 'dist', aLaVez =
   const { url, cerrar } = await servir(carpeta);
   const navegador = await chromium.launch();
   const soloEsta = process.argv[2];
-  const cola = pruebas.filter((x) => !soloEsta || x.nombre.includes(soloEsta));
+  const pedidas = pruebas.filter((x) => !soloEsta || x.nombre.includes(soloEsta));
+  const cola = pedidas.filter((x) => !x.opciones.de || !apagado(x.opciones.de));
+  if (cola.length < pedidas.length) console.log(`  esperan ${pedidas.length - cola.length}, de un módulo apagado`);
   const cuantas = cola.length;
   let malas = 0;
   const trabajar = async () => {

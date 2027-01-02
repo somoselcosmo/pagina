@@ -110,16 +110,6 @@ prueba('sin internet abre, anota, agrega módulos y guarda la copia', { sinInter
   await tocar('Guardar');
   await aviso('Guardado');
   await tocar('Volver a Inicio');
-  await tocar('Abrir Casa');
-  await p.getByRole('button', { name: /^Tanque\./ }).tap();
-  await tocar('Ya lo hice');
-  await p.locator('.t-cuadro[data-limpia]').waitFor();
-  await tocar(/^¿Costó algo\?/);
-  await tocar('Listo');
-  await tocar('Guardar');
-  await aviso('Guardado. El gasto quedó en Finanzas');
-  await sinHoja();
-  await tocar('Volver');
   await tocar('Abrir Almanaque');
   await tocar('Anotar');
   await p.getByLabel('Qué vas a anotar').fill('Llevar el carro al taller mañana a las 8');
@@ -157,7 +147,8 @@ prueba('sin internet abre, anota, agrega módulos y guarda la copia', { sinInter
   igual([copia.mercado.compras.length, copia.mercado.cosas.filter((c) => c.lista).length], [mercado.compras.length + 1, 12]);
   igual([copia.habitos.habitos.length, copia.habitos.habitos.at(-1).hechos], [habitos.habitos.length + 1, { [HOY]: 1 }]);
   igual(copia.animo.marcas.length, animo.marcas.length + 1);
-  igual(copia.casa.tareas[0].veces.length, casa.tareas[0].veces.length + 1);
+  // Casa está apagado, y lo suyo igual va en la copia.
+  igual(copia.casa.tareas.length, casa.tareas.length);
   igual(copia.almanaque.notas.length, almanaque.notas.length + 1);
   igual(copia.estanteria.cosas.length, estanteria.cosas.length + 1);
   igual([copia.salud.movs.length, copia.salud.citas.length], [salud.movs.length + 1, salud.citas.length + 1]);

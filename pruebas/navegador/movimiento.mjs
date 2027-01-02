@@ -1,7 +1,7 @@
 /* Cómo se mueve la app: lo que entra, lo que sale y lo que se llena. Que se vea, que no estorbe y que se pueda apagar. */
 import { mesDe, sumarMeses } from '../../src/base/fechas.ts';
 import { ejemplo, ejemploAlmanaque, ejemploAnimo, ejemploCasa, ejemploComida, ejemploEstanteria, ejemploHabitos, ejemploHuecos, habitoDelAgua, ejemploMercado, ejemploSalud, nota } from '../ejemplo.mjs';
-import { ALIMENTOS, arrastrar, celda, cierto, correr, guardado, HOY, igual, prueba, sembrar, texto } from './ayuda.mjs';
+import { ALIMENTOS, apagado, arrastrar, celda, cierto, correr, guardado, HOY, igual, prueba, sembrar, texto } from './ayuda.mjs';
 
 const comida = ejemploComida(HOY, ALIMENTOS);
 const lleno = { datos: ejemplo(HOY), comida, habitos: habitoDelAgua(HOY) };
@@ -121,7 +121,7 @@ for (const [id, nombre, conQue, boton, holgura] of [
   ['almanaque', 'Almanaque', conAlmanaque, { name: 'Hoja', exact: true }],
   ['estanteria', 'Estantería', conEstanteria, { name: 'Estantería', exact: true }],
 ]) {
-  prueba(`${nombre} crece desde donde se tocó, con su dibujo, y al volver se encoge hacia su celda`, conQue, async ({ p }) => {
+  prueba(`${nombre} crece desde donde se tocó, con su dibujo, y al volver se encoge hacia su celda`, { ...conQue, de: id }, async ({ p }) => {
     await preparar(p);
     const afuera = `.celda.modulo-${id} :is(.marranito, .aguacate svg, .bolsa, .matera, .cometa, .casita, .almanaquito, .librito)`;
     const enSuCelda = await donde(p, afuera);
@@ -256,7 +256,7 @@ prueba('al descargar un módulo su dibujo se pinta y al marranito le cae una mon
     return va;
   };
   const TODOS = [['finanzas', 'Finanzas'], ['alimentacion', 'Alimentación'], ['mercado', 'Mercado'], ['habitos', 'Hábitos'], ['animo', 'Ánimo'], ['casa', 'Casa'], ['almanaque', 'Almanaque'], ['estanteria', 'Estantería'], ['salud', 'Salud']];
-  for (const [m, nombre] of TODOS) {
+  for (const [m, nombre] of TODOS.filter(([m]) => !apagado(m))) {
     await tocar(`Conocer ${nombre}`);
     igual(await falta(m), 100, nombre);
     const va = await alTocar('Descargar', m, 'puesto');
@@ -721,7 +721,7 @@ prueba('en Ánimo, al guardar se teje la hilera de hoy, y el cielo se queda quie
   cierto(llueve.length > 1 && llueve.every((ms) => ms < 25_000), `en el paraguas algo dura ${llueve} ms`);
 });
 
-prueba('en Casa, lo que se mueve siempre se queda quieto si nadie toca, y con un toque vuelve', { ...conCasa, antesDeAbrir: (p) => p.clock.install() }, async ({ p, tocar }) => {
+prueba('en Casa, lo que se mueve siempre se queda quieto si nadie toca, y con un toque vuelve', { ...conCasa, de: 'casa', antesDeAbrir: (p) => p.clock.install() }, async ({ p, tocar }) => {
   await tocar('Abrir Casa');
   const enLaCasa = () => p.evaluate(() => document.getAnimations().filter((a) => a.playState === 'running' && a.effect.target?.closest('.o-casa') && a.effect.getComputedTiming().endTime === Infinity).length);
   cierto((await enLaCasa()) > 4, 'nada se mueve en la casa');
@@ -1225,7 +1225,7 @@ async function pasearEstanteria({ p, tocar, sinHoja }, mirar) {
   await mirar('De vuelta en Inicio');
 }
 
-const VUELTAS = [['', lleno, pasear], ['en Mercado, ', conMercado, pasearMercado], ['en Hábitos, ', conHabitos, pasearHabitos], ['en Ánimo, ', conAnimo, pasearAnimo], ['en Casa, ', conCasa, pasearCasa], ['en Almanaque, ', { almanaque: ejemploAlmanaque(HOY) }, pasearAlmanaque], ['en Estantería, ', conEstanteria, pasearEstanteria]];
+const VUELTAS = [['', lleno, pasear], ['en Mercado, ', conMercado, pasearMercado], ['en Hábitos, ', conHabitos, pasearHabitos], ['en Ánimo, ', conAnimo, pasearAnimo], ['en Casa, ', { ...conCasa, de: 'casa' }, pasearCasa], ['en Almanaque, ', { almanaque: ejemploAlmanaque(HOY) }, pasearAlmanaque], ['en Estantería, ', conEstanteria, pasearEstanteria]];
 
 for (const [cual, conQue, vuelta] of VUELTAS) prueba(`${cual}nada se queda moviéndose`, conQue, async (t) => {
   await preparar(t.p);

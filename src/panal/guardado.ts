@@ -1,7 +1,7 @@
 import { crearCajon, DatosMasNuevos } from '../base/cajon';
 import { objeto } from '../base/crudo';
 import { esModulo, type IdModulo } from '../modulos/catalogo';
-import { CELDAS, DIAS_DE_USO, esCelda, type IdCelda } from './celdas';
+import { DIAS_DE_USO, esCelda, seVe, type IdCelda } from './celdas';
 
 /** Lo que Mi panal guarda en el celular. Casi todo sale de lo que ya está anotado: aquí va lo que de otra forma se perdería. */
 export interface DatosPanal {
@@ -28,7 +28,7 @@ export function leerPanal(crudo: unknown): DatosPanal {
   return {
     version: 1,
     llenas,
-    nuevas: [...new Set(textos(d.nuevas))].filter((id): id is IdCelda => esCelda(id) && !!llenas[id]),
+    nuevas: [...new Set(textos(d.nuevas))].filter((id): id is IdCelda => seVe(id) && !!llenas[id]),
     dias: Object.fromEntries(Object.entries(objeto(d.dias)).flatMap(([id, l]) => (esModulo(id) && !llenas[id] ? [[id, [...new Set(textos(l).filter(esDia))].sort().slice(0, DIAS_DE_USO)]] : []))),
     platos: [...new Set(textos(d.platos).filter((x) => esDia(x.slice(0, 10)) && x.length > 11 && x.length < 120))].sort().slice(-TOPE),
   };
@@ -40,7 +40,7 @@ export const panalVacio = (d: DatosPanal) => !Object.keys(d.llenas).length && !O
 /** Lo de aquí con lo de una copia: nada de lo ganado se pierde, y de cada celda queda el día más viejo. */
 export function juntarPanal(a: DatosPanal, b: DatosPanal): DatosPanal {
   const llenas = { ...b.llenas, ...a.llenas };
-  for (const id of CELDAS) if (a.llenas[id] && b.llenas[id]) llenas[id] = [a.llenas[id], b.llenas[id]].sort()[0];
+  for (const id of Object.keys(llenas) as IdCelda[]) if (a.llenas[id] && b.llenas[id]) llenas[id] = [a.llenas[id], b.llenas[id]].sort()[0];
   const dias = { ...b.dias };
   for (const [id, l] of Object.entries(a.dias) as [IdModulo, string[]][]) dias[id] = [...(dias[id] ?? []), ...l];
   // Leerlo otra vez quita lo repetido y lo que ya no hace falta.

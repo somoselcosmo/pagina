@@ -46,7 +46,7 @@ const YA_SABE = 3;
 const EJEMPLOS = [
   'Me gasté 25 mil en el almuerzo, caminé media hora y estoy cansado',
   'Se acabó el aceite, me tomé dos vasos de agua y el jueves a las 3 tengo odontólogo',
-  'Pagué la luz 87.400, lavé el tanque y leí 20 minutos antes de dormir',
+  'Pagué la luz 87.400, se acabó el jabón y leí 20 minutos antes de dormir',
 ];
 
 /** Todo lo que se sabe en este momento de la persona. */

@@ -74,7 +74,7 @@ prueba('se escribe, se quita, se completa y se reparte', casiTodos, async (t) =>
   await x.abrir();
   ve('la moneda empieza apagada', await moneda.isDisabled());
   ve('no abre el teclado solo', !(await x.escribiendo()));
-  ve('se puede escoger uno, como siempre', (await p.locator('.anotar-que button').count()) === 8);
+  ve('se puede escoger uno, como siempre', (await p.locator('.anotar-que button').count()) === 7);
   await p.locator('.mj-pista button').tap();
   await espera(300);
   ve('el ejemplo da tres', (await tarjetas()).length === 3, await tarjetas());
@@ -105,17 +105,17 @@ prueba('se escribe, se quita, se completa y se reparte', casiTodos, async (t) =>
   await x.repartir();
   // Cerrar sin repartir no pierde lo escrito.
   await x.abrir();
-  await x.escribir('Lavé el tanque, se acabó el arroz y caminé media hora');
+  await x.escribir('Estoy cansado, se acabó el arroz y caminé media hora');
   // Sin esperar a que termine de irse.
   await p.locator('.mj-quitar').nth(2).tap();
   await x.cerrar();
   await x.abrir();
-  ve('el borrador sigue', (await campo.inputValue()).startsWith('Lavé el tanque, se acabó'), await campo.inputValue());
+  ve('el borrador sigue', (await campo.inputValue()).startsWith('Estoy cansado, se acabó'), await campo.inputValue());
   ve('y lo quitado sigue quitado', (await tarjetas()).length === 2, await tarjetas());
   await x.repartir();
   await x.mirar('finanzas', '8.500');
   await x.mirar('mercado', 'Arroz');
-  await x.mirar('casa', 'Lavar el tanque');
+  ve('el clima quedó en Ánimo', (await guardado(p, 'animo')).marcas.some((m) => m.fecha === HOY));
   await x.abrir();
   await p.locator('.anotar-que .modulo-finanzas').tap();
   await espera(700);
@@ -166,7 +166,7 @@ prueba('se corrige una tarjeta y se manda a otra celda', casiTodos, async (t) =>
   await espera(400);
   await x.boton('Va a otra celda').tap();
   await espera(400);
-  ve('salen todas las celdas', (await p.locator('.mj-panalito button').count()) === 8);
+  ve('salen todas las celdas', (await p.locator('.mj-panalito button').count()) === 7);
   await p.locator('.mj-panalito .modulo-almanaque').tap();
   await espera(400);
   ve('se fue al almanaque', (await tarjetas())[1].includes('Almanaque'), await tarjetas());
@@ -241,7 +241,7 @@ prueba('de un módulo que no tiene: lo descarga ahí mismo, y Deshacer también 
   await x.mirar('estanteria', 'Cien años de soledad');
   // Sin decir que sí, lo demás se reparte y eso queda escrito.
   await x.abrir();
-  ve('ahora es una más para escoger', (await p.locator('.anotar-que button').count()) === 9);
+  ve('ahora es una más para escoger', (await p.locator('.anotar-que button').count()) === 8);
   await x.escribir('Me terminé de leer La vorágine y tomé agua');
   ve('ya la conoce', !(await tarjetas())[0].includes('sin descargar'), await tarjetas());
 });
@@ -293,7 +293,7 @@ prueba('lo que no entiende se le enseña, y se puede olvidar', { ...casiTodos, .
   await x.escribir('');
   ve('todavía explica', (await p.locator('.mj-pista').count()) === 1);
   await ayuda();
-  ve('hay ejemplos de cada módulo', (await p.locator('.mj-ejemplos').count()) === 8 && (await p.locator('.mj-ejemplos button').count()) === 24, await p.locator('.mj-ejemplos button').count());
+  ve('hay ejemplos de cada módulo', (await p.locator('.mj-ejemplos').count()) === 7 && (await p.locator('.mj-ejemplos button').count()) === 21, await p.locator('.mj-ejemplos button').count());
   await mias();
   ve('están las tres que sabe', (await p.locator('.mj-mias li').count()) === 3, await p.locator('.mj-mias').innerText());
   await p.getByRole('button', { name: 'Olvidar: Fui donde el Mono' }).tap();
@@ -446,7 +446,7 @@ prueba('sin internet lo ya agregado se reparte, y un módulo nuevo avisa y deja 
 prueba('si no carga, Anotar pregunta qué, como siempre', { ...casiTodos, permitirErrores: true, antesDeAbrir: (p) => p.route(/assets\/Mensajeria-.*\.js/, (r) => r.abort()) }, async (t) => {
   await t.tocar('Anotar');
   await t.p.locator('.anotar-que').waitFor();
-  igual([await t.p.locator('.anotar-que button').count(), await t.p.locator('.mj-campo').count()], [8, 0]);
+  igual([await t.p.locator('.anotar-que button').count(), await t.p.locator('.mj-campo').count()], [7, 0]);
   await t.tocar('Un gasto');
   await t.p.locator('.app.modulo-finanzas').waitFor();
 });

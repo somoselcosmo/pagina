@@ -35,14 +35,19 @@ export const HECHOS: Readonly<Record<Exclude<IdHecho, 'todo'>, Hecho>> = {
   pez: { nombre: 'Especialista de la casa', dice: 'Cocinaste siete veces el mismo plato.', meta: 7, unidad: '', secreta: true },
 };
 
+/** Las de Casa, que está apagado: no se ven ni se llenan. Las que ya estaban llenas siguen guardadas. */
+const APAGADAS = ['casa', 'oficios'] as const satisfies readonly IdCelda[];
+type ALaVista = Exclude<IdCelda, (typeof APAGADAS)[number]>;
+
 /** Dónde va cada una: el renglón, y la columna contando desde la izquierda. Los renglones de 4 van corridos media celda. */
-export const SITIOS: Readonly<Record<IdCelda, readonly [number, number]>> = {
+export const SITIOS: Readonly<Record<ALaVista, readonly [number, number]>> = {
   lista: [0, 1], mercado: [0, 2], luna: [0, 3],
   meta: [1, 0.5], finanzas: [1, 1.5], alimentacion: [1, 2.5], platos: [1, 3.5],
-  mes: [2, 0], habitos: [2, 1], todo: [2, 2], estanteria: [2, 3], libro: [2, 4],
-  animo: [3, 0.5], almanaque: [3, 1.5], casa: [3, 2.5], oficios: [3, 3.5],
+  habitos: [2, 1], todo: [2, 2], estanteria: [2, 3],
+  mes: [3, 0.5], animo: [3, 1.5], almanaque: [3, 2.5], libro: [3, 3.5],
   copia: [4, 1], salud: [4, 2], pez: [4, 3],
 };
 /** En el orden en que se leen. */
-export const CELDAS = Object.keys(SITIOS) as IdCelda[];
-export const esCelda = (x: string): x is IdCelda => Object.hasOwn(SITIOS, x);
+export const CELDAS = Object.keys(SITIOS) as ALaVista[];
+export const seVe = (x: string): x is ALaVista => Object.hasOwn(SITIOS, x);
+export const esCelda = (x: string): x is IdCelda => seVe(x) || (APAGADAS as readonly string[]).includes(x);

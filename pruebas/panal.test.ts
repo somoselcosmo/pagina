@@ -5,9 +5,9 @@ import { cambiarVarios } from '../src/base/cajon';
 import { armarCopia, borrarDatos, datosDeAqui, devolver, leerArchivo, traer } from '../src/base/copia';
 import { sumarDias } from '../src/base/fechas';
 import { ALIMENTOS } from '../src/modulos/alimentacion/avocado/datos/alimentos';
-import { MODULOS, type IdModulo } from '../src/modulos/catalogo';
+import { A_LA_VISTA, MODULOS, type IdModulo } from '../src/modulos/catalogo';
 import { CELDAS, HECHOS, SITIOS, type IdCelda } from '../src/panal/celdas';
-import { alDia, laQueSigue, loQueLleva, metaDe, usado, type DeDonde } from '../src/panal/cuentas';
+import { alDia, cuantasLlenas, laQueSigue, loQueLleva, metaDe, usado, type DeDonde } from '../src/panal/cuentas';
 import { juntarPanal, leerPanal, panal, sinLoDelModulo, type DatosPanal } from '../src/panal/guardado';
 import { ejemploAlmanaque, ejemploAnimo, ejemploCasa, ejemploComida, ejemploCompleto, ejemploEstanteria, ejemploHabitos, ejemploMercado, ejemploSalud } from './ejemplo.mjs';
 
@@ -27,9 +27,9 @@ const con = (id: IdCelda, crudos: Partial<Record<IdModulo, unknown>>, x?: Partia
 
 describe('las celdas', () => {
   it('cada módulo tiene la suya, y ninguna queda encima de otra', () => {
-    for (const m of MODULOS) expect(SITIOS[m.id], m.id).toBeDefined();
-    expect(CELDAS).toHaveLength(19);
-    expect(new Set(Object.values(SITIOS).map(String)).size).toBe(19);
+    expect(A_LA_VISTA.filter((m) => !(m.id in SITIOS))).toEqual([]);
+    expect(CELDAS).toHaveLength(17);
+    expect(new Set(Object.values(SITIOS).map(String)).size).toBe(17);
     // Las de los renglones de 4 van corridas media celda.
     for (const [f, c] of Object.values(SITIOS)) expect(c % 1, `${f} ${c}`).toBe(f % 2 ? 0.5 : 0);
   });
@@ -61,8 +61,8 @@ describe('usar un módulo', () => {
     expect(p.llenas.finanzas).toBe(suyos[6]);
   });
   it('lo de otro día por venir no cuenta', () => {
-    const p = { ...NUEVO, dias: { casa: dias(7, sumarDias(HOY, 3)) } };
-    expect(loQueLleva(p, de()).casa).toBe(4);
+    const p = { ...NUEVO, dias: { salud: dias(7, sumarDias(HOY, 3)) } };
+    expect(loQueLleva(p, de()).salud).toBe(4);
   });
   it('una llena no se vacía aunque se borre todo', () => {
     const p = alDia(NUEVO, de({ finanzas: ejemploCompleto(HOY) }));
@@ -72,7 +72,7 @@ describe('usar un módulo', () => {
   });
   it('con todos llenos se llena la del centro, en la misma pasada', () => {
     const p = alDia({ ...NUEVO, dias: Object.fromEntries(MODULOS.map((m) => [m.id, dias(7)])) }, de());
-    expect(llenas(p)).toEqual([...MODULOS.map((m) => m.id), 'todo'].toSorted());
+    expect(llenas(p)).toEqual([...A_LA_VISTA.map((m) => m.id), 'todo'].toSorted());
   });
 });
 
@@ -96,7 +96,8 @@ describe('lo que se hace', () => {
       habitos: ejemploHabitos(HOY), casa: ejemploCasa(HOY), estanteria: ejemploEstanteria(HOY), animo: ejemploAnimo(HOY), almanaque: ejemploAlmanaque(HOY),
       salud: ejemploSalud(HOY), alimentacion: ejemploComida(HOY, ALIMENTOS),
     }));
-    for (const id of ['habitos', 'mes', 'casa', 'oficios', 'estanteria', 'libro', 'animo', 'alimentacion'] as const) expect(p.llenas[id], id).toBeTruthy();
+    expect([p.llenas.casa, p.llenas.oficios]).toEqual([undefined, undefined]); // Casa está apagado
+    for (const id of ['habitos', 'mes', 'estanteria', 'libro', 'animo', 'alimentacion'] as const) expect(p.llenas[id], id).toBeTruthy();
   });
   it('la copia, cuando se ha guardado una', () => {
     expect(con('copia', {}, { ajustes: { ultimaCopia: '2026-12-20T10:00:00.000Z' } })).toBe(1);
@@ -133,9 +134,17 @@ describe('lo cocinado', () => {
   });
 });
 
+describe('Casa, que está apagado', () => {
+  it('la celda que ya estaba llena sigue guardada, y no se cuenta ni se anuncia', () => {
+    const p = leerPanal({ version: 1, llenas: { casa: HOY, oficios: HOY, animo: HOY }, nuevas: ['casa', 'animo'] });
+    expect([llenas(p), p.nuevas, cuantasLlenas(p)]).toEqual([['animo', 'casa', 'oficios'], ['animo'], 1]);
+    expect(llenas(alDia(p, de()))).toEqual(['animo', 'casa', 'oficios']);
+  });
+});
+
 describe('la que sigue', () => {
   it('es la más cercana, y nunca una secreta', () => {
-    const p = { ...NUEVO, dias: { casa: dias(3), animo: dias(6) }, platos: dias(6, '2026-10-01').map((d) => `${d} mojarra`) };
+    const p = { ...NUEVO, dias: { salud: dias(3), animo: dias(6) }, platos: dias(6, '2026-10-01').map((d) => `${d} mojarra`) };
     const lleva = loQueLleva(p, de());
     expect([lleva.pez, metaDe('pez')]).toEqual([6, HECHOS.pez.meta]);
     expect(laQueSigue(p, lleva)).toBe('animo');
@@ -152,8 +161,8 @@ describe('guardado', () => {
 
   it('lo que no sirve se descarta sin fallar', () => {
     for (const x of [null, 3, 'x', [], { llenas: 4, nuevas: {}, dias: [], platos: 'x' }]) expect(leerPanal(x)).toEqual(NUEVO);
-    expect(leerPanal({ llenas: { casa: HOY, otra: HOY, animo: 'ayer' }, nuevas: ['casa', 'casa', 'animo'], dias: { casa: [HOY], salud: [HOY, HOY, 'x'], nada: [HOY] }, platos: [HOY, `${HOY} ajiaco`, 5] })).toEqual({
-      version: 1, llenas: { casa: HOY }, nuevas: ['casa'], dias: { salud: [HOY] }, platos: [`${HOY} ajiaco`],
+    expect(leerPanal({ llenas: { mercado: HOY, otra: HOY, animo: 'ayer' }, nuevas: ['mercado', 'mercado', 'animo'], dias: { mercado: [HOY], salud: [HOY, HOY, 'x'], nada: [HOY] }, platos: [HOY, `${HOY} ajiaco`, 5] })).toEqual({
+      version: 1, llenas: { mercado: HOY }, nuevas: ['mercado'], dias: { salud: [HOY] }, platos: [`${HOY} ajiaco`],
     });
     expect(() => leerPanal({ version: 2 })).toThrow();
     expect(leerPanal(JSON.parse(JSON.stringify(lleno)))).toEqual(lleno);

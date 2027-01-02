@@ -25,7 +25,12 @@ export interface Modulo extends Ficha {
 
 export const MODULOS: readonly Modulo[] = (Object.keys(FICHAS) as IdModulo[]).map((id) => ({ ...(FICHAS[id] as Ficha), id }));
 
+/** Los que se pueden usar. En MODULOS también van los apagados, porque ahí puede haber cosas anotadas: es para los datos y las copias. */
+export const A_LA_VISTA: readonly Modulo[] = MODULOS.filter((m) => m.estado !== 'apagado');
+
 export const modulo = (id: IdModulo): Modulo => MODULOS.find((m) => m.id === id)!;
 export const esModulo = (x: unknown): x is IdModulo => MODULOS.some((m) => m.id === x);
+/** Es un módulo, y no está apagado. */
+export const seUsa = (x: unknown): x is IdModulo => MODULOS.some((m) => m.id === x && m.estado !== 'apagado');
 /** De ese módulo no hay nada que borrar. */
 export const sinNada = (m: Modulo, d: unknown) => (m.sinNada ? m.sinNada(d) : m.vacio(d));

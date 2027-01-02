@@ -1,7 +1,10 @@
 /* Casa en un celular simulado: dibujar lo que hay, pasarle el trapo, quién lo hizo, cuánto costó y la nevera. */
 import { readFile } from 'node:fs/promises';
 import { ejemplo, ejemploCasa } from '../ejemplo.mjs';
-import { arrastrar, celda, cierto, correr, dice, enFecha, guardado, igual, prueba, texto } from './ayuda.mjs';
+import { arrastrar, celda, cierto, correr, dice, enFecha, guardado, igual, prueba as anotarla, texto } from './ayuda.mjs';
+
+/** Casa está apagado: estas esperan a que vuelva. */
+const prueba = (nombre, opciones, hacer) => anotarla(nombre, { ...opciones, de: 'casa' }, hacer);
 
 const VIERNES = '2026-12-25';
 const VACIA = { version: 1, tareas: [], contactos: [], garantias: [] };

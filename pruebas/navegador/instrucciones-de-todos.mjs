@@ -91,7 +91,7 @@ prueba('Mercado: lo escrito y lo tocado quedan en la lista, sin repetirse', con(
   igual(d.cosas.filter((c) => c.lista).map((c) => [c.nombre, c.cantidad, c.lista]), [['Leche', 2, 'falta'], ['Queso', 0.5, 'falta'], ['Huevos', 0, 'falta']]);
 });
 
-prueba('Casa: lo que hay se pone en la casa, con la última vez que se hizo', con('casa'), async ({ p, tocar }) => {
+prueba('Casa: lo que hay se pone en la casa, con la última vez que se hizo', { ...con('casa'), de: 'casa' }, async ({ p, tocar }) => {
   await tocar('Abrir Casa');
   await p.locator('.ins-cosas button', { hasText: 'Nevera' }).tap();
   await p.locator('.ins-cosas button', { hasText: 'Gas' }).tap();
@@ -197,7 +197,7 @@ prueba('Alimentación: por las recetas no sale, y haberlas usado no quita el avi
 
 // Si se saltan, no queda nada guardado. En los que tienen algo importante, eso sí se lee.
 for (const [id, nombre, importante] of [['finanzas', 'Finanzas', 'Antes de empezar'], ['habitos', 'Hábitos'], ['mercado', 'Mercado'], ['casa', 'Casa'], ['almanaque', 'Almanaque', 'Un aviso al día, si quieres'], ['estanteria', 'Estantería'], ['animo', 'Ánimo', 'Antes de empezar']]) {
-  prueba(`${nombre}: «Saltar» ${importante ? 'pasa por lo importante' : 'entra de una vez'}, y no guarda nada`, con(id), async ({ p, tocar, atras }) => {
+  prueba(`${nombre}: «Saltar» ${importante ? 'pasa por lo importante' : 'entra de una vez'}, y no guarda nada`, { ...con(id), de: id }, async ({ p, tocar, atras }) => {
     await tocar(`Abrir ${nombre}`);
     await titulo(p).waitFor();
     igual(await guardado(p, id), undefined, 'ya había algo');
@@ -219,8 +219,8 @@ for (const [id, nombre, importante] of [['finanzas', 'Finanzas', 'Antes de empez
   });
 }
 
-prueba('desde Ajustes se vuelven a ver las de cada módulo, y no cambian nada', { ...con('casa', 'estanteria', 'mercado'), ajustes: { ...con('casa', 'estanteria', 'mercado').ajustes, instrucciones: ['casa', 'estanteria', 'mercado'] } }, async ({ p, tocar, atras, sinHoja }) => {
-  for (const [nombre, primero] of [['Casa', '¿Qué hay en tu casa?'], ['Estantería', '¿Qué estás leyendo o viendo?'], ['Mercado', '¿Qué falta hoy en la casa?']]) {
+prueba('desde Ajustes se vuelven a ver las de cada módulo, y no cambian nada', { ...con('habitos', 'estanteria', 'mercado'), ajustes: { ...con('habitos', 'estanteria', 'mercado').ajustes, instrucciones: ['habitos', 'estanteria', 'mercado'] } }, async ({ p, tocar, atras, sinHoja }) => {
+  for (const [nombre, primero] of [['Hábitos', 'Siembra un hábito'], ['Estantería', '¿Qué estás leyendo o viendo?'], ['Mercado', '¿Qué falta hoy en la casa?']]) {
     await tocar('Ajustes');
     await tocar(`Cómo funciona ${nombre}`);
     await tocar('Ver las instrucciones');
@@ -230,7 +230,7 @@ prueba('desde Ajustes se vuelven a ver las de cada módulo, y no cambian nada', 
     await p.locator('.ins-cuerpo').waitFor({ state: 'detached' });
     await atras();
   }
-  for (const id of ['casa', 'estanteria', 'mercado']) igual(await guardado(p, id), undefined, id);
+  for (const id of ['habitos', 'estanteria', 'mercado']) igual(await guardado(p, id), undefined, id);
 });
 
 await correr({ aLaVez: 6 });

@@ -178,14 +178,12 @@ prueba('la primera vez baja solo la base, y cada módulo baja al descargarlo', {
   igual(s.modulosPedidos().toSorted(), [...DOS, 'mercado', 'habitos'].toSorted());
   await descargar('Ánimo');
   igual(s.modulosPedidos().toSorted(), [...DOS, 'mercado', 'habitos', 'animo'].toSorted());
-  await descargar('Casa');
-  igual(s.modulosPedidos().toSorted(), [...DOS, 'mercado', 'habitos', 'animo', 'casa'].toSorted());
   await descargar('Almanaque');
-  igual(s.modulosPedidos().toSorted(), [...DOS, 'mercado', 'habitos', 'animo', 'casa', 'almanaque'].toSorted());
+  igual(s.modulosPedidos().toSorted(), [...DOS, 'mercado', 'habitos', 'animo', 'almanaque'].toSorted());
   await descargar('Estantería');
-  igual(s.modulosPedidos().toSorted(), [...DOS, 'mercado', 'habitos', 'animo', 'casa', 'almanaque', 'estanteria'].toSorted());
+  igual(s.modulosPedidos().toSorted(), [...DOS, 'mercado', 'habitos', 'animo', 'almanaque', 'estanteria'].toSorted());
   await descargar('Salud');
-  igual(s.modulosPedidos().toSorted(), [...DOS, 'mercado', 'habitos', 'animo', 'casa', 'almanaque', 'estanteria', 'salud'].toSorted());
+  igual(s.modulosPedidos().toSorted(), [...DOS, 'mercado', 'habitos', 'animo', 'almanaque', 'estanteria', 'salud'].toSorted());
   // Apenas dice que ya está, ya sirve sin internet: no hay que esperar nada más.
   const q = await abrirSinInternet(p, contexto, s);
   const d = dedos(q);
@@ -204,10 +202,6 @@ prueba('la primera vez baja solo la base, y cada módulo baja al descargarlo', {
   await saltarInstrucciones(q);
   await q.locator('.a-vuela .cometa').waitFor();
   await d.tocar('Volver a Inicio');
-  await d.tocar('Abrir Casa');
-  await saltarInstrucciones(q);
-  await q.locator('.c-casa, .contenido').first().waitFor();
-  await d.tocar('Volver');
   await d.tocar('Abrir Almanaque');
   await saltarInstrucciones(q);
   await q.locator('.al-taco').waitFor();

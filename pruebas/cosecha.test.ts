@@ -7,9 +7,9 @@ import { sumarDias, sumarMeses } from '../src/base/fechas';
 import { azar } from '../src/base/azar';
 import { corazonadaDe, diasDelPar, type Dia } from '../src/cosecha/corazonada';
 import { conSuNombre, diasAnotados, losNumeros, mejorSemana, mejorSueno, mesesConFrasco, nombreDe, porAnunciar, porRecordar, resumir, type Fuente } from '../src/cosecha/cuentas';
-import { conFrasco, cosecha, juntarCosecha, LARGO, leerCosecha, ponerCielo, semillaPara, sinLoDelModulo, type Corazonada, type DatosCosecha, type Foto } from '../src/cosecha/guardado';
+import { conFrasco, cosecha, juntarCosecha, LARGO, leerCosecha, ponerCielo, sinLoDelModulo, type Corazonada, type DatosCosecha, type Foto } from '../src/cosecha/guardado';
 import { delPlato, PLATOS } from '../src/cosecha/platos';
-import { avanceDe, sugeridas } from '../src/cosecha/semillas';
+import { avanceDe, semillaPara, sugeridas } from '../src/cosecha/semillas';
 import { MODULOS, type IdModulo } from '../src/modulos/catalogo';
 import { NOMBRES } from '../src/modulos/alimentacion/cocina/nombres';
 import { cosa, ejemploCasa, ejemploCompleto, ejemploEstanteria, ejemploHabitos, marcaDe } from './ejemplo.mjs';
@@ -262,6 +262,11 @@ describe('la semilla', () => {
   });
   it('es para el mes que sigue al frasco en que se sembró', () => {
     expect([semillaPara(lleno, MES)?.id, semillaPara(lleno, '2026-12'), semillaPara(NADA, MES)]).toEqual(['cocinar', null, null]);
+  });
+  it('si su módulo se apagó, la persona dice cómo le fue', () => {
+    const de = { id: 'casa', texto: 'Hacer lo de la casa', meta: 5, antes: 3, fue: '' } as const;
+    const s = semillaPara(conFrasco(lleno, '2026-12', { semilla: de }), MES)!;
+    expect([s.id, s.texto, avanceDe(s, fuente(), MES).va]).toEqual(['', 'Hacer lo de la casa', '']);
   });
 });
 
