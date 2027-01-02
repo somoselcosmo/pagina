@@ -11,13 +11,14 @@ import { MontoGrande, TeclasMonto, useMonto, type Escrito } from '../../piezas/M
 import { usePlata } from '../../piezas/plata';
 import Marranito from '../dibujos/Marranito';
 import type { PropsInstrucciones } from '../ficha';
-import { ajustarSaldo, ponerTope } from './cambios';
+import { ajustarSaldo, ponerLimite, ponerTope } from './cambios';
 import { aspecto, Ficha } from './categorias';
 import { saldo } from './cuentas';
 import { finanzas } from './datos';
 import Grande from './piezas/Grande';
 import { paraDecir } from './ritmo';
-import { PRINCIPAL } from './tipos';
+import { CATEGORIAS_BASE, PRINCIPAL } from './tipos';
+import { pulsar, valorDe } from '../../base/calculadora';
 
 // ---------- El marranito ----------
 
@@ -101,19 +102,41 @@ export default function Instrucciones({ alTerminar, alSalir }: PropsInstruccione
   const guardar = useGuardar();
   /** Con varias cuentas no se pregunta: no se sabría en cuál va. */
   const unaSola = datos.cuentas.length < 2;
-  const [[habia, tope]] = useState(() => [Math.max(0, saldo(datos, hoy)), datos.tope]);
+  const [habia] = useState(() => Math.max(0, saldo(datos, hoy)));
   const tengo = useMonto(habia);
-  const alMes = useMonto(tope);
-  const alDia = paraDecir(alMes.monto / diasDelMes(mesDe(hoy)));
+  const campo = useRef<HTMLInputElement>(null);
+  /** El tope de cada categoría, escrito como texto: así se ve la cuenta mientras se escribe. */
+  const [cuentas, setCuentas] = useState<Record<string, string>>(() =>
+    Object.fromEntries(CATEGORIAS_BASE.gasto.map((c) => [c, datos.presupuestos[c] ? String(Math.round(datos.presupuestos[c])) : ''])),
+  );
+  const [elegida, setElegida] = useState<string>(CATEGORIAS_BASE.gasto[0]);
+  const montoDe = (c: string) => Math.max(0, valorDe(cuentas[c] ?? ''));
+  /** El tope del mes es la suma de los topes de las categorías. */
+  const total = CATEGORIAS_BASE.gasto.reduce((s, c) => s + montoDe(c), 0);
+  const cambiaLimites = CATEGORIAS_BASE.gasto.some((c) => montoDe(c) !== (datos.presupuestos[c] ?? 0));
+  const alDia = paraDecir(total / diasDelMes(mesDe(hoy)));
+  const escrito: Escrito = {
+    cuenta: cuentas[elegida] ?? '',
+    monto: montoDe(elegida),
+    intacto: false,
+    tocar(tecla) {
+      setCuentas((x) => ({ ...x, [elegida]: pulsar(x[elegida] ?? '', tecla) }));
+    },
+    poner(n) {
+      setCuentas((x) => ({ ...x, [elegida]: String(Math.round(n) || '') }));
+    },
+  };
   /** Solo se guarda lo que de verdad cambió. Si no se puede, lo dice y se queda ahí. */
   const terminar = async () => {
-    const [cambioSaldo, cambioTope] = [unaSola && tengo.monto !== habia, alMes.monto !== tope];
+    const cambioSaldo = unaSola && tengo.monto !== habia;
     if (
-      !(cambioSaldo || cambioTope) ||
+      !(cambioSaldo || cambiaLimites) ||
       (await guardar(() =>
         finanzas.cambiar((d) => {
-          const x = cambioSaldo ? ajustarSaldo(d, PRINCIPAL, tengo.monto, hoy) : d;
-          return cambioTope ? ponerTope(x, alMes.monto) : x;
+          let x = cambioSaldo ? ajustarSaldo(d, PRINCIPAL, tengo.monto, hoy) : d;
+          if (!cambiaLimites) return x;
+          for (const c of CATEGORIAS_BASE.gasto) if (montoDe(c) !== (d.presupuestos[c] ?? 0)) x = ponerLimite(x, c, montoDe(c));
+          return ponerTope(x, total);
         }),
       ))
     )
@@ -138,16 +161,32 @@ export default function Instrucciones({ alTerminar, alSalir }: PropsInstruccione
         ]
       : []),
     {
-      id: 'tope',
-      titulo: '¿Cuánto quieres gastar al mes?',
-      dice: 'Es tu tope: lo máximo, en todo.',
+      id: 'limites',
+      titulo: '¿Cuánto quieres gastar en cada cosa?',
+      dice: 'Toca una categoría y escribe su tope del mes. Las que dejes vacías no tienen tope.',
       que: (
-        <Cuanto etiqueta="Tope al mes, en pesos" escrito={alMes}>
-          {alDia >= 100 ? `Son unos ${p.plata(alDia)} al día.` : 'Sin tope, el marranito mide contra lo que te entre en el mes.'}
-        </Cuanto>
+        <>
+          <MontoGrande etiqueta={`Tope de ${elegida}, en pesos`} escrito={escrito} campo={campo} />
+          <p className="ins-nota ins-centro ins-total" aria-live="polite">
+            {total
+              ? `Entre todas suman ${p.plata(total)} al mes${alDia >= 100 ? `, unos ${p.plata(alDia)} al día` : ''}.`
+              : 'Sin topes, el marranito mide contra lo que te entre en el mes.'}
+          </p>
+          <div className="ins-gastos ins-topes" role="group" aria-label="Categorías con tope">
+            {CATEGORIAS_BASE.gasto.map((c) => (
+              <button type="button" key={c} aria-pressed={elegida === c} onClick={() => setElegida(c)}>
+                <Ficha nombre={c} {...aspecto(c)} />
+                <span>
+                  {c}
+                  <b>{montoDe(c) ? p.plata(montoDe(c)) : 'Sin tope'}</b>
+                </span>
+              </button>
+            ))}
+          </div>
+        </>
       ),
-      pie: <TeclasMonto escrito={alMes} />,
-      boton: alMes.monto ? undefined : 'Ahora no',
+      pie: <TeclasMonto escrito={escrito} />,
+      boton: total ? undefined : 'Ahora no',
     },
     { id: 'importante', titulo: 'Antes de empezar', dice: 'Tres cosas que sí hay que leer.', que: <LoImportante cosas={IMPORTANTE} />, importante: true, boton: 'Entendido' },
     {

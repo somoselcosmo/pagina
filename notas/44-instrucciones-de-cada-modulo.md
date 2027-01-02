@@ -31,7 +31,7 @@ enseña a usarlos. Alimentación sí lleva de la mano: un paso por pantalla, y a
 | Módulo | Qué enseña | Qué pide | Lo importante |
 |---|---|---|---|
 | **Salud** | Escribir como se habla, la luna, y dónde está cada cosa | La meta de la semana y a qué hora me levanto | Cuándo parar y llamar al 123, que no reemplaza al médico, y que los datos están solo en el celular |
-| **Finanzas** | Anotar un gasto, y qué dice el marranito | Cuánta plata tengo hoy, y un tope para el mes si quiero | No se conecta con el banco ni pide claves: si no lo anoto, no cuenta |
+| **Finanzas** | Anotar un gasto, y qué dice el marranito | Cuánta plata tengo hoy, y un tope por categoría si quiero (el tope del mes es la suma) | No se conecta con el banco ni pide claves: si no lo anoto, no cuenta |
 | **Hábitos** | Sembrar escribiendo, marcar con un toque, y qué pasa si fallo un día | El primer hábito | Ninguno. Que los malos hábitos no los ve otro módulo se dice en su paso |
 | **Ánimo** | Mover la cometa, y para qué son el diario, la ruana y el paraguas | Cómo está mi cielo hoy | No reemplaza hablar con alguien, y a dónde llamar si la estoy pasando muy mal. También quién ve mi cielo y cómo taparlo |
 | **Mercado** | Escribir varias cosas de una vez, y tocar cada una al echarla a la bolsa | Lo que falta hoy en la casa | Ninguno |
@@ -115,3 +115,9 @@ Como ya tengo cosas anotadas, no me salen solas: están en Ajustes, Mis módulos
 - Las líneas de ayuda, sin confirmar para todo el país: [la 192, opción 4](https://coronaviruscolombia.gov.co/Covid19/aislamiento-saludable/lineas-de-atencion.html), de la
   época de la pandemia, y [la 106, de Bogotá](https://bogota.gov.co/mi-ciudad/salud/linea-106-en-bogota-apoyo-psicologico-y-escucha-las-24-horas) ❓.
 - Los 150 minutos y las 7 horas: las mismas fuentes de Info ([43](43-salud-en-cuatro.md#fuentes)).
+
+## Cambio de Finanzas (en la rama, después de la 0.37.0)
+
+Después de ver las de Finanzas en un celular, pidió que en vez de un solo tope para todo el mes, cada categoría de gasto tenga su tope.
+Ahora el paso pide el tope de cada categoría (Mercado, Restaurantes, etc.), y el tope del mes es la suma. Las que se dejan vacías no tienen
+tope. El monto va arriba y la lista se desliza, para que quepa en un celular de 320 píxeles.

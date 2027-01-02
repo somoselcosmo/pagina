@@ -50,3 +50,12 @@
     margin-top: 10px;
   }
 }
+
+/* Los topes por categoría: la lista se desliza, para que el monto y el teclado sigan a la vista en pantallas chicas. */
+.ins-topes {
+  grid-template-columns: 1fr;
+  max-height: 30vh;
+  margin-top: 10px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}

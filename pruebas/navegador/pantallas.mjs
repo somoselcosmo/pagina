@@ -1371,7 +1371,7 @@ const hojaGuardar = (p) => p.locator('.hoja-fondo:not(.saliendo) .hoja').last().
 const LLENAR = {
   'El marranito te cuenta': async (p) => { for (const b of await p.locator('.ins-gastos button').all()) await b.tap(); },
   '¿Cuánta plata tienes hoy?': (p) => enTeclas(p, '9', '9', '9', 'Tres ceros', 'Tres ceros'),
-  '¿Cuánto quieres gastar al mes?': (p) => enTeclas(p, '9', '9', '9', 'Tres ceros', 'Tres ceros'),
+  '¿Cuánto quieres gastar en cada cosa?': (p) => enTeclas(p, '9', '9', '9', 'Tres ceros', 'Tres ceros'),
   '¿Qué falta hoy en la casa?': (p) => p.getByRole('textbox').fill('2 leches, huevos, media libra de queso campesino, papel higiénico y detergente para la ropa de color'),
   '¿Qué hay en tu casa?': async (p) => { for (const b of (await p.locator('.ins-cosas button').all()).slice(0, 9)) await b.tap(); },
   'Siembra un hábito': (p) => p.getByRole('textbox').fill('Caminar por el parque con el perro los lunes, miércoles y viernes de noche'),

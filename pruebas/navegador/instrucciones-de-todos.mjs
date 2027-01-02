@@ -25,9 +25,13 @@ prueba('Finanzas: los gastos de ejemplo no se guardan, y lo que hay y el tope s�
   await seguir(p, 'Siguiente', '¿Cuánta plata tienes hoy?');
   await dice(pie(p), 'Ahora no');
   for (const t of ['8', '5', '0', 'Tres ceros']) await p.locator('.ins-pie .teclas').getByRole('button', { name: t, exact: true }).tap();
-  await seguir(p, 'Siguiente', '¿Cuánto quieres gastar al mes?');
+  await seguir(p, 'Siguiente', '¿Cuánto quieres gastar en cada cosa?');
+  await p.locator('.ins-gastos button', { hasText: 'Mercado' }).tap();
   for (const t of ['9', '3', '0', 'Tres ceros']) await p.locator('.ins-pie .teclas').getByRole('button', { name: t, exact: true }).tap();
-  await dice(p.locator('.ins-nota'), /Son unos \$ ?30\.000 al día/);
+  await dice(p.locator('.ins-nota'), /Entre todas suman \$ ?930\.000 al mes, unos \$ ?30\.000 al día/);
+  await p.locator('.ins-gastos button', { hasText: 'Restaurantes' }).tap();
+  for (const t of ['4', '0', 'Tres ceros']) await p.locator('.ins-pie .teclas').getByRole('button', { name: t, exact: true }).tap();
+  await dice(p.locator('.ins-nota'), /Entre todas suman \$ ?970\.000 al mes, unos \$ ?31\.200 al día/);
   await seguir(p, 'Siguiente', 'Antes de empezar');
   await dice(p.locator('.ins-importante'), /Nunca te pide claves/);
   await seguir(p, 'Entendido', 'Dónde está cada cosa');
@@ -35,7 +39,7 @@ prueba('Finanzas: los gastos de ejemplo no se guardan, y lo que hay y el tope s�
   await seguir(p, 'Entrar a Finanzas');
   await seAbrio(p, 'Secciones de Finanzas');
   const d = await guardado(p, 'finanzas');
-  igual([d.tope, d.movimientos.filter((m) => m.que === 'Almuerzo').length], [930000, 0]);
+  igual([d.tope, d.presupuestos, d.movimientos.filter((m) => m.que === 'Almuerzo').length], [970000, { Mercado: 930000, Restaurantes: 40000 }, 0]);
   await dice(p.locator('.contenido'), /850\.000/);
   igual(await vistas(p), ['finanzas']);
 });
