@@ -1,0 +1,22 @@
+.pe { position: fixed; inset: 0; display: flex; flex-direction: column; max-width: 480px; margin: auto; background: var(--fondo); }
+.pe .ins-cabeza { display: flex; }
+.pe .ins-cabeza b { font-size: 1.25rem; }
+.pe-cuatro { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; margin: 0 0 18px; padding: 0; list-style: none; text-align: center; font-size: 0.75rem; font-weight: 680; }
+.pe-cuatro li { min-width: 0; background: none; color: var(--texto); }
+.pe-cuatro .personaje { width: min(100%, 56px); height: 56px; margin: 0 auto 6px; }
+.pe-cuatro .personaje svg { max-width: 100%; max-height: 56px; }
+/* Aquí no hay peligro: el primero va como los demás. */
+.pe .ins-importante li:first-child { border-top: 1px solid var(--linea-fuerte); }
+.pe .ins-importante li:first-child svg { color: var(--texto); }
+.pe .ins-importante li { padding-block: 14px; font-size: 1rem; }
+.pe .ins-importante strong { font-size: 1.0625rem; }
+.pe-casillas { display: grid; gap: 10px; margin-top: 8px; }
+.pe-casillas .casilla { align-items: center; padding: 14px; border-radius: 18px; background: var(--panel); font-weight: 620; line-height: 1.35; }
+.pe-no { display: block; min-height: 44px; margin: 4px auto -8px; }
+.pe .tarjeta > * + * { margin-top: 12px; }
+.pe-estado { display: flex; align-items: center; gap: 8px; color: var(--bien); font-weight: 700; }
+.hoja-cuerpo p + p { margin-top: 10px; }
+.hoja-pie > .boton + .boton { margin-top: 10px; }
+.hoja-pie .pie-fila { display: flex; gap: 10px; }
+.hoja-pie .pie-fila .boton { flex: 1; margin: 0; padding-inline: 8px; }
+.pe-casillas .error { color: var(--peligro); font-weight: 640; }

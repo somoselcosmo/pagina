@@ -72,6 +72,16 @@ Todo eso ya se programó una vez: está en la versión 0.4.0.
 
 Los textos los escribió Claude: **los revisa el abogado antes de la etapa 3**.
 
+### El boceto del permiso ❓
+
+Está en `bocetos/permiso/`, sin conectar a la app. Lo pedí el 2 de enero de 2027, porque la va a usar otra persona. Falta que diga si me gusta. Propuesta de Claude:
+
+- **Una sola pantalla para toda la app,** la primera vez que se abra Salud, Alimentación, Ánimo o Hábitos. Alimentación no se toca por dentro: sigue siendo Avocado.
+- **Dos casillas que marca la persona:** que tiene 18 años o más, y que acepta que se guarden sus datos de salud.
+- **«Ahora no»** deja usar Finanzas, Mercado, Almanaque y Estantería.
+- **En Ajustes** se ve cuándo se dio, y se quita. Quitarlo borra esos datos, menos las recetas y el menú.
+- **Por decidir:** la ley no deja condicionar la app a dar datos sensibles. Aquí se puede usar sin ellos, pero no esos cuatro módulos. Lo revisa el abogado antes de vender.
+
 ### Borrador del permiso para la nube (lo revisa el abogado)
 
 > **¿Guardar una copia de tu alimentación en la nube?**
