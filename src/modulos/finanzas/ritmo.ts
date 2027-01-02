@@ -97,10 +97,14 @@ export function contraElAnterior(d: DatosFinanzas, mes: string, hoy: string) {
 const deCategoria = (d: DatosFinanzas, mes: string, tipo: TipoMovimiento, categoria?: string) =>
   total(delMes(d, mes).filter((x) => !categoria || x.categoria === categoria), tipo);
 
-/** El promedio de los meses de antes: cuenta hasta tres, desde que se empezó a anotar. null si no hay ninguno. */
+/**
+ * El promedio de los meses de antes: cuenta hasta tres, desde que se empezó a anotar. null si no hay ninguno.
+ * El mes en que se empezó solo cuenta si fue en su primera semana: unos días sueltos no dicen cuánto se gasta en un mes.
+ */
 export function promedio(d: DatosFinanzas, mes: string, categoria?: string, tipo: TipoMovimiento = 'gasto'): number | null {
-  const primero = d.movimientos.reduce((p, m) => (m.fecha < p ? m.fecha : p), '9999').slice(0, 7);
-  const meses = [1, 2, 3].map((n) => sumarMeses(mes, -n)).filter((m) => m >= primero);
+  const primero = d.movimientos.reduce((p, m) => (m.fecha < p ? m.fecha : p), '9999');
+  const desde = Number(primero.slice(8)) <= 7 ? primero.slice(0, 7) : sumarMeses(primero.slice(0, 7), 1);
+  const meses = [1, 2, 3].map((n) => sumarMeses(mes, -n)).filter((m) => m >= desde);
   if (!meses.length) return null;
   return Math.round(meses.reduce((t, m) => t + deCategoria(d, m, tipo, categoria), 0) / meses.length);
 }

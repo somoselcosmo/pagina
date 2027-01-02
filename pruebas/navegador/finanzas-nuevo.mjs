@@ -388,7 +388,7 @@ prueba('con un tope, el marranito mide contra él y avisa si se pasa', lleno, as
   await tocar('Abrir Finanzas');
   igual(await p.locator('.cuentas-mes div').count(), 4);
   await ir(p, 'Presupuesto');
-  await tocar('Poner un tope');
+  await tocar(/^(Prefiero uno solo para todo|Escribir otro)$/);
   await teclear('9000000');
   await tocar('Guardar tope');
   await aviso('Tope guardado');
@@ -427,7 +427,7 @@ prueba('si el tope es la suma de las categorías, lo que no tiene tope no cuenta
   await p.getByText('Es la suma de tus topes').waitFor();
 });
 
-const elMesPasado = `${dia(-Number(HOY.slice(8))).slice(0, 7)}-15`;
+const elMesPasado = `${dia(-Number(HOY.slice(8))).slice(0, 7)}-02`;
 prueba('en Presupuesto los topes también se deslizan, y cada barra dice cuánto se suele gastar', con({
   movimientos: [mov('a', 'gasto', 320_000, 'Mercado', elMesPasado), mov('b', 'gasto', 90_000, 'Ropa', HOY)],
 }), async ({ p, tocar, boton, aviso, sinHoja }) => {
@@ -438,7 +438,7 @@ prueba('en Presupuesto los topes también se deslizan, y cada barra dice cuánto
   };
   await tocar('Abrir Finanzas');
   await ir(p, 'Presupuesto');
-  await tocar('Ponerlos deslizando');
+  await tocar('Poner topes');
   await p.getByRole('dialog', { name: 'Topes por categoría' }).waitFor();
   await p.waitForTimeout(500);
   // De primera, en lo que más se gasta.
@@ -458,11 +458,11 @@ prueba('en Presupuesto los topes también se deslizan, y cada barra dice cuánto
   const d = await finanzas(p);
   igual([d.presupuestos, d.tope], [{ Mercado: mercado, Ropa: ropa }, mercado + ropa]);
   await tocar('Deshacer');
-  await boton('Ponerlos deslizando').waitFor();
+  await boton('Poner topes').waitFor();
   igual([(await finanzas(p)).presupuestos, (await finanzas(p)).tope], [{}, 0]);
 });
 
-prueba('sin tope para el mes, deslizar no lo pone, y la suma se ofrece con un toque', con({ presupuestos: { Mercado: 300_000, Ropa: 100_000 } }), async ({ p, tocar, sinHoja }) => {
+prueba('sin tope para el mes, deslizar no lo pone, y la suma se ofrece con un toque', con({ presupuestos: { Mercado: 300_000, Ropa: 100_000 } }), async ({ p, tocar, aviso, sinHoja }) => {
   await tocar('Abrir Finanzas');
   await ir(p, 'Presupuesto');
   await tocar('Ajustar');
@@ -471,10 +471,8 @@ prueba('sin tope para el mes, deslizar no lo pone, y la suma se ofrece con un to
   await tocar('Guardar topes');
   await sinHoja();
   igual((await finanzas(p)).tope, 0);
-  await tocar('Poner un tope');
-  await tocar(new RegExp('^La suma de tus topes'));
-  await tocar('Guardar tope');
-  await sinHoja();
+  await tocar('Usar esa suma');
+  await aviso('Tope guardado');
   igual((await finanzas(p)).tope, 410_000);
 });
 

@@ -607,7 +607,7 @@ async function finanzas(t, letra) {
   await ir('Presupuesto');
   await mirar('Presupuesto');
   await subir();
-  await tocar(varias ? 'Cambiar' : 'Poner un tope');
+  await tocar(varias ? 'Cambiar' : 'Escribir otro');
   await mirar('Tope');
   await cerrar();
   await tocar('Ajustar');

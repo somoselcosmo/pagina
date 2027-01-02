@@ -122,9 +122,12 @@ balance en negativo». Está en la rama, después de la 0.37.0.
 Dije «Dale, empieza con las barras en Presupuesto». Está en la rama, después de la 0.37.1. Es el mismo gesto de [las instrucciones](44-instrucciones-de-cada-modulo.md).
 Lo demás es propuesta de Claude:
 
-- **En Presupuesto, «Ajustar»** abre todas las barras en una hoja. Si no hay ningún tope, el botón dice «Ponerlos deslizando». Nada cambia hasta «Guardar topes», y se
+- **En Presupuesto, «Ajustar»** abre todas las barras en una hoja. Nada cambia hasta «Guardar topes», y se
   puede deshacer.
 - **Cada barra dice cuánto suelo gastar ahí,** con una rayita en ese punto: es el promedio de los últimos meses, hasta tres. Si pongo un tope más bajo que lo que ya llevo este mes, lo avisa.
 - **El orden:** primero las que tienen tope, y después en lo que más gasto.
-- **Si tengo topes por categoría y ninguno para el mes,** no se inventa uno. En «Poner un tope» se ofrece la suma, con un toque.
+- **Si tengo topes por categoría y ninguno para el mes,** no se inventa uno. La suma se ofrece arriba, con un toque.
 - **Una sola palabra:** en Finanzas antes decía «límite» para las categorías y «tope» para el mes. Ahora todo es «tope».
+- **Un solo camino cuando no hay topes.** Mandé una captura: la pantalla pedía el tope del mes, el botón de deslizar y además un «+» por categoría. Ahora es una sola tarjeta,
+  «Poner topes», y debajo «Prefiero uno solo para todo».
+- **El promedio no cuenta un mes empezado.** Decía que gasto $ 40.800 al mes por unos días de diciembre. El mes en que empecé a anotar solo cuenta si fue en su primera semana.

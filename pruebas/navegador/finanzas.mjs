@@ -152,10 +152,12 @@ prueba('poner, cambiar y quitar el tope de una categoría', recien, async ({ p, 
   const limites = async () => (await guardado(p, 'finanzas')).presupuestos;
   await tocar('Abrir Finanzas');
   await seccion(p, 'Presupuesto');
-  await tocar('Poner tope a Mercado');
+  await tocar('Poner topes');
+  await p.getByRole('slider', { name: 'Tope de Mercado' }).tap();
   await teclear('300000');
-  await tocar('Guardar tope');
-  await aviso('Tope guardado');
+  await p.locator('.hoja').last().getByRole('button', { name: 'Listo' }).tap();
+  await tocar('Guardar topes');
+  await aviso('Topes guardados');
   await sinHoja();
   igual(await limites(), { Mercado: 300000 });
   await p.locator('.limites').getByRole('button', { name: /^Mercado / }).tap();

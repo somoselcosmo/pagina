@@ -164,7 +164,7 @@ function ElMes() {
         </button>
       )}
       {corre && !m.conTope && (m.estado === 'sinbase' || m.estado === 'pasado') && (
-        <button type="button" className="boton boton-suave" onClick={() => abrir({ que: 'tope' })}>
+        <button type="button" className="boton boton-suave" onClick={() => abrir({ que: Object.keys(datos.presupuestos).length ? 'tope' : 'topes' })}>
           Poner un tope al mes
         </button>
       )}

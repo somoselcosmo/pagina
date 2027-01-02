@@ -332,10 +332,14 @@ describe('cómo va el mes', () => {
     expect(acumulado(d, '2026-11').at(-1)).toBe(1_300_000);
   });
   it('promedia solo los meses en que ya se anotaba', () => {
-    expect(promedio(d, '2026-12')).toBe(700_000);
-    expect(promedio(d, '2026-12', 'Mercado')).toBe(250_000);
+    // En octubre se empezó el 31: ese día solo no dice cuánto se gasta en un mes.
+    expect(promedio(d, '2026-12')).toBe(1_300_000);
+    expect(promedio(d, '2026-12', 'Mercado')).toBe(400_000);
+    const desdeElComienzo = ponerMovimiento(d, mov('gasto', 100_000, 'Mercado', '2026-10-02'));
+    expect(promedio(desdeElComienzo, '2026-12')).toBe(750_000);
+    expect(promedio(d, '2026-11')).toBeNull();
     expect(promedio(d, '2026-10')).toBeNull();
-    expect(promedio(ponerMovimiento(d, mov('ingreso', 2_600_000, 'Salario', '2026-11-01')), '2026-12', 'Salario', 'ingreso')).toBe(1_300_000);
+    expect(promedio(ponerMovimiento(d, mov('ingreso', 2_600_000, 'Salario', '2026-11-01')), '2026-12', 'Salario', 'ingreso')).toBe(2_600_000);
     expect(historia(d, 'gasto', 'Mercado', '2026-12', 3)).toEqual([{ mes: '2026-10', monto: 100_000 }, { mes: '2026-11', monto: 400_000 }, { mes: '2026-12', monto: 200_000 }]);
   });
   it('propone límites redondos que alcancen', () => {

@@ -98,6 +98,13 @@
   margin-block: -12px;
 }
 
+/* El otro camino, centrado debajo del botón. */
+.tope .otro-tope {
+  display: block;
+  min-height: 44px;
+  margin: 4px auto -8px;
+}
+
 .tarjeta.tope > * + * {
   margin-top: 10px;
 }

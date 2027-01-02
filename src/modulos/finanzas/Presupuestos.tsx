@@ -6,6 +6,7 @@ import Seccion from '../../piezas/Seccion';
 import { FichaCategoria } from './categorias';
 import { useFinanzas } from './contexto';
 import { estadoPresupuesto, presupuestosDelMes, topePorCategorias } from './cuentas';
+import { ponerTope } from './cambios';
 import { alMes, nombreFijo, proxima } from './fijos';
 import { cuandoToca, delMesSeDice, nombreCada } from './frases';
 import Barra from './piezas/Barra';
@@ -31,32 +32,49 @@ function usePasado() {
   return mes === mesDe(hoy) ? Number(hoy.slice(8)) / diasDelMes(mes) : undefined;
 }
 
+/** Lo que se dice mientras el mes no tiene tope: un solo camino, y el otro al lado. */
+function SinTope() {
+  const { datos, mes, abrir, cambiar } = useFinanzas();
+  const p = usePlata();
+  const suman = Object.values(datos.presupuestos).reduce((t, v) => t + v, 0);
+  const suele = promedio(datos, mes);
+  return (
+    <section className="tarjeta tope">
+      <h2>{suman ? 'Ponle un tope al mes' : 'Ponle topes a tu mes'}</h2>
+      <p>
+        {suman ? (
+          <>
+            Tus topes por categoría suman <b>{p.plata(suman)}</b>. Si ese es el del mes, el marranito te va mostrando cuánto te queda por día.
+          </>
+        ) : (
+          <>
+            Desliza en lo que quieras cuidar: lo que sumen es el tope del mes, y la app te avisa cuando te estés acercando.
+            {!!suele && (
+              <>
+                {' '}
+                En promedio gastas <b>{p.plata(paraDecir(suele))}</b> al mes.
+              </>
+            )}
+          </>
+        )}
+      </p>
+      <button type="button" className="boton" onClick={() => (suman ? void cambiar((d) => ponerTope(d, suman), 'Tope guardado') : abrir({ que: 'topes' }))}>
+        {suman ? 'Usar esa suma' : 'Poner topes'}
+      </button>
+      <button type="button" className="enlace otro-tope" onClick={() => abrir({ que: 'tope' })}>
+        {suman ? 'Escribir otro' : 'Prefiero uno solo para todo'}
+      </button>
+    </section>
+  );
+}
+
 /** Lo máximo que se quiere gastar en todo el mes. */
 function Tope() {
   const { datos, hoy, mes, abrir } = useFinanzas();
   const p = usePlata();
   const pasado = usePasado();
   const { tope } = datos;
-  if (!tope) {
-    const suele = promedio(datos, mes);
-    return (
-      <section className="tarjeta tope">
-        <h2>Ponle un tope al mes</h2>
-        <p>
-          Di cuánto quieres gastar en todo el mes, y el marranito te va mostrando cuánto te queda por día.
-          {!!suele && (
-            <>
-              {' '}
-              En promedio gastas <b>{p.plata(paraDecir(suele))}</b>.
-            </>
-          )}
-        </p>
-        <button type="button" className="boton" onClick={() => abrir({ que: 'tope' })}>
-          Poner un tope
-        </button>
-      </section>
-    );
-  }
+  if (!tope) return <SinTope />;
   const { gastos: todos, fueraDelTope, queda } = marcha(datos, mes, hoy);
   const gastos = todos - fueraDelTope;
   const seDice = delMesSeDice(mes, hoy);
@@ -98,6 +116,8 @@ function Limites() {
   const { total, conLimite, sinLimite } = presupuestosDelMes(datos, mes);
   const detalle = (nombre: string) => abrir({ que: 'categoria', tipo: 'gasto', nombre });
   const sueltas = sinLimite.sort((a, b) => b.gastado - a.gastado);
+  // Sin ninguno, ya lo dice la tarjeta de arriba.
+  if (!total && !datos.tope) return null;
   return (
     <Seccion titulo="Topes por categoría" accion={total ? { texto: 'Ajustar', alTocar: () => abrir({ que: 'topes' }) } : undefined}>
       {total ? (
@@ -129,14 +149,14 @@ function Limites() {
         <>
           <p className="vacio">Ponle un tope a lo que más te gasta, y la app te avisa cuando te estés acercando.</p>
           <button type="button" className="boton boton-suave" onClick={() => abrir({ que: 'topes' })}>
-            Ponerlos deslizando
+            Poner topes
           </button>
         </>
       )}
-      {sueltas.length > 0 && (
+      {total && sueltas.length > 0 && (
         <div>
-          {total && <h3>Sin tope</h3>}
-          <Corta lista={sueltas} maximo={total ? 3 : 5} verMas={`Ver las ${sueltas.length}`} clase="sin-limite">
+          <h3>Sin tope</h3>
+          <Corta lista={sueltas} maximo={3} verMas={`Ver las ${sueltas.length}`} clase="sin-limite">
             {(c) => (
               <li key={c.categoria} className="con-boton">
                 <Fila
