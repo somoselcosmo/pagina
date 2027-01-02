@@ -1,6 +1,7 @@
 # Entrar con cuenta
 
-El 2 de enero de 2027 dije: «vamos a trabajar en la opción de ingresar con cuenta, usaremos supabase». Esto es el plan. **No hay nada programado.**
+El 2 de enero de 2027 dije: «vamos a trabajar en la opción de ingresar con cuenta, usaremos supabase». Esto es el plan. **No hay nada programado.** El boceto
+está en `bocetos/cuenta/`, sin conectar: falta que diga si me gusta.
 Todo es propuesta de Claude, menos lo que está entre comillas.
 
 Marcas: ✅ leído en la página oficial el 2 de enero de 2027 · 🧮 conclusión de Claude · ❓ por decidir.
@@ -21,14 +22,22 @@ Marcas: ✅ leído en la página oficial el 2 de enero de 2027 · 🧮 conclusi�
 5. **Un celular a la vez.** Si entro en otro, avisa. Usar dos al mismo tiempo sin que se crucen es mucho más difícil: queda para después.
 6. Desde Ajustes: salir, borrar la copia de la nube o borrar la cuenta entera.
 
-## Lo que hay que decidir ❓
+## Lo que quedó decidido
 
-| # | Qué | Lo que recomienda Claude |
+Dije «De acuerdo» a las cuatro, como las recomendó Claude.
+
+| # | Qué | Decidido |
 |---|---|---|
-| 71 | **¿Quién puede leer la copia?** Sin más, quien maneja el proyecto de Supabase, o sea yo, podría leer lo de mi hermana, también su diario | **Cifrarla en el celular** antes de subirla. Yo no podría leerla, ni Supabase. A cambio, hay que guardar un código de respaldo: si se pierde el celular **y** el código, la copia no se puede abrir |
+| 71 | **¿Quién puede leer la copia?** Sin más, quien maneja el proyecto de Supabase, o sea yo, podría leer lo de mi hermana, también su diario | **Solo su dueño: se cifra en el celular** antes de subirla. Yo no podría leerla, ni Supabase. A cambio, hay que guardar un código de respaldo: si se pierde el celular **y** el código, la copia no se puede abrir |
 | 72 | **¿Cómo llegan los correos?** El correo de Supabase solo le escribe a la gente de mi equipo, y manda 2 por hora ✅ | Para probar yo solo, basta. Para mi hermana hay que conectar un servicio de correo. Funciona en el plan gratis ✅ |
 | 73 | **¿Plan gratis?** Son US$0, pero el proyecto se pausa con una semana de poco uso ✅, y no hay copias de respaldo para descargar ✅ | Sí, para empezar. Los datos siguen en el celular, así que una pausa no los borra 🧮. El de pago vale US$25 al mes ✅ |
 | 74 | **¿En qué país?** No se puede cambiar después ✅ | Estados Unidos, por lo que dice [la nota 05](05-privacidad-y-seguridad.md). São Paulo también existe ✅ |
+
+## Lo que propone el boceto ❓
+
+- **Dos casillas:** guardar la copia en la nube, y aparte, si también van los datos de salud. Sin la segunda, esos módulos se quedan solo en el celular.
+- **La llave de respaldo** son 16 letras y números. Hay que escribir las últimas cuatro antes de seguir, para saber que sí se guardó.
+- **No se guarda en el mismo correo con que se entra:** quien abra ese correo tendría las dos cosas.
 
 ## Lo que me toca a mí
 
@@ -48,8 +57,8 @@ Claude no crea cuentas a mi nombre ni pide claves por el chat.
 
 ## En qué orden
 
-1. Cerrar las decisiones de arriba.
-2. Un boceto de las pantallas: entrar, el código, el respaldo y el celular nuevo.
+1. ~~Cerrar las decisiones de arriba.~~
+2. Un boceto de las pantallas: entrar, el código, la llave de respaldo y el celular nuevo. **Hecho, falta verlo.**
 3. Yo creo el proyecto y paso los dos datos.
 4. Programarlo, primero solo para mí.
 5. Conectar el correo, y que lo use mi hermana.

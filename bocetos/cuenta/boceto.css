@@ -1,0 +1,35 @@
+.cu { position: fixed; inset: 0; display: flex; flex-direction: column; max-width: 480px; margin: auto; background: var(--fondo); }
+.cu .tarjeta > * + * { margin-top: 12px; }
+.cu-sin { text-align: center; }
+/* Una celda a lápiz se llena de miel al escribir. */
+.cu-celda { position: relative; display: grid; place-items: center; aspect-ratio: 52 / 58; }
+.cu-celda > svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.cu-celda > svg path { fill: var(--panel); stroke: var(--borde); stroke-width: 2; transition: fill 0.2s, stroke 0.2s; }
+.cu-celda b { position: relative; color: var(--sobre-mango); font-size: 1.5rem; font-weight: 800; line-height: 1; }
+.cu-celda.sigue > svg path { stroke: var(--principal); stroke-width: 3; }
+.cu-celda.llena > svg path { fill: var(--mango); stroke: var(--mango-borde); }
+.cu-celda.llena { animation: brotar 0.25s cubic-bezier(0.3, 1.4, 0.5, 1); }
+.cu-campo { position: relative; display: flex; justify-content: center; gap: 6px; margin-block: 14px; }
+.cu-campo .cu-celda { flex: 0 1 52px; min-width: 0; }
+.cu-campo input { position: absolute; z-index: 1; inset: -6px 0; width: 100%; height: calc(100% + 12px); min-height: 56px; opacity: 0; font-size: 16px; }
+.cu-campo.mal .cu-celda > svg path { stroke: var(--peligro) !important; }
+.cu-dibujo { display: flex; align-items: center; justify-content: center; gap: 6px; }
+.cu-dibujo .cu-celda { width: 58px; }
+.cu-dibujo i { width: 34px; border-top: 3px dotted var(--mango-borde); }
+.cu-llave { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.cu-llave span { padding: 16px 4px; border: 2px solid var(--mango-borde); border-radius: 18px; background: var(--mango); color: var(--sobre-mango); text-align: center; font: 700 1.5rem ui-monospace, monospace; letter-spacing: 0.12em; animation: brotar 0.3s cubic-bezier(0.3, 1.4, 0.5, 1) both; }
+.cu-dos { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+.cu-dos .boton { margin: 0; padding-inline: 6px; }
+.cu-escribe { font-family: ui-monospace, monospace; letter-spacing: 0.06em; }
+.cu-tarjeta { display: grid; grid-template-columns: 34px 1fr; gap: 12px; }
+.cu-tarjeta > * + * { margin: 0 !important; }
+.cu-otro { display: block; min-height: 44px; margin: 4px auto -8px; }
+.cu-fin { display: flex; flex-direction: column; justify-content: center; text-align: center; }
+.cu-fin .cu-dibujo .cu-celda { width: 92px; margin-bottom: 22px; }
+/* Aquí no hay peligro: el primero va como los demás. */
+.cu .ins-importante li { padding-block: 13px; font-size: 1rem; }
+.cu .ins-importante li:first-child { border-top: 1px solid var(--linea-fuerte); }
+.cu .ins-importante li:first-child svg { color: var(--texto); }
+.cu .ins-importante strong { font-size: 1.0625rem; }
+.hoja-cuerpo p + p { margin-top: 10px; }
+.hoja-pie > .boton + .boton { margin-top: 10px; }
