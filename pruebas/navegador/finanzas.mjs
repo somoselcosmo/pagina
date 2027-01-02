@@ -262,7 +262,10 @@ prueba('las gráficas dicen las cifras de lo que se toca', lleno, async ({ p, to
   const lectura = await texto(p.locator('.lectura'));
   cierto(lectura.startsWith(nombre.split(':')[0]), `la lectura dice «${lectura}» y la barra «${nombre}»`);
   await p.getByText('Ver los seis meses en una tabla').tap();
-  igual(await p.locator('.tabla tbody tr').count(), 6);
+  const filas = await p.locator('.tabla tbody tr').evaluateAll((l) => l.map((f) => [...f.querySelectorAll('td')].map((c) => c.textContent)));
+  igual(filas.length, 6);
+  // Cada mes empieza con lo que quedó del anterior.
+  for (let i = 1; i < 6; i++) igual(filas[i][0], filas[i - 1][3]);
   // La otra dice cuánto se llevaba gastado el día que se escoja.
   await tocar('Mes anterior');
   await escoger('Ese mes');

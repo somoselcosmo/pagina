@@ -126,5 +126,6 @@ amigable, o innovador, como deslizar algo». Lo que sigue es propuesta de Claude
 - **Para una cifra exacta,** o más grande, toco la barra y la escribo.
 - **Un dedo lo enseña solo** en la primera barra, y se va apenas toco algo.
 - **Abajo se ve el mes repartido por colores,** con el tope total y cuánto es al día.
-- **El tope del mes es la suma.** Si ya había puesto uno aparte, no se baja. Ojo: lo que gaste en una categoría sin tope también cuenta contra ese total.
+- **El tope del mes es la suma, y lo que gaste en una categoría sin tope no cuenta contra él** (lo pedí yo). Se dice aparte: «llevas $ 900.000 en categorías sin tope».
+  Si había puesto un tope aparte para todo el mes, ese no se baja y sigue contando todo.
 - Salen también las categorías que yo haya creado.

@@ -1,5 +1,5 @@
 import { diasDelMes, mesDe, sumarMeses } from '../../base/fechas';
-import { delMes, efecto, resumenMes, saldo, total } from './cuentas';
+import { cuentaEnElTope, delMes, efecto, resumenMes, saldo, total } from './cuentas';
 import { porPagarEsteMes } from './fijos';
 import type { DatosFinanzas, TipoMovimiento } from './tipos';
 
@@ -9,10 +9,15 @@ export interface Marcha {
   ingresos: number;
   gastos: number;
   balance: number;
-  /** Lo que hay para gastar: el tope del mes si se puso uno; si no, lo que entró */
+  /** La plata con la que arrancó el mes, y la que queda al terminarlo (ver ResumenMes) */
+  empezo: number;
+  quedo: number;
+  /** Lo que hay para gastar: el tope del mes si se puso uno; si no, con lo que empezó más lo que entró */
   base: number;
   conTope: boolean;
-  /** La base menos los gastos; negativo si ya se pasó */
+  /** Lo que se gastó en categorías sin tope, cuando el del mes salió de sumar los suyos: no cuenta contra él */
+  fueraDelTope: number;
+  /** La base menos los gastos que cuentan; negativo si ya se pasó */
   queda: number;
   /** Qué parte de la base queda, de 0 a 1 */
   parte: number;
@@ -30,20 +35,21 @@ export interface Marcha {
 export const paraDecir = (n: number) => (n >= 1000 ? Math.floor(n / 100) * 100 : Math.floor(n));
 
 export function marcha(d: DatosFinanzas, mes: string, hoy: string): Marcha {
-  const { ingresos, gastos, balance } = resumenMes(d, mes);
-  const base = d.tope || ingresos;
-  const queda = base - gastos;
+  const { ingresos, gastos, balance, empezo, quedo } = resumenMes(d, mes);
+  const base = d.tope || empezo + ingresos;
+  const fueraDelTope = d.tope ? total(delMes(d, mes).filter((m) => !cuentaEnElTope(d, m.categoria)), 'gasto') : 0;
+  const queda = base - gastos + fueraDelTope;
   const esteMes = mes === mesDe(hoy);
   const dias = esteMes ? diasDelMes(mes) - Number(hoy.slice(8)) + 1 : 0;
   const porPagar = esteMes ? porPagarEsteMes(d, hoy) : 0;
   const libre = queda - porPagar;
   return {
-    ingresos, gastos, balance, base, conTope: d.tope > 0, queda,
-    parte: base ? Math.max(0, Math.min(1, queda / base)) : 0,
-    // El tope solo dice algo del mes que va corriendo: en uno sin nada anotado no quedó ni quedará esa plata.
-    estado: !ingresos && !gastos && !(d.tope && esteMes) ? 'vacio' : !base ? 'sinbase' : queda < 0 ? 'pasado' : 'bien',
+    ingresos, gastos, balance, empezo, quedo, base, conTope: d.tope > 0, fueraDelTope, queda,
+    parte: base > 0 ? Math.max(0, Math.min(1, queda / base)) : 0,
+    // En un mes sin nada anotado, lo que hay solo dice algo si es el que va corriendo.
+    estado: !ingresos && !gastos && !(base > 0 && esteMes) ? 'vacio' : base <= 0 && !ingresos ? 'sinbase' : queda < 0 ? 'pasado' : 'bien',
     dias, porPagar,
-    alDia: base && dias && libre > 0 ? paraDecir(libre / dias) : null,
+    alDia: dias && libre > 0 ? paraDecir(libre / dias) : null,
   };
 }
 

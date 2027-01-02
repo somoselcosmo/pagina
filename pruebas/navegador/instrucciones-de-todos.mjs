@@ -52,7 +52,7 @@ prueba('Finanzas: los gastos de ejemplo no se guardan, y lo que hay y el tope s�
   await p.locator('.hoja').waitFor({ state: 'detached' });
   await barra('Restaurantes').press('ArrowRight');
   await dice(barra('Restaurantes').locator('b'), /50\.000/);
-  await dice(p.locator('.reparto'), new RegExp(`Tope del mes, en todo \\$ ?${(mercado + 50_000).toLocaleString('es-CO').replace('.', '\\.')}`));
+  await dice(p.locator('.reparto'), new RegExp(`Tope del mes \\$ ?${(mercado + 50_000).toLocaleString('es-CO').replace('.', '\\.')}`));
   await seguir(p, 'Siguiente', 'Antes de empezar');
   await dice(p.locator('.ins-importante'), /Nunca te pide claves/);
   await seguir(p, 'Entendido', 'Dónde está cada cosa');

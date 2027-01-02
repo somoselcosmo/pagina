@@ -1,3 +1,4 @@
+import { conLimites } from './cuentas';
 import { PRINCIPAL, type Abono, type DatosFinanzas, type TipoMovimiento } from './tipos';
 import type { ConId } from '../../base/listas';
 
@@ -112,7 +113,7 @@ export function juntar(aqui: DatosFinanzas, archivo: DatosFinanzas): Junta {
       cuentas,
       traslados,
       fijos,
-      tope: aqui.tope || archivo.tope,
+      tope: aqui.tope ? conLimites(aqui, { ...aqui.presupuestos, ...Object.fromEntries(limites) }).tope : archivo.tope,
       // Cómo se ven las categorías no se cuenta como un cambio: aquí manda lo de aquí.
       apariencia: {
         gasto: { ...archivo.apariencia.gasto, ...aqui.apariencia.gasto },

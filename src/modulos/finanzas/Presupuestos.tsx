@@ -5,7 +5,7 @@ import { usePlata } from '../../piezas/plata';
 import Seccion from '../../piezas/Seccion';
 import { FichaCategoria } from './categorias';
 import { useFinanzas } from './contexto';
-import { estadoPresupuesto, presupuestosDelMes } from './cuentas';
+import { estadoPresupuesto, presupuestosDelMes, topePorCategorias } from './cuentas';
 import { alMes, nombreFijo, proxima } from './fijos';
 import { cuandoToca, delMesSeDice, nombreCada } from './frases';
 import Barra from './piezas/Barra';
@@ -57,7 +57,8 @@ function Tope() {
       </section>
     );
   }
-  const { gastos, queda } = marcha(datos, mes, hoy);
+  const { gastos: todos, fueraDelTope, queda } = marcha(datos, mes, hoy);
+  const gastos = todos - fueraDelTope;
   const seDice = delMesSeDice(mes, hoy);
   const estado = estadoPresupuesto(gastos, tope);
   const va = gastos / tope;
@@ -76,7 +77,7 @@ function Tope() {
       </div>
       <Barra parte={va} tono={estado} marca={pasado} />
       <p className="suave">
-        {seDice.gastado} <b>{p.plata(gastos)}</b> de {p.plata(tope)}.
+        {seDice.gastado} <b>{p.plata(gastos)}</b> de {p.plata(tope)}.{topePorCategorias(datos) && ' Es la suma de tus límites: lo que no tiene límite no cuenta.'}
       </p>
       {estado !== 'pasado' && pasado !== undefined && (
         <Estado estado={rapido || estado === 'cerca' ? 'cerca' : 'bien'}>

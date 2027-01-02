@@ -1,6 +1,6 @@
 import { diasDelMes, diasEntre, mesDe, mesesEntre, sumarDias, sumarMeses } from '../../base/fechas';
 import { sinTildes } from '../../base/formato';
-import { avanceDeuda } from './cuentas';
+import { avanceDeuda, cuentaEnElTope, topePorCategorias } from './cuentas';
 import type { Cada, DatosFinanzas, Deuda, Fijo, Movimiento, TipoMovimiento } from './tipos';
 
 /*
@@ -149,15 +149,15 @@ export function atrasadas(d: DatosFinanzas, f: Fijo, hoy: string): string[] {
   return fechasDe(f, sumarDias(hoy, -SE_RECUERDA), hoy).filter((x) => x < hoy && !listas.has(clave(f.id, x)));
 }
 
-/** Cuánto falta por pagar de lo fijo en lo que queda del mes: esa plata ya tiene dueño. */
+/** Cuánto falta por pagar de lo fijo en lo que queda del mes: esa plata ya tiene dueño. Si el tope salió de las categorías, solo lo de las que tienen. */
 export function porPagarEsteMes(d: DatosFinanzas, hoy: string): number {
   const mes = mesDe(hoy);
   const fin = diaDe(mes, 31);
   const listas = resueltas(d);
   const deFijos = d.fijos
-    .filter((f) => f.tipo === 'gasto')
+    .filter((f) => f.tipo === 'gasto' && cuentaEnElTope(d, f.categoria))
     .reduce((t, f) => t + f.monto * fechasDe(f, `${mes}-01`, fin).filter((x) => !listas.has(clave(f.id, x))).length, 0);
-  const deDeudas = d.deudas
+  const deDeudas = topePorCategorias(d) ? 0 : d.deudas
     .filter((x) => x.tipo === 'debo')
     .reduce((t, x) => t + Math.min(avanceDeuda(x).falta, valorCuota(x) * cuotasDe(x, `${mes}-01`, fin).length), 0);
   return deFijos + deDeudas;

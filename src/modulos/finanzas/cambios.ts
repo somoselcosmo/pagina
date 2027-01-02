@@ -4,7 +4,7 @@ import {
 } from './tipos';
 import { limpiar, nuevoId, sinTildes } from '../../base/formato';
 import { poner, quitar } from '../../base/listas';
-import { saldo } from './cuentas';
+import { conLimites, saldo } from './cuentas';
 
 /*
  * Los cambios que se pueden hacer. Cada función recibe los datos y devuelve otros nuevos, sin tocar los de antes y
@@ -61,12 +61,12 @@ export function abonar(d: DatosFinanzas, id: string, a: Abono | null, cual?: num
 /** Pone el límite de una categoría, o lo quita si es 0. */
 export function ponerLimite(d: DatosFinanzas, categoria: string, limite: number): DatosFinanzas {
   const otros = Object.entries(d.presupuestos).filter(([c]) => c !== categoria);
-  if (!(limite > 0)) return { ...d, presupuestos: Object.fromEntries(otros) };
+  if (!(limite > 0)) return conLimites(d, Object.fromEntries(otros));
   // Si ya tenía límite, se queda en su lugar.
   const entradas = Object.hasOwn(d.presupuestos, categoria)
     ? Object.entries(d.presupuestos).map(([c, v]) => [c, c === categoria ? limite : v] as const)
     : [...otros, [categoria, limite] as const];
-  return { ...d, presupuestos: Object.fromEntries(entradas) };
+  return conLimites(d, Object.fromEntries(entradas));
 }
 export const ponerTope = (d: DatosFinanzas, tope: number): DatosFinanzas => ({ ...d, tope });
 

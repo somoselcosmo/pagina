@@ -4,6 +4,7 @@ import { cuantos } from '../../../base/formato';
 import Hoja from '../../../piezas/Hoja';
 import { usePlata } from '../../../piezas/plata';
 import { useFinanzas } from '../contexto';
+import { efecto } from '../cuentas';
 import { delMesSeDice } from '../frases';
 import { loQueHay, marcha } from '../ritmo';
 
@@ -15,7 +16,10 @@ export default function HojaCuentasClaras({ alCerrar }: { alCerrar: () => void }
   const corre = mes === mesDe(hoy);
   const seDice = delMesSeDice(mes, hoy);
   const enElMes = mesEnFrase(mes, hoy);
-  const { hay, antes, ajustes, despues } = loQueHay(datos, hoy);
+  const { hay, despues } = loQueHay(datos, hoy);
+  const ajustes = datos.traslados.filter((t) => t.fecha.startsWith(mes)).reduce((t, x) => t + efecto(x), 0);
+  const antes = m.empezo - ajustes;
+  const empezo: (Renglon | false)[] = [antes !== 0 && [`Con lo que empezó ${enElMes}`, p.conSigno(antes)], ajustes !== 0 && ['Saldos que pusiste o corregiste', p.conSigno(ajustes)]];
   const entro: Renglon = [`Entró en ${enElMes}`, p.conSigno(m.ingresos)];
   const salio: Renglon = [`Salió en ${enElMes}`, p.conSigno(-m.gastos)];
   return (
@@ -32,11 +36,11 @@ export default function HojaCuentasClaras({ alCerrar }: { alCerrar: () => void }
     >
       {m.estado === 'sinbase' ? (
         <Cuenta renglones={[]} da={[seDice.gastado, p.plata(m.gastos)]}>
-          En {enElMes} no hay nada anotado que haya entrado. Por eso el marranito no sabe cuánto te queda.
+          No hay nada anotado que haya entrado, ni plata de antes. Por eso el marranito no sabe cuánto te queda.
         </Cuenta>
       ) : (
-        <Cuenta renglones={[m.conTope ? ['Tu tope del mes', p.plata(m.base)] : entro, salio]} da={[m.queda < 0 ? seDice.pasado : seDice.quedan, p.plata(Math.abs(m.queda))]}>
-          {m.conTope ? 'El marranito mide contra el tope que pusiste, no contra lo que entró.' : 'El marranito solo mira lo de este mes, en todas tus cuentas.'}
+        <Cuenta renglones={m.conTope ? [['Tu tope del mes', p.plata(m.base)], salio, m.fueraDelTope > 0 && ['De eso, en categorías sin tope, que no cuentan', p.conSigno(m.fueraDelTope)]] : [...empezo, entro, salio]} da={[m.queda < 0 ? seDice.pasado : seDice.quedan, p.plata(Math.abs(m.queda))]}>
+          {m.conTope ? 'El marranito mide contra el tope que pusiste, no contra lo que tienes.' : 'Cada mes empieza con lo que quedó del anterior, en todas tus cuentas.'}
         </Cuenta>
       )}
       {m.alDia !== null && (
@@ -44,14 +48,13 @@ export default function HojaCuentasClaras({ alCerrar }: { alCerrar: () => void }
           renglones={[[seDice.quedan, p.plata(m.queda)], m.porPagar > 0 && ['Pagos fijos que faltan', p.conSigno(-m.porPagar)], ['Días que faltan, con hoy', `÷ ${m.dias}`]]}
           da={[m.dias > 1 ? 'Puedes gastar al día' : 'Puedes gastar hoy', p.plata(m.alDia)]}
         >
-          Es lo máximo para {m.conTope ? 'no pasarte del tope' : 'no gastar más de lo que entró'}. Va redondeado hacia abajo.
+          Es lo máximo para {m.conTope ? 'no pasarte del tope' : 'no gastar más de lo que tienes'}. Va redondeado hacia abajo.
         </Cuenta>
       )}
-      {corre && (
+      {corre && (m.conTope || m.estado === 'sinbase' || despues !== 0) && (
         <Cuenta
           renglones={[
-            antes !== 0 && [`Lo que tenías antes de ${enElMes}`, p.conSigno(antes)],
-            ajustes !== 0 && ['Saldos que pusiste o corregiste', p.conSigno(ajustes)],
+            ...empezo,
             m.ingresos > 0 && entro,
             m.gastos > 0 && salio,
             despues !== 0 && ['Lo anotado para después de hoy, que aún no cuenta', p.conSigno(-despues)],

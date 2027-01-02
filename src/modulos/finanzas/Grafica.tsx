@@ -17,6 +17,7 @@ export default function Grafica({ meses, hoy }: { meses: ResumenMes[]; hoy: stri
   const [tocado, setTocado] = useState<string | null>(null);
   const leido = meses.find((m) => m.mes === tocado) ?? meses[meses.length - 1];
 
+  const quedo = (mes: string) => (mes < mesDe(hoy) ? 'Quedó' : 'Queda');
   const marcas = escala(Math.max(...meses.flatMap((m) => [m.ingresos, m.gastos])));
   const tope = marcas[marcas.length - 1] || 1;
   // El espacio de la izquierda depende de lo que haya que escribir en el eje.
@@ -29,7 +30,14 @@ export default function Grafica({ meses, hoy }: { meses: ResumenMes[]; hoy: stri
   return (
     <>
       <div className="leyenda lectura aparece" key={leido.mes}>
-        <p className="lectura-de">{nombreMes(leido.mes)}</p>
+        <p className="lectura-de">
+          {nombreMes(leido.mes)}
+          {leido.empezo !== 0 && (
+            <>
+              . Empezó con <b>{p.plata(leido.empezo)}</b>
+            </>
+          )}
+        </p>
         <dl>
           <div>
             <dt>
@@ -44,8 +52,8 @@ export default function Grafica({ meses, hoy }: { meses: ResumenMes[]; hoy: stri
             <dd>{p.plata(leido.gastos)}</dd>
           </div>
           <div>
-            <dt>Balance</dt>
-            <dd>{p.conSigno(leido.balance)}</dd>
+            <dt>{quedo(leido.mes)}</dt>
+            <dd>{p.plata(leido.quedo)}</dd>
           </div>
         </dl>
       </div>
@@ -72,7 +80,7 @@ export default function Grafica({ meses, hoy }: { meses: ResumenMes[]; hoy: stri
                   style={{ '--turno': i } as CSSProperties}
                   role="button"
                   tabIndex={0}
-                  aria-label={`${nombreMes(m.mes)}: entró ${p.plata(m.ingresos)}, salió ${p.plata(m.gastos)}, balance ${p.conSigno(m.balance)}`}
+                  aria-label={`${nombreMes(m.mes)}: empezó con ${p.plata(m.empezo)}, entró ${p.plata(m.ingresos)}, salió ${p.plata(m.gastos)}, ${quedo(m.mes).toLowerCase()} ${p.plata(m.quedo)}`}
                   onClick={() => setTocado(m.mes)}
                   onFocus={() => setTocado(m.mes)}
                   onPointerEnter={(e) => e.pointerType === 'mouse' && setTocado(m.mes)}
@@ -96,18 +104,20 @@ export default function Grafica({ meses, hoy }: { meses: ResumenMes[]; hoy: stri
             <thead>
               <tr>
                 <th scope="col">Mes</th>
+                <th scope="col">Empezó con</th>
                 <th scope="col">Entró</th>
                 <th scope="col">Salió</th>
-                <th scope="col">Balance</th>
+                <th scope="col">Quedó</th>
               </tr>
             </thead>
             <tbody>
               {meses.map((m) => (
                 <tr key={m.mes}>
                   <th scope="row">{mayuscula(mesCorto(m.mes))}</th>
+                  <td>{p.plata(m.empezo)}</td>
                   <td>{p.plata(m.ingresos)}</td>
                   <td>{p.plata(m.gastos)}</td>
-                  <td>{p.conSigno(m.balance)}</td>
+                  <td>{p.plata(m.quedo)}</td>
                 </tr>
               ))}
             </tbody>

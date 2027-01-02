@@ -5,7 +5,7 @@ import { escala } from '../../base/graficas';
 import { usePlata } from '../../piezas/plata';
 import { useFinanzas } from './contexto';
 import { useAncho } from './piezas/useAncho';
-import { acumulado, contraElAnterior } from './ritmo';
+import { acumulado, contraElAnterior, marcha } from './ritmo';
 
 const ALTO = 176;
 const MARGEN = { arriba: 12, derecha: 12, abajo: 24 };
@@ -15,6 +15,8 @@ const nombreCorto = (mes: string) => mayuscula(MESES[Number(mes.slice(5)) - 1]);
 export default function Linea() {
   const { datos, mes, hoy } = useFinanzas();
   const p = usePlata();
+  /** La línea va con todos los gastos: si hay unos que no cuentan contra el tope, compararla con él engañaría. */
+  const elTope = [mes, sumarMeses(mes, -1)].some((m) => marcha(datos, m, hoy).fueraDelTope) ? 0 : datos.tope;
   const caja = useRef<HTMLDivElement>(null);
   const ancho = useAncho(caja);
   const antes = sumarMeses(mes, -1);
@@ -28,7 +30,7 @@ export default function Linea() {
   const contra = contraElAnterior(datos, mes, hoy);
 
   const dias = Math.max(diasDelMes(mes), hayAntes ? diasDelMes(antes) : 0);
-  const marcas = escala(Math.max(va[fin - 1], hayAntes ? iba.at(-1)! : 0, datos.tope), 3);
+  const marcas = escala(Math.max(va[fin - 1], hayAntes ? iba.at(-1)! : 0, elTope), 3);
   const tope = marcas.at(-1) || 1;
   const izquierda = p.tapada ? 12 : Math.max(...marcas.map((v) => compacto(v).length)) * 7 + 12;
   const base = ALTO - MARGEN.abajo;
@@ -90,10 +92,10 @@ export default function Linea() {
                   {d}
                 </text>
               ))}
-              {datos.tope > 0 && (
+              {elTope > 0 && (
                 <>
-                  <line className="linea-tope" x1={izquierda} x2={ancho} y1={y(datos.tope)} y2={y(datos.tope)} />
-                  <text className="eje eje-tope" x={ancho - 2} y={y(datos.tope) + 14} textAnchor="end">
+                  <line className="linea-tope" x1={izquierda} x2={ancho} y1={y(elTope)} y2={y(elTope)} />
+                  <text className="eje eje-tope" x={ancho - 2} y={y(elTope) + 14} textAnchor="end">
                     Tope
                   </text>
                 </>

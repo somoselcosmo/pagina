@@ -83,7 +83,7 @@ describe('cuentas', () => {
     expect(saldo(vacio())).toBe(0);
   });
   it('resume cada mes por aparte', () => {
-    expect(resumenMes(algunos, '2026-12')).toEqual({ mes: '2026-12', ingresos: 3000000, gastos: 1400000, balance: 1600000 });
+    expect(resumenMes(algunos, '2026-12')).toEqual({ mes: '2026-12', ingresos: 3000000, gastos: 1400000, balance: 1600000, empezo: expect.any(Number), quedo: expect.any(Number) });
     expect(resumenMes(algunos, '2026-09').balance).toBe(0);
     expect(ultimosMeses(algunos, '2026-12').map((m) => m.mes)).toEqual(['2026-07', '2026-08', '2026-09', '2026-10', '2026-11', '2026-12']);
   });

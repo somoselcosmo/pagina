@@ -187,11 +187,13 @@ export function Deslizar({ datos, limites, alCambiar }: { datos: DatosFinanzas; 
 
 /** Cómo se va repartiendo el mes: el tope que queda, y un pedazo de color por categoría. */
 export function Reparto({ datos, limites, tope, alDia }: { datos: DatosFinanzas; limites: Limites; tope: number; alDia: number }) {
+  /** Sale de las barras: si no, es uno que ya se había puesto para todo. */
+  const solo = tope === Object.values(limites).reduce((t, n) => t + n, 0);
   const puestos = Object.entries(limites).filter(([, n]) => n > 0);
   return (
     <div className="reparto">
       <p>
-        <span>Tope del mes, en todo</span>
+        <span>Tope del mes</span>
         <Cifra valor={tope} escribir={dinero} tope="1.5rem" />
       </p>
       <div className="reparto-tira" aria-hidden="true">
@@ -199,7 +201,7 @@ export function Reparto({ datos, limites, tope, alDia }: { datos: DatosFinanzas;
           <i key={c} data-color={aspectoDe(datos, 'gasto', c).color} style={{ flexGrow: n / Math.max(1, tope) }} />
         ))}
       </div>
-      <p className="reparto-dia">{tope ? (alDia >= 100 ? `Son unos ${dinero(alDia)} al día.` : 'Es muy poquito para un mes.') : 'Sin topes, el marranito mide contra lo que te entre.'}</p>
+      <p className="reparto-dia">{tope ? (alDia >= 100 ? `Son unos ${dinero(alDia)} al día. ${solo ? 'Lo que dejes sin tope no cuenta aquí.' : 'Es para todo lo que gastes.'}` : 'Es muy poquito para un mes.') : 'Sin topes, el marranito mide contra lo que te entre.'}</p>
     </div>
   );
 }

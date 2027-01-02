@@ -23,20 +23,38 @@ export function efecto(r: Renglon, cuenta?: string): number {
 export const saldo = (d: DatosFinanzas, hasta = '9999', cuenta?: string) =>
   [...d.movimientos, ...d.traslados].reduce((t, r) => (r.fecha <= hasta ? t + efecto(r, cuenta) : t), 0);
 
+const sumaLimites = (d: DatosFinanzas) => Object.values(d.presupuestos).reduce((t, v) => t + v, 0);
+/** El tope del mes salió de sumar los de las categorías. Entonces lo que se gaste en una sin tope no cuenta contra él. */
+export const topePorCategorias = (d: DatosFinanzas) => d.tope > 0 && d.tope === sumaLimites(d);
+/** Si lo de esa categoría cuenta contra el tope del mes. Uno puesto aparte es para todo. */
+export const cuentaEnElTope = (d: DatosFinanzas, categoria: string) => !topePorCategorias(d) || Object.hasOwn(d.presupuestos, categoria);
+/** Cambia los límites, y con ellos el tope del mes si salía de sumarlos. */
+export const conLimites = (d: DatosFinanzas, presupuestos: Record<string, number>): DatosFinanzas => {
+  const con = { ...d, presupuestos };
+  return topePorCategorias(d) ? { ...con, tope: sumaLimites(con) } : con;
+};
+
 export const delMes = (d: DatosFinanzas, mes: string) => d.movimientos.filter((m) => m.fecha.startsWith(mes));
 
 export interface ResumenMes {
   mes: string;
   ingresos: number;
   gastos: number;
+  /** Lo que entró menos lo que salió, sin contar lo que ya había */
   balance: number;
+  /** La plata con la que arrancó: lo que quedó del mes anterior, y los saldos que se pusieron o corrigieron ese mes */
+  empezo: number;
+  /** La que queda al terminarlo, con la que empieza el que sigue */
+  quedo: number;
 }
 
 export function resumenMes(d: DatosFinanzas, mes: string): ResumenMes {
   const l = delMes(d, mes);
   const ingresos = total(l, 'ingreso');
   const gastos = total(l, 'gasto');
-  return { mes, ingresos, gastos, balance: ingresos - gastos };
+  const puestos = d.traslados.reduce((t, x) => (x.fecha.startsWith(mes) ? t + efecto(x) : t), 0);
+  const empezo = saldo(d, `${mes}-00`) + puestos;
+  return { mes, ingresos, gastos, balance: ingresos - gastos, empezo, quedo: empezo + ingresos - gastos };
 }
 
 /** Los últimos `n` meses hasta `hasta`, del más viejo al más nuevo. */

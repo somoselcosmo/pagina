@@ -4,7 +4,7 @@ import {
   abonar, ajustarSaldo, ponerApariencia, ponerCuenta, ponerFijo, ponerLimite, ponerMovimiento, ponerTope, ponerTraslado, quitarFijo, quitarMovimiento,
   renombrarCategoria, saltar, unirCuentas,
 } from '../src/modulos/finanzas/cambios';
-import { filtrar, porCategoria, porDia, resumenMes, saldo, totales } from '../src/modulos/finanzas/cuentas';
+import { filtrar, porCategoria, porDia, resumenMes, saldo, totales, ultimosMeses } from '../src/modulos/finanzas/cuentas';
 import { sinCambio } from '../src/modulos/finanzas/deshacer';
 import { csvMovimientos } from '../src/modulos/finanzas/excel';
 import { alMes, atrasadas, conPago, fechasDe, parecido, pendientes, porPagarEsteMes, proxima, proximoPago, volverFijo } from '../src/modulos/finanzas/fijos';
@@ -113,7 +113,10 @@ describe('cuentas y traslados', () => {
       const d = ajustarSaldo(conCuentas, 'nequi', real, HOY);
       expect(saldo(d, HOY, 'nequi')).toBe(real);
       expect(saldo(d, HOY, PRINCIPAL)).toBe(500);
-      expect(resumenMes(d, '2026-12')).toEqual(resumenMes(conCuentas, '2026-12'));
+      // Ni entra ni sale: cambia con lo que empezó el mes.
+      const [es, era] = [resumenMes(d, '2026-12'), resumenMes(conCuentas, '2026-12')];
+      expect([es.ingresos, es.gastos, es.balance]).toEqual([era.ingresos, era.gastos, era.balance]);
+      expect(es.quedo - era.quedo).toBe(saldo(d) - saldo(conCuentas));
     }
     expect(ajustarSaldo(conCuentas, 'nequi', 200, HOY)).toBe(conCuentas);
     expect(saldo(ajustarSaldo(con(), PRINCIPAL, 80, HOY))).toBe(80);
@@ -275,9 +278,24 @@ describe('cómo va el mes', () => {
     ],
   });
   it('dice cuánto queda y cuánto se puede gastar al día', () => {
-    expect(marcha(d, '2026-12', HOY)).toMatchObject({ queda: 1_800_000, parte: 0.6, estado: 'bien', dias: 9, alDia: 200_000, conTope: false });
+    const nueva = { ...d, movimientos: d.movimientos.filter((m) => m.fecha > '2026-12') };
+    expect(marcha(nueva, '2026-12', HOY)).toMatchObject({ queda: 1_800_000, parte: 0.6, estado: 'bien', dias: 9, alDia: 200_000, conTope: false });
     // Lo de los pagos fijos ya tiene dueño.
-    expect(marcha(ponerFijo(d, fijo({ monto: 900_000, desde: '2026-12-28' })), '2026-12', HOY)).toMatchObject({ porPagar: 900_000, alDia: 100_000 });
+    expect(marcha(ponerFijo(nueva, fijo({ monto: 900_000, desde: '2026-12-28' })), '2026-12', HOY)).toMatchObject({ porPagar: 900_000, alDia: 100_000 });
+  });
+  it('cada mes empieza con lo que quedó del anterior', () => {
+    // Un mes en el que solo sale plata, pero había de antes.
+    const x = con({ movimientos: [mov('ingreso', 248_200, 'Salario', '2026-11-10'), mov('gasto', 40_800, 'Otros', '2026-11-12'), mov('gasto', 150_000, 'Otros', '2026-12-02')] });
+    expect(ultimosMeses(x, '2026-12', 3).map((m) => [m.empezo, m.quedo])).toEqual([[0, 0], [0, 207_400], [207_400, 57_400]]);
+    expect(marcha(x, '2026-12', HOY)).toMatchObject({ base: 207_400, queda: 57_400, estado: 'bien' });
+    // Si sale más de lo que había, se dice por cuánto. Un mes nuevo ya tiene plata, sin anotar nada.
+    expect(marcha(ponerMovimiento(x, mov('gasto', 100_000, 'Otros', '2026-12-03')), '2026-12', HOY)).toMatchObject({ queda: -42_600, estado: 'pasado' });
+    expect(marcha(x, '2027-01', '2027-01-01')).toMatchObject({ base: 57_400, parte: 1, estado: 'bien' });
+    // Los saldos puestos cuentan desde el mes en que se pusieron, y el final de uno es el comienzo del otro.
+    const y = ajustarSaldo(x, 'principal', 500_000, HOY);
+    expect(marcha(y, '2026-12', HOY)).toMatchObject({ queda: 500_000, quedo: 500_000, balance: -150_000 });
+    const [dic, ene] = ultimosMeses(y, '2027-01', 2);
+    expect([dic.quedo, ene.empezo]).toEqual([500_000, 500_000]);
   });
   it('con un tope, se mide contra el tope y no contra lo que entró', () => {
     expect(marcha(ponerTope(d, 1_500_000), '2026-12', HOY)).toMatchObject({ base: 1_500_000, queda: 300_000, conTope: true, alDia: 33_300, balance: 1_800_000 });
@@ -304,7 +322,7 @@ describe('cómo va el mes', () => {
     expect(porCategoria(l, 'ingreso')).toEqual([{ categoria: 'Salario', monto: 3_000_000, parte: 0.75 }, { categoria: 'Vivienda', monto: 1_000_000, parte: 0.25 }]);
   });
   it('sin saber cuánto había, no inventa cuánto queda', () => {
-    expect(marcha(d, '2026-11', HOY)).toMatchObject({ estado: 'sinbase', base: 0, alDia: null, dias: 0 });
+    expect(marcha(d, '2026-11', HOY)).toMatchObject({ estado: 'sinbase', base: -100_000, alDia: null, dias: 0 });
     expect(marcha(d, '2027-01', HOY)).toMatchObject({ estado: 'vacio' });
   });
   it('compara con el mes anterior al mismo día', () => {

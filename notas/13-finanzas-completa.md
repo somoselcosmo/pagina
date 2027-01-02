@@ -53,7 +53,7 @@ Es una propuesta de Claude: se cambia si no me gusta.
 
 No entendía por qué «Tienes hoy» y «Te quedan» no eran la misma cifra. Ahora:
 
-- **La barriga dice contra qué mide:** «de lo que entró en diciembre» o «de tu tope de…».
+- **La barriga dice contra qué mide:** «de $ 530.000 para diciembre» o «de tu tope de…». Antes solo miraba lo que entró en el mes: ver [abajo](#cada-mes-empieza-con-lo-que-quedó-del-anterior).
 - **Debajo sale lo que hay aparte:** lo de antes del mes y los saldos que puse, que no cuentan como ingreso.
 - **Al tocar el marranito** se abre la cuenta completa, con mis números: lo que queda, lo que puedo gastar al día y lo que
   tengo hoy.
@@ -105,3 +105,14 @@ Los datos de prueba son inventados. **No se ha probado** en un celular de verdad
 2. ¿Anoto un gasto con menos toques?
 3. ¿Me gusta el marranito? ¿El movimiento se siente bien, o sobra?
 4. ¿Qué me falta para usarla todos los días?
+
+## Cada mes empieza con lo que quedó del anterior
+
+Mandé dos capturas: diciembre había terminado con plata, y enero salía en negativo. Dije: «el mes debe empezar con lo que terminé el anterior, por eso aparece el
+balance en negativo». Está en la rama, después de la 0.37.0.
+
+- **En el marranito y en «Seis meses»** se ve «Empezó con», lo que entró, lo que salió y cuánto queda. El final de un mes es el comienzo del otro.
+- **Un saldo que puse o corregí** cuenta con lo que empezó ese mes: no es algo que entró.
+- **Sin tope, el marranito mide contra todo lo que había:** lo de antes y lo que entró. Por eso también cambia cuánto puedo gastar al día. Con tope, sigue midiendo
+  contra el tope.
+- **Si termina en negativo,** el siguiente empieza en negativo: falta decir cuánta plata tengo, en Resumen.

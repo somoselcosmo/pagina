@@ -112,6 +112,13 @@
   border-top: 1px solid var(--linea);
 }
 
+.cuentas-mes .cuenta-de-antes {
+  flex-basis: 100%;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--linea);
+}
+
+.cuenta-de-antes dd,
 .cuenta-final dd {
   text-align: right;
 }
