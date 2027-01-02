@@ -116,8 +116,15 @@ Como ya tengo cosas anotadas, no me salen solas: están en Ajustes, Mis módulos
   época de la pandemia, y [la 106, de Bogotá](https://bogota.gov.co/mi-ciudad/salud/linea-106-en-bogota-apoyo-psicologico-y-escucha-las-24-horas) ❓.
 - Los 150 minutos y las 7 horas: las mismas fuentes de Info ([43](43-salud-en-cuatro.md#fuentes)).
 
-## Cambio de Finanzas (en la rama, después de la 0.37.0)
+## Los topes de Finanzas, deslizando (en la rama, después de la 0.37.0)
 
-Después de ver las de Finanzas en un celular, pidió que en vez de un solo tope para todo el mes, cada categoría de gasto tenga su tope.
-Ahora el paso pide el tope de cada categoría (Mercado, Restaurantes, etc.), y el tope del mes es la suma. Las que se dejan vacías no tienen
-tope. El monto va arriba y la lista se desliza, para que quepa en un celular de 320 píxeles.
+Pedí que, en vez de un solo tope para el mes, se escoja uno por categoría. La primera forma, con una lista y el teclado, no me convenció: pedí «algo más
+amigable, o innovador, como deslizar algo». Lo que sigue es propuesta de Claude.
+
+- **Cada categoría es una barra que se llena con el dedo.** El color sale del dibujo y llega hasta donde va el dedo. Si la devuelvo toda, queda sin tope.
+- **Siempre da cifras redondas:** de a $10.000 hasta $200.000, y de a más hacia arriba, hasta $5.000.000. El celular vibra un poquito cada $100.000.
+- **Para una cifra exacta,** o más grande, toco la barra y la escribo.
+- **Un dedo lo enseña solo** en la primera barra, y se va apenas toco algo.
+- **Abajo se ve el mes repartido por colores,** con el tope total y cuánto es al día.
+- **El tope del mes es la suma.** Si ya había puesto uno aparte, no se baja. Ojo: lo que gaste en una categoría sin tope también cuenta contra ese total.
+- Salen también las categorías que yo haya creado.

@@ -1,0 +1,135 @@
+/* Los topes que se llenan con el dedo (piezas/Deslizar.tsx). --va es qué tan llena está, de 0 a 1. */
+.topes {
+  position: relative;
+  display: grid;
+  gap: 8px;
+}
+
+.tope-barra {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 56px;
+  padding: 7px 14px 7px 8px;
+  overflow: hidden;
+  border-radius: 18px;
+  background: var(--panel);
+  cursor: pointer;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.tope-barra:focus-visible {
+  outline: 3px solid var(--principal);
+  outline-offset: 2px;
+}
+
+/* El color: nace debajo del dibujo (56 px) y deja 12 al final. */
+.tope-color {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: calc(56px + var(--va) * (100% - 68px));
+  overflow: hidden;
+  border-radius: 18px;
+  background: color-mix(in srgb, var(--c) 30%, var(--panel));
+  opacity: 0;
+}
+
+.tope-barra[data-llena] .tope-color {
+  opacity: 1;
+}
+
+.tope-barra[data-suelta] .tope-color {
+  transition: width 0.28s var(--suave), opacity 0.2s;
+}
+
+/* Por debajo va el color fuerte: dice hasta dónde llega sin cruzarse con las letras. */
+.tope-color::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  height: 4px;
+  background: var(--c);
+}
+
+.tope-barra > :not(.tope-color) {
+  position: relative;
+}
+
+/* Con letra grande, la plata pasa debajo del nombre. */
+.tope-dice {
+  flex: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 10px;
+  min-width: 0;
+  overflow-wrap: break-word;
+  font-weight: 640;
+  line-height: 1.2;
+}
+
+.tope-dice > b {
+  color: var(--texto-2);
+  font-size: 0.9375rem;
+  font-weight: 560;
+  font-variant-numeric: tabular-nums;
+}
+
+.tope-barra[data-llena] b {
+  color: var(--texto);
+  font-size: 1.0625rem;
+  font-weight: 780;
+}
+
+/* Cómo va el mes, fijo encima del botón. */
+.reparto {
+  margin-bottom: 12px;
+}
+
+.reparto > p:first-child {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  font-weight: 640;
+}
+
+.reparto .grande {
+  flex: 1;
+  min-width: 0;
+  text-align: right;
+}
+
+.reparto-tira {
+  display: flex;
+  gap: 2px;
+  height: 12px;
+  margin: 6px 0;
+  overflow: hidden;
+  border-radius: 6px;
+  background: var(--panel);
+}
+
+.reparto-tira i {
+  flex: 0 1 0;
+  min-width: 3px;
+  background: var(--c);
+  transition: flex-grow 0.25s var(--suave);
+}
+
+.reparto-dia {
+  color: var(--texto-2);
+  font-size: 0.875rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tope-barra[data-suelta] .tope-color,
+  .reparto-tira i {
+    transition: none;
+  }
+}

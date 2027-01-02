@@ -6,6 +6,7 @@ import './estilos/campos.css';
 import './estilos/secciones.css';
 import './estilos/movimiento.css';
 import './estilos/instrucciones.css';
+import './estilos/deslizar.css';
 
 export { default as Pantalla } from './Finanzas';
 export { default as Instrucciones } from './Instrucciones';

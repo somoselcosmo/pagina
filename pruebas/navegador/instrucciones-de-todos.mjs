@@ -1,5 +1,5 @@
 /* Las instrucciones de cada módulo: lo que se escoge queda guardado, y si se saltan no queda nada. Las de Salud y el molde están en instrucciones.mjs. */
-import { cierto, correr, dice, enFecha, guardado, igual, prueba, texto } from './ayuda.mjs';
+import { arrastrar, cierto, correr, dice, enFecha, guardado, igual, prueba, texto } from './ayuda.mjs';
 
 const SABADO = '2026-12-26';
 const HOY = enFecha(SABADO);
@@ -26,12 +26,33 @@ prueba('Finanzas: los gastos de ejemplo no se guardan, y lo que hay y el tope s�
   await dice(pie(p), 'Ahora no');
   for (const t of ['8', '5', '0', 'Tres ceros']) await p.locator('.ins-pie .teclas').getByRole('button', { name: t, exact: true }).tap();
   await seguir(p, 'Siguiente', '¿Cuánto quieres gastar en cada cosa?');
-  await p.locator('.ins-gastos button', { hasText: 'Mercado' }).tap();
-  for (const t of ['9', '3', '0', 'Tres ceros']) await p.locator('.ins-pie .teclas').getByRole('button', { name: t, exact: true }).tap();
-  await dice(p.locator('.ins-nota'), /Entre todas suman \$ ?930\.000 al mes, unos \$ ?30\.000 al día/);
-  await p.locator('.ins-gastos button', { hasText: 'Restaurantes' }).tap();
-  for (const t of ['4', '0', 'Tres ceros']) await p.locator('.ins-pie .teclas').getByRole('button', { name: t, exact: true }).tap();
-  await dice(p.locator('.ins-nota'), /Entre todas suman \$ ?970\.000 al mes, unos \$ ?31\.200 al día/);
+  const barra = (c) => p.getByRole('slider', { name: `Tope de ${c}` });
+  /** Desliza la barra hasta esa parte de su ancho. */
+  const llenar = async (c, parte, x = {}) => {
+    const r = await barra(c).boundingBox();
+    await arrastrar(p, [r.x + 30, r.y + 28], [r.x + r.width * parte, r.y + 28], x);
+  };
+  // El dedo lo enseña solo, sin poner nada.
+  await p.waitForFunction(() => /\d/.test(document.querySelector('.tope-barra b').textContent));
+  await dice(pie(p), 'Ahora no');
+  await llenar('Mercado', 0.6);
+  const mercado = Number(await barra('Mercado').getAttribute('aria-valuenow'));
+  cierto(mercado >= 300_000 && mercado <= 500_000 && mercado % 10_000 === 0, `quedó en ${mercado}`);
+  igual(await p.locator('.topes .ins-dedo').count(), 0, 'el dedo sigue ahí');
+  igual(await p.locator('.hoja').count(), 0, 'deslizar abrió la hoja');
+  // Hasta la izquierda queda sin tope.
+  await llenar('Transporte', 0.5);
+  const r = await barra('Transporte').boundingBox();
+  await arrastrar(p, [r.x + r.width * 0.5, r.y + 28], [r.x + 20, r.y + 28]);
+  await dice(barra('Transporte').locator('b'), 'Sin tope');
+  // De un toque, la cifra exacta.
+  await barra('Restaurantes').tap(); // enseguida: no se puede perder
+  for (const t of ['4', '5', 'Tres ceros']) await p.locator('.hoja .teclas').getByRole('button', { name: t, exact: true }).tap();
+  await tocar('Listo');
+  await p.locator('.hoja').waitFor({ state: 'detached' });
+  await barra('Restaurantes').press('ArrowRight');
+  await dice(barra('Restaurantes').locator('b'), /50\.000/);
+  await dice(p.locator('.reparto'), new RegExp(`Tope del mes, en todo \\$ ?${(mercado + 50_000).toLocaleString('es-CO').replace('.', '\\.')}`));
   await seguir(p, 'Siguiente', 'Antes de empezar');
   await dice(p.locator('.ins-importante'), /Nunca te pide claves/);
   await seguir(p, 'Entendido', 'Dónde está cada cosa');
@@ -39,7 +60,7 @@ prueba('Finanzas: los gastos de ejemplo no se guardan, y lo que hay y el tope s�
   await seguir(p, 'Entrar a Finanzas');
   await seAbrio(p, 'Secciones de Finanzas');
   const d = await guardado(p, 'finanzas');
-  igual([d.tope, d.presupuestos, d.movimientos.filter((m) => m.que === 'Almuerzo').length], [970000, { Mercado: 930000, Restaurantes: 40000 }, 0]);
+  igual([d.tope, d.presupuestos, d.movimientos.filter((m) => m.que === 'Almuerzo').length], [mercado + 50_000, { Mercado: mercado, Restaurantes: 50_000 }, 0]);
   await dice(p.locator('.contenido'), /850\.000/);
   igual(await vistas(p), ['finanzas']);
 });
