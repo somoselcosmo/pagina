@@ -10,6 +10,8 @@ El 1 de enero de 2027 pedí: «Deshabilita el módulo de la casa porque más ade
 - **Las celdas de Mi panal que eran de ella** ya no salen, y el panal queda de 17. Si ya las había llenado, siguen guardadas.
 - **Para prenderla,** o para poner la nueva: en `src/modulos/casa/ficha.tsx`, `estado: 'listo'`, y en `src/panal/celdas.ts`, sacarla de `APAGADAS` y
   darle su sitio a las dos celdas. Sus pruebas esperan, y vuelven solas al prenderla.
+- **Cómo se probó:** pasan las 2.618 pruebas de cuentas y guardado, y las 688 en celulares simulados. Cuatro de estas fallaron en la vuelta completa: una esperaba
+  todavía un gasto de Casa, otra tocaba más rápido que una persona, y dos pasaron solas al repetirlas. Falta verla en mi celular.
 - **Por pensar antes de la nueva:** qué va a ser, y qué se hace con lo que ya está anotado aquí ❓.
 
 Lo que sigue cuenta cómo era. Donde otras notas nombran La casa, también es de antes.

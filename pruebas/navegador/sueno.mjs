@@ -172,6 +172,7 @@ prueba('el historial: se toca una noche y la luna la muestra, se corrige una vie
   await arrastrar(p, [a.x + a.width / 2, a.y + 90], [b.x + b.width / 2, b.y + 92]);
   await dice(p.locator('.ln-dice'), 'Noche del martes');
   igual(await p.locator('.hoja').count(), 0);
+  await p.waitForTimeout(150); // nadie toca en el mismo instante en que levanta el dedo, y el navegador bota ese toque
   await tocarNoche(p, 2);
   await dice(p.locator('.hoja .hoja-cabeza'), /¿Cómo fue la noche\? Del miércoles al jueves/);
   await tocar('Normal');

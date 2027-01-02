@@ -143,7 +143,7 @@ prueba('sin internet abre, anota, agrega módulos y guarda la copia', { sinInter
   await tocar('Ajustes');
   const [bajada] = await Promise.all([p.waitForEvent('download'), tocar('Guardar una copia')]);
   const copia = JSON.parse(await readFile(await bajada.path(), 'utf8')).datos;
-  igual([copia.finanzas.movimientos.length, copia.alimentacion.registros.length], [datos.movimientos.length + 3, comida.registros.length + 1]);
+  igual([copia.finanzas.movimientos.length, copia.alimentacion.registros.length], [datos.movimientos.length + 2, comida.registros.length + 1]);
   igual([copia.mercado.compras.length, copia.mercado.cosas.filter((c) => c.lista).length], [mercado.compras.length + 1, 12]);
   igual([copia.habitos.habitos.length, copia.habitos.habitos.at(-1).hechos], [habitos.habitos.length + 1, { [HOY]: 1 }]);
   igual(copia.animo.marcas.length, animo.marcas.length + 1);
