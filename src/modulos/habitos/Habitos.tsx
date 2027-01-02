@@ -6,7 +6,7 @@ import { useGuardar } from '../../piezas/avisos';
 import BarraAbajo from '../../piezas/BarraAbajo';
 import Icono from '../../piezas/Icono';
 import type { PropsPantalla } from '../ficha';
-import { Contexto, useDatos, type EnHabitos, type HojaHabitos, type VistaHabitos } from './contexto';
+import { BARRA, Contexto, useDatos, type EnHabitos, type HojaHabitos, type VistaHabitos } from './contexto';
 import { habitos } from './datos';
 import { sinCambio } from './deshacer';
 import HojaHabito from './hojas/HojaHabito';
@@ -22,7 +22,6 @@ const SECCIONES = [
   { id: 'hoy', texto: 'Hoy', icono: 'flor' },
   { id: 'jardin', texto: 'Jardín', icono: 'jardin' },
 ] as const;
-const BARRA = { claro: '#FCF2EB', oscuro: '#19110C' };
 
 export default function Habitos({ vista: v, alCambiarVista, alSalir, anotar }: PropsPantalla) {
   const vista = v as VistaHabitos;

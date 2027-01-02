@@ -40,6 +40,7 @@ export const ficha: Ficha<DatosHabitos, Descartados> = {
 
   codigo: () => import('./paquete-habitos'),
   entrada: 'hoy',
+  instrucciones: true,
 
   cajon: habitos,
   leer: leerHabitos,

@@ -48,11 +48,15 @@ const INICIO: Lugar = { en: 'inicio' };
 
 /** Por dónde se entra a cada módulo. Con `anotar`, directo a anotar. */
 const entrada = (id: IdModulo, anotar?: true): EnModulo => ({ en: id, vista: modulo(id).entrada, anotar });
+const conLasSuyas = (l: EnModulo): EnModulo => (faltanInstrucciones(modulo(l.en), l.anotar) ? { ...l, instrucciones: true } : l);
 const derecho = (id: IdModulo, vista?: string): EnModulo => (vista ? { en: id, vista, directo: true } : entrada(id));
 const enModulo = (l: Lugar): l is EnModulo => esModulo(l.en);
 
-/** Trae instrucciones, no se han visto, y todavía no hay nada anotado en él. */
-const faltanInstrucciones = (m: Modulo) => !!m.instrucciones && !ajustes.valor().instrucciones.includes(m.id) && m.vacio(m.cajon.valor());
+/** Trae instrucciones, no se han visto, y todavía no hay nada anotado en él. Al entrar derecho a anotar no salen, a no ser que el módulo lo pida. */
+function faltanInstrucciones({ id, instrucciones, cajon, vacio }: Modulo, anotar?: boolean): boolean {
+  if (!instrucciones || ajustes.valor().instrucciones.includes(id)) return false;
+  return instrucciones === true ? !anotar && vacio(cajon.valor()) : instrucciones(cajon.valor());
+}
 
 /** El dibujo de cada módulo en Inicio. */
 const dibujoAfuera = (m: Modulo) => `.modulo-${m.id} .celda-dibujo :is(${m.dibujoAfuera})`;
@@ -70,7 +74,7 @@ function lugarInicial(): Lugar {
   history.replaceState(null, '', location.pathname);
   if (abrir === ABRE) return { en: 'traer', fuente: 'copia', desde: INICIO, como: 'llega' };
   const id = ATAJOS.find((x) => x.abrir === abrir)?.modulo;
-  return estaPuesto(id) ? entrada(id, true) : estaPuesto(ver) ? entrada(ver) : INICIO;
+  return estaPuesto(id) ? conLasSuyas(entrada(id, true)) : estaPuesto(ver) ? entrada(ver) : INICIO;
 }
 
 /** A dónde lleva «atrás» desde cada lugar. */
@@ -162,9 +166,9 @@ export default function App() {
     if (Pantalla) setCosecha({ Pantalla, que });
     else avisar({ texto: 'No se pudo abrir. Vuelve a intentarlo.', error: true });
   };
-  const anotar = (id: IdModulo) => setLugar(entrada(id, true));
+  const anotar = (id: IdModulo) => setLugar(conLasSuyas(entrada(id, true)));
 
-  const abrir = (id: IdModulo, vista?: string) => setLugar({ ...derecho(id, vista), ...(!vista && faltanInstrucciones(modulo(id)) && { instrucciones: true }) });
+  const abrir = (id: IdModulo, vista?: string) => setLugar(vista ? derecho(id, vista) : conLasSuyas(entrada(id)));
   // Se tocó el aviso del día con la app abierta. Si la persona está en otra cosa, no se la quita.
   useEffect(() => {
     const alPedir = (e: MessageEvent) => {
@@ -177,8 +181,8 @@ export default function App() {
   const traer = (fuente: Fuente) => setLugar({ en: 'traer', fuente, desde: lugar });
 
   return (
-    // Adentro de un módulo todo va con sus colores. Uno que va aparte trae su propia página.
-    <div className={`app${aqui && !modulo(aqui.en).aparte ? ` modulo-${aqui.en}` : ''}`} onPointerDownCapture={(e) => (toque.current = `${Math.round(e.clientY)}px`)}>
+    // Adentro de un módulo todo va con sus colores. Uno que va aparte trae su propia página, y solo los usa en sus instrucciones.
+    <div className={`app${aqui && (aqui.instrucciones || !modulo(aqui.en).aparte) ? ` modulo-${aqui.en}` : ''}`} onPointerDownCapture={(e) => (toque.current = `${Math.round(e.clientY)}px`)}>
       <div ref={pantalla} className="pantalla" key={hondo(lugar) ? lugar.en : 'base'} data-paso={paso} style={{ '--toque': toque.current } as CSSProperties}>
         {aqui && paquete && paquete.Instrucciones && aqui.instrucciones && (
           <paquete.Instrucciones

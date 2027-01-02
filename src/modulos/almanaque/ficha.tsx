@@ -35,6 +35,7 @@ export const ficha: Ficha<DatosAlmanaque, Descartados> = {
 
   codigo: () => import('./paquete-almanaque'),
   entrada: 'hoja',
+  instrucciones: true,
 
   cajon: almanaque,
   panal: { dias: (d) => d.notas.flatMap((n) => n.hechas) },

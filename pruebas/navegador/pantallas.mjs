@@ -6,7 +6,7 @@
 import { comoAvocado, ejemplo, ejemploAlmanaque, ejemploAnimo, ejemploCasa, ejemploComida, ejemploCompleto, ejemploDormirYCielo, ejemploEstanteria, ejemploHabitos, ejemploHuecos, ejemploMercado, ejemploSalud, marcaDe, nota } from '../ejemplo.mjs';
 import { sumarDias } from '../../src/base/fechas.ts';
 import { cosechaDe, diciembre, enero, frasco, platosDeEnero, PRIMERO } from '../ejemplo-cosecha.mjs';
-import { ALIMENTOS, correr, enFecha, HOY, panalLleno, prueba, sembrar } from './ayuda.mjs';
+import { ALIMENTOS, correr, enFecha, HOY, panalLleno, prueba, saltarInstrucciones, sembrar } from './ayuda.mjs';
 
 const sencillo = ejemplo(HOY);
 const completo = ejemploCompleto(HOY, 2_600_000);
@@ -328,7 +328,7 @@ function revisar([SE_DESLIZA, soloEncimados]) {
     const r = el.getBoundingClientRect();
     if (r.height < 43.5 || r.width < 43.5) malas.add(`muy pequeño para el dedo: ${nombre(el)} (${Math.round(r.width)}×${Math.round(r.height)})`);
     // ¿Hay algo encima? Solo si su centro está dentro de la parte que se ve.
-    const caja = (el.closest('.co-tabla') ?? el.closest(SE_DESLIZA))?.getBoundingClientRect() ?? { top: 0, bottom: innerHeight };
+    const caja = (el.closest('.co-tabla') ?? el.closest('.ins-cuerpo') ?? el.closest(SE_DESLIZA))?.getBoundingClientRect() ?? { top: 0, bottom: innerHeight };
     const [x, y] = [r.left + r.width / 2, r.top + r.height / 2];
     if (y <= caja.top + 1 || y >= Math.min(caja.bottom, moneda ?? caja.bottom) - 1) continue;
     const deLado = el.closest('.filtros, .co-chips, .v-oficios, .sa-chips, .sa-ques, .mj-corre')?.getBoundingClientRect(); // lo que falta por correr hacia un lado no se ve
@@ -1367,6 +1367,52 @@ async function deCocinaSola(t, letra) {
 }
 const hojaGuardar = (p) => p.locator('.hoja-fondo:not(.saliendo) .hoja').last().getByRole('button', { name: 'Guardar', exact: true });
 
+/** Lo que se llena en cada paso, para verlo también así. */
+const LLENAR = {
+  'El marranito te cuenta': async (p) => { for (const b of await p.locator('.ins-gastos button').all()) await b.tap(); },
+  '¿Cuánta plata tienes hoy?': (p) => enTeclas(p, '9', '9', '9', 'Tres ceros', 'Tres ceros'),
+  '¿Cuánto quieres gastar al mes?': (p) => enTeclas(p, '9', '9', '9', 'Tres ceros', 'Tres ceros'),
+  '¿Qué falta hoy en la casa?': (p) => p.getByRole('textbox').fill('2 leches, huevos, media libra de queso campesino, papel higiénico y detergente para la ropa de color'),
+  '¿Qué hay en tu casa?': async (p) => { for (const b of (await p.locator('.ins-cosas button').all()).slice(0, 9)) await b.tap(); },
+  'Siembra un hábito': (p) => p.getByRole('textbox').fill('Caminar por el parque con el perro los lunes, miércoles y viernes de noche'),
+  'También sirve para dejar algo': (p) => p.getByRole('button', { name: 'Caí' }).tap(),
+  'Escríbelo como lo dirías': (p) => p.getByRole('textbox').fill('Cita con la odontóloga de la tarde cada 15 días a las 3 y media'),
+  '¿Qué estás leyendo o viendo?': (p) => p.getByRole('textbox').fill('El amor en los tiempos del cólera'),
+  'Baja la cinta hasta donde vas': async (p) => { for (let i = 0; i < 4; i++) await p.getByRole('button', { name: /más$/ }).tap(); },
+  'Lo que quieres ver después, a la pila': (p) => p.getByRole('button', { name: 'Que escoja la pila' }).tap(),
+  '¿Cómo está tu cielo hoy?': (p) => p.locator('.ins-cielo').tap({ position: { x: 90, y: 60 } }),
+  'Un paraguas para los días malos': (p) => p.getByRole('textbox').fill('Caminar con mi hermana por la tarde y tomarnos un tinto'),
+};
+const enTeclas = async (p, ...teclas) => { for (const t of teclas) await p.locator('.ins-pie .teclas').getByRole('button', { name: t, exact: true }).tap(); };
+
+/** Las instrucciones de cada módulo, paso por paso: vacías y con algo puesto. */
+async function lasInstrucciones(t, letra) {
+  const { p, tocar } = t;
+  const { mirar, terminar } = await recorrer(t, letra);
+  const titulo = p.locator('.ins-cuerpo h1');
+  for (const nombre of ['Finanzas', 'Mercado', 'Hábitos', 'Ánimo', 'Casa', 'Almanaque', 'Estantería', 'Salud', 'Alimentación']) {
+    await tocar(`Abrir ${nombre}`);
+    if (nombre === 'Alimentación') await p.getByRole('button', { name: /^Lo que como cada día/ }).tap();
+    await titulo.waitFor();
+    for (let paso = ''; await titulo.count(); ) {
+      paso = await titulo.innerText();
+      await mirar(`Las instrucciones de ${nombre}, «${paso}»`);
+      const llenar = LLENAR[paso.replace(/\s+/g, ' ')];
+      if (llenar) {
+        await llenar(p);
+        await mirar(`Las instrucciones de ${nombre}, «${paso}», con algo puesto`);
+      }
+      // «Seguir leyendo» baja un poco cada vez.
+      while ((await titulo.count()) && (await titulo.innerText()) === paso) {
+        await p.locator('.ins-pie > .boton').tap();
+        await p.waitForTimeout(350);
+      }
+    }
+    await p.goBack();
+  }
+  terminar(40);
+}
+
 /** Lo que se ve la primera vez, y traer los datos de Avocado desde los Ajustes. */
 async function primeraVez(t, letra, suyo) {
   const { p, tocar } = t;
@@ -1403,6 +1449,7 @@ async function primeraVez(t, letra, suyo) {
   await mirar('Inicio, después de traer');
   await agregar('Finanzas');
   await tocar('Abrir Finanzas');
+  await saltarInstrucciones(p);
   for (const n of ['Resumen', 'Movimientos', 'Presupuesto', 'Metas']) {
     await ir(n);
     await mirar(`Finanzas sin nada, ${n}`);
@@ -1410,6 +1457,7 @@ async function primeraVez(t, letra, suyo) {
   await tocar('Volver a Inicio');
   await agregar('Mercado');
   await tocar('Abrir Mercado');
+  await saltarInstrucciones(p);
   await mirar('Mercado sin nada');
   await ir('Agregar');
   await mirar('Agregar, la primera vez');
@@ -1424,6 +1472,7 @@ async function primeraVez(t, letra, suyo) {
   await agregar('Hábitos');
   await mirar('Inicio, con Hábitos sin nada');
   await tocar('Abrir Hábitos');
+  await saltarInstrucciones(p);
   await mirar('Hábitos sin nada');
   await ir('Nuevo');
   await mirar('Nuevo, la primera vez');
@@ -1444,6 +1493,7 @@ async function primeraVez(t, letra, suyo) {
   await agregar('Ánimo');
   await mirar('Inicio, con Ánimo sin nada');
   await tocar('Abrir Ánimo');
+  await saltarInstrucciones(p);
   await mirar('Ánimo sin nada');
   await ir('Diario');
   await mirar('Diario sin nada');
@@ -1473,6 +1523,7 @@ async function primeraVez(t, letra, suyo) {
   await agregar('Casa');
   await mirar('Inicio, con Casa sin nada');
   await tocar('Abrir Casa');
+  await saltarInstrucciones(p);
   await mirar('Casa sin nada');
   await ir('Nevera');
   await mirar('La nevera sin nada');
@@ -1489,6 +1540,7 @@ async function primeraVez(t, letra, suyo) {
   await agregar('Almanaque');
   await mirar('Inicio, con Almanaque sin nada');
   await tocar('Abrir Almanaque');
+  await saltarInstrucciones(p);
   await mirar('Almanaque, con lo de los otros');
   await tocar('Quién pone su sello, y el aviso');
   await mirar('Quién pone su sello, la primera vez');
@@ -1504,6 +1556,7 @@ async function primeraVez(t, letra, suyo) {
   await agregar('Estantería');
   await mirar('Inicio, con Estantería sin nada');
   await tocar('Abrir Estantería');
+  await saltarInstrucciones(p);
   await mirar('Estantería sin nada');
   await ir('La pila');
   await mirar('La pila sin nada');
@@ -1520,11 +1573,7 @@ async function primeraVez(t, letra, suyo) {
   await agregar('Salud');
   await mirar('Inicio, con Salud sin nada');
   await tocar('Abrir Salud');
-  for (const paso of ['Escribe como hablas', '¿Cuánto te quieres mover?', 'Cada noche es una luna', 'Antes de empezar', 'Dónde está cada cosa']) {
-    await p.locator('.ins-cuerpo h1', { hasText: paso }).waitFor();
-    await mirar(`Las instrucciones de Salud, «${paso}»`);
-    await p.locator('.ins-pie button').tap();
-  }
+  await saltarInstrucciones(p);
   await p.locator('.sa-carrera svg').waitFor();
   await mirar('Cómo voy sin nada');
   await ir('Registros');
@@ -1662,6 +1711,7 @@ for (const [tamano, medidas] of TAMANOS) {
     prueba(`Lo del médico en ${tamano}${variante}`, { ...opciones, ...lleno }, (t) => deMedico(t, letra));
     prueba(`Mensajería en ${tamano}${variante}`, { ...opciones, ...lleno }, (t) => deMensajeria(t, letra));
     prueba(`Por primera vez en ${tamano}${variante}`, opciones, (t) => primeraVez(t, letra, lleno.comida));
+    prueba(`Las instrucciones en ${tamano}${variante}`, { ...opciones, ajustes: { version: 1, nombre: '', modulos: ['finanzas', 'mercado', 'habitos', 'animo', 'casa', 'almanaque', 'estanteria', 'salud', 'alimentacion'], instrucciones: [], desde: '', ultimaCopia: new Date().toISOString() } }, (t) => lasInstrucciones(t, letra));
   }
 }
 

@@ -1,0 +1,71 @@
+/* Lo de las instrucciones que solo tiene Hábitos: la matera, el renglón de prueba y la racha. Lo demás está en src/estilos/instrucciones.css. */
+.ins-matera {
+  width: min(66%, 232px);
+  margin-inline: auto;
+}
+
+.ins-renglon {
+  margin-top: 14px;
+  border-radius: 22px;
+  background: var(--panel);
+}
+
+.ins-dias {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 4px;
+}
+
+.ins-dias button {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  padding: 4px 2px;
+  color: var(--texto-2);
+  font-weight: 720;
+}
+
+.ins-dias .h-redondel {
+  width: min(100%, 56px);
+  height: auto;
+}
+
+.ins-racha {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-height: 104px;
+  margin-top: 18px;
+  padding: 14px 20px;
+  border-radius: 22px;
+  background: var(--panel);
+  color: var(--texto-2);
+  line-height: 1.4;
+}
+
+.ins-racha b {
+  color: var(--texto);
+  font-size: 3.25rem;
+  font-weight: 800;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  animation: ins-sube 0.3s var(--suave) both;
+}
+
+.ins-racha strong {
+  display: block;
+  color: var(--texto);
+  font-size: 1.125rem;
+}
+
+@media (max-height: 620px) {
+  .ins-matera {
+    width: min(54%, 168px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ins-racha b {
+    animation: none;
+  }
+}

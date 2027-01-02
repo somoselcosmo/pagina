@@ -19,13 +19,13 @@ export const NOVEDADES: readonly [Novedad, ...Novedad[]] = [
   {
     version: '0.37.0',
     fecha: '2027-01-01',
-    titulo: 'Salud te enseña a usarla',
-    modulo: 'salud',
+    titulo: 'Cada módulo te enseña',
+    icono: 'info',
     cosas: [
-      'La primera vez que la abres salen cinco pasos cortos.',
-      'Pruebas cómo se escribe, dejas puesta tu meta y ves dónde está cada cosa.',
-      'Uno dice lo importante: cuándo detenerte, y que no reemplaza al médico.',
-      'Las ves otra vez en Ajustes, Mis módulos, Salud.',
+      'La primera vez que abres uno salen unos pasos cortos, para probar ahí mismo.',
+      'Lo que escribas en ellos queda puesto: tu primer hábito, la lista, tu cielo.',
+      'Algunos dicen algo importante antes de empezar, y eso no se salta.',
+      'Las ves cuando quieras en Ajustes, Mis módulos.',
     ],
   },
   {

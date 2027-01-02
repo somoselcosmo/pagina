@@ -1,0 +1,21 @@
+/* Lo de las instrucciones que solo tiene Almanaque: la hoja que se arranca. Lo demás está en src/estilos/instrucciones.css. */
+.ins-taco {
+  display: flex;
+  overflow: visible;
+  height: clamp(300px, 52dvh, 430px);
+  margin-inline: -8px;
+  padding: 0;
+}
+
+.ins-taco .al-taco {
+  margin: 0 8px 12px;
+}
+
+/* Lo que aquí no lleva a ninguna parte. */
+.ins-taco :is(.al-escribe, .al-cambiar, .al-esquina) {
+  display: none;
+}
+
+.ins-paso-importante .al-aviso {
+  margin-top: 18px;
+}

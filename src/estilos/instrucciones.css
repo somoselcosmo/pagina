@@ -157,23 +157,62 @@
 }
 
 /* Mientras se escribe, lo que importa es ver cómo queda. */
-:root.teclado-abierto .ins-cuerpo:has(.ins-toca) :is(.ins-dice, .ins-toca, .ins-nota) {
+:root.teclado-abierto .ins-cuerpo:has(.ins-toca) :is(.ins-dice, .ins-toca, .ins-nota),
+:root.teclado-abierto .ins-cuerpo:has(.ins-propuestas) :is(.ins-dice, .ins-propuestas, .ins-nota) {
   display: none;
 }
 
-:root.teclado-abierto .ins-cuerpo:has(.ins-toca) h1 {
+:root.teclado-abierto .ins-cuerpo:has(.ins-toca, .ins-propuestas) h1 {
   font-size: 1.375rem;
 }
 
 @media (max-height: 620px) {
-  :root.teclado-abierto .ins-cuerpo:has(.ins-toca) h1 {
+  :root.teclado-abierto .ins-cuerpo:has(.ins-toca, .ins-propuestas) h1 {
     display: none;
+  }
+
+  :root.teclado-abierto .ins-cuerpo .ins-rotulo {
+    display: none;
+  }
+
+  :root.teclado-abierto .ins-cuerpo .ins-campo {
+    margin-bottom: 6px;
   }
 
   :root.teclado-abierto .ins-cuerpo:has(.ins-toca) textarea {
     height: 3.5rem;
     min-height: 0;
   }
+}
+
+/* ---- Escribir en un renglón ---- */
+
+.ins-campo {
+  display: block;
+  width: 100%;
+  min-height: 54px;
+  padding: 10px 16px;
+  border: 1.5px solid var(--borde);
+  border-radius: 16px;
+  background: var(--panel);
+  font-size: 1.125rem;
+}
+
+textarea.ins-campo {
+  resize: none;
+  line-height: 1.35;
+}
+
+.ins-propuestas {
+  margin-top: 16px;
+}
+
+.ins-centro {
+  text-align: center;
+}
+
+.ins-pie > .teclas {
+  margin-bottom: 10px;
 }
 
 /* ---- Escoger una, con su dibujo y su número ---- */
@@ -314,6 +353,7 @@
 .ins-barra {
   position: relative;
   display: flex;
+  container-type: inline-size;
   padding: 10px 2px;
   border-radius: 0 0 20px 20px;
   background: var(--panel);
@@ -327,8 +367,10 @@
   gap: 3px;
   min-height: 60px;
   color: var(--texto-2);
-  font-size: min(0.78rem, 3.1vw);
+  /* Entre más partes, más angosta cada una: «Movimientos» cabe siempre. */
+  font-size: min(0.78rem, 16cqi / var(--de));
   font-weight: 680;
+  letter-spacing: -0.01em;
 }
 
 .ins-barra button i {
@@ -359,6 +401,12 @@
   box-shadow: 0 0 0 4px var(--principal-suave);
 }
 
+@media (max-width: 340px) {
+  .ins-donde > :is(.ins-cuenta, .ins-barra) {
+    margin-inline: -12px;
+  }
+}
+
 /* El dedo: la punta es su origen, y de ahí se encoge al tocar. Es blanco en claro y en oscuro, para que resalte sobre todo. */
 .ins-dedo {
   position: absolute;
@@ -367,6 +415,8 @@
   left: -16px;
   overflow: visible;
   opacity: 0;
+  /* Mientras espera, adentro de la pantalla. */
+  transform: translateX(16px);
   transform-origin: 16px 3px;
   pointer-events: none;
   filter: drop-shadow(0 3px 5px rgb(0 0 0 / 0.28));

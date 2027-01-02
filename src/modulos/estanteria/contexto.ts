@@ -3,6 +3,9 @@ import type { Filtro, IdRato } from './cuentas';
 import type { Escrita } from './nueva';
 import type { DatosEstanteria, IdParecio } from './tipos';
 
+/** Para la barra del celular. Sin nada puesto, la estantería es un dibujo a lápiz sobre el papel (porFuera.css). */
+export const PAPEL = { claro: '#F4F5E1', oscuro: '#12140A' };
+
 export type VistaEst = 'estante' | 'pila';
 
 /** Lo que se dice al acabarla, sin guardar todavía. */

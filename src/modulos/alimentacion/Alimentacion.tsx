@@ -9,6 +9,7 @@ import type { PropsPantalla } from '../ficha';
 import App from './avocado/App';
 import { ProveedorAvisos, useAviso } from './avocado/componentes/aviso';
 import { nombreComida } from './avocado/lib/nutricion';
+import { BARRA } from './barra';
 import { escucharTimbre } from './cocina/coccion';
 import Cocina from './cocina/Cocina';
 import { Lugar } from './cocina/lugar';
@@ -18,9 +19,6 @@ import { prestarPagina } from './pagina';
 import { alLlegar, enPantalla } from './plan';
 import { conectar } from './puente';
 import type { Comida } from './tipos';
-
-/** La barra de arriba del celular va del color del fondo de Avocado. */
-const BARRA = { claro: '#F3F6E6', oscuro: '#11170D' };
 
 /** La comida que toca a esta hora. */
 const comidaDe = (hora: number): Comida => (hora < 4 ? 'snacks' : hora < 11 ? 'desayuno' : hora < 16 ? 'almuerzo' : hora < 18 ? 'snacks' : 'cena');

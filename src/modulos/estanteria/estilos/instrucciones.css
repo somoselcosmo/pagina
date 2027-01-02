@@ -1,0 +1,60 @@
+/* Lo de las instrucciones que solo tiene Estantería: la tapa y la pila de ejemplo. Lo demás está en src/estilos/instrucciones.css. */
+.ins-clases {
+  margin-top: 12px;
+}
+
+.ins-tapa {
+  --ancho: min(138px, 42vw);
+
+  display: grid;
+  place-items: center;
+  margin: 18px 0 14px;
+}
+
+.ins-pila {
+  display: grid;
+  justify-items: center;
+}
+
+.ins-pila li {
+  transition: transform 0.35s var(--suave);
+}
+
+.ins-pila [data-cual] {
+  transform: translateX(18px) rotate(-1.5deg);
+}
+
+.ins-escogida {
+  min-height: 3.2em;
+  margin: 16px 0 12px;
+  color: var(--texto-2);
+  font-size: 1.0625rem;
+  line-height: 1.4;
+  text-align: center;
+  text-wrap: balance;
+}
+
+.ins-escogida b {
+  display: block;
+  color: var(--texto);
+  font-size: 1.25rem;
+  animation: ins-sube 0.3s var(--suave) both;
+}
+
+@media (max-height: 620px) {
+  .ins-tapa {
+    --ancho: min(96px, 30vw);
+
+    margin: 12px 0 8px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ins-pila li {
+    transition: none;
+  }
+
+  .ins-escogida b {
+    animation: none;
+  }
+}

@@ -9,7 +9,7 @@ import Icono from '../../piezas/Icono';
 import type { PropsPantalla } from '../ficha';
 import { enTexto } from './compartir';
 import Compras from './Compras';
-import { Contexto, type EnMercado, type HojaMercado, type VistaMercado } from './contexto';
+import { BARRA, Contexto, type EnMercado, type HojaMercado, type VistaMercado } from './contexto';
 import { cuentas } from './cuentas';
 import { mercado } from './datos';
 import { sinCambio } from './deshacer';
@@ -24,7 +24,6 @@ const SECCIONES = [
   { id: 'lista', texto: 'Lista', icono: 'mercado' },
   { id: 'compras', texto: 'Compras', icono: 'recibo' },
 ] as const;
-const BARRA = { claro: '#F9F1F7', oscuro: '#180F16' };
 
 export default function Mercado({ vista: v, alCambiarVista, alSalir, anotar }: PropsPantalla) {
   const vista = v as VistaMercado;

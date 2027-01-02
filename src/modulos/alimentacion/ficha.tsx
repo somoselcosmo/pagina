@@ -38,6 +38,8 @@ export const ficha: Ficha<DatosAlimentacion, Descartados> = {
 
   codigo: () => import('./paquete-alimentacion'),
   entrada: 'avocado',
+  // Dicen para quién no es: se leen antes de dar los datos del cuerpo, aunque ya se haya usado Cocina.
+  instrucciones: (d) => !d.cuerpo,
   aparte: true,
 
   cajon: alimentacion,

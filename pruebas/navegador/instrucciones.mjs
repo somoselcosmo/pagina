@@ -3,7 +3,7 @@ import { ejemploSalud } from '../ejemplo.mjs';
 import { cierto, correr, dice, enFecha, guardado, igual, prueba, texto } from './ayuda.mjs';
 
 const SABADO = '2026-12-26';
-const ajustes = { version: 1, nombre: '', modulos: ['salud', 'habitos'], desde: `${SABADO}T12:00:00.000Z`, ultimaCopia: `${SABADO}T12:00:00.000Z` };
+const ajustes = { version: 1, nombre: '', modulos: ['salud', 'habitos'], instrucciones: [], desde: `${SABADO}T12:00:00.000Z`, ultimaCopia: `${SABADO}T12:00:00.000Z` };
 const nuevo = { ajustes, ...enFecha(SABADO) };
 
 const titulo = (p) => p.locator('.ins-cuerpo h1');

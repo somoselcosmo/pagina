@@ -3,6 +3,9 @@ import type { Pago } from '../gastos';
 import type { Nueva } from './nueva';
 import type { DatosCasa, IdCosa } from './tipos';
 
+/** El fondo de Casa (porFuera.css), para la barra del celular. */
+export const BARRA = { claro: '#FDF5DF', oscuro: '#17120A' };
+
 export type VistaCasa = 'casa' | 'agregar' | 'nevera';
 
 /** Lo que se dice después de pasarle el trapo, sin guardar todavía. */

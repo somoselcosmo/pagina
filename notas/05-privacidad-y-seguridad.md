@@ -115,8 +115,9 @@ Los textos los escribió Claude: **los revisa el abogado antes de la etapa 3**.
 - La meta que calcula la app no baja de 1.200 kcal para mujeres ni de 1.500 para hombres ✅. A
   mano deja escribir desde 1.000.
 - En Ajustes dice que la meta es una estimación y que no reemplaza a un profesional de la salud ✅.
-- **Con el permiso vuelven dos avisos** que tenía la 0.4.0: que no es para guiarse en embarazo ni
-  con trastornos de la alimentación, y que una meta de menos de 1.200 es muy baja.
+- Antes de pedir los datos del cuerpo dice que no es para guiarse en embarazo ni con trastornos de la
+  alimentación, y que es para mayores de 18 años ✅ ([44](44-instrucciones-de-cada-modulo.md)).
+- **Con el permiso vuelve un aviso** que tenía la 0.4.0: que una meta de menos de 1.200 es muy baja.
 
 ## Cuándo necesito un abogado o un contador
 

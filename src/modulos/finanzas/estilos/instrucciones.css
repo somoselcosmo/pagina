@@ -1,0 +1,52 @@
+/* Lo de las instrucciones que solo tiene Finanzas: el marranito y los gastos de prueba. Lo demás está en src/estilos/instrucciones.css. */
+.ins-marranito .marranito {
+  width: min(100%, 270px);
+  margin-inline: auto;
+}
+
+.ins-gastos {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.9rem), 1fr));
+  gap: 10px;
+  margin-top: 18px;
+}
+
+.ins-gastos button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  min-height: 60px;
+  padding: 8px 12px 8px 9px;
+  border: 2px solid transparent;
+  border-radius: 18px;
+  background: var(--panel);
+  text-align: left;
+  font-size: 0.9375rem;
+  line-height: 1.25;
+  transition: border-color 0.2s, transform 0.12s;
+}
+
+.ins-gastos button:active {
+  transform: scale(0.97);
+}
+
+.ins-gastos button[aria-pressed='true'] {
+  border-color: var(--principal);
+}
+
+.ins-gastos b {
+  display: block;
+  font-weight: 740;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-height: 620px) {
+  .ins-marranito .marranito {
+    width: min(100%, 216px);
+  }
+
+  .ins-gastos {
+    margin-top: 10px;
+  }
+}

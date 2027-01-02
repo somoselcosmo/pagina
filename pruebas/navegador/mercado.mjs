@@ -1,6 +1,6 @@
 /* Mercado en un celular simulado: armar la lista, comprar, terminar, y lo que hace con Finanzas y Alimentación. */
 import { ejemploComida, ejemploCompleto, ejemploMercado } from '../ejemplo.mjs';
-import { ALIMENTOS, celda, cierto, correr, dice, guardado, HOY, igual, prueba, texto } from './ayuda.mjs';
+import { ALIMENTOS, celda, cierto, correr, dice, guardado, HOY, igual, prueba, saltarInstrucciones, texto } from './ayuda.mjs';
 
 const mercado = (lista) => ejemploMercado(HOY, { lista });
 const finanzas = ejemploCompleto(HOY);
@@ -28,6 +28,7 @@ async function escribir(p, t) {
 prueba('la primera vez: se descarga, y la lista se arma tocando lo de todas las casas', {}, async ({ p, descargar, tocar, aviso, boton }) => {
   await descargar('Mercado');
   await tocar('Abrir Mercado');
+  await saltarInstrucciones(p);
   await p.getByRole('heading', { name: 'La lista está vacía' }).waitFor();
   igual(await p.locator('.propone .opcion').count(), 12);
   await (await pastilla(p, 'Arroz')).tap();

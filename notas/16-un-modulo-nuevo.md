@@ -41,7 +41,8 @@ traer datos, devolverse y borrar.
    - `comparte.ts`: lo que deja ver a los demás módulos, si algo les sirve.
    - `recibe.ts`: lo que otro módulo le puede pedir que anote, si aplica.
    - Sus [instrucciones](44-instrucciones-de-cada-modulo.md), que salen la primera vez: los pasos en `Instrucciones.tsx`, exportadas en su paquete, y en la ficha
-     `instrucciones: true`. El molde es `src/piezas/Instrucciones.tsx`; el ejemplo, Salud.
+     `instrucciones: true`. El molde es `src/piezas/Instrucciones.tsx`; el ejemplo, Mercado. Si dicen algo que nadie debe dejar de leer, como en Alimentación, en vez
+     de `true` va una función que dice hasta cuándo salen.
    - En la ficha, `panal`: qué días se usó. Y su sitio en `src/panal/celdas.ts`, para que tenga su celda en [Mi panal](37-mi-panal.md).
 2. **Ponerlo en la lista** de `src/modulos/catalogo.ts`. Es el único sitio donde se conecta. Va al final: Inicio vacío solo
    muestra los dibujos de los ocho primeros, y no se le agregan más.

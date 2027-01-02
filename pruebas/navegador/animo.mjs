@@ -2,7 +2,7 @@
 import { readFile } from 'node:fs/promises';
 import { sumarDias } from '../../src/base/fechas.ts';
 import { ejemploAnimo, ejemploDormirYCielo, ejemploSalud, marcaDe } from '../ejemplo.mjs';
-import { arrastrar, celda, cierto, correr, dice, enFecha, guardado, HOY, igual, prueba, sembrar, texto } from './ayuda.mjs';
+import { arrastrar, celda, cierto, correr, dice, enFecha, guardado, HOY, igual, prueba, saltarInstrucciones, sembrar, texto } from './ayuda.mjs';
 
 const VIERNES = '2026-12-25';
 /** Las preguntas del diario, tal como están en el código: aquí no se puede importar ese archivo. */
@@ -38,6 +38,7 @@ prueba('la primera vez: se descarga, se mueve la cometa con el dedo y queda la p
   await descargar('Ánimo');
   await dice(suCelda(p), 'Ánimo ¿Cómo vas?');
   await tocar('Abrir Ánimo');
+  await saltarInstrucciones(p);
   await dice(dicho(p), '¿Cómo está tu cielo? Mueve la cometa con el dedo.');
   igual(await cometa(p).getAttribute('data-clima'), 'nublado');
   // Mientras el dedo la lleva dice por dónde va, y nada se corre de sitio: lo demás sale al soltarla.

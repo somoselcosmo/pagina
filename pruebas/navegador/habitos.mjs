@@ -2,7 +2,7 @@
 import { readFile } from 'node:fs/promises';
 import { sumarDias } from '../../src/base/fechas.ts';
 import { ejemplo, ejemploComida, ejemploHabitos, ejemploHuecos, ejemploSalud } from '../ejemplo.mjs';
-import { ALIMENTOS, celda, cierto, correr, dice, enFecha, guardado, HOY, igual, paraHoy, prueba, sembrar, texto } from './ayuda.mjs';
+import { ALIMENTOS, celda, cierto, correr, dice, enFecha, guardado, HOY, igual, paraHoy, prueba, saltarInstrucciones, sembrar, texto } from './ayuda.mjs';
 
 const habitos = (como) => ejemploHabitos(HOY, { como });
 const comida = ejemploComida(HOY, ALIMENTOS);
@@ -24,6 +24,7 @@ prueba('la primera vez: se descarga, se siembra uno con un toque y se marca', {}
   const suCelda = celda(p, 'habitos');
   await dice(suCelda, 'Hábitos Nada aún');
   await tocar('Abrir Hábitos');
+  await saltarInstrucciones(p);
   await p.getByRole('heading', { name: 'Siembra tu primer hábito' }).waitFor();
   // Sin Finanzas agregada, no propone lo de Finanzas.
   igual(await boton('Anotar mis gastos').count(), 0);

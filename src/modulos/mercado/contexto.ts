@@ -1,6 +1,9 @@
 import { createContext, useContext } from 'react';
 import type { DatosMercado } from './tipos';
 
+/** El fondo de Mercado (porFuera.css), para la barra del celular. */
+export const BARRA = { claro: '#F9F1F7', oscuro: '#180F16' };
+
 export type VistaMercado = 'lista' | 'compras';
 
 export type HojaMercado =

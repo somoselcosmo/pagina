@@ -1,6 +1,6 @@
 /* Estantería en un celular simulado: poner, mover la cinta, terminar, prestar, dejar, escoger de la pila y buscar. */
 import { ejemploAlmanaque, ejemploEstanteria } from '../ejemplo.mjs';
-import { arrastrar, celda, cierto, correr, dice, enFecha, guardado, igual, prueba, texto } from './ayuda.mjs';
+import { arrastrar, celda, cierto, correr, dice, enFecha, guardado, igual, prueba, saltarInstrucciones, texto } from './ayuda.mjs';
 
 const SABADO = '2026-12-26';
 const estanteria = ejemploEstanteria(SABADO);
@@ -20,6 +20,7 @@ prueba('la primera vez: está vacía, y lo primero que se pone cae en su sitio',
   await descargar('Estantería');
   await dice(suCelda(p), 'Estantería Nada aún');
   await tocar('Abrir Estantería');
+  await saltarInstrucciones(p);
   await p.getByText('Todavía no hay nada').waitFor();
   igual(await p.locator('.e-lomo, .e-tapa').count(), 0);
   await tocar('Poner lo primero');

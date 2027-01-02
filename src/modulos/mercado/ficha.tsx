@@ -35,6 +35,7 @@ export const ficha: Ficha<DatosMercado, Descartados> = {
 
   codigo: () => import('./paquete-mercado'),
   entrada: 'lista',
+  instrucciones: true,
 
   cajon: mercado,
   leer: leerMercado,

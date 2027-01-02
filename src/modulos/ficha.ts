@@ -166,8 +166,11 @@ export interface Ficha<D = unknown, X = unknown> {
   codigo: () => Promise<Paquete>;
   /** Por dónde se entra */
   entrada: string;
-  /** Su paquete trae `Instrucciones`: salen solas al abrirlo por primera vez, si no hay nada anotado (src/piezas/Instrucciones.tsx) */
-  instrucciones?: true;
+  /**
+   * Su paquete trae `Instrucciones`: salen solas al abrirlo por primera vez, si no hay nada anotado (src/piezas/Instrucciones.tsx).
+   * Con una función, salen mientras ella diga, también si se entra derecho a anotar: para lo que nadie debe dejar de leer
+   */
+  instrucciones?: true | ((d: D) => boolean);
   /** Ocupa la página completa, con sus propios estilos: no puede entrar por debajo de una hoja */
   aparte?: true;
 

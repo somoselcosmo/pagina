@@ -4,8 +4,10 @@ El 1 de enero de 2027 pedí: «Vamos a empezar a crear las instrucciones de cada
 incluso información importante, así que empecemos». Vi el boceto, con **Salud** de ejemplo, y dije: «Me parece bien todo esto, vamos a hacer todos
 estos cambios». Solo pedí cambiar la última hoja: que [un dedo toque los botones](#el-dedo-de-la-última-hoja).
 
-**Está programado en la rama `claude/dreamy-mendel-hif3f5`: el molde y las de Salud.** No está en `main`: falta que diga «pásalo a main». El boceto se
-borró y sigue en el historial de Git. Las de los otros módulos siguen después, de a uno o dos.
+Después de ver las de Salud dije: «a mí me gustó cómo quedó», y pedí seguir con los otros módulos sin pasar nada a `main`, para que todo quede en una sola versión.
+
+**Están programadas las de los nueve módulos, en la rama `claude/dreamy-mendel-hif3f5`.** No están en `main`: falta que diga «pásalo a main». El boceto se
+borró y sigue en el historial de Git.
 
 Todo lo de esta nota es propuesta de Claude, menos lo que está entre comillas.
 
@@ -28,7 +30,7 @@ enseña a usarlos. Alimentación sí lleva de la mano: un paso por pantalla, y a
 
 | Módulo | Qué enseña | Qué pide | Lo importante |
 |---|---|---|---|
-| **Salud** (ya está) | Escribir como se habla, la luna, y dónde está cada cosa | La meta de la semana y a qué hora me levanto | Cuándo parar y llamar al 123, que no reemplaza al médico, y que los datos están solo en el celular |
+| **Salud** | Escribir como se habla, la luna, y dónde está cada cosa | La meta de la semana y a qué hora me levanto | Cuándo parar y llamar al 123, que no reemplaza al médico, y que los datos están solo en el celular |
 | **Finanzas** | Anotar un gasto, y qué dice el marranito | Cuánta plata tengo hoy, y un tope para el mes si quiero | No se conecta con el banco ni pide claves: si no lo anoto, no cuenta |
 | **Hábitos** | Sembrar escribiendo, marcar con un toque, y qué pasa si fallo un día | El primer hábito | Ninguno. Que los malos hábitos no los ve otro módulo se dice en su paso |
 | **Ánimo** | Mover la cometa, y para qué son el diario, la ruana y el paraguas | Cómo está mi cielo hoy | No reemplaza hablar con alguien, y a dónde llamar si la estoy pasando muy mal. También quién ve mi cielo y cómo taparlo |
@@ -36,7 +38,7 @@ enseña a usarlos. Alimentación sí lleva de la mano: un paso por pantalla, y a
 | **Casa** | Tocar lo que hay, y pasar el trapo cuando se hace | Qué hay en mi casa y cuándo se hizo por última vez | Ninguno |
 | **Almanaque** | Escribir algo para un día, y arrancar la hoja | Si quiero el aviso | El aviso no tiene hora exacta y puede no llegar: no sirve para remedios ni citas que no se pueden perder |
 | **Estantería** | Bajar la cinta hasta donde voy, y qué va en la pila | Qué estoy leyendo o viendo | Ninguno |
-| **Alimentación** | Ya las tiene | Ya lo pide | Falta avisar que no es para guiarse en embarazo ni con un trastorno de la alimentación. Ese texto ya está escrito en `Permiso.tsx`, pero hoy no sale ([05](05-privacidad-y-seguridad.md)) |
+| **Alimentación** | Ya las tiene | Ya lo pide | Que no es para guiarse en embarazo ni con un trastorno de la alimentación ([05](05-privacidad-y-seguridad.md)) |
 
 ## Las de Salud, paso a paso
 
@@ -48,6 +50,23 @@ enseña a usarlos. Alimentación sí lleva de la mano: un paso por pantalla, y a
 
 La meta y la hora se guardan al terminar, y solo si las cambié.
 
+## Las de los otros módulos
+
+Lo que escriba o escoja ahí queda guardado al terminar. Si salto, no se guarda nada. Lo que es solo una prueba lo dice.
+
+- **Finanzas.** Toco unos gastos de ejemplo y el marranito se desocupa. Después, cuánta plata tengo hoy y cuánto quiero gastar al mes. Lo importante: nunca
+  pide claves y no se conecta con el banco.
+- **Hábitos.** Siembro el primero escribiéndolo, lo marco y su flor se abre, toco unos días para ver que fallar uno solo no daña la racha, y pruebo cómo se
+  ve algo que quiero dejar.
+- **Mercado.** Escribo varias cosas de una vez, o las toco, y las echo a la bolsa.
+- **Casa.** Toco lo que hay en mi casa, digo cuándo fue la última vez, y paso el trapo.
+- **Almanaque.** Escribo algo para un día, arranco una hoja de prueba, y si quiero prendo el aviso. Lo importante: no es una alarma.
+- **Estantería.** Qué estoy leyendo o viendo, la cinta hasta donde voy, y la pila que escoge.
+- **Ánimo.** Muevo la cometa y queda marcado mi cielo de hoy. Guardo algo en el paraguas. Lo importante: no reemplaza hablar con alguien, quién ve mi cielo, y
+  ahí mismo lo puedo tapar en Inicio.
+- **Alimentación.** Una sola hoja, antes de las preguntas de Avocado: para quién no es, que no reemplaza a un profesional, y que es para mayores de 18 años.
+  Sale antes de dar los datos del cuerpo, aunque ya haya usado las recetas o entre por «Anotar». Avocado sigue igual.
+
 ## El dedo de la última hoja
 
 Lo pedí así: «una pequeña animación como un dedo que está tocando cada uno de esos módulos», porque «casi nadie entiende» que «Toca cada una» quiere
@@ -58,12 +77,12 @@ decir que se puede tocar ahí mismo.
 - Si el celular tiene prendido «Reducir movimiento», se queda quieto señalando Registros, y nada cambia solo.
 - El texto ahora dice «Toca los botones para ver qué hay en cada parte».
 
-Queda en el molde: los otros módulos lo usan igual.
+Queda en el molde: todos los módulos lo usan igual.
 
 ## Cómo quedó por dentro
 
 - El molde está en `src/piezas/Instrucciones.tsx`, la última hoja en `src/piezas/DondeEsta.tsx` y los estilos en `src/estilos/instrucciones.css`.
-  Los pasos de Salud, en `src/modulos/salud/Instrucciones.tsx`: se descargan con el módulo. Cómo ponerle las suyas a otro está en
+  Los pasos de cada módulo, en su `Instrucciones.tsx`: se descargan con él. Cómo ponerle las suyas a otro está en
   [un módulo nuevo](16-un-modulo-nuevo.md).
 - Cuáles ya vi queda en Ajustes. Si salgo a la mitad, vuelven a salir. No salen al entrar derecho a anotar ni desde otro módulo.
 - El «atrás» del celular devuelve un paso, y en el primero sale del módulo.
@@ -71,9 +90,9 @@ Queda en el molde: los otros módulos lo usan igual.
 
 ## Lo que falta
 
-- Escribir las de los otros módulos.
-- **En Ánimo, confirmar a qué línea se llama.** El 1 de enero de 2027 no encontré una página oficial al día que lo diga para todo el país ❓.
-  No se escribe ningún número hasta confirmarlo.
+- **En Ánimo, a qué línea de ayuda se llama.** El 1 de enero de 2027 se volvió a buscar. Las páginas oficiales que hablan de la línea 192, opción 4, son casi todas
+  de 2020 y 2021, y la 106 solo la confirma Bogotá ❓. No se escribe ninguna de las dos hasta confirmarla. Mientras tanto dice el 123, que es para emergencias.
+- Antes de que la use más gente, que alguien de salud lea lo importante de Salud, de Ánimo y de Alimentación.
 
 ## Qué se probó
 
@@ -84,13 +103,15 @@ saltar, devolverse, salir a la mitad, verlas otra vez, y el dedo, con movimiento
 
 1. ¿Con el dedo se entiende que los botones de la última hoja se pueden tocar? ¿Va muy rápido o muy despacio?
 2. ¿Cinco pasos están bien, o son muchos?
-3. En la tabla, ¿falta algo importante en algún módulo?
+3. ¿Falta algo importante en algún módulo? Sobre todo en Ánimo y en Alimentación.
 
-Como ya tengo cosas anotadas en Salud, no me salen solas: están en Ajustes, Mis módulos, Salud, «Ver las instrucciones».
+Como ya tengo cosas anotadas, no me salen solas: están en Ajustes, Mis módulos, el módulo, «Ver las instrucciones».
 
 ## Fuentes
 
 - Cuándo detenerse: [MedlinePlus, ejercicio al aire libre](https://medlineplus.gov/spanish/ency/patientinstructions/000891.htm) y
   [en interiores](https://medlineplus.gov/spanish/ency/patientinstructions/000890.htm) 🔎. Antes de que la use más gente, conviene que lo lea alguien de salud.
 - El 123: la CRC lo llama [número único nacional](https://www.crcom.gov.co/sites/default/files/normatividad/2025507436.pdf) 🔎.
+- Las líneas de ayuda, sin confirmar para todo el país: [la 192, opción 4](https://coronaviruscolombia.gov.co/Covid19/aislamiento-saludable/lineas-de-atencion.html), de la
+  época de la pandemia, y [la 106, de Bogotá](https://bogota.gov.co/mi-ciudad/salud/linea-106-en-bogota-apoyo-psicologico-y-escucha-las-24-horas) ❓.
 - Los 150 minutos y las 7 horas: las mismas fuentes de Info ([43](43-salud-en-cuatro.md#fuentes)).

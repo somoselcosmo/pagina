@@ -5,6 +5,9 @@ import { habitos } from './datos';
 import { SOLOS, type DatosHabitos, type Solo } from './tipos';
 import { conLoVisto, type EnLaCartelera } from './vistos';
 
+/** El fondo de Hábitos (porFuera.css), para la barra del celular. */
+export const BARRA = { claro: '#FCF2EB', oscuro: '#19110C' };
+
 export type VistaHabitos = 'hoy' | 'jardin';
 
 export type HojaHabitos =

@@ -1,0 +1,74 @@
+/* Lo de las instrucciones que solo tiene Casa: lo que hay y cuándo se hizo. Lo demás está en src/estilos/instrucciones.css. */
+.ins-cosas {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 5.6rem), 1fr));
+  gap: 8px;
+}
+
+.ins-cosas button {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 4px;
+  min-width: 0;
+  min-height: 92px;
+  padding: 8px 4px;
+  border: 2px solid transparent;
+  border-radius: 20px;
+  background: var(--panel);
+  font-size: 0.875rem;
+  font-weight: 680;
+  line-height: 1.15;
+  text-align: center;
+  overflow-wrap: anywhere;
+  transition: border-color 0.2s, transform 0.12s;
+}
+
+.ins-cosas button:active {
+  transform: scale(0.96);
+}
+
+.ins-cosas [aria-pressed='true'] {
+  border-color: var(--principal);
+  background: var(--principal-suave);
+}
+
+.ins-cosas .o-suelta {
+  width: 50px;
+  height: 50px;
+}
+
+.ins-cuando {
+  display: grid;
+  gap: 10px;
+}
+
+.ins-cuando li {
+  padding: 12px 14px 14px;
+  border-radius: 22px;
+  background: var(--panel);
+}
+
+.ins-cuando li > div:first-child {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--texto-2);
+  line-height: 1.3;
+}
+
+.ins-cuando .o-suelta {
+  flex: none;
+  width: 42px;
+  height: 42px;
+}
+
+.ins-cuando strong {
+  display: block;
+  color: var(--texto);
+  font-size: 1.0625rem;
+}
+
+.ins-paso-trapo > .enlace {
+  margin-top: 4px;
+}

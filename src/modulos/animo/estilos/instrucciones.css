@@ -1,0 +1,58 @@
+/* Lo de las instrucciones que solo tiene Ánimo: el cielo y el paraguas. Lo demás está en src/estilos/instrucciones.css. */
+.ins-cielo {
+  display: flex;
+  flex-direction: column;
+  height: clamp(210px, 38dvh, 340px);
+  border-radius: 26px;
+  overflow: hidden;
+}
+
+.ins-clima {
+  min-height: 92px;
+  margin-top: 16px;
+  color: var(--texto-2);
+  line-height: 1.4;
+}
+
+.ins-clima > div {
+  animation: ins-sube 0.3s var(--suave) both;
+}
+
+.ins-clima strong {
+  display: block;
+  color: var(--texto);
+  font-size: 1.375rem;
+  font-weight: 800;
+  line-height: 1.25;
+}
+
+.ins-paraguas {
+  margin-bottom: 14px;
+  border-radius: 26px;
+  overflow: hidden;
+}
+
+.ins-paraguas .a-abrigo {
+  height: clamp(120px, 27dvh, 220px);
+}
+
+.ins-tapar {
+  margin-top: 16px;
+}
+
+:root.teclado-abierto .ins-cuerpo .ins-paraguas,
+:root.teclado-abierto .ins-paso-paraguas > .ins-nota {
+  display: none;
+}
+
+@media (max-height: 620px) {
+  .ins-cielo {
+    height: clamp(150px, 32dvh, 200px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ins-clima > div {
+    animation: none;
+  }
+}

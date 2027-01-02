@@ -36,6 +36,7 @@ export const ficha: Ficha<DatosFinanzas, Descartados> = {
 
   codigo: () => import('./paquete-finanzas'),
   entrada: 'resumen',
+  instrucciones: true,
 
   cajon: finanzas,
   leer: leerFinanzas,

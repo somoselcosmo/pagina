@@ -32,6 +32,7 @@ export const ficha: Ficha<DatosEstanteria, Descartados> = {
 
   codigo: () => import('./paquete-estanteria'),
   entrada: 'estante',
+  instrucciones: true,
 
   cajon: estanteria,
   leer: leerEstanteria,

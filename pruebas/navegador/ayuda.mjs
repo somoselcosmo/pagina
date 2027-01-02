@@ -96,10 +96,27 @@ export async function alimentacionAbierta(p) {
   const avocado = p.locator('#root .app, #root .bienvenida').first();
   await avocado.or(puerta).first().waitFor();
   if (await puerta.count()) await puerta.tap();
+  // La primera vez, antes de pedir los datos, dice para quién no es.
+  const entendido = p.locator('.ins-pie > .boton');
+  await avocado.or(entendido).first().waitFor();
+  if (await entendido.count()) await entendido.tap();
   await avocado.waitFor();
 }
 /** Espera a que la app haya abierto, aunque lo que se vea sea Alimentación, que la tapa. */
 export const abierta = (p) => p.locator('#raiz .app').waitFor({ state: 'attached' });
+
+const TODOS = ['alimentacion', 'finanzas', 'mercado', 'habitos', 'animo', 'casa', 'almanaque', 'estanteria', 'salud'];
+/** La primera vez que se abre un módulo enseña cómo se usa: se salta, pasando por lo importante si lo hay, y se entra. */
+export async function saltarInstrucciones(p) {
+  const [saltar, cuerpo, abajo] = ['.ins-saltar', '.ins-cuerpo', '.ins-pie > .boton'].map((x) => p.locator(x));
+  await saltar.tap();
+  await p.waitForFunction(() => !document.querySelector('.ins-saltar'));
+  for (let i = 0; i < 9 && (await cuerpo.count()); i++) {
+    await abajo.tap();
+    await p.waitForTimeout(400);
+  }
+  await cuerpo.waitFor({ state: 'detached' });
+}
 
 /** Guarda datos directamente en el celular simulado, como si ya se hubiera usado la app. */
 export async function sembrar(p, { finanzas, alimentacion, mercado, habitos, animo, casa, almanaque, estanteria, salud, ajustes, antes, mensajeria, panal, cosecha }) {
@@ -108,6 +125,8 @@ export async function sembrar(p, { finanzas, alimentacion, mercado, habitos, ani
   const modulos = con.length ? con : ['finanzas'];
   // Quien ya puso sus datos en Alimentación también puso su nombre.
   const nombre = alimentacion?.cuerpo ? 'Lucía' : '';
+  // Las instrucciones de la primera vez ya se vieron, a no ser que la prueba diga cuáles.
+  const puestos = { instrucciones: TODOS, ...(ajustes ?? { version: 1, nombre, modulos, desde: ahora, ultimaCopia: ahora }) };
   await p.evaluate(
     async (cajones) => {
       const base = await new Promise((bien, mal) => {
@@ -127,7 +146,7 @@ export async function sembrar(p, { finanzas, alimentacion, mercado, habitos, ani
       canal.postMessage(Object.keys(cajones));
       canal.close();
     },
-    { finanzas, alimentacion, mercado, habitos, animo, casa, almanaque, estanteria, salud, antes, mensajeria, panal, cosecha, ajustes: ajustes ?? { version: 1, nombre, modulos, instrucciones: ['salud'], desde: ahora, ultimaCopia: ahora } },
+    { finanzas, alimentacion, mercado, habitos, animo, casa, almanaque, estanteria, salud, antes, mensajeria, panal, cosecha, ajustes: puestos },
   );
 }
 

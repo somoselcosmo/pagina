@@ -5,9 +5,11 @@ import './estilos/hoja.css';
 import './estilos/mes.css';
 import './estilos/semana.css';
 import './estilos/anotar.css';
+import './estilos/instrucciones.css';
 import { vigilarAviso } from './aviso';
 
 export { default as Pantalla } from './Almanaque';
+export { default as Instrucciones } from './Instrucciones';
 export { default as Celda } from './CeldaAlmanaque';
 export { sinCambio } from './deshacer';
 export { paraHoy } from './paraHoy';

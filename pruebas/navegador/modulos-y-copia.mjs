@@ -1,7 +1,7 @@
 /* Conocer, descargar y quitar módulos, guardar una copia, traer datos y devolverse. */
 import { readFile } from 'node:fs/promises';
 import { comoAvocado, ejemplo, ejemploAlmanaque, ejemploAnimo, ejemploCasa, ejemploComida, ejemploCompleto, ejemploEstanteria, ejemploHabitos, ejemploHuecos, ejemploMercado, ejemploSalud } from '../ejemplo.mjs';
-import { ALIMENTOS, celda, cierto, correr, dice, guardado, guardarApp, HOY, igual, prueba, texto } from './ayuda.mjs';
+import { ALIMENTOS, celda, cierto, correr, dice, guardado, guardarApp, HOY, igual, prueba, saltarInstrucciones, texto } from './ayuda.mjs';
 
 /** Como lo guarda Mis Finanzas, y como lo guardaba esta app hasta la versión 0.6.0. */
 const datos = ejemplo(HOY);
@@ -36,6 +36,9 @@ prueba('la primera vez: Inicio muestra todos los módulos a lápiz, y cada uno s
   await aviso('Ya puedes abrir Finanzas');
   igual(await p.locator('.hoja .personaje.puesto').count(), 1);
   await tocar('Abrir');
+  // La primera vez, el módulo enseña cómo se usa.
+  await dice(p.locator('h1'), 'El marranito te cuenta');
+  await saltarInstrucciones(p);
   await dice(p.locator('h1'), 'Finanzas');
   await p.reload();
   await celda(p, 'finanzas').waitFor();

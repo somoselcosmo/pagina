@@ -8,7 +8,7 @@ import BarraAbajo from '../../piezas/BarraAbajo';
 import type { PropsPantalla } from '../ficha';
 import HojaCosto from '../HojaCosto';
 import Adentro from './Adentro';
-import { Contexto, type EnCasita, type HojaCasa, type VistaCasa } from './contexto';
+import { BARRA, Contexto, type EnCasita, type HojaCasa, type VistaCasa } from './contexto';
 import { laQueSigue } from './cuentas';
 import { casa } from './datos';
 import { sinCambio } from './deshacer';
@@ -29,7 +29,6 @@ const SECCIONES = [
   { id: 'casa', texto: 'Casa', icono: 'casa' },
   { id: 'nevera', texto: 'Nevera', icono: 'nevera' },
 ] as const;
-const BARRA = { claro: '#FDF5DF', oscuro: '#17120A' };
 /** Lo de arriba del cielo (estilos/casa.css). */
 const CIELO = { dia: '#A9DCF4', noche: '#10173A' };
 /** Lo que se ve el frente antes de abrirse. */

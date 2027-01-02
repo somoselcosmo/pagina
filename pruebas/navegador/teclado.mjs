@@ -551,21 +551,35 @@ async function casa(t, c) {
   }
 }
 
+/** Lo que se escribe en las instrucciones de cada módulo, y dónde se ve cómo queda. */
+const ENSENAN = [
+  ['Salud', 'Troté 20 minutos', '.rg-entendi', 'Trotar'],
+  ['Mercado', '2 leches y media libra de queso', '.ins-entendidas', 'Queso'],
+  ['Hábitos', 'Leer 20 minutos de noche', '.h-queda', 'Leer 20 minutos'],
+  ['Almanaque', 'Odontólogo el jueves a las 3', '.al-entendi', 'Odontólogo'],
+  ['Estantería', 'Cien años de soledad', '.ins-campo', ''],
+  ['Ánimo', 'Caminar por la tarde', '.ins-campo', '', 'Ahora no'],
+];
 /** Mientras se prueba cómo se escribe, se ve lo que entendió. */
 async function instrucciones(t, c) {
   const { p, tocar } = t;
   const { malas, campos, terminar } = await recorrer(t, c);
-  await tocar('Abrir Salud');
-  await campos('Las instrucciones de Salud');
-  const campo = p.locator('.ins-cuerpo textarea');
-  await campo.tap();
-  await abrirTeclado(p, c);
-  await campo.fill('Troté 20 minutos');
-  await p.locator('.rg-entendi', { hasText: 'Trotar' }).waitFor();
-  const [queda, hasta] = await p.evaluate(() => [document.querySelector('.rg-entendi').getBoundingClientRect().bottom, Math.min(window.visualViewport.height + window.visualViewport.offsetTop, document.querySelector('.ins-pie').getBoundingClientRect().top)]);
-  if (queda > hasta + 1) malas.push(`Las instrucciones: lo que entendió va hasta ${queda}, y se ve hasta ${hasta}`);
-  await cerrarTeclado(p, c);
-  terminar(1);
+  for (const [nombre, escribe, queda, dice, antes] of ENSENAN) {
+    await tocar(`Abrir ${nombre}`);
+    if (antes) await tocar(antes);
+    await campos(`Las instrucciones de ${nombre}`);
+    const campo = p.locator('.ins-cuerpo :is(textarea, input[type=text])');
+    await campo.tap();
+    await abrirTeclado(p, c);
+    await campo.fill(escribe);
+    await p.locator(queda, { hasText: dice }).waitFor();
+    await p.waitForTimeout(150);
+    const [va, hasta] = await p.evaluate((q) => [document.querySelector(q).getBoundingClientRect().bottom, Math.min(window.visualViewport.height + window.visualViewport.offsetTop, document.querySelector('.ins-pie').getBoundingClientRect().top)], queda);
+    if (va > hasta + 1) malas.push(`Las instrucciones de ${nombre}: lo que entendió va hasta ${va}, y se ve hasta ${hasta}`);
+    await cerrarTeclado(p, c);
+    for (let i = antes ? 2 : 1; i; i--) await p.goBack();
+  }
+  terminar(6);
 }
 
 async function salud(t, c) {
@@ -664,7 +678,7 @@ for (const c of CELULARES) {
   prueba(`Casa en ${c.nombre}`, { ...opciones, ...conCasa }, (t) => casa(t, c));
   prueba(`Almanaque en ${c.nombre}`, { ...opciones, ...conAlmanaque }, (t) => almanaque(t, c));
   prueba(`Estantería en ${c.nombre}`, { ...opciones, ...conEstanteria }, (t) => estanteria(t, c));
-  prueba(`Las instrucciones de Salud en ${c.nombre}`, { ...opciones, ajustes: { version: 1, nombre: '', modulos: ['salud'], desde: '', ultimaCopia: new Date().toISOString() } }, (t) => instrucciones(t, c));
+  prueba(`Las instrucciones en ${c.nombre}`, { ...opciones, ajustes: { version: 1, nombre: '', modulos: ['salud', 'mercado', 'habitos', 'almanaque', 'estanteria', 'animo'], instrucciones: [], desde: '', ultimaCopia: new Date().toISOString() } }, (t) => instrucciones(t, c));
   prueba(`Salud en ${c.nombre}`, { ...opciones, ...conSalud }, (t) => salud(t, c));
   prueba(`La cosecha en ${c.nombre}`, { ...opciones, ...enero(), cosecha: cosechaDe([], 'no'), ...enFecha(PRIMERO) }, (t) => cosecha(t, c));
 }

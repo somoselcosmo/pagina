@@ -8,7 +8,7 @@ import { useAviso, useGuardar } from '../../piezas/avisos';
 import BarraAbajo from '../../piezas/BarraAbajo';
 import type { PropsPantalla } from '../ficha';
 import { colorDeArriba } from './climas';
-import { Contexto, moverA, type Borrador, type EnAnimo, type HojaAnimo, type VistaAnimo } from './contexto';
+import { BARRA, Contexto, moverA, type Borrador, type EnAnimo, type HojaAnimo, type VistaAnimo } from './contexto';
 import { animo } from './datos';
 import { sinCambio } from './deshacer';
 import Diario from './Diario';
@@ -31,7 +31,6 @@ const SECCIONES = [
   { id: 'ruana', texto: 'Ruana', icono: 'ruana' },
   { id: 'paraguas', texto: 'Paraguas', icono: 'paraguas' },
 ] as const;
-const BARRA = { claro: '#E9F5F7', oscuro: '#0A171B' };
 /** Todas las hojas van sobre papel, como la de cada día */
 const BARRA_PAPEL = { claro: '#FFFFFF', oscuro: '#12282E' };
 /** De la principal hacia adentro: así se sabe por qué lado entra cada una. */

@@ -6,7 +6,7 @@ import { useColorDeBarra } from '../../base/tema';
 import { useHoy } from '../../base/useHoy';
 import { useGuardar } from '../../piezas/avisos';
 import DondeEsta, { type ParteDelModulo } from '../../piezas/DondeEsta';
-import Molde, { LoImportante, type PasoDeInstrucciones } from '../../piezas/Instrucciones';
+import Molde, { DATOS_AQUI, LoImportante, type PasoDeInstrucciones } from '../../piezas/Instrucciones';
 import type { NombreIcono } from '../../piezas/Icono';
 import type { PropsInstrucciones } from '../ficha';
 import { conMeta, conSueno } from './cambios';
@@ -121,7 +121,7 @@ function Noches({ meta, levanta, alCambiar }: { meta: number; levanta: number; a
 const IMPORTANTE: readonly (readonly [NombreIcono, string, string])[] = [
   ['alerta', 'Detente si algo no está bien', 'Dolor o presión en el pecho, mareo, o falta de aire que no se quita al descansar: detente y pide ayuda. En Colombia, llama al 123.'],
   ['salud', 'Esto no reemplaza al médico', 'Salud no dice qué tienes ni qué tomar. Si tu médico te pidió no hacer esfuerzo, eso va primero.'],
-  ['celular', 'Tus datos se quedan aquí', 'Están solo en este celular. Si lo pierdes, se pierden: saca una copia en Ajustes.'],
+  DATOS_AQUI,
 ];
 const PARTES: readonly ParteDelModulo[] = [
   { texto: 'Cómo voy', icono: 'carrera', para: 'Si estás en mejor forma que hace un mes, y cómo va tu semana.' },
@@ -164,7 +164,6 @@ export default function Instrucciones({ alTerminar, alSalir }: PropsInstruccione
       que: (
         <DondeEsta de="Salud" partes={PARTES}>
           <p className="ins-nota">Arriba a la derecha está Médico: tus citas, lo que tomas y tus datos para una emergencia.</p>
-          <p className="ins-nota">Para ver esto otra vez: Ajustes, Mis módulos, Salud.</p>
         </DondeEsta>
       ),
       boton: 'Entrar a Salud',

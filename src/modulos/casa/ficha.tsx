@@ -34,6 +34,7 @@ export const ficha: Ficha<DatosCasa, Descartados> = {
 
   codigo: () => import('./paquete-casa'),
   entrada: 'casa',
+  instrucciones: true,
 
   cajon: casa,
   leer: leerCasa,

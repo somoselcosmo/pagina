@@ -12,6 +12,8 @@ export interface PasoDeInstrucciones {
   titulo: string;
   dice: string;
   que: ReactNode;
+  /** Va fijo encima del botón: las teclas de la plata */
+  pie?: ReactNode;
   /** No se salta */
   importante?: true;
   /** Si el botón no dice «Siguiente» */
@@ -83,11 +85,13 @@ export default function Instrucciones({ pasos, alTerminar, alSalir }: Props) {
         <button type="button" className="boton-icono" onClick={n > 0 ? volver : alSalir} aria-label={n > 0 ? 'Paso anterior' : 'Volver'}>
           <Icono nombre="atras" />
         </button>
-        <div className="ins-pasos" role="progressbar" aria-label="Instrucciones" aria-valuemin={1} aria-valuemax={pasos.length} aria-valuenow={n + 1}>
-          {pasos.map((p, i) => (
-            <i key={p.id} className={i <= n ? 'ya' : ''} />
-          ))}
-        </div>
+        {pasos.length > 1 && (
+          <div className="ins-pasos" role="progressbar" aria-label="Instrucciones" aria-valuemin={1} aria-valuemax={pasos.length} aria-valuenow={n + 1}>
+            {pasos.map((p, i) => (
+              <i key={p.id} className={i <= n ? 'ya' : ''} />
+            ))}
+          </div>
+        )}
         {!paso.importante && n < pasos.length - 1 && (
           <button type="button" className="ins-saltar" onClick={saltar}>
             Saltar
@@ -102,6 +106,7 @@ export default function Instrucciones({ pasos, alTerminar, alSalir }: Props) {
         {paso.que}
       </main>
       <footer className={`ins-pie${hayMas ? ' hay-mas' : ''}`}>
+        {paso.pie}
         <button type="button" className="boton" onClick={seguir}>
           {faltaLeer ? 'Seguir leyendo' : salto !== undefined ? 'Entendido, entrar' : (paso.boton ?? 'Siguiente')}
         </button>
@@ -109,6 +114,9 @@ export default function Instrucciones({ pasos, alTerminar, alSalir }: Props) {
     </>
   );
 }
+
+/** Lo que vale para todos los módulos: nada sale del celular. */
+export const DATOS_AQUI = ['celular', 'Tus datos se quedan aquí', 'Están solo en este celular. Si lo pierdes, se pierden: saca una copia en Ajustes.'] as const;
 
 /** Las cosas que hay que leer, una debajo de la otra. La primera es la más importante: su dibujo va en rojo. */
 export const LoImportante = ({ cosas }: { cosas: readonly (readonly [icono: NombreIcono, titulo: string, dice: string])[] }) => (

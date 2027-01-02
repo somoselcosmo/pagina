@@ -35,6 +35,7 @@ export const ficha: Ficha<DatosAnimo, Descartados> = {
 
   codigo: () => import('./paquete-animo'),
   entrada: 'hoy',
+  instrucciones: true,
 
   cajon: animo,
   leer: leerAnimo,

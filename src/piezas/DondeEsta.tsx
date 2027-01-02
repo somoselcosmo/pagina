@@ -2,7 +2,7 @@
  * El último paso de las instrucciones de un módulo: su barra de abajo, para tocar cada parte y ver para qué es.
  * Los estilos están en src/estilos/instrucciones.css. Un dedo la va tocando solo, para que se entienda que se puede. Al primer toque de la persona, se va y no vuelve.
  */
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { sinMovimiento } from '../base/movimiento';
 import Icono, { type NombreIcono } from './Icono';
 
@@ -19,6 +19,8 @@ const SUAVE = 'cubic-bezier(0.3, 0.7, 0.2, 1)';
 const [EMPIEZA, LEE] = [1100, 3400];
 /** De dónde sale el dedo, desde lo que va a tocar. */
 const LEJOS = [34, 62];
+/** Lo que ocupa el dedo desde la punta hacia la derecha. */
+const A_LA_DERECHA = 32;
 
 export default function DondeEsta({ de, partes, children }: { de: string; partes: readonly ParteDelModulo[]; children?: ReactNode }) {
   const [cual, setCual] = useState(0);
@@ -36,7 +38,8 @@ export default function DondeEsta({ de, partes, children }: { de: string; partes
       const [yo, x] = [b.getBoundingClientRect(), b.querySelectorAll('button i')[i].getBoundingClientRect()];
       return [x.left + x.width / 2 - yo.left, x.top + x.height / 2 - yo.top + 5];
     };
-    const en = ([x, y]: number[], lejos = 0, escala = 1) => `translate(${x + LEJOS[0] * lejos}px, ${y + LEJOS[1] * lejos}px) scale(${escala})`;
+    // Llega de lado, sin salirse de la pantalla.
+    const en = ([x, y]: number[], lejos = 0, escala = 1) => `translate(${Math.min(x + LEJOS[0] * lejos, innerWidth - b.getBoundingClientRect().left - A_LA_DERECHA)}px, ${y + LEJOS[1] * lejos}px) scale(${escala})`;
     if (sinMovimiento()) {
       // Quieto, señalando la segunda: se entiende igual.
       const pon = () => Object.assign(d.style, { transform: en(punto(1)), opacity: '1' });
@@ -80,7 +83,7 @@ export default function DondeEsta({ de, partes, children }: { de: string; partes
           <p>{p.para}</p>
         </div>
       </div>
-      <div className="ins-barra" role="group" aria-label={`Las partes de ${de}`} ref={barra} onPointerDown={() => setSuyo(true)}>
+      <div className="ins-barra" role="group" aria-label={`Las partes de ${de}`} style={{ '--de': partes.length } as CSSProperties} ref={barra} onPointerDown={() => setSuyo(true)}>
         {partes.map((x, i) => (
           <button
             type="button"
@@ -109,6 +112,7 @@ export default function DondeEsta({ de, partes, children }: { de: string; partes
         )}
       </div>
       {children}
+      <p className="ins-nota">Para ver esto otra vez: Ajustes, Mis módulos, {de}.</p>
     </div>
   );
 }

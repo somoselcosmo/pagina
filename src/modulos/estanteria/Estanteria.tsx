@@ -6,7 +6,7 @@ import { useHoy } from '../../base/useHoy';
 import { useAviso, useGuardar } from '../../piezas/avisos';
 import BarraAbajo from '../../piezas/BarraAbajo';
 import type { PropsPantalla } from '../ficha';
-import { Contexto, type EnEstanteria, type HojaEst, type Llega, type VistaEst } from './contexto';
+import { Contexto, PAPEL, type EnEstanteria, type HojaEst, type Llega, type VistaEst } from './contexto';
 import { laDeAhora, SIN_FILTRO, type IdRato } from './cuentas';
 import { estanteria } from './datos';
 import { sinCambio } from './deshacer';
@@ -28,8 +28,6 @@ const SECCIONES = [
 ] as const;
 /** La pared (estilos/mueble.css). */
 const PARED = { claro: '#D9DFA0', oscuro: '#2A2E13' };
-/** Sin nada puesto, la estantería es un dibujo a lápiz sobre el papel (porFuera.css). */
-const PAPEL = { claro: '#F4F5E1', oscuro: '#12140A' };
 
 /** Lo que se dejó sin guardar y se pidió de vuelta desde afuera: espera a que se vuelva a entrar. */
 let pendiente: HojaEst | undefined;

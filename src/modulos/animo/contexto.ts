@@ -3,6 +3,9 @@ import { nuevoId } from '../../base/formato';
 import type { IdModulo } from '../catalogo';
 import type { DatosAnimo, Punto, Que } from './tipos';
 
+/** El fondo de Ánimo (porFuera.css), para la barra del celular. */
+export const BARRA = { claro: '#E9F5F7', oscuro: '#0A171B' };
+
 export type VistaAnimo = 'hoy' | 'diario' | 'ruana' | 'dormir' | 'mapa' | 'respirar';
 
 export type HojaAnimo =
