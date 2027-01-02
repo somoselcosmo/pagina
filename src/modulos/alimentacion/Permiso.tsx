@@ -18,5 +18,3 @@ export const TextoPermisoPeso = () => (
     para calcular mis metas y ver cómo cambia mi peso, y los puedo borrar cuando quiera.
   </>
 );
-
-export const FALTA_PERMISO = 'Sin marcar esta casilla no se puede guardar.';

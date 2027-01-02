@@ -1,0 +1,61 @@
+# Entrar con cuenta
+
+El 2 de enero de 2027 dije: «vamos a trabajar en la opción de ingresar con cuenta, usaremos supabase». Esto es el plan. **No hay nada programado.**
+Todo es propuesta de Claude, menos lo que está entre comillas.
+
+Marcas: ✅ leído en la página oficial el 2 de enero de 2027 · 🧮 conclusión de Claude · ❓ por decidir.
+
+## Para qué sirve
+
+- **No perder los datos** si se pierde el celular, o al pasar a otro.
+- Es la base para cobrar después ([03](03-cobros.md)).
+
+**No cambia lo de hoy:** la app se sigue usando sin cuenta y sin internet. La cuenta es opcional.
+
+## Cómo sería la primera versión
+
+1. En Ajustes, **«Guardar en mi cuenta»**. Escribo mi correo y me llega un código de seis cifras ✅. No hay contraseña.
+2. Otra pantalla pide **el permiso para la nube**. Es distinto del [permiso de salud](05-privacidad-y-seguridad.md), que solo vale para el celular.
+3. La app sube **la misma copia que ya hace hoy**, sola, cuando hay internet y algo cambió. Así se aprovecha lo que ya está probado 🧮.
+4. En un celular nuevo entro con el correo, y me pregunta si traigo mi copia.
+5. **Un celular a la vez.** Si entro en otro, avisa. Usar dos al mismo tiempo sin que se crucen es mucho más difícil: queda para después.
+6. Desde Ajustes: salir, borrar la copia de la nube o borrar la cuenta entera.
+
+## Lo que hay que decidir ❓
+
+| # | Qué | Lo que recomienda Claude |
+|---|---|---|
+| 71 | **¿Quién puede leer la copia?** Sin más, quien maneja el proyecto de Supabase, o sea yo, podría leer lo de mi hermana, también su diario | **Cifrarla en el celular** antes de subirla. Yo no podría leerla, ni Supabase. A cambio, hay que guardar un código de respaldo: si se pierde el celular **y** el código, la copia no se puede abrir |
+| 72 | **¿Cómo llegan los correos?** El correo de Supabase solo le escribe a la gente de mi equipo, y manda 2 por hora ✅ | Para probar yo solo, basta. Para mi hermana hay que conectar un servicio de correo. Funciona en el plan gratis ✅ |
+| 73 | **¿Plan gratis?** Son US$0, pero el proyecto se pausa con una semana de poco uso ✅, y no hay copias de respaldo para descargar ✅ | Sí, para empezar. Los datos siguen en el celular, así que una pausa no los borra 🧮. El de pago vale US$25 al mes ✅ |
+| 74 | **¿En qué país?** No se puede cambiar después ✅ | Estados Unidos, por lo que dice [la nota 05](05-privacidad-y-seguridad.md). São Paulo también existe ✅ |
+
+## Lo que me toca a mí
+
+Claude no crea cuentas a mi nombre ni pide claves por el chat.
+
+1. Crear la cuenta en supabase.com, con verificación en dos pasos.
+2. Crear un proyecto, en la región que diga la decisión 74. La contraseña de la base la guardo yo y **no se la paso a nadie**.
+3. Pasar dos datos que sí pueden estar a la vista: **la dirección del proyecto** y **la clave publicable** (*publishable key*).
+   **Nunca** la clave secreta (*secret* o *service_role*): esa abre los datos de todos.
+
+## Cuidados
+
+- **Cada persona solo lee lo suyo.** Se hace con las reglas por fila de Supabase ✅, y se prueba intentando leer lo de otra cuenta: tiene que fallar.
+- **Hoy la app no puede hablar con nadie** por una regla propia (`public/_headers`). Solo se abriría para ese proyecto.
+- **El texto del permiso de salud dice que nada sale del celular.** Al llegar la cuenta hay que cambiarlo y subir `TEXTO_PERMISO`, para preguntar otra vez.
+- **La dirección de la app:** si después se pasa a un dominio propio, hay que entrar de nuevo. Con la cuenta, los datos llegan solos 🧮.
+
+## En qué orden
+
+1. Cerrar las decisiones de arriba.
+2. Un boceto de las pantallas: entrar, el código, el respaldo y el celular nuevo.
+3. Yo creo el proyecto y paso los dos datos.
+4. Programarlo, primero solo para mí.
+5. Conectar el correo, y que lo use mi hermana.
+
+## Fuentes
+
+Supabase: [precios](https://supabase.com/pricing) · [códigos por correo](https://supabase.com/docs/guides/auth/auth-email-passwordless) ·
+[envío de correos](https://supabase.com/docs/guides/auth/auth-smtp) · [regiones](https://supabase.com/docs/guides/platform/regions) ·
+[reglas por fila](https://supabase.com/docs/guides/database/postgres/row-level-security) · [antes de usarlo en serio](https://supabase.com/docs/guides/platform/going-into-prod)

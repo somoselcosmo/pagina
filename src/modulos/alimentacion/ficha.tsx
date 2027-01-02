@@ -1,3 +1,4 @@
+import { sinPeso } from './cuentas';
 import { mayuscula } from '../../base/fechas';
 import { cuantos, enLista } from '../../base/formato';
 import Aguacate from '../dibujos/Aguacate';
@@ -6,7 +7,7 @@ import { cocinaVacia } from './cocina/leer';
 import { comparte } from './comparte';
 import { alimentacion } from './datos';
 import { juntar, type Junta } from './juntar';
-import { estaVacio, leerAlimentacion, type Descartados } from './leer';
+import { estaVacio, leerAlimentacion, type Descartados, tienePeso } from './leer';
 import { filasTotales, loDanado, loNuevo, loQueHay } from './paraTraer';
 import './porFuera.css';
 import { vigilarPlan } from './plan';
@@ -38,6 +39,7 @@ export const ficha: Ficha<DatosAlimentacion, Descartados> = {
 
   codigo: () => import('./paquete-alimentacion'),
   entrada: 'avocado',
+  sensible: true,
   // Dicen para quién no es: se leen antes de dar los datos del cuerpo, aunque ya se haya usado Cocina.
   instrucciones: (d) => !d.cuerpo,
   aparte: true,
@@ -48,6 +50,15 @@ export const ficha: Ficha<DatosAlimentacion, Descartados> = {
   // Solo con el permiso ya hay algo que borrar.
   sinNada: (d) => estaVacio(d) && !d.permiso,
   conNombre: true,
+  borraParte: {
+    boton: 'Borrar solo el peso',
+    titulo: 'Borrar tu peso',
+    dice: 'Se borran tu peso, tu estatura, tu sexo y tu fecha de nacimiento. Tu diario se queda, y tus metas quedan con el mismo número.',
+    listo: 'Peso borrado',
+    hay: tienePeso,
+    hacer: sinPeso,
+  },
+  sinPermiso: (d) => ({ ...leerAlimentacion(undefined).datos, cocina: d.cocina }),
 
   comparte,
   panal: {

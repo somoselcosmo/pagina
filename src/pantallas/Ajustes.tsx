@@ -2,10 +2,11 @@ import { Fragment, useState } from 'react';
 import { ajustes } from '../base/ajustes';
 import { puedeCompartir } from '../base/archivos';
 import { useCajon } from '../base/cajon';
-import { antes, devolver, enLaFoto, useDatosDeAqui } from '../base/copia';
+import { antes, devolver, enLaFoto, quitarPermiso, useDatosDeAqui } from '../base/copia';
 import { momento } from '../base/fechas';
 import { enLista } from '../base/formato';
 import { instalar, useInstalar } from '../base/instalar';
+import { conPermisoDe, pedirPermiso } from '../base/permiso';
 import { reiniciar } from '../base/reiniciar';
 import { cambiarTema, useTema, type Tema } from '../base/tema';
 import { useHoy } from '../base/useHoy';
@@ -19,6 +20,7 @@ import Icono, { type NombreIcono } from '../piezas/Icono';
 import Seccion from '../piezas/Seccion';
 import { useCopia } from '../piezas/useCopia';
 import ComoFunciona from './ComoFunciona';
+import { SENSIBLES } from './Permiso';
 
 const TEMAS: readonly { valor: Tema; texto: string; icono: NombreIcono }[] = [
   { valor: 'sistema', texto: 'Automático', icono: 'celular' },
@@ -27,6 +29,7 @@ const TEMAS: readonly { valor: Tema; texto: string; icono: NombreIcono }[] = [
 ];
 
 const NADA = 'Nada anotado';
+const deSalud = enLista(SENSIBLES.map((m) => m.nombre));
 
 interface Props {
   alTraer: () => void;
@@ -46,6 +49,7 @@ export default function Ajustes({ alTraer, alAbrir, alVerInstrucciones }: Props)
   const guardar = useGuardar();
   const [devolviendo, setDevolviendo] = useState(false);
   const [reiniciando, setReiniciando] = useState(false);
+  const [quitando, setQuitando] = useState(false);
   const [viendo, setViendo] = useState<IdModulo | null>(null);
   const conDatos = MODULOS.filter((m) => !sinNada(m, aqui[m.id])).map((m) => m.nombre);
   /** Los descargados, como van en Inicio, y después los que se quitaron o se apagaron y todavía guardan algo. */
@@ -103,6 +107,29 @@ export default function Ajustes({ alTraer, alAbrir, alVerInstrucciones }: Props)
           </Seccion>
         )}
 
+        {a.permiso && (
+          <Seccion titulo="Tus datos de salud">
+            {conPermisoDe(a) ? (
+              <>
+                <p className="permiso-dado">
+                  <Icono nombre="listo" tamano={20} grosor={2.8} /> Diste permiso: {momento(a.permiso.fecha, hoy)}
+                </p>
+                <p className="suave">Vale para {deSalud}, y solo en este celular.</p>
+                <button type="button" className="boton boton-suave" onClick={() => setQuitando(true)}>
+                  Quitar el permiso
+                </button>
+              </>
+            ) : (
+              <>
+                <p>No has dado permiso. {deSalud} están cerrados, y no se anota nada en ellos.</p>
+                <button type="button" className="boton boton-suave" onClick={() => void pedirPermiso()}>
+                  Ver qué se pide
+                </button>
+              </>
+            )}
+          </Seccion>
+        )}
+
         <Seccion titulo="Apariencia">
           <div className="temas" role="radiogroup" aria-label="Apariencia">
             {TEMAS.map((t) => (
@@ -152,6 +179,25 @@ export default function Ajustes({ alTraer, alAbrir, alVerInstrucciones }: Props)
               Guardar una copia antes
             </button>
           )}
+        </Confirmar>
+      )}
+      {quitando && (
+        <Confirmar
+          titulo="¿Quitar el permiso?"
+          accion="Quitarlo y borrar esos datos"
+          peligro
+          alCerrar={() => setQuitando(false)}
+          alAceptar={async () => {
+            if (await guardar(quitarPermiso, { texto: 'Permiso quitado, y esos datos borrados' })) setQuitando(false);
+          }}
+        >
+          <p>Se borra de este celular lo que anotaste en {deSalud}. Tus recetas y el menú se quedan, y lo de los otros módulos no se toca.</p>
+          <p>
+            <b>No se puede deshacer.</b> Solo vuelve si tienes una copia.
+          </p>
+          <button type="button" className="boton boton-suave" onClick={() => copiar()}>
+            Guardar una copia antes
+          </button>
         </Confirmar>
       )}
       {devolviendo && foto && (

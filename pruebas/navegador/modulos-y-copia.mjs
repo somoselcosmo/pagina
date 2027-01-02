@@ -1,7 +1,7 @@
 /* Conocer, descargar y quitar módulos, guardar una copia, traer datos y devolverse. */
 import { readFile } from 'node:fs/promises';
 import { comoAvocado, ejemplo, ejemploAlmanaque, ejemploAnimo, ejemploCasa, ejemploComida, ejemploCompleto, ejemploEstanteria, ejemploHabitos, ejemploHuecos, ejemploMercado, ejemploSalud } from '../ejemplo.mjs';
-import { ALIMENTOS, celda, cierto, correr, dice, guardado, guardarApp, HOY, igual, prueba, saltarInstrucciones, texto } from './ayuda.mjs';
+import { ALIMENTOS, celda, cierto, correr, darPermiso, dice, guardado, guardarApp, HOY, igual, prueba, saltarInstrucciones, texto } from './ayuda.mjs';
 
 /** Como lo guarda Mis Finanzas, y como lo guardaba esta app hasta la versión 0.6.0. */
 const datos = ejemplo(HOY);
@@ -497,7 +497,7 @@ prueba('un archivo con partes dañadas dice cuántas se quedan por fuera', {}, a
   igual((await guardado(p, 'finanzas')).movimientos.length, datos.movimientos.length);
 });
 
-prueba('traer Avocado: pide permiso, trae todo y lleva al diario, que saluda por el nombre', {}, async ({ p, tocar }) => {
+prueba('traer Avocado: pide permiso, trae todo y lleva al diario, que saluda por el nombre', { sinPermiso: true }, async ({ p, tocar }) => {
   await tocar('Ajustes');
   await tocar('Escoger un archivo');
   await p.getByRole('radio', { name: 'Avocado' }).locator('xpath=following-sibling::span').tap();
@@ -510,11 +510,14 @@ prueba('traer Avocado: pide permiso, trae todo y lleva al diario, que saluda por
   );
   // Sin aceptar no se guarda nada, y se dice por qué.
   await tocar('Traer estos datos');
-  await p.getByText('Sin marcar esta casilla no se puede guardar.').waitFor();
+  await p.locator('.permiso').waitFor();
+  await tocar('Ahora no');
+  await tocar('Seguir sin permiso');
+  await p.getByText('Sin tu permiso no se pueden guardar aquí').waitFor();
   igual(await guardado(p, 'alimentacion'), undefined);
-  await p.locator('.casilla').first().tap();
-  await p.locator('.casilla').last().tap();
+  await p.locator('.casilla').tap();
   await tocar('Traer estos datos');
+  await darPermiso(p);
   await p.getByText('Tus datos ya están aquí').waitFor();
   const quedo = await guardado(p, 'alimentacion');
   igual(quedo.registros, comida.registros);
@@ -530,7 +533,6 @@ prueba('traer Avocado sin dar el permiso del peso deja por fuera el cuerpo y con
   await tocar('Escoger un archivo');
   await escogerArchivo(p, tocar, 'Escoger el archivo', JSON.stringify(comoAvocado(comida, `${HOY}T12:00:00.000Z`)), 'avocado-copia.json');
   const meta = (await texto(p.locator('.comparar div', { hasText: 'Meta de calorías' }))).match(/[\d.]+/)[0];
-  await p.locator('.casilla').first().tap();
   await tocar('Traer estos datos');
   await p.getByText('Tus datos ya están aquí').waitFor();
   const quedo = await guardado(p, 'alimentacion');

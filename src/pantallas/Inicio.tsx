@@ -8,6 +8,7 @@ import { instalar, useInstalar } from '../base/instalar';
 import { useCapa } from '../base/useCapa';
 import { useHoy } from '../base/useHoy';
 import { pendiente } from '../base/version';
+import { permitidos } from '../base/permiso';
 import { modulo, type IdModulo } from '../modulos/catalogo';
 import type { Puerta } from '../modulos/ficha';
 import AvisoCosecha from '../cosecha/AvisoCosecha';
@@ -32,7 +33,8 @@ interface Props {
 }
 
 export default function Inicio({ alAbrir, alAnotar, alTraer, alPanal, alCosecha }: Props) {
-  const { modulos } = useCajon(ajustes);
+  const a = useCajon(ajustes);
+  const { modulos } = a;
   const hoy = useHoy();
   const vacio = modulos.length === 0;
   const paquetes = usePaquetes(modulos);
@@ -69,7 +71,7 @@ export default function Inicio({ alAbrir, alAnotar, alTraer, alPanal, alCosecha 
             <p>Toca un módulo para ver cómo funciona. Descargas solo los que vayas a usar.</p>
           </section>
         ) : (
-          <LoDeHoy hoy={hoy} modulos={modulos} quieto={ordenando} alAbrir={alAbrir} alAnotar={alAnotar} />
+          <LoDeHoy hoy={hoy} modulos={permitidos(a, modulos)} quieto={ordenando} alAbrir={alAbrir} alAnotar={alAnotar} />
         )}
         <Panal hoy={hoy} ordenando={ordenando} alOrdenar={() => setOrdenando(true)} alAbrir={entrar} alConocer={setConoce} />
         {ordenando ? (

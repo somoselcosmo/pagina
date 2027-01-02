@@ -25,6 +25,10 @@ la [bitácora](bitacora.md).
 | ~~51~~ | ~~¿El diario lleva clave?~~ ([30](30-el-diario.md#por-decidir)) | **Decidido:** sin clave. Solo taparía la pantalla |
 | ~~49~~ | ~~¿Qué módulo sigue después de Salud?~~ ([30](30-el-diario.md)) | **Decidido:** ninguno por ahora. Sigue un diario dentro de Ánimo. La vaca no va: la menciono yo si algún día la considero |
 | 32 | ¿Dónde va Carro y moto? ([22](22-la-casa.md#para-después)) | La idea era un garaje dentro de La casa, pero La casa se apagó y va a ser otra cosa. Espera a que se sepa qué va a ser |
+| 71 | ¿Quién puede leer la copia de la nube? ([45](45-entrar-con-cuenta.md)) | Solo la persona: se cifra en el celular, y cada una guarda un código de respaldo |
+| 72 | ¿Con qué se mandan los códigos al correo? ([45](45-entrar-con-cuenta.md)) | Para probar yo, con el de Supabase. Para otra persona, un servicio de correo aparte |
+| 73 | ¿Empezamos con el plan gratis de Supabase? ([45](45-entrar-con-cuenta.md)) | Sí |
+| 74 | ¿En qué país queda el servidor? No se cambia después ([45](45-entrar-con-cuenta.md)) | Estados Unidos |
 | 23 | ¿Conectamos la app con Google Drive? ([15](15-proteger-mis-datos.md)) | Todavía no. El aviso ya sale cada semana y manda la copia a Drive. Conectarla, si escoger Drive cada vez me cansa. El 1 de enero de 2027 dije que el tema de los datos en la nube queda para después, cuando le pueda prestar toda la atención |
 | ~~24~~ | ~~¿Cuál es el próximo módulo?~~ ([18](18-mercado.md)) | **Decidido:** la lista de mercado. Quedó en la versión 0.11.0 |
 | ~~25~~ | ~~¿Mercado se programa como está en el boceto?~~ ([18](18-mercado.md)) | **Decidido:** sí. Después de verlo dije «pásalo a main», sin pedir cambios |

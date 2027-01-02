@@ -1444,9 +1444,7 @@ async function primeraVez(t, letra, suyo) {
   await tocar('Escoger un archivo');
   await escogerCopia(p, suyo);
   await mirar('Lo que trae Avocado');
-  await tocar('Traer estos datos');
-  await mirar('Lo que trae Avocado, sin el permiso');
-  for (const cual of ['first', 'last']) await p.locator('.casilla')[cual]().tap();
+  await p.locator('.casilla').tap();
   await tocar('Traer estos datos');
   await p.getByText('Tus datos ya están aquí').waitFor();
   await mirar('Avocado traído');

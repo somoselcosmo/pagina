@@ -8,6 +8,7 @@ import Personaje from '../modulos/dibujos/Personaje';
 import { agregarModulo, useAgregando } from '../modulos/paquetes';
 import { useGuardar } from '../piezas/avisos';
 import BorrarDatos from '../piezas/BorrarDatos';
+import Confirmar from '../piezas/Confirmar';
 import Hoja from '../piezas/Hoja';
 import Icono from '../piezas/Icono';
 
@@ -26,12 +27,14 @@ interface Props {
 export default function ComoFunciona({ de, alAbrir, alVerInstrucciones, alCerrar }: Props) {
   const m = modulo(de);
   const puesto = useCajon(ajustes).modulos.includes(de);
-  const conDatos = !sinNada(m, useCajon(m.cajon));
+  const datos = useCajon(m.cajon);
+  const conDatos = !sinNada(m, datos);
   const bajando = useAgregando();
   const internet = useInternet();
   const guardar = useGuardar();
   const guardarNuevo = useGuardar(); // bajar un módulo puede demorarse, y mientras tanto lo demás sigue sirviendo
   const [borrando, setBorrando] = useState(false);
+  const [soloParte, setSoloParte] = useState(false);
 
   const aqui = useRef(true); // si la persona cierra la hoja, la app no se recarga sola
 
@@ -118,6 +121,11 @@ export default function ComoFunciona({ de, alAbrir, alVerInstrucciones, alCerrar
               Quitar este módulo
             </button>
           )}
+          {m.borraParte?.hay(datos) && (
+            <button type="button" className="boton boton-suave" onClick={() => setSoloParte(true)}>
+              {m.borraParte.boton}
+            </button>
+          )}
           {conDatos && (
             <button type="button" className="boton boton-suave texto-peligro" onClick={() => setBorrando(true)}>
               Borrar sus datos
@@ -125,6 +133,20 @@ export default function ComoFunciona({ de, alAbrir, alVerInstrucciones, alCerrar
           )}
           <p className="ayuda">{puesto ? 'Quitarlo libera espacio y no borra tus datos: si lo descargas otra vez, siguen ahí.' : m.estado === 'apagado' ? 'Lo que anotaste sigue guardado, y va en tus copias.' : 'Tus datos siguen guardados: al descargarlo, los encuentras como estaban.'}</p>
         </div>
+      )}
+      {soloParte && m.borraParte && (
+        <Confirmar
+          titulo={m.borraParte.titulo}
+          accion={m.borraParte.boton}
+          peligro
+          alCerrar={() => setSoloParte(false)}
+          alAceptar={async () => {
+            const eran = m.cajon.valor();
+            if (await guardar(() => m.cajon.cambiar(m.borraParte!.hacer), { texto: m.borraParte!.listo, deshacer: () => m.cajon.cambiar(() => eran) })) setSoloParte(false);
+          }}
+        >
+          <p>{m.borraParte.dice}</p>
+        </Confirmar>
       )}
       {borrando && <BorrarDatos de={de} alCerrar={() => setBorrando(false)} />}
     </Hoja>

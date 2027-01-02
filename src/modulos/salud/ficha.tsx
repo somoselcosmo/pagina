@@ -39,6 +39,7 @@ export const ficha: Ficha<DatosSalud, Descartados> = {
 
   codigo: () => import('./paquete-salud'),
   entrada: 'voy',
+  sensible: true,
   instrucciones: true,
 
   cajon: salud,

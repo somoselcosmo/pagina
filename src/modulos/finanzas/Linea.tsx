@@ -114,7 +114,7 @@ export default function Linea() {
                 value={dia}
                 aria-label="Día del mes"
                 aria-valuetext={`${fechaCorta(`${mes}-${String(dia).padStart(2, '0')}`, hoy)}: ${p.plata(va[dia - 1])}${hayAntes ? `; en ${mesEnFrase(antes, hoy)}, ${p.plata(delAnterior(dia))}` : ''}`}
-                style={{ left: x(1) - 12, width: x(fin) - x(1) + 24 }}
+                style={{ left: x(1) - 12, width: Math.max(44, x(fin) - x(1) + 24) }}
                 onChange={(e) => setTocado({ mes, dia: Number(e.target.value) })}
               />
             )}

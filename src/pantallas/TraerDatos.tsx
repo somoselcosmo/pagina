@@ -7,9 +7,10 @@ import { cuantos, enLista } from '../base/formato';
 import { useGiro } from '../base/movimiento';
 import { escogiendo, MAX_ARCHIVO, tomarRecibido } from '../base/recibido';
 import { useHoy } from '../base/useHoy';
-import { AvisoSalud, FALTA_PERMISO, TextoPermisoPeso } from '../modulos/alimentacion/Permiso';
+import { AvisoSalud, TextoPermisoPeso } from '../modulos/alimentacion/Permiso';
 import { seUsa, type IdModulo, type Modulo } from '../modulos/catalogo';
-import { useGuardar } from '../piezas/avisos';
+import { esSensible, pedirPermiso } from '../base/permiso';
+import { useAviso, useGuardar } from '../piezas/avisos';
 import Casilla from '../piezas/Casilla';
 import Comparar from '../piezas/Comparar';
 import Escoger from '../piezas/Escoger';
@@ -64,12 +65,11 @@ export default function TraerDatos({ fuente: inicial, como, alVolver, alVer }: P
   const [fuente, setFuente] = useState(inicial);
   const [leido, setLeido] = useState<Leido | null>(null);
   const [modo, setModo] = useState<Modo>('juntar');
-  const [acepta, setAcepta] = useState({ comida: false, peso: false });
-  const [sinPermiso, setSinPermiso] = useState('');
+  const [peso, setPeso] = useState(false);
+  const avisar = useAviso();
   const [error, setError] = useState('');
   const [hecho, setHecho] = useState(false);
   const archivo = useRef<HTMLInputElement>(null);
-  const casilla = useRef<HTMLInputElement>(null);
   const contenido = useRef<HTMLElement>(null);
   const paso = hecho ? '3-hecho' : leido ? '2-revisar' : '1-escoger';
   const giro = useGiro(paso);
@@ -84,8 +84,7 @@ export default function TraerDatos({ fuente: inicial, como, alVolver, alVer }: P
       setLeido(l);
       setFuente(l.de);
       setModo('juntar');
-      setAcepta({ comida: false, peso: false });
-      setSinPermiso('');
+      setPeso(false);
     } catch (e) {
       setLeido(null);
       setError(e instanceof ArchivoNoSirve ? e.message : 'No se pudo leer el archivo. Escógelo otra vez.');
@@ -122,7 +121,7 @@ export default function TraerDatos({ fuente: inicial, como, alVolver, alVer }: P
   }, []);
 
   const falta = leido && !hecho ? faltaPermiso(aqui.alimentacion, leido) : { comida: false, peso: false };
-  const conPeso = !falta.peso || acepta.peso;
+  const conPeso = !falta.peso || peso;
   /** El archivo como quedaría guardado: sin el peso, si no se dio ese permiso. */
   const listo = useMemo(() => leido && conPermiso(leido, conPeso, new Date().toISOString()), [leido, conPeso]);
   // Los datos de cada módulo son los mismos mientras no cambien: con años de datos, el plan no se saca en cada toque.
@@ -136,12 +135,15 @@ export default function TraerDatos({ fuente: inicial, como, alVolver, alVer }: P
 
   const traerlo = async () => {
     if (!listo || !plan) return;
-    if (falta.comida && !acepta.comida) {
-      setSinPermiso(FALTA_PERMISO);
-      casilla.current?.focus();
-      return;
+    let va = listo;
+    if (trae.some((m) => m.sensible) && !(await pedirPermiso())) {
+      // Lo que no es de salud sí se puede traer.
+      const quedan = trae.filter((m) => !m.sensible);
+      if (!quedan.length) return avisar({ texto: 'Sin tu permiso no se pueden guardar aquí', error: true });
+      va = { ...listo, modulos: listo.modulos.filter((id) => !esSensible(id)), ...Object.fromEntries(trae.filter((m) => m.sensible).map((m) => [m.id, null])) } as Leido;
+      setLeido(va);
     }
-    if (await guardar(() => traer(listo, plan.deUna ? 'reemplazar' : modo))) setHecho(true);
+    if (await guardar(() => traer(va, plan.deUna ? 'reemplazar' : modo))) setHecho(true);
   };
 
   return (
@@ -209,32 +211,13 @@ export default function TraerDatos({ fuente: inicial, como, alVolver, alVer }: P
               ) : (
                 <>
                   {falta.comida && <AvisoSalud />}
-                  {(falta.comida || falta.peso) && (
+                  {falta.peso && (
                     <section className="tarjeta">
-                      <h2>Son datos de salud</h2>
-                      <p>Para guardarlos aquí hace falta tu permiso. No es obligatorio darlo, y los puedes borrar cuando quieras.</p>
-                      {falta.comida && (
-                        <Casilla
-                          campo={casilla}
-                          marcada={acepta.comida}
-                          alCambiar={(comida) => {
-                            setAcepta({ ...acepta, comida });
-                            setSinPermiso('');
-                          }}
-                          error={sinPermiso}
-                        >
-                          Acepto que la app guarde en este celular lo que como, el agua y los suplementos, para mostrarme mi diario y hacer mis cuentas. Soy mayor de 18
-                          años.
-                        </Casilla>
-                      )}
-                      {falta.peso && (
-                        <>
-                          <Casilla marcada={acepta.peso} alCambiar={(peso) => setAcepta({ ...acepta, peso })}>
-                            <TextoPermisoPeso />
-                          </Casilla>
-                          <p className="ayuda">Si no marcas la del peso, esos datos no se traen y tu meta queda con el mismo número.</p>
-                        </>
-                      )}
+                      <h2>¿También tu peso?</h2>
+                      <Casilla marcada={peso} alCambiar={setPeso}>
+                        <TextoPermisoPeso />
+                      </Casilla>
+                      <p className="ayuda">Si no la marcas, esos datos no se traen y tu meta queda con el mismo número.</p>
                     </section>
                   )}
                   {!plan.deUna && <ComoTraerlo plan={plan} modo={modo} alCambiar={setModo} />}

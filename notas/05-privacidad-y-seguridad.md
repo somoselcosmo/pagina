@@ -72,15 +72,18 @@ Todo eso ya se programó una vez: está en la versión 0.4.0.
 
 Los textos los escribió Claude: **los revisa el abogado antes de la etapa 3**.
 
-### El boceto del permiso ❓
+### El permiso para los datos de salud
 
-Está en `bocetos/permiso/`, sin conectar a la app. Lo pedí el 2 de enero de 2027, porque la va a usar otra persona. Falta que diga si me gusta. Propuesta de Claude:
+Vi el boceto el 2 de enero de 2027 y dije «Dale, prográmalo». Está en la rama, después de la 0.37.1. El boceto se borró del repositorio.
 
-- **Una sola pantalla para toda la app,** la primera vez que se abra Salud, Alimentación, Ánimo o Hábitos. Alimentación no se toca por dentro: sigue siendo Avocado.
+- **Una sola pantalla para toda la app,** la primera vez que se abre Salud, Alimentación, Ánimo o Hábitos. Alimentación no se tocó por dentro.
 - **Dos casillas que marca la persona:** que tiene 18 años o más, y que acepta que se guarden sus datos de salud.
-- **«Ahora no»** deja usar Finanzas, Mercado, Almanaque y Estantería.
+- **«Ahora no»** deja usar Finanzas, Mercado, Almanaque y Estantería. Sin permiso tampoco se marca nada en Inicio, ni se reparte en Mensajería, ni se trae de una copia.
+- **A quien ya tenía algo anotado** se le pregunta una vez al abrir la app. Sus datos no se tocan.
 - **En Ajustes** se ve cuándo se dio, y se quita. Quitarlo borra esos datos, menos las recetas y el menú.
-- **Por decidir:** la ley no deja condicionar la app a dar datos sensibles. Aquí se puede usar sin ellos, pero no esos cuatro módulos. Lo revisa el abogado antes de vender.
+- **Borrar solo el peso:** en Ajustes, Mis módulos, Alimentación.
+- **Si cambia el texto,** se pregunta otra vez: cada respuesta guarda cuál texto se leyó (`src/base/permiso.ts`).
+- **Para el abogado ❓:** la ley no deja condicionar la app a dar datos sensibles. Aquí se puede usar sin ellos, pero no esos cuatro módulos.
 
 ### Borrador del permiso para la nube (lo revisa el abogado)
 

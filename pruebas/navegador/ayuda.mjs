@@ -110,6 +110,14 @@ export async function alimentacionAbierta(p) {
 export const abierta = (p) => p.locator('#raiz .app').waitFor({ state: 'attached' });
 
 const TODOS = ['alimentacion', 'finanzas', 'mercado', 'habitos', 'animo', 'casa', 'almanaque', 'estanteria', 'salud'];
+/** El permiso para los datos de salud se da solo en todas sus páginas, a no ser que la prueba sea de eso. */
+const daPermiso = (contexto) => contexto.on('page', (p) => void p.addLocatorHandler(p.locator('.permiso'), () => darPermiso(p)));
+/** Marca las dos casillas del permiso y sigue. */
+export async function darPermiso(p) {
+  for (const c of await p.locator('.permiso input').all()) await c.check();
+  await p.getByRole('button', { name: 'Dar permiso y seguir' }).tap();
+  await p.locator('.permiso').waitFor({ state: 'detached' });
+}
 /** La primera vez que se abre un módulo enseña cómo se usa: se salta, pasando por lo importante si lo hay, y se entra. */
 export async function saltarInstrucciones(p) {
   const [saltar, cuerpo, abajo] = ['.ins-saltar', '.ins-cuerpo', '.ins-pie > .boton'].map((x) => p.locator(x));
@@ -130,7 +138,7 @@ export async function sembrar(p, { finanzas, alimentacion, mercado, habitos, ani
   // Quien ya puso sus datos en Alimentación también puso su nombre.
   const nombre = alimentacion?.cuerpo ? 'Lucía' : '';
   // Las instrucciones de la primera vez ya se vieron, a no ser que la prueba diga cuáles.
-  const puestos = { instrucciones: TODOS, ...(ajustes ?? { version: 1, nombre, modulos, desde: ahora, ultimaCopia: ahora }) };
+  const puestos = { instrucciones: TODOS, permiso: { dado: true, fecha: ahora, texto: 1 }, ...(ajustes ?? { version: 1, nombre, modulos, desde: ahora, ultimaCopia: ahora }) };
   await p.evaluate(
     async (cajones) => {
       const base = await new Promise((bien, mal) => {
@@ -303,6 +311,13 @@ export async function guardarApp(p, limiteMs = 8000) {
 export async function correr({ carpeta = process.env.CARPETA ?? 'dist', aLaVez = 4 } = {}) {
   const { url, cerrar } = await servir(carpeta);
   const navegador = await chromium.launch();
+  // Los otros celulares que abra una prueba, igual.
+  const nuevo = navegador.newContext.bind(navegador);
+  navegador.newContext = async (...a) => {
+    const c = await nuevo(...a);
+    daPermiso(c);
+    return c;
+  };
   const soloEsta = process.argv[2];
   const pedidas = pruebas.filter((x) => !soloEsta || x.nombre.includes(soloEsta));
   const cola = pedidas.filter((x) => !x.opciones.de || !apagado(x.opciones.de));
@@ -312,7 +327,7 @@ export async function correr({ carpeta = process.env.CARPETA ?? 'dist', aLaVez =
   const trabajar = async () => {
     for (let x = cola.shift(); x; x = cola.shift()) {
       const o = { ancho: 390, alto: 844, tema: 'light', ruta: '/', ...x.opciones };
-      const contexto = await navegador.newContext({
+      const contexto = await nuevo({
         viewport: { width: o.ancho, height: o.alto },
         colorScheme: o.tema,
         locale: 'es-CO',
@@ -324,6 +339,7 @@ export async function correr({ carpeta = process.env.CARPETA ?? 'dist', aLaVez =
         reducedMotion: o.quieto ? 'reduce' : 'no-preference',
         ...(o.agente && { userAgent: o.agente }),
       });
+      if (!o.sinPermiso) daPermiso(contexto);
       const p = await contexto.newPage();
       p.setDefaultTimeout(5000);
       const errores = [];

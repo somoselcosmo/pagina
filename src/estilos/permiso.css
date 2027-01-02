@@ -1,0 +1,99 @@
+/* El permiso para los datos de salud (src/pantallas/Permiso.tsx). El molde es el de las instrucciones. */
+.permiso {
+  position: fixed;
+  z-index: 20;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  padding-top: var(--seguro-arriba);
+  background: var(--fondo);
+  animation: subir 0.3s var(--suave);
+}
+
+.permiso > :is(.ins-cuerpo, .ins-pie) {
+  width: 100%;
+  max-width: 560px;
+  margin-inline: auto;
+}
+
+.permiso .ins-cuerpo {
+  padding-top: 26px;
+  animation: none;
+}
+
+.permiso-modulos {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 4px;
+  margin: 0 0 18px;
+  padding: 0;
+  list-style: none;
+  text-align: center;
+  font-size: 0.75rem;
+  font-weight: 680;
+}
+
+.permiso-modulos li {
+  min-width: 0;
+  background: none;
+  color: var(--texto);
+}
+
+.permiso-modulos .personaje {
+  width: min(100%, 56px);
+  height: 56px;
+  margin: 0 auto 6px;
+}
+
+/* Aquí no hay peligro: el primero va como los demás. */
+.permiso .ins-importante li {
+  padding-block: 14px;
+  font-size: 1rem;
+}
+
+.permiso .ins-importante li:first-child {
+  border-top: 1px solid var(--linea-fuerte);
+}
+
+.permiso .ins-importante li:first-child svg {
+  color: var(--texto);
+}
+
+.permiso .ins-importante strong {
+  font-size: 1.0625rem;
+}
+
+.permiso-casillas {
+  display: grid;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.permiso-casillas .casilla {
+  align-items: center;
+  padding: 14px;
+  border-radius: 18px;
+  background: var(--panel);
+  font-weight: 620;
+  line-height: 1.35;
+}
+
+.permiso .ins-pie > .enlace {
+  display: block;
+  min-height: 44px;
+  margin: 4px auto -8px;
+}
+
+.permiso-dado {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--bien);
+  font-weight: 700;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .permiso {
+    animation: none;
+  }
+}

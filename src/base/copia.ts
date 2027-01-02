@@ -1,12 +1,13 @@
 import { ajustes, leerAjustes, leerNombre, ponerModulo, type Ajustes } from './ajustes';
 import { cambiarVarios, crearCajon, DatosMasNuevos, useCajon } from './cajon';
 import { objeto } from './crudo';
+import { contestar } from './permiso';
 import { diasEntre, isoDe } from './fechas';
 import { esModulo, modulo, MODULOS, seUsa, sinNada, type DatosDe, type IdModulo, type LeidoDe, type Modulo } from '../modulos/catalogo';
 import { sinPeso } from '../modulos/alimentacion/cuentas';
 import { estaVacio, leerAvocado, tienePeso, VERSION_AVOCADO } from '../modulos/alimentacion/leer';
 import type { DatosAlimentacion } from '../modulos/alimentacion/tipos';
-import { juntarAprendido, leerAprendido, leerMensajeria, sinLoDe } from '../mensajeria/guardado';
+import { enBlanco, juntarAprendido, leerAprendido, leerMensajeria, mensajeria, sinLoDe } from '../mensajeria/guardado';
 import type { Ensenado } from '../mensajeria/tipos';
 import { cosechaVacia, juntarCosecha, leerCosecha, sinLoDelModulo as cosechaSin, type DatosCosecha } from '../cosecha/guardado';
 import { juntarPanal, leerPanal, panalVacio, sinLoDelModulo, type DatosPanal } from '../panal/guardado';
@@ -290,17 +291,26 @@ export async function devolver(): Promise<void> {
 // ---------- Borrar ----------
 
 /** Borra de verdad los datos de un módulo, también los que estén en la foto de «antes de traer». */
-export async function borrarDatos(id: IdModulo): Promise<void> {
+export async function borrarDatos(id: IdModulo, deja?: (d: unknown) => unknown): Promise<void> {
   await cambiarVarios([id, 'antes', 'ajustes', 'mensajeria', 'panal', 'cosecha'], (guardado) => {
     const sinNombre = modulo(id).conNombre && { nombre: '' };
     const sabia = leerMensajeria(guardado.mensajeria);
     const sinEso = sinLoDe(sabia.aprendido, id);
-    const queda = { [id]: undefined, panal: sinLoDelModulo(leerPanal(guardado.panal), id), cosecha: cosechaSin(leerCosecha(guardado.cosecha), id), ...(sinEso.length < sabia.aprendido.length && { mensajeria: { ...sabia, aprendido: sinEso } }), ...(sinNombre && { ajustes: { ...leerAjustes(guardado.ajustes), ...sinNombre } }) };
+    const queda = { [id]: deja?.(modulo(id).cajon.leer(guardado[id])), panal: sinLoDelModulo(leerPanal(guardado.panal), id), cosecha: cosechaSin(leerCosecha(guardado.cosecha), id), ...(sinEso.length < sabia.aprendido.length && { mensajeria: { ...sabia, aprendido: sinEso } }), ...(sinNombre && { ajustes: { ...leerAjustes(guardado.ajustes), ...sinNombre } }) };
     const foto = antes.leer(guardado.antes);
     if (!foto) return queda;
     const { [id]: _, ...resto } = foto;
     return { ...queda, antes: enLaFoto(resto as Partial<Antes>).length ? { ...resto, ...sinNombre, ...(foto.aprendido && { aprendido: sinLoDe(foto.aprendido, id) }), ...(foto.panal && { panal: sinLoDelModulo(foto.panal, id) }), ...(foto.cosecha && { cosecha: cosechaSin(foto.cosecha, id) }) } : undefined };
   });
+}
+
+/** Quita el permiso y borra lo que se anotó en los módulos de salud. Lo que no es de salud, como las recetas, se queda. */
+export async function quitarPermiso(): Promise<void> {
+  // Primero el permiso: si algo se corta en la mitad, ya no se puede anotar nada más.
+  await contestar(false);
+  for (const m of MODULOS.filter((x) => x.sensible)) await borrarDatos(m.id, m.sinPermiso);
+  // A medio escribir en Mensajería puede haber algo de eso.
+  await mensajeria.cambiar((d) => ({ ...d, borrador: enBlanco() }));
 }
 
 // ---------- Recordatorio ----------

@@ -4,6 +4,7 @@ import { yaSeVioVolver } from './base/atras';
 import { useCajon } from './base/cajon';
 import { pasarEncima } from './base/movimiento';
 import { ABRE, quedoEscogiendo } from './base/recibido';
+import { conPermisoDe, debePreguntar, esSensible, pedirPermiso, usePidiendo } from './base/permiso';
 import { pendiente } from './base/version';
 import { useCapa } from './base/useCapa';
 import { cargarCosecha, type DeCosecha, type PorAbrir } from './cosecha/cargar';
@@ -17,6 +18,7 @@ import { usarModulo } from './panal/vigilar';
 import Ajustes from './pantallas/Ajustes';
 import Inicio from './pantallas/Inicio';
 import HojaAnotar from './pantallas/inicio/HojaAnotar';
+import Permiso from './pantallas/Permiso';
 import TraerDatos, { esFuente, type Fuente } from './pantallas/TraerDatos';
 import BarraAbajo from './piezas/BarraAbajo';
 import FaltaBajar from './piezas/FaltaBajar';
@@ -131,7 +133,22 @@ export default function App() {
     if (bajado.current?.en === lugar.en) rueda()?.scrollTo({ top: bajado.current.y, behavior: 'instant' });
     bajado.current = undefined;
   }, [lugar]);
-  const aqui = enModulo(lugar) ? lugar : null;
+  const conPermiso = conPermisoDe(useCajon(ajustes));
+  const pidiendo = usePidiendo();
+  /** A uno de salud no se entra sin el permiso. */
+  const cerrado = enModulo(lugar) && esSensible(lugar.en) && !conPermiso;
+  const aqui = enModulo(lugar) && !cerrado ? lugar : null;
+  useLayoutEffect(() => {
+    if (!cerrado) return;
+    let sigue = true;
+    void pedirPermiso().then((si) => sigue && !si && setLugar((lugar as EnModulo).desde ?? INICIO));
+    return () => void (sigue = false);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [cerrado]);
+  // Quien ya tenía algo anotado de antes lo contesta una vez, al abrir la app.
+  useEffect(() => {
+    if (debePreguntar(ajustes.valor())) void pedirPermiso();
+  }, []);
   const paquete = usePaquete(aqui && aqui.en);
   const usando = aqui && paquete && aqui.en;
   useEffect(() => {
@@ -243,6 +260,7 @@ export default function App() {
           />
         )}
       </div>
+      {pidiendo && <Permiso />}
       {cosecha && (
         <cosecha.Pantalla
           {...cosecha.que}

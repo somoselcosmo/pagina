@@ -376,7 +376,7 @@ describe('recordar la copia', () => {
   });
   /** Mediodía de ese día en la hora del celular: así la prueba da lo mismo en cualquier país. */
   const el = (dia: string) => new Date(`${dia}T12:00:00`).toISOString();
-  const a = (desde: string, ultimaCopia = '') => ({ version: 1 as const, nombre: '', modulos: ['finanzas' as const], instrucciones: [], desde, ultimaCopia });
+  const a = (desde: string, ultimaCopia = '') => ({ version: 1 as const, nombre: '', modulos: ['finanzas' as const], instrucciones: [], permiso: null, desde, ultimaCopia });
   it('recuerda la primera a la semana', () => {
     expect(copiaAtrasada(a(el('2026-12-18')), el('2026-12-22'), '2026-12-22')).toBeNull();
     expect(copiaAtrasada(a(el('2026-12-10')), el('2026-12-22'), '2026-12-22')).toBe('nunca');

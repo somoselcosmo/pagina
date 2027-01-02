@@ -174,6 +174,8 @@ export interface Ficha<D = unknown, X = unknown> {
    * Con una función, salen mientras ella diga, también si se entra derecho a anotar: para lo que nadie debe dejar de leer
    */
   instrucciones?: true | ((d: D) => boolean);
+  /** Guarda datos de salud: no se abre ni se anota nada en él sin el permiso (src/base/permiso.ts) */
+  sensible?: true;
   /** Ocupa la página completa, con sus propios estilos: no puede entrar por debajo de una hoja */
   aparte?: true;
 
@@ -185,6 +187,10 @@ export interface Ficha<D = unknown, X = unknown> {
   vacio(d: D): boolean;
   /** Ni siquiera hay algo que borrar, si no es lo mismo que `vacio` */
   sinNada?(d: D): boolean;
+  /** Lo que se puede borrar aparte, sin borrar lo demás */
+  borraParte?: { boton: string; titulo: string; dice: string; listo: string; hay(d: D): boolean; hacer(d: D): D };
+  /** Lo que se queda al quitar el permiso, porque no es de salud */
+  sinPermiso?(d: D): D;
   /** El nombre de la persona se escribe en este módulo: se borra con sus datos */
   conNombre?: true;
 

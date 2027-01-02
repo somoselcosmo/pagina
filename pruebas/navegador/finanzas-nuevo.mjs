@@ -544,7 +544,7 @@ prueba('un aporte y un pago se pueden corregir y eliminar después', lleno, asyn
   await tocar('Guardar cambios');
   await aviso('Cambios guardados');
   igual((await lista('metas', 0))[1], { fecha: dia(-1), monto: 300_000 });
-  await p.locator('.historial .fila', { hasText: 'Ayer' }).tap();
+  await p.locator('.historial .fila', { hasText: '300.000' }).tap();
   await tocar('Eliminar');
   await aviso('Eliminado');
   igual((await lista('metas', 0)).length, 1);

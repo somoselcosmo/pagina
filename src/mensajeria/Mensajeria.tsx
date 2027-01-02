@@ -6,6 +6,7 @@ import { elDia } from '../base/cuando';
 import { horaDe, hoyISO } from '../base/fechas';
 import { enLista, limpiar } from '../base/formato';
 import { sinMovimiento } from '../base/movimiento';
+import { esSensible, pedirPermiso } from '../base/permiso';
 import { modulo, MODULOS, type IdModulo } from '../modulos/catalogo';
 import Personaje from '../modulos/dibujos/Personaje';
 import { agregarModulo } from '../modulos/paquetes';
@@ -257,6 +258,7 @@ export default function Mensajeria({ modulos, alEscoger, alCerrar }: DeAnotar) {
   const mandar = async () => {
     if (mandando) return;
     if (!listas.length) return campo.current?.focus();
+    if (listas.some((x) => esSensible(x.sale!.a)) && !(await pedirPermiso())) return;
     const desde = moneda.current!.getBoundingClientRect();
     const van = listas.map((x) => limpia(x.sale!));
     const llegan = van.map((e) => ({ a: e.a, corto: comoQueda(e, c).corto }));
