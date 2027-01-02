@@ -17,6 +17,17 @@ export type Novedad = {
  */
 export const NOVEDADES: readonly [Novedad, ...Novedad[]] = [
   {
+    version: '0.37.1',
+    fecha: '2027-01-02',
+    titulo: 'Finanzas, más claro',
+    modulo: 'finanzas',
+    cosas: [
+      'Los topes de cada categoría se llenan deslizando el dedo.',
+      'Cada mes empieza con lo que quedó del anterior.',
+      'Lo que se gasta en una categoría sin tope no cuenta contra el tope del mes.',
+    ],
+  },
+  {
     version: '0.37.0',
     fecha: '2027-01-01',
     titulo: 'Cada módulo te enseña',
